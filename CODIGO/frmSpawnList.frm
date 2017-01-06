@@ -96,15 +96,24 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(App.path & "\graficos\VentanaInvocar.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmSpawnList.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -122,6 +131,11 @@ Private Sub LoadButtons()
     Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonSalirInvocar.jpg", _
                                     GrhPath & "BotonSalirRolloverInvocar.jpg", _
                                     GrhPath & "BotonSalirClickInvocar.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmSpawnList.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -141,8 +155,15 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmSpawnList.frm")
 End Sub
 
 Private Sub lstCriaturas_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

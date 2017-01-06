@@ -110,6 +110,8 @@ Public UserActiveQuest As Integer
 Public UserActiveStage As Integer
 
 Public Sub loadQuestNPCData2()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     Dim CantNPC As Integer
     Dim sMain As String
@@ -130,9 +132,16 @@ Public Sub loadQuestNPCData2()
         NPCList(I).IsQuestNPC = False
     Next I
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub loadQuestNPCData2 de modQuests.bas")
 End Sub
 
 Public Sub LoadQuestData()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     Dim CantQuests As Integer
     Dim sMain As String
@@ -290,9 +299,16 @@ Public Sub LoadQuestData()
 
     Next I
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadQuestData de modQuests.bas")
 End Sub
 
 Public Function IsQuestDone(ByVal QuestNumber As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     IsQuestDone = False
     
@@ -302,9 +318,16 @@ Public Function IsQuestDone(ByVal QuestNumber As Integer) As Boolean
         End If
     Next I
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsQuestDone de modQuests.bas")
 End Function
 
 Public Function CanTakeQuest(ByVal QuestNumber As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     CanTakeQuest = True
     
     With modQuests.QuestList(QuestNumber)
@@ -341,6 +364,11 @@ Public Function CanTakeQuest(ByVal QuestNumber As Integer) As Boolean
     
     Debug.Print "CanTakeQuest " & CStr(QuestNumber) & ": " & CStr(CanTakeQuest)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanTakeQuest de modQuests.bas")
 End Function
 
 
@@ -350,23 +378,32 @@ Function UserIsCriminal() As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
-    Dim L As Long
+    Dim l As Long
     
     With UserReputacion
-        L = (-.AsesinoRep) + _
+        l = (-.AsesinoRep) + _
             (-.BandidoRep) + _
             .BurguesRep + _
             (-.LadronesRep) + _
             .NobleRep + _
             .PlebeRep
-        L = L / 6
-        UserIsCriminal = (L < 0)
+        l = l / 6
+        UserIsCriminal = (l < 0)
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserIsCriminal de modQuests.bas")
 End Function
 
 Public Sub loadQuestNPCData()
+On Error GoTo ErrHandler
+  
     Dim sPath As String
     Dim iCantNpcs As Long
     Dim I As Long
@@ -385,6 +422,11 @@ Public Sub loadQuestNPCData()
         'if (QuestList(I).NpcOrig
     Next I
         
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub loadQuestNPCData de modQuests.bas")
 End Sub
 
 
@@ -403,6 +445,7 @@ Public Sub ClearQuestSlot(ByVal slot As Byte)
         '.Time.Obtained = 0
         'Erase .Stages
     'End With
+  
 End Sub
 
 #End If

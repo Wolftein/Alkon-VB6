@@ -91,7 +91,14 @@ Private Sub Class_Initialize()
 'Last Modify Date: 27/07/04
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 isDraging = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub Class_Terminate()
@@ -100,7 +107,14 @@ Private Sub Class_Terminate()
 'Last Modify Date: 27/07/04
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     DDex.Termina
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub ScrollInventory(ByVal Up As Boolean)
@@ -110,6 +124,8 @@ Public Sub ScrollInventory(ByVal Up As Boolean)
 'Scrolls the graphical inventory up / down
 '14/01/2010: ZaMa - Now redraws inventory only if needed
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'Only move if there is something to show up /down
     If CanScroll(Up) Then
@@ -119,6 +135,11 @@ Public Sub ScrollInventory(ByVal Up As Boolean)
         DrawInventory
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ScrollInventory de clsGrapchicalInventory.cls")
 End Sub
 
 Public Function CanScroll(ByVal Up As Boolean)
@@ -127,6 +148,8 @@ Public Function CanScroll(ByVal Up As Boolean)
 'Last Modify Date: 14/01/2010
 'Determines wether inventory can be scrolled up / down
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Up Then
         CanScroll = (InventoryOffset + (InventoryWindow.ScaleHeight \ ownTilePixelHeight)) * _
                     (InventoryWindow.ScaleWidth \ ownTilePixelWidth) < UBound(Inventory)
@@ -134,6 +157,11 @@ Public Function CanScroll(ByVal Up As Boolean)
         CanScroll = InventoryOffset > 0
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanScroll de clsGrapchicalInventory.cls")
 End Function
 
 Public Sub SelectGold()
@@ -142,6 +170,8 @@ Public Sub SelectGold()
 'Last Modify Date: 27/07/04
 'Sets the gold as the currently selected item
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim prevSelectedItem As Long
     
     'Store preivously selected item
@@ -154,6 +184,11 @@ Public Sub SelectGold()
     If prevSelectedItem <> FLAGORO Then
         Call DrawInventorySlot(prevSelectedItem)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SelectGold de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub DeselectItem()
@@ -162,6 +197,8 @@ Public Sub DeselectItem()
 'Last Modify Date: 30/11/2009
 'Deselect the currently selected item
 '***************************************************
+On Error GoTo ErrHandler
+  
     If InvSelectedItem = 0 Then Exit Sub
     
     Dim ClearSlot As Byte
@@ -174,6 +211,11 @@ Public Sub DeselectItem()
     'Redraw old item to deselect it
     Call DrawInventorySlot(ClearSlot)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DeselectItem de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub ChangeSlotItemAmount(ByVal Slot As Byte, ByVal Amount As Long)
@@ -183,12 +225,19 @@ Public Sub ChangeSlotItemAmount(ByVal Slot As Byte, ByVal Amount As Long)
 'Last Modify Date: 09/12/2009 (Budi)
 'Change the amount of the required item, and update the slot.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Inventory(Slot).Amount = Amount
     
     'Update Amount
     Call DrawInventorySlot(Slot)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeSlotItemAmount de clsGrapchicalInventory.cls")
 End Sub
 
 Public Function Dragging() As Boolean
@@ -197,7 +246,14 @@ Public Function Dragging() As Boolean
 'Last Modify Date: 28/10/2014
 'Return True if an item is being dragged. False otherwise.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dragging = CBool(slotDragged)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Dragging de clsGrapchicalInventory.cls")
 End Function
 
 Public Property Get SelectedItem() As Long
@@ -372,9 +428,16 @@ Public Sub SetMaxObjs(ByVal MaxObjs As Byte)
 'Last Modify Date: 09/16/09
 'Set the capacity of the Inventary
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UBound(Inventory) = MaxObjs Then Exit Sub
     
     ReDim Preserve Inventory(1 To MaxObjs) As Inventory
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetMaxObjs de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub ToggleShowValue(ByVal bShow As Boolean)
@@ -383,6 +446,8 @@ Public Sub ToggleShowValue(ByVal bShow As Boolean)
 'Last Modify Date: 11/12
 'Indicates if the amount of the items in the inventory is shown
 '***************************************************
+On Error GoTo ErrHandler
+  
     ShowValue = bShow
     
     Dim Slot As Integer
@@ -390,6 +455,11 @@ Public Sub ToggleShowValue(ByVal bShow As Boolean)
     For Slot = 1 To Me.MaxObjs
         DrawInventorySlot (Slot)
     Next Slot
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ToggleShowValue de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub ClearAllSlots()
@@ -398,12 +468,19 @@ Public Sub ClearAllSlots()
 'Last Modify Date: 15/03/2011
 'Clear All Slots.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Long
     For Slot = 1 To Me.MaxObjs
         Call SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0)
     Next Slot
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClearAllSlots de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
@@ -415,6 +492,8 @@ Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
 'Last Modify Date: 12/04/06
 'Sets all data for a given inventory slot
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Slot < 1 Or Slot > UBound(Inventory) Then Exit Sub
     
     With Inventory(Slot)
@@ -436,6 +515,11 @@ Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
     
     'Render inventory slot (we don't need to render the whole inventory)
     Call DrawInventorySlot(Slot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetItem de clsGrapchicalInventory.cls")
 End Sub
 
 Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
@@ -444,6 +528,8 @@ Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
 'Last Modify Date: 27/07/04
 'Selects the item clicked if it's valid and return's it's index
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim TempItem As Long
     Dim temp_x As Long
     Dim temp_y As Long
@@ -462,6 +548,11 @@ Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
             ClickItem = 0
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ClickItem de clsGrapchicalInventory.cls")
 End Function
 
 Public Sub DrawInventory()
@@ -470,6 +561,8 @@ Public Sub DrawInventory()
 'Last Modify Date: 27/07/04
 'Renders the inventory to the given PictureBox
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim loopc As Long
     Dim SrcRect As RECT
     Dim TempRect As RECT
@@ -567,6 +660,11 @@ Public Sub DrawInventory()
     'End If
     
     'Call InventoryWindow.Refresh
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawInventory de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -576,6 +674,8 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
 'Implements the mouse move event of the inventory picture box
 'Displays a ToolTip of the item under the mouse
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -596,11 +696,18 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
             InventoryWindow.ToolTipText = Inventory(TempItem).Name
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseMove de clsGrapchicalInventory.cls")
 End Sub
 Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
+On Error GoTo ErrHandler
+  
     Dim nDropSlot As Integer
         
     temp_x = X \ ownTilePixelWidth
@@ -640,15 +747,29 @@ Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single
 If Not LastDragDrop Is Nothing Then
     LastDragDrop.DragFinish
 End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_DragDrop de clsGrapchicalInventory.cls")
 End Sub
 Public Sub DragFinish()
+On Error GoTo ErrHandler
+  
 isDraging = False
         InventoryWindow.DragMode = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DragFinish de clsGrapchicalInventory.cls")
 End Sub
 Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
+On Error GoTo ErrHandler
+  
     Dim utilEx As Cls_UtilEx
     Dim bb() As Byte
     Me.DragFinish
@@ -671,6 +792,11 @@ Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As 
                  InventoryWindow.Drag
             End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseDown de clsGrapchicalInventory.cls")
 End Sub
 
 Private Function DragAllowed(ByVal nSlot As Integer) As Boolean
@@ -679,6 +805,8 @@ Private Function DragAllowed(ByVal nSlot As Integer) As Boolean
 'Last Modification: 18/08/2014
 'Return True when D&D is allowed at the specified slot. False otherwise.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim upperLeftSlot As Integer
     
     upperLeftSlot = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
@@ -689,6 +817,11 @@ Private Function DragAllowed(ByVal nSlot As Integer) As Boolean
         DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DragAllowed de clsGrapchicalInventory.cls")
 End Function
 
 Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -699,6 +832,8 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y 
 '18/08/14: D'Artagnan - Code rewritten completely.
 '***************************************************
     'If Not DragAllowed(Slot) Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     Dim nItemX As Long, nItemY As Long
     Dim nOffsetX As Long, nOffsetY As Long
@@ -758,6 +893,11 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y 
         Call pixelArray.Refresh(nOffsetX - InventoryWindow.Left, nOffsetY - InventoryWindow.Top, _
                                 InventoryWindow.Parent.ScaleWidth, InventoryWindow.Parent.ScaleHeight)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawFloatingItem de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub LoadFloatingItem(ByVal nSlot As Integer)
@@ -766,6 +906,8 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
 'Last Modification: 18/08/2014
 'Load a floating item. Call this before using DrawFloatingItem().
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim X As Long, Y As Long
     Dim crCurPixelColor As Long
     Dim itemPixelArray As clsPixelArray
@@ -796,6 +938,11 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
     ' Release resources.
     Call Surface.ReleaseDC(hdcSurface)
     Set itemPixelArray = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadFloatingItem de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub DeleteFloatingItem()
@@ -804,6 +951,8 @@ Private Sub DeleteFloatingItem()
 'Last Modification: 28/10/2014
 'Remove floating item, update inventory and free resources.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call DrawInventory
     
     If hdcScreen <> 0 Then
@@ -812,6 +961,11 @@ Private Sub DeleteFloatingItem()
     End If
     
     Set pixelArray = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DeleteFloatingItem de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub DrawInventorySlot(ByVal Slot As Integer)
@@ -820,6 +974,8 @@ Private Sub DrawInventorySlot(ByVal Slot As Integer)
 'Last Modify Date: 12/04/06
 'Renders a inventory slot to the given PictureBox
 '***************************************************
+On Error GoTo ErrHandler
+  
 Exit Sub
     Dim destRect As RECT
     Dim SrcRectSlot As RECT
@@ -888,10 +1044,17 @@ Exit Sub
     'InvSurface.BltToDC InventoryWindow.hdc, destRect, destRect
     
     'Call InventoryWindow.Refresh
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawInventorySlot de clsGrapchicalInventory.cls")
 End Sub
 
 #If ConMenuesConextuales = 1 Then   'Argument list varies!!!
     Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
+On Error GoTo ErrHandler
+  
 
 
 #Else   'Argument list varies!!!
@@ -948,6 +1111,11 @@ End Sub
 #If ConMenuesConextuales = 1 Then
     Set ItemMenu = PopUpMenu
 #End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -959,6 +1127,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
 '24/08/14: D'Artagnan - General drag & drop stuff.
 '***************************************************
     'Store previously selected item
+On Error GoTo ErrHandler
+  
     Dim prevSelItem As Long
     Dim nDropSlot As Long
     Dim temp_x As Long
@@ -1047,6 +1217,11 @@ Me.DragFinish
         Call InventoryWindow.Parent.PopUpMenu(ItemMenu, , X, Y)
     End If
 #End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseUp de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub RaiseDragDoneEvent(ByVal nOriginalSlot As Integer, ByVal nNewSlot As Integer, _
@@ -1056,8 +1231,15 @@ Public Sub RaiseDragDoneEvent(ByVal nOriginalSlot As Integer, ByVal nNewSlot As 
 'Last Modify Date: 24/08/14
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     RaiseEvent dragDone(nOriginalSlot, nNewSlot, moveType)
     slotDragged = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RaiseDragDoneEvent de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub RaiseUpdateSlotInfoEvent(ByVal nSlot As Integer)
@@ -1066,7 +1248,14 @@ Public Sub RaiseUpdateSlotInfoEvent(ByVal nSlot As Integer)
 'Last Modify Date: 24/08/14
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     RaiseEvent updateSlotInfo(nSlot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RaiseUpdateSlotInfoEvent de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub Release()
@@ -1076,5 +1265,12 @@ Public Sub Release()
 'This should be called before deleting the reference
 'of a class instance (setting its value to Nothing).
 '***************************************************
+On Error GoTo ErrHandler
+  
     Set dropInventory = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Release de clsGrapchicalInventory.cls")
 End Sub

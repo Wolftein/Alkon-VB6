@@ -104,15 +104,24 @@ End Enum
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(App.path & "\graficos\VentanaFundarClan.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmEligeAlineacion.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -152,6 +161,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonSalirClickAlineacion.jpg", Me)
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmEligeAlineacion.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -159,28 +173,63 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgCaos_Click()
+On Error GoTo ErrHandler
+  
     Call WriteGuildFundation(eAlineacion.ieCAOS)
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCaos_Click de frmEligeAlineacion.frm")
 End Sub
 
 Private Sub imgCriminal_Click()
+On Error GoTo ErrHandler
+  
     Call WriteGuildFundation(eAlineacion.ieCriminal)
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCriminal_Click de frmEligeAlineacion.frm")
 End Sub
 
 Private Sub imgLegal_Click()
+On Error GoTo ErrHandler
+  
     Call WriteGuildFundation(eAlineacion.ieLegal)
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgLegal_Click de frmEligeAlineacion.frm")
 End Sub
 
 Private Sub imgNeutral_Click()
+On Error GoTo ErrHandler
+  
     Call WriteGuildFundation(eAlineacion.ieNeutral)
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgNeutral_Click de frmEligeAlineacion.frm")
 End Sub
 
 Private Sub imgReal_Click()
+On Error GoTo ErrHandler
+  
     Call WriteGuildFundation(eAlineacion.ieREAL)
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgReal_Click de frmEligeAlineacion.frm")
 End Sub
 
 Private Sub imgSalir_Click()
@@ -192,6 +241,13 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmEligeAlineacion.frm")
 End Sub

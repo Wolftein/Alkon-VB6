@@ -180,6 +180,8 @@ Private Const OFFSET_BUTTONS As Integer = 43 ' pixels
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -196,9 +198,16 @@ Private Sub Form_Load()
     Call LoadButtons
 
     MirandoParty = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmParty.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -251,6 +260,11 @@ Private Sub LoadButtons()
     imgCerrar.Top = Me.ScaleHeight - OFFSET_BUTTONS
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmParty.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -262,13 +276,20 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Private Sub imgAgregar_Click()
+On Error GoTo ErrHandler
+  
     If Len(txtToAdd) > 0 Then
         If Not IsNumeric(txtToAdd) Then
-            Call WritePartyAcceptMember(Trim$(txtToAdd.Text))
+            Call WritePartyAcceptMember(Trim$(txtToAdd.text))
             CerrarVentana
             Call WriteRequestPartyForm
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAgregar_Click de frmParty.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -280,12 +301,21 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub imgDisolver_Click()
+On Error GoTo ErrHandler
+  
     Call WritePartyLeave
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDisolver_Click de frmParty.frm")
 End Sub
 
 Private Sub imgExpulsar_Click()
    
+On Error GoTo ErrHandler
+  
     If lstMembers.ListIndex < 0 Then Exit Sub
     
     Dim fName As String
@@ -299,6 +329,11 @@ Private Sub imgExpulsar_Click()
         If UCase$(fName) <> UCase$(UserName) Then Call WriteRequestPartyForm
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgExpulsar_Click de frmParty.frm")
 End Sub
 
 Private Function GetName() As String
@@ -306,15 +341,24 @@ Private Function GetName() As String
 'Author: ZaMa
 'Last Modify Date: 27/12/2009
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim sName As String
     
     sName = Trim$(mid(lstMembers.List(lstMembers.ListIndex), 1, InStr(lstMembers.List(lstMembers.ListIndex), " (")))
     If Len(sName) > 0 Then GetName = sName
         
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetName de frmParty.frm")
 End Function
 
 Private Sub imgLiderGrupo_Click()
     
+On Error GoTo ErrHandler
+  
     If lstMembers.ListIndex < 0 Then Exit Sub
     
     Dim sName As String
@@ -325,24 +369,50 @@ Private Sub imgLiderGrupo_Click()
         CerrarVentana
         Call WriteRequestPartyForm
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgLiderGrupo_Click de frmParty.frm")
 End Sub
 
 Private Sub imgSalirParty_Click()
+On Error GoTo ErrHandler
+  
     Call WritePartyLeave
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSalirParty_Click de frmParty.frm")
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmParty.frm")
 End Sub
 
 Private Sub lstMembers_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
 
+On Error GoTo ErrHandler
+  
     If EsPartyLeader Then
         LastButtonPressed.ToggleToNormal
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstMembers_MouseDown de frmParty.frm")
 End Sub
 
 Private Sub SendTxt_Change()
@@ -350,29 +420,36 @@ Private Sub SendTxt_Change()
 'Author: Unknown
 'Last Modify Date: 03/10/2009
 '**************************************************************
-    If Len(SendTxt.Text) > 160 Then
+On Error GoTo ErrHandler
+  
+    If Len(SendTxt.text) > 160 Then
         sPartyChat = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim i As Long
+        Dim I As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For i = 1 To Len(SendTxt.Text)
-            CharAscii = Asc(mid$(SendTxt.Text, i, 1))
+        For I = 1 To Len(SendTxt.text)
+            CharAscii = Asc(mid$(SendTxt.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next i
+        Next I
         
-        If tempstr <> SendTxt.Text Then
+        If tempstr <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.Text = tempstr
+            SendTxt.text = tempstr
         End If
         
-        sPartyChat = SendTxt.Text
+        sPartyChat = SendTxt.text
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_Change de frmParty.frm")
 End Sub
 
 Private Sub SendTxt_KeyPress(KeyAscii As Integer)
@@ -383,14 +460,21 @@ End Sub
 
 Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
     'Send text
+On Error GoTo ErrHandler
+  
     If KeyCode = vbKeyReturn Then
         If LenB(sPartyChat) <> 0 Then Call WritePartyMessage(sPartyChat)
         
         sPartyChat = ""
-        SendTxt.Text = ""
+        SendTxt.text = ""
         KeyCode = 0
         SendTxt.SetFocus
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_KeyUp de frmParty.frm")
 End Sub
 
 Private Sub txtToAdd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -404,7 +488,14 @@ Private Sub txtToAdd_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub txtToAdd_KeyUp(KeyCode As Integer, Shift As Integer)
+On Error GoTo ErrHandler
+  
     If KeyCode = vbKeyReturn Then imgAgregar_Click
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtToAdd_KeyUp de frmParty.frm")
 End Sub
 
 

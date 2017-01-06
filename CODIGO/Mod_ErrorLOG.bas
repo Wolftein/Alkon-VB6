@@ -35,21 +35,35 @@ Attribute VB_Name = "Mod_ErrorLOG"
 Option Explicit
 
 Public Sub LogError(desc As String)
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 Dim nfile As Integer
 nfile = FreeFile ' obtenemos un canal
 Open App.Path & "\errores.log" For Append As #nfile
 Print #nfile, desc
 Close #nfile
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogError de Mod_ErrorLOG.bas")
 End Sub
 
 Public Sub LogCustom(desc As String)
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 Dim nfile As Integer
 nfile = FreeFile ' obtenemos un canal
 Open App.Path & "\custom.log" For Append As #nfile
 Print #nfile, Now & " " & desc
 Close #nfile
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogCustom de Mod_ErrorLOG.bas")
 End Sub
 
 

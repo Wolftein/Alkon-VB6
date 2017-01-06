@@ -79,6 +79,8 @@ Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCambiarContraseni
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     
     Dim GrhPath As String
     
@@ -91,6 +93,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonAceptarCambioContraseniaRollover.jpg", _
                                     GrhPath & "BotonAceptarCambioContraseniaClick.jpg", Me)
                           
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAccountChangePassword.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -98,7 +105,9 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Public Sub imgAceptar_Click()
+On Error GoTo ErrHandler
     If ValidInput(txtPassword.text, txtNewPassword(0).text, txtNewPassword(1).text) Then
+  
         If txtNewPassword(0).text = txtNewPassword(1).text Then
             ' Inverval per connection.
             If Not IntervalAllowConnection(Me, "imgAceptar_Click") Then Exit Sub
@@ -124,4 +133,9 @@ Public Sub imgAceptar_Click()
     Else
         Call MsgBox("Complete todos los campos.")
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmAccountChangePassword.frm")
 End Sub

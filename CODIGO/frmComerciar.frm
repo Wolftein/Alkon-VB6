@@ -266,6 +266,8 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub dragNPCInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                       ByVal moveType As eMoveType)
+On Error GoTo ErrHandler
+  
     InvComUsu.DragFinish
 InvComNpc.DragFinish
 
@@ -274,10 +276,17 @@ InvComNpc.DragFinish
     End If
     
     Me.Refresh
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragNPCInventory_dragDone de frmComerciar.frm")
 End Sub
 
 Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
+On Error GoTo ErrHandler
+  
     InvComUsu.DragFinish
 InvComNpc.DragFinish
     Select Case moveType
@@ -289,45 +298,73 @@ InvComNpc.DragFinish
     End Select
     
     Me.Refresh
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragUserInventory_dragDone de frmComerciar.frm")
 End Sub
 
 Private Sub dragUserInventory_updateSlotInfo(ByVal nSlot As Integer)
     ' Current slot.
+On Error GoTo ErrHandler
+  
     Call picInvUser_Click
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragUserInventory_updateSlotInfo de frmComerciar.frm")
 End Sub
 
 Private Sub cantidad_Change()
-    If Val(cantidad.Text) < 1 Then
-        cantidad.Text = 1
+    If Val(cantidad.text) < 1 Then
+On Error GoTo ErrHandler
+  
+        cantidad.text = 1
     End If
     
-    If Val(cantidad.Text) > MAX_INVENTORY_OBJS Then
-        cantidad.Text = MAX_INVENTORY_OBJS
+    If Val(cantidad.text) > MAX_INVENTORY_OBJS Then
+        cantidad.text = MAX_INVENTORY_OBJS
     End If
     
     If ClickNpcInv Then
         If InvComNpc.SelectedItem <> 0 Then
             'El precio, cuando nos venden algo, lo tenemos que redondear para arriba.
-            Label1(1).Caption = "Precio: " & CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.Text))  'No mostramos numeros reales
+            Label1(1).Caption = "Precio: " & CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.text))  'No mostramos numeros reales
         End If
     Else
         If InvComUsu.SelectedItem <> 0 Then
-            Label1(1).Caption = "Precio: " & CalculateBuyPrice(Inventario.Valor(InvComUsu.SelectedItem), Val(cantidad.Text))  'No mostramos numeros reales
+            Label1(1).Caption = "Precio: " & CalculateBuyPrice(Inventario.Valor(InvComUsu.SelectedItem), Val(cantidad.text))  'No mostramos numeros reales
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cantidad_Change de frmComerciar.frm")
 End Sub
 
 Private Sub cantidad_KeyPress(KeyAscii As Integer)
     If (KeyAscii <> 8) Then
+On Error GoTo ErrHandler
+  
         If (KeyAscii <> 6) And (KeyAscii < 48 Or KeyAscii > 57) Then
             KeyAscii = 0
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cantidad_KeyPress de frmComerciar.frm")
 End Sub
 
 Private Sub Form_Load()
 
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me, , False
     
@@ -341,11 +378,18 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaComercio.jpg")
     
     Call LoadButtons
-    tmInv.enabled = True
+    tmInv.Enabled = True
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmComerciar.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -370,6 +414,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonComercioSalirClick.jpg", Me)
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmComerciar.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -389,12 +438,12 @@ Private Function CalculateSellPrice(ByRef objValue As Single, ByVal objAmount As
 'Last modified: 19/08/2008
 'Last modify by: Franco Zeoli (Noich)
 '*************************************************
-    On Error GoTo error
+    On Error GoTo Error
     'We get a Single value from the server, when vb uses it, by approaching, it can diff with the server value, so we do (Value * 100000) and get the entire part, to discard the unwanted floating values.
     CalculateSellPrice = CCur(objValue * 1000000) / 1000000 * objAmount
     
     Exit Function
-error:
+Error:
     MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
 End Function
 ''
@@ -409,43 +458,60 @@ Private Function CalculateBuyPrice(ByRef objValue As Single, ByVal objAmount As 
 'Last modified: 19/08/2008
 'Last modify by: Franco Zeoli (Noich)
 '*************************************************
-    On Error GoTo error
+    On Error GoTo Error
     'We get a Single value from the server, when vb uses it, by approaching, it can diff with the server value, so we do (Value * 100000) and get the entire part, to discard the unwanted floating values.
     CalculateBuyPrice = Fix(CCur(objValue * 1000000) / 1000000 * objAmount)
     
     Exit Function
-error:
+Error:
     MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
 End Function
 
 Private Sub Form_Unload(Cancel As Integer)
     Set dragNPCInventory = Nothing
+On Error GoTo ErrHandler
+  
     Set dragUserInventory = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmComerciar.frm")
 End Sub
 
 Private Sub imgComprar_Click()
     ' Debe tener seleccionado un item para comprarlo.
+On Error GoTo ErrHandler
+  
     If InvComNpc.SelectedItem = 0 Then Exit Sub
     
-    If Not IsNumeric(cantidad.Text) Or cantidad.Text = 0 Then Exit Sub
+    If Not IsNumeric(cantidad.text) Or cantidad.text = 0 Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)
     
     LasActionBuy = True
-    If UserGLD >= CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.Text)) Then
-        Call WriteCommerceBuy(InvComNpc.SelectedItem, Val(cantidad.Text))
+    If UserGLD >= CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.text)) Then
+        Call WriteCommerceBuy(InvComNpc.SelectedItem, Val(cantidad.text))
     Else
         Call AddtoRichTextBox(frmMain.RecTxt(0), "No tienes suficiente oro.", 2, 51, 223, 1, 1, , eMessageType.Info)
         Exit Sub
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgComprar_Click de frmComerciar.frm")
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     Call WriteCommerceEnd
+
 End Sub
 
 Private Sub imgCross_Click()
+On Error GoTo ErrHandler
+  
     Call dragNPCInventory.Release
     Call dragUserInventory.Release
     
@@ -453,23 +519,37 @@ Private Sub imgCross_Click()
     Set dragUserInventory = Nothing
     
     Call WriteCommerceEnd
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCross_Click de frmComerciar.frm")
 End Sub
 
 Private Sub imgVender_Click()
     ' Debe tener seleccionado un item para comprarlo.
+On Error GoTo ErrHandler
+  
     If InvComUsu.SelectedItem = 0 Then Exit Sub
     
-    If Not IsNumeric(cantidad.Text) Or cantidad.Text = 0 Then Exit Sub
+    If Not IsNumeric(cantidad.text) Or cantidad.text = 0 Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)
     
     LasActionBuy = False
 
-    Call WriteCommerceSell(InvComUsu.SelectedItem, Val(cantidad.Text))
+    Call WriteCommerceSell(InvComUsu.SelectedItem, Val(cantidad.text))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgVender_Click de frmComerciar.frm")
 End Sub
 
 Private Sub picInvNpc_Click()
     If dragNPCInventory.Dragging Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     Dim ItemSlot As Byte
     
@@ -480,7 +560,7 @@ Private Sub picInvNpc_Click()
     InvComUsu.DeselectItem
     
     Label1(0).Caption = NPCInventory(ItemSlot).Name
-    Label1(1).Caption = "Precio: " & CalculateSellPrice(NPCInventory(ItemSlot).Valor, Val(cantidad.Text)) 'No mostramos numeros reales
+    Label1(1).Caption = "Precio: " & CalculateSellPrice(NPCInventory(ItemSlot).Valor, Val(cantidad.text)) 'No mostramos numeros reales
     
     If NPCInventory(ItemSlot).Amount <> 0 Then
     
@@ -503,6 +583,11 @@ Private Sub picInvNpc_Click()
         Label1(2).Visible = False
         Label1(3).Visible = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picInvNpc_Click de frmComerciar.frm")
 End Sub
 
 Private Sub picInvNpc_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -510,9 +595,18 @@ Private Sub picInvNpc_MouseMove(Button As Integer, Shift As Integer, X As Single
 End Sub
 
 Public Function getCount() As Long
-    getCount = cantidad.Text
+On Error GoTo ErrHandler
+  
+    getCount = cantidad.text
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getCount de frmComerciar.frm")
 End Function
 Private Sub picInvUser_Click()
+On Error GoTo ErrHandler
+  
     If dragUserInventory.Dragging Then Exit Sub
     
     Dim ItemSlot As Byte
@@ -525,7 +619,7 @@ Private Sub picInvUser_Click()
     InvComNpc.DeselectItem
     
     Label1(0).Caption = Inventario.ItemName(ItemSlot)
-    Label1(1).Caption = "Precio: " & CalculateBuyPrice(Inventario.Valor(ItemSlot), Val(cantidad.Text)) 'No mostramos numeros reales
+    Label1(1).Caption = "Precio: " & CalculateBuyPrice(Inventario.Valor(ItemSlot), Val(cantidad.text)) 'No mostramos numeros reales
     
     If Inventario.Amount(ItemSlot) <> 0 Then
     
@@ -548,6 +642,11 @@ Private Sub picInvUser_Click()
         Label1(2).Visible = False
         Label1(3).Visible = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picInvUser_Click de frmComerciar.frm")
 End Sub
 
 Private Sub picInvUser_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -555,6 +654,12 @@ Private Sub picInvUser_MouseMove(Button As Integer, Shift As Integer, X As Singl
 End Sub
 
 Private Sub tmInv_Timer()
+On Error GoTo ErrHandler
     InvComUsu.DrawInventory
     InvComNpc.DrawInventory
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmInv_Timer de frmComerciar.frm")
 End Sub

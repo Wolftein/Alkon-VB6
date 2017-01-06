@@ -504,6 +504,8 @@ Private Armas As Boolean
 Private clsFormulario As clsFormMovementManager
 
 Private Sub CargarImagenes()
+On Error GoTo ErrHandler
+  
     Dim ImgPath As String
     Dim Index As Integer
     
@@ -553,9 +555,16 @@ Private Sub CargarImagenes()
     picPestania(ePestania.ieMejorar).MouseIcon = picMouseIcon
     
     picCheckBox.MouseIcon = picMouseIcon
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarImagenes de frmHerrero.frm")
 End Sub
 
 Private Sub ConstruirItem(ByVal Index As Integer)
+On Error GoTo ErrHandler
+  
     Dim ItemIndex As Integer
     Dim CantItemsCiclo As Integer
     
@@ -566,7 +575,7 @@ Private Sub ConstruirItem(ByVal Index As Integer)
         Case ePestania.ieArmas
         
             If UsarMacro Then
-                CantItemsCiclo = Val(cboItemsCiclo.Text)
+                CantItemsCiclo = Val(cboItemsCiclo.text)
                 MacroBltIndex = ArmasHerrero(ItemIndex).ObjIndex
                 frmMain.ActivarMacroTrabajo
             Else
@@ -574,13 +583,13 @@ Private Sub ConstruirItem(ByVal Index As Integer)
                 CantItemsCiclo = Val(cboItemsCiclo.List(cboItemsCiclo.ListCount - 1))
             End If
             
-            Call WriteInitCrafting(Val(txtCantItems.Text), CantItemsCiclo)
+            Call WriteInitCrafting(Val(txtCantItems.text), CantItemsCiclo)
             Call WriteCraftBlacksmith(ArmasHerrero(ItemIndex).ObjIndex)
             
         Case ePestania.ieArmaduras
         
             If UsarMacro Then
-                CantItemsCiclo = Val(cboItemsCiclo.Text)
+                CantItemsCiclo = Val(cboItemsCiclo.text)
                 MacroBltIndex = ArmadurasHerrero(ItemIndex).ObjIndex
                 frmMain.ActivarMacroTrabajo
              Else
@@ -588,7 +597,7 @@ Private Sub ConstruirItem(ByVal Index As Integer)
                 CantItemsCiclo = Val(cboItemsCiclo.List(cboItemsCiclo.ListCount - 1))
             End If
             
-            Call WriteInitCrafting(Val(txtCantItems.Text), CantItemsCiclo)
+            Call WriteInitCrafting(Val(txtCantItems.text), CantItemsCiclo)
             Call WriteCraftBlacksmith(ArmadurasHerrero(ItemIndex).ObjIndex)
         
         Case ePestania.ieMejorar
@@ -597,11 +606,18 @@ Private Sub ConstruirItem(ByVal Index As Integer)
     
     CerrarVentana
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConstruirItem de frmHerrero.frm")
 End Sub
 
 Private Sub Form_Load()
     Dim MaxConstItem As Integer
-    Dim i As Integer
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
     
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
@@ -619,9 +635,9 @@ Private Sub Form_Load()
     MaxConstItem = IIf(MaxConstItem < 1, 1, MaxConstItem)
     MaxConstItem = IIf(UserClase = eClass.Worker, MaxConstItem, 1)
     
-    For i = 1 To MaxConstItem
-        cboItemsCiclo.AddItem i
-    Next i
+    For I = 1 To MaxConstItem
+        cboItemsCiclo.AddItem I
+    Next I
     
     cboItemsCiclo.ListIndex = 0
     
@@ -631,25 +647,32 @@ Private Sub Form_Load()
     Armas = True
     UltimaPestania = 0
 
-    tmInv.enabled = True
+    tmInv.Enabled = True
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmHerrero.frm")
 End Sub
 
 Public Sub HideExtraControls(ByVal NumItems As Integer, Optional ByVal Upgrading As Boolean = False)
-    Dim i As Integer
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
     
     picLingotes0.Visible = (NumItems >= 1)
     picLingotes1.Visible = (NumItems >= 2)
     picLingotes2.Visible = (NumItems >= 3)
     picLingotes3.Visible = (NumItems >= 4)
     
-    For i = 1 To MAX_LIST_ITEMS
-        picItem(i).Visible = (NumItems >= i)
-        imgMarcoItem(i).Visible = (NumItems >= i)
-        imgMarcoLingotes(i).Visible = (NumItems >= i)
-        picUpgradeItem(i).Visible = (NumItems >= i And Upgrading)
-        imgMarcoUpgrade(i).Visible = (NumItems >= i And Upgrading)
-    Next i
+    For I = 1 To MAX_LIST_ITEMS
+        picItem(I).Visible = (NumItems >= I)
+        imgMarcoItem(I).Visible = (NumItems >= I)
+        imgMarcoLingotes(I).Visible = (NumItems >= I)
+        picUpgradeItem(I).Visible = (NumItems >= I And Upgrading)
+        imgMarcoUpgrade(I).Visible = (NumItems >= I And Upgrading)
+    Next I
     
     picConstruir0.Visible = (NumItems >= 1 And Not Upgrading)
     picConstruir1.Visible = (NumItems >= 2 And Not Upgrading)
@@ -675,10 +698,17 @@ Public Sub HideExtraControls(ByVal NumItems As Integer, Optional ByVal Upgrading
     Else
         Scroll.Visible = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HideExtraControls de frmHerrero.frm")
 End Sub
 
 
 Private Sub RenderItem(ByRef Pic As PictureBox, ByVal GrhIndex As Long)
+On Error GoTo ErrHandler
+  
     
     Dim SR As RECT
     Dim DR As RECT
@@ -700,14 +730,21 @@ Private Sub RenderItem(ByRef Pic As PictureBox, ByVal GrhIndex As Long)
     
     Set utilEx = New Cls_UtilEx
                
-    Call GetImageFromNum(GrhData(GrhIndex).fileNum, bb)
+    Call GetImageFromNum(GrhData(GrhIndex).FileNum, bb)
     Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
                  
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderItem de frmHerrero.frm")
 End Sub
 
 Public Sub RenderList(ByVal Inicio As Integer, ByVal Armas As Boolean)
-Dim i As Long
+On Error GoTo ErrHandler
+  
+Dim I As Long
 Dim NumItems As Integer
 Dim ObjHerrero() As tItemsConstruibles
 
@@ -720,46 +757,58 @@ End If
 NumItems = UBound(ObjHerrero)
 Inicio = Inicio - 1
 
-For i = 1 To MAX_LIST_ITEMS
-    If i + Inicio <= NumItems Then
-        With ObjHerrero(i + Inicio)
+For I = 1 To MAX_LIST_ITEMS
+    If I + Inicio <= NumItems Then
+        With ObjHerrero(I + Inicio)
             ' Agrego el item
-            Call RenderItem(picItem(i), .GrhIndex)
-            picItem(i).ToolTipText = .Name
+            Call RenderItem(picItem(I), .GrhIndex)
+            picItem(I).ToolTipText = .Name
             
              ' Inventariode lingotes
-            Call InvLingosHerreria(i).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0)
-            Call InvLingosHerreria(i).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0)
-            Call InvLingosHerreria(i).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0)
+            Call InvLingosHerreria(I).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0)
+            Call InvLingosHerreria(I).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0)
+            Call InvLingosHerreria(I).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0)
         End With
     End If
-Next i
+Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderList de frmHerrero.frm")
 End Sub
 
 Public Sub RenderUpgradeList(ByVal Inicio As Integer)
-Dim i As Long
+On Error GoTo ErrHandler
+  
+Dim I As Long
 Dim NumItems As Integer
 
 NumItems = UBound(HerreroMejorar)
 Inicio = Inicio - 1
 
-For i = 1 To MAX_LIST_ITEMS
-    If i + Inicio <= NumItems Then
-        With HerreroMejorar(i + Inicio)
+For I = 1 To MAX_LIST_ITEMS
+    If I + Inicio <= NumItems Then
+        With HerreroMejorar(I + Inicio)
             ' Agrego el item
-            Call RenderItem(picItem(i), .GrhIndex)
-            picItem(i).ToolTipText = .Name
+            Call RenderItem(picItem(I), .GrhIndex)
+            picItem(I).ToolTipText = .Name
             
-            Call RenderItem(picUpgradeItem(i), .UpgradeGrhIndex)
-            picUpgradeItem(i).ToolTipText = .UpgradeName
+            Call RenderItem(picUpgradeItem(I), .UpgradeGrhIndex)
+            picUpgradeItem(I).ToolTipText = .UpgradeName
             
              ' Inventariode lingotes
-            Call InvLingosHerreria(i).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0)
-            Call InvLingosHerreria(i).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0)
-            Call InvLingosHerreria(i).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0)
+            Call InvLingosHerreria(I).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0)
+            Call InvLingosHerreria(I).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0)
+            Call InvLingosHerreria(I).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0)
         End With
     End If
-Next i
+Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderUpgradeList de frmHerrero.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -767,13 +816,20 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
     
-    For i = 1 To MAX_LIST_ITEMS
-        Set InvLingosHerreria(i) = Nothing
-    Next i
+    For I = 1 To MAX_LIST_ITEMS
+        Set InvLingosHerreria(I) = Nothing
+    Next I
     
     MirandoHerreria = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmHerrero.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -785,12 +841,21 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmHerrero.frm")
 End Sub
 
 Private Sub picCheckBox_Click()
     
+On Error GoTo ErrHandler
+  
     UsarMacro = Not UsarMacro
 
     If UsarMacro Then
@@ -801,6 +866,11 @@ Private Sub picCheckBox_Click()
     
     cboItemsCiclo.Visible = UsarMacro
     imgCantidadCiclo.Visible = UsarMacro
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picCheckBox_Click de frmHerrero.frm")
 End Sub
 
 Private Sub picConstruir0_Click()
@@ -852,6 +922,8 @@ Private Sub picMejorar3_Click()
 End Sub
 
 Private Sub picPestania_Click(Index As Integer)
+On Error GoTo ErrHandler
+  
     Dim NumItems As Integer
     
     If Cargando Then Exit Sub
@@ -898,55 +970,81 @@ Private Sub picPestania_Click(Index As Integer)
     End Select
 
     UltimaPestania = Index
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPestania_Click de frmHerrero.frm")
 End Sub
 
 Private Sub Scroll_Change()
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
     
     If Cargando Then Exit Sub
     
-    i = Scroll.value
+    I = Scroll.value
     ' Cargo inventarios e imagenes
     
     Select Case UltimaPestania
         Case ePestania.ieArmas
-            Call RenderList(i + 1, True)
+            Call RenderList(I + 1, True)
         Case ePestania.ieArmaduras
-            Call RenderList(i + 1, False)
+            Call RenderList(I + 1, False)
         Case ePestania.ieMejorar
-            Call RenderUpgradeList(i + 1)
+            Call RenderUpgradeList(I + 1)
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Scroll_Change de frmHerrero.frm")
 End Sub
 
 Private Sub tmInv_Timer()
-    Dim i As Integer
-    For i = 1 To MAX_LIST_ITEMS
-          Call InvLingosHerreria(i).DrawInventory
-    Next i
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
+    For I = 1 To MAX_LIST_ITEMS
+          Call InvLingosHerreria(I).DrawInventory
+    Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmInv_Timer de frmHerrero.frm")
 End Sub
 
 Private Sub txtCantItems_Change()
 On Error GoTo ErrHandler
-    If Val(txtCantItems.Text) < 0 Then
-        txtCantItems.Text = 1
+    If Val(txtCantItems.text) < 0 Then
+        txtCantItems.text = 1
     End If
     
-    If Val(txtCantItems.Text) > MAX_INVENTORY_OBJS Then
-        txtCantItems.Text = MAX_INVENTORY_OBJS
+    If Val(txtCantItems.text) > MAX_INVENTORY_OBJS Then
+        txtCantItems.text = MAX_INVENTORY_OBJS
     End If
     
     Exit Sub
     
 ErrHandler:
     'If we got here the user may have pasted (Shift + Insert) a REALLY large number, causing an overflow, so we set amount back to 1
-    txtCantItems.Text = MAX_INVENTORY_OBJS
+    txtCantItems.text = MAX_INVENTORY_OBJS
 End Sub
 
 Private Sub txtCantItems_KeyPress(KeyAscii As Integer)
+On Error GoTo ErrHandler
+  
     If (KeyAscii <> 8) Then
         If (KeyAscii < 48 Or KeyAscii > 57) Then
             KeyAscii = 0
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtCantItems_KeyPress de frmHerrero.frm")
 End Sub
 

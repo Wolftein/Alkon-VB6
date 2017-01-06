@@ -50,13 +50,22 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
+On Error GoTo ErrHandler
+  
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaAmigosCambiarPerfil.jpg")
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmAmigosPerfil.frm")
 End Sub
 
 Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -74,10 +83,17 @@ Sub LoadButtons()
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAmigosPerfil.frm")
 End Sub
 
 Private Sub imgAceptar_Click()
     Dim Name As String
+On Error GoTo ErrHandler
+  
 
     Name = txtProfileName.text
 
@@ -94,11 +110,23 @@ Private Sub imgAceptar_Click()
     If Name <> vbNullString Then
         Call WriteChangeProfileName(Name)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmAmigosPerfil.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
+On Error GoTo ErrHandler
+  
     Unload Me
     frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCerrar_Click de frmAmigosPerfil.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

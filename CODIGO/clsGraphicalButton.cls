@@ -58,6 +58,8 @@ Public Sub Initialize(ByRef imgButton As Image, ByVal imgNormalPath As String, _
 'Last Modify Date: 22/12/09
 'Sets the reference to the image container
 '***************************************************
+On Error GoTo ErrHandler
+  
     Set ButtonHolder = imgButton
     Set FormActual = Formulario
     
@@ -82,6 +84,11 @@ Public Sub Initialize(ByRef imgButton As Image, ByVal imgNormalPath As String, _
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGraphicalButton.cls")
 End Sub
 
 Private Sub ButtonHolder_Click()
@@ -91,10 +98,17 @@ Private Sub ButtonHolder_Click()
 'Implements the mouse click event of the image button.
 'Plays the Click Sound.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Disabled Then Exit Sub
     If Not SoundClick Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_Click de clsGraphicalButton.cls")
 End Sub
 
 Private Sub ButtonHolder_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -104,9 +118,16 @@ Private Sub ButtonHolder_MouseDown(Button As Integer, Shift As Integer, X As Sin
 'Implements the mouse down event of the image button.
 'Toggle to Click image button.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Disabled Then Exit Sub
     
     ButtonHolder.Picture = ClickButtonImage
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseDown de clsGraphicalButton.cls")
 End Sub
 
 Private Sub ButtonHolder_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -116,6 +137,8 @@ Private Sub ButtonHolder_MouseMove(Button As Integer, Shift As Integer, X As Sin
 'Implements the mouse move event of the image button.
 'Toggle to pressed image button.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Disabled Then Exit Sub
     
     If Not OverButton Then
@@ -128,6 +151,11 @@ Private Sub ButtonHolder_MouseMove(Button As Integer, Shift As Integer, X As Sin
         
         Set FormActual.LastButtonPressed = Me
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseMove de clsGraphicalButton.cls")
 End Sub
 
 Public Sub ToggleToNormal()
@@ -136,16 +164,30 @@ Public Sub ToggleToNormal()
 'Last Modify Date: 22/12/09
 'Toggle to normal image button.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Disabled Then Exit Sub
     
     If Not OverButton Then Exit Sub
     
     ButtonHolder.Picture = NormalButtonImage
     OverButton = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ToggleToNormal de clsGraphicalButton.cls")
 End Sub
 
 Public Sub SoundEnabled(ByVal enabled As Boolean)
+On Error GoTo ErrHandler
+  
     SoundClick = enabled
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SoundEnabled de clsGraphicalButton.cls")
 End Sub
 
 
@@ -156,12 +198,21 @@ Private Sub ButtonHolder_MouseUp(Button As Integer, Shift As Integer, X As Singl
 'Implements the mouse up event of the image button.
 'Toggle to RollOver image button.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Disabled Then Exit Sub
     
     ButtonHolder.Picture = RollOverButtonImage
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseUp de clsGraphicalButton.cls")
 End Sub
 
 Public Sub EnableButton(Optional ByVal ToogleEnable As Boolean = True)
+On Error GoTo ErrHandler
+  
     If Disabled = Not ToogleEnable Then Exit Sub
     
     OverButton = False
@@ -172,9 +223,21 @@ Public Sub EnableButton(Optional ByVal ToogleEnable As Boolean = True)
         ButtonHolder.Picture = NormalButtonImage
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnableButton de clsGraphicalButton.cls")
 End Sub
 
 Public Function IsEnabled() As Boolean
+On Error GoTo ErrHandler
+  
     IsEnabled = Not Disabled
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsEnabled de clsGraphicalButton.cls")
 End Function
 

@@ -9,15 +9,6 @@ Begin VB.Form frmMessageTxt
    ClientWidth     =   4680
    ClipControls    =   0   'False
    ControlBox      =   0   'False
-   BeginProperty Font 
-      Name            =   "MS Sans Serif"
-      Size            =   8.25
-      Charset         =   0
-      Weight          =   400
-      Underline       =   0   'False
-      Italic          =   0   'False
-      Strikethrough   =   0   'False
-   EndProperty
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -257,23 +248,32 @@ Private cBotonCancelar As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
-    Dim i As Long
+    Dim I As Long
+On Error GoTo ErrHandler
+  
     
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    For i = 0 To 9
-        messageTxt(i) = CustomMessages.Message(i)
-    Next i
+    For I = 0 To 9
+        messageTxt(I) = CustomMessages.Message(I)
+    Next I
 
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaMensajesPersonalizados.jpg")
     
     LoadButtons
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMessageTxt.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -290,6 +290,11 @@ Private Sub LoadButtons()
     Call cBotonCancelar.Initialize(imgCancelar, GrhPath & "BotonMensajesSalir.jpg", _
                                                 GrhPath & "BotonMensajesSalirRollover.jpg", _
                                                 GrhPath & "BotonMensajesSalirClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmMessageTxt.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -305,17 +310,24 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmMessageTxt.frm")
 End Sub
 
 Private Sub imgGuardar_Click()
 On Error GoTo ErrHandler
-    Dim i As Long
+    Dim I As Long
     
-    For i = 0 To 9
-        CustomMessages.Message(i) = messageTxt(i)
-    Next i
+    For I = 0 To 9
+        CustomMessages.Message(I) = messageTxt(I)
+    Next I
     
     CerrarVentana
 Exit Sub
@@ -323,7 +335,7 @@ Exit Sub
 ErrHandler:
     'Did detected an invalid message??
     If Err.Number = CustomMessages.InvalidMessageErrCode Then
-        Call MsgBox("El Mensaje " & CStr(i + 1) & " es inválido. Modifiquelo por favor.")
+        Call MsgBox("El Mensaje " & CStr(I + 1) & " es inválido. Modifiquelo por favor.")
     End If
 
 End Sub

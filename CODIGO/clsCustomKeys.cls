@@ -145,6 +145,8 @@ Public Function ReadableName(ByVal KeyCode As Integer) As String
 'Last Modification: 08/04/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Select Case KeyCode
         Case KeyCodeConstants.vbKeyA To KeyCodeConstants.vbKeyZ
             ReadableName = Chr$(KeyCode)
@@ -243,6 +245,11 @@ Public Function ReadableName(ByVal KeyCode As Integer) As String
             'In all other cases, key is considered not valid.
             ReadableName = Constants.vbNullString
     End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadableName de clsCustomKeys.cls")
 End Function
 
 ''
@@ -257,6 +264,8 @@ Public Sub LoadCustomKeys()
 '16/11/2010: Amraphen - Adapté el procedimiento para cargar todas las configuraciones de teclas.
 '18/11/2010: Amraphen - Modifiqué la forma en que se cargan los bindings y ahora carga los del formato viejo.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim i As Long
 Dim j As Long
 Dim FileNum As Integer
@@ -304,6 +313,11 @@ Dim FileNum As Integer
         
         Call SaveCustomKeys
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadCustomKeys de clsCustomKeys.cls")
 End Sub
 
 ''
@@ -316,6 +330,8 @@ Public Sub SaveCustomKeys()
 '16/11/2010: Amraphen - Adapté el procedimiento para guardar todas las configuraciones de teclas.
 '18/11/2010: Amraphen - Ahora se guarda la configuración activa.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim i As Long
 Dim j As Long
 Dim FileNum As Integer
@@ -335,6 +351,11 @@ Dim FileNum As Integer
     Next i
     
     Close FileNum
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveCustomKeys de clsCustomKeys.cls")
 End Sub
 
 ''
@@ -390,6 +411,8 @@ Public Sub LoadDefaults(ByVal KeyConfig As Byte)
 'Last Modification: 16/11/2010
 '16/11/2010: Amraphen - Adapté el procedimiento para que cargue los bindings por default en una sola configuración.
 '***************************************************
+On Error GoTo ErrHandler
+  
     mappedKeys(KeyConfig, eKeyType.mKeyUp) = KeyCodeConstants.vbKeyUp
     mappedKeys(KeyConfig, eKeyType.mKeyDown) = KeyCodeConstants.vbKeyDown
     mappedKeys(KeyConfig, eKeyType.mKeyLeft) = KeyCodeConstants.vbKeyLeft
@@ -417,6 +440,11 @@ Public Sub LoadDefaults(ByVal KeyConfig As Byte)
     mappedKeys(KeyConfig, eKeyType.mKeyCastSpellMacro) = KeyCodeConstants.vbKeyF7
     mappedKeys(KeyConfig, eKeyType.mKeyWorkMacro) = KeyCodeConstants.vbKeyF8
     mappedKeys(KeyConfig, eKeyType.mKeyExitGame) = KeyCodeConstants.vbKeyF12
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadDefaults de clsCustomKeys.cls")
 End Sub
 
 ''
@@ -431,6 +459,8 @@ Public Function KeyAssigned(ByVal KeyCode As Integer) As Boolean
 'Last Modification: 16/11/2010
 '16/11/2010: Amraphen - Adapté la función para que trabaje sobre la configuración activa.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim Counter As Long
     
     KeyAssigned = False
@@ -441,6 +471,11 @@ Dim Counter As Long
             Exit For
         End If
     Next Counter
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function KeyAssigned de clsCustomKeys.cls")
 End Function
 
 ''
@@ -511,8 +546,15 @@ Private Sub Class_Initialize()
 '16/11/2010: Amraphen - Adapté el procedimiento para que trabaje sobre las distintas configuraciones de teclas.
 '18/11/2010: Amraphen - Ahora el manejo de errores se hace desde el sub LoadCustomKeys
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call LoadCustomKeys
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsCustomKeys.cls")
 End Sub
 
 ''
@@ -524,5 +566,12 @@ Private Sub Class_Terminate()
 'Last Modification: 08/04/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call SaveCustomKeys
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsCustomKeys.cls")
 End Sub

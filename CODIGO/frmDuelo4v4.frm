@@ -214,11 +214,18 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Drop_Click()
 Dropi = Not Dropi
+On Error GoTo ErrHandler
+  
 If Dropi Then
     Drop.Picture = Tac
 Else
     Drop.Picture = Tic
 End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Drop_Click de frmDuelo4v4.frm")
 End Sub
 
 Private Sub Oro_Change()
@@ -240,15 +247,24 @@ End Sub
 
 Private Sub Resu_Click()
 Resui = Not Resui
+On Error GoTo ErrHandler
+  
 If Resui Then
     Resu.Picture = Tac
 Else
     Resu.Picture = Tic
 End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Resu_Click de frmDuelo4v4.frm")
 End Sub
 
 Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
+On Error GoTo ErrHandler
+  
     clsFormulario.Initialize Me
     Call ActivarBotones
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaDuelo4v4.jpg")
@@ -258,9 +274,16 @@ Private Sub Form_Load()
     Dropi = False
     Resu.Picture = Tac
     Resui = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmDuelo4v4.frm")
 End Sub
 
 Sub ActivarBotones()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -277,6 +300,11 @@ Sub ActivarBotones()
     Call cBotonRetar.Initialize(imgRetar, GrhPath & "BotonEnviarDuelo.jpg", _
                                     GrhPath & "BotonEnviarDueloRollover.jpg", _
                                     GrhPath & "BotonEnviarDueloClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActivarBotones de frmDuelo4v4.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -288,6 +316,8 @@ Me.Visible = False
 End Sub
 
 Private Sub imgRetar_Click()
+On Error GoTo ErrHandler
+  
     Nick1.text = RTrim$(LTrim$(Nick1.text))
     Nick2.text = RTrim$(LTrim$(Nick2.text))
     Nick3.text = RTrim$(LTrim$(Nick3.text))
@@ -301,6 +331,11 @@ Private Sub imgRetar_Click()
         Not Len(Nick7.text) >= 1 Then Exit Sub
     Call WriteRetar(4, Val(Oro.text), Dropi, Nick1.text, Nick2.text, Nick3.text, Resui, Nick4.text, Nick5.text, Nick6.text, Nick7.text)
     Me.Visible = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgRetar_Click de frmDuelo4v4.frm")
 End Sub
 
 

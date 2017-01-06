@@ -100,15 +100,24 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaEditarWebsite.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildURL.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -122,6 +131,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonClanEditarWebsiteAceptarRollover.jpg", _
                                     GrhPath & "BotonClanEditarWebsiteAceptarClick.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmGuildURL.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -129,10 +143,17 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgAceptar_Click()
-    If txtUrl.Text <> "" Then _
-        Call WriteGuildNewWebsite(txtUrl.Text)
+On Error GoTo ErrHandler
+  
+    If txtUrl.text <> "" Then _
+        Call WriteGuildNewWebsite(txtUrl.text)
     
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmGuildURL.frm")
 End Sub
 
 Private Sub txtUrl_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

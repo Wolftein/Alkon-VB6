@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmQuestInfo 
    BorderStyle     =   3  'Fixed Dialog
    Caption         =   "Listado de misiones disponibles"
@@ -144,15 +144,15 @@ Attribute VB_Exposed = False
 Option Explicit
 
  'Api SendMessage
-Private Declare Function SendMessage Lib "user32" Alias "SendMessageA" _
+Private Declare Function SendMessage Lib "User32" Alias "SendMessageA" _
                         (ByVal hwnd As Long, ByVal wMsg As Long, _
                         ByVal wParam As Long, lParam As Long) As Long
                         
                         
-Private Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" _
+Private Declare Function SetWindowLong Lib "User32" Alias "SetWindowLongA" _
     (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
     
-Private Declare Function GetWindowLong Lib "user32" Alias "GetWindowLongA" _
+Private Declare Function GetWindowLong Lib "User32" Alias "GetWindowLongA" _
     (ByVal hwnd As Long, ByVal nIndex As Long) As Long
 
 'Mensajes para SendMessage
@@ -166,19 +166,33 @@ Private Sub cmdAceptar_Click()
 '***************************************************
 'Maneja el click del CommandButton.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     If trvMisiones.SelectedItem Is Nothing Then Exit Sub
     
-    Call WriteQuestAccept(CInt(mid$(trvMisiones.SelectedItem.Key, 2)))
+    Call WriteQuestAccept(CInt(mid$(trvMisiones.SelectedItem.key, 2)))
     
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdAceptar_Click de frmQuestInfo.frm")
 End Sub
 
 Private Sub cmdCerrar_Click()
 '***************************************************
 'Maneja el click del CommandButton.
 '***************************************************
+On Error GoTo ErrHandler
+  
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCerrar_Click de frmQuestInfo.frm")
 End Sub
 
 Private Sub Form_Load()
@@ -186,11 +200,18 @@ Private Sub Form_Load()
     ' Graphical inventory
     'Set InvReward = New clsGraphicalInventory
     'Call InvReward.Initialize(ddexConfig, picInvRewards, 10)
+On Error GoTo ErrHandler
+  
     
     'Disable TreeView tooltips
     SetWindowLong trvMisiones.hwnd, GWL_STYLE, GetWindowLong(trvMisiones.hwnd, GWL_STYLE) Or TVS_NOTOOLTIPS
         
     Load_trvMisiones
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmQuestInfo.frm")
 End Sub
 
 Private Sub Load_trvMisiones()
@@ -232,6 +253,7 @@ Private Sub Form_Unload(Cancel As Integer)
     ' Elimino todo para evitar conflictos
     'NumNpcQuests = 0
     'Erase NpcQuestList
+  
 End Sub
 
 Private Sub LoadQuestInfo(ByVal QuestIndex As Integer)
@@ -240,8 +262,10 @@ Private Sub LoadQuestInfo(ByVal QuestIndex As Integer)
 'Last modified: 25/01/2011
 'Fills form with quest info.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With modQuests.QuestList(QuestIndex)
-        txtDescripcion.Text = .Desc
+        txtDescripcion.text = .Desc
 
         Dim sRequisitos As String
 
@@ -311,7 +335,7 @@ Private Sub LoadQuestInfo(ByVal QuestIndex As Integer)
             sRequisitos = sRequisitos & "Repetible: Sí." & vbCrLf
         End If
 
-        txtRequisitos.Text = sRequisitos
+        txtRequisitos.text = sRequisitos
 '
 '        Dim Slot As Byte
 '        Dim lCounter As Long
@@ -341,21 +365,39 @@ Private Sub LoadQuestInfo(ByVal QuestIndex As Integer)
     End With
 
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadQuestInfo de frmQuestInfo.frm")
 End Sub
-
+  
 Function Color_TreeView(TreeView As TreeView, color As Long) As Boolean
+On Error GoTo ErrHandler
     Color_TreeView = SendMessage(TreeView.hwnd, TVM_SETBKCOLOR, 0, ByVal color)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Color_TreeView de frmQuestInfo.frm")
 End Function
 
 
 Private Sub trvMisiones_Click()
     If trvMisiones.SelectedItem Is Nothing Then
-        cmdAceptar.enabled = False
+On Error GoTo ErrHandler
+  
+        cmdAceptar.Enabled = False
         Exit Sub
     End If
     
-    cmdAceptar.enabled = True
-    Call LoadQuestInfo(mid$(CStr(trvMisiones.SelectedItem.Key), 2))
+    cmdAceptar.Enabled = True
+    Call LoadQuestInfo(mid$(CStr(trvMisiones.SelectedItem.key), 2))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub trvMisiones_Click de frmQuestInfo.frm")
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -363,7 +405,14 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmQuestInfo.frm")
 End Sub
 

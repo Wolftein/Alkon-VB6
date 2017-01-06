@@ -153,6 +153,8 @@ Public punishmentType As Byte
 
 Private Sub btnAccept_Click()
     Call Audio.PlayWave("click.wav")
+On Error GoTo ErrHandler
+  
     
     If cboPunishmentList.ListIndex = -1 Then
         Call MsgBox("Seleccione una pena.")
@@ -170,16 +172,30 @@ Private Sub btnAccept_Click()
     cboPunishmentList.Clear
     
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub btnAccept_Click de frmPunishmentAdm.frm")
 End Sub
 
 Private Sub btnCancel_Click()
     Call Audio.PlayWave("click.wav")
+On Error GoTo ErrHandler
+  
     cboPunishmentList.Clear
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub btnCancel_Click de frmPunishmentAdm.frm")
 End Sub
 
 Private Sub Form_Load()
     Dim i As Integer
+On Error GoTo ErrHandler
+  
         
     For i = 0 To UBound(punishmentList) - 1
         cboPunishmentList.AddItem punishmentList(i).Name
@@ -194,4 +210,9 @@ Private Sub Form_Load()
     
      lblUserToPunish = userToPunish
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmPunishmentAdm.frm")
 End Sub

@@ -47,6 +47,8 @@ Public Sub AddPost(ByVal ForumType As eForumType, ByRef Title As String, ByRef A
 'Last Modify Date: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Foros(ForumType)
         If Sticky Then
@@ -70,6 +72,11 @@ Public Sub AddPost(ByVal ForumType As eForumType, ByRef Title As String, ByRef A
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddPost de clsForum.cls")
 End Sub
 
 Public Sub ClearForums()
@@ -78,6 +85,8 @@ Public Sub ClearForums()
 'Last Modify Date: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Index As Long
     
@@ -141,6 +150,11 @@ Public Sub ClearForums()
         CantStickys(eForumType.ieCAOS) = 0
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClearForums de clsForum.cls")
 End Sub
 
 Public Function GetNroPost(ByVal ForumType As eForumType) As Byte
@@ -149,8 +163,15 @@ Public Function GetNroPost(ByVal ForumType As eForumType) As Byte
 'Last Modify Date: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     GetNroPost = CantPosts(ForumType)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetNroPost de clsForum.cls")
 End Function
 
 Public Function GetNroSticky(ByVal ForumType As eForumType) As Byte
@@ -159,11 +180,20 @@ Public Function GetNroSticky(ByVal ForumType As eForumType) As Byte
 'Last Modify Date: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     GetNroSticky = CantStickys(ForumType)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetNroSticky de clsForum.cls")
 End Function
 
 Private Sub MoveArray(ByVal ForumType As eForumType, ByVal Sticky As Boolean)
+On Error GoTo ErrHandler
+  
 Dim i As Long
 
 With Foros(ForumType)
@@ -181,4 +211,9 @@ With Foros(ForumType)
         Next i
     End If
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveArray de clsForum.cls")
 End Sub

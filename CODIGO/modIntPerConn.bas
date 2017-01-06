@@ -47,12 +47,19 @@ Private Sub Callback(ByVal hwnd As Long, ByVal uMsg As Long, ByVal idEvent As Lo
 'Timer callback function
 '******************************************
     ' Delete timer
+On Error GoTo ErrHandler
+  
     bWaitingForInterval = False
     Call KillTimer(0, hTimer)
     
     
     ' Call target function
     Call CallByName(objTargetObject, sTargetProcName, VbMethod)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Callback de modIntPerConn.bas")
 End Sub
 
 Public Function IntervalAllowConnection(ByVal objObject As Object, _
@@ -62,6 +69,8 @@ Public Function IntervalAllowConnection(ByVal objObject As Object, _
 'Date: 06/06/2014
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     If bWaitingForInterval Then
         Call MsgBox("Conectando con el servidor. Por favor espere.", vbInformation)
     ElseIf RemainingTimeElapsed Then
@@ -70,6 +79,11 @@ Public Function IntervalAllowConnection(ByVal objObject As Object, _
     Else
         Call WaitForInterval(objObject, sCallbackFunction)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervalAllowConnection de modIntPerConn.bas")
 End Function
 
 Private Function IsTimerRunning() As Boolean
@@ -78,7 +92,14 @@ Private Function IsTimerRunning() As Boolean
 'Date: 06/06/2014
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     IsTimerRunning = dwTicks > 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsTimerRunning de modIntPerConn.bas")
 End Function
 
 Private Function RemainingTimeElapsed() As Boolean
@@ -87,12 +108,19 @@ Private Function RemainingTimeElapsed() As Boolean
 'Date: 06/06/2014
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     If dwTicks > 0 Then
         dwRemainingTime = INT_PER_CONNECTION - (GetTickCount() - dwTicks)
         RemainingTimeElapsed = (dwRemainingTime <= 0)
     Else
         RemainingTimeElapsed = True
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RemainingTimeElapsed de modIntPerConn.bas")
 End Function
 
 Public Sub SetFirstAttempt()
@@ -101,7 +129,14 @@ Public Sub SetFirstAttempt()
 'Date: 06/06/2014
 'Initialize counter.
 '******************************************
+On Error GoTo ErrHandler
+  
     dwTicks = GetTickCount()
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetFirstAttempt de modIntPerConn.bas")
 End Sub
 
 Private Sub WaitForInterval(ByVal objObject As Object, ByVal sCallbackFunction As String)
@@ -111,10 +146,17 @@ Private Sub WaitForInterval(ByVal objObject As Object, ByVal sCallbackFunction A
 'Create a new timer with the remainig time as interval.
 'When the time has elapsed, the callback function is called.
 '******************************************
+On Error GoTo ErrHandler
+  
     bWaitingForInterval = True
     
     sTargetProcName = sCallbackFunction
     Set objTargetObject = objObject
     
     hTimer = SetTimer(0, 0, dwRemainingTime, AddressOf Callback)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WaitForInterval de modIntPerConn.bas")
 End Sub

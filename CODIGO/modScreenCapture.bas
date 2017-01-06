@@ -207,6 +207,8 @@ Public Function LoadJPG( _
       ByRef cDib As cDIBSection, _
       ByVal sFile As String _
    ) As Boolean
+On Error GoTo ErrHandler
+  
 Dim tJ As JPEG_CORE_PROPERTIES_VB
 Dim bFile() As Byte
 Dim lR As Long
@@ -277,12 +279,19 @@ Dim lJPGWidth As Long, lJPGHeight As Long
    End If
    
    
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LoadJPG de modScreenCapture.bas")
 End Function
 Public Function LoadJPGFromPtr( _
       ByRef cDib As cDIBSection, _
       ByVal lPtr As Long, _
       ByVal lSize As Long _
    ) As Boolean
+On Error GoTo ErrHandler
+  
 Dim tJ As JPEG_CORE_PROPERTIES_VB
 Dim lR As Long
 Dim lJPGWidth As Long, lJPGHeight As Long
@@ -347,6 +356,11 @@ Dim lJPGWidth As Long, lJPGHeight As Long
       MsgBox "Failed to initialise the IJL library: " & lR, vbExclamation
    End If
    
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LoadJPGFromPtr de modScreenCapture.bas")
 End Function
 
 Public Function SaveJPG( _
@@ -354,6 +368,8 @@ Public Function SaveJPG( _
       ByVal sFile As String, _
       Optional ByVal lQuality As Long = 100 _
    ) As Boolean
+On Error GoTo ErrHandler
+  
 Dim tJ As JPEG_CORE_PROPERTIES_VB
 Dim bFile() As Byte
 Dim lPtr As Long
@@ -440,6 +456,11 @@ Dim lFileSize As Long
    End If
    
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SaveJPG de modScreenCapture.bas")
 End Function
 
 Public Function SaveJPGToPtr( _
@@ -448,6 +469,8 @@ Public Function SaveJPGToPtr( _
       ByRef lBufSize As Long, _
       Optional ByVal lQuality As Long = 90 _
    ) As Boolean
+On Error GoTo ErrHandler
+  
 Dim tJ As JPEG_CORE_PROPERTIES_VB
 Dim lR As Long
 Dim hFile As Long
@@ -503,6 +526,11 @@ Dim hFile As Long
    End If
    
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SaveJPGToPtr de modScreenCapture.bas")
 End Function
 
 Public Sub ScreenCapture(Optional ByVal Autofragshooter As Boolean = False)
@@ -552,6 +580,8 @@ End Sub
 
 Public Function FullScreenCapture(ByVal File As String) As Boolean
 'Medio desprolijo donde pongo la pic, pero es lo que hay por ahora
+On Error GoTo ErrHandler
+  
     Dim c As cDIBSection
     Set c = New cDIBSection
     Dim hdcc As Long
@@ -589,4 +619,9 @@ Public Function FullScreenCapture(ByVal File As String) As Boolean
 
     
     FullScreenCapture = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FullScreenCapture de modScreenCapture.bas")
 End Function

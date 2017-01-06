@@ -28,6 +28,8 @@ Public Function NewChatRoom() As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Crea una nueva sala de chat.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To UBound(ChatRoom)
@@ -39,6 +41,11 @@ Public Function NewChatRoom() As Byte
     
     ReDim Preserve ChatRoom(1 To UBound(ChatRoom) + 1) As clsChatRoom
     NewChatRoom = UBound(ChatRoom)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewChatRoom de modAmigos.bas")
 End Function
 
 Public Sub AddToRoomOwner(ByVal Room As Byte, ByVal FriendIndex As Integer)
@@ -48,11 +55,18 @@ Public Sub AddToRoomOwner(ByVal Room As Byte, ByVal FriendIndex As Integer)
 ' Date      : 18/09/2016
 ' Purpose   : Una negrada para invitar al primer participante porque no puedo tener un array opcional como parametro.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim EmptyInt(0) As Integer
     Dim EmptyByte(0) As Byte
     Dim EmptyName(0) As String
     
     Call WriteAddToRoom(Room, FriendIndex, 0, EmptyInt, EmptyByte, EmptyName)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddToRoomOwner de modAmigos.bas")
 End Sub
 
 Public Sub AgregarAmigo(ByVal FriendIndex As Byte, ByVal FriendName As String, ByVal FriendState As Byte)
@@ -62,6 +76,8 @@ Public Sub AgregarAmigo(ByVal FriendIndex As Byte, ByVal FriendName As String, B
 ' Date      : 18/09/2016
 ' Purpose   : Agrega un amigo a una lista separada para cada eFriendState.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim NewIndex As Byte
     
     Select Case FriendState
@@ -94,6 +110,11 @@ Public Sub AgregarAmigo(ByVal FriendIndex As Byte, ByVal FriendName As String, B
                 End If
             End If
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarAmigo de modAmigos.bas")
 End Sub
 
 Public Sub RemoverAmigo(ByVal FriendIndex As Byte, ByVal FriendState As Byte)
@@ -103,6 +124,8 @@ Public Sub RemoverAmigo(ByVal FriendIndex As Byte, ByVal FriendState As Byte)
 ' Date      : 18/09/2016
 ' Purpose   : Remueve al amigo de la lista correspondiente segun su eFriendState.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     Select Case FriendState
@@ -140,6 +163,11 @@ Public Sub RemoverAmigo(ByVal FriendIndex As Byte, ByVal FriendState As Byte)
             Next I
     End Select
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoverAmigo de modAmigos.bas")
 End Sub
 
 Public Sub SetOnlineStateFriend(ByVal FriendIndex As Byte, ByVal Online As Boolean)
@@ -149,6 +177,8 @@ Public Sub SetOnlineStateFriend(ByVal FriendIndex As Byte, ByVal Online As Boole
 ' Date      : 18/09/2016
 ' Purpose   : Setea el estado de online u offline del amigo.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     Dim FriendListIndex As Byte
     
@@ -167,6 +197,11 @@ Public Sub SetOnlineStateFriend(ByVal FriendIndex As Byte, ByVal Online As Boole
     
     Call frmAmigos.UpdateOnlineState(FriendListIndex, Online)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetOnlineStateFriend de modAmigos.bas")
 End Sub
 
 Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String, ByVal FriendUserIndex As Integer)
@@ -176,6 +211,8 @@ Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String, 
 ' Date      : 18/09/2016
 ' Purpose   : El amigo se retira de todas las salas de chat.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     Dim FSlot As Byte
     Dim FIndex As Byte
@@ -200,6 +237,11 @@ Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String, 
     Next I
     
     Call frmAmigos.UpdateFriendProfile(FIndex, Name)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateFriendProfile de modAmigos.bas")
 End Sub
 
 Public Sub FriendNameLeavesChat(ByVal FriendName As String)
@@ -209,6 +251,8 @@ Public Sub FriendNameLeavesChat(ByVal FriendName As String)
 ' Date      : 18/09/2016
 ' Purpose   : El amigo se retira de todas las salas de chat usando el nombre como identificador.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     Dim FIndex As Byte
     Dim FAmount As Byte
@@ -223,6 +267,11 @@ Public Sub FriendNameLeavesChat(ByVal FriendName As String)
             Next FIndex
         End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FriendNameLeavesChat de modAmigos.bas")
 End Sub
 
 Public Sub FriendLeavesChat(ByVal FriendIndex As Integer)
@@ -232,6 +281,8 @@ Public Sub FriendLeavesChat(ByVal FriendIndex As Integer)
 ' Date      : 18/09/2016
 ' Purpose   : El amigo se retira de todas las salas de chat.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     Dim FIndex As Byte
     Dim FAmount As Byte
@@ -246,6 +297,11 @@ Public Sub FriendLeavesChat(ByVal FriendIndex As Integer)
             Next FIndex
         End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FriendLeavesChat de modAmigos.bas")
 End Sub
 
 Public Sub SendActiveChat(ByVal chat As String)
@@ -255,6 +311,8 @@ Public Sub SendActiveChat(ByVal chat As String)
 ' Date      : 26/09/2016
 ' Purpose   : Envia un mensaje a la sala activa.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     Dim FriendAmount As Byte
     Dim FriendIndex() As Integer
@@ -283,6 +341,11 @@ Public Sub SendActiveChat(ByVal chat As String)
     
     Call ChatRoom(ActiveRoom).AddOwnChat(chat)
     Call WriteFriendChat(chat, FriendAmount, FriendIndex, FriendRoom)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendActiveChat de modAmigos.bas")
 End Sub
 Private Function NewFriendSlot() As Byte
 '---------------------------------------------------------------------------------------
@@ -291,6 +354,8 @@ Private Function NewFriendSlot() As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve un slot vacio en la lista de amigos.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To UBound(Amigos)
@@ -302,6 +367,11 @@ Private Function NewFriendSlot() As Byte
     
     ReDim Preserve Amigos(1 To UBound(Amigos) + 1) As tAmigos
     NewFriendSlot = UBound(Amigos)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewFriendSlot de modAmigos.bas")
 End Function
 
 Private Function NewPendingSlot() As Byte
@@ -311,6 +381,8 @@ Private Function NewPendingSlot() As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve un slot vacio en la lista de amigos pendientes.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To UBound(Amigos)
@@ -322,6 +394,11 @@ Private Function NewPendingSlot() As Byte
     
     ReDim Preserve AmigosPendientes(1 To UBound(AmigosPendientes) + 1) As tAmigos
     NewPendingSlot = UBound(AmigosPendientes)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewPendingSlot de modAmigos.bas")
 End Function
 
 Private Function NewRequestingSlot() As Byte
@@ -331,6 +408,8 @@ Private Function NewRequestingSlot() As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve un slot vacio en la lista de amigos solicitados.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To UBound(Amigos)
@@ -342,6 +421,11 @@ Private Function NewRequestingSlot() As Byte
     
     ReDim Preserve AmigosSolicitados(1 To UBound(AmigosSolicitados) + 1) As tAmigos
     NewRequestingSlot = UBound(AmigosSolicitados)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewRequestingSlot de modAmigos.bas")
 End Function
 
 Public Function SingleChatIndex(ByVal FriendName As String) As Byte
@@ -351,6 +435,8 @@ Public Function SingleChatIndex(ByVal FriendName As String) As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve el room de chat 1 a 1 si es que existe.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To UBound(ChatRoom)
@@ -364,6 +450,11 @@ Public Function SingleChatIndex(ByVal FriendName As String) As Byte
         End If
     Next I
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SingleChatIndex de modAmigos.bas")
 End Function
 
 Public Function GetFriendSlot(ByVal FriendIndex As Byte) As Byte
@@ -373,6 +464,8 @@ Public Function GetFriendSlot(ByVal FriendIndex As Byte) As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve el slot que corresponda al indice de amigo indicado.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To UBound(Amigos)
@@ -381,5 +474,10 @@ Public Function GetFriendSlot(ByVal FriendIndex As Byte) As Byte
             Exit Function
         End If
     Next I
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetFriendSlot de modAmigos.bas")
 End Function
 

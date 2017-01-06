@@ -99,6 +99,8 @@ Public Sub SetResolution(ByVal changeResolution As Boolean)
 ' 03/29/2008: Maraxus - Retrieves current settings storing display depth and frequency for proper restoration.
 ' 03/29/2012: D'Artagnan - New messagebox for changing the resolution.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim lRes As Long
     Dim MidevM As typDevMODE
     Dim CambiarResolucion As Boolean
@@ -146,6 +148,11 @@ Public Sub SetResolution(ByVal changeResolution As Boolean)
     Else
         bNoResChange = True
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetResolution de Resolution.bas")
 End Sub
 
 Public Sub ResetResolution()
@@ -156,6 +163,8 @@ Public Sub ResetResolution()
 'Last Modified By: Juan Martín Sotuyo Dodero (Maraxus)
 ' 03/29/2008: Maraxus - Properly restores display depth and frequency.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim typDevM As typDevMODE
     Dim lRes As Long
     
@@ -173,4 +182,9 @@ Public Sub ResetResolution()
         
         lRes = ChangeDisplaySettings(typDevM, CDS_TEST)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetResolution de Resolution.bas")
 End Sub

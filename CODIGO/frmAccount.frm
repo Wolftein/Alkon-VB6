@@ -276,6 +276,8 @@ Private cBotonSalir As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     
     Dim GrhPath As String
     
@@ -315,26 +317,42 @@ Private Sub LoadButtons()
     '                                GrhPath & "BotonEntrarPersonajeClick.jpg", Me)
     
                                     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAccount.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
-
-
-
+  
 Private Sub cmdExit_Click()
+On Error GoTo ErrHandler
     Call Form_KeyUp(vbKeyEscape, 0)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdExit_Click de frmAccount.frm")
 End Sub
 
 
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+On Error GoTo ErrHandler
+  
     If KeyCode = vbKeyEscape Then
         Me.Visible = False
         Call AccountReset
         frmConnect.Visible = True
         Call frmConnect.txtNombre.SetFocus
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_KeyUp de frmAccount.frm")
 End Sub
 
 Private Sub Form_Load()
@@ -343,12 +361,19 @@ Private Sub Form_Load()
 End Sub
 
 Public Sub imgBorrarPersonaje_Click()
+On Error GoTo ErrHandler
+  
     If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, "imgBorrarPersonaje_Click") Then Exit Sub
         Call frmDeleteCharValidation.Show(vbModal, Me)
         'If MsgBox("¿Eliminar el personaje seleccionado?", vbYesNo) = vbYes Then
         'End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgBorrarPersonaje_Click de frmAccount.frm")
 End Sub
 
 Private Sub imgCambiarContrasena_Click()
@@ -356,6 +381,8 @@ Private Sub imgCambiarContrasena_Click()
 End Sub
 
 Public Sub imgCrearPersonaje_Click()
+On Error GoTo ErrHandler
+  
     If Not IntervalAllowConnection(Me, "imgCrearPersonaje_Click") Then Exit Sub
     
     Dim I As Long
@@ -375,9 +402,16 @@ Public Sub imgCrearPersonaje_Click()
     Else
         Call MsgBox("Has alcanzado el número máximo de personajes.", vbInformation)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrearPersonaje_Click de frmAccount.frm")
 End Sub
 
 Public Sub imgEntrarPersonaje_Click()
+On Error GoTo ErrHandler
+  
     If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, "imgEntrarPersonaje_Click") Then Exit Sub
         
@@ -392,9 +426,16 @@ Public Sub imgEntrarPersonaje_Click()
             Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEntrarPersonaje_Click de frmAccount.frm")
 End Sub
 
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+On Error GoTo ErrHandler
+  
     Dim I As Long
     
     If Acc_Data.Acc_Char_Selected <> Index + 1 And LenB(Acc_Data.Acc_Char(Index + 1).Char_Name) Then
@@ -409,6 +450,11 @@ Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer,
         
         'cmdLog.Enabled = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name <> ""
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPj_MouseUp de frmAccount.frm")
 End Sub
 
 Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
@@ -417,6 +463,8 @@ Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
 'Date: 24/10/2014
 'Draw or remove a rectangle.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim pixelArray As clsPixelArray
     Dim crColor As Long
     Dim I As Long
@@ -446,4 +494,9 @@ Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
     End With
     
     Set pixelArray = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawPictureBorder de frmAccount.frm")
 End Sub

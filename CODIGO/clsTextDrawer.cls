@@ -110,6 +110,8 @@ Public Function InitText(DD As DirectDraw7)
 'Last Modify Date: 07/31/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
 Dim ret As size
 Dim tsize As Integer
@@ -145,6 +147,11 @@ Call ReleaseDC(frmMain.hWnd, hdc)
 
 Set Surface(0) = CreateSurface(0) ' Creo el color Negro
 CantColors = 1
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InitText de clsTextDrawer.cls")
 End Function
 
 Private Function GetTextSurface(color As Long) As DirectDrawSurface7
@@ -153,6 +160,8 @@ Private Function GetTextSurface(color As Long) As DirectDrawSurface7
 'Last Modify Date: 07/31/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 Dim i As Long
 
 For i = 0 To CantColors
@@ -169,6 +178,11 @@ If CantColors < MAX_COLORS Then 'creo la nueva surface
     CantColors = CantColors + 1
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetTextSurface de clsTextDrawer.cls")
 End Function
 
 Private Function CreateSurface(ByVal color As Long) As DirectDrawSurface7
@@ -233,6 +247,8 @@ Public Function DrawText(ByVal X As Long, ByVal Y As Long, ByVal Text As String,
 'Last Modify Date: 07/31/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim i As Integer
     Dim tx As Long
     Dim textSurface As DirectDrawSurface7
@@ -246,6 +262,11 @@ Public Function DrawText(ByVal X As Long, ByVal Y As Long, ByVal Text As String,
             tx = tx + lettersrect(bytestring(i)).Right - lettersrect(bytestring(i)).Left
         Next i
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DrawText de clsTextDrawer.cls")
 End Function
 
 Public Function DrawTextToDC(hdc As Long, Optional FontSize As Long = 13) As Long
@@ -254,6 +275,8 @@ Public Function DrawTextToDC(hdc As Long, Optional FontSize As Long = 13) As Lon
 'Last Modify Date: 07/31/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
 'Forma alternativa de dibujar texto con GDI
 'La forma de usarla es llamando a la funcion AddText de ahi abajo
@@ -298,6 +321,11 @@ If oldFont <> 0 Then Call SelectObject(hdc, oldFont)
 DeleteObject lngFont
 
 DrawTextToDC = 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DrawTextToDC de clsTextDrawer.cls")
 End Function
 
 Public Function AddText(xPos As Integer, yPos As Integer, fontcolor As Long, strText As String, Optional centered As Boolean = False) As Long
@@ -306,6 +334,8 @@ Public Function AddText(xPos As Integer, yPos As Integer, fontcolor As Long, str
 'Last Modify Date: 07/31/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
 If strText <> "" Then
     If xPos > 120 And xPos < 799 And yPos > 246 And yPos < 668 Then 'te la hago corta, mas alla de esto no lo veo.
@@ -325,6 +355,11 @@ If strText <> "" Then
     End If
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AddText de clsTextDrawer.cls")
 End Function
 
 Private Sub Class_Terminate()
@@ -333,6 +368,8 @@ Private Sub Class_Terminate()
 'Last Modify Date: 07/31/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
 Dim i As Long
 
@@ -340,6 +377,11 @@ For i = 0 To CantColors
     Set Surface(i) = Nothing
 Next i
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsTextDrawer.cls")
 End Sub
 
 Public Function DrawDice(Optional refresh As Boolean = True) As Long
@@ -348,6 +390,8 @@ Public Function DrawDice(Optional refresh As Boolean = True) As Long
 'Last Modify Date: 07/31/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim i As Long
     Dim hdc As Long
@@ -393,6 +437,11 @@ Public Function DrawDice(Optional refresh As Boolean = True) As Long
     DeleteObject lngFont
     ReleaseDC frmCrearPersonaje.hWnd, hdc
   
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DrawDice de clsTextDrawer.cls")
 End Function
 
 Public Property Get SentPaint() As Boolean

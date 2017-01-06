@@ -68,7 +68,7 @@ Option Base 0
 ' @see      MainNode
 '
 
-Private Type ChildNode
+Private Type childNode
     key As String
     value As String
 End Type
@@ -84,7 +84,7 @@ End Type
 
 Private Type MainNode
     Name As String
-    values() As ChildNode
+    values() As childNode
     numValues As Integer
 End Type
 
@@ -105,6 +105,7 @@ Private Sub Class_Initialize()
 'Last Modify Date: 5/01/2006
 '
 '**************************************************************
+  
 End Sub
 
 ''
@@ -117,18 +118,25 @@ Private Sub Class_Terminate()
 'Last Modify Date: 5/01/2006
 '
 '**************************************************************
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
     
     'Clean up
     If MainNodes Then
-        For i = 1 To MainNodes - 1
-            Erase fileData(i).values
-        Next i
+        For I = 1 To MainNodes - 1
+            Erase fileData(I).values
+        Next I
         
         Erase fileData
     End If
     
     MainNodes = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsIniManager.cls")
 End Sub
 
 ''
@@ -143,8 +151,10 @@ Public Sub Initialize(ByVal File As String)
 'Last Modify Date: 27/07/2006
 'Opens the requested file and loads it's data into memory
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim handle As Integer
-    Dim Text As String
+    Dim text As String
     Dim Pos As Long
     
     'Prevent memory losses if we are attempting to reload a file....
@@ -156,34 +166,34 @@ Public Sub Initialize(ByVal File As String)
     Open File For Input As handle
     
     Do Until EOF(handle)
-        Line Input #handle, Text
+        Line Input #handle, text
         
         'Is it null??
-        If Len(Text) Then
+        If Len(text) Then
             'If it starts with '[' it is a main node or nothing (GetPrivateProfileStringA works this way), otherwise it's a value
-            If Left$(Text, 1) = "[" Then
+            If Left$(text, 1) = "[" Then
                 'If it has an ending ']' it's a main node, otherwise it's nothing
-                Pos = InStr(2, Text, "]")
+                Pos = InStr(2, text, "]")
                 If Pos Then
                     'Add a main node
                     ReDim Preserve fileData(MainNodes) As MainNode
                     
-                    fileData(MainNodes).Name = UCase$(Trim$(mid$(Text, 2, Pos - 2)))
+                    fileData(MainNodes).Name = UCase$(Trim$(mid$(text, 2, Pos - 2)))
                     
                     MainNodes = MainNodes + 1
                 End If
             Else
                 'So it's a value. Check if it has a '=', otherwise it's nothing
-                Pos = InStr(2, Text, "=")
+                Pos = InStr(2, text, "=")
                 If Pos Then
                     'Is it under any main node??
                     If MainNodes Then
                         With fileData(MainNodes - 1)
                             'Add it to the main node's value
-                            ReDim Preserve .values(.numValues) As ChildNode
+                            ReDim Preserve .values(.numValues) As childNode
                             
-                            .values(.numValues).value = Right$(Text, Len(Text) - Pos)
-                            .values(.numValues).key = UCase$(Left$(Text, Pos - 1))
+                            .values(.numValues).value = Right$(text, Len(text) - Pos)
+                            .values(.numValues).key = UCase$(Left$(text, Pos - 1))
                             
                             .numValues = .numValues + 1
                         End With
@@ -195,18 +205,23 @@ Public Sub Initialize(ByVal File As String)
     
     Close handle
     
-    Dim i As Long
+    Dim I As Long
     
     If MainNodes Then
         'Sort main nodes to allow binary search
         Call SortMainNodes(0, MainNodes - 1)
         
         'Sort values of each node to allow binary search
-        For i = 0 To MainNodes - 1
-            If fileData(i).numValues Then _
-                Call SortChildNodes(fileData(i), 0, fileData(i).numValues - 1)
-        Next i
+        For I = 0 To MainNodes - 1
+            If fileData(I).numValues Then _
+                Call SortChildNodes(fileData(I), 0, fileData(I).numValues - 1)
+        Next I
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsIniManager.cls")
 End Sub
 
 ''
@@ -226,7 +241,9 @@ Private Sub SortChildNodes(ByRef Node As MainNode, ByVal First As Integer, ByVal
     Dim min As Integer      'First item in the list
     Dim max As Integer      'Last item in the list
     Dim comp As String      'Item used to compare
-    Dim temp As ChildNode
+On Error GoTo ErrHandler
+  
+    Dim temp As childNode
     
     min = First
     max = Last
@@ -253,6 +270,11 @@ Private Sub SortChildNodes(ByRef Node As MainNode, ByVal First As Integer, ByVal
     
     If First < max Then SortChildNodes Node, First, max
     If min < Last Then SortChildNodes Node, min, Last
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SortChildNodes de clsIniManager.cls")
 End Sub
 
 ''
@@ -271,6 +293,8 @@ Private Sub SortMainNodes(ByVal First As Integer, ByVal Last As Integer)
     Dim min As Integer      'First item in the list
     Dim max As Integer      'Last item in the list
     Dim comp As String      'Item used to compare
+On Error GoTo ErrHandler
+  
     Dim temp As MainNode
     
     min = First
@@ -296,6 +320,11 @@ Private Sub SortMainNodes(ByVal First As Integer, ByVal Last As Integer)
     
     If First < max Then SortMainNodes First, max
     If min < Last Then SortMainNodes min, Last
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SortMainNodes de clsIniManager.cls")
 End Sub
 
 ''
@@ -311,19 +340,26 @@ Public Function GetValue(ByVal Main As String, ByVal key As String) As String
 'Last Modify Date: 5/01/2006
 'Returns a value if the key and main node exist, or a nullstring otherwise
 '**************************************************************
-    Dim i As Long
-    Dim j As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
+    Dim J As Long
     
     'Search for the main node
-    i = FindMain(UCase$(Main))
+    I = FindMain(UCase$(Main))
     
-    If i >= 0 Then
+    If I >= 0 Then
         'If valid, binary search among keys
-        j = FindKey(fileData(i), UCase$(key))
+        J = FindKey(fileData(I), UCase$(key))
         
         'If we found it we return it
-        If j >= 0 Then GetValue = fileData(i).values(j).value
+        If J >= 0 Then GetValue = fileData(I).values(J).value
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetValue de clsIniManager.cls")
 End Function
 
 ''
@@ -339,23 +375,30 @@ Public Sub ChangeValue(ByVal Main As String, ByVal key As String, ByVal value As
 'Last Modify Date: 27/05/2009
 'If the key and main node exist, changes the value
 '**************************************************************
-    Dim i As Long
-    Dim j As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
+    Dim J As Long
     
     'Search for the main node
-    i = FindMain(UCase$(Main))
+    I = FindMain(UCase$(Main))
     
-    If i < 0 Then i = AddNode(Main)
+    If I < 0 Then I = AddNode(Main)
     
     'If valid, binary search among keys
-    j = FindKey(fileData(i), UCase$(key))
+    J = FindKey(fileData(I), UCase$(key))
     
-    If j < 0 Then
+    If J < 0 Then
         Call AddKey(Main, key, value)
     Else
         'If we found it we change it
-        fileData(i).values(j).value = value
+        fileData(I).values(J).value = value
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ChangeValue de clsIniManager.cls")
 End Sub
 
 ''
@@ -372,6 +415,8 @@ Private Function FindKey(ByRef Node As MainNode, ByVal key As String) As Long
 'Returns the index of the value which key matches the requested one,
 'or the negation of the position were it should be if not found
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim min As Long
     Dim max As Long
     Dim mid As Long
@@ -396,6 +441,11 @@ Private Function FindKey(ByRef Node As MainNode, ByVal key As String) As Long
     'Not found, return the negation of the position where it should be
     '(all higher values are to the right of the list and lower values are to the left)
     FindKey = Not min
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FindKey de clsIniManager.cls")
 End Function
 
 ''
@@ -411,6 +461,8 @@ Private Function FindMain(ByVal Name As String) As Long
 'Returns the index of the MainNode which name matches the requested one,
 'or the negation of the position were it should be if not found
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim min As Long
     Dim max As Long
     Dim mid As Long
@@ -435,6 +487,11 @@ Private Function FindMain(ByVal Name As String) As Long
     'Not found, return the negation of the position where it should be
     '(all higher values are to the right of the list and lower values are to the left)
     FindMain = Not min
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FindMain de clsIniManager.cls")
 End Function
 
 ''
@@ -449,7 +506,14 @@ Public Function KeyExists(ByVal Name As String) As Boolean
 'Last Modify Date: 04/01/2008
 'Returns true of the key exists, false otherwise.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     KeyExists = FindMain(UCase$(Name)) >= 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function KeyExists de clsIniManager.cls")
 End Function
 
 Private Function AddNode(ByRef Name As String) As Long
@@ -458,7 +522,9 @@ Private Function AddNode(ByRef Name As String) As Long
 'Last Modify Date: 10/10/2010
 '
 '**************************************************************
-Dim i As Long
+On Error GoTo ErrHandler
+  
+Dim I As Long
 Dim MainPos As Long
 
 Name = UCase$(Name)
@@ -467,12 +533,12 @@ Name = UCase$(Name)
 ReDim Preserve fileData(MainNodes) As MainNode
 
 If MainNodes Then
-    i = MainNodes - 1
+    I = MainNodes - 1
     MainPos = Not FindMain(Name)
     
-    Do While i >= MainPos
-        fileData(i + 1) = fileData(i)
-        i = i - 1
+    Do While I >= MainPos
+        fileData(I + 1) = fileData(I)
+        I = I - 1
     Loop
     
     fileData(MainPos).numValues = 0
@@ -484,6 +550,11 @@ fileData(MainPos).Name = Name
 MainNodes = MainNodes + 1
 
 AddNode = MainPos
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddNode de clsIniManager.cls")
 End Function
 
 Private Function AddKey(ByRef Main As String, ByRef key As String, Optional ByRef value As String = vbNullString) As Long
@@ -492,9 +563,11 @@ Private Function AddKey(ByRef Main As String, ByRef key As String, Optional ByRe
 'Last Modify Date: 10/10/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 Dim MainPos As Long
 Dim KeyPos As Long
-Dim i As Long
+Dim I As Long
 
 Main = UCase$(Main)
 key = UCase$(key)
@@ -505,15 +578,15 @@ If MainPos < 0 Then MainPos = AddNode(Main)
 
 With fileData(MainPos)
     'Add it to the main node's value
-    ReDim Preserve .values(.numValues) As ChildNode
+    ReDim Preserve .values(.numValues) As childNode
     
     If .numValues > 0 Then
-        i = .numValues - 1
+        I = .numValues - 1
         KeyPos = Not FindKey(fileData(MainPos), key)
         
-        Do While i >= KeyPos
-            .values(i + 1) = .values(i)
-            i = i - 1
+        Do While I >= KeyPos
+            .values(I + 1) = .values(I)
+            I = I - 1
         Loop
     End If
     
@@ -524,6 +597,11 @@ With fileData(MainPos)
 End With
 
 AddKey = KeyPos
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddKey de clsIniManager.cls")
 End Function
 
 Public Sub DumpFile(ByRef File As String)
@@ -532,25 +610,32 @@ Public Sub DumpFile(ByRef File As String)
 'Last Modify Date: 10/10/2010
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 Dim hFile As Integer
-Dim i As Long
-Dim j As Long
+Dim I As Long
+Dim J As Long
 
 hFile = FreeFile()
 
 Open File For Output As hFile
 
-    For i = 0 To MainNodes - 1
-        With fileData(i)
+    For I = 0 To MainNodes - 1
+        With fileData(I)
             Print #hFile, "[" & .Name & "]"
             
-            For j = 0 To .numValues - 1
-                Print #hFile, .values(j).key & "=" & .values(j).value
-            Next j
+            For J = 0 To .numValues - 1
+                Print #hFile, .values(J).key & "=" & .values(J).value
+            Next J
             
             Print #hFile, ""
         End With
-    Next i
+    Next I
     
 Close hFile
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DumpFile de clsIniManager.cls")
 End Sub

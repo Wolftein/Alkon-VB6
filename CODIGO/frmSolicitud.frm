@@ -111,22 +111,38 @@ Public LastButtonPressed As clsGraphicalButton
 Dim CName As String
 
 Public Sub RecieveSolicitud(ByVal GuildName As String)
+On Error GoTo ErrHandler
+  
 
     CName = GuildName
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecieveSolicitud de frmSolicitud.frm")
 End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanSolicitud.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmSolicitud.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -144,6 +160,11 @@ Private Sub LoadButtons()
     Call cBotonEnviar.Initialize(imgEnviar, GrhPath & "BotonClanSolicitudEnviar.jpg", _
                                     GrhPath & "BotonClanSolicitudEnviarRollover.jpg", _
                                     GrhPath & "BotonClanSolicitudEnviarClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmSolicitud.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -159,14 +180,28 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub imgEnviar_Click()
-    Call WriteGuildRequestMembership(CName, Replace(Replace(Text1.Text, ",", ";"), vbCrLf, "º"))
+On Error GoTo ErrHandler
+  
+    Call WriteGuildRequestMembership(CName, Replace(Replace(text1.text, ",", ";"), vbCrLf, "º"))
 
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEnviar_Click de frmSolicitud.frm")
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmSolicitud.frm")
 End Sub
 
 Private Sub Text1_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

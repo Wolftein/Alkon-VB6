@@ -318,6 +318,8 @@ End Sub
 
 Private Sub Form_Activate()
     'On Error Resume Next
+On Error GoTo ErrHandler
+  
     
     If ServersRecibidos Then
         If CurServer <> 0 Then
@@ -328,6 +330,11 @@ Private Sub Form_Activate()
             PortTxt = PuertoDelServidor
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Activate de frmConnect.frm")
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -337,6 +344,8 @@ End Sub
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
 
 'Make Server IP and Port box visible
+On Error GoTo ErrHandler
+  
 If KeyCode = vbKeyI And Shift = vbCtrlMask Then
     
     'Port
@@ -353,10 +362,17 @@ If KeyCode = vbKeyI And Shift = vbCtrlMask Then
     Exit Sub
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_KeyUp de frmConnect.frm")
 End Sub
 
 Private Sub Form_Load()
     '[CODE 002]:MatuX
+On Error GoTo ErrHandler
+  
     EngineRun = False
     '[END]
     
@@ -384,10 +400,17 @@ Private Sub Form_Load()
     
     IPTxt.text = IPdelServidor
     PortTxt.text = PuertoDelServidor
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmConnect.frm")
 End Sub
 
 Private Sub CheckLicenseAgreement()
     'Recordatorio para cumplir la licencia, por si borrás el Boton sin leer el code...
+On Error GoTo ErrHandler
+  
     Dim I As Long
     
     For I = 0 To Me.Controls.Count - 1
@@ -401,9 +424,16 @@ Private Sub CheckLicenseAgreement()
                 "Argentum Online es libre, es de todos. Mantengamoslo así. Si tanto te gusta el juego y querés los cambios que hacemos nosotros, compartí los tuyos. Es un cambio justo. Si no estás de acuerdo, no uses nuestro código, pues nadie te obliga o bien utiliza una versión anterior a la 0.12.0.", vbCritical Or vbApplicationModal
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckLicenseAgreement de frmConnect.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     
     Dim GrhPath As String
     
@@ -443,6 +473,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonConectarseClick.jpg", Me)
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmConnect.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -450,6 +485,8 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Public Sub CheckServers()
+On Error GoTo ErrHandler
+  
     If ServersRecibidos Then
         If Not IsIp(IPTxt) And CurServer <> 0 Then
             If MsgBox("Atencion, está intentando conectarse a un servidor no oficial, NoLand Studios no se hace responsable de los posibles problemas que estos servidores presenten. ¿Desea continuar?", vbYesNo) = vbNo Then
@@ -467,6 +504,11 @@ Public Sub CheckServers()
     CurServer = 0
     IPdelServidor = IPTxt
     PuertoDelServidor = PortTxt
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckServers de frmConnect.frm")
 End Sub
 
 
@@ -493,12 +535,21 @@ Private Sub imgCodigoFuente_Click()
 'cambios que hacemos nosotros, compartí los tuyos. Es un cambio justo. Si no estás de acuerdo,
 'no uses nuestro código, pues nadie te obliga o bien utiliza una versión anterior a la 0.12.0.
 '***********************************
+On Error GoTo ErrHandler
+  
     Call ShellExecute(0, "Open", "https://sourceforge.net/project/downloading.php?group_id=67718&filename=AOServerSrc0.12.2.zip&a=42868900", "", App.path, SW_SHOWNORMAL)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCodigoFuente_Click de frmConnect.frm")
 End Sub
 
 Public Sub imgConectarse_Click()
     If Not ValidInput(txtNombre.text, txtPasswd.text) Then
+On Error GoTo ErrHandler
+  
         Call MsgBox("Ingrese los datos de autenticación de su cuenta.")
         Exit Sub
     End If
@@ -550,11 +601,18 @@ Public Sub imgConectarse_Click()
     
         End If
     #End If ' ACCOUNT
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgConectarse_Click de frmConnect.frm")
 End Sub
 
 Public Sub imgCrearCuenta_Click()
     If Not IntervalAllowConnection(Me, "imgCrearCuenta_Click") Then Exit Sub
     
+On Error GoTo ErrHandler
+  
     Call CheckServers
     
 #If Account = 1 Then
@@ -580,10 +638,21 @@ Public Sub imgCrearCuenta_Click()
     frmMain.Winsock1.Connect CurServerIp, CurServerPort
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrearCuenta_Click de frmConnect.frm")
 End Sub
-
+  
 Private Sub imgManual_Click()
+On Error GoTo ErrHandler
     Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com/", "", App.path, SW_SHOWNORMAL)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgManual_Click de frmConnect.frm")
 End Sub
 
 Private Sub imgRecuperar_Click()
@@ -598,7 +667,13 @@ errH:
 End Sub
 
 Private Sub imgReglamento_Click()
+On Error GoTo ErrHandler
     Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/reglamento.html", "", App.path, SW_SHOWNORMAL)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgReglamento_Click de frmConnect.frm")
 End Sub
 
 Private Sub imgSalir_Click()
@@ -606,36 +681,69 @@ Private Sub imgSalir_Click()
 End Sub
 
 Private Sub imgServArgentina_Click()
+On Error GoTo ErrHandler
     Call Audio.PlayWave(SND_CLICK)
     IPTxt.text = IPdelServidor
+
     PortTxt.text = PuertoDelServidor
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgServArgentina_Click de frmConnect.frm")
 End Sub
 
 Private Sub imgTeclas_Click()
     Load frmKeypad
+On Error GoTo ErrHandler
+  
     frmKeypad.Show vbModal
     Unload frmKeypad
     txtPasswd.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTeclas_Click de frmConnect.frm")
 End Sub
-
+  
 Private Sub imgVerForo_Click()
+On Error GoTo ErrHandler
     Call ShellExecute(0, "Open", "http://foro.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgVerForo_Click de frmConnect.frm")
 End Sub
 
 Private Sub txtPasswd_KeyDown(KeyCode As Integer, Shift As Integer)
+On Error GoTo ErrHandler
     If KeyCode = vbKeyReturn Then
         KeyCode = 0
         imgConectarse_Click
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtPasswd_KeyDown de frmConnect.frm")
 End Sub
 
 Private Sub WebAuxiliar_BeforeNavigate2(ByVal pDisp As Object, URL As Variant, flags As Variant, TargetFrameName As Variant, PostData As Variant, Headers As Variant, Cancel As Boolean)
     
+On Error GoTo ErrHandler
+  
     If InStr(1, URL, "3dgames") <> 0 Then
         Call ShellExecute(hwnd, "open", URL, vbNullString, vbNullString, SW_SHOWNORMAL)
         Cancel = True
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WebAuxiliar_BeforeNavigate2 de frmConnect.frm")
 End Sub
 
 'Private Sub webNoticias_NavigateError(ByVal pDisp As Object, URL As Variant, Frame As Variant, StatusCode As Variant, Cancel As Boolean)

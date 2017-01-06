@@ -130,6 +130,8 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
         
@@ -137,9 +139,16 @@ Private Sub Form_Load()
     
     Call LoadButtons
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildAdm.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -158,6 +167,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonListaClanesDetalleRollover.jpg", _
                                     GrhPath & "BotonListaClanesDetalleClick.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmGuildAdm.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -177,28 +191,51 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmGuildAdm.frm")
 End Sub
 
 Private Sub imgDetalles_Click()
+On Error GoTo ErrHandler
+  
     frmGuildBrief.EsLeader = False
 
     Call WriteGuildRequestDetails(guildslist.List(guildslist.ListIndex))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDetalles_Click de frmGuildAdm.frm")
 End Sub
 
 Private Sub txtBuscar_Change()
-    Call FiltrarListaClanes(txtBuscar.Text)
+    Call FiltrarListaClanes(txtBuscar.text)
 End Sub
 
 Private Sub txtBuscar_GotFocus()
+On Error GoTo ErrHandler
+  
     With txtBuscar
         .SelStart = 0
-        .SelLength = Len(.Text)
+        .SelLength = Len(.text)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtBuscar_GotFocus de frmGuildAdm.frm")
 End Sub
 
 Public Sub FiltrarListaClanes(ByRef sCompare As String)
+On Error GoTo ErrHandler
+  
 
     Dim lIndex As Long
     
@@ -222,4 +259,9 @@ Public Sub FiltrarListaClanes(ByRef sCompare As String)
         End With
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FiltrarListaClanes de frmGuildAdm.frm")
 End Sub

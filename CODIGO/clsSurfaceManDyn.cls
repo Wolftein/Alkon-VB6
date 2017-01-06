@@ -93,8 +93,15 @@ Private Sub Class_Initialize()
 'Last Modify Date: 3/06/2006
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     usedBytes = 0
     maxBytesToUse = MIN_MEMORY_TO_USE
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsSurfaceManDyn.cls")
 End Sub
 
 Private Sub Class_Terminate()
@@ -103,6 +110,8 @@ Private Sub Class_Terminate()
 'Last Modify Date: 3/06/2006
 'Clean up
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     Dim J As Long
     
@@ -117,6 +126,11 @@ Private Sub Class_Terminate()
             Erase .SurfaceEntry
         End With
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsSurfaceManDyn.cls")
 End Sub
 
 Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMemory As Boolean, ByVal graphicPath As String, Optional ByVal maxMemoryUsageInMb As Long = -1)
@@ -125,6 +139,8 @@ Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMem
 'Last Modify Date: 3/06/2006
 'Initializes the manager
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Set DirectDraw = DD
     
     useVideoMemory = videoMemory
@@ -138,6 +154,11 @@ Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMem
     Else
         maxBytesToUse = maxMemoryUsageInMb * BYTES_PER_MB
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub clsSurfaceManager_Initialize de clsSurfaceManDyn.cls")
 End Sub
 
 Private Property Get clsSurfaceManager_Surface(ByVal fileIndex As Long) As DirectDrawSurface7
@@ -264,6 +285,8 @@ Private Function RemoveLRU() As Boolean
 'Last Modify Date: 3/06/2006
 'Removes the Least Recently Used surface to make some room for new ones
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LRUi As Long
     Dim LRUj As Long
     Dim LRUtime As Long
@@ -312,4 +335,9 @@ Private Function RemoveLRU() As Boolean
         'Update the used bytes
         usedBytes = usedBytes - ddsd.lHeight * ddsd.lPitch
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RemoveLRU de clsSurfaceManDyn.cls")
 End Function

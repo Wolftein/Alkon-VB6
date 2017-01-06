@@ -35,14 +35,14 @@ Attribute VB_Name = "modMusicHook"
 
 Option Explicit
 
-Private Declare Function CallWindowProc Lib "user32" Alias "CallWindowProcA" ( _
+Private Declare Function CallWindowProc Lib "User32" Alias "CallWindowProcA" ( _
     ByVal lpPrevWndFunc As Long, _
     ByVal hwnd As Long, _
     ByVal msg As Long, _
     ByVal wParam As Long, _
     ByVal lParam As Long) As Long
 
-Private Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" ( _
+Private Declare Function SetWindowLong Lib "User32" Alias "SetWindowLongA" ( _
     ByVal hwnd As Long, _
     ByVal nIndex As Long, _
     ByVal dwNewLong As Long) As Long
@@ -68,7 +68,14 @@ Public Sub DelMusicHook()
 'Last Modification: 31/03/2012
 'Remove music hook
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call SetWindowLong(frmMain.hwnd, GWL_WNDPROC, lpPrevWndProc)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DelMusicHook de modMusicHook.bas")
 End Sub
 
 Private Function WindowProc(ByVal hwnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
@@ -77,6 +84,8 @@ Private Function WindowProc(ByVal hwnd As Long, ByVal uMsg As Long, ByVal wParam
 'Last Modification: 31/03/2012
 'Detect when app loose focus and stop music
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If uMsg = WM_ACTIVATEAPP Then
         If wParam = 0 Then ' Loose focus
@@ -88,4 +97,9 @@ Private Function WindowProc(ByVal hwnd As Long, ByVal uMsg As Long, ByVal wParam
     End If
 
     WindowProc = CallWindowProc(lpPrevWndProc, hwnd, uMsg, wParam, lParam)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WindowProc de modMusicHook.bas")
 End Function

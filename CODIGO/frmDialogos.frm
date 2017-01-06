@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmDialogos 
    BorderStyle     =   0  'None
    Caption         =   "Dialogos"
@@ -172,6 +172,8 @@ Private b_selected As Byte
 Private Sub Form_Load()
 
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -188,9 +190,16 @@ Private Sub Form_Load()
     
     Call LoadButtons
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmDialogos.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -233,11 +242,23 @@ Private Sub LoadButtons()
         Set imgOption(lOption).Picture = picOptionInactive
         imgOption(lOption).MouseIcon = picMouseIcon
     Next lOption
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmDialogos.frm")
 End Sub
 
 Private Sub b_Change()
     lblPrueba.BackColor = RGB(r.value, g.value, b.value)
+On Error GoTo ErrHandler
+  
     b_selected = b.value
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub b_Change de frmDialogos.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -245,11 +266,12 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub Image1_Click()
-
 End Sub
 
 Private Sub imgAceptar_Click()
     'hace un "actualizar" antes de cerrarlo
+On Error GoTo ErrHandler
+  
     ColoresDialogos(indice).r = r_selected
     ColoresDialogos(indice).g = g_selected
     ColoresDialogos(indice).b = b_selected
@@ -258,6 +280,11 @@ Private Sub imgAceptar_Click()
     Call GrabarColores
     
     Unload frmDialogos
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmDialogos.frm")
 End Sub
 
 Private Sub imgAplicar_Click()
@@ -268,6 +295,8 @@ End Sub
 
 Private Sub imgOption_Click(Index As Integer)
     
+On Error GoTo ErrHandler
+  
     If Index <> indice Then
         Set imgOption(indice).Picture = picOptionInactive
         Set imgOption(Index).Picture = picOptionActive
@@ -277,6 +306,11 @@ Private Sub imgOption_Click(Index As Integer)
     g.value = ColoresDialogos(Index).g
     b.value = ColoresDialogos(Index).b
     indice = Index
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgOption_Click de frmDialogos.frm")
 End Sub
 
 Private Sub imgPorDefecto_Click()
@@ -284,11 +318,20 @@ Private Sub imgPorDefecto_Click()
 End Sub
 
 Private Sub imgSalir_Click()
+On Error GoTo ErrHandler
+  
     Call CargarColores
     Unload frmDialogos
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSalir_Click de frmDialogos.frm")
 End Sub
 
 Private Sub imgTodosPorDefecto_Click()
+On Error GoTo ErrHandler
+  
     Call TodosPorDefecto
     
     r.value = ColoresDialogos(indice).r
@@ -296,59 +339,99 @@ Private Sub imgTodosPorDefecto_Click()
     b.value = ColoresDialogos(indice).b
     
     lblPrueba.BackColor = RGB(r.value, g.value, b.value)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTodosPorDefecto_Click de frmDialogos.frm")
 End Sub
 
 Private Sub g_Change()
+On Error GoTo ErrHandler
+  
     lblPrueba.BackColor = RGB(r.value, g.value, b.value)
     g_selected = g.value
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub g_Change de frmDialogos.frm")
 End Sub
 
 Private Sub r_Change()
+On Error GoTo ErrHandler
+  
     lblPrueba.BackColor = RGB(r.value, g.value, b.value)
     r_selected = r.value
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub r_Change de frmDialogos.frm")
 End Sub
 
-Private Sub PorDefecto(ByVal i As Byte)
+Private Sub PorDefecto(ByVal I As Byte)
+On Error GoTo ErrHandler
+  
     Dim archivoC As String
     archivoC = App.path & "\init\DialogosBACKUP.dat"
     
-    ColoresDialogos(i).r = CByte(GetVar(archivoC, CStr(i), "R"))
+    ColoresDialogos(I).r = CByte(GetVar(archivoC, CStr(I), "R"))
     
-    ColoresDialogos(i).g = CByte(GetVar(archivoC, CStr(i), "G"))
+    ColoresDialogos(I).g = CByte(GetVar(archivoC, CStr(I), "G"))
    
-    ColoresDialogos(i).b = CByte(GetVar(archivoC, CStr(i), "B"))
+    ColoresDialogos(I).b = CByte(GetVar(archivoC, CStr(I), "B"))
 
     
-    r.value = ColoresDialogos(i).r
-    g.value = ColoresDialogos(i).g
-    b.value = ColoresDialogos(i).b
+    r.value = ColoresDialogos(I).r
+    g.value = ColoresDialogos(I).g
+    b.value = ColoresDialogos(I).b
     
-    r_selected = ColoresDialogos(i).r
-    g_selected = ColoresDialogos(i).g
-    b_selected = ColoresDialogos(i).b
+    r_selected = ColoresDialogos(I).r
+    g_selected = ColoresDialogos(I).g
+    b_selected = ColoresDialogos(I).b
     
     lblPrueba.BackColor = RGB(r.value, g.value, b.value)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PorDefecto de frmDialogos.frm")
 End Sub
 
 Private Sub TodosPorDefecto()
+On Error GoTo ErrHandler
+  
 
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To MAXCOLORESDIALOGOS
-        Call PorDefecto(i)
-    Next i
+    For I = 1 To MAXCOLORESDIALOGOS
+        Call PorDefecto(I)
+    Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TodosPorDefecto de frmDialogos.frm")
 End Sub
 
 Private Sub GrabarColores()
+On Error GoTo ErrHandler
+  
     Dim archivoC As String
-    Dim i As Byte
+    Dim I As Byte
     archivoC = App.path & "\init\Dialogos.dat"
     
-    For i = 1 To MAXCOLORESDIALOGOS
-        Call WriteVar(archivoC, i, "R", ColoresDialogos(i).r)
-        Call WriteVar(archivoC, i, "G", ColoresDialogos(i).g)
-        Call WriteVar(archivoC, i, "B", ColoresDialogos(i).b)
-    Next i
+    For I = 1 To MAXCOLORESDIALOGOS
+        Call WriteVar(archivoC, I, "R", ColoresDialogos(I).r)
+        Call WriteVar(archivoC, I, "G", ColoresDialogos(I).g)
+        Call WriteVar(archivoC, I, "B", ColoresDialogos(I).b)
+    Next I
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GrabarColores de frmDialogos.frm")
 End Sub

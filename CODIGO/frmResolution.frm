@@ -53,10 +53,19 @@ Public imgTemp As Picture
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaResolucion.jpg")
     checked = False
+On Error GoTo ErrHandler
+  
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmResolution.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
 
     GrhPath = DirInterfaces & SELECTED_UI
@@ -80,20 +89,34 @@ Private Sub LoadButtons()
     Call LastButtonPressed.SoundEnabled(False)
                                                                
     Set imgTemp = LoadPicture(GrhPath & "BotonCheckbox.jpg")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmResolution.frm")
 End Sub
 
 Private Sub imgCheck_Click()
     checked = Not checked
+On Error GoTo ErrHandler
+  
     
     If checked Then
         imgCheck.Picture = imgTemp
     Else
         Set imgCheck.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCheck_Click de frmResolution.frm")
 End Sub
 
 Private Sub SetOption(ByVal bFullScreen As Boolean)
     'Set resolution before the loading form is displayed, therefore it will be centered.
+On Error GoTo ErrHandler
+  
     If checked Then
         Config_Inicio.CheckedResolution = True ' Next time client will not check resolution.
         Config_Inicio.SavedResolution = bFullScreen
@@ -103,6 +126,11 @@ Private Sub SetOption(ByVal bFullScreen As Boolean)
     Call Resolution.SetResolution(bFullScreen)
     Call StartGame
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetOption de frmResolution.frm")
 End Sub
 
 Private Sub imgNo_Click()

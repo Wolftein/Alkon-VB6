@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
 Begin VB.Form frmGuildWar 
    BorderStyle     =   0  'None
    ClientHeight    =   4635
@@ -183,12 +183,25 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-Private Sub Accept_Click()
-    Call WriteAccept_desafio
-End Sub
 
+Private Sub Accept_Click()
+On Error GoTo ErrHandler
+    Call WriteAccept_desafio
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Accept_Click de frmGuildWar.frm")
+End Sub
+  
 Private Sub Close_Click()
+On Error GoTo ErrHandler
     Call WriteCancel_desafio
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Close_Click de frmGuildWar.frm")
 End Sub
 
 Private Sub Confirm_Click()
@@ -201,29 +214,36 @@ Private Sub SendTxt_Change()
 'Author: Unknown
 'Last Modify Date: 03/10/2009
 '**************************************************************
-    If Len(SendTxt.Text) > 160 Then
+On Error GoTo ErrHandler
+  
+    If Len(SendTxt.text) > 160 Then
         Text_War = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim i As Long
+        Dim I As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For i = 1 To Len(SendTxt.Text)
-            CharAscii = Asc(mid$(SendTxt.Text, i, 1))
+        For I = 1 To Len(SendTxt.text)
+            CharAscii = Asc(mid$(SendTxt.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next i
+        Next I
         
-        If tempstr <> SendTxt.Text Then
+        If tempstr <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.Text = tempstr
+            SendTxt.text = tempstr
         End If
         
-        Text_War = SendTxt.Text
+        Text_War = SendTxt.text
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_Change de frmGuildWar.frm")
 End Sub
 
 Private Sub SendTxt_KeyPress(KeyAscii As Integer)
@@ -234,12 +254,19 @@ End Sub
 
 Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
     'Send text
+On Error GoTo ErrHandler
+  
     If KeyCode = vbKeyReturn Then
         ' Uncomment this
         'If LenB(Text_War) <> 0 Then Call WriteChatesafio(Text_War)
         
         Text_War = ""
-        SendTxt.Text = ""
+        SendTxt.text = ""
         KeyCode = 0
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_KeyUp de frmGuildWar.frm")
 End Sub

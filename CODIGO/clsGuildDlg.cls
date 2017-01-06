@@ -42,11 +42,18 @@ Public Sub RemoveDialogs()
 'Last Modification: 04/02/07
 'Removes all dialogs
 '***************************************************
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
     
-    For i = 1 To p_CANTIDADDIALOGOS
-        p_Dialogos(i).Texto = vbNullString
-    Next i
+    For I = 1 To p_CANTIDADDIALOGOS
+        p_Dialogos(I).Texto = vbNullString
+    Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveDialogs de clsGuildDlg.cls")
 End Sub
 
 ''
@@ -70,17 +77,25 @@ End Property
 Public Property Get Activo() As Boolean
     Activo = p_Activo
 End Property
-
+  
 Private Sub Class_Initialize()
+On Error GoTo ErrHandler
     p_CANTIDADDIALOGOS = 5
     ReDim p_Dialogos(1 To p_CANTIDADDIALOGOS) As t_GuildDlg
     p_Activo = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsGuildDlg.cls")
 End Sub
 
 
 Friend Sub Draw(ByRef usedFont As tFuente)
+On Error GoTo ErrHandler
+  
 
-    Dim i As Byte
+    Dim I As Byte
     Dim Y As Long
     
     If Not p_Activo Then Exit Sub
@@ -88,29 +103,41 @@ Friend Sub Draw(ByRef usedFont As tFuente)
     Y = 0
     '500 600 700 800 900
         
-    For i = 1 To p_CANTIDADDIALOGOS
-        If Trim$(p_Dialogos(i).Texto) <> vbNullString Then
-            If Left$(p_Dialogos(i).Texto, 1) = Chr$(3) Then
-                Call Mod_TileEngine.RenderText(10, Y + (i * 10), mid(p_Dialogos(i).Texto, 2), Color_to_RGBA(vbGreen), usedFont)
+    For I = 1 To p_CANTIDADDIALOGOS
+        If Trim$(p_Dialogos(I).Texto) <> vbNullString Then
+            If Left$(p_Dialogos(I).Texto, 1) = Chr$(3) Then
+                Call Mod_TileEngine.RenderText(10, Y + (I * 10), mid(p_Dialogos(I).Texto, 2), Color_to_RGBA(vbGreen), usedFont)
             Else
-                Call Mod_TileEngine.RenderText(10, Y + (i * 10), p_Dialogos(i).Texto, Color_to_RGBA(vbGreen), usedFont)
+                Call Mod_TileEngine.RenderText(10, Y + (I * 10), p_Dialogos(I).Texto, Color_to_RGBA(vbGreen), usedFont)
             End If
         End If
-    Next i
+    Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw de clsGuildDlg.cls")
 End Sub
 
 Public Sub PassTimer()
-Dim i As Byte
+On Error GoTo ErrHandler
+  
+Dim I As Byte
 
-For i = 1 To p_CANTIDADDIALOGOS
-    If p_Dialogos(i).Segundos > 0 Then
-        p_Dialogos(i).Segundos = p_Dialogos(i).Segundos - 1
+For I = 1 To p_CANTIDADDIALOGOS
+    If p_Dialogos(I).Segundos > 0 Then
+        p_Dialogos(I).Segundos = p_Dialogos(I).Segundos - 1
     Else
-        p_Dialogos(i).Texto = vbNullString
+        p_Dialogos(I).Texto = vbNullString
     End If
-Next i
+Next I
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PassTimer de clsGuildDlg.cls")
 End Sub
 
 ''
@@ -123,6 +150,8 @@ Public Sub PushBackText(ByVal s As String)
 'Splits dialogs into lines fitting properly the render area and inserts them
 '07/04/2009: Now cuts the string properly in spite of not fitting in the screen. This avoids an infite loop.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim str As String
     Dim tmp As Integer
     
@@ -143,34 +172,46 @@ Public Sub PushBackText(ByVal s As String)
     If LenB(str) <> LenB(s) Then
         Call PushBackText(Right$(s, Len(s) - Len(str) - 1))
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PushBackText de clsGuildDlg.cls")
 End Sub
 
 Private Sub RealPushBackText(ByVal s As String)
-Dim i As Byte
+On Error GoTo ErrHandler
+  
+Dim I As Byte
 Dim Vacio As Boolean
 
 If p_CANTIDADDIALOGOS > 0 Then
-    i = p_CANTIDADDIALOGOS
+    I = p_CANTIDADDIALOGOS
     Vacio = True
-    While i > 0 And Vacio
-        Vacio = p_Dialogos(i).Texto = vbNullString
-        If Vacio Then i = i - 1
+    While I > 0 And Vacio
+        Vacio = p_Dialogos(I).Texto = vbNullString
+        If Vacio Then I = I - 1
     Wend
-    If i = p_CANTIDADDIALOGOS Then
+    If I = p_CANTIDADDIALOGOS Then
         'hay q scrollear, estamos llenos
-        i = 1
-        While i < p_CANTIDADDIALOGOS
-            p_Dialogos(i) = p_Dialogos(i + 1)
-            i = i + 1
+        I = 1
+        While I < p_CANTIDADDIALOGOS
+            p_Dialogos(I) = p_Dialogos(I + 1)
+            I = I + 1
         Wend
-        p_Dialogos(i).Texto = s
-        p_Dialogos(i).Segundos = p_SEGUNDOS
+        p_Dialogos(I).Texto = s
+        p_Dialogos(I).Segundos = p_SEGUNDOS
     Else
-        p_Dialogos(i + 1).Texto = s
-        p_Dialogos(i + 1).Segundos = p_SEGUNDOS
+        p_Dialogos(I + 1).Texto = s
+        p_Dialogos(I + 1).Segundos = p_SEGUNDOS
     End If
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RealPushBackText de clsGuildDlg.cls")
 End Sub
 
 ''

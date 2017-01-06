@@ -53,6 +53,8 @@ Private Function CreateNamedMutex(ByRef mutexName As String) As Boolean
 'Last Modification: 01/04/07
 'Last Modified by: Juan Martín Sotuyo Dodero (Maraxus) - Changed Security Atributes to make it work in all OS
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim sa As SECURITY_ATTRIBUTES
     
     With sa
@@ -64,6 +66,11 @@ Private Function CreateNamedMutex(ByRef mutexName As String) As Boolean
     mutexHID = CreateMutex(sa, False, "Global\" & mutexName)
     
     CreateNamedMutex = Not (Err.LastDllError = ERROR_ALREADY_EXISTS) 'check if the mutex already existed
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CreateNamedMutex de PrevInstance.bas")
 End Function
 
 ''
@@ -76,6 +83,8 @@ Public Function FindPreviousInstance() As Boolean
 '
 '***************************************************
     'We try to create a mutex, the name could be anything, but must contain no backslashes.
+On Error GoTo ErrHandler
+  
     If CreateNamedMutex("UniqueNameThatActuallyCouldBeAnything") Then
         'There's no other instance running
         FindPreviousInstance = False
@@ -83,6 +92,11 @@ Public Function FindPreviousInstance() As Boolean
         'There's another instance running
         FindPreviousInstance = True
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FindPreviousInstance de PrevInstance.bas")
 End Function
 
 ''
@@ -94,6 +108,13 @@ Public Sub ReleaseInstance()
 'Last Modification: 01/04/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call ReleaseMutex(mutexHID)
     Call CloseHandle(mutexHID)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReleaseInstance de PrevInstance.bas")
 End Sub
