@@ -3015,9 +3015,9 @@ On Error GoTo ErrHandler
             CStr(dActivationCode) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
-            vbNullString & "',' " & _
-            vbNullString & "',' " & _
-            vbNullString & "' " & _
+            vbNullString & "', " & _
+            "0,'" & _
+            vbNullString & "'" & _
         ")"
     
     Call ExecuteSql(Sql)
