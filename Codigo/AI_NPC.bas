@@ -1510,8 +1510,10 @@ On Error GoTo ErrHandler
                         If UserList(UserIndex).flags.Muerto = 0 Then
                             If Not UserProtected Then
                                 If .flags.LanzaSpells <> 0 Then
-                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
-                                        Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                    If UserList(UserIndex).flags.invisible = 0 And UserList(UserIndex).flags.Oculto = 0 Then
+                                        If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
+                                            Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                        End If
                                     End If
                                 End If
                                 Exit Sub
