@@ -2155,6 +2155,11 @@ End Type
 '******************** Tipos del mapa **********************
 '**********************************************************
 '**********************************************************
+'Spawn Pos
+Public Type tNpcSpawnPos
+    Pos() As Position
+End Type
+
 'Tile
 Public Type MapBlock
     Blocked As Byte
@@ -2169,6 +2174,8 @@ End Type
 'Info del mapa
 Type MapInfo
     NumUsers As Integer
+    
+    NpcSpawnPos(0 To 1) As tNpcSpawnPos
     
     NumMusic As Byte
     Music() As String

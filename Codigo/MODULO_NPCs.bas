@@ -654,6 +654,10 @@ On Error GoTo ErrHandler
     Dim PuedeAgua As Boolean
     Dim PuedeTierra As Boolean
     
+    Dim tmpPos As Long
+    Dim nextPos As Long
+    Dim prevPos As Long
+    Dim TipoPos As Byte
     
     Dim Map As Integer
     Dim X As Integer
@@ -683,77 +687,61 @@ On Error GoTo ErrHandler
         Pos.Map = mapa 'mapa
         altpos.Map = mapa
         
+        tmpPos = RandomNumber(1, UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos))
+        nextPos = tmpPos
+        prevPos = tmpPos
+        
+        If PuedeAgua = True Then
+            TipoPos = 1
+        Else
+            TipoPos = 0
+        End If
+        
         Do While Not PosicionValida
-            Pos.X = RandomNumber(MinXBorder, MaxXBorder)    'Obtenemos posicion al azar en x
-            Pos.Y = RandomNumber(MinYBorder, MaxYBorder)    'Obtenemos posicion al azar en y
+            Pos.X = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(tmpPos).X
+            Pos.Y = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(tmpPos).Y
             
-            Call ClosestLegalPos(Pos, newpos, PuedeAgua, PuedeTierra)  'Nos devuelve la posicion valida mas cercana
-            If newpos.X <> 0 And newpos.Y <> 0 Then
-                altpos.X = newpos.X
-                altpos.Y = newpos.Y     'posicion alternativa (para evitar el anti respawn, pero intentando qeu si tenía que ser en el agua, sea en el agua.)
-            Else
-                Call ClosestLegalPos(Pos, newpos, PuedeAgua)
-                If newpos.X <> 0 And newpos.Y <> 0 Then
-                    altpos.X = newpos.X
-                    altpos.Y = newpos.Y     'posicion alternativa (para evitar el anti respawn)
-                End If
-            End If
-            'Si X e Y son iguales a 0 significa que no se encontro posicion valida
-            If LegalPosNPC(newpos.Map, newpos.X, newpos.Y, PuedeAgua) And _
-               Not HayPCarea(newpos) And TestSpawnTrigger(newpos, PuedeAgua) Then
-                'Asignamos las nuevas coordenas solo si son validas
+            If LegalPosNPC(Pos.Map, Pos.X, Pos.Y, PuedeAgua, IsPet) And _
+                Not HayPCarea(Pos) And TestSpawnTrigger(Pos, PuedeAgua) Then
                 With Npclist(nIndex)
-                    .Pos.Map = newpos.Map
-                    .Pos.X = newpos.X
-                    .Pos.Y = newpos.Y
-                    
+                    .Pos.Map = Pos.Map
+                    .Pos.X = Pos.X
+                    .Pos.Y = Pos.Y
                     .Orig = .Pos
                 End With
                 
                 PosicionValida = True
             Else
-                newpos.X = 0
-                newpos.Y = 0
-            
-            End If
-                
-                
-                
-            'for debug
-            Iteraciones = Iteraciones + 1
-            If Iteraciones > MAXSPAWNATTEMPS Then
-                If altpos.X <> 0 And altpos.Y <> 0 Then
-                    Map = altpos.Map
-                    X = altpos.X
-                    Y = altpos.Y
-                    Npclist(nIndex).Pos.Map = Map
-                    Npclist(nIndex).Pos.X = X
-                    Npclist(nIndex).Pos.Y = Y
-                    Call MakeNPCChar(True, Map, nIndex, Map, X, Y)
-                    CrearNPC = nIndex
-                    Exit Function
-                Else
-                    altpos.X = 50
-                    altpos.Y = 50
-                    Call ClosestLegalPos(altpos, newpos)
-                    If newpos.X <> 0 And newpos.Y <> 0 Then
-                        Npclist(nIndex).Pos.Map = newpos.Map
-                        Npclist(nIndex).Pos.X = newpos.X
-                        Npclist(nIndex).Pos.Y = newpos.Y
-                        Call MakeNPCChar(True, newpos.Map, nIndex, newpos.Map, newpos.X, newpos.Y)
-                        CrearNPC = nIndex
-                        Exit Function
+                If tmpPos < nextPos Then
+                    If nextPos < UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos) Then
+                        nextPos = nextPos + 1
+                        tmpPos = nextPos
                     Else
-                        Call QuitarNPC(nIndex)
-                        Call LogError(MAXSPAWNATTEMPS & " iteraciones en CrearNpc Mapa:" & mapa & " NroNpc:" & NroNPC)
-                        Exit Function
+                        If prevPos > 1 Then
+                            prevPos = prevPos - 1
+                            tmpPos = prevPos
+                        Else
+                            Exit Function
+                        End If
+                    End If
+                Else
+                    If prevPos > 1 Then
+                        prevPos = prevPos - 1
+                        tmpPos = prevPos
+                    Else
+                        If nextPos < UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos) Then
+                            nextPos = nextPos + 1
+                            tmpPos = nextPos
+                        Else
+                            Exit Function
+                        End If
                     End If
                 End If
             End If
         Loop
             
         'asignamos las nuevas coordenas
-        Map = newpos.Map
+        Map = Pos.Map
         X = Npclist(nIndex).Pos.X
         Y = Npclist(nIndex).Pos.Y
     End If
