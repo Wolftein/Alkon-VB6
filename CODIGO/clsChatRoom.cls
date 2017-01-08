@@ -81,7 +81,7 @@ Public Sub Initialize(ByVal OwnerIndex As Integer, ByVal OwnerRoom As Byte, ByVa
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Dim I As Byte
+    Dim i As Byte
     
     ReDim FriendList(1 To FriendAmount + 1) As tFriendList
     UsedRoom = True
@@ -91,11 +91,11 @@ On Error GoTo ErrHandler
     FriendList(1).FriendRoom = OwnerRoom
     FriendList(1).FriendName = OwnerName
     
-    For I = 1 To FriendAmount
-        FriendList(I + 1).FriendIndex = FriendIndex(I)
-        FriendList(I + 1).FriendRoom = FriendRoom(I)
-        FriendList(I + 1).FriendName = FriendName(I)
-    Next I
+    For i = 1 To FriendAmount
+        FriendList(i + 1).FriendIndex = FriendIndex(i)
+        FriendList(i + 1).FriendRoom = FriendRoom(i)
+        FriendList(i + 1).FriendName = FriendName(i)
+    Next i
     
   
   Exit Sub
@@ -194,7 +194,10 @@ On Error GoTo ErrHandler
     End If
     Call UpdateChat
     
-    If SelectedRoom = False Then NewMessage = 1
+    If SelectedRoom = False Then
+        NewMessage = 1
+        Call frmAmigos.LoadChatList
+    End If
     
   Exit Sub
   
@@ -246,8 +249,10 @@ On Error GoTo ErrHandler
     End If
     Call UpdateChat
     
-    If SelectedRoom = False Then NewMessage = 1
-    
+    If SelectedRoom = False Then
+        NewMessage = 1
+        Call frmAmigos.LoadChatList
+    End If
   Exit Sub
   
 ErrHandler:
@@ -293,7 +298,7 @@ Public Sub FriendRetires(ByVal FriendIndex As Integer)
 On Error GoTo ErrHandler
   
     Dim FriendListIndex As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     FriendListIndex = GetFriendListIndex(FriendIndex)
     
@@ -305,10 +310,10 @@ On Error GoTo ErrHandler
     FriendList(FriendListIndex).FriendName = vbNullString
     FriendList(FriendListIndex).FriendRoom = 0
     
-    For I = 1 To UBound(FriendList)
-        If FriendList(I).FriendIndex > 0 Then
+    For i = 1 To UBound(FriendList)
+        If FriendList(i).FriendIndex > 0 Then
             Exit For
-        ElseIf I = UBound(FriendList) Then
+        ElseIf i = UBound(FriendList) Then
             UsedRoom = False
             Ready = False
             ActiveRoom = False
@@ -316,7 +321,7 @@ On Error GoTo ErrHandler
             Erase FriendList
             LastHistory = 0
         End If
-    Next I
+    Next i
     
     Call frmAmigos.LoadChatList
   
@@ -337,15 +342,15 @@ On Error GoTo ErrHandler
   
     Dim FriendIndex() As Integer
     Dim FriendRoom() As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     ReDim FriendIndex(1 To UBound(FriendList)) As Integer
     ReDim FriendRoom(1 To UBound(FriendList)) As Byte
     
-    For I = 1 To UBound(FriendList)
-        FriendIndex(I) = FriendList(I).FriendIndex
-        FriendRoom(I) = FriendList(I).FriendRoom
-    Next I
+    For i = 1 To UBound(FriendList)
+        FriendIndex(i) = FriendList(i).FriendIndex
+        FriendRoom(i) = FriendList(i).FriendRoom
+    Next i
 
     Call WriteLeaveChat(Room, UBound(FriendList), FriendIndex, FriendRoom)
     
@@ -401,18 +406,18 @@ Public Sub ShowChat()
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Dim I As Byte
+    Dim i As Byte
     
     frmAmigos.rtbChat.text = vbNullString
-    For I = 1 To 200
-        If ChatHistory(I).text <> vbNullString Then
-            With ChatHistory(I)
+    For i = 1 To 200
+        If ChatHistory(i).text <> vbNullString Then
+            With ChatHistory(i)
                 Call AddtoRichTextBox(frmAmigos.rtbChat, .text, .red, .green, .blue, .bold, .italic)
             End With
         Else
             Exit For
         End If
-    Next I
+    Next i
   
   Exit Sub
   
@@ -429,14 +434,14 @@ Private Function NewFriendIndex(ByVal FriendIndex As Integer) As Byte
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Dim I As Byte
+    Dim i As Byte
     
-    For I = 1 To UBound(FriendList)
-        If FriendList(I).FriendIndex = 0 Then
-            NewFriendIndex = I
+    For i = 1 To UBound(FriendList)
+        If FriendList(i).FriendIndex = 0 Then
+            NewFriendIndex = i
             Exit Function
         End If
-    Next I
+    Next i
     
     ReDim Preserve FriendList(1 To UBound(FriendList) + 1)
     NewFriendIndex = UBound(FriendList)
@@ -456,16 +461,16 @@ Private Function GetFriendListIndex(ByVal FriendIndex As Integer) As Byte
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Dim I As Byte
+    Dim i As Byte
     
     If FriendIndex = 0 Then Exit Function
     
-    For I = 1 To UBound(FriendList)
-        If FriendList(I).FriendIndex = FriendIndex Then
-            GetFriendListIndex = I
+    For i = 1 To UBound(FriendList)
+        If FriendList(i).FriendIndex = FriendIndex Then
+            GetFriendListIndex = i
             Exit Function
         End If
-    Next I
+    Next i
   
   Exit Function
   
@@ -482,16 +487,16 @@ Public Function GetFriendNameIndex(ByVal FriendName As String) As Byte
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Dim I As Byte
+    Dim i As Byte
     
     If FriendName = vbNullString Then Exit Function
     
-    For I = 1 To UBound(FriendList)
-        If FriendList(I).FriendName = FriendName Then
-            GetFriendNameIndex = I
+    For i = 1 To UBound(FriendList)
+        If FriendList(i).FriendName = FriendName Then
+            GetFriendNameIndex = i
             Exit Function
         End If
-    Next I
+    Next i
   
   Exit Function
   
