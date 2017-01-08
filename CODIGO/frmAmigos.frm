@@ -44,7 +44,6 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -1035,6 +1034,11 @@ On Error GoTo ErrHandler
     ReDim FriendName(1 To 1) As String
 
     FriendAmount = ChatRoom(ActualRoom).FriendAmount
+    
+    If FriendAmount >= RoomMaxFriends Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat está llena.", 0, 200, 100, False, True)
+        Exit Sub
+    End If
     
     If FriendAmount > 0 Then
         ReDim FriendIndex(1 To FriendAmount) As Integer
