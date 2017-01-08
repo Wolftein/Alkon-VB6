@@ -34,13 +34,14 @@ Attribute VB_Exposed = False
 '**************************************************************************
 Option Explicit
 
-Private WithEvents ButtonHolder As Image
+Private WithEvents ButtonHolder As image
 Attribute ButtonHolder.VB_VarHelpID = -1
 
 Private RollOverButtonImage As Picture  'img holder
 Private NormalButtonImage As Picture 'img holder
 Private ClickButtonImage As Picture  'img holder
 Private DisabledButtonImage As Picture  'img holder
+Private ExtraButtonImage As Picture 'img holder
 
 Private SoundClick As Boolean
 
@@ -49,10 +50,11 @@ Private FormActual As Form ' Form owner
 Private OverButton As Boolean 'Indicates wether the mouse is over the button or not
 Private Disabled As Boolean 'Indicates wether it's enabled or not
 
-Public Sub Initialize(ByRef imgButton As Image, ByVal imgNormalPath As String, _
+Public Sub Initialize(ByRef imgButton As image, ByVal imgNormalPath As String, _
             ByVal imgRollOverPath As String, ByVal imgClickPath As String, ByRef Formulario As Form, _
             Optional ByVal imgDisabledPath As String, Optional ByVal StartDisabled As Boolean = False, _
-            Optional ByVal MakeClickSound As Boolean = True, Optional ByVal ShowHandPointer As Boolean = True)
+            Optional ByVal MakeClickSound As Boolean = True, Optional ByVal ShowHandPointer As Boolean = True, _
+            Optional ByVal imgExtraPath As String)
 '***************************************************
 'Author: ZaMa
 'Last Modify Date: 22/12/09
@@ -67,6 +69,7 @@ On Error GoTo ErrHandler
     Set NormalButtonImage = LoadPicture(imgNormalPath)
     Set ClickButtonImage = LoadPicture(imgClickPath)
     Set DisabledButtonImage = LoadPicture(imgDisabledPath)
+    Set ExtraButtonImage = LoadPicture(imgExtraPath)
     
     SoundClick = MakeClickSound
     
@@ -88,7 +91,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGraphicalButton.cls")
 End Sub
 
 Private Sub ButtonHolder_Click()
@@ -108,7 +111,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_Click de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_Click de clsGraphicalButton.cls")
 End Sub
 
 Private Sub ButtonHolder_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -127,7 +130,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseDown de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseDown de clsGraphicalButton.cls")
 End Sub
 
 Private Sub ButtonHolder_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -155,7 +158,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseMove de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseMove de clsGraphicalButton.cls")
 End Sub
 
 Public Sub ToggleToNormal()
@@ -176,18 +179,45 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ToggleToNormal de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ToggleToNormal de clsGraphicalButton.cls")
 End Sub
 
-Public Sub SoundEnabled(ByVal enabled As Boolean)
+Public Sub ToggleExtra()
+'***************************************************
+'Author: Anagrama
+'Last Modify Date: 08/01/2016
+'Toggle to extra/default image button.
+'***************************************************
+On Error GoTo ErrHandler
+    Dim tmpPic As Picture
+    
+    If ButtonHolder.Picture = NormalButtonImage Then
+        Set tmpPic = NormalButtonImage
+        Set NormalButtonImage = ExtraButtonImage
+        ButtonHolder.Picture = NormalButtonImage
+        Set ExtraButtonImage = tmpPic
+    Else
+        Set tmpPic = ExtraButtonImage
+        Set ExtraButtonImage = NormalButtonImage
+        ButtonHolder.Picture = NormalButtonImage
+        Set NormalButtonImage = tmpPic
+    End If
+
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ToggleExtra de clsGraphicalButton.cls")
+End Sub
+
+Public Sub SoundEnabled(ByVal Enabled As Boolean)
 On Error GoTo ErrHandler
   
-    SoundClick = enabled
+    SoundClick = Enabled
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SoundEnabled de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SoundEnabled de clsGraphicalButton.cls")
 End Sub
 
 
@@ -207,7 +237,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseUp de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ButtonHolder_MouseUp de clsGraphicalButton.cls")
 End Sub
 
 Public Sub EnableButton(Optional ByVal ToogleEnable As Boolean = True)
@@ -227,7 +257,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnableButton de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnableButton de clsGraphicalButton.cls")
 End Sub
 
 Public Function IsEnabled() As Boolean
@@ -238,6 +268,6 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsEnabled de clsGraphicalButton.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsEnabled de clsGraphicalButton.cls")
 End Function
 

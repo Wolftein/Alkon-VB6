@@ -33,6 +33,8 @@ Attribute VB_Name = "Mod_Declaraciones"
 
 Option Explicit
 
+Public AmigosNuevoMensaje As Byte
+
 'Grabando paquetes de salida.
 Public SavingPackets As Byte
 Public GuardandoPaquetes As Boolean

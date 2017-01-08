@@ -250,7 +250,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -291,7 +290,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -320,7 +318,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -349,7 +346,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -378,7 +374,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -543,7 +538,7 @@ Begin VB.Form frmMain
    End
    Begin VB.Image imgMapa 
       Height          =   195
-      Left            =   10575
+      Left            =   10560
       Top             =   6720
       Width           =   1035
    End
@@ -1345,7 +1340,8 @@ On Error GoTo ErrHandler
                                     
     Call cBotonGrupo.Initialize(imgGrupo, GrhPath & "BotonGrupo.jpg", _
                                     GrhPath & "BotonGrupoRollover.jpg", _
-                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                                    GrhPath & "BotonGrupoClick.jpg", Me, , , , , _
+                                    GrhPath & "BotonGrupoNuevoMensaje.jpg")
 
     Call cBotonOpciones.Initialize(imgOpciones, GrhPath & "BotonOpciones.jpg", _
                                     GrhPath & "BotonOpcionesRollover.jpg", _
@@ -3786,6 +3782,17 @@ On Error GoTo ErrHandler
     shpVida.Width = 88 - bWidth
     shpVida.Left = 573 + (88 - shpVida.Width)
   
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateHPBar de frmMain.frm")
+End Sub
+
+Public Sub ToggleBotonGrupo()
+On Error GoTo ErrHandler
+
+    Call cBotonGrupo.ToggleExtra
+    
   Exit Sub
   
 ErrHandler:
