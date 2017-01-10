@@ -36,6 +36,8 @@ Option Explicit
 'Cantidad maxima de amigos por sala.
 Public Const RoomMaxFriends As Byte = 30
 
+Public AmigosNuevoMensaje As Byte
+
 'Grabando paquetes de salida.
 Public SavingPackets As Byte
 Public GuardandoPaquetes As Boolean

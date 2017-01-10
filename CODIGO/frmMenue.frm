@@ -148,13 +148,16 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue1.Initialize(imgMenue1, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue1.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue1.Initialize(imgMenue1, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
                                                     GrhPath & "PartyClick.jpg", Me)
         End Select
-        
+
         imgMenue1.MouseIcon = picMouseIcon
         MaxHeight = MaxHeight + imgMenue1.Height
     Else
@@ -169,7 +172,9 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue2.Initialize(imgMenue2, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue2.ToggleExtra
             Case eMenueType.Party
                 Call cBotonMenue2.Initialize(imgMenue2, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -190,13 +195,15 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue3.Initialize(imgMenue3, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue3.ToggleExtra
             Case eMenueType.Party
                 Call cBotonMenue3.Initialize(imgMenue3, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
                                                     GrhPath & "PartyClick.jpg", Me)
         End Select
-        
+
         imgMenue3.MouseIcon = picMouseIcon
         MaxHeight = MaxHeight + imgMenue3.Height
     Else
@@ -211,13 +218,16 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue4.Initialize(imgMenue4, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue4.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue4.Initialize(imgMenue4, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
                                                     GrhPath & "PartyClick.jpg", Me)
         End Select
-        
+
         imgMenue4.MouseIcon = picMouseIcon
         MaxHeight = MaxHeight + imgMenue4.Height
     Else
@@ -232,7 +242,10 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue5.Initialize(imgMenue5, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue5.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue5.Initialize(imgMenue5, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -253,13 +266,16 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue6.Initialize(imgMenue6, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue6.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue6.Initialize(imgMenue6, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
                                                     GrhPath & "PartyClick.jpg", Me)
         End Select
-        
+
         imgMenue6.MouseIcon = picMouseIcon
         MaxHeight = MaxHeight + imgMenue6.Height
     Else
@@ -274,7 +290,10 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue7.Initialize(imgMenue7, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue7.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue7.Initialize(imgMenue7, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -295,7 +314,10 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue8.Initialize(imgMenue8, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue8.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue8.Initialize(imgMenue8, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -316,7 +338,10 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue9.Initialize(imgMenue9, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue9.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue9.Initialize(imgMenue9, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -337,7 +362,10 @@ On Error GoTo ErrHandler
             Case eMenueType.Friends
                 Call cBotonMenue10.Initialize(imgMenue10, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue10.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue10.Initialize(imgMenue10, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -372,6 +400,8 @@ On Error GoTo ErrHandler
             
             If ProfileName <> vbNullString Then
                 Call frmAmigos.Show(, frmMain)
+                If AmigosNuevoMensaje > 0 Then Call frmMain.ToggleBotonGrupo
+                AmigosNuevoMensaje = 0
             Else
                 Call frmAmigosPerfil.Show(, frmMain)
             End If

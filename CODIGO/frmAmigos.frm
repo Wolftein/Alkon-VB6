@@ -451,6 +451,7 @@ Private ChatList(1 To 7) As tChatList
 
 Private picSala As Picture
 Private picSalaSelect As Picture
+Private picSalaNuevoMensaje As Picture
 Private picAmigoOn As Picture
 Private picAmigoOff As Picture
 
@@ -575,6 +576,7 @@ On Error GoTo ErrHandler
 
     Set picSala = LoadPicture(GrhPath & "MarcoAmigoSala.jpg")
     Set picSalaSelect = LoadPicture(GrhPath & "MarcoAmigoSalaSeleccionada.jpg")
+    Set picSalaNuevoMensaje = LoadPicture(GrhPath & "MarcoAmigoSalaNuevoMensaje.jpg")
     Set picAmigoOn = LoadPicture(GrhPath & "MarcoAmigoOnline.jpg")
     Set picAmigoOff = LoadPicture(GrhPath & "MarcoAmigoOffline.jpg")
     
@@ -794,7 +796,11 @@ On Error GoTo ErrHandler
                     If ChatList(I).Room = ActualRoom Then
                         imgSala(I - 1).Picture = picSalaSelect
                     Else
-                        imgSala(I - 1).Picture = picSala
+                        If ChatRoom(offset + I).NewMessage > 0 Then
+                            imgSala(I - 1).Picture = picSalaNuevoMensaje
+                        Else
+                            imgSala(I - 1).Picture = picSala
+                        End If
                     End If
                 End If
             Else
@@ -957,7 +963,7 @@ On Error GoTo ErrHandler
             ChatRoom(ActualRoom).SelectedRoom = False
         ActualRoom = ChatList(Index + 1).Room
         ChatRoom(ActualRoom).SelectedRoom = True
-        
+        ChatRoom(ActualRoom).NewMessage = 0
         Call ShowRooms(scrBar.value)
         Call ChatRoom(ActualRoom).ShowChat
         lblName.Caption = ChatList(Index + 1).Name
@@ -996,7 +1002,7 @@ On Error GoTo ErrHandler
             ChatRoom(ActualRoom).SelectedRoom = False
         ActualRoom = ChatList(Index + 1).Room
         ChatRoom(ActualRoom).SelectedRoom = True
-        
+        ChatRoom(ActualRoom).NewMessage = 0
         Call ShowRooms(scrBar.value)
         Call ChatRoom(ActualRoom).ShowChat
         lblName.Caption = ChatList(Index + 1).Name
