@@ -2529,11 +2529,13 @@ On Error GoTo ErrHandler
                 PetIndex = .MascotasIndex(PetCounter)
                 
                 If PetIndex > 0 Then
-                    
                     If Npclist(PetIndex).Numero = .flags.LastTamedPet Then
                         Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                     End If
+                ElseIf .MascotasType(PetCounter) = .flags.LastTamedPet Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Function
                 End If
                 
             Next PetCounter
