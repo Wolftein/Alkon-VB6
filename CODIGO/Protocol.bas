@@ -16514,7 +16514,9 @@ On Error GoTo ErrHandler
         Call WriteWrongChat(FriendIndex)
         Exit Sub
     End If
-
+    
+    If ChatRoom(Room).FriendAmount > RoomMaxFriends Then Exit Sub
+    
     Call ChatRoom(Room).AddFriend(FriendIndex, FriendRoom, FriendName)
   
   Exit Sub

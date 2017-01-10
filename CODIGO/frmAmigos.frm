@@ -1041,6 +1041,11 @@ On Error GoTo ErrHandler
 
     FriendAmount = ChatRoom(ActualRoom).FriendAmount
     
+    If FriendAmount >= RoomMaxFriends Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat está llena.", 0, 200, 100, False, True)
+        Exit Sub
+    End If
+    
     If FriendAmount > 0 Then
         ReDim FriendIndex(1 To FriendAmount) As Integer
         ReDim FriendRoom(1 To FriendAmount) As Byte

@@ -269,7 +269,7 @@ Public Sub AddFriend(ByVal FriendIndex As Integer, ByVal FriendRoom As Byte, ByV
 On Error GoTo ErrHandler
   
     Dim FIndex As Byte
-    
+
     If GetFriendListIndex(FriendIndex) > 0 Then Exit Sub
     
     Ready = True
