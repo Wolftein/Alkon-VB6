@@ -194,7 +194,7 @@ On Error GoTo ErrHandler
     End If
     Call UpdateChat
     
-    If SelectedRoom = False Then
+    If SelectedRoom = False And ActiveRoom = False Then
         NewMessage = 1
         Call frmAmigos.LoadChatList
     End If
@@ -249,7 +249,7 @@ On Error GoTo ErrHandler
     End If
     Call UpdateChat
     
-    If SelectedRoom = False Then
+    If SelectedRoom = False And ActiveRoom = False Then
         NewMessage = 1
         Call frmAmigos.LoadChatList
     End If
