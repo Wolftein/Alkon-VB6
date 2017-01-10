@@ -1804,6 +1804,12 @@ On Error GoTo errh
     Dim InfReader As clsByteBuffer
     Dim Buff() As Byte
     
+    Dim I As Long
+    Dim PosType As Byte 'Si la posicion es de tierra (0) o agua (1).
+    
+    ReDim MapInfo(Map).NpcSpawnPos(0).Pos(0)
+    ReDim MapInfo(Map).NpcSpawnPos(1).Pos(0)
+    
     Set MapReader = New clsByteBuffer
     Set InfReader = New clsByteBuffer
     Set Leer = New clsIniManager
@@ -1901,14 +1907,20 @@ On Error GoTo errh
                     .ObjInfo.ObjIndex = InfReader.getInteger
                     .ObjInfo.Amount = InfReader.getInteger
                 End If
+                
+                'Se fija si la posicion es valida para un npc de agua o tierra y la guarda por separado.
+                PosType = LegalNpcSpawnPos(Map, X, Y)
+                If PosType > 0 Then
+                    ReDim Preserve MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(0 To UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos) + 1)
+                    MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos)).X = X
+                    MapInfo(Map).NpcSpawnPos(PosType - 1).Pos(UBound(MapInfo(Map).NpcSpawnPos(PosType - 1).Pos)).Y = Y
+                End If
             End With
         Next X
     Next Y
     
     Call Leer.Initialize(MAPFl & ".dat")
-    
-    Dim I As Byte
-    
+
     With MapInfo(Map)
         .Name = Leer.GetValue("Mapa" & Map, "Name")
         
@@ -1969,6 +1981,38 @@ errh:
     Set InfReader = Nothing
     Set Leer = Nothing
 End Sub
+
+Public Function LegalNpcSpawnPos(ByVal Map As Long, ByVal X As Byte, ByVal Y As Byte) As Byte
+'***************************************************
+'Author: Anagrama
+'Last Modification: 07/01/2017
+'Revisa si la posición es válida para el spawn de un npc de tierra o agua de forma diferenciada.
+'Luego devuelve si es válida, si es de tierra o agua.
+'***************************************************
+On Error GoTo ErrHandler
+    Dim IsLegal As Boolean
+    With MapData(Map, X, Y)
+        IsLegal = LegalPos(Map, X, Y, False, True, True)
+        IsLegal = IsLegal And (.Trigger <> eTrigger.POSINVALIDA)
+        IsLegal = IsLegal And InMapBounds(Map, X, Y)
+        If IsLegal = True Then
+            LegalNpcSpawnPos = 1
+            Exit Function
+        End If
+        IsLegal = LegalPos(Map, X, Y, True, False, True)
+        IsLegal = IsLegal And (.Trigger <> eTrigger.POSINVALIDA)
+        IsLegal = IsLegal And InMapBounds(Map, X, Y)
+        If IsLegal = True Then
+            LegalNpcSpawnPos = 2
+            Exit Function
+        End If
+    End With
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalNpcSpawnPos de FileIO")
+End Function
 
 Sub LoadSini()
 '***************************************************
