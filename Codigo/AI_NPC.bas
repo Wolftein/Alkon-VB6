@@ -184,8 +184,8 @@ On Error GoTo ErrHandler
         
         For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
             UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
+                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                     UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
                     
