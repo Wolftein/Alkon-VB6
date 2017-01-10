@@ -65,7 +65,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitializeOwner de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitializeOwner de clsChatRoom.cls")
 End Sub
 
 Public Sub Initialize(ByVal OwnerIndex As Integer, ByVal OwnerRoom As Byte, ByVal OwnerName As String, _
@@ -99,7 +99,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsChatRoom.cls")
 End Sub
 
 Public Sub AddOwnChat(ByVal chat As String)
@@ -143,7 +143,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddOwnChat de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddOwnChat de clsChatRoom.cls")
 End Sub
 Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
 '---------------------------------------------------------------------------------------
@@ -195,7 +195,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddChat de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddChat de clsChatRoom.cls")
 End Sub
 
 Public Sub AddMessage(ByVal MessageType As Byte, ByVal FriendName As String)
@@ -245,7 +245,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddMessage de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddMessage de clsChatRoom.cls")
 End Sub
 
 Public Sub AddFriend(ByVal FriendIndex As Integer, ByVal FriendRoom As Byte, ByVal FriendName As String)
@@ -258,7 +258,7 @@ Public Sub AddFriend(ByVal FriendIndex As Integer, ByVal FriendRoom As Byte, ByV
 On Error GoTo ErrHandler
   
     Dim FIndex As Byte
-    
+
     If GetFriendListIndex(FriendIndex) > 0 Then Exit Sub
     
     Ready = True
@@ -274,7 +274,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddFriend de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddFriend de clsChatRoom.cls")
 End Sub
 
 Public Sub FriendRetires(ByVal FriendIndex As Integer)
@@ -317,7 +317,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FriendRetires de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FriendRetires de clsChatRoom.cls")
 End Sub
 
 Public Sub LeaveChat(ByVal Room As Byte)
@@ -355,7 +355,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LeaveChat de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LeaveChat de clsChatRoom.cls")
 End Sub
 
 Public Sub UpdateChat()
@@ -383,7 +383,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateChat de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateChat de clsChatRoom.cls")
 End Sub
 
 Public Sub ShowChat()
@@ -411,7 +411,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowChat de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowChat de clsChatRoom.cls")
 End Sub
 
 Private Function NewFriendIndex(ByVal FriendIndex As Integer) As Byte
@@ -438,7 +438,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewFriendIndex de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NewFriendIndex de clsChatRoom.cls")
 End Function
 
 Private Function GetFriendListIndex(ByVal FriendIndex As Integer) As Byte
@@ -464,7 +464,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetFriendListIndex de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFriendListIndex de clsChatRoom.cls")
 End Function
 
 Public Function GetFriendNameIndex(ByVal FriendName As String) As Byte
@@ -490,7 +490,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetFriendNameIndex de clsChatRoom.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFriendNameIndex de clsChatRoom.cls")
 End Function
 
 Public Property Get FriendIndex(ByVal Index As Byte)

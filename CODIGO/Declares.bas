@@ -33,6 +33,9 @@ Attribute VB_Name = "Mod_Declaraciones"
 
 Option Explicit
 
+'Cantidad maxima de amigos por sala.
+Public Const RoomMaxFriends As Byte = 30
+
 'Grabando paquetes de salida.
 Public SavingPackets As Byte
 Public GuardandoPaquetes As Boolean
