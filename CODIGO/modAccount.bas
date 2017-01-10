@@ -57,7 +57,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccountCleanGUISlot de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccountCleanGUISlot de modAccount.bas")
 End Sub
 
 Public Function AccountGetToken() As String
@@ -79,7 +79,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AccountGetToken de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountGetToken de modAccount.bas")
 End Function
 
 Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
@@ -133,7 +133,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccountRemoveCharacter de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccountRemoveCharacter de modAccount.bas")
 End Sub
 
 Public Sub AccountReset()
@@ -159,7 +159,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccountReset de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccountReset de modAccount.bas")
 End Sub
 
 Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
@@ -192,7 +192,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Agregar_Personaje de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Agregar_Personaje de modAccount.bas")
 End Sub
 
 Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO, Optional ByRef sIPAddress As String = vbNullString, _
@@ -214,7 +214,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Prepare_And_Connect de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Prepare_And_Connect de modAccount.bas")
 End Sub
  
 Public Sub Set_Acc_Data_To_Create()
@@ -226,22 +226,22 @@ On Error GoTo ErrHandler
  
 With Acc_Data
  
-    .Acc_Name = frmAccountCreate.txtName.Text
-    .Acc_Password = frmAccountCreate.txtPassword.Text
+    .Acc_Name = frmAccountCreate.txtName.text
+    .Acc_Password = frmAccountCreate.txtPassword.text
 #If SeguridadAlkon Then
     .Acc_Password = MD5.GetMD5String(.Acc_Password)
     Call MD5.MD5Reset
 #End If
-    .Acc_Email = frmAccountCreate.txtEmail.Text
+    .Acc_Email = frmAccountCreate.txtEmail.text
     .Acc_Pregunta = "0000000000"
-    .Acc_Respuesta = frmAccountCreate.txtSecurityCode.Text
+    .Acc_Respuesta = frmAccountCreate.txtSecurityCode.text
 End With
  
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Create de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Create de modAccount.bas")
 End Sub
  
 Public Sub Set_Acc_Data_To_Login()
@@ -252,8 +252,8 @@ On Error GoTo ErrHandler
   
     
 With Acc_Data
-     .Acc_Name = frmConnect.txtNombre.Text
-     .Acc_Password = frmConnect.txtPasswd.Text
+     .Acc_Name = frmConnect.txtNombre.text
+     .Acc_Password = frmConnect.txtPasswd.text
 #If SeguridadAlkon Then
     .Acc_Password = MD5.GetMD5String(.Acc_Password)
     Call MD5.MD5Reset
@@ -264,7 +264,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Login de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Login de modAccount.bas")
 End Sub
  
 Public Sub Set_Acc_Data_To_Recover()
@@ -273,15 +273,15 @@ Public Sub Set_Acc_Data_To_Recover()
 On Error GoTo ErrHandler
   
 With Acc_Data
-    .Acc_Name = frmAccountRecover.txtName.Text
-    .Acc_Token = frmAccountRecover.txtToken.Text
+    .Acc_Name = frmAccountRecover.txtName.text
+    .Acc_Token = frmAccountRecover.txtToken.text
 End With
  
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Recover de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Recover de modAccount.bas")
 End Sub
 
 Public Sub Set_Acc_Data_To_Delete()
@@ -290,15 +290,14 @@ Public Sub Set_Acc_Data_To_Delete()
 On Error GoTo ErrHandler
   
 With Acc_Data
-
-    '.Acc_Respuesta = frmDeleteCharValidation.txtToken.Text
+    .Acc_Respuesta = frmDeleteCharValidation.txtToken.text
 End With
 
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Delete de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Delete de modAccount.bas")
 End Sub
  
 Public Sub Draw_All_Chars()
@@ -323,7 +322,7 @@ Next I
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Draw_All_Chars de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw_All_Chars de modAccount.bas")
 End Sub
  
 Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
@@ -426,7 +425,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Draw_Char_Slot de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw_Char_Slot de modAccount.bas")
 End Sub
  
  
@@ -461,6 +460,6 @@ Dim iGrhIndex As Integer
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawGrh de modAccount.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawGrh de modAccount.bas")
 End Sub
 
