@@ -79,7 +79,7 @@ UserList(UserIndex).Char.body = NewBody
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DarCuerpo de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DarCuerpo de TCP.bas")
 End Sub
 
 Public Function ValidarCabeza(ByVal UserRaza As Byte, ByVal UserGenero As Byte, ByVal head As Integer) As Boolean
@@ -130,7 +130,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidarCabeza de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidarCabeza de TCP.bas")
 End Function
 
 Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
@@ -169,7 +169,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AsciiValidos de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AsciiValidos de TCP.bas")
 End Function
 
 Function Numeric(ByVal cad As String) As Boolean
@@ -202,7 +202,7 @@ Numeric = True
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Numeric de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Numeric de TCP.bas")
 End Function
 
 
@@ -230,7 +230,7 @@ NombrePermitido = True
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NombrePermitido de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NombrePermitido de TCP.bas")
 End Function
 
 Function ValidateSkills(ByVal UserIndex As Integer) As Boolean
@@ -260,7 +260,7 @@ ValidateSkills = True
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidateSkills de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidateSkills de TCP.bas")
 End Function
 
 Public Function ValidCharacterData(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserRaza As eRaza, _
@@ -317,7 +317,7 @@ ValidCharacterData = True
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidCharacterData de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidCharacterData de TCP.bas")
 End Function
 
 Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, _
@@ -557,7 +557,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CreateCharacter de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateCharacter de TCP.bas")
 End Sub
 
 Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
@@ -594,7 +594,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ConnectNewUser de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConnectNewUser de TCP.bas")
 End Sub
 
 Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As String)
@@ -612,7 +612,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisconnectWithMessage de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisconnectWithMessage de TCP.bas")
 End Sub
 
 Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = True)
@@ -703,7 +703,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CloseSocketSL de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseSocketSL de TCP.bas")
 End Sub
 
 ''
@@ -782,7 +782,7 @@ EstaPCarea = False
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EstaPCarea de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EstaPCarea de TCP.bas")
 End Function
 
 Function HayPCarea(Pos As WorldPos) As Boolean
@@ -810,7 +810,7 @@ HayPCarea = False
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayPCarea de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayPCarea de TCP.bas")
 End Function
 
 Function HayOBJarea(Pos As WorldPos, ObjIndex As Integer) As Boolean
@@ -837,7 +837,7 @@ HayOBJarea = False
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayOBJarea de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayOBJarea de TCP.bas")
 End Function
 
 Function Validatechr(ByVal UserIndex As Integer) As Boolean
@@ -857,7 +857,7 @@ Validatechr = UserList(UserIndex).Char.head <> 0 _
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
 Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, _
@@ -1226,7 +1226,7 @@ With UserList(UserIndex)
     
     If .flags.Privilegios = PlayerType.Dios Then
         .flags.ChatColor = RGB(250, 250, 150)
-    ElseIf .flags.Privilegios <> PlayerType.User And .flags.Privilegios <> (PlayerType.User Or PlayerType.ChaosCouncil) And .flags.Privilegios <> (PlayerType.User Or PlayerType.RoyalCouncil) Then
+    ElseIf .flags.Privilegios = PlayerType.Consejero Or .flags.Privilegios = PlayerType.SemiDios Or PlayerType.Admin Then  'And .flags.Privilegios <> (PlayerType.User Or PlayerType.ChaosCouncil) And .flags.Privilegios <> (PlayerType.User Or PlayerType.RoyalCouncil)
         .flags.ChatColor = RGB(0, 255, 0)
     ElseIf .flags.Privilegios = (PlayerType.User Or PlayerType.RoyalCouncil) Then
         .flags.ChatColor = RGB(0, 255, 255)
@@ -1418,7 +1418,7 @@ End With
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ConnectUser de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ConnectUser de TCP.bas")
 End Function
 
 Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
@@ -1453,7 +1453,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromFile de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromFile de TCP.bas")
 End Sub
 
 #If USE_DB = 1 Then
@@ -1485,7 +1485,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromDB de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromDB de TCP.bas")
 End Sub
 #End If ' USE_DB
 
@@ -1508,7 +1508,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendMOTD de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendMOTD de TCP.bas")
 End Sub
 
 Sub ResetFacciones(ByVal UserIndex As Integer)
@@ -1542,7 +1542,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetFacciones de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetFacciones de TCP.bas")
 End Sub
 
 Sub ResetContadores(ByVal UserIndex As Integer)
@@ -1600,7 +1600,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetContadores de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetContadores de TCP.bas")
 End Sub
 
 Sub ResetCharInfo(ByVal UserIndex As Integer)
@@ -1628,7 +1628,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetCharInfo de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetCharInfo de TCP.bas")
 End Sub
 
 Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
@@ -1704,7 +1704,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetBasicUserInfo de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetBasicUserInfo de TCP.bas")
 End Sub
 
 Sub ResetReputacion(ByVal UserIndex As Integer)
@@ -1730,7 +1730,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetReputacion de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetReputacion de TCP.bas")
 End Sub
 
 Sub ResetGuildInfo(ByVal UserIndex As Integer)
@@ -1754,7 +1754,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetGuildInfo de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetGuildInfo de TCP.bas")
 End Sub
 
 Sub ResetUserFlags(ByVal UserIndex As Integer)
@@ -1852,7 +1852,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserFlags de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUserFlags de TCP.bas")
 End Sub
 
 Sub ResetUserSpells(ByVal UserIndex As Integer)
@@ -1872,7 +1872,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserSpells de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUserSpells de TCP.bas")
 End Sub
 
 Sub ResetUserPets(ByVal UserIndex As Integer)
@@ -1896,7 +1896,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserPets de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUserPets de TCP.bas")
 End Sub
 
 Sub ResetUserBanco(ByVal UserIndex As Integer)
@@ -1921,7 +1921,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserBanco de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUserBanco de TCP.bas")
 End Sub
 
 Public Sub LimpiarComercioSeguro(ByVal UserIndex As Integer)
@@ -1941,7 +1941,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarComercioSeguro de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LimpiarComercioSeguro de TCP.bas")
 End Sub
 
 Sub ResetUserSlot(ByVal UserIndex As Integer)
@@ -1997,7 +1997,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserSlot de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUserSlot de TCP.bas")
 End Sub
 
 Sub CloseUser(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = True)
@@ -2189,7 +2189,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarNoche de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarNoche de TCP.bas")
 End Sub
 
 Public Sub EcharPjsNoPrivilegiados()
@@ -2215,5 +2215,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EcharPjsNoPrivilegiados de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EcharPjsNoPrivilegiados de TCP.bas")
 End Sub
