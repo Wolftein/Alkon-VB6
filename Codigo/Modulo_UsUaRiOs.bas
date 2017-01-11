@@ -2546,6 +2546,11 @@ On Error GoTo ErrHandler
         
         Call ClosestLegalPos(.Pos, petPoss)
         
+        If petPoss.X = 0 Or petPoss.Y = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota no puede transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
         NpcIndex = CrearNPC(.flags.LastTamedPet, .Pos.Map, petPoss, , True)
         
         If NpcIndex = 0 Then Exit Function
