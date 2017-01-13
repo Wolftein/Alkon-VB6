@@ -16279,8 +16279,10 @@ On Error GoTo ErrHandler
     Call ChatRoom(Room).AddChat(FriendIndex, chat)
     
     If frmAmigos.Visible = False Then
-        If AmigosNuevoMensaje = 0 Then frmMain.ToggleBotonGrupo
-        AmigosNuevoMensaje = 1
+        If ChatRoom(Room).ActiveRoom = False Then
+            If AmigosNuevoMensaje = 0 Then frmMain.ToggleBotonGrupo
+            AmigosNuevoMensaje = 1
+        End If
     End If
   Exit Sub
   
