@@ -2271,7 +2271,8 @@ On Error GoTo ErrHandler
     bShowTutorial = False
     LastNpcSummoned = 0
     iLastBet = 0
-
+    AmigosNuevoMensaje = 0
+    
     MirandoAsignarSkills = False
     MirandoCarpinteria = False
     MirandoEstadisticas = False
