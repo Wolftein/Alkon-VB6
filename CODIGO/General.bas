@@ -2271,7 +2271,11 @@ On Error GoTo ErrHandler
     bShowTutorial = False
     LastNpcSummoned = 0
     iLastBet = 0
-    AmigosNuevoMensaje = 0
+    
+    If AmigosNuevoMensaje > 0 Then
+        frmMain.ToggleBotonGrupo
+        AmigosNuevoMensaje = 0
+    End If
     
     MirandoAsignarSkills = False
     MirandoCarpinteria = False
