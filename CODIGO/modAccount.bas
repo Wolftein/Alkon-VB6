@@ -92,7 +92,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim I As Integer
+    Dim i As Integer
     Dim tempCharacter As tAccChars
     Dim emptyCharacter As tAccChars
     
@@ -100,18 +100,18 @@ On Error GoTo ErrHandler
     
     ' Reorder array if necessary.
     If nCharSlot < Acc_Data.nCharCount Then
-        For I = nCharSlot + 1 To Acc_Data.nCharCount
+        For i = nCharSlot + 1 To Acc_Data.nCharCount
             ' Get character data at the current slot.
-            tempCharacter = Acc_Data.Acc_Char(I)
+            tempCharacter = Acc_Data.Acc_Char(i)
             
             If tempCharacter.Char_Name <> vbNullString Then
                 ' Store it in the previous slot.
-                Acc_Data.Acc_Char(I - 1) = tempCharacter
-                Call Draw_Char_Slot(I - 1)
+                Acc_Data.Acc_Char(i - 1) = tempCharacter
+                Call Draw_Char_Slot(i - 1)
                 
-                Call AccountCleanGUISlot(I)
+                Call AccountCleanGUISlot(i)
             End If
-        Next I
+        Next i
     Else
         Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     End If
@@ -144,7 +144,7 @@ Public Sub AccountReset()
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim I As Long
+    Dim i As Long
     Dim emptyData As tAccData
     Dim sToken As String
     
@@ -152,9 +152,9 @@ On Error GoTo ErrHandler
     Acc_Data = emptyData
     Acc_Data.Acc_Token = sToken
     
-    For I = 1 To ACCPJS
-        Call AccountCleanGUISlot(I)
-    Next I
+    For i = 1 To ACCPJS
+        Call AccountCleanGUISlot(i)
+    Next i
   
   Exit Sub
   
@@ -177,7 +177,7 @@ With Acc_Data
      If (.Acc_Waiting_Response = True) Then
         If (.Acc_Waiting_CharName = .Acc_Char(char_Slot).Char_Name) Then
             Unload frmCrearPersonaje
-            frmAccount.SetFocus
+            'frmAccount.SetFocus
             .Acc_Waiting_CharName = vbNullString
             .Acc_Waiting_Response = False
         End If
@@ -307,16 +307,16 @@ Public Sub Draw_All_Chars()
 On Error GoTo ErrHandler
   
  
-Dim I   As Long
+Dim i   As Long
  
  
-For I = 1 To UBound(Acc_Data.Acc_Char())
-    With Acc_Data.Acc_Char(I)
+For i = 1 To UBound(Acc_Data.Acc_Char())
+    With Acc_Data.Acc_Char(i)
          If .Char_Name <> vbNullString Then
-            Call Draw_Char_Slot(CByte(I))
+            Call Draw_Char_Slot(CByte(i))
          End If
     End With
-Next I
+Next i
  
   
   Exit Sub
