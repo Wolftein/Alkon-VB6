@@ -719,7 +719,9 @@ On Error GoTo ErrHandler
         End If
     Else
         If charlist(UserCharIndex).Heading <> Direccion Then
-            Call WriteChangeHeading(Direccion)
+            If UserMeditar = False Then
+                Call WriteChangeHeading(Direccion)
+            End If
         End If
     End If
     
@@ -1458,9 +1460,9 @@ On Error GoTo ErrHandler
     
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
-    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
     Call InitializeMenues
