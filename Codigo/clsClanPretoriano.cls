@@ -1695,6 +1695,7 @@ On Error GoTo ErrHandler
         If BestTarget > 0 Then
             ' Attack with arrow
             Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, Npclist(NpcIndex).Spells(1))
+            Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
         End If
     End If
     
