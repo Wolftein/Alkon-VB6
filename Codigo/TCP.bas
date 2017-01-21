@@ -1224,9 +1224,12 @@ With UserList(UserIndex)
     Call WriteChangeMap(UserIndex, .Pos.Map, MapInfo(.Pos.Map).MapVersion) 'Carga el mapa
     Call WritePlayMidi(UserIndex, .Pos.Map, 45)
     
-    If .flags.Privilegios = PlayerType.Dios Then
+    If .flags.Privilegios = PlayerType.Dios Or .flags.Privilegios = (PlayerType.Dios Or PlayerType.ChaosCouncil) Or .flags.Privilegios = (PlayerType.Dios Or PlayerType.ChaosCouncil) Or .flags.Privilegios = (PlayerType.Dios Or PlayerType.RoyalCouncil) Then
+        'Gods, with or without being in the council.
         .flags.ChatColor = RGB(250, 250, 150)
-    ElseIf .flags.Privilegios = PlayerType.Consejero Or .flags.Privilegios = PlayerType.SemiDios Or PlayerType.Admin Then  'And .flags.Privilegios <> (PlayerType.User Or PlayerType.ChaosCouncil) And .flags.Privilegios <> (PlayerType.User Or PlayerType.RoyalCouncil)
+    ElseIf .flags.Privilegios = PlayerType.SemiDios Or .flags.Privilegios = (PlayerType.SemiDios Or PlayerType.ChaosCouncil) Or .flags.Privilegios = (PlayerType.SemiDios Or PlayerType.ChaosCouncil) Or .flags.Privilegios = (PlayerType.SemiDios Or PlayerType.RoyalCouncil) Then
+        .flags.ChatColor = RGB(0, 255, 0)
+    ElseIf .flags.Privilegios = PlayerType.Consejero Or .flags.Privilegios = (PlayerType.Consejero Or PlayerType.ChaosCouncil) Or .flags.Privilegios = (PlayerType.Consejero Or PlayerType.ChaosCouncil) Or .flags.Privilegios = (PlayerType.Consejero Or PlayerType.RoyalCouncil) Then
         .flags.ChatColor = RGB(0, 255, 0)
     ElseIf .flags.Privilegios = (PlayerType.User Or PlayerType.RoyalCouncil) Then
         .flags.ChatColor = RGB(0, 255, 255)
