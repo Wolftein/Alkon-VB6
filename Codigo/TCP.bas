@@ -1268,8 +1268,8 @@ With UserList(UserIndex)
     
     Call DoTileEvents(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
     
-    Call CheckUserLevel(UserIndex)
     Call WriteUpdateUserStats(UserIndex)
+    Call CheckUserLevel(UserIndex)
     
     Call WriteUpdateHungerAndThirst(UserIndex)
     Call WriteUpdateStrenghtAndDexterity(UserIndex)
