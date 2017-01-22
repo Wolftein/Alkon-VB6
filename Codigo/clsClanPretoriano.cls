@@ -695,45 +695,55 @@ On Error GoTo ErrHandler
         Select Case Accion
             
             Case eKingAction.HealAllyParalisis
-                Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.RemoveParalisis), True)
+                If .Timers.Check(TimersIndex.Hit) Then _
+                    Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.RemoveParalisis), True)
             
             Case eKingAction.HealAllyPoison
-                Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.HealPoison), True)
+                If .Timers.Check(TimersIndex.Hit) Then _
+                    Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.HealPoison), True)
             
             Case eKingAction.HealAlly
-                Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.LittleHeal), True)
-                
-                ' If time for respawning an ally has passed, then try to do it
-                If KingIdleTime > ALLY_RESPAWN_TIME Then Call KingReviveAlly(NpcIndex)
-                IdleTime = KingIdleTime + 1
+                If .Timers.Check(TimersIndex.Hit) Then
+                    Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.LittleHeal), True)
+                    
+                    ' If time for respawning an ally has passed, then try to do it
+                    If KingIdleTime > ALLY_RESPAWN_TIME Then Call KingReviveAlly(NpcIndex)
+                    IdleTime = KingIdleTime + 1
+                End If
                 
             Case eKingAction.ChaseTarget, eKingAction.MassiveAttack
                 
                 If Accion = eKingAction.ChaseTarget Then
-                    Call GreedyWalkTo(NpcIndex, UserList(BestTarget).Pos.Map, _
-                                      UserList(BestTarget).Pos.X, UserList(BestTarget).Pos.Y)
+                    If .Timers.Check(TimersIndex.Walk) Then _
+                        Call GreedyWalkTo(NpcIndex, UserList(BestTarget).Pos.Map, _
+                                          UserList(BestTarget).Pos.X, UserList(BestTarget).Pos.Y)
                 Else
-                    Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.StupidityAttack), True, True)
-                    Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.BlindAttack), True, True)
-                    
-                    ' King Message
-                    Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto estúpido.", FontTypeNames.FONTTYPE_FIGHT)
-                    Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto ciego ", FontTypeNames.FONTTYPE_FIGHT)
-                    Call WriteConsoleMsg(BestTarget, "A la distancia escuchas las siguientes palabras: ¡Cobarde, no eres digno de luchar conmigo si escapas! ", FontTypeNames.FONTTYPE_VENENO)
+                    If .Timers.Check(TimersIndex.Hit) Then
+                        Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.StupidityAttack), True, True)
+                        Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.BlindAttack), True, True)
+                        
+                        ' King Message
+                        Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto estúpido.", FontTypeNames.FONTTYPE_FIGHT)
+                        Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto ciego ", FontTypeNames.FONTTYPE_FIGHT)
+                        Call WriteConsoleMsg(BestTarget, "A la distancia escuchas las siguientes palabras: ¡Cobarde, no eres digno de luchar conmigo si escapas! ", FontTypeNames.FONTTYPE_VENENO)
+                    End If
                 End If
-            
-                Call KingMeleeAttack(NpcIndex)
+                
+                If .Timers.Check(TimersIndex.Hit) Then _
+                    Call KingMeleeAttack(NpcIndex)
             
             Case eKingAction.RetreatAndHeal
-                Call ReturnToCenter(NpcIndex)
-                If .Stats.MinHp <> .Stats.MaxHp Then
-                    Call NpcLanzaSpellSobreNpc(NpcIndex, NpcIndex, .Spells(eKingSpells.LittleHeal), True)
+                If .Timers.Check(TimersIndex.Walk) Then _
+                    Call ReturnToCenter(NpcIndex)
+                If .Timers.Check(TimersIndex.Hit) Then
+                    If .Stats.MinHp <> .Stats.MaxHp Then
+                        Call NpcLanzaSpellSobreNpc(NpcIndex, NpcIndex, .Spells(eKingSpells.LittleHeal), True)
+                    End If
+    
+                    ' If time for respawning an ally has passed, then try to do it
+                    If KingIdleTime > ALLY_RESPAWN_TIME Then Call KingReviveAlly(NpcIndex)
+                    IdleTime = KingIdleTime + 1
                 End If
-                
-                ' If time for respawning an ally has passed, then try to do it
-                If KingIdleTime > ALLY_RESPAWN_TIME Then Call KingReviveAlly(NpcIndex)
-                IdleTime = KingIdleTime + 1
-                
         End Select
     
     End With
