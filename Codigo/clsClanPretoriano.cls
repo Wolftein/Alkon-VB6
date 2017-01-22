@@ -1037,9 +1037,10 @@ On Error GoTo ErrHandler
                 CanMove = True
                 
             Case eHealerAction.RescueFarAlly
-                Call GreedyWalkTo(NpcIndex, .Pos.Map, Npclist(BestTarget).Pos.X, Npclist(BestTarget).Pos.Y)
-                CanMove = False
-                 
+                If .Timers.Check(TimersIndex.Walk) Then
+                    Call GreedyWalkTo(NpcIndex, .Pos.Map, Npclist(BestTarget).Pos.X, Npclist(BestTarget).Pos.Y)
+                    CanMove = False
+                End If
             Case Else
                 CanMove = True
                 
@@ -1076,9 +1077,9 @@ On Error GoTo ErrHandler
         Call ReturnToCenter(NpcIndex)
         
         ' Runs away from close users
-        If TargetClose(.Pos) Then
-            Call ReturnToCenter(NpcIndex)
-        End If
+        'If TargetClose(.Pos) Then
+        '    Call ReturnToCenter(NpcIndex)
+        'End If
         
     End With
 
@@ -1310,10 +1311,10 @@ On Error GoTo ErrHandler
         If .Timers.Check(TimersIndex.Walk) = False Then Exit Sub
         
         ' if nobody's near or it's idle then returns near the king
-        If (BestTarget = 0) Then Call ReturnToCenter(NpcIndex)
-        
+        If (BestTarget = 0) Then
+            Call ReturnToCenter(NpcIndex)
         ' Runs away from close users
-        If TargetClose(.Pos) Then
+        ElseIf TargetClose(.Pos) Then
             Call ReturnToCenter(NpcIndex)
         End If
         
