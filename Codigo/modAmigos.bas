@@ -45,7 +45,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetAccountIDFromProfile del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetAccountIDFromProfile del MÛdulo modAmigos")
 End Function
 
 Public Function GetProfileName(ByVal accountId As Long) As String
@@ -73,7 +73,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetProfileName del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetProfileName del MÛdulo modAmigos")
 End Function
 
 Public Sub SaveProfileNameDB(ByVal accountId As Long, ByVal ProfileName As String)
@@ -94,7 +94,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SaveProfileNameDB del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SaveProfileNameDB del MÛdulo modAmigos")
 End Sub
 
 Public Sub LoadAccountFriendsDB(ByVal UserIndex As Long)
@@ -150,7 +150,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadAccountFriendsDB del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadAccountFriendsDB del MÛdulo modAmigos")
 End Sub
 
 Public Sub SaveAccountFriendsDB(ByVal UserIndex As Integer)
@@ -188,7 +188,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SaveAccountFriendsDB del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SaveAccountFriendsDB del MÛdulo modAmigos")
 End Sub
 
 Public Sub SaveFriendStateDB(ByVal accountId As Long, ByVal FriendID As Long, ByVal State As Byte)
@@ -210,7 +210,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SaveFriendStateDB del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SaveFriendStateDB del MÛdulo modAmigos")
 End Sub
 
 Public Sub AcceptFriend(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -237,7 +237,7 @@ On Error GoTo ErrHandler
             UserList(FriendIndex).Amigo(HisFIndex).State = eFriendState.Accepted
             UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
             
-            Call WriteConsoleMsg(UserIndex, "H√°s aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(UserIndex, "H·s aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).ProfileName, eFriendState.Accepted)
             Call WriteConsoleMsg(FriendIndex, .Name & " ha aceptado tu solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(FriendIndex, HisFIndex, .ProfileName, eFriendState.Accepted)
@@ -251,7 +251,7 @@ On Error GoTo ErrHandler
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.Accepted)
             Call SaveFriendStateDB(.accountId, .Amigo(Slot).ID, eFriendState.Accepted)
             
-            Call WriteConsoleMsg(UserIndex, "H√°s aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(UserIndex, "H·s aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).ProfileName, eFriendState.Accepted)
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Pending)
         End If
@@ -260,7 +260,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub AcceptFriend del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub AcceptFriend del MÛdulo modAmigos")
 End Sub
 
 Public Sub RejectFriend(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -284,7 +284,7 @@ On Error GoTo ErrHandler
             HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
             If HisFIndex = 0 Then Exit Sub
             
-            Call WriteConsoleMsg(UserIndex, "H√°s rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(UserIndex, "H·s rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteConsoleMsg(FriendIndex, .ProfileName & " ha rechazado la solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
 
             If .Amigo(Slot).State = eFriendState.Pending Then
@@ -308,7 +308,7 @@ On Error GoTo ErrHandler
             Call PushFriendList(UserIndex, Slot)
             Call PushFriendList(FriendIndex, HisFIndex)
         Else
-            Call WriteConsoleMsg(UserIndex, "H√°s rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(UserIndex, "H·s rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
 
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.NotFriends)
             
@@ -327,7 +327,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub RejectFriend del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub RejectFriend del MÛdulo modAmigos")
 End Sub
 
 Public Sub DeleteFriend(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -350,7 +350,7 @@ On Error GoTo ErrHandler
             HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
             If HisFIndex = 0 Then Exit Sub
             
-            Call WriteConsoleMsg(UserIndex, "H√°s eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(UserIndex, "H·s eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Accepted)
             Call WriteConsoleMsg(FriendIndex, .ProfileName & " te ha eliminado de su lista de amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteRemoveFriend(FriendIndex, HisFIndex, eFriendState.Accepted)
@@ -368,7 +368,7 @@ On Error GoTo ErrHandler
             Call PushFriendList(UserIndex, Slot)
             Call PushFriendList(FriendIndex, HisFIndex)
         Else
-            Call WriteConsoleMsg(UserIndex, "H√°s eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(UserIndex, "H·s eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Accepted)
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.NotFriends)
@@ -386,7 +386,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub DeleteFriend del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub DeleteFriend del MÛdulo modAmigos")
 End Sub
 
 Public Sub AddFriend(ByVal UserIndex As Integer, ByVal FriendName As String, ByVal NameType As Byte)
@@ -448,11 +448,14 @@ On Error GoTo ErrHandler
     End If
     
     If IsFriendAcc(UserIndex, FriendAccID) = eFriendState.Accepted Then
-        Call WriteConsoleMsg(UserIndex, "El usuario " & ProfileName & " ya est√° en tu lista de amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+        Call WriteConsoleMsg(UserIndex, "El usuario " & ProfileName & " ya est· en tu lista de amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
         Exit Sub
-    Else If IsFriendAcc(UserIndex, FriendAccID) = eFriendState.Requesting Then
+    ElseIf IsFriendAcc(UserIndex, FriendAccID) = eFriendState.Requesting Then
         Call WriteConsoleMsg(UserIndex, "Ya enviaste una solicitud a " & ProfileName & ", debes esperar su respuesta.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-        Exit Sub                                                                                                   
+        Exit Sub
+    ElseIf IsFriendAcc(UserIndex, FriendAccID) = eFriendState.Pending Then
+        Call WriteConsoleMsg(UserIndex, ProfileName & " ya te ha enviado una solicitud, debes aceptarla o rechazarla.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+        Exit Sub
     End If
     
     If FriendOnlineIndex > 0 Then
@@ -463,12 +466,12 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         If UBound(.Amigo) >= Constantes.MaxFriends Then
-            Call WriteConsoleMsg(UserIndex, "No puedes tener m√°s de " & Constantes.MaxFriends & " amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(UserIndex, "No puedes tener m·s de " & Constantes.MaxFriends & " amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
         If FriendIndex > 0 Then
             If UBound(UserList(FriendIndex).Amigo) >= Constantes.MaxFriends Then
-                Call WriteConsoleMsg(UserIndex, ProfileName & " no puede tener m√°s amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+                Call WriteConsoleMsg(UserIndex, ProfileName & " no puede tener m·s amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
                 Exit Sub
             End If
             
@@ -486,7 +489,7 @@ On Error GoTo ErrHandler
             UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
             UserList(FriendIndex).Amigo(HisFIndex).State = eFriendState.Pending
             
-            Call WriteConsoleMsg(UserIndex, "Le h√°s enviado una solicitud de amistad a " & ProfileName & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(UserIndex, "Le h·s enviado una solicitud de amistad a " & ProfileName & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteConsoleMsg(FriendIndex, .ProfileName & " te ha enviado una solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(UserIndex, MyFIndex, UserList(FriendIndex).ProfileName, eFriendState.Requesting)
             Call WriteSendFriend(FriendIndex, HisFIndex, .ProfileName, eFriendState.Pending)
@@ -499,7 +502,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub AddFriend del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub AddFriend del MÛdulo modAmigos")
 End Sub
 
 Public Sub CheckUpdateProfileName(ByVal UserIndex As Integer)
@@ -525,7 +528,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CheckUpdateProfileName del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CheckUpdateProfileName del MÛdulo modAmigos")
 End Sub
 
 Public Function UsedProfileName(ByVal Name As String) As Boolean
@@ -563,7 +566,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function UsedProfileName del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function UsedProfileName del MÛdulo modAmigos")
 End Function
 
 Public Function NextOpenFriend(ByVal UserIndex As Integer) As Byte
@@ -591,7 +594,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function NextOpenFriend del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function NextOpenFriend del MÛdulo modAmigos")
 End Function
 
 Public Function GetFriendIndex(ByVal UserIndex As Integer, ByVal FriendIndex As Integer) As Byte
@@ -616,7 +619,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetFriendIndex del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetFriendIndex del MÛdulo modAmigos")
 End Function
 
 Public Sub PushFriendList(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -645,7 +648,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub PushFriendList del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub PushFriendList del MÛdulo modAmigos")
 End Sub
 
 Public Sub RearrangeFriendList(ByVal UserIndex As Integer)
@@ -676,7 +679,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub RearrangeFriendList del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub RearrangeFriendList del MÛdulo modAmigos")
 End Sub
 
 Public Sub SetOnlineFriends(ByVal UserIndex As Integer)
@@ -726,7 +729,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SetOnlineFriends del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SetOnlineFriends del MÛdulo modAmigos")
 End Sub
 
 Public Sub SetOfflineFriends(ByVal UserIndex As Integer)
@@ -764,7 +767,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SetOfflineFriends del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SetOfflineFriends del MÛdulo modAmigos")
 End Sub
 
 Public Sub SwitchFriendOwner(ByVal UserIndex As Integer)
@@ -817,7 +820,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SwitchFriendOwner del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub SwitchFriendOwner del MÛdulo modAmigos")
 End Sub
 
 Public Function GetUserIndexFromProfile(ByVal ProfileName As String) As Integer
@@ -842,7 +845,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromProfile del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromProfile del MÛdulo modAmigos")
 End Function
 
 Public Function GetUserIndexFromAccountID(ByVal accountId As Long) As Integer
@@ -867,7 +870,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromAccountID del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromAccountID del MÛdulo modAmigos")
 End Function
 
 Public Function IsFriendAcc(ByVal UserIndex As Integer, ByVal FriendAcc As Long) As Byte
@@ -892,7 +895,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function IsFriendAcc del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function IsFriendAcc del MÛdulo modAmigos")
 End Function
 
 Public Function IsAccountOn(ByVal UserIndex As Integer) As Boolean
@@ -921,5 +924,5 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function IsAccountOn del M√≥dulo modAmigos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function IsAccountOn del MÛdulo modAmigos")
 End Function
