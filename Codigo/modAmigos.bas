@@ -447,8 +447,14 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
-    If IsFriendAcc(UserIndex, FriendAccID) Then
+    If IsFriendAcc(UserIndex, FriendAccID) = eFriendState.Accepted Then
         Call WriteConsoleMsg(UserIndex, "El usuario " & ProfileName & " ya está en tu lista de amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+        Exit Sub
+    ElseIf IsFriendAcc(UserIndex, FriendAccID) = eFriendState.Requesting Then
+        Call WriteConsoleMsg(UserIndex, "Ya enviaste una solicitud a " & ProfileName & ", debes esperar su respuesta.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+        Exit Sub
+    ElseIf IsFriendAcc(UserIndex, FriendAccID) = eFriendState.Pending Then
+        Call WriteConsoleMsg(UserIndex, ProfileName & " ya te ha enviado una solicitud, debes aceptarla o rechazarla.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
         Exit Sub
     End If
     
@@ -867,12 +873,12 @@ ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromAccountID del Módulo modAmigos")
 End Function
 
-Public Function IsFriendAcc(ByVal UserIndex As Integer, ByVal FriendAcc As Long) As Boolean
+Public Function IsFriendAcc(ByVal UserIndex As Integer, ByVal FriendAcc As Long) As Byte
 '---------------------------------------------------------------------------------------
 ' Module    : modAmigos
 ' Author    : Anagrama
 ' Date      : 17/09/2016
-' Purpose   : Devuelve True si la cuenta es amiga de mi cuenta.
+' Purpose   : Devuelve el estado del amigo si la cuenta es amiga de mi cuenta.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
     Dim I As Integer
@@ -880,7 +886,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         For I = 1 To UBound(.Amigo)
             If .Amigo(I).ID = FriendAcc Then
-                IsFriendAcc = True
+                IsFriendAcc = .Amigo(I).State
                 Exit Function
             End If
         Next I
