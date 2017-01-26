@@ -118,7 +118,7 @@ On Error GoTo ErrHandler
   
     
     Call SetWindowLong(Me.hwnd, GWL_EXSTYLE, GetWindowLong(Me.hwnd, GWL_EXSTYLE) Or WS_EX_LAYERED)
-    Call SetLayeredWindowAttributes(Me.hwnd, 0, (75 / 100) * 255, LWA_ALPHA)
+    Call SetLayeredWindowAttributes(Me.hwnd, 0, (90 / 100) * 255, LWA_ALPHA)
     
     Call FormMove.Initialize(Me)
     
