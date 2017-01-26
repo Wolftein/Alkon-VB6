@@ -426,7 +426,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarCabezas de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarCabezas de TileEngine.bas")
 End Sub
 
 Sub CargarCascos()
@@ -467,7 +467,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarCascos de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarCascos de TileEngine.bas")
 End Sub
 
 Sub CargarCuerpos()
@@ -510,7 +510,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarCuerpos de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarCuerpos de TileEngine.bas")
 End Sub
 
 Sub CargarFxs()
@@ -541,7 +541,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarFxs de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarFxs de TileEngine.bas")
 End Sub
 
 Sub CargarTips()
@@ -572,7 +572,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarTips de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarTips de TileEngine.bas")
 End Sub
 
 Sub CargarArrayLluvia()
@@ -603,7 +603,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarArrayLluvia de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarArrayLluvia de TileEngine.bas")
 End Sub
 
 Sub ConvertCPtoTP(ByVal viewPortX As Integer, ByVal viewPortY As Integer, ByRef tx As Byte, ByRef tY As Byte)
@@ -623,7 +623,7 @@ midY = (WindowTileHeight / 2)
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ConvertCPtoTP de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConvertCPtoTP de TileEngine.bas")
 End Sub
 
 Sub MakeChar(ByVal CharIndex As Integer, ByVal Body As Integer, ByVal Head As Integer, ByVal Heading As Byte, ByVal X As Integer, ByVal Y As Integer, ByVal Arma As Integer, ByVal Escudo As Integer, ByVal Casco As Integer)
@@ -680,7 +680,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MakeChar de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MakeChar de TileEngine.bas")
 End Sub
 
 Sub ResetCharInfo(ByVal CharIndex As Integer)
@@ -718,7 +718,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetCharInfo de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetCharInfo de TileEngine.bas")
 End Sub
 
 Sub EraseChar(ByVal CharIndex As Integer)
@@ -751,7 +751,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EraseChar de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EraseChar de TileEngine.bas")
 End Sub
 
 Public Sub InitGrh(ByRef Grh As Grh, ByVal GrhIndex As Integer, Optional ByVal Started As Byte = 2)
@@ -788,7 +788,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitGrh de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitGrh de TileEngine.bas")
 End Sub
 
 Sub MoveCharbyHead(ByVal CharIndex As Integer, ByVal nHeading As E_Heading)
@@ -853,7 +853,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveCharbyHead de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveCharbyHead de TileEngine.bas")
 End Sub
 
 Public Sub DoFogataFx()
@@ -875,7 +875,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoFogataFx de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoFogataFx de TileEngine.bas")
 End Sub
 
 Public Function EstaPCarea(ByVal CharIndex As Integer) As Boolean
@@ -893,7 +893,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EstaPCarea de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EstaPCarea de TileEngine.bas")
 End Function
 
 Sub DoPasosFx(ByVal CharIndex As Integer)
@@ -919,7 +919,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoPasosFx de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoPasosFx de TileEngine.bas")
 End Sub
 
 Sub MoveCharbyPos(ByVal CharIndex As Integer, ByVal nX As Integer, ByVal nY As Integer)
@@ -980,7 +980,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveCharbyPos de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveCharbyPos de TileEngine.bas")
 End Sub
 
 Sub MoveScreen(ByVal nHeading As E_Heading)
@@ -1032,20 +1032,20 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveScreen de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveScreen de TileEngine.bas")
 End Sub
 
 Private Function HayFogata(ByRef location As Position) As Boolean
 On Error GoTo ErrHandler
   
-    Dim j As Long
+    Dim J As Long
     Dim k As Long
     
-    For j = UserPos.X - 8 To UserPos.X + 8
+    For J = UserPos.X - 8 To UserPos.X + 8
         For k = UserPos.Y - 6 To UserPos.Y + 6
-            If InMapBounds(j, k) Then
-                If MapData(j, k).ObjGrh.GrhIndex = GrhFogata Then
-                    location.X = j
+            If InMapBounds(J, k) Then
+                If MapData(J, k).ObjGrh.GrhIndex = GrhFogata Then
+                    location.X = J
                     location.Y = k
                     
                     HayFogata = True
@@ -1053,12 +1053,12 @@ On Error GoTo ErrHandler
                 End If
             End If
         Next k
-    Next j
+    Next J
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayFogata de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayFogata de TileEngine.bas")
 End Function
 
 Function NextOpenChar() As Integer
@@ -1081,7 +1081,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NextOpenChar de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NextOpenChar de TileEngine.bas")
 End Function
 
 ''
@@ -1215,7 +1215,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LegalPos de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalPos de TileEngine.bas")
 End Function
 
 Function MoveToLegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -1282,7 +1282,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MoveToLegalPos de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MoveToLegalPos de TileEngine.bas")
 End Function
 
 Function InMapBounds(ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -1300,7 +1300,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InMapBounds de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InMapBounds de TileEngine.bas")
 End Function
 
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
@@ -1392,7 +1392,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDrawTransGrhIndextoSurface de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DDrawTransGrhIndextoSurface de TileEngine.bas")
 End Sub
 
 Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
@@ -1569,7 +1569,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetBitmapDimensions de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetBitmapDimensions de TileEngine.bas")
 End Function
 
 Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal GrhIndex As Integer, ByRef SourceRect As RECT, ByRef destRect As RECT)
@@ -1585,7 +1585,7 @@ MainDDEX.MostrarPantallaEx destRect, destRect, hdc
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawGrhtoHdc de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawGrhtoHdc de TileEngine.bas")
 End Sub
 
 Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByVal dstY As Long, ByVal GrhIndex As Integer, ByRef SourceRect As RECT, ByVal TransparentColor As Long)
@@ -1622,7 +1622,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawTransparentGrhtoHdc de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawTransparentGrhtoHdc de TileEngine.bas")
 End Sub
 
 Public Sub DrawImageInPicture(ByRef PictureBox As PictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional x2, Optional y2, Optional Width2, Optional Height2)
@@ -1639,7 +1639,7 @@ Call PictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, x2, y2, Width2, H
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawImageInPicture de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawImageInPicture de TileEngine.bas")
 End Sub
 
 
@@ -1672,7 +1672,7 @@ On Error GoTo ErrHandler
     Dim lights(100) As RECT
     Dim lightsCount As Integer
     Dim objTypeWithLight As Integer
-    
+        
     lightsCount = 0
     
     objTypeWithLight = 15
@@ -1743,6 +1743,7 @@ On Error GoTo ErrHandler
                         1, 1)
                 End If
 
+                If miniMapOpened Then
                      If .CharIndex > 0 Then
                         If charlist(.CharIndex).bHostile Then
                             Call MiniMapDrawPoint(X, Y, 255, 0, 0)
@@ -1752,6 +1753,7 @@ On Error GoTo ErrHandler
                              Call MiniMapDrawPoint(X, Y, 0, 255, 255)
                         End If
                     End If
+                End If
 
             End With
             ScreenX = ScreenX + 1
@@ -1788,6 +1790,8 @@ On Error GoTo ErrHandler
     For Y = minY To maxY
         For X = minX To maxX
             
+            
+            ' Second loop
             PixelOffsetXTemp = (ScreenX) * TilePixelWidth + PixelOffsetX
             PixelOffsetYTemp = (ScreenY) * TilePixelHeight + PixelOffsetY
               With MapData(X, Y)
@@ -1831,13 +1835,15 @@ On Error GoTo ErrHandler
                     '    Call MainDDEX.SetDrawEffect(RENDER_EFFECTS.None)
                     'End If
                 
-                    If charlist(.CharIndex).bHostile Then
-                         Call MiniMapDrawPoint(X, Y, 255, 0, 0)
-                    ElseIf charlist(.CharIndex).bMerchant Then
-                        Call MiniMapDrawPoint(X, Y, 255, 255, 0)
-                     ElseIf .CharIndex = UserCharIndex Then
-                        Call MiniMapDrawPoint(X, Y, 100, 100, 255)
-                     End If
+                    If frmMiniMap.Visible Then
+                        If charlist(.CharIndex).bHostile Then
+                             Call MiniMapDrawPoint(X, Y, 255, 0, 0)
+                        ElseIf charlist(.CharIndex).bMerchant Then
+                            Call MiniMapDrawPoint(X, Y, 255, 255, 0)
+                         ElseIf .CharIndex = UserCharIndex Then
+                            Call MiniMapDrawPoint(X, Y, 100, 100, 255)
+                         End If
+                    End If
                       
                  End If
                 '*************************************************
@@ -1861,7 +1867,7 @@ On Error GoTo ErrHandler
 
                 '************************************************
             End With
-            
+                        
             ScreenX = ScreenX + 1
         Next X
         
@@ -1877,25 +1883,29 @@ On Error GoTo ErrHandler
     
     'Amanecer
     'MainDDEX.MasterLight 100, 100, -10
-    
+
     ' Draw screen icons that represents the different habilities loaded
     Call DrawScreenIcons
 
     Call ColorAnimation.Tick
     Call DayLightAnimation.Tick
    
+   ' Drawing if not techo
     If Not bTecho Then
-    ScreenX = startX
-    ScreenY = startY
+        ScreenX = startX
+        ScreenY = startY
     
-    For Y = minY To maxY
-        For X = minX To maxX
-               If MapData(X, Y).Graphic(4).GrhIndex Then
-                    Call DDrawTransGrhtoSurface(MapData(X, Y).Graphic(4), _
-                            (ScreenX) * TilePixelWidth + PixelOffsetX, _
-                            (ScreenY) * TilePixelHeight + PixelOffsetY, _
-                            1, 1)
-                End If
+        For Y = minY To maxY
+            For X = minX To maxX
+    
+                ' Draw transparent surface
+                If MapData(X, Y).Graphic(4).GrhIndex Then
+                     Call DDrawTransGrhtoSurface(MapData(X, Y).Graphic(4), _
+                             (ScreenX) * TilePixelWidth + PixelOffsetX, _
+                             (ScreenY) * TilePixelHeight + PixelOffsetY, _
+                             1, 1)
+                 End If
+    
                 ScreenX = ScreenX + 1
             Next X
             ScreenX = startX
@@ -1926,7 +1936,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderScreen de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderScreen de TileEngine.bas")
 End Sub
 
 Public Function RenderSounds()
@@ -1965,7 +1975,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RenderSounds de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RenderSounds de TileEngine.bas")
 End Function
 
 
@@ -2060,7 +2070,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayUserAbajo de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayUserAbajo de TileEngine.bas")
 End Function
 
 Sub LoadGraphics()
@@ -2088,7 +2098,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadGraphics de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGraphics de TileEngine.bas")
 End Sub
 
 Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setMainViewTop As Integer, ByVal setMainViewLeft As Integer, ByVal setTilePixelHeight As Integer, ByVal setTilePixelWidth As Integer, ByVal setWindowTileHeight As Integer, ByVal setWindowTileWidth As Integer, ByVal setTileBufferSize As Integer, ByVal pixelsToScrollPerFrameX As Integer, pixelsToScrollPerFrameY As Integer, ByVal engineSpeed As Single) As Boolean
@@ -2283,7 +2293,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DeinitTileEngine de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeinitTileEngine de TileEngine.bas")
 End Sub
 
 Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Integer, ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
@@ -2391,7 +2401,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowNextFrame de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowNextFrame de TileEngine.bas")
 End Sub
 
 #If ConAlfaB Then
@@ -2443,7 +2453,7 @@ HayErrorAlpha:
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoNoche de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoNoche de TileEngine.bas")
 End Sub
 
 #End If
@@ -2459,7 +2469,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderText de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderText de TileEngine.bas")
 End Sub
 Public Function GetTextSize(ByRef ddexfont As tFuente, text As String) As Long
 On Error GoTo ErrHandler
@@ -2474,7 +2484,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetTextSize de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetTextSize de TileEngine.bas")
 End Function
 
 Public Sub RenderTextCenteredDDex(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef color As tDDEXRGBA, ByRef ddexfont As tFuente)
@@ -2500,7 +2510,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderTextCenteredDDex de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderTextCenteredDDex de TileEngine.bas")
 End Sub
 
 'Public Sub RenderTextCentered(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByVal lngColor As Long, ByRef font As tFuente)
@@ -2553,7 +2563,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetElapsedTime de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetElapsedTime de TileEngine.bas")
 End Function
 
 Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, ByVal PixelOffsetY As Integer)
@@ -2758,10 +2768,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal Slot As Byte = 255)
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2774,7 +2784,7 @@ On Error GoTo ErrHandler
     Dim MyIndex As Byte
     
     With charlist(CharIndex)
-        If Slot = 255 Then
+        If slot = 255 Then
             If fX = 0 Then Exit Sub
             
             For I = 1 To .LastFx
@@ -2793,7 +2803,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         Else
-            MyIndex = Slot
+            MyIndex = slot
         End If
         
         .fX(MyIndex).FxIndex = fX
@@ -2808,7 +2818,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetCharacterFx de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetCharacterFx de TileEngine.bas")
 End Sub
 
 Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer)
@@ -2832,7 +2842,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetCharacterGlowFx de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetCharacterGlowFx de TileEngine.bas")
 End Sub
 
 Public Sub CleanViewPort()
@@ -2849,7 +2859,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CleanViewPort de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanViewPort de TileEngine.bas")
 End Sub
 Public Sub Draw_Account_Grh(ByVal c_Slot As Byte, ByVal X As Byte, ByVal Y As Byte, ByVal file_Index As Long, ByRef N_Rect As RECT, ByRef AUX_Rect As RECT)
  
@@ -2873,7 +2883,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Draw_Account_Grh de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw_Account_Grh de TileEngine.bas")
 End Sub
 
 Public Sub DrawScreenIcons()
@@ -2888,5 +2898,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawScreenIcons de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawScreenIcons de TileEngine.bas")
 End Sub

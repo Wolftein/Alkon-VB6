@@ -155,8 +155,8 @@ End Enum
 
 Public Type CParticula
     efecto As Long
-    x As Long
-    y As Long
+    X As Long
+    Y As Long
     x2 As Long
     y2 As Long
     Ancho As Long
@@ -195,7 +195,7 @@ End Enum
 Public PresenterEffects(PresenterEffectsEnum.ENUMSIZE - 1) As IPresenterEffect
 
 Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
-Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal x As Long, ByVal y As Long) As Long
+Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal X As Long, ByVal Y As Long) As Long
 
 Public Sub InitPresenterEffects()
 On Error GoTo ErrHandler
@@ -210,7 +210,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitPresenterEffects de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitPresenterEffects de ModDDEX.bas")
 End Sub
 Public Sub DrawPresenterEffects()
 On Error GoTo ErrHandler
@@ -223,7 +223,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawPresenterEffects de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawPresenterEffects de ModDDEX.bas")
 End Sub
 Public Sub DisablePresenterEffects(effect As PresenterEffectsEnum)
 On Error GoTo ErrHandler
@@ -235,7 +235,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisablePresenterEffects de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisablePresenterEffects de ModDDEX.bas")
 End Sub
 
 Public Sub DisableAllPresenterEffects()
@@ -249,7 +249,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisableAllPresenterEffects de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisableAllPresenterEffects de ModDDEX.bas")
 End Sub
 
 Public Sub EnablePresenterEffect(effect As PresenterEffectsEnum, Optional ByVal Arg1 As String)
@@ -266,7 +266,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnablePresenterEffect de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnablePresenterEffect de ModDDEX.bas")
 End Sub
 
 Public Sub InitDeathEffect()
@@ -280,7 +280,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitDeathEffect de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitDeathEffect de ModDDEX.bas")
 End Sub
 
 Public Sub GoAlive()
@@ -293,7 +293,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GoAlive de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GoAlive de ModDDEX.bas")
 End Sub
 
 Public Sub GoGhost()
@@ -306,7 +306,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GoGhost de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GoGhost de ModDDEX.bas")
 End Sub
 
 Public Sub ShowDeathEffect()
@@ -347,7 +347,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowDeathEffect de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowDeathEffect de ModDDEX.bas")
 End Sub
 
 Public Function IniciarParticulas()
@@ -363,8 +363,8 @@ On Error GoTo ErrHandler
     c.diametro = 100
     c.efecto = DDEXEFECTOS.CIRCULAR_1
     c.efecto = DDEXEFECTOS.SOPLETE_1
-    c.x = 150
-    c.y = 150
+    c.X = 150
+    c.Y = 150
     c.archivo = 2
     c.RECT.Left = 0
     c.RECT.Top = 0
@@ -378,7 +378,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IniciarParticulas de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IniciarParticulas de ModDDEX.bas")
 End Function
 Public Function IniciarParticulas2()
 On Error GoTo ErrHandler
@@ -393,8 +393,8 @@ On Error GoTo ErrHandler
     c.diametro = 100
     c.efecto = DDEXEFECTOS.CIRCULAR_1
     'c.efecto = DDEXEFECTOS.SOPLETE_1
-    c.x = 150
-    c.y = 150
+    c.X = 150
+    c.Y = 150
     c.archivo = 2
     c.RECT.Left = 0
     c.RECT.Top = 0
@@ -408,7 +408,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IniciarParticulas2 de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IniciarParticulas2 de ModDDEX.bas")
 End Function
 Public Function DDEXRGBA(a As Byte, r As Byte, g As Byte, b As Byte) As tDDEXRGBA
 On Error GoTo ErrHandler
@@ -421,7 +421,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DDEXRGBA de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DDEXRGBA de ModDDEX.bas")
 End Function
 Public Sub DDEXInit()
 On Error GoTo ErrHandler
@@ -440,7 +440,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDEXInit de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DDEXInit de ModDDEX.bas")
 End Sub
 Public Sub DDEXLoad(hwnd As Long)
 On Error GoTo ErrHandler
@@ -470,7 +470,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDEXLoad de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DDEXLoad de ModDDEX.bas")
 End Sub
 Public Sub InitMapBanner()
 On Error GoTo ErrHandler
@@ -483,14 +483,14 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitMapBanner de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitMapBanner de ModDDEX.bas")
 End Sub
-Public Sub MapBannerShow(Text As String, Optional ByVal duration As Long = 500)
+Public Sub MapBannerShow(text As String, Optional ByVal duration As Long = 500)
 On Error GoTo ErrHandler
   
-    MapBanner.Text = Text
+    MapBanner.text = text
     MapBanner.State = FadeIn
-    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, Text) / 2)
+    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, text) / 2)
     MapBanner.Y = 50
     MapBanner.Opacity = 150
     Call MapBanner.animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), duration, False)
@@ -499,7 +499,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MapBannerShow de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MapBannerShow de ModDDEX.bas")
 End Sub
 Public Sub MapBannerHide()
 On Error GoTo ErrHandler
@@ -509,7 +509,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MapBannerHide de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MapBannerHide de ModDDEX.bas")
 End Sub
 Public Sub MapBannerDraw()
 On Error GoTo ErrHandler
@@ -540,13 +540,13 @@ On Error GoTo ErrHandler
         c.g = 255
         c.b = 255
         
-        Call MainDDEX.DBTexto(MapBanner.Text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
+        Call MainDDEX.DBTexto(MapBanner.text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
     End If
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MapBannerDraw de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MapBannerDraw de ModDDEX.bas")
 End Sub
 
 Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
@@ -561,7 +561,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MakeDefaultDDEx de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MakeDefaultDDEx de ModDDEX.bas")
 End Function
 Public Sub LoadFontDescription()
 On Error GoTo ErrHandler
@@ -606,7 +606,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadFontDescription de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadFontDescription de ModDDEX.bas")
 End Sub
 
 Public Function GetFontByPrivs(ByVal privs As Integer) As tFuente
@@ -628,7 +628,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetFontByPrivs de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFontByPrivs de ModDDEX.bas")
 End Function
 
 
@@ -703,7 +703,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetLightValue de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetLightValue de ModDDEX.bas")
 End Function
 
 
@@ -723,7 +723,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDEXProxyGetBytes de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DDEXProxyGetBytes de ModDDEX.bas")
 End Sub
 
 Public Sub DDEXProxyFreeBytes()
@@ -734,7 +734,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDEXProxyFreeBytes de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DDEXProxyFreeBytes de ModDDEX.bas")
 End Sub
 
 
@@ -763,5 +763,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetImageFromNum de ModDDEX.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetImageFromNum de ModDDEX.bas")
 End Function
