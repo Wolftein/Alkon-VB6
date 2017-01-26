@@ -33,11 +33,6 @@ Attribute VB_Name = "Mod_Declaraciones"
 
 Option Explicit
 
-'Cantidad maxima de amigos por sala.
-Public Const RoomMaxFriends As Byte = 3
-
-Public AmigosNuevoMensaje As Byte
-
 'Grabando paquetes de salida.
 Public SavingPackets As Byte
 Public GuardandoPaquetes As Boolean
@@ -986,8 +981,8 @@ Public Declare Function writeprivateprofilestring Lib "kernel32" Alias "WritePri
 Public Declare Function getprivateprofilestring Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
-Public Declare Function GetKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
-Public Declare Function GetAsyncKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
