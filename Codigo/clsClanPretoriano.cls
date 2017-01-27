@@ -636,7 +636,7 @@ On Error GoTo ErrHandler
             'Is it in it's range of vision??
             If InVisionRange(UserIndex, NPCPosX, NPCPosY) Then
                 ' Can be atacked? If it's blinded, doesn't count.
-                If UserAtacable(UserIndex) And UserList(UserIndex).flags.Ceguera = 0 Then
+                If UserAtacable(UserIndex, False) And UserList(UserIndex).flags.Ceguera = 0 Then
                     ' if previous user choosen, select the better
                     If BestTarget <> 0 Then
                         ' Has priority to attack the nearest
