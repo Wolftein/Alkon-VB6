@@ -21,6 +21,11 @@ Public ProfileName As String
 
 Public ActiveRoom As Byte
 
+'Cantidad maxima de amigos por sala.
+Public Const RoomMaxFriends As Byte = 30
+
+Public AmigosNuevoMensaje As Byte
+
 Public Function NewChatRoom() As Byte
 '---------------------------------------------------------------------------------------
 ' Module    : modAmigos
@@ -45,7 +50,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewChatRoom de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NewChatRoom de modAmigos.bas")
 End Function
 
 Public Sub AddToRoomOwner(ByVal Room As Byte, ByVal FriendIndex As Integer)
@@ -66,7 +71,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddToRoomOwner de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddToRoomOwner de modAmigos.bas")
 End Sub
 
 Public Sub AgregarAmigo(ByVal FriendIndex As Byte, ByVal FriendName As String, ByVal FriendState As Byte)
@@ -114,7 +119,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarAmigo de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AgregarAmigo de modAmigos.bas")
 End Sub
 
 Public Sub RemoverAmigo(ByVal FriendIndex As Byte, ByVal FriendState As Byte)
@@ -167,7 +172,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoverAmigo de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoverAmigo de modAmigos.bas")
 End Sub
 
 Public Sub SetOnlineStateFriend(ByVal FriendIndex As Byte, ByVal Online As Boolean)
@@ -201,7 +206,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetOnlineStateFriend de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetOnlineStateFriend de modAmigos.bas")
 End Sub
 
 Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String, ByVal FriendUserIndex As Integer)
@@ -241,7 +246,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateFriendProfile de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateFriendProfile de modAmigos.bas")
 End Sub
 
 Public Sub FriendNameLeavesChat(ByVal FriendName As String)
@@ -271,7 +276,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FriendNameLeavesChat de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FriendNameLeavesChat de modAmigos.bas")
 End Sub
 
 Public Sub FriendLeavesChat(ByVal FriendIndex As Integer)
@@ -301,7 +306,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FriendLeavesChat de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FriendLeavesChat de modAmigos.bas")
 End Sub
 
 Public Sub SendActiveChat(ByVal chat As String)
@@ -345,7 +350,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendActiveChat de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendActiveChat de modAmigos.bas")
 End Sub
 Private Function NewFriendSlot() As Byte
 '---------------------------------------------------------------------------------------
@@ -371,7 +376,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewFriendSlot de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NewFriendSlot de modAmigos.bas")
 End Function
 
 Private Function NewPendingSlot() As Byte
@@ -398,7 +403,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewPendingSlot de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NewPendingSlot de modAmigos.bas")
 End Function
 
 Private Function NewRequestingSlot() As Byte
@@ -425,7 +430,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NewRequestingSlot de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NewRequestingSlot de modAmigos.bas")
 End Function
 
 Public Function SingleChatIndex(ByVal FriendName As String) As Byte
@@ -454,7 +459,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SingleChatIndex de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SingleChatIndex de modAmigos.bas")
 End Function
 
 Public Function GetFriendSlot(ByVal FriendIndex As Byte) As Byte
@@ -478,6 +483,6 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetFriendSlot de modAmigos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFriendSlot de modAmigos.bas")
 End Function
 
