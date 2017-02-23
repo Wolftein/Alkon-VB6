@@ -1944,6 +1944,7 @@ End Type
 Public Type tIntervalos
     Walk As Integer
     Hit As Integer
+    MoveAttack As Integer
 End Type
 
 Public Type NPCStats
@@ -2154,6 +2155,11 @@ End Type
 '******************** Tipos del mapa **********************
 '**********************************************************
 '**********************************************************
+'Spawn Pos
+Public Type tNpcSpawnPos
+    Pos() As Position
+End Type
+
 'Tile
 Public Type MapBlock
     Blocked As Byte
@@ -2168,6 +2174,8 @@ End Type
 'Info del mapa
 Type MapInfo
     NumUsers As Integer
+    
+    NpcSpawnPos(0 To 1) As tNpcSpawnPos
     
     NumMusic As Byte
     Music() As String
@@ -2699,6 +2707,7 @@ Public Type tConstantesBalance
     ExpFalloSkill As Byte
     ModDefSegJerarquia As Single
     MinCrearPartyLevel As Byte
+    IntMoveAttack As Integer
 End Type
 
 Public ConstantesBalance As tConstantesBalance

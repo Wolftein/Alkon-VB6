@@ -360,7 +360,7 @@ On Error GoTo ErrHandler
     End If
                             
     ' Create and Spawn npc
-    NpcIndex = CrearNPC(PretorianDatNumbers(PretoDatNumber), FinalPos.Map, FinalPos, head)
+    NpcIndex = CrearNPC(PretorianDatNumbers(PretoDatNumber), FinalPos.Map, FinalPos, head, True)
     
     ' Store Index
     Pretorianos(PretoIndex).NpcIndex = NpcIndex
@@ -636,7 +636,7 @@ On Error GoTo ErrHandler
             'Is it in it's range of vision??
             If InVisionRange(UserIndex, NPCPosX, NPCPosY) Then
                 ' Can be atacked? If it's blinded, doesn't count.
-                If UserAtacable(UserIndex) And UserList(UserIndex).flags.Ceguera = 0 Then
+                If UserAtacable(UserIndex, False) And UserList(UserIndex).flags.Ceguera = 0 Then
                     ' if previous user choosen, select the better
                     If BestTarget <> 0 Then
                         ' Has priority to attack the nearest
@@ -695,45 +695,55 @@ On Error GoTo ErrHandler
         Select Case Accion
             
             Case eKingAction.HealAllyParalisis
-                Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.RemoveParalisis), True)
+                If .Timers.Check(TimersIndex.Hit) Then _
+                    Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.RemoveParalisis), True)
             
             Case eKingAction.HealAllyPoison
-                Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.HealPoison), True)
+                If .Timers.Check(TimersIndex.Hit) Then _
+                    Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.HealPoison), True)
             
             Case eKingAction.HealAlly
-                Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.LittleHeal), True)
-                
-                ' If time for respawning an ally has passed, then try to do it
-                If KingIdleTime > ALLY_RESPAWN_TIME Then Call KingReviveAlly(NpcIndex)
-                IdleTime = KingIdleTime + 1
+                If .Timers.Check(TimersIndex.Hit) Then
+                    Call NpcLanzaSpellSobreNpc(NpcIndex, BestTarget, .Spells(eKingSpells.LittleHeal), True)
+                    
+                    ' If time for respawning an ally has passed, then try to do it
+                    If KingIdleTime > ALLY_RESPAWN_TIME Then Call KingReviveAlly(NpcIndex)
+                    IdleTime = KingIdleTime + 1
+                End If
                 
             Case eKingAction.ChaseTarget, eKingAction.MassiveAttack
                 
                 If Accion = eKingAction.ChaseTarget Then
-                    Call GreedyWalkTo(NpcIndex, UserList(BestTarget).Pos.Map, _
-                                      UserList(BestTarget).Pos.X, UserList(BestTarget).Pos.Y)
+                    If .Timers.Check(TimersIndex.Walk) Then _
+                        Call GreedyWalkTo(NpcIndex, UserList(BestTarget).Pos.Map, _
+                                          UserList(BestTarget).Pos.X, UserList(BestTarget).Pos.Y)
                 Else
-                    Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.StupidityAttack), True, True)
-                    Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.BlindAttack), True, True)
-                    
-                    ' King Message
-                    Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto estúpido.", FontTypeNames.FONTTYPE_FIGHT)
-                    Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto ciego ", FontTypeNames.FONTTYPE_FIGHT)
-                    Call WriteConsoleMsg(BestTarget, "A la distancia escuchas las siguientes palabras: ¡Cobarde, no eres digno de luchar conmigo si escapas! ", FontTypeNames.FONTTYPE_VENENO)
+                    If .Timers.Check(TimersIndex.Hit) Then
+                        Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.StupidityAttack), True, True)
+                        Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.BlindAttack), True, True)
+                        
+                        ' King Message
+                        Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto estúpido.", FontTypeNames.FONTTYPE_FIGHT)
+                        Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto ciego ", FontTypeNames.FONTTYPE_FIGHT)
+                        Call WriteConsoleMsg(BestTarget, "A la distancia escuchas las siguientes palabras: ¡Cobarde, no eres digno de luchar conmigo si escapas! ", FontTypeNames.FONTTYPE_VENENO)
+                    End If
                 End If
-            
-                Call KingMeleeAttack(NpcIndex)
+                
+                If .Timers.Check(TimersIndex.Hit) Then _
+                    Call KingMeleeAttack(NpcIndex)
             
             Case eKingAction.RetreatAndHeal
-                Call ReturnToCenter(NpcIndex)
-                If .Stats.MinHp <> .Stats.MaxHp Then
-                    Call NpcLanzaSpellSobreNpc(NpcIndex, NpcIndex, .Spells(eKingSpells.LittleHeal), True)
+                If .Timers.Check(TimersIndex.Walk) Then _
+                    Call ReturnToCenter(NpcIndex)
+                If .Timers.Check(TimersIndex.Hit) Then
+                    If .Stats.MinHp <> .Stats.MaxHp Then
+                        Call NpcLanzaSpellSobreNpc(NpcIndex, NpcIndex, .Spells(eKingSpells.LittleHeal), True)
+                    End If
+    
+                    ' If time for respawning an ally has passed, then try to do it
+                    If KingIdleTime > ALLY_RESPAWN_TIME Then Call KingReviveAlly(NpcIndex)
+                    IdleTime = KingIdleTime + 1
                 End If
-                
-                ' If time for respawning an ally has passed, then try to do it
-                If KingIdleTime > ALLY_RESPAWN_TIME Then Call KingReviveAlly(NpcIndex)
-                IdleTime = KingIdleTime + 1
-                
         End Select
     
     End With
@@ -842,47 +852,51 @@ On Error GoTo ErrHandler
     
     Dim BestTarget As Integer
     Dim Accion As Byte
-    
-    ' First checks if any ally is paralized in order to remove its paralizis
-    BestTarget = AllyParalyzed(NpcIndex, False)
-    If BestTarget <> 0 Then
-        Accion = eHealerAction.HealAllyParalisis
-    Else
-        ' Now picks the best target to attack, either user or pet
-        BestTarget = HealerBestTarget(NpcIndex, Accion)
-        
-        ' If no target found, then try to heal injured allies
-        If BestTarget = 0 Then
-            BestTarget = AllyInjured(NpcIndex)
-            
-            ' Found an injured Ally
-            If BestTarget <> 0 Then
-                Accion = eHealerAction.HealAlly
-            End If
-            
-        End If
-    End If
-    
-    ' Search for far paralized allies, if not better choise selected
-    If BestTarget = 0 Then
-        
-        'if it's paralized, it has no sense doing it
-        If Npclist(NpcIndex).flags.Paralizado = 0 Then
-        
-            BestTarget = AllyParalyzed(NpcIndex, True)
-            If BestTarget <> 0 Then
-                Accion = eHealerAction.RescueFarAlly
-            End If
-            
-        End If
-
-    End If
-    
     Dim CanMove As Boolean
+    
+    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then
+        ' First checks if any ally is paralized in order to remove its paralizis
+        BestTarget = AllyParalyzed(NpcIndex, False)
+        If BestTarget <> 0 Then
+            Accion = eHealerAction.HealAllyParalisis
+        Else
+            ' Now picks the best target to attack, either user or pet
+            BestTarget = HealerBestTarget(NpcIndex, Accion)
+            
+            ' If no target found, then try to heal injured allies
+            If BestTarget = 0 Then
+                BestTarget = AllyInjured(NpcIndex)
+                
+                ' Found an injured Ally
+                If BestTarget <> 0 Then
+                    Accion = eHealerAction.HealAlly
+                End If
+                
+            End If
+        End If
+        
+        ' Search for far paralized allies, if not better choise selected
+        If BestTarget = 0 Then
+            
+            'if it's paralized, it has no sense doing it
+            If Npclist(NpcIndex).flags.Paralizado = 0 Then
+            
+                BestTarget = AllyParalyzed(NpcIndex, True)
+                If BestTarget <> 0 Then
+                    Accion = eHealerAction.RescueFarAlly
+                End If
+                
+            End If
+    
+        End If
+        
+        If Accion <> 0 Then Npclist(NpcIndex).Timers.Restart (TimersIndex.Hit)
+        
+    End If
     
     ' Performes the best action acording to the chosen target
     Call HealerPerformAction(NpcIndex, BestTarget, Accion, CanMove)
-    
+        
     ' Moves only if in danger
     If CanMove Then Call HealerMove(NpcIndex)
     
@@ -1023,9 +1037,10 @@ On Error GoTo ErrHandler
                 CanMove = True
                 
             Case eHealerAction.RescueFarAlly
-                Call GreedyWalkTo(NpcIndex, .Pos.Map, Npclist(BestTarget).Pos.X, Npclist(BestTarget).Pos.Y)
-                CanMove = False
-                 
+                If .Timers.Check(TimersIndex.Walk) Then
+                    Call GreedyWalkTo(NpcIndex, .Pos.Map, Npclist(BestTarget).Pos.X, Npclist(BestTarget).Pos.Y)
+                    CanMove = False
+                End If
             Case Else
                 CanMove = True
                 
@@ -1047,7 +1062,6 @@ Private Sub HealerMove(ByVal NpcIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    
     With Npclist(NpcIndex)
         
         ' Can't move if paralized
@@ -1056,13 +1070,16 @@ On Error GoTo ErrHandler
         ' Only applies to clan map
         If .Pos.Map <> CenterPos.Map Then Exit Sub
         
+        ' Check timer
+        If .Timers.Check(TimersIndex.Walk) = False Then Exit Sub
+        
         ' if nobody's near or it's idle then returns near the king
         Call ReturnToCenter(NpcIndex)
         
         ' Runs away from close users
-        If TargetClose(.Pos) Then
-            Call ReturnToCenter(NpcIndex)
-        End If
+        'If TargetClose(.Pos) Then
+        '    Call ReturnToCenter(NpcIndex)
+        'End If
         
     End With
 
@@ -1083,15 +1100,18 @@ On Error GoTo ErrHandler
     Dim BestTarget As Integer
     Dim Accion As Byte
     
-    ' It sacrifices itself giving a fatal blow if close to death
-    If SpellCasterSacrifice(NpcIndex) Then Exit Sub
-    
-    ' If healthy then choose best target
-    BestTarget = SpellCasterBestTarget(NpcIndex, Accion)
-    
-    ' Performes the best action acoording to the chosen target
-    If BestTarget <> 0 Then
-        Call SpellCasterPerformAction(NpcIndex, BestTarget, Accion)
+    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then
+        ' It sacrifices itself giving a fatal blow if close to death
+        If SpellCasterSacrifice(NpcIndex) Then Exit Sub
+        
+        ' If healthy then choose best target
+        BestTarget = SpellCasterBestTarget(NpcIndex, Accion)
+        
+        ' Performes the best action acoording to the chosen target
+        If BestTarget <> 0 Then
+            Call SpellCasterPerformAction(NpcIndex, BestTarget, Accion)
+            Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
+        End If
     End If
     
     ' Moves only if in danger
@@ -1287,11 +1307,14 @@ On Error GoTo ErrHandler
         ' Only applies to clan map
         If .Pos.Map <> CenterPos.Map Then Exit Sub
         
-        ' if nobody's near or it's idle then returns near the king
-        If (BestTarget = 0) Then Call ReturnToCenter(NpcIndex)
+        ' Check Timer
+        If .Timers.Check(TimersIndex.Walk) = False Then Exit Sub
         
+        ' if nobody's near or it's idle then returns near the king
+        If (BestTarget = 0) Then
+            Call ReturnToCenter(NpcIndex)
         ' Runs away from close users
-        If TargetClose(.Pos) Then
+        ElseIf TargetClose(.Pos) Then
             Call ReturnToCenter(NpcIndex)
         End If
         
@@ -1474,14 +1497,18 @@ On Error GoTo ErrHandler
 
     Dim BestTarget As Integer
     
-    ' First choose best target
-    BestTarget = SwordMasterBestTarget(NpcIndex)
-    
+    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then
+        ' First choose best target
+        BestTarget = SwordMasterBestTarget(NpcIndex)
+    End If
+
     ' Then moves, close to target user if in range
     Call SwordMasterMove(NpcIndex, BestTarget)
     
-    ' Finally, attacks sorrounding targets
-    Call SwordMasterAttack(NpcIndex)
+    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then
+        ' Finally, attacks sorrounding targets
+        Call SwordMasterAttack(NpcIndex)
+    End If
     
     Exit Sub
 
@@ -1590,6 +1617,9 @@ On Error GoTo ErrHandler
         ' Only applies to clan map
         If .Pos.Map <> CenterPos.Map Then Exit Sub
         
+        ' Check Timer
+        If .Timers.Check(TimersIndex.Walk) = False Then Exit Sub
+        
         ' If it's far from protection then returns to center
         If FarFromTeam(NpcIndex) Then
             Call ReturnToCenter(NpcIndex)
@@ -1643,6 +1673,7 @@ On Error GoTo ErrHandler
                 If UserAtacable(UserIndex, False) Then
                     If NpcAtacaUser(NpcIndex, UserIndex) Then
                         Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                        Call .Timers.Restart(TimersIndex.Hit)
                         Exit For
                     End If
                 End If
@@ -1667,13 +1698,16 @@ On Error GoTo ErrHandler
   
     Dim BestTarget As Integer
     
-    ' First choose best target
-    BestTarget = ShooterBestTarget(NpcIndex)
-    
-    ' Found a target => attack!
-    If BestTarget > 0 Then
-        ' Attack with arrow
-        Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, Npclist(NpcIndex).Spells(1))
+    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then
+        ' First choose best target
+        BestTarget = ShooterBestTarget(NpcIndex)
+        
+        ' Found a target => attack!
+        If BestTarget > 0 Then
+            ' Attack with arrow
+            Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, Npclist(NpcIndex).Spells(1))
+            Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
+        End If
     End If
     
     ' Then moves, close to target user if attacking one
@@ -1792,6 +1826,9 @@ On Error GoTo ErrHandler
         ' Only applies to clan map
         If .Pos.Map <> CenterPos.Map Then Exit Sub
 
+        ' Check Timer
+        If .Timers.Check(TimersIndex.Walk) = False Then Exit Sub
+        
         ' If it's far from protection then returns to center
         If FarFromTeam(NpcIndex) Then
             Call ReturnToCenter(NpcIndex)
@@ -1859,8 +1896,10 @@ On Error GoTo ErrHandler
     Dim BestTarget As Integer
     Dim Action As Byte
     
-    ' First choose best target
-    BestTarget = ThiefBestTarget(NpcIndex, Action)
+    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then
+        ' First choose best target
+        BestTarget = ThiefBestTarget(NpcIndex, Action)
+    End If
     
     ' Perform's thief action acording to its priorities
     Call ThiefPerfomAction(NpcIndex, BestTarget, Action)
@@ -2056,15 +2095,21 @@ On Error GoTo ErrHandler
                     If RandomNumber(1, 100) < 13 Then Call ThiefTurnInvisible(NpcIndex, False)
                 End If
                 
-                ' Get closer to target
-                Call GreedyWalkTo(NpcIndex, CenterPos.Map, UserList(BestTarget).Pos.X, UserList(BestTarget).Pos.Y)
+                Call .Timers.Restart(TimersIndex.Hit)
+                
+                If .Timers.Check(TimersIndex.Walk) Then
+                    ' Get closer to target
+                    Call GreedyWalkTo(NpcIndex, CenterPos.Map, UserList(BestTarget).Pos.X, UserList(BestTarget).Pos.Y)
+                End If
                 
             Case eThiefAction.None
                 
                 ' Turns visible if no threat
                 If .flags.invisible = 1 Then Call ThiefTurnInvisible(NpcIndex, False)
                 
-                Call ReturnToCenter(NpcIndex)
+                If .Timers.Check(TimersIndex.Walk) Then
+                    Call ReturnToCenter(NpcIndex)
+                End If
                 
         End Select
         

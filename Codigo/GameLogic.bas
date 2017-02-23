@@ -43,7 +43,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsNewbie de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsNewbie de GameLogic.bas")
 End Function
 
 Public Function esArmada(ByVal UserIndex As Integer) As Boolean
@@ -59,7 +59,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function esArmada de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function esArmada de GameLogic.bas")
 End Function
 
 Public Function esCaos(ByVal UserIndex As Integer) As Boolean
@@ -75,7 +75,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function esCaos de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function esCaos de GameLogic.bas")
 End Function
 
 Public Function EsGm(ByVal UserIndex As Integer) As Boolean
@@ -91,7 +91,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsGm de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsGm de GameLogic.bas")
 End Function
 
 Public Sub DoTileEvents(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -306,7 +306,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InRangoVision de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InRangoVision de GameLogic.bas")
 End Function
 
 Public Function InVisionRangeAndMap(ByVal UserIndex As Integer, ByRef OtherUserPos As WorldPos) As Boolean
@@ -336,7 +336,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InVisionRangeAndMap de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InVisionRangeAndMap de GameLogic.bas")
 End Function
 
 Function InRangoVisionNPC(ByVal NpcIndex As Integer, X As Integer, Y As Integer) As Boolean
@@ -360,7 +360,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InRangoVisionNPC de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InRangoVisionNPC de GameLogic.bas")
 End Function
 
 
@@ -383,7 +383,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InMapBounds de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InMapBounds de GameLogic.bas")
     End Function
 
 Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY As Long, _
@@ -455,7 +455,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RhombLegalPos de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RhombLegalPos de GameLogic.bas")
 End Function
 
 Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY As Long, _
@@ -596,7 +596,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayObjeto de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayObjeto de GameLogic.bas")
 End Function
 
 Sub ClosestLegalPos(Pos As WorldPos, ByRef nPos As WorldPos, Optional PuedeAgua As Boolean = False, _
@@ -649,7 +649,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClosestLegalPos de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClosestLegalPos de GameLogic.bas")
 End Sub
 
 Private Sub ClosestStablePos(Pos As WorldPos, ByRef nPos As WorldPos)
@@ -667,7 +667,7 @@ Call ClosestLegalPos(Pos, nPos, , , True)
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClosestStablePos de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClosestStablePos de GameLogic.bas")
 End Sub
 
 Function NameIndex(ByVal Name As String) As Integer
@@ -707,7 +707,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NameIndex de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NameIndex de GameLogic.bas")
 End Function
 
 Function CheckForSameIP(ByVal UserIndex As Integer, ByVal UserIP As String) As Boolean
@@ -735,7 +735,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckForSameIP de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckForSameIP de GameLogic.bas")
 End Function
 
 Function CheckForSameName(ByVal Name As String) As Boolean
@@ -771,7 +771,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckForSameName de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckForSameName de GameLogic.bas")
 End Function
 
 Sub HeadtoPos(ByVal head As eHeading, ByRef Pos As WorldPos)
@@ -800,7 +800,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HeadtoPos de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HeadtoPos de GameLogic.bas")
 End Sub
 
 Function LegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal PuedeAgua As Boolean = False, Optional ByVal PuedeTierra As Boolean = True, Optional ByVal CheckExitTile As Boolean = False) As Boolean
@@ -847,7 +847,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LegalPos de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalPos de GameLogic.bas")
 End Function
 
 Function MoveToLegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal PuedeAgua As Boolean = False, Optional ByVal PuedeTierra As Boolean = True) As Boolean
@@ -904,7 +904,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MoveToLegalPos de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MoveToLegalPos de GameLogic.bas")
 End Function
 
 Public Sub FindLegalPos(ByVal UserIndex As Integer, ByVal Map As Integer, ByRef X As Integer, ByRef Y As Integer)
@@ -989,10 +989,11 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FindLegalPos de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FindLegalPos de GameLogic.bas")
 End Sub
 
-Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal AguaValida As Byte, Optional ByVal IsPet As Boolean = False) As Boolean
+Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal AguaValida As Byte, _
+                        Optional ByVal IsPet As Boolean = False, Optional ByVal TierraInvalida As Boolean = False) As Boolean
 '***************************************************
 'Autor: Unkwnown
 'Last Modification: 09/23/2009
@@ -1028,6 +1029,11 @@ On Error GoTo ErrHandler
             (.NpcIndex = 0) And _
             (.Trigger <> eTrigger.POSINVALIDA Or IsPet) _
             And Not HayAgua(Map, X, Y)
+        ElseIf TierraInvalida = False Then
+            LegalPosNPC = (.Blocked <> 1) And _
+            (.UserIndex = 0 Or IsDeadChar Or IsAdminInvisible) And _
+            (.NpcIndex = 0) And _
+            (.Trigger <> eTrigger.POSINVALIDA Or IsPet)
         Else
             LegalPosNPC = (.Blocked <> 1) And _
             (.UserIndex = 0 Or IsDeadChar Or IsAdminInvisible) And _
@@ -1039,7 +1045,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LegalPosNPC de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalPosNPC de GameLogic.bas")
 End Function
 
 Sub SendHelp(ByVal index As Integer)
@@ -1064,7 +1070,7 @@ Next LoopC
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendHelp de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendHelp de GameLogic.bas")
 End Sub
 
 Public Sub Expresar(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -1085,7 +1091,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Expresar de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Expresar de GameLogic.bas")
 End Sub
 
 Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -1699,7 +1705,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FindDirection de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FindDirection de GameLogic.bas")
 End Function
 
 Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean) As Boolean
@@ -1725,7 +1731,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ItemNoEsDeMapa de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ItemNoEsDeMapa de GameLogic.bas")
 End Function
 
 Public Function MostrarCantidad(ByVal index As Integer) As Boolean
@@ -1751,7 +1757,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MostrarCantidad de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MostrarCantidad de GameLogic.bas")
 End Function
 
 Public Function EsObjetoFijo(ByVal OBJType As eOBJType) As Boolean
@@ -1771,7 +1777,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsObjetoFijo de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsObjetoFijo de GameLogic.bas")
 End Function
 
 Public Function RestrictStringToByte(ByRef restrict As String) As Byte
@@ -1804,7 +1810,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RestrictStringToByte de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RestrictStringToByte de GameLogic.bas")
 End Function
 
 Public Function RestrictByteToString(ByVal restrict As Byte) As String
@@ -1835,7 +1841,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RestrictByteToString de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RestrictByteToString de GameLogic.bas")
 End Function
 
 Public Function TerrainZoneStringToByte(ByRef restrict As String) As Byte
@@ -1871,7 +1877,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TerrainZoneStringToByte de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TerrainZoneStringToByte de GameLogic.bas")
 End Function
 
 Public Function TerrainZoneByteToString(ByVal restrict As Byte) As String
@@ -1905,5 +1911,5 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TerrainZoneByteToString de GameLogic.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TerrainZoneByteToString de GameLogic.bas")
 End Function

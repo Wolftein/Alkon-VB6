@@ -184,8 +184,8 @@ On Error GoTo ErrHandler
         
         For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
             UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
+                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                     UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
                     
@@ -1510,8 +1510,10 @@ On Error GoTo ErrHandler
                         If UserList(UserIndex).flags.Muerto = 0 Then
                             If Not UserProtected Then
                                 If .flags.LanzaSpells <> 0 Then
-                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
-                                        Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                    If UserList(UserIndex).flags.invisible = 0 And UserList(UserIndex).flags.Oculto = 0 Then
+                                        If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
+                                            Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                        End If
                                     End If
                                 End If
                                 Exit Sub
@@ -1649,7 +1651,9 @@ On Error GoTo ErrHandler
     
     Dim SignoNS As Integer
     Dim SignoEO As Integer
-
+    
+    Dim UserProtected As Boolean
+    
     With Npclist(NpcIndex)
         If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
             Select Case .Char.heading
@@ -1677,7 +1681,10 @@ On Error GoTo ErrHandler
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X And Sgn(UserList(UI).Pos.X - .Pos.X) = SignoEO Then
                     If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y And Sgn(UserList(UI).Pos.Y - .Pos.Y) = SignoNS Then
 
-                        If UserList(UI).Name = .flags.AttackedBy Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+
+                        If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
                                 If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
                                     Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
@@ -1720,7 +1727,10 @@ On Error GoTo ErrHandler
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
                     If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         
-                        If UserList(UI).Name = .flags.AttackedBy Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                        If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
                                 If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
                                     Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
@@ -2238,6 +2248,7 @@ Sub AIAtaque(ByVal NpcIndex As Integer)
 On Error GoTo ErrorHandler
     With Npclist(NpcIndex)
         '<<<<<<<<<<< Ataques >>>>>>>>>>>>>>>>
+        If .Timers.Check(TimersIndex.MoveAttack, False) = False Then Exit Sub
         
         If .MaestroUser = 0 Then
             'Busca a alguien para atacar

@@ -2529,11 +2529,13 @@ On Error GoTo ErrHandler
                 PetIndex = .MascotasIndex(PetCounter)
                 
                 If PetIndex > 0 Then
-                    
                     If Npclist(PetIndex).Numero = .flags.LastTamedPet Then
                         Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                     End If
+                ElseIf .MascotasType(PetCounter) = .flags.LastTamedPet Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Function
                 End If
                 
             Next PetCounter
@@ -2543,6 +2545,11 @@ On Error GoTo ErrHandler
         Dim petPoss As WorldPos
         
         Call ClosestLegalPos(.Pos, petPoss)
+        
+        If petPoss.X = 0 Or petPoss.Y = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota no puede transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
         
         NpcIndex = CrearNPC(.flags.LastTamedPet, .Pos.Map, petPoss, , True)
         
