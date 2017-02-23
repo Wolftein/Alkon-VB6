@@ -140,8 +140,14 @@ Attribute VB_Exposed = False
 'Pablo Ignacio Márquez
 
 Option Explicit
-
+  
 Private Sub Form_Load()
+On Error GoTo ErrHandler
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCargando.jpg")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCargando.frm")
 End Sub
 

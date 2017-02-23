@@ -29,18 +29,34 @@ End Property
 
 Public Sub IPresenterEffect_Disable()
     MainDDEX.RemoveScreenEffect SHAKE
+On Error GoTo ErrHandler
+  
     active = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IPresenterEffect_Disable de clsBossAppearsPresenterEffect.cls")
 End Sub
 
 Public Sub IPresenterEffect_Init()
     active = False
+On Error GoTo ErrHandler
+  
     Set animation = New Cls_DDEXColorAnimation
     animation.Init DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False
     duration = 3000
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IPresenterEffect_Init de clsBossAppearsPresenterEffect.cls")
 End Sub
 
 Public Sub IPresenterEffect_Render()
     If Not active Then
+On Error GoTo ErrHandler
+  
         Exit Sub
     End If
     
@@ -48,10 +64,17 @@ Public Sub IPresenterEffect_Render()
         IPresenterEffect_Disable
     End If
     animation.Tick
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IPresenterEffect_Render de clsBossAppearsPresenterEffect.cls")
 End Sub
 
 Public Sub IPresenterEffect_Enabled()
 
+On Error GoTo ErrHandler
+  
     Call MapBannerShow(BossText, 1000)
     
     animation.Configure DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), duration, False
@@ -59,4 +82,9 @@ Public Sub IPresenterEffect_Enabled()
     
     MainDDEX.SetScreenEffect SHAKE
     active = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IPresenterEffect_Enabled de clsBossAppearsPresenterEffect.cls")
 End Sub

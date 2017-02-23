@@ -111,6 +111,8 @@ Public LastButtonPressed As clsGraphicalButton
 Private MaxHeight As Long
 
 Public Sub SetMenue(ByVal MyMenue As Byte)
+On Error GoTo ErrHandler
+  
     frmMenue.Height = 0
     MaxHeight = 0
     
@@ -120,10 +122,17 @@ Public Sub SetMenue(ByVal MyMenue As Byte)
     
     Me.Visible = True
     
-    TimerMenue.enabled = True
+    TimerMenue.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetMenue de frmMenue.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     Dim I As Integer
     
@@ -139,13 +148,16 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue1.Initialize(imgMenue1, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue1.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue1.Initialize(imgMenue1, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
                                                     GrhPath & "PartyClick.jpg", Me)
         End Select
-        
+
         imgMenue1.MouseIcon = picMouseIcon
         MaxHeight = MaxHeight + imgMenue1.Height
     Else
@@ -160,7 +172,9 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue2.Initialize(imgMenue2, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue2.ToggleExtra
             Case eMenueType.Party
                 Call cBotonMenue2.Initialize(imgMenue2, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -181,13 +195,15 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue3.Initialize(imgMenue3, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue3.ToggleExtra
             Case eMenueType.Party
                 Call cBotonMenue3.Initialize(imgMenue3, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
                                                     GrhPath & "PartyClick.jpg", Me)
         End Select
-        
+
         imgMenue3.MouseIcon = picMouseIcon
         MaxHeight = MaxHeight + imgMenue3.Height
     Else
@@ -202,13 +218,16 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue4.Initialize(imgMenue4, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue4.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue4.Initialize(imgMenue4, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
                                                     GrhPath & "PartyClick.jpg", Me)
         End Select
-        
+
         imgMenue4.MouseIcon = picMouseIcon
         MaxHeight = MaxHeight + imgMenue4.Height
     Else
@@ -223,7 +242,10 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue5.Initialize(imgMenue5, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue5.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue5.Initialize(imgMenue5, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -244,13 +266,16 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue6.Initialize(imgMenue6, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue6.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue6.Initialize(imgMenue6, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
                                                     GrhPath & "PartyClick.jpg", Me)
         End Select
-        
+
         imgMenue6.MouseIcon = picMouseIcon
         MaxHeight = MaxHeight + imgMenue6.Height
     Else
@@ -265,7 +290,10 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue7.Initialize(imgMenue7, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue7.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue7.Initialize(imgMenue7, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -286,7 +314,10 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue8.Initialize(imgMenue8, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue8.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue8.Initialize(imgMenue8, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -307,7 +338,10 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue9.Initialize(imgMenue9, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue9.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue9.Initialize(imgMenue9, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -328,7 +362,10 @@ Private Sub LoadButtons()
             Case eMenueType.Friends
                 Call cBotonMenue10.Initialize(imgMenue10, GrhPath & "AmigosMenue.jpg", _
                                                     GrhPath & "AmigosRollover.jpg", _
-                                                    GrhPath & "AmigosClick.jpg", Me)
+                                                    GrhPath & "AmigosClick.jpg", Me, , , , , _
+                                                    GrhPath & "AmigosNuevoMensaje.jpg")
+                If AmigosNuevoMensaje > 0 Then cBotonMenue10.ToggleExtra
+                
             Case eMenueType.Party
                 Call cBotonMenue10.Initialize(imgMenue10, GrhPath & "PartyMenue.jpg", _
                                                     GrhPath & "PartyRollover.jpg", _
@@ -340,6 +377,11 @@ Private Sub LoadButtons()
     Else
         imgMenue10.Visible = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmMenue.frm")
 End Sub
 
 Private Sub Form_LostFocus()
@@ -347,6 +389,8 @@ Private Sub Form_LostFocus()
 End Sub
 
 Private Sub MenueClick(ByVal Index As Byte)
+On Error GoTo ErrHandler
+  
     Select Case Menue(ActualMenue).Button(Index)
         Case eMenueType.Friends
             If ProfileName = "NO" Then
@@ -356,6 +400,8 @@ Private Sub MenueClick(ByVal Index As Byte)
             
             If ProfileName <> vbNullString Then
                 Call frmAmigos.Show(, frmMain)
+                If AmigosNuevoMensaje > 0 Then Call frmMain.ToggleBotonGrupo
+                AmigosNuevoMensaje = 0
             Else
                 Call frmAmigosPerfil.Show(, frmMain)
             End If
@@ -364,6 +410,11 @@ Private Sub MenueClick(ByVal Index As Byte)
     End Select
     
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MenueClick de frmMenue.frm")
 End Sub
 
 Private Sub imgMenue1_Click()
@@ -406,8 +457,10 @@ Private Sub imgMenue10_Click()
     Call MenueClick(10)
 End Sub
 Private Sub TimerMenue_Timer()
+On Error GoTo ErrHandler
+  
     If Me.Visible = False Then
-        TimerMenue.enabled = False
+        TimerMenue.Enabled = False
         Exit Sub
     End If
     
@@ -415,7 +468,12 @@ Private Sub TimerMenue_Timer()
         Me.Height = Me.Height + MaxHeight / 10
         If Me.Height >= MaxHeight Then
             Me.Height = MaxHeight
-            TimerMenue.enabled = False
+            TimerMenue.Enabled = False
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TimerMenue_Timer de frmMenue.frm")
 End Sub

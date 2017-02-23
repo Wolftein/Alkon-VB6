@@ -47,38 +47,96 @@ Private pointer As Long
 
 
 Friend Sub Init(fromColor As tDDEXRGBA, toColor As tDDEXRGBA, duration As Long, isLoop As Boolean)
+On Error GoTo ErrHandler
+  
     
     pointer = ColorAnimation_Create(fromColor, toColor, duration, isLoop)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Init de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Public Sub Start()
+On Error GoTo ErrHandler
+  
     ColorAnimation_Start pointer
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Start de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Friend Sub Configure(fromColor As tDDEXRGBA, toColor As tDDEXRGBA, duration As Long, isLoop As Boolean)
+On Error GoTo ErrHandler
+  
     ColorAnimation_Configure pointer, fromColor, toColor, duration, isLoop
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Configure de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Public Sub StartWithTicks(ticks As Long)
+On Error GoTo ErrHandler
+  
 ColorAnimation_StartWithTicks pointer, ticks
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub StartWithTicks de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Public Sub Tick()
+On Error GoTo ErrHandler
+  
     ColorAnimation_Tick pointer
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Tick de Cls_DDEXColorAnimation.cls")
 End Sub
 Public Sub TickWithTicks(ticks As Long)
+On Error GoTo ErrHandler
+  
 ColorAnimation_TickWithTicks pointer, ticks
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TickWithTicks de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Public Function IsComplete() As Boolean
+On Error GoTo ErrHandler
+  
     Dim c As tDDEXRGBA
     IsComplete = GetColorAndIsComplete(c)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsComplete de Cls_DDEXColorAnimation.cls")
 End Function
 Friend Function GetColorAndIsComplete(ByRef c As tDDEXRGBA) As Boolean
+On Error GoTo ErrHandler
+  
     GetColorAndIsComplete = ColorAnimation_GetColorAndIsComplete(pointer, c)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetColorAndIsComplete de Cls_DDEXColorAnimation.cls")
 End Function
 Friend Function GetColor() As tDDEXRGBA
+On Error GoTo ErrHandler
+  
     Dim c As tDDEXRGBA
     c.r = 255
     c.g = 255
@@ -86,10 +144,22 @@ Friend Function GetColor() As tDDEXRGBA
     
     ColorAnimation_GetColorRef pointer, c
     GetColor = c
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetColor de Cls_DDEXColorAnimation.cls")
 End Function
 
 Public Sub Delete()
+On Error GoTo ErrHandler
+  
     ColorAnimation_Delete pointer
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Delete de Cls_DDEXColorAnimation.cls")
 End Sub
 
 

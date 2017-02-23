@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmQuestActive 
    BorderStyle     =   3  'Fixed Dialog
    Caption         =   "Msión activa"
@@ -177,15 +177,15 @@ Attribute VB_Exposed = False
 Option Explicit
 
  'Api SendMessage
-Private Declare Function SendMessage Lib "user32" Alias "SendMessageA" _
+Private Declare Function SendMessage Lib "User32" Alias "SendMessageA" _
                         (ByVal hwnd As Long, ByVal wMsg As Long, _
                         ByVal wParam As Long, lParam As Long) As Long
                         
                         
-Private Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" _
+Private Declare Function SetWindowLong Lib "User32" Alias "SetWindowLongA" _
     (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
     
-Private Declare Function GetWindowLong Lib "user32" Alias "GetWindowLongA" _
+Private Declare Function GetWindowLong Lib "User32" Alias "GetWindowLongA" _
     (ByVal hwnd As Long, ByVal nIndex As Long) As Long
 
 'Mensajes para SendMessage
@@ -197,9 +197,16 @@ Private Const GWL_STYLE = (-16)
 Private Sub Form_Load()
 
     'Disable TreeView tooltips
+On Error GoTo ErrHandler
+  
     SetWindowLong trvMisiones.hwnd, GWL_STYLE, GetWindowLong(trvMisiones.hwnd, GWL_STYLE) Or TVS_NOTOOLTIPS
     
     Call Load_trvMisiones
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmQuests.frm")
 End Sub
 
 Private Sub cmdCerrar_Click()
@@ -208,6 +215,8 @@ End Sub
 
 Private Sub cmdAbandonar_Click()
     
+On Error GoTo ErrHandler
+  
     Dim slot As Byte
     slot = SelectedQuestSlot
     
@@ -220,9 +229,14 @@ Private Sub cmdAbandonar_Click()
     If MsgBox("¿Estás seguro que deseas abandonar la misión?", vbYesNo + vbExclamation) = vbYes Then
         'Enviamos el paquete para abandonar la quest
         Call WriteQuestAbandon(slot)
-        txtInfo.Text = ""
+        txtInfo.text = ""
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdAbandonar_Click de frmQuests.frm")
 End Sub
 
 Private Function SelectedQuestSlot() As Byte
@@ -231,6 +245,8 @@ Private Function SelectedQuestSlot() As Byte
 'Last modified: 27/05/20112 by ZaMa
 'Returns selected quest slot
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim slot As Byte
     'With trvMisiones
     '    If .SelectedItem Is Nothing Then Exit Function
@@ -243,6 +259,11 @@ Private Function SelectedQuestSlot() As Byte
     'End With
     
     SelectedQuestSlot = slot
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SelectedQuestSlot de frmQuests.frm")
 End Function
 
 Private Function SelectedStageSlot() As Byte
@@ -251,6 +272,8 @@ Private Function SelectedStageSlot() As Byte
 'Last modified: 27/05/20112 by ZaMa
 'Returns selected stage slot
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim slot As Byte
     'With trvMisiones
     '    If .SelectedItem Is Nothing Then Exit Function
@@ -262,6 +285,11 @@ Private Function SelectedStageSlot() As Byte
     
     SelectedStageSlot = slot
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SelectedStageSlot de frmQuests.frm")
 End Function
 
 Private Sub Load_trvMisiones()
@@ -326,6 +354,8 @@ Private Sub LoadQuestInfo(ByVal StageSlot As Integer)
 'Last modified: 29/01/2011 by Nightw
 'Loads quests details
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' Exit if the questnumber doesn't exist
     'If UBound(QuestList) > QuestNumber Then Exit Sub
@@ -334,7 +364,7 @@ Private Sub LoadQuestInfo(ByVal StageSlot As Integer)
     
     
     With QuestList(UserActiveQuest).Stages(StageSlot)
-        txtInfo.Text = .Desc
+        txtInfo.text = .Desc
         
         ' Requisitos
         Dim sRequisitos As String
@@ -379,7 +409,7 @@ Private Sub LoadQuestInfo(ByVal StageSlot As Integer)
             sRequisitos = sRequisitos & "Hablar con NPCName( " & .NpcDest & ")." & vbCrLf
         End If
         
-        txtRequisitos.Text = sRequisitos
+        txtRequisitos.text = sRequisitos
         
         ' Rewards
         sRequisitos = ""
@@ -408,7 +438,7 @@ Private Sub LoadQuestInfo(ByVal StageSlot As Integer)
             Next I
         End If
         
-        txtRecompensas.Text = sRequisitos
+        txtRecompensas.text = sRequisitos
 
     End With
     
@@ -524,6 +554,11 @@ Private Sub LoadQuestInfo(ByVal StageSlot As Integer)
 '    txtInfo.Text = sInfo
 
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadQuestInfo de frmQuests.frm")
 End Sub
 
 Private Sub tmrMinutos_Timer()
@@ -532,6 +567,8 @@ Private Sub tmrMinutos_Timer()
 'Last modified: 29/01/2011 by ZaMa
 'Adds a minute to all timed quests, in order to keep it updated
 '***************************************************
+On Error GoTo ErrHandler
+  
     
    ' Dim QuestSlot As Long
 '    Dim Update As Boolean
@@ -574,15 +611,27 @@ Private Sub tmrMinutos_Timer()
 '
 '    Next QuestSlot
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmrMinutos_Timer de frmQuests.frm")
 End Sub
 
 Private Sub cmdRecompensa_Click()
     
+On Error GoTo ErrHandler
+  
     Dim slot As Byte
     slot = SelectedQuestSlot
     If slot = 0 Then Exit Sub
 
     Call WriteRequestQuestReward(slot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRecompensa_Click de frmQuests.frm")
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
@@ -590,6 +639,8 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Public Sub CheckUpdateNeeded(ByVal QuestSlot As Byte)
+On Error GoTo ErrHandler
+  
 
     Dim slot As Byte
     slot = SelectedQuestSlot
@@ -601,6 +652,11 @@ Public Sub CheckUpdateNeeded(ByVal QuestSlot As Byte)
     If StageSlot <> 0 Then
         Call LoadQuestInfo(StageSlot)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeeded de frmQuests.frm")
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -608,27 +664,47 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmQuests.frm")
 End Sub
 
 Function Color_TreeView(TreeView As TreeView, color As Long) As Boolean
+On Error GoTo ErrHandler
+  
     Color_TreeView = SendMessage(TreeView.hwnd, TVM_SETBKCOLOR, 0, ByVal color)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Color_TreeView de frmQuests.frm")
 End Function
 
 Private Sub trvMisiones_Click()
+On Error GoTo ErrHandler
     If trvMisiones.SelectedItem Is Nothing Then
         'cmdAceptar.enabled = False
         Exit Sub
     End If
     
-    If Left(trvMisiones.SelectedItem.Key, 1) = "C" Then
+    If Left(trvMisiones.SelectedItem.key, 1) = "C" Then
         'cmdAceptar.enabled = True
-        Call LoadQuestInfo(mid$(CStr(trvMisiones.SelectedItem.Key), 2))
+        Call LoadQuestInfo(mid$(CStr(trvMisiones.SelectedItem.key), 2))
     Else
         'cmdAceptar.enabled = False
         Exit Sub
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub trvMisiones_Click de frmQuests.frm")
 End Sub
 

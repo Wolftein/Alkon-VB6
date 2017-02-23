@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmPanelGm 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Panel GM"
@@ -1192,54 +1192,77 @@ End Sub
 
 Private Sub cmdACEPTCONSE_Click()
     '/ACEPTCONSE
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         If MsgBox("¿Seguro desea aceptar a " & Nick & " como consejero real?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteAcceptRoyalCouncilMember(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdACEPTCONSE_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdACEPTCONSECAOS_Click()
     '/ACEPTCONSECAOS
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         If MsgBox("¿Seguro desea aceptar a " & Nick & " como consejero del caos?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteAcceptChaosCouncilMember(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdACEPTCONSECAOS_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdAddFollow_Click()
-Dim i As Long
+Dim I As Long
+On Error GoTo ErrHandler
+  
 
-    For i = 0 To lstUsers.ListCount
-        If UCase$(lstUsers.List(i)) = UCase$(txtNuevoUsuario.Text) Then
+    For I = 0 To lstUsers.ListCount
+        If UCase$(lstUsers.List(I)) = UCase$(txtNuevoUsuario.text) Then
             Call MsgBox("¡El usuario ya está en la lista!", vbOKOnly + vbExclamation)
             Exit Sub
         End If
-    Next i
+    Next I
             
-    If LenB(txtNuevoUsuario.Text) = 0 Then
+    If LenB(txtNuevoUsuario.text) = 0 Then
         Call MsgBox("¡Escribe el nombre de un usuario!", vbOKOnly + vbExclamation)
         Exit Sub
     End If
     
-    If LenB(txtNuevaDescrip.Text) = 0 Then
+    If LenB(txtNuevaDescrip.text) = 0 Then
         Call MsgBox("¡Escribe el motivo del seguimiento!", vbOKOnly + vbExclamation)
         Exit Sub
     End If
     
-    Call WriteRecordAdd(txtNuevoUsuario.Text, txtNuevaDescrip.Text)
+    Call WriteRecordAdd(txtNuevoUsuario.text, txtNuevaDescrip.text)
     
-    txtNuevoUsuario.Text = vbNullString
-    txtNuevaDescrip.Text = vbNullString
+    txtNuevoUsuario.text = vbNullString
+    txtNuevaDescrip.text = vbNullString
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdAddFollow_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdAddObs_Click()
 Dim Obs As String
+On Error GoTo ErrHandler
+  
     
     Obs = InputBox("Ingrese la observación", "Nueva Observación")
     
@@ -1254,14 +1277,21 @@ Dim Obs As String
     End If
     
     Call WriteRecordAddObs(lstUsers.ListIndex + 1, Obs)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdAddObs_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdADVERTENCIA_Click()
     '/ADVERTENCIA
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
         
     If LenB(Nick) <> 0 Then
         tStr = InputBox("Escriba el motivo de la advertencia.", "Advertir a " & Nick)
@@ -1271,24 +1301,38 @@ Private Sub cmdADVERTENCIA_Click()
             Call ParseUserCommand("/ADVERTENCIA " & Nick & "@" & tStr)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdADVERTENCIA_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBAL_Click()
     '/BAL
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteRequestCharGold(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBAL_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBAN_Click()
     '/BAN
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
         tStr = InputBox("Escriba el motivo del ban.", "BAN a " & Nick)
@@ -1297,20 +1341,34 @@ Private Sub cmdBAN_Click()
             'If MsgBox("¿Seguro desea banear a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             '    Call WriteBanChar(Nick, tStr)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBAN_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBANCLAN_Click()
     '/BANCLAN
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba el nombre del clan.", "Banear clan")
     If LenB(tStr) <> 0 Then _
         If MsgBox("¿Seguro desea banear al clan " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteGuildBan(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBANCLAN_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBANIP_Click()
     '/BANIP
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     Dim Reason As String
     
@@ -1321,30 +1379,58 @@ Private Sub cmdBANIP_Click()
     If LenB(tStr) <> 0 Then _
         If MsgBox("¿Seguro desea banear la ip " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call ParseUserCommand("/BANIP " & tStr & " " & Reason) 'We use the Parser to control the command format
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBANIP_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBANIPLIST_Click()
     '/BANIPLIST
+On Error GoTo ErrHandler
+  
     Call WriteBannedIPList
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBANIPLIST_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBANIPRELOAD_Click()
     '/BANIPRELOAD
+On Error GoTo ErrHandler
+  
     Call WriteBannedIPReload
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBANIPRELOAD_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBORRAR_SOS_Click()
     '/BORRAR SOS
+On Error GoTo ErrHandler
+  
     If MsgBox("¿Seguro desea borrar el SOS?", vbYesNo, "Atencion!") = vbYes Then _
         Call WriteCleanSOS
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBORRAR_SOS_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBORRARPENA_Click()
     '/BORRARPENA
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
         tStr = InputBox("Indique el número de la pena a borrar.", "Borrar pena")
@@ -1352,33 +1438,54 @@ Private Sub cmdBORRARPENA_Click()
             If MsgBox("¿Seguro desea borrar la pena " & tStr & " a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
                 Call ParseUserCommand("/BORRARPENA " & Nick & "@" & tStr) 'We use the Parser to control the command format
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBORRARPENA_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdBOV_Click()
     '/BOV
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteRequestCharBank(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdBOV_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdCAOSMSG_Click()
     '/CAOSMSG
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba un Mensaje.", "Mensaje por consola LegionOscura")
     If LenB(tStr) <> 0 Then _
         Call WriteChaosLegionMessage(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCAOSMSG_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdCARCEL_Click()
     '/CARCEL
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
         tStr = InputBox("Escriba el motivo de la pena.", "Carcel a " & Nick)
@@ -1389,50 +1496,90 @@ Private Sub cmdCARCEL_Click()
             Call ParseUserCommand("/CARCEL " & Nick & "@" & tStr)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCARCEL_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdCC_Click()
     '/CC
+On Error GoTo ErrHandler
+  
     Call WriteSpawnListRequest
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCC_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdCHATCOLOR_Click()
     '/CHATCOLOR
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Defina el color (R G B). Deje en blanco para usar el default.", "Cambiar color del chat")
     
     Call ParseUserCommand("/CHATCOLOR " & tStr) 'We use the Parser to control the command format
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCHATCOLOR_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdCI_Click()
     '/CI
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Indique el número del objeto a crear.", "Crear Objeto")
     If LenB(tStr) <> 0 Then _
         If MsgBox("¿Seguro desea crear el objeto " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call ParseUserCommand("/CI " & tStr) 'We use the Parser to control the command format
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCI_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdCIUMSG_Click()
     '/CIUMSG
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba un Mensaje.", "Mensaje por consola Ciudadanos")
     If LenB(tStr) <> 0 Then _
         Call WriteCitizenMessage(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCIUMSG_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdCONDEN_Click()
     '/CONDEN
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         If MsgBox("¿Seguro desea volver criminal a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteTurnCriminal(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCONDEN_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdConsulta_Click()
@@ -1441,230 +1588,421 @@ End Sub
 
 Private Sub cmdCT_Click()
     '/CT
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Indique la posición donde lleva el portal (MAPA X Y).", "Crear Portal")
     If LenB(tStr) <> 0 Then _
         Call ParseUserCommand("/CT " & tStr) 'We use the Parser to control the command format
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCT_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdDEST_Click()
     '/DEST
+On Error GoTo ErrHandler
+  
     If MsgBox("¿Seguro desea destruir el objeto sobre el que esta parado?", vbYesNo, "Atencion!") = vbYes Then _
         Call WriteDestroyItems
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdDEST_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdDONDE_Click()
     '/DONDE
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteWhere(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdDONDE_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdDT_Click()
     'DT
+On Error GoTo ErrHandler
+  
     If MsgBox("¿Seguro desea destruir el portal?", vbYesNo, "Atencion!") = vbYes Then _
         Call WriteTeleportDestroy
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdDT_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdECHAR_Click()
     '/ECHAR
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteKick(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdECHAR_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdEJECUTAR_Click()
     '/EJECUTAR
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         If MsgBox("¿Seguro desea ejecutar a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteExecute(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdEJECUTAR_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdESTUPIDO_Click()
     '/ESTUPIDO
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteMakeDumb(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdESTUPIDO_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdGMSG_Click()
     '/GMSG
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba el mensaje.", "Mensaje por consola de GM")
     If LenB(tStr) <> 0 Then _
         Call WriteGMMessage(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdGMSG_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdHORA_Click()
     '/HORA
+On Error GoTo ErrHandler
+  
     Call Protocol.WriteServerTime
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdHORA_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdIGNORADO_Click()
     '/IGNORADO
+On Error GoTo ErrHandler
+  
     Call WriteIgnored
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdIGNORADO_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdINFO_Click()
     '/INFO
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteRequestCharInfo(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdINFO_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdINV_Click()
     '/INV
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteRequestCharInventory(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdINV_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdINVISIBLE_Click()
     '/INVISIBLE
+On Error GoTo ErrHandler
+  
     Call WriteInvisible
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdINVISIBLE_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdIP2NICK_Click()
     '/IP2NICK
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba la ip.", "IP to Nick")
     If LenB(tStr) <> 0 Then _
         Call ParseUserCommand("/IP2NICK " & tStr) 'We use the Parser to control the command format
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdIP2NICK_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdIRA_Click()
     '/IRA
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteGoToChar(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdIRA_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdIRCERCA_Click()
     '/IRCERCA
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteGoNearby(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdIRCERCA_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdKICKCONSE_Click()
     'KICKCONSE
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         If MsgBox("¿Seguro desea destituir a " & Nick & " de su cargo de consejero?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteCouncilKick(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdKICKCONSE_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdLASTEMAIL_Click()
     '/LASTEMAIL
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteRequestCharMail(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdLASTEMAIL_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdLASTIP_Click()
     '/LASTIP
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteLastIP(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdLASTIP_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdLIMPIAR_Click()
     '/LIMPIAR
+On Error GoTo ErrHandler
+  
     Call WriteCleanWorld
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdLIMPIAR_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdLLUVIA_Click()
     '/LLUVIA
+On Error GoTo ErrHandler
+  
     Call WriteRainToggle
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdLLUVIA_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdMASSDEST_Click()
     '/MASSDEST
+On Error GoTo ErrHandler
+  
     If MsgBox("¿Seguro desea destruir todos los items del mapa?", vbYesNo, "Atencion!") = vbYes Then _
         Call WriteDestroyAllItemsInArea
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdMASSDEST_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdMIEMBROSCLAN_Click()
     '/MIEMBROSCLAN
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba el nombre del clan.", "Lista de miembros del clan")
     If LenB(tStr) <> 0 Then _
         Call WriteGuildMemberList(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdMIEMBROSCLAN_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdMOTDCAMBIA_Click()
     '/MOTDCAMBIA
+On Error GoTo ErrHandler
+  
     Call WriteChangeMOTD
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdMOTDCAMBIA_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdNAVE_Click()
     '/NAVE
+On Error GoTo ErrHandler
+  
     Call WriteNavigateToggle
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdNAVE_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdNENE_Click()
     '/NENE
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Indique el mapa.", "Número de NPCs enemigos.")
     If LenB(tStr) <> 0 Then _
         Call ParseUserCommand("/NENE " & tStr) 'We use the Parser to control the command format
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdNENE_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdNICK2IP_Click()
     '/NICK2IP
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteNickToIP(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdNICK2IP_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdNOCAOS_Click()
     '/NOCAOS
+On Error GoTo ErrHandler
+  
     Dim Nick As String
     Dim tStr As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
         tStr = InputBox("Escriba el motivo de la expulsión.", "Expulsión de la Legión Oscura a " & Nick)
@@ -1673,24 +2011,38 @@ Private Sub cmdNOCAOS_Click()
             If MsgBox("¿Seguro desea expulsar a " & Nick & " de la legión oscura?", vbYesNo, "Atencion!") = vbYes Then _
                 Call WriteChaosLegionKick(Nick, tStr)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdNOCAOS_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdNOESTUPIDO_Click()
     '/NOESTUPIDO
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteMakeDumbNoMore(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdNOESTUPIDO_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdNOREAL_Click()
     '/NOREAL
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
         tStr = InputBox("Escriba el motivo de la expulsión.", "Expulsión del Ejército Real a " & Nick)
@@ -1699,250 +2051,460 @@ Private Sub cmdNOREAL_Click()
             If MsgBox("¿Seguro desea expulsar a " & Nick & " de la armada real?", vbYesNo, "Atencion!") = vbYes Then _
                 Call WriteRoyalArmyKick(Nick, tStr)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdNOREAL_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdOCULTANDO_Click()
     '/OCULTANDO
+On Error GoTo ErrHandler
+  
     Call WriteHiding
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdOCULTANDO_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdONLINECAOS_Click()
     '/ONLINECAOS
+On Error GoTo ErrHandler
+  
     Call WriteOnlineChaosLegion
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdONLINECAOS_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdONLINEGM_Click()
     '/ONLINEGM
+On Error GoTo ErrHandler
+  
     Call WriteOnlineGM
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdONLINEGM_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdONLINEMAP_Click()
     '/ONLINEMAP
+On Error GoTo ErrHandler
+  
     Call WriteOnlineMap(UserMap)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdONLINEMAP_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdONLINEREAL_Click()
     '/ONLINEREAL
+On Error GoTo ErrHandler
+  
     Call WriteOnlineRoyalArmy
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdONLINEREAL_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdPENAS_Click()
     '/PENAS
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WritePunishments(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdPENAS_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdPERDON_Click()
     '/PERDON
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteForgive(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdPERDON_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdPISO_Click()
     '/PISO
+On Error GoTo ErrHandler
+  
     Call WriteItemsInTheFloor
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdPISO_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdRAJAR_Click()
     '/RAJAR
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         If MsgBox("¿Seguro desea resetear la facción de " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteResetFactions(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRAJAR_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdRAJARCLAN_Click()
     '/RAJARCLAN
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         If MsgBox("¿Seguro desea expulsar a " & Nick & " de su clan?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteRemoveCharFromGuild(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRAJARCLAN_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdREALMSG_Click()
     '/REALMSG
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba un Mensaje.", "Mensaje por consola ArmadaReal")
     If LenB(tStr) <> 0 Then _
         Call WriteRoyalArmyMessage(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdREALMSG_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdRefresh_Click()
     Call ClearRecordDetails
+On Error GoTo ErrHandler
+  
     Call WriteRecordListRequest
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRefresh_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdREM_Click()
     '/REM
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba el comentario.", "Comentario en el logGM")
     If LenB(tStr) <> 0 Then _
         Call WriteComment(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdREM_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdREVIVIR_Click()
     '/REVIVIR
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteReviveChar(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdREVIVIR_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdRMSG_Click()
     '/RMSG
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba el mensaje.", "Mensaje por consola de RoleMaster")
     If LenB(tStr) <> 0 Then _
         Call WriteServerMessage(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRMSG_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSETDESC_Click()
     '/SETDESC
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba una DESC.", "Set Description")
     If LenB(tStr) <> 0 Then _
         Call WriteSetCharDescription(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSETDESC_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSHOW_SOS_Click()
     '/SHOW SOS
+On Error GoTo ErrHandler
+  
     Call WriteSOSShowList
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSHOW_SOS_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSHOWCMSG_Click()
     '/SHOWCMSG
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba el nombre del clan que desea escuchar.", "Escuchar los mensajes del clan")
     If LenB(tStr) <> 0 Then _
         Call WriteShowGuildMessages(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSHOWCMSG_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSHOWNAME_Click()
     '/SHOWNAME
+On Error GoTo ErrHandler
+  
     Call WriteShowName
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSHOWNAME_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSILENCIAR_Click()
     '/SILENCIAR
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteSilence(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSILENCIAR_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSKILLS_Click()
     '/SKILLS
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteRequestCharSkills(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSKILLS_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSMSG_Click()
     '/SMSG
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba el mensaje.", "Mensaje de sistema")
     If LenB(tStr) <> 0 Then _
         Call WriteSystemMessage(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSMSG_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSTAT_Click()
     '/STAT
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteRequestCharStats(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSTAT_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdSUM_Click()
     '/SUM
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         Call WriteSummonChar(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSUM_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdTALKAS_Click()
     '/TALKAS
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba un Mensaje.", "Hablar por NPC")
     If LenB(tStr) <> 0 Then _
         Call WriteTalkAsNPC(tStr)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdTALKAS_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdTELEP_Click()
     '/TELEP
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
         tStr = InputBox("Indique la posición (MAPA X Y).", "Transportar a " & Nick)
         If LenB(tStr) <> 0 Then _
             Call ParseUserCommand("/TELEP " & Nick & " " & tStr) 'We use the Parser to control the command format
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdTELEP_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdTRABAJANDO_Click()
     '/TRABAJANDO
+On Error GoTo ErrHandler
+  
     Call WriteWorking
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdTRABAJANDO_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdUNBAN_Click()
     '/UNBAN
+On Error GoTo ErrHandler
+  
     Dim Nick As String
 
-    Nick = cboListaUsus.Text
+    Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
         If MsgBox("¿Seguro desea unbanear a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteUnbanChar(Nick)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdUNBAN_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdUNBANIP_Click()
     '/UNBANIP
+On Error GoTo ErrHandler
+  
     Dim tStr As String
     
     tStr = InputBox("Escriba el ip.", "Unbanear IP")
     If LenB(tStr) <> 0 Then _
         If MsgBox("¿Seguro desea unbanear la ip " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call ParseUserCommand("/UNBANIP " & tStr) 'We use the Parser to control the command format
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdUNBANIP_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub Form_Load()
     Call showTab(1)
+On Error GoTo ErrHandler
+  
     
     'Actualiza los usuarios online
     Call cmdActualiza_Click
@@ -1952,11 +2514,23 @@ Private Sub Form_Load()
     
     'Oculta el menú usado para el PopUp
     mnuSeguimientos.Visible = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdActualiza_Click()
+On Error GoTo ErrHandler
+  
     Call WriteRequestUserList
     Call FlushBuffer
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdActualiza_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdCerrar_Click()
@@ -1968,8 +2542,15 @@ Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmPanelGm.frm")
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -1977,6 +2558,8 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub lstUsers_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+On Error GoTo ErrHandler
+  
     If Button = vbRightButton Then
         PopUpMenu mnuSeguimientos
     Else
@@ -1985,18 +2568,32 @@ Private Sub lstUsers_MouseUp(Button As Integer, Shift As Integer, X As Single, Y
             Call WriteRecordDetailsRequest(lstUsers.ListIndex + 1)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstUsers_MouseUp de frmPanelGm.frm")
 End Sub
 
 Private Sub ClearRecordDetails()
-    txtIP.Text = vbNullString
-    txtCreador.Text = vbNullString
-    txtDescrip.Text = vbNullString
-    txtObs.Text = vbNullString
-    txtTimeOn.Text = vbNullString
+On Error GoTo ErrHandler
+  
+    txtIP.text = vbNullString
+    txtCreador.text = vbNullString
+    txtDescrip.text = vbNullString
+    txtObs.text = vbNullString
+    txtTimeOn.text = vbNullString
     lblEstado.Caption = vbNullString
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearRecordDetails de frmPanelGm.frm")
 End Sub
 
 Private Sub mnuDelete_Click()
+On Error GoTo ErrHandler
+  
     With lstUsers
         If .ListIndex = -1 Then
             Call MsgBox("¡Seleccione un usuario para remover el seguimiento!", vbOKOnly + vbExclamation)
@@ -2008,22 +2605,41 @@ Private Sub mnuDelete_Click()
             Call ClearRecordDetails
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuDelete_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub mnuIra_Click()
+On Error GoTo ErrHandler
+  
     With lstUsers
         If .ListIndex <> -1 Then
             Call WriteGoToChar(.List(.ListIndex))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuIra_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub mnuSum_Click()
+On Error GoTo ErrHandler
+  
     With lstUsers
         If .ListIndex <> -1 Then
             Call WriteSummonChar(.List(.ListIndex))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuSum_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub TabStrip_Click()
@@ -2031,15 +2647,22 @@ Private Sub TabStrip_Click()
 End Sub
 
 Private Sub showTab(TabId As Byte)
-    Dim i As Byte
+On Error GoTo ErrHandler
+  
+    Dim I As Byte
     
-    For i = 1 To Frame.UBound
-        Frame(i).Visible = (i = TabId)
-    Next i
+    For I = 1 To Frame.UBound
+        Frame(I).Visible = (I = TabId)
+    Next I
     
     With Frame(TabId)
         frmPanelGm.Height = .Height + 1280
         TabStrip.Height = .Height + 480
         cmdCerrar.Top = .Height + 465
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub showTab de frmPanelGm.frm")
 End Sub

@@ -86,18 +86,25 @@ Private Sub Class_Terminate()
 'Last Modify Date: 3/06/2006
 'Clean up
 '**************************************************************
-    Dim i As Long
-    Dim j As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
+    Dim J As Long
     
     'Destroy every surface in memory
-    For i = 0 To HASH_TABLE_SIZE - 1
-        For j = 1 To surfaceList(i).sufraceCount
-            Set surfaceList(i).SurfaceEntry(j).Surface = Nothing
-        Next j
+    For I = 0 To HASH_TABLE_SIZE - 1
+        For J = 1 To surfaceList(I).sufraceCount
+            Set surfaceList(I).SurfaceEntry(J).Surface = Nothing
+        Next J
         
         'Destroy the array
-        Erase surfaceList(i).SurfaceEntry
-    Next i
+        Erase surfaceList(I).SurfaceEntry
+    Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsSurfaceManStatic.cls")
 End Sub
 
 Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMemory As Boolean, ByVal graphicPath As String, Optional ByVal maxMemoryUsageInMb As Long = -1&)
@@ -106,11 +113,18 @@ Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMem
 'Last Modify Date: 3/06/2006
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Set DirectDraw = DD
     
     useVideoMemory = videoMemory
     
     Call LoadSurfaces(graphicPath)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub clsSurfaceManager_Initialize de clsSurfaceManStatic.cls")
 End Sub
 
 Private Property Get clsSurfaceManager_Surface(ByVal fileIndex As Long) As DirectDrawSurface7
@@ -120,16 +134,16 @@ Private Property Get clsSurfaceManager_Surface(ByVal fileIndex As Long) As Direc
 'Retrieves the requested texture
 '**************************************************************
 On Error GoTo ErrHandler:
-    Dim i As Long
+    Dim I As Long
     
     ' Search for it and return it
     With surfaceList(fileIndex Mod HASH_TABLE_SIZE)
-        For i = 1 To .sufraceCount
-            If .SurfaceEntry(i).fileIndex = fileIndex Then
-                Set clsSurfaceManager_Surface = .SurfaceEntry(i).Surface
+        For I = 1 To .sufraceCount
+            If .SurfaceEntry(I).fileIndex = fileIndex Then
+                Set clsSurfaceManager_Surface = .SurfaceEntry(I).Surface
                 Exit Function
             End If
-        Next i
+        Next I
     End With
     
     'We have a missing bmp!
@@ -152,15 +166,22 @@ Private Sub LoadSurfaces(ByVal ResourcePath As String)
 'Last Modify Date: 12/02/2007
 'Loads all surfaces in random order and then sorts them
 '**************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     Dim surfaceIndex As Long
     Dim bmpInfo As BITMAPINFO
     Dim data() As Byte
-    Dim i As Long
+    Dim I As Long
     
-    While GetNext_Bitmap(ResourcePath, i, bmpInfo, data(), surfaceIndex)
+    While GetNext_Bitmap(ResourcePath, I, bmpInfo, data(), surfaceIndex)
         Call LoadSurface(bmpInfo, data(), surfaceIndex)
     Wend
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadSurfaces de clsSurfaceManStatic.cls")
 End Sub
 
 Private Sub LoadSurface(ByRef bmpInfo As BITMAPINFO, ByRef data() As Byte, ByVal fileIndex As Long)

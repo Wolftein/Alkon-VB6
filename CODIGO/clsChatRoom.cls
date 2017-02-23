@@ -47,6 +47,8 @@ Public UsedRoom As Boolean
 Public Ready As Boolean
 Public ActiveRoom As Boolean
 
+Public NewMessage As Byte
+
 Public Sub InitializeOwner(ByVal FriendName As String)
 '---------------------------------------------------------------------------------------
 ' Module    : clsChatRoom
@@ -54,11 +56,18 @@ Public Sub InitializeOwner(ByVal FriendName As String)
 ' Date      : 18/09/2016
 ' Purpose   : Inicializa la sala de chat como dueño.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
 
     ReDim FriendList(1 To 1) As tFriendList
     FriendList(1).FriendName = FriendName
     UsedRoom = True
     Ready = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitializeOwner de clsChatRoom.cls")
 End Sub
 
 Public Sub Initialize(ByVal OwnerIndex As Integer, ByVal OwnerRoom As Byte, ByVal OwnerName As String, _
@@ -70,7 +79,9 @@ Public Sub Initialize(ByVal OwnerIndex As Integer, ByVal OwnerRoom As Byte, ByVa
 ' Date      : 18/09/2016
 ' Purpose   : Inicializa la sala de chat con sus participantes.
 '---------------------------------------------------------------------------------------
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     ReDim FriendList(1 To FriendAmount + 1) As tFriendList
     UsedRoom = True
@@ -80,12 +91,17 @@ Public Sub Initialize(ByVal OwnerIndex As Integer, ByVal OwnerRoom As Byte, ByVa
     FriendList(1).FriendRoom = OwnerRoom
     FriendList(1).FriendName = OwnerName
     
-    For I = 1 To FriendAmount
-        FriendList(I + 1).FriendIndex = FriendIndex(I)
-        FriendList(I + 1).FriendRoom = FriendRoom(I)
-        FriendList(I + 1).FriendName = FriendName(I)
-    Next I
+    For i = 1 To FriendAmount
+        FriendList(i + 1).FriendIndex = FriendIndex(i)
+        FriendList(i + 1).FriendRoom = FriendRoom(i)
+        FriendList(i + 1).FriendName = FriendName(i)
+    Next i
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsChatRoom.cls")
 End Sub
 
 Public Sub AddOwnChat(ByVal chat As String)
@@ -95,6 +111,8 @@ Public Sub AddOwnChat(ByVal chat As String)
 ' Date      : 18/09/2016
 ' Purpose   : Agrega una nueva linea de chat enviada por el cliente y la guarda en el historial.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim text As String
     
     text = ProfileName & "> " & chat
@@ -123,6 +141,11 @@ Public Sub AddOwnChat(ByVal chat As String)
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 255, 255, 255, , , , eMessageType.Friends)
     End If
     Call UpdateChat
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddOwnChat de clsChatRoom.cls")
 End Sub
 Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
 '---------------------------------------------------------------------------------------
@@ -131,6 +154,8 @@ Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
 ' Date      : 18/09/2016
 ' Purpose   : Agrega una nueva linea de chat y la guarda en el historial.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim text As String
     Dim FriendListIndex As Integer
     
@@ -168,6 +193,16 @@ Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 255, 255, 255, , , , eMessageType.Friends)
     End If
     Call UpdateChat
+    
+    If SelectedRoom = False And ActiveRoom = False Then
+        NewMessage = 1
+        Call frmAmigos.LoadChatList
+    End If
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddChat de clsChatRoom.cls")
 End Sub
 
 Public Sub AddMessage(ByVal MessageType As Byte, ByVal FriendName As String)
@@ -177,6 +212,8 @@ Public Sub AddMessage(ByVal MessageType As Byte, ByVal FriendName As String)
 ' Date      : 18/09/2016
 ' Purpose   : Agrega un mensaje de ingreso o retirada de la sala y lo guarda en el historial.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim text As String
     
     Select Case MessageType
@@ -211,6 +248,15 @@ Public Sub AddMessage(ByVal MessageType As Byte, ByVal FriendName As String)
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 0, 200, 100, , , , eMessageType.Friends)
     End If
     Call UpdateChat
+    
+    If SelectedRoom = False And ActiveRoom = False Then
+        NewMessage = 1
+        Call frmAmigos.LoadChatList
+    End If
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddMessage de clsChatRoom.cls")
 End Sub
 
 Public Sub AddFriend(ByVal FriendIndex As Integer, ByVal FriendRoom As Byte, ByVal FriendName As String)
@@ -220,8 +266,10 @@ Public Sub AddFriend(ByVal FriendIndex As Integer, ByVal FriendRoom As Byte, ByV
 ' Date      : 18/09/2016
 ' Purpose   : Agrega un amigo a la sala.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim FIndex As Byte
-    
+
     If GetFriendListIndex(FriendIndex) > 0 Then Exit Sub
     
     Ready = True
@@ -233,6 +281,11 @@ Public Sub AddFriend(ByVal FriendIndex As Integer, ByVal FriendRoom As Byte, ByV
     FriendList(FIndex).FriendName = FriendName
     
     Call AddMessage(0, FriendName)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddFriend de clsChatRoom.cls")
 End Sub
 
 Public Sub FriendRetires(ByVal FriendIndex As Integer)
@@ -242,8 +295,10 @@ Public Sub FriendRetires(ByVal FriendIndex As Integer)
 ' Date      : 18/09/2016
 ' Purpose   : Un amigo se retira de la sala.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim FriendListIndex As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     FriendListIndex = GetFriendListIndex(FriendIndex)
     
@@ -255,10 +310,10 @@ Public Sub FriendRetires(ByVal FriendIndex As Integer)
     FriendList(FriendListIndex).FriendName = vbNullString
     FriendList(FriendListIndex).FriendRoom = 0
     
-    For I = 1 To UBound(FriendList)
-        If FriendList(I).FriendIndex > 0 Then
+    For i = 1 To UBound(FriendList)
+        If FriendList(i).FriendIndex > 0 Then
             Exit For
-        ElseIf I = UBound(FriendList) Then
+        ElseIf i = UBound(FriendList) Then
             UsedRoom = False
             Ready = False
             ActiveRoom = False
@@ -266,9 +321,14 @@ Public Sub FriendRetires(ByVal FriendIndex As Integer)
             Erase FriendList
             LastHistory = 0
         End If
-    Next I
+    Next i
     
     Call frmAmigos.LoadChatList
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FriendRetires de clsChatRoom.cls")
 End Sub
 
 Public Sub LeaveChat(ByVal Room As Byte)
@@ -278,17 +338,19 @@ Public Sub LeaveChat(ByVal Room As Byte)
 ' Date      : 18/09/2016
 ' Purpose   : Me retiro de la sala y limpio el slot del array.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim FriendIndex() As Integer
     Dim FriendRoom() As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     ReDim FriendIndex(1 To UBound(FriendList)) As Integer
     ReDim FriendRoom(1 To UBound(FriendList)) As Byte
     
-    For I = 1 To UBound(FriendList)
-        FriendIndex(I) = FriendList(I).FriendIndex
-        FriendRoom(I) = FriendList(I).FriendRoom
-    Next I
+    For i = 1 To UBound(FriendList)
+        FriendIndex(i) = FriendList(i).FriendIndex
+        FriendRoom(i) = FriendList(i).FriendRoom
+    Next i
 
     Call WriteLeaveChat(Room, UBound(FriendList), FriendIndex, FriendRoom)
     
@@ -300,6 +362,11 @@ Public Sub LeaveChat(ByVal Room As Byte)
     LastHistory = 0
     
     Call frmAmigos.LoadChatList
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LeaveChat de clsChatRoom.cls")
 End Sub
 
 Public Sub UpdateChat()
@@ -309,6 +376,8 @@ Public Sub UpdateChat()
 ' Date      : 18/09/2016
 ' Purpose   : Si el texto tiene 200 o mas lineas se saca la primera.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim linecount As Long
     
     If SelectedRoom = False Then Exit Sub
@@ -321,6 +390,11 @@ Public Sub UpdateChat()
         frmAmigos.rtbChat.SelLength = Len(frmAmigos.rtbChat.text) - frmAmigos.rtbChat.SelStart + 2
         frmAmigos.rtbChat.TextRTF = frmAmigos.rtbChat.SelRTF
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateChat de clsChatRoom.cls")
 End Sub
 
 Public Sub ShowChat()
@@ -330,18 +404,25 @@ Public Sub ShowChat()
 ' Date      : 18/09/2016
 ' Purpose   : Vuelco el historial en el RichTextBox.
 '---------------------------------------------------------------------------------------
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     frmAmigos.rtbChat.text = vbNullString
-    For I = 1 To 200
-        If ChatHistory(I).text <> vbNullString Then
-            With ChatHistory(I)
+    For i = 1 To 200
+        If ChatHistory(i).text <> vbNullString Then
+            With ChatHistory(i)
                 Call AddtoRichTextBox(frmAmigos.rtbChat, .text, .red, .green, .blue, .bold, .italic)
             End With
         Else
             Exit For
         End If
-    Next I
+    Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowChat de clsChatRoom.cls")
 End Sub
 
 Private Function NewFriendIndex(ByVal FriendIndex As Integer) As Byte
@@ -351,17 +432,24 @@ Private Function NewFriendIndex(ByVal FriendIndex As Integer) As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve un nuevo slot en la lista de participantes de la sala.
 '---------------------------------------------------------------------------------------
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
-    For I = 1 To UBound(FriendList)
-        If FriendList(I).FriendIndex = 0 Then
-            NewFriendIndex = I
+    For i = 1 To UBound(FriendList)
+        If FriendList(i).FriendIndex = 0 Then
+            NewFriendIndex = i
             Exit Function
         End If
-    Next I
+    Next i
     
     ReDim Preserve FriendList(1 To UBound(FriendList) + 1)
     NewFriendIndex = UBound(FriendList)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NewFriendIndex de clsChatRoom.cls")
 End Function
 
 Private Function GetFriendListIndex(ByVal FriendIndex As Integer) As Byte
@@ -371,16 +459,23 @@ Private Function GetFriendListIndex(ByVal FriendIndex As Integer) As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve el slot usando el UserIndex.
 '---------------------------------------------------------------------------------------
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     If FriendIndex = 0 Then Exit Function
     
-    For I = 1 To UBound(FriendList)
-        If FriendList(I).FriendIndex = FriendIndex Then
-            GetFriendListIndex = I
+    For i = 1 To UBound(FriendList)
+        If FriendList(i).FriendIndex = FriendIndex Then
+            GetFriendListIndex = i
             Exit Function
         End If
-    Next I
+    Next i
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFriendListIndex de clsChatRoom.cls")
 End Function
 
 Public Function GetFriendNameIndex(ByVal FriendName As String) As Byte
@@ -390,16 +485,23 @@ Public Function GetFriendNameIndex(ByVal FriendName As String) As Byte
 ' Date      : 26/11/2016
 ' Purpose   : Devuelve el slot usando el FriendName.
 '---------------------------------------------------------------------------------------
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     If FriendName = vbNullString Then Exit Function
     
-    For I = 1 To UBound(FriendList)
-        If FriendList(I).FriendName = FriendName Then
-            GetFriendNameIndex = I
+    For i = 1 To UBound(FriendList)
+        If FriendList(i).FriendName = FriendName Then
+            GetFriendNameIndex = i
             Exit Function
         End If
-    Next I
+    Next i
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFriendNameIndex de clsChatRoom.cls")
 End Function
 
 Public Property Get FriendIndex(ByVal Index As Byte)

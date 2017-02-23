@@ -105,7 +105,7 @@ End Type
 Public Enum LoopStyle
     Default = 0
     Disabled = 1
-    enabled = 2
+    Enabled = 2
 End Enum
 
 ''
@@ -207,6 +207,8 @@ Private Sub Class_Terminate()
 'Destroy's all DirectMusic and DirectSound objects
 '12/31/09 - Pato: Use StopWave method to prevent errors.
 '***************************************************
+On Error GoTo ErrHandler
+  
 On Local Error Resume Next
     'Stop every channel being used and destroy the buffer
     Call StopWave
@@ -223,6 +225,11 @@ On Local Error Resume Next
     Set Loader = Nothing
     
     inited = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsAudio.cls")
 End Sub
 
 ''
@@ -375,6 +382,8 @@ Private Sub ResetSoundValues()
 'Last Modification: 03/04/10
 'Reset the frequency, volume and pan.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     
     For I = 1 To NumSoundBuffers
@@ -386,6 +395,11 @@ Private Sub ResetSoundValues()
             End With
         End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetSoundValues de clsAudio.cls")
 End Sub
 
 Private Sub Update3DSound(ByVal bufferIndex As Long, ByVal deltaX As Integer, ByVal deltaY As Integer)
@@ -397,6 +411,8 @@ Private Sub Update3DSound(ByVal bufferIndex As Long, ByVal deltaX As Integer, By
 'Refreshes the sound's arguments.
 'Fixed the sndVolume formula
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim linearDistanceOld As Single
     Dim linearDistanceNew As Single
     Dim deltaDistance As Single
@@ -437,6 +453,11 @@ Private Sub Update3DSound(ByVal bufferIndex As Long, ByVal deltaX As Integer, By
         'Set panning according to relative position of the source to the listener
         Call .buffer.SetPan((distanceXNew / linearDistanceNew) * DSBPAN_RIGHT)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Update3DSound de clsAudio.cls")
 End Sub
 
 ''
@@ -454,6 +475,8 @@ Public Sub MoveListener(ByVal X As Integer, ByVal Y As Integer)
 'Last Modification by: Franco Zeoli (Noich)
 'Moves the position of the listener updating all 3D sounds.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     Dim deltaX As Integer
     Dim deltaY As Integer
@@ -475,6 +498,11 @@ Public Sub MoveListener(ByVal X As Integer, ByVal Y As Integer)
     
     lastPosX = X
     lastPosY = Y
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveListener de clsAudio.cls")
 End Sub
 
 ''
@@ -511,7 +539,7 @@ On Error GoTo ErrHandler
                 LoadWave = I
                 
                 'Set looping if needed
-                If looping <> LoopStyle.Default Then DSBuffers(I).looping = (looping = LoopStyle.enabled)
+                If looping <> LoopStyle.Default Then DSBuffers(I).looping = (looping = LoopStyle.Enabled)
                 
                 'Reset default sound frecuency to avoid issues.
                 Call DSBuffers(I).buffer.SetFrequency(DSBuffers(I).normalFq)
@@ -567,7 +595,7 @@ On Error GoTo ErrHandler
         Set .buffer = Nothing   'Get rid of any previous data
         
         .FileName = FileName
-        .looping = (looping = LoopStyle.enabled)
+        .looping = (looping = LoopStyle.Enabled)
         
         Set .buffer = DirectSound.CreateSoundBufferFromFile(SoundPath & FileName, bufferDesc, waveFormat)
     End With
@@ -590,6 +618,8 @@ Public Sub StopWave(Optional ByVal bufferIndex As Long = 0)
 'Stops the sound in the given buffer index, or every sound if
 'index is 0
 '***************************************************
+On Error GoTo ErrHandler
+  
     If bufferIndex > 0 And bufferIndex <= NumSoundBuffers Then
         If DSBuffers(bufferIndex).buffer.GetStatus() And DSBSTATUS_PLAYING Then
             Call DSBuffers(bufferIndex).buffer.Stop
@@ -604,6 +634,11 @@ Public Sub StopWave(Optional ByVal bufferIndex As Long = 0)
             End If
         Next I
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub StopWave de clsAudio.cls")
 End Sub
 
 ''
@@ -1247,6 +1282,8 @@ Private Function GetMediaLength(ByVal FileName As String) As Long
 'Last Modification: 13/07/2016
 'Devuelve la duracion en milesimas del archivo de audio.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim MediaLength As Long
 Dim RetString As String * 256
@@ -1267,8 +1304,20 @@ GetMediaLength = Val(RetString)
 CommandString = "Close MediaFile"
 mciSendString CommandString, vbNullString, 0, 0&
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMediaLength de clsAudio.cls")
 End Function
 
 Public Sub ShowLength()
+On Error GoTo ErrHandler
+  
     Debug.Print Segment.GetLength
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowLength de clsAudio.cls")
 End Sub

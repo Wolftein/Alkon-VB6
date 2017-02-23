@@ -186,6 +186,8 @@ Private CurrentPage As Long
 Private Sub Form_Load()
 
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -197,9 +199,16 @@ Private Sub Form_Load()
     
     CurrentPage = 1
     Call SelectPage(CurrentPage)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmTutorial.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -237,6 +246,11 @@ Private Sub LoadButtons()
     '    Set imgCheck.Picture = Nothing
     'End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmTutorial.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -246,6 +260,8 @@ End Sub
 
 Private Sub imgAnterior_Click()
 
+On Error GoTo ErrHandler
+  
     If Not cBotonAnterior.IsEnabled Then Exit Sub
     
     CurrentPage = CurrentPage - 1
@@ -255,10 +271,17 @@ Private Sub imgAnterior_Click()
     If Not cBotonSiguiente.IsEnabled Then Call cBotonSiguiente.EnableButton(True)
     
     Call SelectPage(CurrentPage)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAnterior_Click de frmTutorial.frm")
 End Sub
 
 Private Sub imgCheck_Click()
     
+On Error GoTo ErrHandler
+  
     bShowTutorial = Not bShowTutorial
     
     If Not bShowTutorial Then
@@ -266,6 +289,11 @@ Private Sub imgCheck_Click()
     Else
         Set imgCheck.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCheck_Click de frmTutorial.frm")
 End Sub
 
 Private Sub imgSalir_Click()
@@ -274,6 +302,8 @@ End Sub
 
 Private Sub imgSiguiente_Click()
     
+On Error GoTo ErrHandler
+  
     If Not cBotonSiguiente.IsEnabled Then Exit Sub
     
     CurrentPage = CurrentPage + 1
@@ -285,6 +315,11 @@ Private Sub imgSiguiente_Click()
     If Not cBotonAnterior.IsEnabled Then Call cBotonAnterior.EnableButton(True)
     
     Call SelectPage(CurrentPage)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSiguiente_Click de frmTutorial.frm")
 End Sub
 
 
@@ -293,12 +328,21 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     bShowTutorial = False 'Mientras no se pueda tildar/destildar para verlo más tarde, esto queda así :P
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmTutorial.frm")
 End Sub
 
 Private Sub LoadTutorial()
+On Error GoTo ErrHandler
+  
     
     Dim TutorialPath As String
     Dim lPage As Long
@@ -331,12 +375,24 @@ Private Sub LoadTutorial()
     End If
     
     lblPagTotal.Caption = NumPages
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadTutorial de frmTutorial.frm")
 End Sub
 
 Private Sub SelectPage(ByVal lPage As Long)
+On Error GoTo ErrHandler
+  
     lblTitulo.Caption = Tutorial(lPage).sTitle
     lblMensaje.Caption = Tutorial(lPage).sPage
     lblPagActual.Caption = lPage
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SelectPage de frmTutorial.frm")
 End Sub
 
 

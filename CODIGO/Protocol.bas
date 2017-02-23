@@ -70,7 +70,7 @@ Public Enum eConsoleType
     Agrupaciones
     Custom
     Friends
-    last '4 (Used for redim)
+    Last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -481,6 +481,8 @@ Public Sub InitFonts()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With FontTypes(FontTypeNames.FONTTYPE_TALK)
         .red = 255
         .green = 255
@@ -612,6 +614,11 @@ Public Sub InitFonts()
         .blue = 81
         .bold = 1
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitFonts de Protocol.bas")
 End Sub
 
 ''
@@ -623,6 +630,8 @@ Public Sub HandleIncomingData()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     Dim Packet As Byte
@@ -1096,8 +1105,15 @@ On Error Resume Next
         Err.Clear
         Call HandleIncomingData
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleIncomingData de Protocol.bas")
 End Sub
 Public Sub HandleStartPresentEffect()
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -1123,6 +1139,11 @@ Public Sub HandleStartPresentEffect()
             EnablePresenterEffect effect, BossText
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleStartPresentEffect de Protocol.bas")
 End Sub
 Public Sub HandleMultiMessage()
 '***************************************************
@@ -1132,6 +1153,8 @@ Public Sub HandleMultiMessage()
 ' 09/21/2010: C4b3z0n - Now the fragshooter operates taking the screen after the change of killed charindex to ghost only if target charindex is visible to the client, else it will take screenshot like before.
 ' 11/16/2010: Amraphen - Recoded how the FragShooter works.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim BodyPart As Byte
     Dim Daño As Integer
     If incomingData.length < 2 Then
@@ -1369,6 +1392,11 @@ With buffer
     End Select
         Call incomingData.CopyBuffer(buffer)
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMultiMessage de Protocol.bas")
 End Sub
 
 
@@ -1382,6 +1410,8 @@ Private Sub HandleLogged()
 'Last Modification: 20/06/2014 (D'Artagnan)
 '20/06/2014: D'Artagnan - Clean account session token.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     'Check if the packet is complete
     If incomingData.length < 2 Then
@@ -1416,6 +1446,11 @@ Private Sub HandleLogged()
         frmtip.Visible = True
         PrimeraVez = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleLogged de Protocol.bas")
 End Sub
 
 ''
@@ -1428,9 +1463,16 @@ Private Sub HandleRemoveDialogs()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     Call Dialogos.RemoveAllDialogs
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRemoveDialogs de Protocol.bas")
 End Sub
 
 ''
@@ -1443,6 +1485,8 @@ Private Sub HandleRemoveCharDialog()
 '
 '***************************************************
     'Check if the packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -1452,6 +1496,11 @@ Private Sub HandleRemoveCharDialog()
     Call incomingData.ReadByte
     
     Call Dialogos.RemoveDialog(incomingData.ReadInteger())
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRemoveCharDialog de Protocol.bas")
 End Sub
 
 ''
@@ -1464,9 +1513,16 @@ Private Sub HandleNavigateToggle()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     UserNavegando = Not UserNavegando
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNavigateToggle de Protocol.bas")
 End Sub
 
 ''
@@ -1478,6 +1534,8 @@ Private Sub HandleDisconnect()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     'Remove packet ID
     Call incomingData.ReadByte
@@ -1491,6 +1549,11 @@ Private Sub HandleDisconnect()
         End If
     #End If
     ResetAllInfo
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDisconnect de Protocol.bas")
 End Sub
 
 ''
@@ -1503,6 +1566,8 @@ Private Sub HandleCommerceEnd()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     Set InvComUsu = Nothing
@@ -1513,6 +1578,11 @@ Private Sub HandleCommerceEnd()
     
     'Reset vars
     Comerciando = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceEnd de Protocol.bas")
 End Sub
 
 ''
@@ -1525,6 +1595,8 @@ Private Sub HandleBankEnd()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     Set InvBanco(0) = Nothing
@@ -1532,6 +1604,11 @@ Private Sub HandleBankEnd()
     
     Unload frmBancoObj
     Comerciando = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankEnd de Protocol.bas")
 End Sub
 
 ''
@@ -1543,7 +1620,9 @@ Private Sub HandleCommerceInit()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim I As Long
+On Error GoTo ErrHandler
+  
+    Dim i As Long
     
     'Remove packet ID
     Call incomingData.ReadByte
@@ -1555,37 +1634,42 @@ Private Sub HandleCommerceInit()
     Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.target, InvComUsu)
+                              eMoveType.Target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
     'Fill user inventory
-    For I = 1 To MAX_INVENTORY_SLOTS
-        If Inventario.ObjIndex(I) <> 0 Then
+    For i = 1 To MAX_INVENTORY_SLOTS
+        If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
-                Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .GrhIndex(I), _
-                    .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                    .Valor(I), .ItemName(I), 0)
+                Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                    .Amount(i), .Equipped(i), .GrhIndex(i), _
+                    .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                    .Valor(i), .ItemName(i), 0)
             End With
         End If
-    Next I
+    Next i
     
     ' Fill Npc inventory
-    For I = 1 To MAX_NPC_INVENTORY_SLOTS
-        If NPCInventory(I).ObjIndex <> 0 Then
-            With NPCInventory(I)
-                Call InvComNpc.SetItem(I, .ObjIndex, _
+    For i = 1 To MAX_NPC_INVENTORY_SLOTS
+        If NPCInventory(i).ObjIndex <> 0 Then
+            With NPCInventory(i)
+                Call InvComNpc.SetItem(i, .ObjIndex, _
                     .Amount, 0, .GrhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0)
             End With
         End If
-    Next I
+    Next i
     
     'Set state and show form
     Comerciando = True
     frmComerciar.Show , frmMain
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceInit de Protocol.bas")
 End Sub
 
 ''
@@ -1597,7 +1681,9 @@ Private Sub HandleBankInit()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim I As Long
+On Error GoTo ErrHandler
+  
+    Dim i As Long
     Dim BankGold As Long
     
     'Remove packet ID
@@ -1608,28 +1694,28 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, InvBanco(1))
+                                eMoveType.Target, InvBanco(1))
 
     Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
-    For I = 1 To Inventario.MaxObjs
+    For i = 1 To Inventario.MaxObjs
         With Inventario
-            Call InvBanco(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .GrhIndex(I), _
-                .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                .Valor(I), .ItemName(I), 0)
+            Call InvBanco(1).SetItem(i, .ObjIndex(i), _
+                .Amount(i), .Equipped(i), .GrhIndex(i), _
+                .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                .Valor(i), .ItemName(i), 0)
         End With
-    Next I
+    Next i
     
-    For I = 1 To MAX_BANCOINVENTORY_SLOTS
-        With UserBancoInventory(I)
-            Call InvBanco(0).SetItem(I, .ObjIndex, _
+    For i = 1 To MAX_BANCOINVENTORY_SLOTS
+        With UserBancoInventory(i)
+            Call InvBanco(0).SetItem(i, .ObjIndex, _
                 .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0)
         End With
-    Next I
+    Next i
     
     'Set state and show form
     Comerciando = True
@@ -1637,6 +1723,11 @@ Private Sub HandleBankInit()
     frmBancoObj.lblUserGld.Caption = BankGold
     
     frmBancoObj.Show , frmMain
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankInit de Protocol.bas")
 End Sub
 
 ''
@@ -1648,7 +1739,9 @@ Private Sub HandleUserCommerceInit()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim I As Long
+On Error GoTo ErrHandler
+  
+    Dim i As Long
     Dim buffer As New clsByteQueue
  
     'Copia el buffer.
@@ -1680,16 +1773,16 @@ Private Sub HandleUserCommerceInit()
 
 
     'Fill user inventory
-    For I = 1 To MAX_INVENTORY_SLOTS
-        If Inventario.ObjIndex(I) <> 0 Then
+    For i = 1 To MAX_INVENTORY_SLOTS
+        If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
-                Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .GrhIndex(I), _
-                    .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                    .Valor(I), .ItemName(I), 0)
+                Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                    .Amount(i), .Equipped(i), .GrhIndex(i), _
+                    .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                    .Valor(i), .ItemName(i), 0)
             End With
         End If
-    Next I
+    Next i
 
     ' Inventarios de oro
     Call InvOroComUsu(0).SetItem(1, ORO_INDEX, UserGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
@@ -1700,6 +1793,11 @@ Private Sub HandleUserCommerceInit()
     'Set state and show form
     Comerciando = True
     Call frmComerciarUsu.Show(vbModeless, frmMain)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceInit de Protocol.bas")
 End Sub
 
 ''
@@ -1712,6 +1810,8 @@ Private Sub HandleUserCommerceEnd()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     Set InvComUsu = Nothing
@@ -1724,6 +1824,11 @@ Private Sub HandleUserCommerceEnd()
     'Destroy the form and reset the state
     Unload frmComerciarUsu
     Comerciando = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceEnd de Protocol.bas")
 End Sub
 
 ''
@@ -1735,6 +1840,8 @@ Private Sub HandleUserOfferConfirm()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     With frmComerciarUsu
@@ -1744,6 +1851,11 @@ Private Sub HandleUserOfferConfirm()
         .PrintCommerceMsg TradingUserName & " ha confirmado su oferta!", FontTypeNames.FONTTYPE_CONSE
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserOfferConfirm de Protocol.bas")
 End Sub
 
 ''
@@ -1756,6 +1868,8 @@ Private Sub HandleShowBlacksmithForm()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
@@ -1764,6 +1878,11 @@ Private Sub HandleShowBlacksmithForm()
         frmHerrero.Show , frmMain
         MirandoHerreria = True
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowBlacksmithForm de Protocol.bas")
 End Sub
 
 ''
@@ -1776,6 +1895,8 @@ Private Sub HandleShowCarpenterForm()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
@@ -1784,6 +1905,11 @@ Private Sub HandleShowCarpenterForm()
         frmCarp.Show , frmMain
         MirandoCarpinteria = True
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowCarpenterForm de Protocol.bas")
 End Sub
 
 ''
@@ -1796,6 +1922,8 @@ Private Sub HandleUpdateSta()
 '
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -1809,6 +1937,11 @@ Private Sub HandleUpdateSta()
     
     frmMain.lblEnergia = UserMinSTA & "/" & UserMaxSTA
     Call frmMain.UpdateStaBar
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateSta de Protocol.bas")
 End Sub
 
 ''
@@ -1821,6 +1954,8 @@ Private Sub HandleUpdateMana()
 '
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -1834,6 +1969,11 @@ Private Sub HandleUpdateMana()
     
     frmMain.lblMana = UserMinMAN & "/" & UserMaxMAN
     Call frmMain.UpdateManBar
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateMana de Protocol.bas")
 End Sub
 
 ''
@@ -1846,6 +1986,8 @@ Private Sub HandleUpdateHP()
 '
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -1882,6 +2024,11 @@ Private Sub HandleUpdateHP()
     
         UserEstado = 0
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateHP de Protocol.bas")
 End Sub
 
 Private Sub HandleUpdateChallenge()
@@ -1891,6 +2038,8 @@ Private Sub HandleUpdateChallenge()
 '
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -1931,11 +2080,18 @@ Private Sub HandleUpdateChallenge()
                                & "Resucitar: " & Resucitar & vbCrLf _
                                & "Elementales: " & Elementary
                                
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateChallenge de Protocol.bas")
 End Sub
 
 'paquete para todos los usuarios del desafio, se muestran en pantalla
 Private Sub HandleUpdateChallengeStat()
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -1963,14 +2119,26 @@ Private Sub HandleUpdateChallengeStat()
     '    .Point(1) = incomingData.ReadByte()
     '    .Point(2) = incomingData.ReadByte()
     'End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateChallengeStat de Protocol.bas")
 End Sub
 
 Private Function Activated(ByVal value As Byte) As String
+On Error GoTo ErrHandler
+  
     If value = 0 Then
         Activated = "No permitido"
     Else
         Activated = "Permitido"
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Activated de Protocol.bas")
 End Function
 
 ''
@@ -1979,12 +2147,15 @@ End Function
 Private Sub HandleUpdateGold()
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 09/21/10
-'Last Modified By: C4b3z0n
+'Last Modification: 10/01/2016
+'Last Modified By: Anagrama
 '- 08/14/07: Tavo - Added GldLbl color variation depending on User Gold and Level
 '- 09/21/10: C4b3z0n - Modified color change of gold ONLY if the player's level is greater than 12 (NOT newbie).
+'- 10/01/2016: Anagrama - Now the color changes even if the user is newbie.
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -1996,7 +2167,7 @@ Private Sub HandleUpdateGold()
     'Get data and update form
     UserGLD = incomingData.ReadLong()
     
-    If UserGLD >= CLng(UserLvl) * 10000 And UserLvl > 12 Then 'Si el nivel es mayor de 12, es decir, no es newbie.
+    If UserGLD >= CLng(UserLvl) * 10000 Then
         'Changes color
         frmMain.GldLbl.ForeColor = &HFF& 'Red
     Else
@@ -2005,6 +2176,11 @@ Private Sub HandleUpdateGold()
     End If
     
     frmMain.GldLbl.Caption = UserGLD
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateGold de Protocol.bas")
 End Sub
 
 ''
@@ -2017,6 +2193,8 @@ Private Sub HandleUpdateBankGold()
 '
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2029,6 +2207,11 @@ Private Sub HandleUpdateBankGold()
     If frmBancoObj.Visible = False Then
         Unload frmBancoObj
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateBankGold de Protocol.bas")
 End Sub
 
 ''
@@ -2041,6 +2224,8 @@ Private Sub HandleUpdateExp()
 '
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2067,6 +2252,11 @@ Private Sub HandleUpdateExp()
     
     frmMain.shpExp.Visible = (bWidth <> 138)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateExp de Protocol.bas")
 End Sub
 
 ''
@@ -2078,6 +2268,8 @@ Private Sub HandleUpdateStrenghtAndDexterity()
 'Last Modification: 11/26/09
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2096,6 +2288,11 @@ Private Sub HandleUpdateStrenghtAndDexterity()
     
     frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
     frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateStrenghtAndDexterity de Protocol.bas")
 End Sub
 
 ' Handles the UpdateStrenghtAndDexterity message.
@@ -2106,6 +2303,8 @@ Private Sub HandleUpdateStrenght()
 'Last Modification: 11/26/09
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2124,6 +2323,11 @@ Private Sub HandleUpdateStrenght()
     End If
     
     frmMain.tmrBlink.Enabled = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateStrenght de Protocol.bas")
 End Sub
 
 ' Handles the UpdateStrenghtAndDexterity message.
@@ -2134,6 +2338,8 @@ Private Sub HandleUpdateDexterity()
 'Last Modification: 11/26/09
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2152,6 +2358,11 @@ Private Sub HandleUpdateDexterity()
     End If
     
     frmMain.tmrBlink.Enabled = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateDexterity de Protocol.bas")
 End Sub
 
 ''
@@ -2162,6 +2373,8 @@ Private Sub HandleChangeMap()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2195,6 +2408,11 @@ Private Sub HandleChangeMap()
         
         Call CloseClient
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMap de Protocol.bas")
 End Sub
 
 ''
@@ -2206,6 +2424,8 @@ Private Sub HandlePosUpdate()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2234,6 +2454,11 @@ Private Sub HandlePosUpdate()
                 
     'Update pos label
     frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePosUpdate de Protocol.bas")
 End Sub
 
 ''
@@ -2639,6 +2864,8 @@ Private Sub HandleUserIndexInServer()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2648,6 +2875,11 @@ Private Sub HandleUserIndexInServer()
     Call incomingData.ReadByte
     
     UserIndex = incomingData.ReadInteger()
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserIndexInServer de Protocol.bas")
 End Sub
 
 ''
@@ -2659,6 +2891,8 @@ Private Sub HandleUserCharIndexInServer()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2676,6 +2910,11 @@ Private Sub HandleUserCharIndexInServer()
             MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
 
     frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCharIndexInServer de Protocol.bas")
 End Sub
 
 ''
@@ -2756,7 +2995,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = log(privs) / log(2)
+            .priv = Log(privs) / Log(2)
         Else
             .priv = 0
         End If
@@ -2791,6 +3030,8 @@ Private Sub HandleCharacterChangeNick()
 'Last Modification: 07/23/09
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2812,6 +3053,11 @@ Private Sub HandleCharacterChangeNick()
     
     charlist(CharIndex).Nombre = tmpString
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCharacterChangeNick de Protocol.bas")
 End Sub
 
 ''
@@ -2823,6 +3069,8 @@ Private Sub HandleCharacterRemove()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2837,6 +3085,11 @@ Private Sub HandleCharacterRemove()
     
     Call EraseChar(CharIndex)
     Call RefreshAllChars
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCharacterRemove de Protocol.bas")
 End Sub
 
 ''
@@ -2848,6 +3101,8 @@ Private Sub HandleCharacterMove()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2878,12 +3133,19 @@ Private Sub HandleCharacterMove()
     Call MoveCharbyPos(CharIndex, X, Y)
     
     Call RefreshAllChars
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCharacterMove de Protocol.bas")
 End Sub
 
 ''
 ' Handles the ForceCharMove message.
 
 Private Sub HandleForceCharMove()
+On Error GoTo ErrHandler
+  
     
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -2901,6 +3163,11 @@ Private Sub HandleForceCharMove()
     Call MoveScreen(Direccion)
     
     Call RefreshAllChars
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForceCharMove de Protocol.bas")
 End Sub
 
 ''
@@ -2914,6 +3181,8 @@ Private Sub HandleCharacterChange()
 '21/09/2010: C4b3z0n - Added code for FragShooter. If its waiting for the death of certain UserIndex, and it dies, then the capture of the screen will occur.
 '28/09/2016: Loopzer - Try to read all data then execute
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 18 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2970,6 +3239,11 @@ Private Sub HandleCharacterChange()
     End With
     
     Call RefreshAllChars
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCharacterChange de Protocol.bas")
 End Sub
 
 ''
@@ -2981,6 +3255,8 @@ Private Sub HandleObjectCreate()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3015,6 +3291,11 @@ Private Sub HandleObjectCreate()
         Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleObjectCreate de Protocol.bas")
 End Sub
 
 ''
@@ -3026,6 +3307,8 @@ Private Sub HandleObjectDelete()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3040,6 +3323,11 @@ Private Sub HandleObjectDelete()
     X = incomingData.ReadByte()
     Y = incomingData.ReadByte()
     MapData(X, Y).ObjGrh.GrhIndex = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleObjectDelete de Protocol.bas")
 End Sub
 
 ''
@@ -3051,6 +3339,8 @@ Private Sub HandleBlockPosition()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3070,6 +3360,11 @@ Private Sub HandleBlockPosition()
     Else
         MapData(X, Y).Blocked = 0
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBlockPosition de Protocol.bas")
 End Sub
 
 ''
@@ -3081,6 +3376,8 @@ Private Sub HandlePlayMIDI()
 'Last Modification: 05/17/06
 '14/07/2016: Anagrama - Ahora recibe una lista de musica para el mapa.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3093,7 +3390,7 @@ Private Sub HandlePlayMIDI()
     Dim currentMidi As Integer
     Dim Loops As Integer
     Dim NumMusic As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     'Remove packet ID
     Call buffer.ReadByte
@@ -3102,9 +3399,9 @@ Private Sub HandlePlayMIDI()
     
     If NumMusic > 0 Then
     ReDim MusicFile(1 To NumMusic) As Integer
-        For I = 1 To NumMusic
-            MusicFile(I) = buffer.ReadInteger()
-        Next I
+        For i = 1 To NumMusic
+            MusicFile(i) = buffer.ReadInteger()
+        Next i
             
         currentMidi = MusicFile(RandomNumber(1, UBound(MusicFile)))
         
@@ -3125,6 +3422,11 @@ Private Sub HandlePlayMIDI()
         'End If
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePlayMIDI de Protocol.bas")
 End Sub
 
 ''
@@ -3137,6 +3439,8 @@ Private Sub HandlePlayWave()
 'Last Modified by: Rapsodius
 'Added support for 3D Sounds.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3154,6 +3458,11 @@ Private Sub HandlePlayWave()
     srcY = incomingData.ReadByte()
         
     Call Audio.PlayWave(CStr(wave) & ".wav", srcX, srcY)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePlayWave de Protocol.bas")
 End Sub
 
 ''
@@ -3184,10 +3493,10 @@ On Error GoTo ErrHandler
         
         GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
         
-        Dim I As Long
-        For I = 0 To UBound(GuildNames())
-            Call .guildslist.AddItem(GuildNames(I))
-        Next I
+        Dim i As Long
+        For i = 0 To UBound(GuildNames())
+            Call .guildslist.AddItem(GuildNames(i))
+        Next i
         
         'If we got here then packet is complete, copy data back to original queue
         Call incomingData.CopyBuffer(buffer)
@@ -3216,6 +3525,8 @@ Private Sub HandleAreaChanged()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3231,6 +3542,11 @@ Private Sub HandleAreaChanged()
     Y = incomingData.ReadByte()
         
     Call CambioDeArea(X, Y)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAreaChanged de Protocol.bas")
 End Sub
 
 ''
@@ -3243,9 +3559,16 @@ Private Sub HandlePauseToggle()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     pausa = Not pausa
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePauseToggle de Protocol.bas")
 End Sub
 
 ''
@@ -3258,6 +3581,8 @@ Private Sub HandleRainToggle()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     If Not InMapBounds(UserPos.X, UserPos.Y) Then Exit Sub
@@ -3280,6 +3605,11 @@ Private Sub HandleRainToggle()
     End If
     
     bRain = Not bRain
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRainToggle de Protocol.bas")
 End Sub
 
 ''
@@ -3291,6 +3621,8 @@ Private Sub HandleCreateFX()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3316,6 +3648,11 @@ Private Sub HandleCreateFX()
         Call SetCharacterFx(CharIndex, fX, Loops, slot)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreateFX de Protocol.bas")
 End Sub
 
 ''
@@ -3327,6 +3664,8 @@ Private Sub HandleUpdateUserStats()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 28 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3409,13 +3748,18 @@ Private Sub HandleUpdateUserStats()
         UserEstado = 0
     End If
     
-    If UserGLD >= CLng(UserLvl) * 10000 And UserLvl > 12 Then
+    If UserGLD >= CLng(UserLvl) * 10000 Then
         'Changes color
         frmMain.GldLbl.ForeColor = &HFF& 'Red
     Else
         'Changes color
         frmMain.GldLbl.ForeColor = &HFFFF& 'Yellow
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateUserStats de Protocol.bas")
 End Sub
 
 ''
@@ -3427,6 +3771,8 @@ Private Sub HandleWorkRequestTarget()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3455,6 +3801,11 @@ Private Sub HandleWorkRequestTarget()
         Case Proyectiles
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_PROYECTILES, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorkRequestTarget de Protocol.bas")
 End Sub
 
 ''
@@ -3466,6 +3817,8 @@ Private Sub HandleChangeInventorySlot()
 'Last Modification: 03/02/2015
 '03/02/2015: D'Artagnan - Defense modifiers.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3613,6 +3966,11 @@ Private Sub HandleChangeInventorySlot()
         '    If ObjIndex <> 0 Then Call UpdateStagesObjProgress(ObjIndex, Name, True)
         'End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeInventorySlot de Protocol.bas")
 End Sub
 
 ' Handles the AddSlots message.
@@ -3623,6 +3981,8 @@ Private Sub HandleAddSlots()
 '
 '***************************************************
 'Check if the packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3630,6 +3990,11 @@ Private Sub HandleAddSlots()
     Call incomingData.ReadByte
     
     MaxInventorySlots = incomingData.ReadByte
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAddSlots de Protocol.bas")
 End Sub
 
 ' Handles the StopWorking message.
@@ -3639,6 +4004,8 @@ Private Sub HandleStopWorking()
 'Last Modification: 12/01/09
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call incomingData.ReadByte
     
@@ -3647,6 +4014,11 @@ Private Sub HandleStopWorking()
     End With
     
     If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleStopWorking de Protocol.bas")
 End Sub
 
 ' Handles the CancelOfferItem message.
@@ -3658,6 +4030,8 @@ Private Sub HandleCancelOfferItem()
 '
 '***************************************************
 'Check if the packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3689,6 +4063,11 @@ Private Sub HandleCancelOfferItem()
     With FontTypes(FontTypeNames.FONTTYPE_INFO)
         Call frmComerciarUsu.PrintCommerceMsg("¡No puedes comerciar ese objeto!", FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCancelOfferItem de Protocol.bas")
 End Sub
 
 ''
@@ -3700,6 +4079,8 @@ Private Sub HandleChangeBankSlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3743,6 +4124,11 @@ Private Sub HandleChangeBankSlot()
             End If
         End With
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeBankSlot de Protocol.bas")
 End Sub
 ''
 
@@ -3874,6 +4260,8 @@ Private Sub HandleAtributes()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 1 + NUMATRIBUTES Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3882,11 +4270,16 @@ Private Sub HandleAtributes()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim I As Long
+    Dim i As Long
     
-    For I = 1 To NUMATRIBUTES
-        UserAtributos(I) = incomingData.ReadByte()
-    Next I
+    For i = 1 To NUMATRIBUTES
+        UserAtributos(i) = incomingData.ReadByte()
+    Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAtributes de Protocol.bas")
 End Sub
 
 ''
@@ -3913,7 +4306,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim Count As Integer
-    Dim I As Long
+    Dim i As Long
     Dim J As Long
     Dim k As Long
     
@@ -3922,8 +4315,8 @@ On Error GoTo ErrHandler
     ReDim ArmasHerrero(Count) As tItemsConstruibles
     ReDim HerreroMejorar(0) As tItemsConstruibles
     
-    For I = 1 To Count
-        With ArmasHerrero(I)
+    For i = 1 To Count
+        With ArmasHerrero(i)
             .Name = buffer.ReadASCIIString()    'Get the object's name
             .GrhIndex = buffer.ReadInteger()
             .LinH = buffer.ReadInteger()        'The iron needed
@@ -3932,16 +4325,16 @@ On Error GoTo ErrHandler
             .ObjIndex = buffer.ReadInteger()
             .Upgrade = buffer.ReadInteger()
         End With
-    Next I
+    Next i
     
     isInitialized = InvLingosHerreria(1) Is Nothing
     
-    For I = 1 To MAX_LIST_ITEMS
+    For i = 1 To MAX_LIST_ITEMS
         If isInitialized Then
-            Set InvLingosHerreria(I) = New clsGraphicalInventory
+            Set InvLingosHerreria(i) = New clsGraphicalInventory
         End If
         
-    Next I
+    Next i
     
     With frmHerrero
         If isInitialized Then
@@ -3955,8 +4348,8 @@ On Error GoTo ErrHandler
         Call .RenderList(1, True)
     End With
     
-    For I = 1 To Count
-        With ArmasHerrero(I)
+    For i = 1 To Count
+        With ArmasHerrero(i)
             If .Upgrade Then
                 For k = 1 To Count
                     If .Upgrade = ArmasHerrero(k).ObjIndex Then
@@ -3978,7 +4371,7 @@ On Error GoTo ErrHandler
                 Next k
             End If
         End With
-    Next I
+    Next i
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
@@ -4019,7 +4412,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim Count As Integer
-    Dim I As Long
+    Dim i As Long
     Dim J As Long
     Dim k As Long
     
@@ -4027,8 +4420,8 @@ On Error GoTo ErrHandler
     
     ReDim ArmadurasHerrero(Count) As tItemsConstruibles
     
-    For I = 1 To Count
-        With ArmadurasHerrero(I)
+    For i = 1 To Count
+        With ArmadurasHerrero(i)
             .Name = buffer.ReadASCIIString()    'Get the object's name
             .GrhIndex = buffer.ReadInteger()
             .LinH = buffer.ReadInteger()        'The iron needed
@@ -4037,12 +4430,12 @@ On Error GoTo ErrHandler
             .ObjIndex = buffer.ReadInteger()
             .Upgrade = buffer.ReadInteger()
         End With
-    Next I
+    Next i
     
     J = UBound(HerreroMejorar)
     
-    For I = 1 To Count
-        With ArmadurasHerrero(I)
+    For i = 1 To Count
+        With ArmadurasHerrero(i)
             If .Upgrade Then
                 For k = 1 To Count
                     If .Upgrade = ArmadurasHerrero(k).ObjIndex Then
@@ -4064,7 +4457,7 @@ On Error GoTo ErrHandler
                 Next k
             End If
         End With
-    Next I
+    Next i
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
@@ -4106,7 +4499,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim Count As Integer
-    Dim I As Long
+    Dim i As Long
     Dim J As Long
     Dim k As Long
     
@@ -4115,8 +4508,8 @@ On Error GoTo ErrHandler
     ReDim ObjCarpintero(Count) As tItemsConstruibles
     ReDim CarpinteroMejorar(0) As tItemsConstruibles
     
-    For I = 1 To Count
-        With ObjCarpintero(I)
+    For i = 1 To Count
+        With ObjCarpintero(i)
             .Name = buffer.ReadASCIIString()        'Get the object's name
             .GrhIndex = buffer.ReadInteger()
             .Madera = buffer.ReadInteger()          'The wood needed
@@ -4124,16 +4517,16 @@ On Error GoTo ErrHandler
             .ObjIndex = buffer.ReadInteger()
             .Upgrade = buffer.ReadInteger()
         End With
-    Next I
+    Next i
     
     
     isInitialized = InvMaderasCarpinteria(1) Is Nothing
     
-    For I = 1 To MAX_LIST_ITEMS
+    For i = 1 To MAX_LIST_ITEMS
         If isInitialized Then
-            Set InvMaderasCarpinteria(I) = New clsGraphicalInventory
+            Set InvMaderasCarpinteria(i) = New clsGraphicalInventory
         End If
-    Next I
+    Next i
 
     
     With frmCarp
@@ -4149,8 +4542,8 @@ On Error GoTo ErrHandler
         Call .RenderList(1)
     End With
     
-    For I = 1 To Count
-        With ObjCarpintero(I)
+    For i = 1 To Count
+        With ObjCarpintero(i)
             If .Upgrade Then
                 For k = 1 To Count
                     If .Upgrade = ObjCarpintero(k).ObjIndex Then
@@ -4171,7 +4564,7 @@ On Error GoTo ErrHandler
                 Next k
             End If
         End With
-    Next I
+    Next i
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
@@ -4198,9 +4591,16 @@ Private Sub HandleRestOK()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     UserDescansar = Not UserDescansar
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRestOK de Protocol.bas")
 End Sub
 
 ''
@@ -4264,9 +4664,16 @@ Private Sub HandleBlind()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     UserCiego = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBlind de Protocol.bas")
 End Sub
 
 ''
@@ -4279,10 +4686,17 @@ Private Sub HandleDumb()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     UserEstupido = True
     Call CancelAutorun
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDumb de Protocol.bas")
 End Sub
 
 ''
@@ -4336,6 +4750,8 @@ Private Sub HandleChangeNPCInventorySlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4389,6 +4805,11 @@ Private Sub HandleChangeNPCInventorySlot()
             End If
         End With
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeNPCInventorySlot de Protocol.bas")
 End Sub
 
 ''
@@ -4400,6 +4821,8 @@ Private Sub HandleUpdateHungerAndThirst()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4432,6 +4855,11 @@ Private Sub HandleUpdateHungerAndThirst()
     
     frmMain.shpSed.Visible = (bWidth <> 88)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateHungerAndThirst de Protocol.bas")
 End Sub
 
 ''
@@ -4443,6 +4871,8 @@ Private Sub HandleFame()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 29 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4460,6 +4890,11 @@ Private Sub HandleFame()
         .PlebeRep = incomingData.ReadLong()
         .Promedio = incomingData.ReadLong()
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleFame de Protocol.bas")
 End Sub
 
 ''
@@ -4471,6 +4906,8 @@ Private Sub HandleMiniStats()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 20 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4487,6 +4924,11 @@ Private Sub HandleMiniStats()
         .Clase = ListaClases(incomingData.ReadByte())
         .PenaCarcel = incomingData.ReadLong()
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMiniStats de Protocol.bas")
 End Sub
 
 ''
@@ -4498,6 +4940,8 @@ Private Sub HandleLevelUp()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4509,6 +4953,11 @@ Private Sub HandleLevelUp()
     SkillPoints = SkillPoints + incomingData.ReadInteger()
     
     Call frmMain.LightSkillStar(True)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleLevelUp de Protocol.bas")
 End Sub
 
 ''
@@ -4574,6 +5023,8 @@ Private Sub HandleShowForumForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4588,6 +5039,11 @@ Private Sub HandleShowForumForm()
     If Not MirandoForo Then
         frmForo.Show , frmMain
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowForumForm de Protocol.bas")
 End Sub
 
 ''
@@ -4599,6 +5055,8 @@ Private Sub HandleSetInvisible()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4621,6 +5079,11 @@ Private Sub HandleSetInvisible()
     charlist(CharIndex).invisible = incomingData.ReadBoolean()
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSetInvisible de Protocol.bas")
 End Sub
 
 ''
@@ -4633,10 +5096,17 @@ Private Sub HandleMeditateToggle()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     UserMeditar = Not UserMeditar
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMeditateToggle de Protocol.bas")
 End Sub
 
 ''
@@ -4649,9 +5119,16 @@ Private Sub HandleBlindNoMore()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     UserCiego = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBlindNoMore de Protocol.bas")
 End Sub
 
 ''
@@ -4664,9 +5141,16 @@ Private Sub HandleDumbNoMore()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     UserEstupido = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDumbNoMore de Protocol.bas")
 End Sub
 
 ''
@@ -4679,6 +5163,8 @@ Private Sub HandleSendSkills()
 '11/19/09: Pato - Now the server send the percentage of progress of the skills.
 '28/04/2015: D'Artagnan - Read both natural and assigned skills.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 1 + NUMSKILLS * 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4687,13 +5173,13 @@ Private Sub HandleSendSkills()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim I As Long
+    Dim i As Long
 
-    For I = 1 To NUMSKILLS
-        UserSkills(I).Natural = incomingData.ReadByte()
-        UserSkills(I).Assigned = incomingData.ReadByte()
-        PorcentajeSkills(I) = incomingData.ReadByte()
-    Next I
+    For i = 1 To NUMSKILLS
+        UserSkills(i).Natural = incomingData.ReadByte()
+        UserSkills(i).Assigned = incomingData.ReadByte()
+        PorcentajeSkills(i) = incomingData.ReadByte()
+    Next i
     
     If OrigenSkills = eOrigenSkills.ieAsignacion Then
         frmSkills3.Show , frmMain
@@ -4702,6 +5188,11 @@ Private Sub HandleSendSkills()
         frmEstadisticas.Show , frmMain
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendSkills de Protocol.bas")
 End Sub
 
 ''
@@ -4727,15 +5218,15 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim creatures() As String
-    Dim I As Long
+    Dim i As Long
     
     creatures = Split(buffer.ReadASCIIString(), SEPARATOR)
     
     Call incomingData.CopyBuffer(buffer)
     
-    For I = 0 To UBound(creatures())
-        Call frmEntrenador.lstCriaturas.AddItem(creatures(I))
-    Next I
+    For i = 0 To UBound(creatures())
+        Call frmEntrenador.lstCriaturas.AddItem(creatures(i))
+    Next i
     frmEntrenador.Show , frmMain
     
 ErrHandler:
@@ -4773,7 +5264,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim guildList() As String
-    Dim I As Long
+    Dim i As Long
     Dim sTemp As String
     
     'Get news' string
@@ -4782,20 +5273,20 @@ On Error GoTo ErrHandler
     'Get Enemy guilds list
     guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
-    For I = 0 To UBound(guildList)
+    For i = 0 To UBound(guildList)
         sTemp = frmGuildNews.txtClanesGuerra.text
-        frmGuildNews.txtClanesGuerra.text = sTemp & guildList(I) & vbCrLf
-    Next I
+        frmGuildNews.txtClanesGuerra.text = sTemp & guildList(i) & vbCrLf
+    Next i
     
     'Get Allied guilds list
     guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
     Call incomingData.CopyBuffer(buffer)
     
-    For I = 0 To UBound(guildList)
+    For i = 0 To UBound(guildList)
         sTemp = frmGuildNews.txtClanesAliados.text
-        frmGuildNews.txtClanesAliados.text = sTemp & guildList(I) & vbCrLf
-    Next I
+        frmGuildNews.txtClanesAliados.text = sTemp & guildList(i) & vbCrLf
+    Next i
     
     If ClientSetup.bGuildNews Or bShowGuildNews Then frmGuildNews.Show vbModeless, frmMain
     
@@ -4874,14 +5365,14 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim vsGuildList() As String
-    Dim I As Long
+    Dim i As Long
     
     vsGuildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
     Call frmPeaceProp.lista.Clear
-    For I = 0 To UBound(vsGuildList())
-        Call frmPeaceProp.lista.AddItem(vsGuildList(I))
-    Next I
+    For i = 0 To UBound(vsGuildList())
+        Call frmPeaceProp.lista.AddItem(vsGuildList(i))
+    Next i
     
     frmPeaceProp.ProposalType = TIPO_PROPUESTA.ALIANZA
     Call frmPeaceProp.Show(vbModeless, frmMain)
@@ -4924,16 +5415,16 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim guildList() As String
-    Dim I As Long
+    Dim i As Long
     
     guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
     Call incomingData.CopyBuffer(buffer)
     
     Call frmPeaceProp.lista.Clear
-    For I = 0 To UBound(guildList())
-        Call frmPeaceProp.lista.AddItem(guildList(I))
-    Next I
+    For i = 0 To UBound(guildList())
+        Call frmPeaceProp.lista.AddItem(guildList(i))
+    Next i
     
     frmPeaceProp.ProposalType = TIPO_PROPUESTA.PAZ
     Call frmPeaceProp.Show(vbModeless, frmMain)
@@ -5077,7 +5568,7 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call buffer.ReadByte
     
-    Dim I As Long
+    Dim i As Long
     Dim List() As String
     
     With frmGuildLeader
@@ -5087,9 +5578,9 @@ On Error GoTo ErrHandler
         'Empty the list
         Call .guildslist.Clear
         
-        For I = 0 To UBound(GuildNames())
-            Call .guildslist.AddItem(Trim(GuildNames(I)))
-        Next I
+        For i = 0 To UBound(GuildNames())
+            Call .guildslist.AddItem(Trim(GuildNames(i)))
+        Next i
         
         'Get list of guild's members
         GuildMembers = Split(buffer.ReadASCIIString(), SEPARATOR)
@@ -5098,9 +5589,9 @@ On Error GoTo ErrHandler
         'Empty the list
         Call .members.Clear
         
-        For I = 0 To UBound(GuildMembers())
-            Call .members.AddItem(Trim(GuildMembers(I)))
-        Next I
+        For i = 0 To UBound(GuildMembers())
+            Call .members.AddItem(Trim(GuildMembers(i)))
+        Next i
         
         .txtguildnews = buffer.ReadASCIIString()
         
@@ -5112,9 +5603,9 @@ On Error GoTo ErrHandler
         'Empty the list
         Call .solicitudes.Clear
         
-        For I = 0 To UBound(List())
-            Call .solicitudes.AddItem(Trim(List(I)))
-        Next I
+        For i = 0 To UBound(List())
+            Call .solicitudes.AddItem(Trim(List(i)))
+        Next i
         
         .Show , frmMain
     End With
@@ -5178,13 +5669,13 @@ On Error GoTo ErrHandler
         .antifaccion.Caption = buffer.ReadASCIIString()
         
         Dim codexStr() As String
-        Dim I As Long
+        Dim i As Long
         
         codexStr = Split(buffer.ReadASCIIString(), SEPARATOR)
         
-        For I = 0 To 7
-            .Codex(I).Caption = codexStr(I)
-        Next I
+        For i = 0 To 7
+            .Codex(i).Caption = codexStr(i)
+        Next i
         
         .Desc.text = buffer.ReadASCIIString()
     End With
@@ -5216,9 +5707,16 @@ Private Sub HandleShowGuildAlign()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     frmEligeAlineacion.Show vbModeless, frmMain
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildAlign de Protocol.bas")
 End Sub
 
 ''
@@ -5231,10 +5729,17 @@ Private Sub HandleShowGuildFundationForm()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     CreandoClan = True
     frmGuildFoundation.Show , frmMain
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildFundationForm de Protocol.bas")
 End Sub
 
 ''
@@ -5247,9 +5752,16 @@ Private Sub HandleParalizeOK()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     UserParalizado = Not UserParalizado
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleParalizeOK de Protocol.bas")
 End Sub
 
 ''
@@ -5302,44 +5814,51 @@ Private Sub HandleTradeOK()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     If frmComerciar.Visible Then
-        Dim I As Long
+        Dim i As Long
         
         'Update user inventory
-        For I = 1 To MAX_INVENTORY_SLOTS
+        For i = 1 To MAX_INVENTORY_SLOTS
             ' Agrego o quito un item en su totalidad
-            If Inventario.ObjIndex(I) <> InvComUsu.ObjIndex(I) Then
+            If Inventario.ObjIndex(i) <> InvComUsu.ObjIndex(i) Then
                 With Inventario
-                    Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .GrhIndex(I), _
-                        .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                        .Valor(I), .ItemName(I), 0)
+                    Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                        .Amount(i), .Equipped(i), .GrhIndex(i), _
+                        .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                        .Valor(i), .ItemName(i), 0)
                 End With
             ' Vendio o compro cierta cantidad de un item que ya tenia
-            ElseIf Inventario.Amount(I) <> InvComUsu.Amount(I) Then
-                Call InvComUsu.ChangeSlotItemAmount(I, Inventario.Amount(I))
+            ElseIf Inventario.Amount(i) <> InvComUsu.Amount(i) Then
+                Call InvComUsu.ChangeSlotItemAmount(i, Inventario.Amount(i))
             End If
-        Next I
+        Next i
         
         ' Fill Npc inventory
-        For I = 1 To 20
+        For i = 1 To 20
             ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
-            If NPCInventory(I).ObjIndex <> InvComNpc.ObjIndex(I) Then
-                With NPCInventory(I)
-                    Call InvComNpc.SetItem(I, .ObjIndex, _
+            If NPCInventory(i).ObjIndex <> InvComNpc.ObjIndex(i) Then
+                With NPCInventory(i)
+                    Call InvComNpc.SetItem(i, .ObjIndex, _
                         .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
-            ElseIf NPCInventory(I).Amount <> InvComNpc.Amount(I) Then
-                Call InvComNpc.ChangeSlotItemAmount(I, NPCInventory(I).Amount)
+            ElseIf NPCInventory(i).Amount <> InvComNpc.Amount(i) Then
+                Call InvComNpc.ChangeSlotItemAmount(i, NPCInventory(i).Amount)
             End If
-        Next I
+        Next i
     
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTradeOK de Protocol.bas")
 End Sub
 
 ''
@@ -5352,18 +5871,20 @@ Private Sub HandleBankOK()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
-    Dim I As Long
+    Dim i As Long
     
     If frmBancoObj.Visible Then
-        For I = 1 To Inventario.MaxObjs
+        For i = 1 To Inventario.MaxObjs
             With Inventario
-                Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
-                    .Equipped(I), .GrhIndex(I), .OBJType(I), .MaxHit(I), _
-                    .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0)
+                Call InvBanco(1).SetItem(i, .ObjIndex(i), .Amount(i), _
+                    .Equipped(i), .GrhIndex(i), .OBJType(i), .MaxHit(i), _
+                    .MinHit(i), .MaxDef(i), .MinDef(i), .Valor(i), .ItemName(i), 0)
             End With
-        Next I
+        Next i
         
         'Alter order according to if we bought or sold so the labels and grh remain the same
         If frmBancoObj.LasActionBuy Then
@@ -5377,6 +5898,11 @@ Private Sub HandleBankOK()
         frmBancoObj.NoPuedeMover = False
     End If
        
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankOK de Protocol.bas")
 End Sub
 
 ''
@@ -5388,6 +5914,8 @@ Private Sub HandleChangeUserTradeSlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -5429,6 +5957,11 @@ Private Sub HandleChangeUserTradeSlot()
     End With
     
     Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeUserTradeSlot de Protocol.bas")
 End Sub
 
 ''
@@ -5440,6 +5973,8 @@ Private Sub HandleSendNight()
 'Last Modification: 01/08/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -5450,6 +5985,11 @@ Private Sub HandleSendNight()
     
     Dim tBool As Boolean 'CHECK, este handle no hace nada con lo que recibe.. porque, ehmm.. no hay noche?.. o si?
     tBool = incomingData.ReadBoolean()
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendNight de Protocol.bas")
 End Sub
 
 ''
@@ -5475,13 +6015,13 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim creatureList() As String
-    Dim I As Long
+    Dim i As Long
     
     creatureList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
-    For I = 0 To UBound(creatureList())
-        Call frmSpawnList.lstCriaturas.AddItem(creatureList(I))
-    Next I
+    For i = 0 To UBound(creatureList())
+        Call frmSpawnList.lstCriaturas.AddItem(creatureList(i))
+    Next i
     frmSpawnList.Show , frmMain
     
     'If we got here then packet is complete, copy data back to original queue
@@ -5522,13 +6062,13 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim sosList() As String
-    Dim I As Long
+    Dim i As Long
     
     sosList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
-    For I = 0 To UBound(sosList())
-        Call frmMSG.List1.AddItem(sosList(I))
-    Next I
+    For i = 0 To UBound(sosList())
+        Call frmMSG.List1.AddItem(sosList(i))
+    Next i
     
     frmMSG.Show , frmMain
     
@@ -5617,14 +6157,14 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim members() As String
-    Dim I As Long
+    Dim i As Long
     
     EsPartyLeader = CBool(buffer.ReadByte())
        
     members = Split(buffer.ReadASCIIString(), SEPARATOR)
-    For I = 0 To UBound(members())
-        Call frmParty.lstMembers.AddItem(members(I))
-    Next I
+    For i = 0 To UBound(members())
+        Call frmParty.lstMembers.AddItem(members(i))
+    Next i
     
     frmParty.lblTotalExp.Caption = buffer.ReadLong
     frmParty.Show , frmMain
@@ -5696,9 +6236,16 @@ Private Sub HandleShowGMPanelForm()
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     frmPanelGm.Show vbModeless, frmMain
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGMPanelForm de Protocol.bas")
 End Sub
 
 ''
@@ -5724,15 +6271,15 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim userList() As String
-    Dim I As Long
+    Dim i As Long
     
     userList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
     If frmPanelGm.Visible Then
         frmPanelGm.cboListaUsus.Clear
-        For I = 0 To UBound(userList())
-            Call frmPanelGm.cboListaUsus.AddItem(userList(I))
-        Next I
+        For i = 0 To UBound(userList())
+            Call frmPanelGm.cboListaUsus.AddItem(userList(i))
+        Next i
         If frmPanelGm.cboListaUsus.ListCount > 0 Then frmPanelGm.cboListaUsus.ListIndex = 0
     End If
     
@@ -5760,11 +6307,18 @@ Private Sub HandlePong()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.Info)
     
     pingTime = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePong de Protocol.bas")
 End Sub
 
 ''
@@ -5795,10 +6349,10 @@ On Error GoTo ErrHandler
         
         GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
         
-        Dim I As Long
-        For I = 0 To UBound(GuildNames())
-            Call .lstClanes.AddItem(GuildNames(I))
-        Next I
+        Dim i As Long
+        For i = 0 To UBound(GuildNames())
+            Call .lstClanes.AddItem(GuildNames(i))
+        Next i
         
         'Get list of guild's members
         GuildMembers = Split(buffer.ReadASCIIString(), SEPARATOR)
@@ -5807,9 +6361,9 @@ On Error GoTo ErrHandler
         'Empty the list
         Call .lstMiembros.Clear
         
-        For I = 0 To UBound(GuildMembers())
-            Call .lstMiembros.AddItem(GuildMembers(I))
-        Next I
+        For i = 0 To UBound(GuildMembers())
+            Call .lstMiembros.AddItem(GuildMembers(i))
+        Next i
         
         'If we got here then packet is complete, copy data back to original queue
         Call incomingData.CopyBuffer(buffer)
@@ -5887,6 +6441,8 @@ On Error GoTo 0
 End Sub
 
 Private Sub HandleShowQuestProgress()
+On Error GoTo ErrHandler
+  
     If incomingData.length < 13 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -5910,6 +6466,11 @@ Private Sub HandleShowQuestProgress()
     frmQuestActive.Show , frmMain
     MirandoPanelQuest = True
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowQuestProgress de Protocol.bas")
 End Sub
 
 Private Sub HandleShowNpcQuestList()
@@ -5919,6 +6480,8 @@ Private Sub HandleShowNpcQuestList()
 'Recibe y maneja el paquete ShowNpcQuestList del servidor.
 '25/01/2011: ZaMa - Sincronizo el paquete acorde a lo modficado en el server
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -5940,6 +6503,11 @@ Private Sub HandleShowNpcQuestList()
     frmQuestInfo.Show , frmMain
     MirandoPanelQuest = True
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowNpcQuestList de Protocol.bas")
 End Sub
 
 Public Sub HandleChangeQuestSlotInfo()
@@ -5949,6 +6517,8 @@ Public Sub HandleChangeQuestSlotInfo()
 'Recibe y maneja el paquete ChangeQuestSlotInfo del servidor.
 '20/05/2012: ZaMa - Rewritten so tha client handles all dat's info
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -6050,6 +6620,11 @@ Public Sub HandleChangeQuestSlotInfo()
 '    If MirandoPanelQuest Then
 '        Call frmQuests.CheckUpdateNeeded(QuestSlot)
 '    End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeQuestSlotInfo de Protocol.bas")
 End Sub
 
 'Public Sub HandleUpdateStageSlotProgress()
@@ -6114,6 +6689,8 @@ End Sub
 'End Sub
 
 Public Sub HandleClearQuestSlot()
+On Error GoTo ErrHandler
+  
 
 ''***************************************************
 ''Autor: ZaMa
@@ -6138,6 +6715,11 @@ Public Sub HandleClearQuestSlot()
         'Call frmQuests.Load_trvMisiones
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleClearQuestSlot de Protocol.bas")
 End Sub
 
 'Public Sub HandleOpenQuestPanel()
@@ -6199,6 +6781,8 @@ Public Sub WriteLoginExistingChar()
 'Last Modification: 05/17/06
 'Writes the "LoginExistingChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With outgoingData
         Call .WriteByte(ClientPacketID.LoginExistingChar)
@@ -6224,6 +6808,11 @@ Public Sub WriteLoginExistingChar()
         Call .WriteASCIIString(getCode)
 #End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLoginExistingChar de Protocol.bas")
 End Sub
 
 ''
@@ -6237,6 +6826,8 @@ Public Sub WriteLoginNewChar()
 'Last Modification: 05/17/06
 'Writes the "LoginNewChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With outgoingData
         Call .WriteByte(ClientPacketID.LoginNewChar)
@@ -6270,6 +6861,11 @@ Public Sub WriteLoginNewChar()
 #End If
 
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLoginNewChar de Protocol.bas")
 End Sub
 
 ''
@@ -6284,11 +6880,18 @@ Public Sub WriteTalk(ByVal chat As String)
 'Last Modification: 05/17/06
 'Writes the "Talk" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Talk)
         
         Call .WriteASCIIString(chat)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTalk de Protocol.bas")
 End Sub
 
 ''
@@ -6303,11 +6906,18 @@ Public Sub WriteYell(ByVal chat As String)
 'Last Modification: 05/17/06
 'Writes the "Yell" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Yell)
         
         Call .WriteASCIIString(chat)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteYell de Protocol.bas")
 End Sub
 
 ''
@@ -6324,6 +6934,8 @@ Public Sub WriteWhisper(ByVal CharName As String, ByVal chat As String)
 'Writes the "Whisper" message to the outgoing data buffer
 '03/12/10: Enanoh - Ahora se envía el nick y no el charindex.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Whisper)
         
@@ -6331,6 +6943,11 @@ Public Sub WriteWhisper(ByVal CharName As String, ByVal chat As String)
         
         Call .WriteASCIIString(chat)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWhisper de Protocol.bas")
 End Sub
 
 ''
@@ -6345,11 +6962,18 @@ Public Sub WriteWalk(ByVal Heading As E_Heading)
 'Last Modification: 05/17/06
 'Writes the "Walk" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Walk)
         
         Call .WriteByte(Heading)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWalk de Protocol.bas")
 End Sub
 
 ''
@@ -6363,7 +6987,14 @@ Public Sub WriteRequestPositionUpdate()
 'Last Modification: 05/17/06
 'Writes the "RequestPositionUpdate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestPositionUpdate)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPositionUpdate de Protocol.bas")
 End Sub
 
 ''
@@ -6377,7 +7008,14 @@ Public Sub WriteAttack()
 'Last Modification: 05/17/06
 'Writes the "Attack" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Attack)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAttack de Protocol.bas")
 End Sub
 
 ''
@@ -6391,7 +7029,14 @@ Public Sub WritePickUp()
 'Last Modification: 05/17/06
 'Writes the "PickUp" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.PickUp)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePickUp de Protocol.bas")
 End Sub
 
 ''
@@ -6405,7 +7050,14 @@ Public Sub WriteSafeToggle()
 'Last Modification: 05/17/06
 'Writes the "SafeToggle" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.SafeToggle)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSafeToggle de Protocol.bas")
 End Sub
 
 ''
@@ -6419,7 +7071,14 @@ Public Sub WriteResuscitationToggle()
 'Creation Date: 10/10/07
 'Writes the Resuscitation safe toggle packet to the outgoing data buffer.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.ResuscitationSafeToggle)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteResuscitationToggle de Protocol.bas")
 End Sub
 
 ''
@@ -6433,7 +7092,14 @@ Public Sub WriteRequestGuildLeaderInfo()
 'Last Modification: 05/17/06
 'Writes the "RequestGuildLeaderInfo" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestGuildLeaderInfo)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestGuildLeaderInfo de Protocol.bas")
 End Sub
 
 Public Sub WriteRequestPartyForm()
@@ -6442,8 +7108,15 @@ Public Sub WriteRequestPartyForm()
 'Last Modification: 11/26/09
 'Writes the "RequestPartyForm" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestPartyForm)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPartyForm de Protocol.bas")
 End Sub
 
 ''
@@ -6458,8 +7131,15 @@ Public Sub WriteItemUpgrade(ByVal ItemIndex As Integer)
 'Last Modification: 12/09/09
 'Writes the "ItemUpgrade" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.ItemUpgrade)
     Call outgoingData.WriteInteger(ItemIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteItemUpgrade de Protocol.bas")
 End Sub
 
 ''
@@ -6473,7 +7153,14 @@ Public Sub WriteRequestStadictis()
 'Last Modification: 24/05/2012
 'Writes the "RequestStadictis" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestStadictis)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestStadictis de Protocol.bas")
 End Sub
 
 ''
@@ -6487,7 +7174,14 @@ Public Sub WriteRequestSkills()
 'Last Modification: 05/17/06
 'Writes the "RequestSkills" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestSkills)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestSkills de Protocol.bas")
 End Sub
 
 ''
@@ -6501,7 +7195,14 @@ Public Sub WriteCommerceEnd()
 'Last Modification: 05/17/06
 'Writes the "CommerceEnd" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.CommerceEnd)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCommerceEnd de Protocol.bas")
 End Sub
 
 ''
@@ -6515,7 +7216,14 @@ Public Sub WriteUserCommerceEnd()
 'Last Modification: 05/17/06
 'Writes the "UserCommerceEnd" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.UserCommerceEnd)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUserCommerceEnd de Protocol.bas")
 End Sub
 
 ''
@@ -6529,7 +7237,14 @@ Public Sub WriteUserCommerceConfirm()
 'Last Modification: 14/12/2009
 'Writes the "UserCommerceConfirm" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.UserCommerceConfirm)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUserCommerceConfirm de Protocol.bas")
 End Sub
 
 ''
@@ -6543,7 +7258,14 @@ Public Sub WriteBankEnd()
 'Last Modification: 05/17/06
 'Writes the "BankEnd" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.BankEnd)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBankEnd de Protocol.bas")
 End Sub
 
 ''
@@ -6557,7 +7279,14 @@ Public Sub WriteUserCommerceOk()
 'Last Modification: 01/10/07
 'Writes the "UserCommerceOk" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.UserCommerceOk)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUserCommerceOk de Protocol.bas")
 End Sub
 
 ''
@@ -6571,7 +7300,14 @@ Public Sub WriteUserCommerceReject()
 'Last Modification: 05/17/06
 'Writes the "UserCommerceReject" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.UserCommerceReject)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUserCommerceReject de Protocol.bas")
 End Sub
 
 ''
@@ -6587,6 +7323,8 @@ Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y
 'Last Modification: 05/17/06
 'Writes the "Drop" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.DropXY)
         
@@ -6595,6 +7333,11 @@ Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDropXY de Protocol.bas")
 End Sub
 
 Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
@@ -6603,12 +7346,19 @@ Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
 'Last Modification: 05/17/06
 'Writes the "Drop" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Drop)
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDrop de Protocol.bas")
 End Sub
 
 ''
@@ -6623,11 +7373,18 @@ Public Sub WriteCastSpell(ByVal slot As Byte)
 'Last Modification: 05/17/06
 'Writes the "CastSpell" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CastSpell)
         
         Call .WriteByte(slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCastSpell de Protocol.bas")
 End Sub
 
 ''
@@ -6643,12 +7400,19 @@ Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
 'Last Modification: 05/17/06
 'Writes the "LeftClick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.LeftClick)
         
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLeftClick de Protocol.bas")
 End Sub
 
 ''
@@ -6664,12 +7428,19 @@ Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
 'Last Modification: 15/05/2011
 'Writes the "RightClick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.RightClick)
         
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRightClick de Protocol.bas")
 End Sub
 
 ''
@@ -6685,12 +7456,19 @@ Public Sub WriteDoubleClick(ByVal X As Byte, ByVal Y As Byte)
 'Last Modification: 05/17/06
 'Writes the "DoubleClick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.DoubleClick)
         
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDoubleClick de Protocol.bas")
 End Sub
 
 ''
@@ -6705,11 +7483,18 @@ Public Sub WriteWork(ByVal Skill As eSkill)
 'Last Modification: 05/17/06
 'Writes the "Work" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Work)
         
         Call .WriteByte(Skill)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWork de Protocol.bas")
 End Sub
 
 ''
@@ -6723,7 +7508,14 @@ Public Sub WriteUseSpellMacro()
 'Last Modification: 05/17/06
 'Writes the "UseSpellMacro" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.UseSpellMacro)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUseSpellMacro de Protocol.bas")
 End Sub
 
 ''
@@ -6738,11 +7530,18 @@ Public Sub WriteUseItem(ByVal slot As Byte)
 'Last Modification: 05/17/06
 'Writes the "UseItem" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.UseItem)
         
         Call .WriteByte(slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUseItem de Protocol.bas")
 End Sub
 
 ''
@@ -6757,11 +7556,18 @@ Public Sub WriteCraftBlacksmith(ByVal Item As Integer)
 'Last Modification: 05/17/06
 'Writes the "CraftBlacksmith" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CraftBlacksmith)
         
         Call .WriteInteger(Item)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCraftBlacksmith de Protocol.bas")
 End Sub
 
 ''
@@ -6776,11 +7582,18 @@ Public Sub WriteCraftCarpenter(ByVal Item As Integer)
 'Last Modification: 05/17/06
 'Writes the "CraftCarpenter" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CraftCarpenter)
         
         Call .WriteInteger(Item)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCraftCarpenter de Protocol.bas")
 End Sub
 
 ''
@@ -6793,8 +7606,15 @@ Public Sub WriteShowGuildNews()
 'Last Modification: 21/02/2010
 'Writes the "ShowGuildNews" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
  
      outgoingData.WriteByte (ClientPacketID.ShowGuildNews)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteShowGuildNews de Protocol.bas")
 End Sub
 
 
@@ -6812,6 +7632,8 @@ Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As e
 'Last Modification: 05/17/06
 'Writes the "WorkLeftClick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.WorkLeftClick)
         
@@ -6820,6 +7642,11 @@ Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As e
         
         Call .WriteByte(Skill)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWorkLeftClick de Protocol.bas")
 End Sub
 
 ''
@@ -6837,8 +7664,10 @@ Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal
 'Last Modification: 05/17/06
 'Writes the "CreateNewGuild" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim temp As String
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.CreateNewGuild)
@@ -6848,15 +7677,20 @@ Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal
         Call .WriteASCIIString(Name)
         Call .WriteASCIIString(Site)
         
-        For I = LBound(Codex()) To UBound(Codex())
-            temp = temp & Codex(I) & SEPARATOR
-        Next I
+        For i = LBound(Codex()) To UBound(Codex())
+            temp = temp & Codex(i) & SEPARATOR
+        Next i
         
         If Len(temp) Then _
             temp = Left$(temp, Len(temp) - 1)
         
         Call .WriteASCIIString(temp)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCreateNewGuild de Protocol.bas")
 End Sub
 
 ''
@@ -6871,11 +7705,18 @@ Public Sub WriteSpellInfo(ByVal slot As Byte)
 'Last Modification: 05/17/06
 'Writes the "SpellInfo" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.SpellInfo)
         
         Call .WriteByte(slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpellInfo de Protocol.bas")
 End Sub
 
 ''
@@ -6890,11 +7731,18 @@ Public Sub WriteEquipItem(ByVal slot As Byte)
 'Last Modification: 05/17/06
 'Writes the "EquipItem" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.EquipItem)
         
         Call .WriteByte(slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteEquipItem de Protocol.bas")
 End Sub
 
 ''
@@ -6909,11 +7757,18 @@ Public Sub WriteChangeHeading(ByVal Heading As E_Heading)
 'Last Modification: 05/17/06
 'Writes the "ChangeHeading" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.ChangeHeading)
         
         Call .WriteByte(Heading)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeHeading de Protocol.bas")
 End Sub
 
 ''
@@ -6928,15 +7783,22 @@ Public Sub WriteModifySkills(ByRef skillEdt() As Byte)
 'Last Modification: 05/17/06
 'Writes the "ModifySkills" message to the outgoing data buffer
 '***************************************************
-    Dim I As Long
+On Error GoTo ErrHandler
+  
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.ModifySkills)
         
-        For I = 1 To NUMSKILLS
-            Call .WriteByte(skillEdt(I))
-        Next I
+        For i = 1 To NUMSKILLS
+            Call .WriteByte(skillEdt(i))
+        Next i
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteModifySkills de Protocol.bas")
 End Sub
 
 ''
@@ -6951,11 +7813,18 @@ Public Sub WriteTrain(ByVal creature As Byte)
 'Last Modification: 05/17/06
 'Writes the "Train" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Train)
         
         Call .WriteByte(creature)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTrain de Protocol.bas")
 End Sub
 
 ''
@@ -6971,12 +7840,19 @@ Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
 'Last Modification: 05/17/06
 'Writes the "CommerceBuy" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceBuy)
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCommerceBuy de Protocol.bas")
 End Sub
 
 ''
@@ -6992,12 +7868,19 @@ Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
 'Last Modification: 05/17/06
 'Writes the "BankExtractItem" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.BankExtractItem)
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBankExtractItem de Protocol.bas")
 End Sub
 
 ''
@@ -7013,12 +7896,19 @@ Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
 'Last Modification: 05/17/06
 'Writes the "CommerceSell" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceSell)
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCommerceSell de Protocol.bas")
 End Sub
 
 ''
@@ -7034,12 +7924,19 @@ Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
 'Last Modification: 05/17/06
 'Writes the "BankDeposit" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.BankDeposit)
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBankDeposit de Protocol.bas")
 End Sub
 
 ''
@@ -7055,6 +7952,8 @@ Public Sub WriteForumPost(ByVal Title As String, ByVal Message As String, ByVal 
 'Last Modification: 05/17/06
 'Writes the "ForumPost" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.ForumPost)
         
@@ -7062,6 +7961,11 @@ Public Sub WriteForumPost(ByVal Title As String, ByVal Message As String, ByVal 
         Call .WriteASCIIString(Title)
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteForumPost de Protocol.bas")
 End Sub
 
 ''
@@ -7077,12 +7981,19 @@ Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
 'Last Modification: 05/17/06
 'Writes the "MoveSpell" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.MoveSpell)
         
         Call .WriteBoolean(upwards)
         Call .WriteByte(slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteMoveSpell de Protocol.bas")
 End Sub
 
 ''
@@ -7098,12 +8009,19 @@ Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
 'Last Modification: 06/14/09
 'Writes the "MoveBank" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.MoveBank)
         
         Call .WriteBoolean(upwards)
         Call .WriteByte(slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteMoveBank de Protocol.bas")
 End Sub
 
 ''
@@ -7119,23 +8037,30 @@ Public Sub WriteClanCodexUpdate(ByVal Desc As String, ByRef Codex() As String)
 'Last Modification: 05/17/06
 'Writes the "ClanCodexUpdate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim temp As String
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.ClanCodexUpdate)
         
         Call .WriteASCIIString(Desc)
         
-        For I = LBound(Codex()) To UBound(Codex())
-            temp = temp & Codex(I) & SEPARATOR
-        Next I
+        For i = LBound(Codex()) To UBound(Codex())
+            temp = temp & Codex(i) & SEPARATOR
+        Next i
         
         If Len(temp) Then _
             temp = Left$(temp, Len(temp) - 1)
         
         Call .WriteASCIIString(temp)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteClanCodexUpdate de Protocol.bas")
 End Sub
 
 ''
@@ -7151,6 +8076,8 @@ Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVa
 'Last Modification: 05/17/06
 'Writes the "UserCommerceOffer" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.UserCommerceOffer)
         
@@ -7158,6 +8085,11 @@ Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVa
         Call .WriteLong(Amount)
         Call .WriteByte(OfferSlot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUserCommerceOffer de Protocol.bas")
 End Sub
 
 Public Sub WriteCommerceChat(ByVal chat As String)
@@ -7166,11 +8098,18 @@ Public Sub WriteCommerceChat(ByVal chat As String)
 'Last Modification: 03/12/2009
 'Writes the "CommerceChat" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceChat)
         
         Call .WriteASCIIString(chat)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCommerceChat de Protocol.bas")
 End Sub
 
 
@@ -7186,11 +8125,18 @@ Public Sub WriteGuildAcceptPeace(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildAcceptPeace" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildAcceptPeace)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAcceptPeace de Protocol.bas")
 End Sub
 
 ''
@@ -7205,11 +8151,18 @@ Public Sub WriteGuildRejectAlliance(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildRejectAlliance" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRejectAlliance)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRejectAlliance de Protocol.bas")
 End Sub
 
 ''
@@ -7224,11 +8177,18 @@ Public Sub WriteGuildRejectPeace(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildRejectPeace" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRejectPeace)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRejectPeace de Protocol.bas")
 End Sub
 
 ''
@@ -7243,11 +8203,18 @@ Public Sub WriteGuildAcceptAlliance(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildAcceptAlliance" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildAcceptAlliance)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAcceptAlliance de Protocol.bas")
 End Sub
 
 ''
@@ -7263,12 +8230,19 @@ Public Sub WriteGuildOfferPeace(ByVal Guild As String, ByVal proposal As String)
 'Last Modification: 05/17/06
 'Writes the "GuildOfferPeace" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildOfferPeace)
         
         Call .WriteASCIIString(Guild)
         Call .WriteASCIIString(proposal)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOfferPeace de Protocol.bas")
 End Sub
 
 ''
@@ -7284,12 +8258,19 @@ Public Sub WriteGuildOfferAlliance(ByVal Guild As String, ByVal proposal As Stri
 'Last Modification: 05/17/06
 'Writes the "GuildOfferAlliance" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildOfferAlliance)
         
         Call .WriteASCIIString(Guild)
         Call .WriteASCIIString(proposal)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOfferAlliance de Protocol.bas")
 End Sub
 
 ''
@@ -7304,11 +8285,18 @@ Public Sub WriteGuildAllianceDetails(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildAllianceDetails" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildAllianceDetails)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAllianceDetails de Protocol.bas")
 End Sub
 
 ''
@@ -7323,11 +8311,18 @@ Public Sub WriteGuildPeaceDetails(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildPeaceDetails" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildPeaceDetails)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildPeaceDetails de Protocol.bas")
 End Sub
 
 ''
@@ -7342,11 +8337,18 @@ Public Sub WriteGuildRequestJoinerInfo(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GuildRequestJoinerInfo" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRequestJoinerInfo)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRequestJoinerInfo de Protocol.bas")
 End Sub
 
 ''
@@ -7360,7 +8362,14 @@ Public Sub WriteGuildAlliancePropList()
 'Last Modification: 05/17/06
 'Writes the "GuildAlliancePropList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GuildAlliancePropList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAlliancePropList de Protocol.bas")
 End Sub
 
 ''
@@ -7374,7 +8383,14 @@ Public Sub WriteGuildPeacePropList()
 'Last Modification: 05/17/06
 'Writes the "GuildPeacePropList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GuildPeacePropList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildPeacePropList de Protocol.bas")
 End Sub
 
 ''
@@ -7408,11 +8424,18 @@ Public Sub WriteGuildNewWebsite(ByVal URL As String)
 'Last Modification: 05/17/06
 'Writes the "GuildNewWebsite" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildNewWebsite)
         
         Call .WriteASCIIString(URL)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildNewWebsite de Protocol.bas")
 End Sub
 
 ''
@@ -7427,11 +8450,18 @@ Public Sub WriteGuildAcceptNewMember(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GuildAcceptNewMember" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildAcceptNewMember)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAcceptNewMember de Protocol.bas")
 End Sub
 
 ''
@@ -7447,12 +8477,19 @@ Public Sub WriteGuildRejectNewMember(ByVal UserName As String, ByVal Reason As S
 'Last Modification: 05/17/06
 'Writes the "GuildRejectNewMember" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRejectNewMember)
         
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(Reason)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRejectNewMember de Protocol.bas")
 End Sub
 
 ''
@@ -7467,11 +8504,18 @@ Public Sub WriteGuildKickMember(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GuildKickMember" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildKickMember)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildKickMember de Protocol.bas")
 End Sub
 
 ''
@@ -7486,11 +8530,18 @@ Public Sub WriteGuildUpdateNews(ByVal news As String)
 'Last Modification: 05/17/06
 'Writes the "GuildUpdateNews" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildUpdateNews)
         
         Call .WriteASCIIString(news)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildUpdateNews de Protocol.bas")
 End Sub
 
 ''
@@ -7505,11 +8556,18 @@ Public Sub WriteGuildMemberInfo(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GuildMemberInfo" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildMemberInfo)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildMemberInfo de Protocol.bas")
 End Sub
 
 ''
@@ -7523,7 +8581,14 @@ Public Sub WriteGuildOpenElections()
 'Last Modification: 05/17/06
 'Writes the "GuildOpenElections" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GuildOpenElections)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOpenElections de Protocol.bas")
 End Sub
 
 ''
@@ -7539,12 +8604,19 @@ Public Sub WriteGuildRequestMembership(ByVal Guild As String, ByVal Application 
 'Last Modification: 05/17/06
 'Writes the "GuildRequestMembership" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRequestMembership)
         
         Call .WriteASCIIString(Guild)
         Call .WriteASCIIString(Application)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRequestMembership de Protocol.bas")
 End Sub
 
 ''
@@ -7559,11 +8631,18 @@ Public Sub WriteGuildRequestDetails(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildRequestDetails" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRequestDetails)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRequestDetails de Protocol.bas")
 End Sub
 
 ''
@@ -7577,7 +8656,14 @@ Public Sub WriteOnline()
 'Last Modification: 05/17/06
 'Writes the "Online" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Online)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteOnline de Protocol.bas")
 End Sub
 
 ''
@@ -7591,7 +8677,14 @@ Public Sub WriteQuit()
 'Last Modification: 08/16/08
 'Writes the "Quit" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Quit)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteQuit de Protocol.bas")
 End Sub
 
 ''
@@ -7605,7 +8698,14 @@ Public Sub WriteGuildLeave()
 'Last Modification: 05/17/06
 'Writes the "GuildLeave" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GuildLeave)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildLeave de Protocol.bas")
 End Sub
 
 ''
@@ -7619,7 +8719,14 @@ Public Sub WriteRequestAccountState()
 'Last Modification: 05/17/06
 'Writes the "RequestAccountState" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestAccountState)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestAccountState de Protocol.bas")
 End Sub
 
 ''
@@ -7633,7 +8740,14 @@ Public Sub WritePetStand()
 'Last Modification: 05/17/06
 'Writes the "PetStand" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.PetStand)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePetStand de Protocol.bas")
 End Sub
 
 ''
@@ -7647,7 +8761,14 @@ Public Sub WritePetFollow()
 'Last Modification: 05/17/06
 'Writes the "PetFollow" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.PetFollow)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePetFollow de Protocol.bas")
 End Sub
 
 ''
@@ -7661,7 +8782,14 @@ Public Sub WriteReleasePet()
 'Last Modification: 18/11/2009
 'Writes the "ReleasePet" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.ReleasePet)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteReleasePet de Protocol.bas")
 End Sub
 
 
@@ -7676,7 +8804,14 @@ Public Sub WriteTrainList()
 'Last Modification: 05/17/06
 'Writes the "TrainList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.TrainList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTrainList de Protocol.bas")
 End Sub
 
 ''
@@ -7690,7 +8825,14 @@ Public Sub WriteRest()
 'Last Modification: 05/17/06
 'Writes the "Rest" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Rest)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRest de Protocol.bas")
 End Sub
 
 ''
@@ -7704,7 +8846,14 @@ Public Sub WriteMeditate()
 'Last Modification: 05/17/06
 'Writes the "Meditate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Meditate)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteMeditate de Protocol.bas")
 End Sub
 
 ''
@@ -7718,7 +8867,14 @@ Public Sub WriteResucitate()
 'Last Modification: 05/17/06
 'Writes the "Resucitate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Resucitate)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteResucitate de Protocol.bas")
 End Sub
 
 ''
@@ -7732,8 +8888,15 @@ Public Sub WriteConsultation()
 'Last Modification: 01/05/2010
 'Writes the "Consultation" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Consultation)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteConsultation de Protocol.bas")
 End Sub
 
 ''
@@ -7747,7 +8910,14 @@ Public Sub WriteHeal()
 'Last Modification: 05/17/06
 'Writes the "Heal" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Heal)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteHeal de Protocol.bas")
 End Sub
 
 ''
@@ -7761,7 +8931,14 @@ Public Sub WriteHelp()
 'Last Modification: 05/17/06
 'Writes the "Help" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Help)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteHelp de Protocol.bas")
 End Sub
 
 ''
@@ -7775,7 +8952,14 @@ Public Sub WriteRequestStats()
 'Last Modification: 05/17/06
 'Writes the "RequestStats" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestStats)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestStats de Protocol.bas")
 End Sub
 
 ''
@@ -7789,7 +8973,14 @@ Public Sub WriteCommerceStart()
 'Last Modification: 05/17/06
 'Writes the "CommerceStart" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.CommerceStart)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCommerceStart de Protocol.bas")
 End Sub
 
 ''
@@ -7803,7 +8994,14 @@ Public Sub WriteBankStart()
 'Last Modification: 05/17/06
 'Writes the "BankStart" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.BankStart)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBankStart de Protocol.bas")
 End Sub
 
 ''
@@ -7817,7 +9015,14 @@ Public Sub WriteEnlist()
 'Last Modification: 05/17/06
 'Writes the "Enlist" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Enlist)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteEnlist de Protocol.bas")
 End Sub
 
 ''
@@ -7831,7 +9036,14 @@ Public Sub WriteInformation()
 'Last Modification: 05/17/06
 'Writes the "Information" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Information)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteInformation de Protocol.bas")
 End Sub
 
 ''
@@ -7845,7 +9057,14 @@ Public Sub WriteReward()
 'Last Modification: 05/17/06
 'Writes the "Reward" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Reward)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteReward de Protocol.bas")
 End Sub
 
 ''
@@ -7859,7 +9078,14 @@ Public Sub WriteRequestMOTD()
 'Last Modification: 05/17/06
 'Writes the "RequestMOTD" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestMOTD)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestMOTD de Protocol.bas")
 End Sub
 
 ''
@@ -7873,7 +9099,14 @@ Public Sub WriteUpTime()
 'Last Modification: 05/17/06
 'Writes the "UpTime" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.UpTime)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUpTime de Protocol.bas")
 End Sub
 
 ''
@@ -7887,7 +9120,14 @@ Public Sub WritePartyLeave()
 'Last Modification: 05/17/06
 'Writes the "PartyLeave" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.PartyLeave)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyLeave de Protocol.bas")
 End Sub
 
 ''
@@ -7901,7 +9141,14 @@ Public Sub WritePartyCreate()
 'Last Modification: 05/17/06
 'Writes the "PartyCreate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.PartyCreate)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyCreate de Protocol.bas")
 End Sub
 
 ''
@@ -7915,7 +9162,14 @@ Public Sub WritePartyJoin()
 'Last Modification: 05/17/06
 'Writes the "PartyJoin" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.PartyJoin)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyJoin de Protocol.bas")
 End Sub
 
 ''
@@ -7929,7 +9183,14 @@ Public Sub WriteInquiry()
 'Last Modification: 05/17/06
 'Writes the "Inquiry" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Inquiry)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteInquiry de Protocol.bas")
 End Sub
 
 ''
@@ -7944,11 +9205,18 @@ Public Sub WriteGuildMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "GuildRequestDetails" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildMessage de Protocol.bas")
 End Sub
 
 ''
@@ -7963,11 +9231,18 @@ Public Sub WritePartyMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "PartyMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.PartyMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyMessage de Protocol.bas")
 End Sub
 
 ''
@@ -7982,11 +9257,18 @@ Public Sub WriteCentinelReport(ByVal Number As Integer)
 'Last Modification: 05/17/06
 'Writes the "CentinelReport" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CentinelReport)
         
         Call .WriteInteger(Number)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCentinelReport de Protocol.bas")
 End Sub
 
 ''
@@ -8000,7 +9282,14 @@ Public Sub WriteGuildOnline()
 'Last Modification: 05/17/06
 'Writes the "GuildOnline" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GuildOnline)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOnline de Protocol.bas")
 End Sub
 
 ''
@@ -8014,7 +9303,14 @@ Public Sub WritePartyOnline()
 'Last Modification: 05/17/06
 'Writes the "PartyOnline" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.PartyOnline)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyOnline de Protocol.bas")
 End Sub
 
 ''
@@ -8029,11 +9325,18 @@ Public Sub WriteCouncilMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "CouncilMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CouncilMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCouncilMessage de Protocol.bas")
 End Sub
 
 ''
@@ -8048,11 +9351,18 @@ Public Sub WriteRoleMasterRequest(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "RoleMasterRequest" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.RoleMasterRequest)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRoleMasterRequest de Protocol.bas")
 End Sub
 
 ''
@@ -8066,7 +9376,14 @@ Public Sub WriteGMRequest()
 'Last Modification: 05/17/06
 'Writes the "GMRequest" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMRequest)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGMRequest de Protocol.bas")
 End Sub
 
 ''
@@ -8081,11 +9398,18 @@ Public Sub WriteBugReport(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "BugReport" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.bugReport)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBugReport de Protocol.bas")
 End Sub
 
 ''
@@ -8100,11 +9424,18 @@ Public Sub WriteChangeDescription(ByVal Desc As String)
 'Last Modification: 05/17/06
 'Writes the "ChangeDescription" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.ChangeDescription)
         
         Call .WriteASCIIString(Desc)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeDescription de Protocol.bas")
 End Sub
 
 ''
@@ -8119,11 +9450,18 @@ Public Sub WriteGuildVote(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GuildVote" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildVote)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildVote de Protocol.bas")
 End Sub
 
 ''
@@ -8138,6 +9476,8 @@ Public Sub WritePunishments(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Punishments" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     UserName = complexNameToSimple(UserName, True)
 
@@ -8146,6 +9486,11 @@ Public Sub WritePunishments(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePunishments de Protocol.bas")
 End Sub
 
 ''
@@ -8160,11 +9505,18 @@ Public Sub WriteGamble(ByVal Amount As Integer)
 'Last Modification: 05/17/06
 'Writes the "Gamble" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Gamble)
         
         Call .WriteInteger(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGamble de Protocol.bas")
 End Sub
 
 ''
@@ -8179,11 +9531,18 @@ Public Sub WriteInquiryVote(ByVal opt As Byte)
 'Last Modification: 05/17/06
 'Writes the "InquiryVote" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.InquiryVote)
         
         Call .WriteByte(opt)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteInquiryVote de Protocol.bas")
 End Sub
 
 ''
@@ -8197,7 +9556,14 @@ Public Sub WriteLeaveFaction()
 'Last Modification: 05/17/06
 'Writes the "LeaveFaction" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.LeaveFaction)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLeaveFaction de Protocol.bas")
 End Sub
 
 ''
@@ -8212,11 +9578,18 @@ Public Sub WriteBankExtractGold(ByVal Amount As Long)
 'Last Modification: 05/17/06
 'Writes the "BankExtractGold" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.BankExtractGold)
         
         Call .WriteLong(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBankExtractGold de Protocol.bas")
 End Sub
 
 ''
@@ -8231,11 +9604,18 @@ Public Sub WriteBankDepositGold(ByVal Amount As Long)
 'Last Modification: 05/17/06
 'Writes the "BankDepositGold" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.BankDepositGold)
         
         Call .WriteLong(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBankDepositGold de Protocol.bas")
 End Sub
 
 ''
@@ -8250,11 +9630,18 @@ Public Sub WriteDenounce(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "Denounce" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Denounce)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDenounce de Protocol.bas")
 End Sub
 
 ''
@@ -8270,7 +9657,14 @@ Public Sub WriteGuildFundate()
 '14/12/2009: ZaMa - Now first checks if the user can foundate a guild.
 '03/21/2001: Pato - Deleted de clanType param.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GuildFundate)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildFundate de Protocol.bas")
 End Sub
 
 ''
@@ -8285,11 +9679,18 @@ Public Sub WriteGuildFundation(ByVal clanType As eClanType)
 'Last Modification: 14/12/2009
 'Writes the "GuildFundation" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildFundation)
         
         Call .WriteByte(clanType)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildFundation de Protocol.bas")
 End Sub
 
 ''
@@ -8304,6 +9705,8 @@ Public Sub WritePartyKick(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "PartyKick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8311,6 +9714,11 @@ Public Sub WritePartyKick(ByVal UserName As String)
             
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyKick de Protocol.bas")
 End Sub
 
 ''
@@ -8325,6 +9733,8 @@ Public Sub WritePartySetLeader(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "PartySetLeader" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8332,6 +9742,11 @@ Public Sub WritePartySetLeader(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartySetLeader de Protocol.bas")
 End Sub
 
 ''
@@ -8346,6 +9761,8 @@ Public Sub WritePartyAcceptMember(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "PartyAcceptMember" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8353,6 +9770,11 @@ Public Sub WritePartyAcceptMember(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyAcceptMember de Protocol.bas")
 End Sub
 
 ''
@@ -8367,12 +9789,19 @@ Public Sub WriteGuildMemberList(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildMemberList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GuildMemberList)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildMemberList de Protocol.bas")
 End Sub
 
 Public Sub WriteAdminChangeGuildAlign(ByVal GuildName As String, ByVal NewAlignment As Byte)
@@ -8381,6 +9810,8 @@ Public Sub WriteAdminChangeGuildAlign(ByVal GuildName As String, ByVal NewAlignm
 'Last Modification: 05/17/06
 'Writes the "GuildMemberList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.AdminChangeGuildAlign)
@@ -8388,6 +9819,11 @@ Public Sub WriteAdminChangeGuildAlign(ByVal GuildName As String, ByVal NewAlignm
         Call .WriteASCIIString(GuildName)
         Call .WriteByte(NewAlignment)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAdminChangeGuildAlign de Protocol.bas")
 End Sub
 
 ''
@@ -8402,12 +9838,19 @@ Public Sub WriteInitCrafting(ByVal cantidad As Long, ByVal NroPorCiclo As Intege
 'Last Modification: 29/01/2010
 'Writes the "InitCrafting" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.InitCrafting)
         Call .WriteLong(cantidad)
         
         Call .WriteInteger(NroPorCiclo)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteInitCrafting de Protocol.bas")
 End Sub
 
 ''
@@ -8419,9 +9862,16 @@ Public Sub WriteHome()
 'Last Modification: 01/06/10
 'Writes the "Home" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Home)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteHome de Protocol.bas")
 End Sub
 
 
@@ -8438,11 +9888,18 @@ Public Sub WriteGMMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "GMMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GMMessage)
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGMMessage de Protocol.bas")
 End Sub
 
 ''
@@ -8456,8 +9913,15 @@ Public Sub WriteShowName()
 'Last Modification: 05/17/06
 'Writes the "ShowName" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.showName)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteShowName de Protocol.bas")
 End Sub
 
 ''
@@ -8471,8 +9935,15 @@ Public Sub WriteOnlineRoyalArmy()
 'Last Modification: 05/17/06
 'Writes the "OnlineRoyalArmy" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.OnlineRoyalArmy)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteOnlineRoyalArmy de Protocol.bas")
 End Sub
 
 ''
@@ -8486,8 +9957,15 @@ Public Sub WriteOnlineChaosLegion()
 'Last Modification: 05/17/06
 'Writes the "OnlineChaosLegion" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.OnlineChaosLegion)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteOnlineChaosLegion de Protocol.bas")
 End Sub
 
 ''
@@ -8502,6 +9980,8 @@ Public Sub WriteGoNearby(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GoNearby" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8510,6 +9990,11 @@ Public Sub WriteGoNearby(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGoNearby de Protocol.bas")
 End Sub
 
 ''
@@ -8524,12 +10009,19 @@ Public Sub WriteComment(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "Comment" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Comment)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteComment de Protocol.bas")
 End Sub
 
 ''
@@ -8543,8 +10035,15 @@ Public Sub WriteServerTime()
 'Last Modification: 05/17/06
 'Writes the "ServerTime" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.serverTime)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteServerTime de Protocol.bas")
 End Sub
 
 ''
@@ -8559,6 +10058,8 @@ Public Sub WriteWhere(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Where" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8567,6 +10068,11 @@ Public Sub WriteWhere(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWhere de Protocol.bas")
 End Sub
 
 ''
@@ -8581,12 +10087,19 @@ Public Sub WriteCreaturesInMap(ByVal Map As Integer)
 'Last Modification: 05/17/06
 'Writes the "CreaturesInMap" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreaturesInMap)
         
         Call .WriteInteger(Map)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCreaturesInMap de Protocol.bas")
 End Sub
 
 ''
@@ -8600,8 +10113,15 @@ Public Sub WriteWarpMeToTarget()
 'Last Modification: 05/17/06
 'Writes the "WarpMeToTarget" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.WarpMeToTarget)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWarpMeToTarget de Protocol.bas")
 End Sub
 
 ''
@@ -8619,6 +10139,8 @@ Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X
 'Last Modification: 05/17/06
 'Writes the "WarpChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8632,6 +10154,11 @@ Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWarpChar de Protocol.bas")
 End Sub
 
 ''
@@ -8646,6 +10173,8 @@ Public Sub WriteSilence(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Silence" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8654,6 +10183,11 @@ Public Sub WriteSilence(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSilence de Protocol.bas")
 End Sub
 
 ''
@@ -8667,8 +10201,15 @@ Public Sub WriteSOSShowList()
 'Last Modification: 05/17/06
 'Writes the "SOSShowList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.SOSShowList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSOSShowList de Protocol.bas")
 End Sub
 
 ''
@@ -8683,12 +10224,19 @@ Public Sub WriteSOSRemove(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "SOSRemove" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SOSRemove)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSOSRemove de Protocol.bas")
 End Sub
 
 ''
@@ -8703,6 +10251,8 @@ Public Sub WriteGoToChar(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GoToChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8711,6 +10261,11 @@ Public Sub WriteGoToChar(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGoToChar de Protocol.bas")
 End Sub
 
 ''
@@ -8724,8 +10279,15 @@ Public Sub WriteInvisible()
 'Last Modification: 05/17/06
 'Writes the "invisible" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.invisible)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteInvisible de Protocol.bas")
 End Sub
 
 ''
@@ -8739,8 +10301,15 @@ Public Sub WriteGMPanel()
 'Last Modification: 05/17/06
 'Writes the "GMPanel" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.GMPanel)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGMPanel de Protocol.bas")
 End Sub
 
 ''
@@ -8754,8 +10323,15 @@ Public Sub WriteRequestUserList()
 'Last Modification: 05/17/06
 'Writes the "RequestUserList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.RequestUserList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestUserList de Protocol.bas")
 End Sub
 
 ''
@@ -8769,8 +10345,15 @@ Public Sub WriteWorking()
 'Last Modification: 05/17/06
 'Writes the "Working" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.Working)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWorking de Protocol.bas")
 End Sub
 
 ''
@@ -8784,8 +10367,15 @@ Public Sub WriteHiding()
 'Last Modification: 05/17/06
 'Writes the "Hiding" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.Hiding)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteHiding de Protocol.bas")
 End Sub
 
 ''
@@ -8802,6 +10392,8 @@ Public Sub WriteJail(ByVal UserName As String, ByRef Reason As String, ByRef Adm
 'Last Modification: 05/17/06
 'Writes the "Jail" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8817,6 +10409,11 @@ Public Sub WriteJail(ByVal UserName As String, ByRef Reason As String, ByRef Adm
         
         Call .WriteASCIIString(AdminNotes) ' AdminNotes
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteJail de Protocol.bas")
 End Sub
 
 ''
@@ -8830,8 +10427,15 @@ Public Sub WriteKillNPC()
 'Last Modification: 05/17/06
 'Writes the "KillNPC" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.KillNPC)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteKillNPC de Protocol.bas")
 End Sub
 
 ''
@@ -8847,6 +10451,8 @@ Public Sub WriteWarnUser(ByVal UserName As String, ByVal Reason As String)
 'Last Modification: 05/17/06
 'Writes the "WarnUser" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8856,6 +10462,11 @@ Public Sub WriteWarnUser(ByVal UserName As String, ByVal Reason As String)
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(Reason)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWarnUser de Protocol.bas")
 End Sub
 
 ''
@@ -8873,6 +10484,8 @@ Public Sub WriteEditChar(ByVal UserName As String, ByVal EditOption As eEditOpti
 'Last Modification: 05/17/06
 'Writes the "EditChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8886,6 +10499,11 @@ Public Sub WriteEditChar(ByVal UserName As String, ByVal EditOption As eEditOpti
         Call .WriteASCIIString(Arg1)
         Call .WriteASCIIString(arg2)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteEditChar de Protocol.bas")
 End Sub
 
 ''
@@ -8900,6 +10518,8 @@ Public Sub WriteRequestCharInfo(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharInfo" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8908,6 +10528,11 @@ Public Sub WriteRequestCharInfo(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestCharInfo de Protocol.bas")
 End Sub
 
 ''
@@ -8922,6 +10547,8 @@ Public Sub WriteRequestCharStats(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharStats" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8930,6 +10557,11 @@ Public Sub WriteRequestCharStats(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestCharStats de Protocol.bas")
 End Sub
 
 ''
@@ -8944,6 +10576,8 @@ Public Sub WriteRequestCharGold(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharGold" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8952,6 +10586,11 @@ Public Sub WriteRequestCharGold(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestCharGold de Protocol.bas")
 End Sub
     
 ''
@@ -8966,6 +10605,8 @@ Public Sub WriteRequestCharInventory(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharInventory" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8974,6 +10615,11 @@ Public Sub WriteRequestCharInventory(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestCharInventory de Protocol.bas")
 End Sub
 
 ''
@@ -8988,6 +10634,8 @@ Public Sub WriteRequestCharBank(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharBank" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -8996,6 +10644,11 @@ Public Sub WriteRequestCharBank(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestCharBank de Protocol.bas")
 End Sub
 
 ''
@@ -9010,6 +10663,8 @@ Public Sub WriteRequestCharSkills(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharSkills" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9018,6 +10673,11 @@ Public Sub WriteRequestCharSkills(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestCharSkills de Protocol.bas")
 End Sub
 
 ''
@@ -9032,6 +10692,8 @@ Public Sub WriteReviveChar(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "ReviveChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9040,6 +10702,11 @@ Public Sub WriteReviveChar(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteReviveChar de Protocol.bas")
 End Sub
 
 ''
@@ -9053,8 +10720,15 @@ Public Sub WriteOnlineGM()
 'Last Modification: 05/17/06
 'Writes the "OnlineGM" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.OnlineGM)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteOnlineGM de Protocol.bas")
 End Sub
 
 ''
@@ -9069,12 +10743,19 @@ Public Sub WriteOnlineMap(ByVal Map As Integer)
 'Writes the "OnlineMap" message to the outgoing data buffer
 '26/03/2009: Now you don't need to be in the map to use the comand, so you send the map to server
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.OnlineMap)
         
         Call .WriteInteger(Map)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteOnlineMap de Protocol.bas")
 End Sub
 
 ''
@@ -9089,6 +10770,8 @@ Public Sub WriteForgive(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Forgive" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9097,6 +10780,11 @@ Public Sub WriteForgive(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteForgive de Protocol.bas")
 End Sub
 
 ''
@@ -9111,6 +10799,8 @@ Public Sub WriteKick(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Kick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9119,6 +10809,11 @@ Public Sub WriteKick(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteKick de Protocol.bas")
 End Sub
 
 ''
@@ -9133,6 +10828,8 @@ Public Sub WriteExecute(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Execute" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9141,6 +10838,11 @@ Public Sub WriteExecute(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteExecute de Protocol.bas")
 End Sub
 
 ''
@@ -9156,6 +10858,8 @@ Public Sub WriteBanChar(ByVal UserName As String, ByVal Reason As String, ByRef 
 'Last Modification: 05/17/06
 'Writes the "BanChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9166,6 +10870,11 @@ Public Sub WriteBanChar(ByVal UserName As String, ByVal Reason As String, ByRef 
         Call .WriteASCIIString(AdminNotes)
         Call .WriteInteger(PunishmentTypeId)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBanChar de Protocol.bas")
 End Sub
 
 ''
@@ -9181,6 +10890,8 @@ Public Sub WriteRequestPunishmentList(ByVal UserName As String, ByVal Reason As 
 'Last Modification: 05/17/06
 'Writes the "BanChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9191,6 +10902,11 @@ Public Sub WriteRequestPunishmentList(ByVal UserName As String, ByVal Reason As 
         Call .WriteASCIIString(AdminNotes)
         Call .WriteInteger(PunishmentTypeId)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPunishmentList de Protocol.bas")
 End Sub
 
 ''
@@ -9205,6 +10921,8 @@ Public Sub WriteUnbanChar(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "UnbanChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9213,6 +10931,11 @@ Public Sub WriteUnbanChar(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUnbanChar de Protocol.bas")
 End Sub
 
 ''
@@ -9226,8 +10949,15 @@ Public Sub WriteNPCFollow()
 'Last Modification: 05/17/06
 'Writes the "NPCFollow" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.NPCFollow)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteNPCFollow de Protocol.bas")
 End Sub
 
 ''
@@ -9242,6 +10972,8 @@ Public Sub WriteSummonChar(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "SummonChar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, False)
     
     With outgoingData
@@ -9250,6 +10982,11 @@ Public Sub WriteSummonChar(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSummonChar de Protocol.bas")
 End Sub
 
 ''
@@ -9263,8 +11000,15 @@ Public Sub WriteSpawnListRequest()
 'Last Modification: 05/17/06
 'Writes the "SpawnListRequest" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.SpawnListRequest)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnListRequest de Protocol.bas")
 End Sub
 
 ''
@@ -9279,12 +11023,19 @@ Public Sub WriteSpawnCreature(ByVal creatureIndex As Integer)
 'Last Modification: 05/17/06
 'Writes the "SpawnCreature" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SpawnCreature)
         
         Call .WriteInteger(creatureIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnCreature de Protocol.bas")
 End Sub
 
 ''
@@ -9298,8 +11049,15 @@ Public Sub WriteResetNPCInventory()
 'Last Modification: 05/17/06
 'Writes the "ResetNPCInventory" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ResetNPCInventory)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteResetNPCInventory de Protocol.bas")
 End Sub
 
 ''
@@ -9313,8 +11071,15 @@ Public Sub WriteCleanWorld()
 'Last Modification: 05/17/06
 'Writes the "CleanWorld" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.CleanWorld)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCleanWorld de Protocol.bas")
 End Sub
 
 ''
@@ -9329,12 +11094,19 @@ Public Sub WriteServerMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "ServerMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ServerMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteServerMessage de Protocol.bas")
 End Sub
 ''
 ' Writes the "MapMessage" message to the outgoing data buffer.
@@ -9348,12 +11120,19 @@ Public Sub WriteMapMessage(ByVal Message As String)
 'Last Modification: 14/11/2010
 'Writes the "MapMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.MapMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteMapMessage de Protocol.bas")
 End Sub
 
 ''
@@ -9368,6 +11147,8 @@ Public Sub WriteNickToIP(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "NickToIP" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9376,6 +11157,11 @@ Public Sub WriteNickToIP(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteNickToIP de Protocol.bas")
 End Sub
 
 ''
@@ -9391,17 +11177,24 @@ Public Sub WriteIPToNick(ByRef Ip() As Byte)
 'Writes the "IPToNick" message to the outgoing data buffer
 '***************************************************
     If UBound(Ip()) - LBound(Ip()) + 1 <> 4 Then Exit Sub   'Invalid IP
+On Error GoTo ErrHandler
+  
     
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.IPToNick)
         
-        For I = LBound(Ip()) To UBound(Ip())
-            Call .WriteByte(Ip(I))
-        Next I
+        For i = LBound(Ip()) To UBound(Ip())
+            Call .WriteByte(Ip(i))
+        Next i
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteIPToNick de Protocol.bas")
 End Sub
 
 ''
@@ -9416,12 +11209,19 @@ Public Sub WriteGuildOnlineMembers(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildOnlineMembers" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GuildOnlineMembers)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOnlineMembers de Protocol.bas")
 End Sub
 
 ''
@@ -9438,6 +11238,8 @@ Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As
 'Last Modification: 05/17/06
 'Writes the "TeleportCreate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
             Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.TeleportCreate)
@@ -9449,6 +11251,11 @@ Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As
         
         Call .WriteByte(Radio)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTeleportCreate de Protocol.bas")
 End Sub
 
 ''
@@ -9462,8 +11269,15 @@ Public Sub WriteTeleportDestroy()
 'Last Modification: 05/17/06
 'Writes the "TeleportDestroy" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.TeleportDestroy)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTeleportDestroy de Protocol.bas")
 End Sub
 
 ''
@@ -9477,8 +11291,15 @@ Public Sub WriteRainToggle()
 'Last Modification: 05/17/06
 'Writes the "RainToggle" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.RainToggle)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRainToggle de Protocol.bas")
 End Sub
 
 ''
@@ -9493,12 +11314,19 @@ Public Sub WriteSetCharDescription(ByVal Desc As String)
 'Last Modification: 05/17/06
 'Writes the "SetCharDescription" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SetCharDescription)
         
         Call .WriteASCIIString(Desc)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSetCharDescription de Protocol.bas")
 End Sub
 
 ''
@@ -9514,6 +11342,8 @@ Public Sub WriteForceMIDIToMap(ByVal midiID As Byte, ByVal Map As Integer)
 'Last Modification: 05/17/06
 'Writes the "ForceMIDIToMap" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ForceMIDIToMap)
@@ -9522,6 +11352,11 @@ Public Sub WriteForceMIDIToMap(ByVal midiID As Byte, ByVal Map As Integer)
         
         Call .WriteInteger(Map)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteForceMIDIToMap de Protocol.bas")
 End Sub
 
 ''
@@ -9539,6 +11374,8 @@ Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal
 'Last Modification: 05/17/06
 'Writes the "ForceWAVEToMap" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ForceWAVEToMap)
@@ -9550,6 +11387,11 @@ Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteForceWAVEToMap de Protocol.bas")
 End Sub
 
 ''
@@ -9564,12 +11406,19 @@ Public Sub WriteRoyalArmyMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "RoyalArmyMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RoyalArmyMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRoyalArmyMessage de Protocol.bas")
 End Sub
 
 ''
@@ -9584,12 +11433,19 @@ Public Sub WriteChaosLegionMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "ChaosLegionMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChaosLegionMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChaosLegionMessage de Protocol.bas")
 End Sub
 
 ''
@@ -9604,12 +11460,19 @@ Public Sub WriteCitizenMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "CitizenMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CitizenMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCitizenMessage de Protocol.bas")
 End Sub
 
 ''
@@ -9624,12 +11487,19 @@ Public Sub WriteCriminalMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "CriminalMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CriminalMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCriminalMessage de Protocol.bas")
 End Sub
 
 ''
@@ -9644,12 +11514,19 @@ Public Sub WriteTalkAsNPC(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "TalkAsNPC" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.TalkAsNPC)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTalkAsNPC de Protocol.bas")
 End Sub
 
 ''
@@ -9663,8 +11540,15 @@ Public Sub WriteDestroyAllItemsInArea()
 'Last Modification: 05/17/06
 'Writes the "DestroyAllItemsInArea" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.DestroyAllItemsInArea)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDestroyAllItemsInArea de Protocol.bas")
 End Sub
 
 ''
@@ -9679,6 +11563,8 @@ Public Sub WriteAcceptRoyalCouncilMember(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "AcceptRoyalCouncilMember" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9687,6 +11573,11 @@ Public Sub WriteAcceptRoyalCouncilMember(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAcceptRoyalCouncilMember de Protocol.bas")
 End Sub
 
 ''
@@ -9701,6 +11592,8 @@ Public Sub WriteAcceptChaosCouncilMember(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "AcceptChaosCouncilMember" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9709,6 +11602,11 @@ Public Sub WriteAcceptChaosCouncilMember(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAcceptChaosCouncilMember de Protocol.bas")
 End Sub
 
 ''
@@ -9722,8 +11620,15 @@ Public Sub WriteItemsInTheFloor()
 'Last Modification: 05/17/06
 'Writes the "ItemsInTheFloor" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ItemsInTheFloor)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteItemsInTheFloor de Protocol.bas")
 End Sub
 
 ''
@@ -9738,6 +11643,8 @@ Public Sub WriteMakeDumb(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "MakeDumb" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9746,6 +11653,11 @@ Public Sub WriteMakeDumb(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteMakeDumb de Protocol.bas")
 End Sub
 
 ''
@@ -9760,6 +11672,8 @@ Public Sub WriteMakeDumbNoMore(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "MakeDumbNoMore" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9768,6 +11682,11 @@ Public Sub WriteMakeDumbNoMore(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteMakeDumbNoMore de Protocol.bas")
 End Sub
 
 ''
@@ -9781,8 +11700,15 @@ Public Sub WriteDumpIPTables()
 'Last Modification: 05/17/06
 'Writes the "DumpIPTables" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.dumpIPTables)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDumpIPTables de Protocol.bas")
 End Sub
 
 ''
@@ -9797,6 +11723,8 @@ Public Sub WriteCouncilKick(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "CouncilKick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -9805,6 +11733,11 @@ Public Sub WriteCouncilKick(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCouncilKick de Protocol.bas")
 End Sub
 
 ''
@@ -9819,12 +11752,19 @@ Public Sub WriteSetTrigger(ByVal Trigger As eTrigger)
 'Last Modification: 05/17/06
 'Writes the "SetTrigger" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SetTrigger)
         
         Call .WriteByte(Trigger)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSetTrigger de Protocol.bas")
 End Sub
 
 ''
@@ -9838,8 +11778,15 @@ Public Sub WriteAskTrigger()
 'Last Modification: 04/13/07
 'Writes the "AskTrigger" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.AskTrigger)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAskTrigger de Protocol.bas")
 End Sub
 
 ''
@@ -9853,8 +11800,15 @@ Public Sub WriteBannedIPList()
 'Last Modification: 05/17/06
 'Writes the "BannedIPList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.BannedIPList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBannedIPList de Protocol.bas")
 End Sub
 
 ''
@@ -9868,8 +11822,15 @@ Public Sub WriteBannedIPReload()
 'Last Modification: 05/17/06
 'Writes the "BannedIPReload" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.BannedIPReload)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBannedIPReload de Protocol.bas")
 End Sub
 
 ''
@@ -9884,12 +11845,19 @@ Public Sub WriteGuildBan(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildBan" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GuildBan)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildBan de Protocol.bas")
 End Sub
 
 ''
@@ -9909,8 +11877,10 @@ Public Sub WriteBanIP(ByVal byIp As Boolean, ByRef Ip() As Byte, ByVal Nick As S
 'Writes the "BanIP" message to the outgoing data buffer
 '***************************************************
     If byIp And UBound(Ip()) - LBound(Ip()) + 1 <> 4 Then Exit Sub   'Invalid IP
+On Error GoTo ErrHandler
+  
     
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
@@ -9919,15 +11889,20 @@ Public Sub WriteBanIP(ByVal byIp As Boolean, ByRef Ip() As Byte, ByVal Nick As S
         Call .WriteBoolean(byIp)
         
         If byIp Then
-            For I = LBound(Ip()) To UBound(Ip())
-                Call .WriteByte(Ip(I))
-            Next I
+            For i = LBound(Ip()) To UBound(Ip())
+                Call .WriteByte(Ip(i))
+            Next i
         Else
             Call .WriteASCIIString(Nick)
         End If
         
         Call .WriteASCIIString(Reason)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBanIP de Protocol.bas")
 End Sub
 
 ''
@@ -9943,17 +11918,24 @@ Public Sub WriteUnbanIP(ByRef Ip() As Byte)
 'Writes the "UnbanIP" message to the outgoing data buffer
 '***************************************************
     If UBound(Ip()) - LBound(Ip()) + 1 <> 4 Then Exit Sub   'Invalid IP
+On Error GoTo ErrHandler
+  
     
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.UnbanIP)
         
-        For I = LBound(Ip()) To UBound(Ip())
-            Call .WriteByte(Ip(I))
-        Next I
+        For i = LBound(Ip()) To UBound(Ip())
+            Call .WriteByte(Ip(i))
+        Next i
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteUnbanIP de Protocol.bas")
 End Sub
 
 ''
@@ -9968,11 +11950,18 @@ Public Sub WriteCreateItem(ByVal ItemIndex As Long)
 'Last Modification: 05/17/06
 'Writes the "CreateItem" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreateItem)
         Call .WriteInteger(ItemIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCreateItem de Protocol.bas")
 End Sub
 
 ''
@@ -9986,8 +11975,15 @@ Public Sub WriteDestroyItems()
 'Last Modification: 05/17/06
 'Writes the "DestroyItems" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.DestroyItems)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDestroyItems de Protocol.bas")
 End Sub
 
 ''
@@ -10003,6 +11999,8 @@ Public Sub WriteChaosLegionKick(ByVal UserName As String, ByVal Reason As String
 'Last Modification: 05/17/06
 'Writes the "ChaosLegionKick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10012,6 +12010,11 @@ Public Sub WriteChaosLegionKick(ByVal UserName As String, ByVal Reason As String
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(Reason)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChaosLegionKick de Protocol.bas")
 End Sub
 
 ''
@@ -10027,6 +12030,8 @@ Public Sub WriteRoyalArmyKick(ByVal UserName As String, ByVal Reason As String)
 'Last Modification: 05/17/06
 'Writes the "RoyalArmyKick" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10036,6 +12041,11 @@ Public Sub WriteRoyalArmyKick(ByVal UserName As String, ByVal Reason As String)
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(Reason)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRoyalArmyKick de Protocol.bas")
 End Sub
 
 ''
@@ -10050,12 +12060,19 @@ Public Sub WriteForceMIDIAll(ByVal midiID As Byte)
 'Last Modification: 05/17/06
 'Writes the "ForceMIDIAll" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ForceMIDIAll)
         
         Call .WriteByte(midiID)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteForceMIDIAll de Protocol.bas")
 End Sub
 
 ''
@@ -10070,12 +12087,19 @@ Public Sub WriteForceWAVEAll(ByVal waveID As Byte)
 'Last Modification: 05/17/06
 'Writes the "ForceWAVEAll" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ForceWAVEAll)
         
         Call .WriteByte(waveID)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteForceWAVEAll de Protocol.bas")
 End Sub
 
 ''
@@ -10091,6 +12115,8 @@ Public Sub WriteRemovePunishment(ByVal UserName As String, ByVal punishment As B
 'Last Modification: 05/17/06
 'Writes the "RemovePunishment" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10101,6 +12127,11 @@ Public Sub WriteRemovePunishment(ByVal UserName As String, ByVal punishment As B
         Call .WriteByte(punishment)
         Call .WriteASCIIString(NewText)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRemovePunishment de Protocol.bas")
 End Sub
 
 ''
@@ -10114,8 +12145,15 @@ Public Sub WriteTileBlockedToggle()
 'Last Modification: 05/17/06
 'Writes the "TileBlockedToggle" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.TileBlockedToggle)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTileBlockedToggle de Protocol.bas")
 End Sub
 
 ''
@@ -10129,8 +12167,15 @@ Public Sub WriteKillNPCNoRespawn()
 'Last Modification: 05/17/06
 'Writes the "KillNPCNoRespawn" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.KillNPCNoRespawn)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteKillNPCNoRespawn de Protocol.bas")
 End Sub
 
 ''
@@ -10144,8 +12189,15 @@ Public Sub WriteKillAllNearbyNPCs()
 'Last Modification: 05/17/06
 'Writes the "KillAllNearbyNPCs" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.KillAllNearbyNPCs)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteKillAllNearbyNPCs de Protocol.bas")
 End Sub
 
 ''
@@ -10160,6 +12212,8 @@ Public Sub WriteLastIP(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "LastIP" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10168,6 +12222,11 @@ Public Sub WriteLastIP(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLastIP de Protocol.bas")
 End Sub
 
 ''
@@ -10181,8 +12240,15 @@ Public Sub WriteChangeMOTD()
 'Last Modification: 05/17/06
 'Writes the "ChangeMOTD" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ChangeMOTD)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMOTD de Protocol.bas")
 End Sub
 
 ''
@@ -10197,12 +12263,19 @@ Public Sub WriteSetMOTD(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "SetMOTD" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SetMOTD)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSetMOTD de Protocol.bas")
 End Sub
 
 ''
@@ -10217,12 +12290,19 @@ Public Sub WriteSystemMessage(ByVal Message As String)
 'Last Modification: 05/17/06
 'Writes the "SystemMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SystemMessage)
         
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSystemMessage de Protocol.bas")
 End Sub
 
 ''
@@ -10237,12 +12317,19 @@ Public Sub WriteCreateNPC(ByVal NpcIndex As Integer)
 'Last Modification: 05/17/06
 'Writes the "CreateNPC" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreateNPC)
         
         Call .WriteInteger(NpcIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCreateNPC de Protocol.bas")
 End Sub
 
 ''
@@ -10257,12 +12344,19 @@ Public Sub WriteCreateNPCWithRespawn(ByVal NpcIndex As Integer)
 'Last Modification: 05/17/06
 'Writes the "CreateNPCWithRespawn" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreateNPCWithRespawn)
         
         Call .WriteInteger(NpcIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCreateNPCWithRespawn de Protocol.bas")
 End Sub
 
 ''
@@ -10278,6 +12372,8 @@ Public Sub WriteImperialArmour(ByVal armourIndex As Byte, ByVal objectIndex As I
 'Last Modification: 05/17/06
 'Writes the "ImperialArmour" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ImperialArmour)
@@ -10286,6 +12382,11 @@ Public Sub WriteImperialArmour(ByVal armourIndex As Byte, ByVal objectIndex As I
         
         Call .WriteInteger(objectIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteImperialArmour de Protocol.bas")
 End Sub
 
 ''
@@ -10301,6 +12402,8 @@ Public Sub WriteChaosArmour(ByVal armourIndex As Byte, ByVal objectIndex As Inte
 'Last Modification: 05/17/06
 'Writes the "ChaosArmour" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChaosArmour)
@@ -10309,6 +12412,11 @@ Public Sub WriteChaosArmour(ByVal armourIndex As Byte, ByVal objectIndex As Inte
         
         Call .WriteInteger(objectIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChaosArmour de Protocol.bas")
 End Sub
 
 ''
@@ -10322,8 +12430,15 @@ Public Sub WriteNavigateToggle()
 'Last Modification: 05/17/06
 'Writes the "NavigateToggle" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.NavigateToggle)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteNavigateToggle de Protocol.bas")
 End Sub
 
 ''
@@ -10337,8 +12452,15 @@ Public Sub WriteServerOpenToUsersToggle()
 'Last Modification: 05/17/06
 'Writes the "ServerOpenToUsersToggle" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ServerOpenToUsersToggle)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteServerOpenToUsersToggle de Protocol.bas")
 End Sub
 
 ''
@@ -10352,8 +12474,15 @@ Public Sub WriteTurnOffServer()
 'Last Modification: 05/17/06
 'Writes the "TurnOffServer" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.TurnOffServer)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTurnOffServer de Protocol.bas")
 End Sub
 
 ''
@@ -10368,6 +12497,8 @@ Public Sub WriteTurnCriminal(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "TurnCriminal" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10376,6 +12507,11 @@ Public Sub WriteTurnCriminal(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTurnCriminal de Protocol.bas")
 End Sub
 
 ''
@@ -10390,6 +12526,8 @@ Public Sub WriteResetFactions(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "ResetFactions" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10398,6 +12536,11 @@ Public Sub WriteResetFactions(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteResetFactions de Protocol.bas")
 End Sub
 
 ''
@@ -10412,6 +12555,8 @@ Public Sub WriteRemoveCharFromGuild(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RemoveCharFromGuild" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10420,6 +12565,11 @@ Public Sub WriteRemoveCharFromGuild(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRemoveCharFromGuild de Protocol.bas")
 End Sub
 
 ''
@@ -10434,6 +12584,8 @@ Public Sub WriteRequestCharMail(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharMail" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10442,6 +12594,11 @@ Public Sub WriteRequestCharMail(ByVal UserName As String)
         
         Call .WriteASCIIString(UserName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestCharMail de Protocol.bas")
 End Sub
 
 ''
@@ -10457,6 +12614,8 @@ Public Sub WriteAlterPassword(ByVal UserName As String, ByVal sNewPassword As St
 'Last Modification: 05/17/06
 'Writes the "AlterPassword" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10471,6 +12630,11 @@ Public Sub WriteAlterPassword(ByVal UserName As String, ByVal sNewPassword As St
         Call .WriteASCIIString(sNewPassword)
     #End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAlterPassword de Protocol.bas")
 End Sub
 
 ''
@@ -10486,6 +12650,8 @@ Public Sub WriteAlterMail(ByVal UserName As String, ByVal newMail As String)
 'Last Modification: 05/17/06
 'Writes the "AlterMail" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10495,6 +12661,11 @@ Public Sub WriteAlterMail(ByVal UserName As String, ByVal newMail As String)
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(newMail)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAlterMail de Protocol.bas")
 End Sub
 
 ''
@@ -10510,6 +12681,8 @@ Public Sub WriteAlterName(ByVal UserName As String, ByVal newName As String)
 'Last Modification: 05/17/06
 'Writes the "AlterName" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -10519,6 +12692,11 @@ Public Sub WriteAlterName(ByVal UserName As String, ByVal newName As String)
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(newName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAlterName de Protocol.bas")
 End Sub
 
 Public Sub WriteAlterGuildName(ByVal GuildName As String, ByVal newGuildName As String)
@@ -10527,6 +12705,8 @@ Public Sub WriteAlterGuildName(ByVal GuildName As String, ByVal newGuildName As 
 'Last Modification: 14/05/12
 'Writes the "AlterGuildName" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.AlterGuildName)
@@ -10534,6 +12714,11 @@ Public Sub WriteAlterGuildName(ByVal GuildName As String, ByVal newGuildName As 
         Call .WriteASCIIString(GuildName)
         Call .WriteASCIIString(newGuildName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAlterGuildName de Protocol.bas")
 End Sub
 
 ''
@@ -10547,8 +12732,15 @@ Public Sub WriteToggleCentinelActivated()
 'Last Modification: 05/17/06
 'Writes the "ToggleCentinelActivated" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ToggleCentinelActivated)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteToggleCentinelActivated de Protocol.bas")
 End Sub
 
 ''
@@ -10562,8 +12754,15 @@ Public Sub WriteDoBackup()
 'Last Modification: 05/17/06
 'Writes the "DoBackup" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.DoBackUp)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDoBackup de Protocol.bas")
 End Sub
 
 ''
@@ -10578,12 +12777,19 @@ Public Sub WriteShowGuildMessages(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "ShowGuildMessages" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ShowGuildMessages)
         
         Call .WriteASCIIString(Guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteShowGuildMessages de Protocol.bas")
 End Sub
 
 ''
@@ -10597,8 +12803,15 @@ Public Sub WriteSaveMap()
 'Last Modification: 05/17/06
 'Writes the "SaveMap" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.SaveMap)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSaveMap de Protocol.bas")
 End Sub
 
 ''
@@ -10613,12 +12826,19 @@ Public Sub WriteChangeMapInfoPK(ByVal isPK As Boolean)
 'Last Modification: 05/17/06
 'Writes the "ChangeMapInfoPK" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoPK)
         
         Call .WriteBoolean(isPK)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoPK de Protocol.bas")
 End Sub
 
 ''
@@ -10633,12 +12853,19 @@ Public Sub WriteChangeMapInfoNoOcultar(ByVal PermitirOcultar As Boolean)
 'Last Modification: 19/09/2010
 'Writes the "ChangeMapInfoNoOcultar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoNoOcultar)
         
         Call .WriteBoolean(PermitirOcultar)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoNoOcultar de Protocol.bas")
 End Sub
 
 ''
@@ -10653,12 +12880,19 @@ Public Sub WriteChangeMapInfoNoInvocar(ByVal PermitirInvocar As Boolean)
 'Last Modification: 18/09/2010
 'Writes the "ChangeMapInfoNoInvocar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoNoInvocar)
         
         Call .WriteBoolean(PermitirInvocar)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoNoInvocar de Protocol.bas")
 End Sub
 
 ''
@@ -10673,12 +12907,19 @@ Public Sub WriteChangeMapInfoBackup(ByVal backup As Boolean)
 'Last Modification: 05/17/06
 'Writes the "ChangeMapInfoBackup" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoBackup)
         
         Call .WriteBoolean(backup)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoBackup de Protocol.bas")
 End Sub
 
 ''
@@ -10693,12 +12934,19 @@ Public Sub WriteChangeMapInfoRestricted(ByVal restrict As String)
 'Last Modification: 26/01/2007
 'Writes the "ChangeMapInfoRestricted" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoRestricted)
         
         Call .WriteASCIIString(restrict)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoRestricted de Protocol.bas")
 End Sub
 
 ''
@@ -10713,12 +12961,19 @@ Public Sub WriteChangeMapInfoNoMagic(ByVal nomagic As Boolean)
 'Last Modification: 26/01/2007
 'Writes the "ChangeMapInfoNoMagic" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoNoMagic)
         
         Call .WriteBoolean(nomagic)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoNoMagic de Protocol.bas")
 End Sub
 
 ''
@@ -10733,12 +12988,19 @@ Public Sub WriteChangeMapInfoNoInvi(ByVal noinvi As Boolean)
 'Last Modification: 26/01/2007
 'Writes the "ChangeMapInfoNoInvi" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoNoInvi)
         
         Call .WriteBoolean(noinvi)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoNoInvi de Protocol.bas")
 End Sub
                             
 ''
@@ -10753,12 +13015,19 @@ Public Sub WriteChangeMapInfoNoResu(ByVal noresu As Boolean)
 'Last Modification: 26/01/2007
 'Writes the "ChangeMapInfoNoResu" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoNoResu)
         
         Call .WriteBoolean(noresu)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoNoResu de Protocol.bas")
 End Sub
                         
 ''
@@ -10773,12 +13042,19 @@ Public Sub WriteChangeMapInfoLand(ByVal land As String)
 'Last Modification: 26/01/2007
 'Writes the "ChangeMapInfoLand" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoLand)
         
         Call .WriteASCIIString(land)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoLand de Protocol.bas")
 End Sub
                         
 ''
@@ -10793,12 +13069,19 @@ Public Sub WriteChangeMapInfoZone(ByVal zone As String)
 'Last Modification: 26/01/2007
 'Writes the "ChangeMapInfoZone" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoZone)
         
         Call .WriteASCIIString(zone)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoZone de Protocol.bas")
 End Sub
 
 ''
@@ -10813,12 +13096,19 @@ Public Sub WriteChangeMapInfoStealNpc(ByVal forbid As Boolean)
 'Last Modification: 25/07/2010
 'Writes the "ChangeMapInfoStealNpc" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoStealNpc)
         
         Call .WriteBoolean(forbid)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoStealNpc de Protocol.bas")
 End Sub
 
 ''
@@ -10832,8 +13122,15 @@ Public Sub WriteSaveChars()
 'Last Modification: 05/17/06
 'Writes the "SaveChars" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.SaveChars)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSaveChars de Protocol.bas")
 End Sub
 
 ''
@@ -10847,8 +13144,15 @@ Public Sub WriteCleanSOS()
 'Last Modification: 05/17/06
 'Writes the "CleanSOS" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.CleanSOS)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCleanSOS de Protocol.bas")
 End Sub
 
 ''
@@ -10862,8 +13166,15 @@ Public Sub WriteShowServerForm()
 'Last Modification: 05/17/06
 'Writes the "ShowServerForm" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ShowServerForm)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteShowServerForm de Protocol.bas")
 End Sub
 
 ''
@@ -10877,8 +13188,15 @@ Public Sub WriteShowDenouncesList()
 'Last Modification: 14/11/2010
 'Writes the "ShowDenouncesList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ShowDenouncesList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteShowDenouncesList de Protocol.bas")
 End Sub
 
 ''
@@ -10892,8 +13210,15 @@ Public Sub WriteEnableDenounces()
 'Last Modification: 14/11/2010
 'Writes the "EnableDenounces" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.EnableDenounces)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteEnableDenounces de Protocol.bas")
 End Sub
 
 ''
@@ -10907,8 +13232,15 @@ Public Sub WriteNight()
 'Last Modification: 05/17/06
 'Writes the "Night" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.night)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteNight de Protocol.bas")
 End Sub
 
 ''
@@ -10922,8 +13254,15 @@ Public Sub WriteKickAllChars()
 'Last Modification: 05/17/06
 'Writes the "KickAllChars" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.KickAllChars)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteKickAllChars de Protocol.bas")
 End Sub
 
 ''
@@ -10937,8 +13276,15 @@ Public Sub WriteReloadNPCs()
 'Last Modification: 05/17/06
 'Writes the "ReloadNPCs" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ReloadNPCs)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteReloadNPCs de Protocol.bas")
 End Sub
 
 ''
@@ -10952,8 +13298,15 @@ Public Sub WriteReloadServerIni()
 'Last Modification: 05/17/06
 'Writes the "ReloadServerIni" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ReloadServerIni)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteReloadServerIni de Protocol.bas")
 End Sub
 
 ''
@@ -10967,8 +13320,15 @@ Public Sub WriteReloadSpells()
 'Last Modification: 05/17/06
 'Writes the "ReloadSpells" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ReloadSpells)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteReloadSpells de Protocol.bas")
 End Sub
 
 ''
@@ -10982,8 +13342,15 @@ Public Sub WriteReloadObjects()
 'Last Modification: 05/17/06
 'Writes the "ReloadObjects" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ReloadObjects)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteReloadObjects de Protocol.bas")
 End Sub
 
 ''
@@ -10997,8 +13364,15 @@ Public Sub WriteRestart()
 'Last Modification: 05/17/06
 'Writes the "Restart" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.Restart)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRestart de Protocol.bas")
 End Sub
 
 ''
@@ -11012,8 +13386,15 @@ Public Sub WriteResetAutoUpdate()
 'Last Modification: 05/17/06
 'Writes the "ResetAutoUpdate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.ResetAutoUpdate)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteResetAutoUpdate de Protocol.bas")
 End Sub
 
 ''
@@ -11030,6 +13411,8 @@ Public Sub WriteChatColor(ByVal r As Byte, ByVal g As Byte, ByVal b As Byte)
 'Last Modification: 05/17/06
 'Writes the "ChatColor" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChatColor)
@@ -11038,6 +13421,11 @@ Public Sub WriteChatColor(ByVal r As Byte, ByVal g As Byte, ByVal b As Byte)
         Call .WriteByte(g)
         Call .WriteByte(b)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChatColor de Protocol.bas")
 End Sub
 
 ''
@@ -11051,8 +13439,15 @@ Public Sub WriteIgnored()
 'Last Modification: 05/17/06
 'Writes the "Ignored" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.Ignored)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteIgnored de Protocol.bas")
 End Sub
 
 ''
@@ -11068,6 +13463,8 @@ Public Sub WriteCheckSlot(ByVal UserName As String, ByVal slot As Byte)
 'Last Modification: 26/01/2007
 'Writes the "CheckSlot" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -11076,6 +13473,11 @@ Public Sub WriteCheckSlot(ByVal UserName As String, ByVal slot As Byte)
         Call .WriteASCIIString(UserName)
         Call .WriteByte(slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCheckSlot de Protocol.bas")
 End Sub
 
 ''
@@ -11090,6 +13492,8 @@ Public Sub WritePing()
 'Writes the "Ping" message to the outgoing data buffer
 '***************************************************
     'Prevent the timer from being cut
+On Error GoTo ErrHandler
+  
     If pingTime <> 0 Then Exit Sub
     
     Call outgoingData.WriteByte(ClientPacketID.Ping)
@@ -11099,6 +13503,11 @@ Public Sub WritePing()
     DoEvents
     
     pingTime = GetTickCount
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePing de Protocol.bas")
 End Sub
 
 ''
@@ -11112,7 +13521,14 @@ Public Sub WriteShareNpc()
 'Last Modification: 15/04/2010
 'Writes the "ShareNpc" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.ShareNpc)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteShareNpc de Protocol.bas")
 End Sub
 
 ''
@@ -11126,7 +13542,14 @@ Public Sub WriteStopSharingNpc()
 'Last Modification: 15/04/2010
 'Writes the "StopSharingNpc" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.StopSharingNpc)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteStopSharingNpc de Protocol.bas")
 End Sub
 
 ''
@@ -11143,6 +13566,8 @@ Public Sub WriteSetIniVar(ByRef sLlave As String, ByRef sClave As String, ByRef 
 'Last Modification: 21/06/2009
 'Writes the "SetIniVar" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SetIniVar)
@@ -11151,6 +13576,11 @@ Public Sub WriteSetIniVar(ByRef sLlave As String, ByRef sClave As String, ByRef 
         Call .WriteASCIIString(sClave)
         Call .WriteASCIIString(sValor)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSetIniVar de Protocol.bas")
 End Sub
 
 ''
@@ -11167,6 +13597,8 @@ Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal
 'Last Modification: 29/10/2010
 'Writes the "CreatePretorianClan" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreatePretorianClan)
@@ -11174,6 +13606,11 @@ Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCreatePretorianClan de Protocol.bas")
 End Sub
 
 ''
@@ -11188,11 +13625,18 @@ Public Sub WriteDeletePretorianClan(ByVal Map As Integer)
 'Last Modification: 29/10/2010
 'Writes the "DeletePretorianClan" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RemovePretorianClan)
         Call .WriteInteger(Map)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDeletePretorianClan de Protocol.bas")
 End Sub
 
 Public Sub WriteQuest()
@@ -11201,7 +13645,14 @@ Public Sub WriteQuest()
 'Escribe el paquete Quest al servidor.
 'Last modified: 31/01/2010 by Amraphen
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Quest)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteQuest de Protocol.bas")
 End Sub
 
 Public Sub WriteQuestAccept(ByVal QuestIndex As Byte)
@@ -11210,9 +13661,16 @@ Public Sub WriteQuestAccept(ByVal QuestIndex As Byte)
 'Last modified: 31/01/2010 by Amraphen
 'Escribe el paquete QuestAccept al servidor.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.QuestAccept)
     Call outgoingData.WriteByte(QuestIndex)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteQuestAccept de Protocol.bas")
 End Sub
 
 Public Sub WriteQuestAbandon(ByVal QuestSlot As Byte)
@@ -11222,10 +13680,17 @@ Public Sub WriteQuestAbandon(ByVal QuestSlot As Byte)
 'Escribe el paquete QuestAbandon al servidor.
 '***************************************************
     'Escribe el ID del paquete.
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.QuestAbandon)
     
     'Escribe el Slot de Quest.
     Call outgoingData.WriteByte(QuestSlot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteQuestAbandon de Protocol.bas")
 End Sub
 
 Public Sub WriteOpenQuestPanel()
@@ -11235,7 +13700,14 @@ Public Sub WriteOpenQuestPanel()
 'Escribe el paquete OpenQuestPanel al servidor.
 '***************************************************
     'Escribe el ID del paquete.
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.OpenQuestPanel)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteOpenQuestPanel de Protocol.bas")
 End Sub
 
 Public Sub WriteRequestQuestReward(ByVal QuestSlot As Byte)
@@ -11245,8 +13717,15 @@ Public Sub WriteRequestQuestReward(ByVal QuestSlot As Byte)
 'Escribe el paquete RequestQuestReward al servidor.
 '***************************************************
     'Escribe el ID del paquete.
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RequestQuestReward)
     Call outgoingData.WriteByte(QuestSlot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestQuestReward de Protocol.bas")
 End Sub
 
 
@@ -11261,6 +13740,8 @@ Public Sub FlushBuffer()
 'Last Modification: 05/17/06
 'Sends all data existing in the buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim sndData As String
     
     With outgoingData
@@ -11271,6 +13752,11 @@ Public Sub FlushBuffer()
         
         Call SendData(sndData)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FlushBuffer de Protocol.bas")
 End Sub
 
 ''
@@ -11279,6 +13765,8 @@ End Sub
 ' @param    sdData  The data to be sent to the server.
 
 Private Sub SendData(ByRef sdData As String)
+On Error GoTo ErrHandler
+  
     
     'No enviamos nada si no estamos conectados
 #If UsarWrench = 1 Then
@@ -11294,15 +13782,15 @@ Private Sub SendData(ByRef sdData As String)
     If frmMain.Winsock1.State <> sckConnected Then Exit Sub
 #End If
 Dim data() As Byte
-Dim I As Long
+Dim i As Long
 Dim tmp As String
 
 If SavingPackets Then
     data = StrConv(sdData, vbFromUnicode)
 
-    For I = 0 To UBound(data)
-        tmp = tmp & data(I) & " "
-    Next I
+    For i = 0 To UBound(data)
+        tmp = tmp & data(i) & " "
+    Next i
     
     SavedPackets(UBound(SavedPackets)).data = tmp
     SavedPackets(UBound(SavedPackets)).Time = Time
@@ -11314,9 +13802,9 @@ End If
     
     tmp = "Bytes Enviados: "
     
-    For I = 0 To UBound(data)
-        tmp = tmp & data(I) & " "
-    Next I
+    For i = 0 To UBound(data)
+        tmp = tmp & data(i) & " "
+    Next i
     
     Debug.Print "Datos Enviados: " & sdData
     Debug.Print tmp
@@ -11338,6 +13826,11 @@ End If
     Call frmMain.Winsock1.SendData(sdData)
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendData de Protocol.bas")
 End Sub
 
 ''
@@ -11352,12 +13845,19 @@ Public Sub WriteSetDialog(ByVal dialog As String)
 'Last Modification: 18/11/2010
 'Writes the "SetDialog" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SetDialog)
         
         Call .WriteASCIIString(dialog)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSetDialog de Protocol.bas")
 End Sub
 
 ''
@@ -11371,8 +13871,15 @@ Public Sub WriteImpersonate()
 'Last Modification: 20/11/2010
 'Writes the "Impersonate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.Impersonate)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteImpersonate de Protocol.bas")
 End Sub
 
 ''
@@ -11386,8 +13893,15 @@ Public Sub WriteImitate()
 'Last Modification: 20/11/2010
 'Writes the "Imitate" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.Imitate)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteImitate de Protocol.bas")
 End Sub
 
 ''
@@ -11401,6 +13915,8 @@ Public Sub WriteRecordAddObs(ByVal RecordIndex As Byte, ByVal Observation As Str
 'Last Modification: 29/11/2010
 'Writes the "RecordAddObs" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RecordAddObs)
@@ -11408,6 +13924,11 @@ Public Sub WriteRecordAddObs(ByVal RecordIndex As Byte, ByVal Observation As Str
         Call .WriteByte(RecordIndex)
         Call .WriteASCIIString(Observation)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRecordAddObs de Protocol.bas")
 End Sub
 
 ''
@@ -11421,6 +13942,8 @@ Public Sub WriteRecordAdd(ByVal Nickname As String, ByVal Reason As String)
 'Last Modification: 29/11/2010
 'Writes the "RecordAdd" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RecordAdd)
@@ -11428,6 +13951,11 @@ Public Sub WriteRecordAdd(ByVal Nickname As String, ByVal Reason As String)
         Call .WriteASCIIString(Nickname)
         Call .WriteASCIIString(Reason)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRecordAdd de Protocol.bas")
 End Sub
 
 ''
@@ -11441,12 +13969,19 @@ Public Sub WriteRecordRemove(ByVal RecordIndex As Byte)
 'Last Modification: 29/11/2010
 'Writes the "RecordRemove" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RecordRemove)
         
         Call .WriteByte(RecordIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRecordRemove de Protocol.bas")
 End Sub
 
 ''
@@ -11460,8 +13995,15 @@ Public Sub WriteRecordListRequest()
 'Last Modification: 29/11/2010
 'Writes the "RecordListRequest" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.GMCommands)
     Call outgoingData.WriteByte(eGMCommands.RecordListRequest)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRecordListRequest de Protocol.bas")
 End Sub
 
 ''
@@ -11475,12 +14017,19 @@ Public Sub WriteRecordDetailsRequest(ByVal RecordIndex As Byte)
 'Last Modification: 29/11/2010
 'Writes the "RecordDetailsRequest" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RecordDetailsRequest)
         
         Call .WriteByte(RecordIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRecordDetailsRequest de Protocol.bas")
 End Sub
 
 ''
@@ -11506,15 +14055,15 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim NumRecords As Byte
-    Dim I As Long
+    Dim i As Long
     
     NumRecords = buffer.ReadByte
     
     'Se limpia el ListBox y se agregan los usuarios
     frmPanelGm.lstUsers.Clear
-    For I = 1 To NumRecords
+    For i = 1 To NumRecords
         frmPanelGm.lstUsers.AddItem buffer.ReadASCIIString
-    Next I
+    Next i
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
@@ -11617,12 +14166,19 @@ Public Sub WriteMoveItem(ByVal originalSlot As Integer, ByVal newSlot As Integer
 'Last Modification: 05/01/2011
 'Writes the "MoveItem" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.moveItem)
         Call .WriteByte(originalSlot)
         Call .WriteByte(newSlot)
         Call .WriteByte(moveType)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteMoveItem de Protocol.bas")
 End Sub
 
 ''
@@ -11635,6 +14191,8 @@ Private Sub HandleShowMenu()
 '
 '***************************************************
 'Check if the packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -11644,6 +14202,11 @@ Private Sub HandleShowMenu()
     
     DisplayingMenu = incomingData.ReadByte
     frmMain.ShowMenu
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowMenu de Protocol.bas")
 End Sub
 
 ''
@@ -11656,9 +14219,16 @@ Private Sub HandleStrDextRunningOut()
 '01/12/2014: D'Artagnan - Text changed.
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     Call ShowConsoleMsg("¡Tus atributos están próximos a regresar a su estado original!", 255, 130, 170, True)
     frmMain.tmrBlink.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleStrDextRunningOut de Protocol.bas")
 End Sub
 
 ''
@@ -11671,6 +14241,8 @@ Private Sub HandleCharacterAttackMovement()
 '
 '***************************************************
 'Check if the packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -11686,6 +14258,11 @@ Dim CharIndex As Integer
         charlist(CharIndex).Arma.WeaponWalk(charlist(CharIndex).Heading).Started = 1
         charlist(CharIndex).UsandoArma = True
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCharacterAttackMovement de Protocol.bas")
 End Sub
 
 ''
@@ -11699,6 +14276,8 @@ Public Sub WritePMSend(ByVal UserName As String, ByVal Message As String)
 'Last Modification: 05/08/2011
 'Writes the "PMSend" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -11714,6 +14293,11 @@ Public Sub WritePMSend(ByVal UserName As String, ByVal Message As String)
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePMSend de Protocol.bas")
 End Sub
 
 ''
@@ -11727,8 +14311,15 @@ Public Sub WritePMList()
 'Last Modification: 05/08/2011
 'Writes the "PMList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call outgoingData.WriteByte(ClientPacketID.PMList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePMList de Protocol.bas")
 End Sub
 
 ''
@@ -11742,8 +14333,15 @@ Public Sub WritePMDeleteList()
 'Last Modification: 05/08/2011
 'Writes the "PMDeleteList" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call outgoingData.WriteByte(ClientPacketID.PMDeleteList)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePMDeleteList de Protocol.bas")
 End Sub
 
 ''
@@ -11757,6 +14355,8 @@ Public Sub WritePMDeleteUser(ByVal UserName As String, ByVal PMIndex As Byte)
 'Last Modification: 05/08/2011
 'Writes the "PMDeleteUser" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -11772,6 +14372,11 @@ Public Sub WritePMDeleteUser(ByVal UserName As String, ByVal PMIndex As Byte)
         Call .WriteASCIIString(UserName)
         Call .WriteByte(PMIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePMDeleteUser de Protocol.bas")
 End Sub
 
 ''
@@ -11785,6 +14390,8 @@ Public Sub WritePMListUser(ByVal UserName As String, ByVal PMIndex As Byte)
 'Last Modification: 05/08/2011
 'Writes the "PMListUser" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     UserName = complexNameToSimple(UserName, True)
     
     With outgoingData
@@ -11800,6 +14407,11 @@ Public Sub WritePMListUser(ByVal UserName As String, ByVal PMIndex As Byte)
         Call .WriteASCIIString(UserName)
         Call .WriteByte(PMIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePMListUser de Protocol.bas")
 End Sub
 
 ''
@@ -11811,11 +14423,18 @@ Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal slot As Byte)
 'Last Modification: 22/03/2012
 'Writes the "MenuAction" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.MenuAction)
         Call .WriteInteger(iAction)
         Call .WriteByte(slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteMenuAction de Protocol.bas")
 End Sub
 
 Public Sub WriteTournamentParticipate()
@@ -11824,10 +14443,17 @@ Public Sub WriteTournamentParticipate()
 'Last Modification: 31/05/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Participar)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTournamentParticipate de Protocol.bas")
 End Sub
  
 Public Sub WriteRequestTournamentCompetitors()
@@ -11836,10 +14462,17 @@ Public Sub WriteRequestTournamentCompetitors()
 'Last Modification: 31/05/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestTournamentCompetitors)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestTournamentCompetitors de Protocol.bas")
 End Sub
  
 Public Sub WriteTournamentDisqualify(ByRef Participante As String)
@@ -11848,12 +14481,19 @@ Public Sub WriteTournamentDisqualify(ByRef Participante As String)
 'Last Modification: 31/05/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Descalificar)
         Call .WriteASCIIString(Participante)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTournamentDisqualify de Protocol.bas")
 End Sub
  
 Public Sub WriteTournamentFight(ByRef Participante1 As String, ByRef Participante2 As String, ByVal ArenaIndex As Integer)
@@ -11862,6 +14502,8 @@ Public Sub WriteTournamentFight(ByRef Participante1 As String, ByRef Participant
 'Last Modification: 31/05/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Pelea)
@@ -11870,6 +14512,11 @@ Public Sub WriteTournamentFight(ByRef Participante1 As String, ByRef Participant
         Call .WriteInteger(ArenaIndex)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTournamentFight de Protocol.bas")
 End Sub
  
 Public Sub WriteTorunamentCancel()
@@ -11878,11 +14525,18 @@ Public Sub WriteTorunamentCancel()
 'Last Modification: 31/05/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CerrarTorneo)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentCancel de Protocol.bas")
 End Sub
  
 Public Sub WriteTorunamentBegin()
@@ -11891,10 +14545,17 @@ Public Sub WriteTorunamentBegin()
 'Last Modification: 31/05/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.IniciarTorneo)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentBegin de Protocol.bas")
 End Sub
 
 Public Sub WriteTorunamentEdit_Flags(ByVal EditOption As Byte, ByVal NewValue As Byte)
@@ -11903,6 +14564,8 @@ Public Sub WriteTorunamentEdit_Flags(ByVal EditOption As Byte, ByVal NewValue As
 'Last Modification: 01/06/2012
 'Modify byte-base flags of tournament configuration
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'TODO_TORNEO:
 'ieMaxCompetitor
@@ -11917,6 +14580,11 @@ Public Sub WriteTorunamentEdit_Flags(ByVal EditOption As Byte, ByVal NewValue As
         Call .WriteByte(EditOption)
         Call .WriteByte(NewValue)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_Flags de Protocol.bas")
 End Sub
 
 Public Sub WriteTorunamentEdit_SaveConfig()
@@ -11925,12 +14593,19 @@ Public Sub WriteTorunamentEdit_SaveConfig()
 'Last Modification: 01/06/2012
 'Saves current tournament configuration
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.TorunamentEdit)
         Call .WriteByte(eTournamentEdit.ieSaveConfig)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_SaveConfig de Protocol.bas")
 End Sub
 
 Public Sub WriteTorunamentEdit_RequiredGold(ByVal Gold As Long)
@@ -11939,6 +14614,8 @@ Public Sub WriteTorunamentEdit_RequiredGold(ByVal Gold As Long)
 'Last Modification: 01/06/2012
 'Updates current required gold
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
@@ -11946,6 +14623,11 @@ Public Sub WriteTorunamentEdit_RequiredGold(ByVal Gold As Long)
         Call .WriteByte(eTournamentEdit.ieSaveConfig)
         Call .WriteLong(Gold)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_RequiredGold de Protocol.bas")
 End Sub
 
 Public Sub WriteTorunamentEdit_ForbiddenItems(ByVal NumItems As Byte, ByRef ItemList() As Integer)
@@ -11954,6 +14636,8 @@ Public Sub WriteTorunamentEdit_ForbiddenItems(ByVal NumItems As Byte, ByRef Item
 'Last Modification: 01/06/2012
 'Updates current forbidden items
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
@@ -11967,6 +14651,11 @@ Public Sub WriteTorunamentEdit_ForbiddenItems(ByVal NumItems As Byte, ByRef Item
             Call .WriteInteger(ItemList(lItem))
         Next lItem
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_ForbiddenItems de Protocol.bas")
 End Sub
 
 Public Sub WriteTorunamentEdit_PermitedClass(ByVal NumClases As Byte, ByRef ClassList() As Byte)
@@ -11975,6 +14664,8 @@ Public Sub WriteTorunamentEdit_PermitedClass(ByVal NumClases As Byte, ByRef Clas
 'Last Modification: 01/06/2012
 'Updates current Permited Classes
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
@@ -11988,6 +14679,11 @@ Public Sub WriteTorunamentEdit_PermitedClass(ByVal NumClases As Byte, ByRef Clas
             Call .WriteByte(ClassList(lClass))
         Next lClass
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_PermitedClass de Protocol.bas")
 End Sub
 
 Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
@@ -11996,6 +14692,8 @@ Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Intege
 'Last Modification: 01/06/2012
 'Updates current maps
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'TODO_TORNEO: EditOption
 'ieWaitingMap
@@ -12010,6 +14708,11 @@ Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Intege
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_Map de Protocol.bas")
 End Sub
 
 Public Sub WriteTorunamentEdit_Arena(ByVal ArenaIndex As Byte, ByVal Map As Integer, _
@@ -12019,6 +14722,8 @@ Public Sub WriteTorunamentEdit_Arena(ByVal ArenaIndex As Byte, ByVal Map As Inte
 'Last Modification: 01/06/2012
 'Updates current maps
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'TODO_TORNEO: EditOption
 'ieWaitingMap
@@ -12036,6 +14741,11 @@ Public Sub WriteTorunamentEdit_Arena(ByVal ArenaIndex As Byte, ByVal Map As Inte
         Call .WriteByte(User2_X)
         Call .WriteByte(User2_Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_Arena de Protocol.bas")
 End Sub
 
 ''
@@ -12090,6 +14800,8 @@ Private Sub HandleTournamentConfig()
 'Last Modification: 07/06/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buffer As New clsByteQueue
  
     'Copia el buffer.
@@ -12148,6 +14860,11 @@ Private Sub HandleTournamentConfig()
     ' Update screen
     frmTournament.UpdateConfig
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentConfig de Protocol.bas")
 End Sub
  
 Public Sub WriteRequestTournamentConfig()
@@ -12156,10 +14873,17 @@ Public Sub WriteRequestTournamentConfig()
 'Last Modification: 07/06/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestTournamentConfig)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestTournamentConfig de Protocol.bas")
 End Sub
 
 ''
@@ -12174,13 +14898,22 @@ Public Sub WriteHigherAdminsMessage(ByVal Message As String)
 'Last Modification: 03/30/12
 'Writes the "HigherAdminsMessage" message to the outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.HigherAdminsMessage)
         Call .WriteASCIIString(Message)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteHigherAdminsMessage de Protocol.bas")
 End Sub
 Public Sub WriteAccountLogin()
+On Error GoTo ErrHandler
+  
  
 '
 ' @ Conecta la cuenta
@@ -12207,9 +14940,16 @@ Public Sub WriteAccountLogin()
     #End If
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountLogin de Protocol.bas")
 End Sub
  
 Public Sub WriteAccountLoginChar()
+On Error GoTo ErrHandler
+  
  
 '
 ' @ Conecta un personaje de la cuenta.
@@ -12226,9 +14966,16 @@ Public Sub WriteAccountLoginChar()
  
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountLoginChar de Protocol.bas")
 End Sub
  
 Public Sub WriteAccountCreateChar()
+On Error GoTo ErrHandler
+  
  
 '
 ' @ Crea un personaje .
@@ -12253,9 +15000,16 @@ Public Sub WriteAccountCreateChar()
                  
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountCreateChar de Protocol.bas")
 End Sub
  
 Public Sub WriteAccountCreate()
+On Error GoTo ErrHandler
+  
  
 '
 ' @ Crea la cuenta.
@@ -12279,9 +15033,16 @@ Public Sub WriteAccountCreate()
         
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountCreate de Protocol.bas")
 End Sub
  
 Public Sub WriteAccountDeleteChar()
+On Error GoTo ErrHandler
+  
  
 '
 ' @ Borra un personaje.
@@ -12298,9 +15059,16 @@ Public Sub WriteAccountDeleteChar()
          Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountDeleteChar de Protocol.bas")
 End Sub
  
 Public Sub WriteAccountRecover()
+On Error GoTo ErrHandler
+  
  
 '
 ' @ Recupera cuenta *
@@ -12318,9 +15086,16 @@ Public Sub WriteAccountRecover()
         Call .WriteASCIIString(RandomClientToken)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountRecover de Protocol.bas")
 End Sub
 
 Public Sub WriteAccountChangePassword()
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.AccountChangePassword)
 
@@ -12335,6 +15110,11 @@ Public Sub WriteAccountChangePassword()
         Call .WriteASCIIString(AccountGetToken())
         Call .WriteASCIIString(RandomClientToken)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountChangePassword de Protocol.bas")
 End Sub
  
 Private Sub HandleAccountPersonaje()
@@ -12397,6 +15177,8 @@ Private Sub HandleAccountRemoveChar()
 'Remove a character from the account form.
 '***************************************************
 'Check if the packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -12409,12 +15191,19 @@ Private Sub HandleAccountRemoveChar()
         ' Close connection.
         Call frmMain.Disconnect
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountRemoveChar de Protocol.bas")
 End Sub
 
 Private Sub HandleAccountShow()
 '
 ' @ Muestra la cuenta.
 '
+On Error GoTo ErrHandler
+  
 Dim buffer As New clsByteQueue
  
 'Copia el buffer.
@@ -12445,9 +15234,16 @@ Call buffer.CopyBuffer(incomingData)
     'frmAccount.cmdLog.Enabled = CBool(Acc_Data.Acc_Char_Selected)
     frmAccount.Visible = True
     frmAccount.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountShow de Protocol.bas")
 End Sub
  
 Private Sub HandleAccountQuestion()
+On Error GoTo ErrHandler
+  
  
 '
 ' @ Recibe la pregunta y muestra el formulario.
@@ -12474,34 +15270,68 @@ buffer.ReadByte
 'Las cosas donde van. (?)
 Call incomingData.CopyBuffer(buffer)
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountQuestion de Protocol.bas")
 End Sub
 
 Public Sub WriteGuildDesafio(ByVal Guild_desafio As String)
     With outgoingData
+On Error GoTo ErrHandler
+  
         Call .WriteByte(ClientPacketID.Guild_desafio)
         Call .WriteASCIIString(Guild_desafio)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildDesafio de Protocol.bas")
 End Sub
 
 Public Sub WriteChatDesafio(ByVal Texto As String)
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.Chat_desafio)
         Call .WriteASCIIString(Texto)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChatDesafio de Protocol.bas")
 End Sub
-
+  
 Public Sub WriteCancel_desafio()
+On Error GoTo ErrHandler
     Call outgoingData.WriteByte(ClientPacketID.Cancel_desafio)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCancel_desafio de Protocol.bas")
 End Sub
 
 Public Sub WriteAccept_desafio()
     With outgoingData
+On Error GoTo ErrHandler
+  
         Call .WriteByte(ClientPacketID.Accept_desafio)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccept_desafio de Protocol.bas")
 End Sub
 
 Public Sub WriteEnviardatos_desafio(ByVal Oro As Long, ByVal Dead As Byte, ByVal Time As Byte, ByVal StarTime As Byte, _
 ByVal Mapa As Byte, ByVal Invisibilidad As Byte, ByVal Resucitar As Byte, ByVal Elementales As Byte)
+On Error GoTo ErrHandler
+  
     
     With outgoingData
         Call .WriteByte(ClientPacketID.Enviardatos_desafio)
@@ -12515,9 +15345,16 @@ ByVal Mapa As Byte, ByVal Invisibilidad As Byte, ByVal Resucitar As Byte, ByVal 
         Call .WriteByte(Resucitar)
         Call .WriteByte(Elementales)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteEnviardatos_desafio de Protocol.bas")
 End Sub
 
 Public Sub WriteGetPunishmentTypeList(ByRef userToPunish As String, ByVal punishmentType As Byte)
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GetPunishmentTypeList)
@@ -12525,13 +15362,20 @@ Public Sub WriteGetPunishmentTypeList(ByRef userToPunish As String, ByVal punish
         Call .WriteASCIIString(userToPunish)
     
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGetPunishmentTypeList de Protocol.bas")
 End Sub
 
 Public Sub HandleGetPunishmentTypeList()
+On Error GoTo ErrHandler
+  
     Dim amountOfTypes As Integer
     Dim amountOfRules As Integer
     
-    Dim I As Integer, J As Integer
+    Dim i As Integer, J As Integer
     Dim buffer As New clsByteQueue
  
     'Copia el buffer.
@@ -12549,11 +15393,11 @@ Public Sub HandleGetPunishmentTypeList()
                 
         ReDim ModPunishments.punishmentList(amountOfTypes)
         
-        For I = 0 To amountOfTypes
-            ModPunishments.punishmentList(I).ID = .ReadInteger()
-            ModPunishments.punishmentList(I).Name = .ReadASCIIString()
-            ModPunishments.punishmentList(I).BaseType = frmPunishmentAdm.punishmentType
-        Next I
+        For i = 0 To amountOfTypes
+            ModPunishments.punishmentList(i).ID = .ReadInteger()
+            ModPunishments.punishmentList(i).Name = .ReadASCIIString()
+            ModPunishments.punishmentList(i).BaseType = frmPunishmentAdm.punishmentType
+        Next i
         
         Call incomingData.CopyBuffer(buffer)
         
@@ -12561,12 +15405,24 @@ Public Sub HandleGetPunishmentTypeList()
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGetPunishmentTypeList de Protocol.bas")
 End Sub
 
 
 Private Sub HandleShowLoginScreen()
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     frmConnect.Show
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowLoginScreen de Protocol.bas")
 End Sub
 
 Private Sub HandleCloseForm()
@@ -12576,6 +15432,8 @@ Private Sub HandleCloseForm()
 'Last Modification: 07/11/2014
 'Close the specified form.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim sFormName As String
     Dim frmForm As Form
     Dim buffer As New clsByteQueue
@@ -12604,10 +15462,17 @@ Call buffer.CopyBuffer(incomingData)
             frmConnect.Visible = True
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCloseForm de Protocol.bas")
 End Sub
 
 
 Private Sub HandleEnableBerserker()
+On Error GoTo ErrHandler
+  
 
     If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -12619,10 +15484,17 @@ Private Sub HandleEnableBerserker()
     
     UserBersekerEnabled = incomingData.ReadBoolean
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEnableBerserker de Protocol.bas")
 End Sub
 
 
 Private Sub HandleStartLightTransition()
+On Error GoTo ErrHandler
+  
     If incomingData.length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -12671,13 +15543,25 @@ Private Sub HandleStartLightTransition()
         
     Debug.Print ("Current Light:" & currentLight.r & "," & currentLight.g & "," & currentLight.b)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleStartLightTransition de Protocol.bas")
 End Sub
 
 
 Public Sub WriteRequestPacketSaving()
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.RequestPacketSaving)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPacketSaving de Protocol.bas")
 End Sub
 
 Private Sub HandleMensajeDuelo()
@@ -12792,13 +15676,22 @@ On Error GoTo 0
 End Sub
 
 Public Sub WriteCancelarDuelo()
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.CancelarElDuelo)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCancelarDuelo de Protocol.bas")
 End Sub
 
 Public Sub WriteRetar(ByVal vs As Byte, ByVal Oro As Long, ByVal Drop As Boolean, ByVal Nick1 As String, _
                         Optional ByVal Nick2 As String, Optional ByVal Nick3 As String, _
                         Optional ByVal Resucitar As Boolean, Optional ByVal Nick4 As String, _
                         Optional ByVal Nick5 As String, Optional ByVal Nick6 As String, Optional ByVal Nick7 As String)
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Retar)
     Call outgoingData.WriteByte(vs)
     Call outgoingData.WriteLong(Oro)
@@ -12817,23 +15710,56 @@ Public Sub WriteRetar(ByVal vs As Byte, ByVal Oro As Long, ByVal Drop As Boolean
             End If
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRetar de Protocol.bas")
 End Sub
 
 Public Sub WriteDuelos()
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.Duelos)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDuelos de Protocol.bas")
 End Sub
 
 Public Sub WriteAceptarDuelo()
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.AceptarDuelo)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAceptarDuelo de Protocol.bas")
 End Sub
 
 Public Sub WriteRechazarDuelo()
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.RechazarDuelo)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRechazarDuelo de Protocol.bas")
 End Sub
 
 Public Sub HandleRetar()
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     frmDuelos.Show , frmMain
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRetar de Protocol.bas")
 End Sub
 
 Public Sub WriteDueloPublico()
@@ -12843,9 +15769,16 @@ Public Sub WriteDueloPublico()
 ' Date      : 20/08/2016
 ' Purpose   : Ingresa a la lista de duelos publicos.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.DueloPublico)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDueloPublico de Protocol.bas")
 End Sub
 
 Private Sub HandleOkDueloPublico()
@@ -12856,6 +15789,8 @@ Private Sub HandleOkDueloPublico()
 ' Purpose   : Abre la ventana de espera del duelo.
 '---------------------------------------------------------------------------------------
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
 
     If frmEsperandoDuelo.Visible = False Then
@@ -12863,6 +15798,11 @@ Private Sub HandleOkDueloPublico()
     Else
         Unload frmEsperandoDuelo
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOkDueloPublico de Protocol.bas")
 End Sub
 
 Public Sub WriteCancelarEspera()
@@ -12872,9 +15812,16 @@ Public Sub WriteCancelarEspera()
 ' Date      : 20/08/2016
 ' Purpose   : Cancela la espera de duelo.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.CancelarEspera)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCancelarEspera de Protocol.bas")
 End Sub
 
 
@@ -12884,6 +15831,8 @@ Private Sub HandleAccBankChangeSlot()
 'Creation Date: 21/08/2016
 'Actualiza el slot de la boveda de cuenta.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -12927,6 +15876,11 @@ Private Sub HandleAccBankChangeSlot()
             End If
         End With
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankChangeSlot de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankInit()
@@ -12935,7 +15889,9 @@ Private Sub HandleAccBankInit()
 'Last Modification: 21/08/06
 'Inicia la transaccion con la boveda de cuenta
 '***************************************************
-    Dim I As Long
+On Error GoTo ErrHandler
+  
+    Dim i As Long
     Dim AccBankGold As Long
     
     'Remove packet ID
@@ -12946,28 +15902,28 @@ Private Sub HandleAccBankInit()
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, AccBank(1))
+                                eMoveType.Target, AccBank(1))
 
     Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
-    For I = 1 To Inventario.MaxObjs
+    For i = 1 To Inventario.MaxObjs
         With Inventario
-            Call AccBank(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .GrhIndex(I), _
-                .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                .Valor(I), .ItemName(I), 0)
+            Call AccBank(1).SetItem(i, .ObjIndex(i), _
+                .Amount(i), .Equipped(i), .GrhIndex(i), _
+                .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                .Valor(i), .ItemName(i), 0)
         End With
-    Next I
+    Next i
     
-    For I = 1 To MAX_BANCOINVENTORY_SLOTS
-        With AccBankInventory(I)
-            Call AccBank(0).SetItem(I, .ObjIndex, _
+    For i = 1 To MAX_BANCOINVENTORY_SLOTS
+        With AccBankInventory(i)
+            Call AccBank(0).SetItem(i, .ObjIndex, _
                 .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0)
         End With
-    Next I
+    Next i
     
     'Set state and show form
     Comerciando = True
@@ -12976,6 +15932,11 @@ Private Sub HandleAccBankInit()
     
     frmBancoAcc.Show , frmMain
     If frmBancoAccPass.Visible = True Then Unload frmBancoAccPass
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankInit de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankExtractGold(ByVal Amount As Long)
@@ -12984,11 +15945,18 @@ Public Sub WriteAccBankExtractGold(ByVal Amount As Long)
 'Last Modification: 21/08/06
 'Solicita extraer Amount cantidad de oro de la boveda de cuenta
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.AccBankExtractGold)
         
         Call .WriteLong(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankExtractGold de Protocol.bas")
 End Sub
 
 
@@ -12998,11 +15966,18 @@ Public Sub WriteAccBankDepositGold(ByVal Amount As Long)
 'Last Modification: 21/08/06
 'Solicita depositar Amount cantidad de oro de la boveda de cuenta
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.AccBankDepositGold)
         
         Call .WriteLong(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankDepositGold de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
@@ -13011,12 +15986,19 @@ Public Sub WriteAccBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
 'Last Modification: 21/08/06
 'Solicita extraer uno o mas items de la boveda de cuenta
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.AccBankExtractItem)
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankExtractItem de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
@@ -13025,12 +16007,19 @@ Public Sub WriteAccBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
 'Last Modification: 21/08/06
 'Solicita depositar uno o mas items de la boveda de cuenta
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.AccBankDepositItem)
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankDeposit de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankUpdateGold()
@@ -13040,6 +16029,8 @@ Private Sub HandleAccBankUpdateGold()
 'Actualiza el oro de la boveda de cuenta
 '***************************************************
     'Check packet is complete
+On Error GoTo ErrHandler
+  
     If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -13052,6 +16043,11 @@ Private Sub HandleAccBankUpdateGold()
     If frmBancoAcc.Visible = False Then
         Unload frmBancoAcc
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankUpdateGold de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankStart(ByVal Password As String)
@@ -13060,8 +16056,15 @@ Public Sub WriteAccBankStart(ByVal Password As String)
 'Last Modification: 21/08/06
 'Solicita abrir la boveda de cuenta y envia la contraseña
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.AccBankStart)
     Call outgoingData.WriteASCIIString(Password)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankStart de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankEnd()
@@ -13070,7 +16073,14 @@ Public Sub WriteAccBankEnd()
 'Last Modification: 21/08/06
 'Envia la terminacion la transaccion con la boveda de cuenta
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.AccBankEnd)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankEnd de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankEnd()
@@ -13080,6 +16090,8 @@ Private Sub HandleAccBankEnd()
 'Termina la transaccion con la boveda de cuenta
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     Set AccBank(0) = Nothing
@@ -13089,6 +16101,11 @@ Private Sub HandleAccBankEnd()
     Unload frmBancoAccPass
     Unload frmBancoAccChangePass
     Comerciando = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankEnd de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankChangePass(ByVal Token As String, ByVal Password As String)
@@ -13097,9 +16114,16 @@ Public Sub WriteAccBankChangePass(ByVal Token As String, ByVal Password As Strin
 'Last Modification: 21/08/06
 'Cambia la contraseña de la boveda
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call outgoingData.WriteByte(ClientPacketID.AccBankChangePass)
     Call outgoingData.WriteASCIIString(Token)
     Call outgoingData.WriteASCIIString(Password)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankChangePass de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankRequestPass()
@@ -13109,9 +16133,16 @@ Private Sub HandleAccBankRequestPass()
 'Solicita la contraseña de la boveda
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call incomingData.ReadByte
     
     frmBancoAccPass.Show , frmMain
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankRequestPass de Protocol.bas")
 End Sub
 
 Public Sub WriteChangeMapInfoNoInmo(ByVal NoInmo As Boolean)
@@ -13120,12 +16151,19 @@ Public Sub WriteChangeMapInfoNoInmo(ByVal NoInmo As Boolean)
 'Last Modification: 09/09/2016
 'Envia un cambio a la posibilidad de usar inmovilizar en el mapa.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoNoInmo)
         
         Call .WriteBoolean(NoInmo)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoNoInmo de Protocol.bas")
 End Sub
 
 Public Sub WriteChangeMapInfoMismoBando(ByVal MismoBando As Boolean)
@@ -13134,12 +16172,19 @@ Public Sub WriteChangeMapInfoMismoBando(ByVal MismoBando As Boolean)
 'Last Modification: 09/09/2016
 'Envia un cambio a la posibilidad de que ciudadanos no ataquen armadas y criminales no ataquen caos en el mapa.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChangeMapInfoMismoBando)
         
         Call .WriteBoolean(MismoBando)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoMismoBando de Protocol.bas")
 End Sub
 
 Public Sub WriteFriendMessage(ByVal MessageType As Byte, ByVal FriendName As String, ByVal NameType As Byte, ByVal FriendIndex As Byte)
@@ -13148,6 +16193,8 @@ Public Sub WriteFriendMessage(ByVal MessageType As Byte, ByVal FriendName As Str
 'Last Modification: 18/09/2016
 'Envia el mensaje para el manejo de los amigos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With outgoingData
         Call .WriteByte(ClientPacketID.FriendMessage)
         Call .WriteByte(MessageType)
@@ -13159,6 +16206,11 @@ Public Sub WriteFriendMessage(ByVal MessageType As Byte, ByVal FriendName As Str
             Call .WriteByte(FriendIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteFriendMessage de Protocol.bas")
 End Sub
 
 Public Sub WriteFriendChat(ByVal chat As String, ByVal FriendAmount As Byte, ByRef FriendIndex() As Integer, ByRef FriendRoom() As Byte)
@@ -13167,18 +16219,25 @@ Public Sub WriteFriendChat(ByVal chat As String, ByVal FriendAmount As Byte, ByR
 'Last Modification: 18/09/2016
 'Envia un mensaje a los amigos de la sala.
 '***************************************************
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     With outgoingData
         Call .WriteByte(ClientPacketID.FriendChat)
         Call .WriteByte(FriendAmount)
         Call .WriteASCIIString(chat)
         
-        For I = 1 To FriendAmount
-            Call .WriteInteger(FriendIndex(I))
-            Call .WriteByte(FriendRoom(I))
-        Next I
+        For i = 1 To FriendAmount
+            Call .WriteInteger(FriendIndex(i))
+            Call .WriteByte(FriendRoom(i))
+        Next i
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteFriendChat de Protocol.bas")
 End Sub
 
 Private Sub HandleSendFriendChat()
@@ -13188,6 +16247,8 @@ Private Sub HandleSendFriendChat()
 'Recibe un mensaje de chat de amigos
 'PD: Yo no tengo amigos :(
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Room As Byte
     Dim FriendIndex As Integer
@@ -13216,6 +16277,17 @@ Private Sub HandleSendFriendChat()
     End If
     
     Call ChatRoom(Room).AddChat(FriendIndex, chat)
+    
+    If frmAmigos.Visible = False Then
+        If ChatRoom(Room).ActiveRoom = False Then
+            If AmigosNuevoMensaje = 0 Then frmMain.ToggleBotonGrupo
+            AmigosNuevoMensaje = 1
+        End If
+    End If
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendFriendChat de Protocol.bas")
 End Sub
 
 Private Sub HandleFriendRetires()
@@ -13224,6 +16296,8 @@ Private Sub HandleFriendRetires()
 'Last Modification: 18/09/2016
 'El amigo se retira de la sala
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     'Check if the packet is complete
     If incomingData.length < 4 Then
@@ -13253,6 +16327,11 @@ Private Sub HandleFriendRetires()
     Else
         Call FriendLeavesChat(FriendIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleFriendRetires de Protocol.bas")
 End Sub
 
 Public Sub WriteAddToRoom(ByVal Room As Byte, ByVal NewFriendIndex As Byte, ByVal FriendAmount As Byte, _
@@ -13262,7 +16341,9 @@ Public Sub WriteAddToRoom(ByVal Room As Byte, ByVal NewFriendIndex As Byte, ByVa
 'Last Modification: 18/09/2016
 'Agrega a un usuario a la sala y le envia toda la informacion necesaria.
 '***************************************************
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     With outgoingData
         Call .WriteByte(ClientPacketID.AddToRoom)
@@ -13271,13 +16352,18 @@ Public Sub WriteAddToRoom(ByVal Room As Byte, ByVal NewFriendIndex As Byte, ByVa
         Call .WriteByte(FriendAmount)
         
         If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                Call .WriteInteger(FriendIndex(I))
-                Call .WriteByte(FriendRoom(I))
-                Call .WriteASCIIString(FriendName(I))
-            Next I
+            For i = 1 To FriendAmount
+                Call .WriteInteger(FriendIndex(i))
+                Call .WriteByte(FriendRoom(i))
+                Call .WriteASCIIString(FriendName(i))
+            Next i
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAddToRoom de Protocol.bas")
 End Sub
 
 Private Sub HandleSendRoom()
@@ -13286,6 +16372,8 @@ Private Sub HandleSendRoom()
 'Last Modification: 18/09/2016
 'Ingresa a una nueva sala y la crea.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Room As Byte
     Dim OwnerRoom As Byte
     Dim OwnerIndex As Integer
@@ -13295,7 +16383,7 @@ Private Sub HandleSendRoom()
     Dim FriendRoom() As Byte
     Dim FriendName() As String
     Dim RepeatedRoom As Boolean
-    Dim I As Byte
+    Dim i As Byte
     Dim buffer As New clsByteQueue
  
     'Copia el buffer.
@@ -13314,12 +16402,12 @@ Private Sub HandleSendRoom()
         ReDim FriendRoom(1 To FriendAmount) As Byte
         ReDim FriendName(1 To FriendAmount) As String
         
-        For I = 1 To FriendAmount
-            FriendIndex(I) = buffer.ReadInteger
-            FriendRoom(I) = buffer.ReadByte
-            FriendName(I) = buffer.ReadASCIIString
-            If FriendIndex(I) = UserIndex Then RepeatedRoom = True
-        Next I
+        For i = 1 To FriendAmount
+            FriendIndex(i) = buffer.ReadInteger
+            FriendRoom(i) = buffer.ReadByte
+            FriendName(i) = buffer.ReadASCIIString
+            If FriendIndex(i) = UserIndex Then RepeatedRoom = True
+        Next i
     Else
         Room = SingleChatIndex(OwnerName)
         
@@ -13351,6 +16439,11 @@ Private Sub HandleSendRoom()
         FriendRoom(FriendAmount) = OwnerRoom
         Call WriteSendOwnRoom(Room, FriendAmount, FriendIndex, FriendRoom)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendRoom de Protocol.bas")
 End Sub
 
 Public Sub WriteSendOwnRoom(ByVal Room As Byte, ByVal FriendAmount As Byte, ByRef FriendIndex() As Integer, ByRef FriendRoom() As Byte)
@@ -13359,7 +16452,9 @@ Public Sub WriteSendOwnRoom(ByVal Room As Byte, ByVal FriendAmount As Byte, ByRe
 'Last Modification: 18/09/2016
 'Envia la sala relativa a las salas de los demas participantes.
 '***************************************************
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     With outgoingData
         Call .WriteByte(ClientPacketID.SendOwnRoom)
@@ -13367,12 +16462,17 @@ Public Sub WriteSendOwnRoom(ByVal Room As Byte, ByVal FriendAmount As Byte, ByRe
         Call .WriteByte(FriendAmount)
         
         If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                Call .WriteInteger(FriendIndex(I))
-                Call .WriteByte(FriendRoom(I))
-            Next I
+            For i = 1 To FriendAmount
+                Call .WriteInteger(FriendIndex(i))
+                Call .WriteByte(FriendRoom(i))
+            Next i
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSendOwnRoom de Protocol.bas")
 End Sub
 
 Private Sub HandleFriendEnters()
@@ -13381,6 +16481,8 @@ Private Sub HandleFriendEnters()
 'Last Modification: 18/09/2016
 'Un usuario ingresa a la sala de chat.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -13415,8 +16517,15 @@ Private Sub HandleFriendEnters()
         Call WriteWrongChat(FriendIndex)
         Exit Sub
     End If
-
+    
+    If ChatRoom(Room).FriendAmount > RoomMaxFriends Then Exit Sub
+    
     Call ChatRoom(Room).AddFriend(FriendIndex, FriendRoom, FriendName)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleFriendEnters de Protocol.bas")
 End Sub
 
 Private Sub HandleSendFriend()
@@ -13425,6 +16534,8 @@ Private Sub HandleSendFriend()
 'Last Modification: 18/09/2016
 'Recibe el amigo para agregar a la lista.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim buffer As New clsByteQueue
  
 'Copia el buffer.
@@ -13447,6 +16558,11 @@ Call buffer.CopyBuffer(incomingData)
     If FriendIndex > 0 Then
         Call AgregarAmigo(FriendIndex, FriendName, FriendState)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendFriend de Protocol.bas")
 End Sub
 
 Private Sub HandleSetOnlineFriend()
@@ -13455,6 +16571,8 @@ Private Sub HandleSetOnlineFriend()
 'Last Modification: 18/09/2016
 'Setea si el amigo esta online u offline.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim FriendIndex As Byte
     Dim Online As Boolean
     
@@ -13471,6 +16589,11 @@ Private Sub HandleSetOnlineFriend()
     If FriendIndex > 0 And FriendIndex <= UBound(Amigos) Then
         Call SetOnlineStateFriend(FriendIndex, Online)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSetOnlineFriend de Protocol.bas")
 End Sub
 
 Public Sub WriteLeaveChat(ByVal Room As Byte, ByVal FriendAmount As Byte, ByRef FriendIndex() As Integer, ByRef FriendRoom() As Byte)
@@ -13479,7 +16602,9 @@ Public Sub WriteLeaveChat(ByVal Room As Byte, ByVal FriendAmount As Byte, ByRef 
 'Last Modification: 18/09/2016
 'Envia la sala relativa a las salas de los demas participantes.
 '***************************************************
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     With outgoingData
         Call .WriteByte(ClientPacketID.LeaveChat)
@@ -13487,12 +16612,17 @@ Public Sub WriteLeaveChat(ByVal Room As Byte, ByVal FriendAmount As Byte, ByRef 
         Call .WriteByte(FriendAmount)
         
         If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                Call .WriteInteger(FriendIndex(I))
-                Call .WriteByte(FriendRoom(I))
-            Next I
+            For i = 1 To FriendAmount
+                Call .WriteInteger(FriendIndex(i))
+                Call .WriteByte(FriendRoom(i))
+            Next i
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLeaveChat de Protocol.bas")
 End Sub
 
 Public Sub WriteWrongChat(ByVal FriendIndex As Integer)
@@ -13501,12 +16631,19 @@ Public Sub WriteWrongChat(ByVal FriendIndex As Integer)
 'Last Modification: 18/09/2016
 'El mensaje fue enviado a un usuario anterior, asi que hay que avisarle que esta mal.
 '***************************************************
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     With outgoingData
         Call .WriteByte(ClientPacketID.WrongChat)
         Call .WriteInteger(FriendIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWrongChat de Protocol.bas")
 End Sub
 
 Private Sub HandleRemoveFriend()
@@ -13515,6 +16652,8 @@ Private Sub HandleRemoveFriend()
 'Last Modification: 18/09/2016
 'Remueve al amigo de la lista.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -13533,6 +16672,11 @@ Private Sub HandleRemoveFriend()
         Call RemoverAmigo(FriendIndex, FriendState)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRemoveFriend de Protocol.bas")
 End Sub
 
 Public Sub WriteChangeProfileName(ByVal Name As String)
@@ -13541,12 +16685,19 @@ Public Sub WriteChangeProfileName(ByVal Name As String)
 'Last Modification: 18/09/2016
 'Envia un nuevo nombre de perfil.
 '***************************************************
-    Dim I As Byte
+On Error GoTo ErrHandler
+  
+    Dim i As Byte
     
     With outgoingData
         Call .WriteByte(ClientPacketID.ChangeProfileName)
         Call .WriteASCIIString(Name)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeProfileName de Protocol.bas")
 End Sub
 
 Private Sub HandleUpdateProfileName()
@@ -13555,6 +16706,8 @@ Private Sub HandleUpdateProfileName()
 'Last Modification: 18/09/2016
 'Recibe el nombre de perfil de un amigo o el suyo.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim FriendIndex As Byte
     Dim Name As String
     Dim MyFriendIndex As Byte
@@ -13591,6 +16744,11 @@ Private Sub HandleUpdateProfileName()
             Call UpdateFriendProfile(MyFriendIndex, Name, FriendUserIndex)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateProfileName de Protocol.bas")
 End Sub
 
 Public Sub WriteSpawnBoss(ByVal BossID As String)
@@ -13599,6 +16757,8 @@ Public Sub WriteSpawnBoss(ByVal BossID As String)
 'Last Modification: 09/12/2016
 'Envia el número del boss a invocar.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Val(BossID) < 1 Or Val(BossID) > 255 Then Exit Sub
     
     With outgoingData
@@ -13606,4 +16766,9 @@ Public Sub WriteSpawnBoss(ByVal BossID As String)
         Call .WriteByte(eGMCommands.SpawnBoss)
         Call .WriteByte(Val(BossID))
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnBoss de Protocol.bas")
 End Sub

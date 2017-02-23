@@ -69,6 +69,8 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
+On Error GoTo ErrHandler
+  
     clsFormulario.Initialize Me
     
     Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonAmigosTic.jpg")
@@ -81,9 +83,16 @@ Private Sub Form_Load()
     imgUser.Picture = Tac
     imgPerfil.Picture = Tic
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmAmigosAgregar.frm")
 End Sub
 
 Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -100,35 +109,68 @@ Sub LoadButtons()
     Call cBotonCerrar.Initialize(imgSalir, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAmigosAgregar.frm")
 End Sub
 
 Private Sub imgAgregar_Click()
     If txtNombre.text = vbNullString Then
+On Error GoTo ErrHandler
+  
         Call MsgBox("Debes ingresar el nombre de usuario o de perfil de tu amigo.")
         Exit Sub
     End If
     Call WriteFriendMessage(0, Left(txtNombre.text, 30), AddType, 0)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAgregar_Click de frmAmigosAgregar.frm")
 End Sub
 
 Private Sub imgPerfil_Click()
     If AddType = 1 Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     imgPerfil.Picture = Tac
     imgUser.Picture = Tic
     AddType = 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgPerfil_Click de frmAmigosAgregar.frm")
 End Sub
 
 Private Sub imgSalir_Click()
     Unload Me
+On Error GoTo ErrHandler
+  
     frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSalir_Click de frmAmigosAgregar.frm")
 End Sub
 
 Private Sub imgUser_Click()
     If AddType = 0 Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     imgPerfil.Picture = Tic
     imgUser.Picture = Tac
     AddType = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgUser_Click de frmAmigosAgregar.frm")
 End Sub
 
 Private Sub txtNombre_Change()

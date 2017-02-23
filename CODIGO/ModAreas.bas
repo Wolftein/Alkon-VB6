@@ -40,6 +40,8 @@ Public MinLimiteY As Integer
 Public MaxLimiteY As Integer
 
 Public Sub CambioDeArea(ByVal x As Byte, ByVal y As Byte)
+On Error GoTo ErrHandler
+  
     Dim loopX As Long, loopY As Long
     
     MinLimiteX = (x \ 9 - 1) * 9
@@ -67,4 +69,9 @@ Public Sub CambioDeArea(ByVal x As Byte, ByVal y As Byte)
     Next loopX
     
     Call RefreshAllChars
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CambioDeArea de ModAreas.bas")
 End Sub

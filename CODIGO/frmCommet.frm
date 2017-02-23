@@ -117,14 +117,23 @@ End Enum
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
 
     Call LoadBackGround
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCommet.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -142,6 +151,11 @@ Private Sub LoadButtons()
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarSolicitud.jpg", _
                                     GrhPath & "BotonCerrarRolloverSolicitud.jpg", _
                                     GrhPath & "BotonCerrarClickSolicitud.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmCommet.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -157,13 +171,22 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmCommet.frm")
 End Sub
 
 Private Sub imgEnviar_Click()
 
-    If Text1 = "" Then
+On Error GoTo ErrHandler
+  
+    If text1 = "" Then
         If T = PAZ Or T = ALIANZA Then
             MsgBox "Debes redactar un mensaje solicitando la paz o alianza al líder de " & Nombre
         Else
@@ -174,22 +197,22 @@ Private Sub imgEnviar_Click()
     End If
     
     If T = PAZ Then
-        Call WriteGuildOfferPeace(Nombre, Replace(Text1, vbCrLf, "º"))
+        Call WriteGuildOfferPeace(Nombre, Replace(text1, vbCrLf, "º"))
         
     ElseIf T = ALIANZA Then
-        Call WriteGuildOfferAlliance(Nombre, Replace(Text1, vbCrLf, "º"))
+        Call WriteGuildOfferAlliance(Nombre, Replace(text1, vbCrLf, "º"))
         
     ElseIf T = RECHAZOPJ Then
-        Call WriteGuildRejectNewMember(Nombre, Replace(Replace(Text1.Text, ",", " "), vbCrLf, " "))
+        Call WriteGuildRejectNewMember(Nombre, Replace(Replace(text1.text, ",", " "), vbCrLf, " "))
         'Sacamos el char de la lista de aspirantes
-        Dim i As Long
+        Dim I As Long
         
-        For i = 0 To frmGuildLeader.solicitudes.ListCount - 1
-            If frmGuildLeader.solicitudes.List(i) = Nombre Then
-                frmGuildLeader.solicitudes.RemoveItem i
+        For I = 0 To frmGuildLeader.solicitudes.ListCount - 1
+            If frmGuildLeader.solicitudes.List(I) = Nombre Then
+                frmGuildLeader.solicitudes.RemoveItem I
                 Exit For
             End If
-        Next i
+        Next I
         
         Me.Hide
         Unload frmCharInfo
@@ -198,14 +221,27 @@ Private Sub imgEnviar_Click()
     Call WriteRequestGuildLeaderInfo
     CerrarVentana
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEnviar_Click de frmCommet.frm")
 End Sub
-
+  
 Private Sub Text1_Change()
-    If Len(Text1.Text) > MAX_PROPOSAL_LENGTH Then _
-        Text1.Text = Left$(Text1.Text, MAX_PROPOSAL_LENGTH)
+On Error GoTo ErrHandler
+    If Len(text1.text) > MAX_PROPOSAL_LENGTH Then _
+        text1.text = Left$(text1.text, MAX_PROPOSAL_LENGTH)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Text1_Change de frmCommet.frm")
 End Sub
 
 Private Sub LoadBackGround()
+On Error GoTo ErrHandler
+  
 
     Select Case T
         Case TIPO.ALIANZA
@@ -219,6 +255,11 @@ Private Sub LoadBackGround()
             
     End Select
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadBackGround de frmCommet.frm")
 End Sub
 
 Private Sub Text1_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

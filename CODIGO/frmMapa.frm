@@ -159,6 +159,8 @@ End Sub
 
 Private Sub Form_Load()
     
+On Error GoTo ErrHandler
+  
 Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -174,9 +176,16 @@ Set clsFormulario = New clsFormMovementManager
     Call LoadButtons
     
     Call BotonGeneral.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMapa.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -206,6 +215,11 @@ Private Sub LoadButtons()
     Me.Picture = LoadPicture(GrhPath & "VentanaMapa.jpg")
     imgMostrar.Picture = BotonTac
     Me.Icon = frmMain.Icon
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmMapa.frm")
 End Sub
 
 Private Sub imgMapaGeneral_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -217,12 +231,19 @@ Private Sub imgMapaDungeon_MouseMove(Button As Integer, Shift As Integer, X As S
 End Sub
 
 Private Sub imgMapaDungeon_Click()
+On Error GoTo ErrHandler
+  
     If MapaGrafico.GetMapType = 1 Then Exit Sub
     MapaGrafico.SetMapType = 1
     Call InicializarMapa(1)
     Call MapaGrafico.RenderMap
     Call BotonGeneral.EnableButton(True)
     Call BotonDungeon.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgMapaDungeon_Click de frmMapa.frm")
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -234,6 +255,8 @@ Private Sub picMapa_MouseMove(Button As Integer, Shift As Integer, X As Single, 
 End Sub
 
 Private Sub imgMostrar_Click()
+On Error GoTo ErrHandler
+  
     If MapaGrafico.GetVerNumeros = 0 Then
         imgMostrar.Picture = BotonTac
         MapaGrafico.SetVerNumeros = 1
@@ -241,18 +264,32 @@ Private Sub imgMostrar_Click()
         imgMostrar.Picture = BotonTic
         MapaGrafico.SetVerNumeros = 0
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgMostrar_Click de frmMapa.frm")
 End Sub
 
 Private Sub imgMapaGeneral_Click()
+On Error GoTo ErrHandler
+  
     If MapaGrafico.GetMapType = 0 Then Exit Sub
     MapaGrafico.SetMapType = 0
     Call InicializarMapa(0)
     Call MapaGrafico.RenderMap
     Call BotonGeneral.EnableButton(False)
     Call BotonDungeon.EnableButton(True)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgMapaGeneral_Click de frmMapa.frm")
 End Sub
 
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+On Error GoTo ErrHandler
+  
     Select Case KeyCode
         Case vbKeyUp
             Call MapaGrafico.DoScroll(1)
@@ -263,12 +300,24 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         Case vbKeyLeft
             Call MapaGrafico.DoScroll(4)
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_KeyUp de frmMapa.frm")
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
+On Error GoTo ErrHandler
+  
     timerDrawMap.Enabled = False
     Set MapaGrafico = Nothing
     OnFocus = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmMapa.frm")
 End Sub
 
 Private Sub imgCerrar_Click()

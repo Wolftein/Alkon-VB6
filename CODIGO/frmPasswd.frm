@@ -206,6 +206,8 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Function CheckDatos() As Boolean
+On Error GoTo ErrHandler
+  
 
 If txtPasswd.Text <> txtPasswdCheck.Text Then
     MsgBox "Los passwords que tipeo no coinciden, por favor vuelva a ingresarlos."
@@ -214,10 +216,17 @@ End If
 
 CheckDatos = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckDatos de frmPasswd.frm")
 End Function
 
 Private Sub Command1_Click()
 
+On Error GoTo ErrHandler
+  
 If CheckDatos() Then
 #If SeguridadAlkon Then
     UserPassword = md5.GetMD5String(txtPasswd.Text)
@@ -252,10 +261,17 @@ If CheckDatos() Then
     End If
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmPasswd.frm")
 End Sub
 
 Private Sub Command2_Click()
     EstadoLogin = E_MODO.Dados
     Unload Me
+On Error GoTo ErrHandler
+  
 End Sub
 

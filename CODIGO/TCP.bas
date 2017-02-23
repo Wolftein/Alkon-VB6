@@ -43,6 +43,8 @@ Public Warping As Boolean
 Public OrigenSkills As eOrigenSkills
 
 Public Function PuedoQuitarFoco() As Boolean
+On Error GoTo ErrHandler
+  
 PuedoQuitarFoco = True
 'PuedoQuitarFoco = Not frmEstadisticas.Visible And _
 '                 Not frmGuildAdm.Visible And _
@@ -56,9 +58,16 @@ PuedoQuitarFoco = True
 '                 Not frmCommet.Visible And _
 '                 Not frmPeaceProp.Visible
 '
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedoQuitarFoco de TCP.bas")
 End Function
 
 Sub Login()
+On Error GoTo ErrHandler
+  
 
 
     If EstadoLogin = E_MODO.Normal Then
@@ -95,4 +104,9 @@ Sub Login()
     DoEvents
     
     Call FlushBuffer
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Login de TCP.bas")
 End Sub

@@ -100,15 +100,24 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
      Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCantidad.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCantidad.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
 
     Dim GrhPath As String
     
@@ -127,6 +136,11 @@ Private Sub LoadButtons()
                                         GrhPath & "BotonTirarTodoRollover.jpg", _
                                         GrhPath & "BotonTirarTodoClick.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmCantidad.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -134,17 +148,25 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgTirar_Click()
-    If LenB(txtCantidad.Text) > 0 Then
-        If Not IsNumeric(txtCantidad.Text) Then Exit Sub  'Should never happen
-        
-        Call WriteDrop(Inventario.SelectedItem, frmCantidad.txtCantidad.Text)
-        frmCantidad.txtCantidad.Text = ""
+On Error GoTo ErrHandler
+  
+    If LenB(txtCantidad.text) > 0 Then
+        If Not IsNumeric(txtCantidad.text) Then Exit Sub  'Should never happen
+        Call WriteDrop(Inventario.SelectedItem, frmCantidad.txtCantidad.text)
+        frmCantidad.txtCantidad.text = ""
     End If
     
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTirar_Click de frmCantidad.frm")
 End Sub
 
 Private Sub imgTirarTodo_Click()
+On Error GoTo ErrHandler
+  
     If Inventario.SelectedItem = 0 Then Exit Sub
     
     If Inventario.SelectedItem <> FLAGORO Then
@@ -160,36 +182,49 @@ Private Sub imgTirarTodo_Click()
         End If
     End If
 
-    frmCantidad.txtCantidad.Text = ""
+    frmCantidad.txtCantidad.text = ""
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTirarTodo_Click de frmCantidad.frm")
 End Sub
 
 Private Sub txtCantidad_Change()
 On Error GoTo ErrHandler
-    If Val(txtCantidad.Text) < 0 Then
-        txtCantidad.Text = "1"
+    If Val(txtCantidad.text) < 0 Then
+        txtCantidad.text = "1"
     End If
     
-    If Val(txtCantidad.Text) > MAX_INVENTORY_OBJS Then
-        txtCantidad.Text = "10000"
+    If Val(txtCantidad.text) > MAX_INVENTORY_OBJS Then
+        txtCantidad.text = "10000"
     End If
     
     Exit Sub
     
 ErrHandler:
     'If we got here the user may have pasted (Shift + Insert) a REALLY large number, causing an overflow, so we set amount back to 1
-    txtCantidad.Text = "1"
+    txtCantidad.text = "1"
 End Sub
 
 Private Sub txtCantidad_KeyPress(KeyAscii As Integer)
+On Error GoTo ErrHandler
+  
     If (KeyAscii <> 8) Then
         If (KeyAscii < 48 Or KeyAscii > 57) Then
             KeyAscii = 0
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtCantidad_KeyPress de frmCantidad.frm")
 End Sub
 
 Private Sub txtCantidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
+  
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -197,6 +232,13 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmCantidad.frm")
 End Sub

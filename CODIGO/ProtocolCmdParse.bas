@@ -37,6 +37,8 @@ Public Sub AuxWriteWhisper(ByVal UserName As String, ByVal Mensaje As String)
 'Last Modification: 03/12/2010
 '03/12/2010: Enanoh - Ahora se envía el nick en vez del index del usuario.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If LenB(UserName) = 0 Then Exit Sub
     
     
@@ -48,6 +50,11 @@ Public Sub AuxWriteWhisper(ByVal UserName As String, ByVal Mensaje As String)
     
     Call WriteWhisper(UserName, Mensaje)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AuxWriteWhisper de ProtocolCmdParse.bas")
 End Sub
 
 ''
@@ -65,6 +72,8 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
 '16/11/2009: ZaMa - Ahora el /ct admite radio
 '18/09/2010: ZaMa - Agrego el comando /mod username vida xxx
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim TmpArgos() As String
     
     Dim Comando As String
@@ -1839,6 +1848,11 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
         ' Hablar
         Call WriteTalk(RawCommand)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ParseUserCommand de ProtocolCmdParse.bas")
 End Sub
 
 ''
@@ -1860,7 +1874,14 @@ Public Sub ShowConsoleMsg(ByVal Message As String, Optional ByVal red As Integer
 'Last Modification: 01/03/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call AddtoRichTextBox(frmMain.RecTxt(0), Message, red, green, blue, bold, italic, , eeMessageType)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowConsoleMsg de ProtocolCmdParse.bas")
 End Sub
 
 ''
@@ -1875,6 +1896,8 @@ Public Function ValidNumber(ByVal Numero As String, ByVal TIPO As eNumber_Types)
 'Last Modification: 01/06/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Minimo As Long
     Dim Maximo As Long
     
@@ -1901,6 +1924,11 @@ Public Function ValidNumber(ByVal Numero As String, ByVal TIPO As eNumber_Types)
     
     If Val(Numero) >= Minimo And Val(Numero) <= Maximo Then _
         ValidNumber = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidNumber de ProtocolCmdParse.bas")
 End Function
 
 ''
@@ -1914,6 +1942,8 @@ Private Function validipv4str(ByVal Ip As String) As Boolean
 'Last Modification: 01/06/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim tmpArr() As String
     
     tmpArr = Split(Ip, ".")
@@ -1928,6 +1958,11 @@ Private Function validipv4str(ByVal Ip As String) As Boolean
         Exit Function
     
     validipv4str = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function validipv4str de ProtocolCmdParse.bas")
 End Function
 
 ''
@@ -1944,6 +1979,8 @@ Private Function str2ipv4l(ByVal Ip As String) As Byte()
 'Otherwise, the default is a Variant or Array of Variants, that slows down
 'the function
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim tmpArr() As String
     Dim bArr(3) As Byte
     
@@ -1955,6 +1992,11 @@ Private Function str2ipv4l(ByVal Ip As String) As Byte()
     bArr(3) = CByte(tmpArr(3))
 
     str2ipv4l = bArr
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function str2ipv4l de ProtocolCmdParse.bas")
 End Function
 
 ''
@@ -1973,6 +2015,8 @@ Private Function AEMAILSplit(ByRef text As String) As String()
 'Otherwise, the default is a Variant or Array of Variants, that slows down
 'the function
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim tmpArr(0 To 1) As String
     Dim Pos As Byte
     
@@ -1986,4 +2030,9 @@ Private Function AEMAILSplit(ByRef text As String) As String()
     End If
     
     AEMAILSplit = tmpArr
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AEMAILSplit de ProtocolCmdParse.bas")
 End Function

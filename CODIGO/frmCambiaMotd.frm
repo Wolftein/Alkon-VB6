@@ -167,15 +167,24 @@ Private yCursiva As Byte
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirGraficos & "VentanaCambioMOTD.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCambiaMotd.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -231,6 +240,11 @@ Private Sub LoadButtons()
                                     
     Set picNegrita = LoadPicture(DirGraficos & "OpcionPrendidaN.jpg")
     Set picCursiva = LoadPicture(DirGraficos & "OpcionPrendidaC.jpg")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmCambiaMotd.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -238,64 +252,80 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgAceptar_Click()
+On Error GoTo ErrHandler
+  
     Dim T() As String
-    Dim i As Long, N As Long, Pos As Long
+    Dim I As Long, N As Long, Pos As Long
     
-    If Len(txtMotd.Text) >= 2 Then
-        If Right$(txtMotd.Text, 2) = vbCrLf Then txtMotd.Text = Left$(txtMotd.Text, Len(txtMotd.Text) - 2)
+    If Len(txtMotd.text) >= 2 Then
+        If Right$(txtMotd.text, 2) = vbCrLf Then txtMotd.text = Left$(txtMotd.text, Len(txtMotd.text) - 2)
     End If
     
-    T = Split(txtMotd.Text, vbCrLf)
+    T = Split(txtMotd.text, vbCrLf)
     
-    For i = LBound(T) To UBound(T)
+    For I = LBound(T) To UBound(T)
         N = 0
-        Pos = InStr(1, T(i), "~")
-        Do While Pos > 0 And Pos < Len(T(i))
+        Pos = InStr(1, T(I), "~")
+        Do While Pos > 0 And Pos < Len(T(I))
             N = N + 1
-            Pos = InStr(Pos + 1, T(i), "~")
+            Pos = InStr(Pos + 1, T(I), "~")
         Loop
         If N <> 5 Then
-            MsgBox "Error en el formato de la linea " & i + 1 & "."
+            MsgBox "Error en el formato de la linea " & I + 1 & "."
             Exit Sub
         End If
-    Next i
+    Next I
     
-    Call WriteSetMOTD(txtMotd.Text)
+    Call WriteSetMOTD(txtMotd.text)
     CerrarVentana
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmCambiaMotd.frm")
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmCambiaMotd.frm")
 End Sub
 
 Private Sub imgAmarillo_Click()
-    txtMotd.Text = txtMotd & "~244~244~0~" & CStr(yNegrita) & "~" & CStr(yCursiva)
+    txtMotd.text = txtMotd & "~244~244~0~" & CStr(yNegrita) & "~" & CStr(yCursiva)
 End Sub
 
 Private Sub imgAzul_Click()
-    txtMotd.Text = txtMotd & "~50~70~250~" & CStr(yNegrita) & "~" & CStr(yCursiva)
+    txtMotd.text = txtMotd & "~50~70~250~" & CStr(yNegrita) & "~" & CStr(yCursiva)
 End Sub
 
 Private Sub imgBlanco_Click()
-    txtMotd.Text = txtMotd & "~255~255~255~" & CStr(yNegrita) & "~" & CStr(yCursiva)
+    txtMotd.text = txtMotd & "~255~255~255~" & CStr(yNegrita) & "~" & CStr(yCursiva)
 End Sub
 
 Private Sub imgGris_Click()
-    txtMotd.Text = txtMotd & "~157~157~157~" & CStr(yNegrita) & "~" & CStr(yCursiva)
+    txtMotd.text = txtMotd & "~157~157~157~" & CStr(yNegrita) & "~" & CStr(yCursiva)
 End Sub
 
 Private Sub imgMarron_Click()
-    txtMotd.Text = txtMotd & "~97~58~31~" & CStr(yNegrita) & "~" & CStr(yCursiva)
+    txtMotd.text = txtMotd & "~97~58~31~" & CStr(yNegrita) & "~" & CStr(yCursiva)
 End Sub
 
 Private Sub imgMorado_Click()
-    txtMotd.Text = txtMotd & "~128~0~128~" & CStr(yNegrita) & "~" & CStr(yCursiva)
+    txtMotd.text = txtMotd & "~128~0~128~" & CStr(yNegrita) & "~" & CStr(yCursiva)
 End Sub
 
 Private Sub imgOptCursiva_Click(Index As Integer)
     
+On Error GoTo ErrHandler
+  
     If yCursiva = 0 Then
         imgOptCursiva(0).Picture = picCursiva
         yCursiva = 1
@@ -304,6 +334,11 @@ Private Sub imgOptCursiva_Click(Index As Integer)
         yCursiva = 0
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgOptCursiva_Click de frmCambiaMotd.frm")
 End Sub
 
 Private Sub imgOptCursiva_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -312,6 +347,8 @@ End Sub
 
 Private Sub imgOptNegrita_Click(Index As Integer)
     
+On Error GoTo ErrHandler
+  
     If yNegrita = 0 Then
         imgOptNegrita(0).Picture = picNegrita
         yNegrita = 1
@@ -320,6 +357,11 @@ Private Sub imgOptNegrita_Click(Index As Integer)
         yNegrita = 0
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgOptNegrita_Click de frmCambiaMotd.frm")
 End Sub
 
 Private Sub imgOptNegrita_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -327,9 +369,9 @@ Private Sub imgOptNegrita_MouseMove(Index As Integer, Button As Integer, Shift A
 End Sub
 
 Private Sub imgRojo_Click()
-    txtMotd.Text = txtMotd & "~255~0~0~" & CStr(yNegrita) & "~" & CStr(yCursiva)
+    txtMotd.text = txtMotd & "~255~0~0~" & CStr(yNegrita) & "~" & CStr(yCursiva)
 End Sub
 
 Private Sub imgVerde_Click()
-    txtMotd.Text = txtMotd & "~23~104~26~" & CStr(yNegrita) & "~" & CStr(yCursiva)
+    txtMotd.text = txtMotd & "~23~104~26~" & CStr(yNegrita) & "~" & CStr(yCursiva)
 End Sub

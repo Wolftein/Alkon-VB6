@@ -47,10 +47,17 @@ Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 'Date: 19/07/2014
 'Clean character picture and info.
 '******************************************
+On Error GoTo ErrHandler
+  
     With frmAccount
         .picPj(nCharSlot - 1).Cls
         .lblInfoChar(nCharSlot - 1).Caption = vbNullString
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccountCleanGUISlot de modAccount.bas")
 End Sub
 
 Public Function AccountGetToken() As String
@@ -60,12 +67,19 @@ Public Function AccountGetToken() As String
 'Return the current account token, if any.
 'Otherwise, a null string is retrieved.
 '******************************************
+On Error GoTo ErrHandler
+  
     If LenB(Acc_Data.Acc_Token) > 0 Then
         AccountGetToken = Acc_Data.Acc_Token
     Else
         ' Null character means there's no token available.
         AccountGetToken = Chr(0)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountGetToken de modAccount.bas")
 End Function
 
 Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
@@ -76,7 +90,9 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 'Reorder remaining characters to fill the free slot.
 'Allways check last slot data and flush char name(Luke)
 '******************************************
-    Dim I As Integer
+On Error GoTo ErrHandler
+  
+    Dim i As Integer
     Dim tempCharacter As tAccChars
     Dim emptyCharacter As tAccChars
     
@@ -84,18 +100,18 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
     
     ' Reorder array if necessary.
     If nCharSlot < Acc_Data.nCharCount Then
-        For I = nCharSlot + 1 To Acc_Data.nCharCount
+        For i = nCharSlot + 1 To Acc_Data.nCharCount
             ' Get character data at the current slot.
-            tempCharacter = Acc_Data.Acc_Char(I)
+            tempCharacter = Acc_Data.Acc_Char(i)
             
             If tempCharacter.Char_Name <> vbNullString Then
                 ' Store it in the previous slot.
-                Acc_Data.Acc_Char(I - 1) = tempCharacter
-                Call Draw_Char_Slot(I - 1)
+                Acc_Data.Acc_Char(i - 1) = tempCharacter
+                Call Draw_Char_Slot(i - 1)
                 
-                Call AccountCleanGUISlot(I)
+                Call AccountCleanGUISlot(i)
             End If
-        Next I
+        Next i
     Else
         Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     End If
@@ -113,6 +129,11 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
         'frmAccount.cmdLog.Enabled = False
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccountRemoveCharacter de modAccount.bas")
 End Sub
 
 Public Sub AccountReset()
@@ -121,7 +142,9 @@ Public Sub AccountReset()
 'Date: 19/07/2014
 'Reset account data.
 '******************************************
-    Dim I As Long
+On Error GoTo ErrHandler
+  
+    Dim i As Long
     Dim emptyData As tAccData
     Dim sToken As String
     
@@ -129,15 +152,22 @@ Public Sub AccountReset()
     Acc_Data = emptyData
     Acc_Data.Acc_Token = sToken
     
-    For I = 1 To ACCPJS
-        Call AccountCleanGUISlot(I)
-    Next I
+    For i = 1 To ACCPJS
+        Call AccountCleanGUISlot(i)
+    Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccountReset de modAccount.bas")
 End Sub
 
 Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
  
 '
 ' @ Agrega un personaje a la cuenta.
+On Error GoTo ErrHandler
+  
  
 With Acc_Data
      .Acc_Char(char_Slot) = acc_Type
@@ -147,7 +177,7 @@ With Acc_Data
      If (.Acc_Waiting_Response = True) Then
         If (.Acc_Waiting_CharName = .Acc_Char(char_Slot).Char_Name) Then
             Unload frmCrearPersonaje
-            frmAccount.SetFocus
+            'frmAccount.SetFocus
             .Acc_Waiting_CharName = vbNullString
             .Acc_Waiting_Response = False
         End If
@@ -158,10 +188,17 @@ With Acc_Data
     End If
 End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Agregar_Personaje de modAccount.bas")
 End Sub
 
 Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO, Optional ByRef sIPAddress As String = vbNullString, _
                                Optional ByVal nPort As Integer = 0)
+On Error GoTo ErrHandler
+  
  
     '
     ' @ Prepara y conecta el socket.
@@ -173,86 +210,127 @@ Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO, Optional ByRef sIPAd
     frmMain.Socket1.HostName = IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp)
     frmMain.Socket1.RemotePort = IIf(nPort > 0, nPort, CurServerPort)
     frmMain.Socket1.Connect
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Prepare_And_Connect de modAccount.bas")
 End Sub
  
 Public Sub Set_Acc_Data_To_Create()
  
 '
 ' @ Setea los datos de la cuenta a crearse.
+On Error GoTo ErrHandler
+  
  
 With Acc_Data
  
-    .Acc_Name = frmAccountCreate.txtName.Text
-    .Acc_Password = frmAccountCreate.txtPassword.Text
+    .Acc_Name = frmAccountCreate.txtName.text
+    .Acc_Password = frmAccountCreate.txtPassword.text
 #If SeguridadAlkon Then
     .Acc_Password = MD5.GetMD5String(.Acc_Password)
     Call MD5.MD5Reset
 #End If
-    .Acc_Email = frmAccountCreate.txtEmail.Text
+    .Acc_Email = frmAccountCreate.txtEmail.text
     .Acc_Pregunta = "0000000000"
-    .Acc_Respuesta = frmAccountCreate.txtSecurityCode.Text
+    .Acc_Respuesta = frmAccountCreate.txtSecurityCode.text
 End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Create de modAccount.bas")
 End Sub
  
 Public Sub Set_Acc_Data_To_Login()
  
 '
 ' @ Setea los datos de la cuenta para conectarse.
+On Error GoTo ErrHandler
+  
     
 With Acc_Data
-     .Acc_Name = frmConnect.txtNombre.Text
-     .Acc_Password = frmConnect.txtPasswd.Text
+     .Acc_Name = frmConnect.txtNombre.text
+     .Acc_Password = frmConnect.txtPasswd.text
 #If SeguridadAlkon Then
     .Acc_Password = MD5.GetMD5String(.Acc_Password)
     Call MD5.MD5Reset
 #End If
 End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Login de modAccount.bas")
 End Sub
  
 Public Sub Set_Acc_Data_To_Recover()
 '
 ' @ Setea los datos de la cuenta para recuperar.
+On Error GoTo ErrHandler
+  
 With Acc_Data
-    .Acc_Name = frmAccountRecover.txtName.Text
-    .Acc_Token = frmAccountRecover.txtToken.Text
+    .Acc_Name = frmAccountRecover.txtName.text
+    .Acc_Token = frmAccountRecover.txtToken.text
 End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Recover de modAccount.bas")
 End Sub
 
 Public Sub Set_Acc_Data_To_Delete()
 '
 ' @ Set account token to validate char deletion on the server
+On Error GoTo ErrHandler
+  
 With Acc_Data
-
-    '.Acc_Respuesta = frmDeleteCharValidation.txtToken.Text
+    .Acc_Respuesta = frmDeleteCharValidation.txtToken.text
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Delete de modAccount.bas")
 End Sub
  
 Public Sub Draw_All_Chars()
  
 '
 ' @ Dibuja todos los personajes
+On Error GoTo ErrHandler
+  
  
-Dim I   As Long
+Dim i   As Long
  
  
-For I = 1 To UBound(Acc_Data.Acc_Char())
-    With Acc_Data.Acc_Char(I)
+For i = 1 To UBound(Acc_Data.Acc_Char())
+    With Acc_Data.Acc_Char(i)
          If .Char_Name <> vbNullString Then
-            Call Draw_Char_Slot(CByte(I))
+            Call Draw_Char_Slot(CByte(i))
          End If
     End With
-Next I
+Next i
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw_All_Chars de modAccount.bas")
 End Sub
  
 Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
  
 '
 ' @ Dibuja un personaje.
+On Error GoTo ErrHandler
+  
 
     Call CleanViewPort
     Dim xoffset As Integer
@@ -343,11 +421,18 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
             End With
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw_Char_Slot de modAccount.bas")
 End Sub
  
  
 Sub DrawGrh(Grh As Grh, ByVal X As Byte, ByVal Y As Byte, ByVal char_Slot As Byte)
  
+On Error GoTo ErrHandler
+  
 Dim N_Rect As RECT, AUX_Rect As RECT
 Dim iGrhIndex As Integer
  
@@ -371,5 +456,10 @@ Dim iGrhIndex As Integer
    
     Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
    
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawGrh de modAccount.bas")
 End Sub
 

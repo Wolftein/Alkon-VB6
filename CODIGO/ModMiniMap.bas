@@ -1,5 +1,7 @@
 Attribute VB_Name = "ModMiniMap"
 Public Sub GenerarMiniMapa()
+On Error GoTo ErrHandler
+  
     Dim X As Integer
     Dim Y As Integer
     Dim Grh As Integer
@@ -75,9 +77,16 @@ Public Sub GenerarMiniMapa()
             End If
         Next X
     Next Y
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GenerarMiniMapa de ModMiniMap.bas")
 End Sub
 
 Public Sub MiniMapDrawPoint(ByVal X As Byte, ByVal Y As Byte, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte)
+On Error GoTo ErrHandler
+  
     Dim DR As RECT
        
     DR.Left = X * (2 * fMiniMapMod) - (2 * fMiniMapMod)
@@ -86,6 +95,11 @@ Public Sub MiniMapDrawPoint(ByVal X As Byte, ByVal Y As Byte, ByVal r As Byte, B
     DR.Bottom = DR.Top + (2 * fMiniMapMod)
     
     Call SupMiniMap.BltColorFill(DR, RGB(b, g, r))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MiniMapDrawPoint de ModMiniMap.bas")
 End Sub
 
 Public Sub MiniMapUpdateSizeModifier()
@@ -96,14 +110,23 @@ Public Sub MiniMapUpdateSizeModifier()
 'Update the minimap size modifier.
 '***************************************************
     ' Redraw with the new size.
+On Error GoTo ErrHandler
+  
     If miniMapOpened Then
         fMiniMapMod = frmMiniMap.ScaleWidth / 200
         
         Call GenerarMiniMapa
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MiniMapUpdateSizeModifier de ModMiniMap.bas")
 End Sub
 
 Public Sub RenderMiniMap()
+On Error GoTo ErrHandler
+  
     Dim DR As RECT
     Dim SR As RECT
     
@@ -119,9 +142,16 @@ Public Sub RenderMiniMap()
     
     Call SupMiniMap.BltToDC(frmMiniMap.hdc, SR, DR)
     frmMiniMap.Refresh
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderMiniMap de ModMiniMap.bas")
 End Sub
 
 Public Sub ResetMiniMap()
+On Error GoTo ErrHandler
+  
     Dim DR As RECT
     
     DR.Left = 0
@@ -130,4 +160,9 @@ Public Sub ResetMiniMap()
     DR.Right = 200 * fMiniMapMod
         
     Call SupMiniMap.BltFast(0, 0, SupBMiniMap, DR, DDBLTFAST_WAIT)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetMiniMap de ModMiniMap.bas")
 End Sub

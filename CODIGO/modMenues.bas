@@ -4,6 +4,8 @@ Option Explicit
 Public DisplayingMenu As Byte
 
 Public Sub LoadMenuInfo()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     Dim FilePath As String
@@ -43,9 +45,16 @@ On Error Resume Next
         End With
     Next Index
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadMenuInfo de modMenues.bas")
 End Sub
 
 Public Sub PerformMenuAction(ByVal Action As Byte)
+On Error GoTo ErrHandler
+  
 
     Debug.Print "Perform: " & Action
     Select Case Action
@@ -111,4 +120,9 @@ Public Sub PerformMenuAction(ByVal Action As Byte)
             
             Call WriteMenuAction(Action, Inventario.SelectedItem)
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PerformMenuAction de modMenues.bas")
 End Sub

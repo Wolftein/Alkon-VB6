@@ -77,13 +77,22 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
+On Error GoTo ErrHandler
+  
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaBovedaCuentaCambiarContrasenia.jpg")
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmBancoAccChangePass.frm")
 End Sub
 
 Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -101,13 +110,21 @@ Sub LoadButtons()
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmBancoAccChangePass.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 LastButtonPressed.ToggleToNormal
+  
 End Sub
 
 Private Sub imgCambiar_Click()
+On Error GoTo ErrHandler
+  
     If txtToken.text = vbNullString Then
         Call MsgBox("Debe ingresar el Token.")
         Exit Sub
@@ -130,9 +147,21 @@ Private Sub imgCambiar_Click()
     
     Call WriteAccBankChangePass(txtToken.text, txtPass1.text)
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCambiar_Click de frmBancoAccChangePass.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
     Unload Me
+On Error GoTo ErrHandler
+  
     frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCerrar_Click de frmBancoAccChangePass.frm")
 End Sub

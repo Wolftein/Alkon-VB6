@@ -281,15 +281,24 @@ Private Const MAX_CODEX_LENGTH As Integer = 100
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaEditarCodex.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildDetails.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -307,6 +316,11 @@ Private Sub LoadButtons()
     Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonCerrarForm.jpg", _
                                     GrhPath & "BotonCerrarFormRollover.jpg", _
                                     GrhPath & "BotonCerrarFormClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmGuildDetails.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -314,6 +328,8 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgConfirmar_Click()
+On Error GoTo ErrHandler
+  
     Dim fdesc As String
     Dim Codex() As String
     Dim k As Byte
@@ -324,7 +340,7 @@ Private Sub imgConfirmar_Click()
 
     Cont = 0
     For k = 0 To txtCodex1.UBound
-        If LenB(txtCodex1(k).Text) <> 0 Then Cont = Cont + 1
+        If LenB(txtCodex1(k).text) <> 0 Then Cont = Cont + 1
     Next k
     
     If Cont < 4 Then
@@ -345,6 +361,11 @@ Private Sub imgConfirmar_Click()
 
     CreandoClan = False
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgConfirmar_Click de frmGuildDetails.frm")
 End Sub
 
 Private Sub imgSalir_Click()
@@ -356,13 +377,27 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmGuildDetails.frm")
 End Sub
 
 Private Sub txtCodex1_Change(Index As Integer)
-    If Len(txtCodex1.Item(Index).Text) > MAX_CODEX_LENGTH Then _
-        txtCodex1.Item(Index).Text = Left$(txtCodex1.Item(Index).Text, MAX_CODEX_LENGTH)
+On Error GoTo ErrHandler
+  
+    If Len(txtCodex1.Item(Index).text) > MAX_CODEX_LENGTH Then _
+        txtCodex1.Item(Index).text = Left$(txtCodex1.Item(Index).text, MAX_CODEX_LENGTH)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtCodex1_Change de frmGuildDetails.frm")
 End Sub
 
 Private Sub txtCodex1_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -370,6 +405,13 @@ Private Sub txtCodex1_MouseMove(Index As Integer, Button As Integer, Shift As In
 End Sub
 
 Private Sub txtDesc_Change()
-    If Len(txtDesc.Text) > MAX_DESC_LENGTH Then _
-        txtDesc.Text = Left$(txtDesc.Text, MAX_DESC_LENGTH)
+On Error GoTo ErrHandler
+  
+    If Len(txtDesc.text) > MAX_DESC_LENGTH Then _
+        txtDesc.text = Left$(txtDesc.text, MAX_DESC_LENGTH)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtDesc_Change de frmGuildDetails.frm")
 End Sub

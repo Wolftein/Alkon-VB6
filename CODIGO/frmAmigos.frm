@@ -44,7 +44,6 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -452,6 +451,7 @@ Private ChatList(1 To 7) As tChatList
 
 Private picSala As Picture
 Private picSalaSelect As Picture
+Private picSalaNuevoMensaje As Picture
 Private picAmigoOn As Picture
 Private picAmigoOff As Picture
 
@@ -474,6 +474,8 @@ Private Sub imgAgregar_Click()
 End Sub
 
 Private Sub imgAmigos_Click()
+On Error GoTo ErrHandler
+  
     If Showing = 1 Then
         Showing = 0
         scrBar.value = 0
@@ -481,6 +483,11 @@ Private Sub imgAmigos_Click()
         Call cBotonSalas.EnableButton(True)
         Call LoadFriendList
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAmigos_Click de frmAmigos.frm")
 End Sub
 
 Private Sub imgProfile_Click()
@@ -488,6 +495,8 @@ Private Sub imgProfile_Click()
 End Sub
 
 Private Sub imgSalas_Click()
+On Error GoTo ErrHandler
+  
     If Showing = 0 Then
         scrBar.value = 0
         Showing = 1
@@ -495,11 +504,23 @@ Private Sub imgSalas_Click()
         Call cBotonSalas.EnableButton(False)
         Call LoadChatList
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSalas_Click de frmAmigos.frm")
 End Sub
 
 Private Sub imgSalir_Click()
+On Error GoTo ErrHandler
+  
     Me.Visible = False
     frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSalir_Click de frmAmigos.frm")
 End Sub
 
 Private Sub imgSolicitudes_Click()
@@ -508,6 +529,8 @@ End Sub
 
 Private Sub Form_Load()
 
+On Error GoTo ErrHandler
+  
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaAmigos.jpg")
     
     Call LoadButtons
@@ -528,9 +551,16 @@ Private Sub Form_Load()
     End If
     
     lblProfile.Caption = ProfileName
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmAmigos.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -546,6 +576,7 @@ Private Sub LoadButtons()
 
     Set picSala = LoadPicture(GrhPath & "MarcoAmigoSala.jpg")
     Set picSalaSelect = LoadPicture(GrhPath & "MarcoAmigoSalaSeleccionada.jpg")
+    Set picSalaNuevoMensaje = LoadPicture(GrhPath & "MarcoAmigoSalaNuevoMensaje.jpg")
     Set picAmigoOn = LoadPicture(GrhPath & "MarcoAmigoOnline.jpg")
     Set picAmigoOff = LoadPicture(GrhPath & "MarcoAmigoOffline.jpg")
     
@@ -572,9 +603,16 @@ Private Sub LoadButtons()
     Call cBotonCerrar.Initialize(imgSalir, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAmigos.frm")
 End Sub
 
 Public Sub LoadFriendList()
+On Error GoTo ErrHandler
+  
 
     If UBound(Amigos) Mod 7 = 0 Then
         scrBar.max = UBound(Amigos) / 7 - 1
@@ -585,9 +623,16 @@ Public Sub LoadFriendList()
     If scrBar.value > scrBar.max Then scrBar.value = scrBar.value - 1
     
     Call ShowFriends(scrBar.value)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadFriendList de frmAmigos.frm")
 End Sub
 
 Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String)
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To 7
@@ -602,9 +647,16 @@ Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String)
     Else
         Call ShowRooms(scrBar.value)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateFriendProfile de frmAmigos.frm")
 End Sub
 
 Public Sub UpdateOnlineState(ByVal FriendIndex As Byte, ByVal Online As Boolean)
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To UBound(FriendList)
@@ -618,9 +670,16 @@ Public Sub UpdateOnlineState(ByVal FriendIndex As Byte, ByVal Online As Boolean)
         Call ShowFriends(scrBar.value)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateOnlineState de frmAmigos.frm")
 End Sub
 
 Private Sub ShowFriends(ByVal Index As Byte)
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     If Showing = 1 Then Exit Sub
@@ -658,9 +717,16 @@ Private Sub ShowFriends(ByVal Index As Byte)
             End If
         End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowFriends de frmAmigos.frm")
 End Sub
 
 Public Sub LoadChatList()
+On Error GoTo ErrHandler
+  
     
     If UBound(ChatRoom) Mod 7 = 0 Then
         scrBar.max = UBound(ChatRoom) / 7 - 1
@@ -672,9 +738,16 @@ Public Sub LoadChatList()
 
     Call ShowRooms(scrBar.value)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadChatList de frmAmigos.frm")
 End Sub
 
 Private Sub ShowRooms(ByVal Index As Byte)
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     Dim f As Byte
     Dim RoomName As String
@@ -723,7 +796,11 @@ Private Sub ShowRooms(ByVal Index As Byte)
                     If ChatList(I).Room = ActualRoom Then
                         imgSala(I - 1).Picture = picSalaSelect
                     Else
-                        imgSala(I - 1).Picture = picSala
+                        If ChatRoom(offset + I).NewMessage > 0 Then
+                            imgSala(I - 1).Picture = picSalaNuevoMensaje
+                        Else
+                            imgSala(I - 1).Picture = picSala
+                        End If
                     End If
                 End If
             Else
@@ -737,9 +814,16 @@ Private Sub ShowRooms(ByVal Index As Byte)
         End If
     Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowRooms de frmAmigos.frm")
 End Sub
 
 Public Sub UpdateFriendOnline(ByVal FriendIndex As Byte, ByVal Online As Boolean)
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = 1 To UBound(FriendList)
@@ -749,10 +833,17 @@ Public Sub UpdateFriendOnline(ByVal FriendIndex As Byte, ByVal Online As Boolean
             Exit Sub
         End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateFriendOnline de frmAmigos.frm")
 End Sub
 
 Private Sub imgAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim Room As Byte
+On Error GoTo ErrHandler
+  
     Dim OldFriend As Byte
     
     OldFriend = SelectedFriend
@@ -790,10 +881,17 @@ Private Sub imgAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integ
             Call ChatRoom(Room).ShowChat
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAmigo_MouseUp de frmAmigos.frm")
 End Sub
 
 Private Sub lblAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim Room As Byte
+On Error GoTo ErrHandler
+  
     Dim OldFriend As Byte
     
     OldFriend = SelectedFriend
@@ -831,10 +929,17 @@ Private Sub lblAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integ
             Call ChatRoom(Room).ShowChat
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lblAmigo_MouseUp de frmAmigos.frm")
 End Sub
 
 Private Sub imgSala_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     If ChatList(Index + 1).Room = 0 Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     SelectedRoom = Index + 1
     
@@ -858,15 +963,22 @@ Private Sub imgSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
             ChatRoom(ActualRoom).SelectedRoom = False
         ActualRoom = ChatList(Index + 1).Room
         ChatRoom(ActualRoom).SelectedRoom = True
-        
+        ChatRoom(ActualRoom).NewMessage = 0
         Call ShowRooms(scrBar.value)
         Call ChatRoom(ActualRoom).ShowChat
         lblName.Caption = ChatList(Index + 1).Name
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSala_MouseUp de frmAmigos.frm")
 End Sub
 
 Private Sub lblSala_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     If ChatList(Index + 1).Room = 0 Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     SelectedRoom = Index + 1
     
@@ -890,16 +1002,23 @@ Private Sub lblSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
             ChatRoom(ActualRoom).SelectedRoom = False
         ActualRoom = ChatList(Index + 1).Room
         ChatRoom(ActualRoom).SelectedRoom = True
-        
+        ChatRoom(ActualRoom).NewMessage = 0
         Call ShowRooms(scrBar.value)
         Call ChatRoom(ActualRoom).ShowChat
         lblName.Caption = ChatList(Index + 1).Name
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lblSala_MouseUp de frmAmigos.frm")
 End Sub
 
 Private Sub mnuAgregar_Click()
     Dim FriendIndex() As Integer
+On Error GoTo ErrHandler
+  
     Dim FriendRoom() As Byte
     Dim FriendName() As String
     Dim FriendAmount As Byte
@@ -921,6 +1040,11 @@ Private Sub mnuAgregar_Click()
     ReDim FriendName(1 To 1) As String
 
     FriendAmount = ChatRoom(ActualRoom).FriendAmount
+    
+    If FriendAmount >= RoomMaxFriends Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat está llena.", 0, 200, 100, False, True)
+        Exit Sub
+    End If
     
     If FriendAmount > 0 Then
         ReDim FriendIndex(1 To FriendAmount) As Integer
@@ -944,16 +1068,30 @@ Private Sub mnuAgregar_Click()
     
     Call WriteAddToRoom(ActualRoom, Amigos(FriendList(SelectedFriend).FriendIndex).FriendIndex, _
                         FriendAmount, FriendIndex, FriendRoom, FriendName)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuAgregar_Click de frmAmigos.frm")
 End Sub
 
 Private Sub mnuEliminar_Click()
     If SelectedFriend = 0 Then Exit Sub
+On Error GoTo ErrHandler
+  
     If UBound(FriendList) < SelectedFriend Then Exit Sub
     Call WriteFriendMessage(3, FriendList(SelectedFriend).FriendName, 0, FriendList(SelectedFriend).FriendIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuEliminar_Click de frmAmigos.frm")
 End Sub
 
 Private Sub mnuRetirare_Click()
     If SelectedRoom = 0 Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     If UBound(ChatRoom) < ChatList(SelectedRoom).Room Then Exit Sub
     
@@ -962,10 +1100,17 @@ Private Sub mnuRetirare_Click()
     
     Call ChatRoom(ChatList(SelectedRoom).Room).LeaveChat(ChatList(SelectedRoom).Room)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuRetirare_Click de frmAmigos.frm")
 End Sub
 
 Private Sub mnuActiva_Click()
     If SelectedRoom = 0 Then Exit Sub
+On Error GoTo ErrHandler
+  
     If UBound(ChatRoom) < ChatList(SelectedRoom).Room Then Exit Sub
     
     If ActiveRoom < 1 Or ActiveRoom > UBound(ChatRoom) Then
@@ -990,18 +1135,32 @@ Private Sub mnuActiva_Click()
     Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat ", 0, 200, 100, False, True)
     Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), ChatList(SelectedRoom).Name, 0, 200, 100, False, True, False)
     Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), " ha sido marcada como activa.", 0, 200, 100, False, True, False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuActiva_Click de frmAmigos.frm")
 End Sub
 
 Private Sub scrBar_Change()
     If Showing = 0 Then
+On Error GoTo ErrHandler
+  
         Call ShowFriends(scrBar.value)
     Else
         Call ShowRooms(scrBar.value)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub scrBar_Change de frmAmigos.frm")
 End Sub
 
 Private Sub txtSend_Change()
     If Len(txtSend.text) > 100 Then
+On Error GoTo ErrHandler
+  
         Exit Sub
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
@@ -1018,10 +1177,17 @@ Private Sub txtSend_Change()
         
         txtSend.text = tempstr
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtSend_Change de frmAmigos.frm")
 End Sub
 
 Private Sub txtSend_KeyUp(KeyCode As Integer, Shift As Integer)
     Dim Room As Byte
+On Error GoTo ErrHandler
+  
     Dim FriendIndex() As Integer
     Dim FriendRoom() As Byte
     Dim FriendAmount As Byte
@@ -1051,6 +1217,11 @@ Private Sub txtSend_KeyUp(KeyCode As Integer, Shift As Integer)
         txtSend.text = ""
         KeyCode = 0
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtSend_KeyUp de frmAmigos.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

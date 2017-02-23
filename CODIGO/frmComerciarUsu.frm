@@ -190,7 +190,6 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -296,15 +295,24 @@ Attribute dragConfirmToUsrGold.VB_VarHelpID = -1
 
 
 Private Sub CancelAllDrags()
+On Error GoTo ErrHandler
+  
     InvComUsu.DragFinish
     InvOfferComUsu(0).DragFinish
     InvOfferComUsu(1).DragFinish
     InvOroComUsu(0).DragFinish
     InvOroComUsu(1).DragFinish
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CancelAllDrags de frmComerciarUsu.frm")
 End Sub
 Private Sub dragUsrToConfirm_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                       ByVal moveType As eMoveType)
+On Error GoTo ErrHandler
+  
     CancelAllDrags
 
     If moveType = eMoveType.InventoryToTarget Then
@@ -312,9 +320,16 @@ Private Sub dragUsrToConfirm_dragDone(ByVal originalSlot As Integer, ByVal newSl
         Call imgAgregar_Click
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragUsrToConfirm_dragDone de frmComerciarUsu.frm")
 End Sub
 Private Sub dragUsrGoldToConfirm_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                       ByVal moveType As eMoveType)
+On Error GoTo ErrHandler
+  
     CancelAllDrags
 
     If moveType = eMoveType.InventoryToTarget Then
@@ -322,9 +337,16 @@ Private Sub dragUsrGoldToConfirm_dragDone(ByVal originalSlot As Integer, ByVal n
         Call imgAgregar_Click
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragUsrGoldToConfirm_dragDone de frmComerciarUsu.frm")
 End Sub
 Private Sub dragConfirmToUsrGold_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                       ByVal moveType As eMoveType)
+On Error GoTo ErrHandler
+  
     CancelAllDrags
 
     If moveType = eMoveType.InventoryToTarget Then
@@ -332,11 +354,18 @@ Private Sub dragConfirmToUsrGold_dragDone(ByVal originalSlot As Integer, ByVal n
         Call imgQuitar_Click
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragConfirmToUsrGold_dragDone de frmComerciarUsu.frm")
 End Sub
 
 
 Private Sub dragConfirmToUsrUsr_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                       ByVal moveType As eMoveType)
+On Error GoTo ErrHandler
+  
     CancelAllDrags
 
     If moveType = eMoveType.InventoryToTarget Then
@@ -344,6 +373,11 @@ Private Sub dragConfirmToUsrUsr_dragDone(ByVal originalSlot As Integer, ByVal ne
         Call imgQuitar_Click
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragConfirmToUsrUsr_dragDone de frmComerciarUsu.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -351,31 +385,47 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
+On Error GoTo ErrHandler
+  
     Set dragConfirmToUsrUsr = Nothing
     Set dragConfirmToUsrGold = Nothing
 
     Set dragUsrGoldToConfirm = Nothing
     Set dragUsrToConfirm = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmComerciarUsu.frm")
 End Sub
 
 Private Sub imgAceptar_Click()
+On Error GoTo ErrHandler
+  
     If Not cBotonAceptar.IsEnabled Then Exit Sub  ' Deshabilitado
     
     Call WriteUserCommerceOk
     HabilitarAceptarRechazar False
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmComerciarUsu.frm")
 End Sub
 
 Private Sub imgAgregar_Click()
    
     ' No tiene seleccionado ningun item
+On Error GoTo ErrHandler
+  
     If InvComUsu.SelectedItem = 0 Then
         Call PrintCommerceMsg("¡No tienes ningún item seleccionado!", FontTypeNames.FONTTYPE_FIGHT)
         Exit Sub
     End If
     
     ' Numero invalido
-    If Not IsNumeric(txtAgregar.Text) Then Exit Sub
+    If Not IsNumeric(txtAgregar.text) Then Exit Sub
     
     Dim OfferSlot As Byte
     Dim Amount As Long
@@ -383,29 +433,29 @@ Private Sub imgAgregar_Click()
         
     With InvComUsu
         If .SelectedItem = FLAGORO Then
-            If Val(txtAgregar.Text) > InvOroComUsu(0).Amount(1) Then
+            If Val(txtAgregar.text) > InvOroComUsu(0).Amount(1) Then
                 Call PrintCommerceMsg("¡No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
             End If
             
-            Amount = InvOroComUsu(1).Amount(1) + Val(txtAgregar.Text)
+            Amount = InvOroComUsu(1).Amount(1) + Val(txtAgregar.text)
     
             ' Le aviso al otro de mi cambio de oferta
-            Call WriteUserCommerceOffer(FLAGORO, Val(txtAgregar.Text), GOLD_OFFER_SLOT)
+            Call WriteUserCommerceOffer(FLAGORO, Val(txtAgregar.text), GOLD_OFFER_SLOT)
             
             ' Actualizo los inventarios
-            Call InvOroComUsu(0).ChangeSlotItemAmount(1, InvOroComUsu(0).Amount(1) - Val(txtAgregar.Text))
+            Call InvOroComUsu(0).ChangeSlotItemAmount(1, InvOroComUsu(0).Amount(1) - Val(txtAgregar.text))
             Call InvOroComUsu(1).ChangeSlotItemAmount(1, Amount)
             
-            Call PrintCommerceMsg("¡Agregaste " & Val(txtAgregar.Text) & " moneda" & IIf(Val(txtAgregar.Text) = 1, "", "s") & " de oro a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+            Call PrintCommerceMsg("¡Agregaste " & Val(txtAgregar.text) & " moneda" & IIf(Val(txtAgregar.text) = 1, "", "s") & " de oro a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
             
         ElseIf .SelectedItem > 0 Then
-             If Val(txtAgregar.Text) > .Amount(.SelectedItem) Then
+             If Val(txtAgregar.text) > .Amount(.SelectedItem) Then
                 Call PrintCommerceMsg("¡No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
             End If
              
-            OfferSlot = CheckAvailableSlot(.SelectedItem, Val(txtAgregar.Text))
+            OfferSlot = CheckAvailableSlot(.SelectedItem, Val(txtAgregar.text))
             
             ' Hay espacio o lugar donde sumarlo?
             If OfferSlot > 0 Then
@@ -414,15 +464,15 @@ Private Sub imgAgregar_Click()
                     Exit Sub
                 End If
                 
-                Call PrintCommerceMsg("¡Agregaste " & Val(txtAgregar.Text) & " " & .ItemName(.SelectedItem) & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+                Call PrintCommerceMsg("¡Agregaste " & Val(txtAgregar.text) & " " & .ItemName(.SelectedItem) & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
                 
                 ' Le aviso al otro de mi cambio de oferta
-                Call WriteUserCommerceOffer(.SelectedItem, Val(txtAgregar.Text), OfferSlot)
+                Call WriteUserCommerceOffer(.SelectedItem, Val(txtAgregar.text), OfferSlot)
                 
                 ' Actualizo el inventario general de comercio
-                Call .ChangeSlotItemAmount(.SelectedItem, .Amount(.SelectedItem) - Val(txtAgregar.Text))
+                Call .ChangeSlotItemAmount(.SelectedItem, .Amount(.SelectedItem) - Val(txtAgregar.text))
                 
-                Amount = InvOfferComUsu(0).Amount(OfferSlot) + Val(txtAgregar.Text)
+                Amount = InvOfferComUsu(0).Amount(OfferSlot) + Val(txtAgregar.text)
                 
                 ' Actualizo los inventarios
                 If InvOfferComUsu(0).ObjIndex(OfferSlot) > 0 Then
@@ -441,6 +491,11 @@ Private Sub imgAgregar_Click()
     End With
     
     HabilitarConfirmar True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAgregar_Click de frmComerciarUsu.frm")
 End Sub
 
 Private Sub imgCancelar_Click()
@@ -448,18 +503,27 @@ Private Sub imgCancelar_Click()
 End Sub
 
 Private Sub imgConfirmar_Click()
+On Error GoTo ErrHandler
+  
     If Not cBotonConfirmar.IsEnabled Then Exit Sub  ' Deshabilitado
     
     HabilitarConfirmar False
     imgAgregar.Visible = False
     imgQuitar.Visible = False
-    txtAgregar.enabled = False
+    txtAgregar.Enabled = False
     
     Call PrintCommerceMsg("¡Has confirmado tu oferta! Ya no puedes cambiarla.", FontTypeNames.FONTTYPE_CONSE)
     Call WriteUserCommerceConfirm
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgConfirmar_Click de frmComerciarUsu.frm")
 End Sub
 
 Private Sub imgQuitar_Click()
+On Error GoTo ErrHandler
+  
     Dim Amount As Long
 
     ' No tiene seleccionado ningun item
@@ -469,11 +533,11 @@ Private Sub imgQuitar_Click()
     End If
     
     ' Numero invalido
-    If Not IsNumeric(txtAgregar.Text) Then Exit Sub
+    If Not IsNumeric(txtAgregar.text) Then Exit Sub
 
     ' Comparar con el inventario para distribuir los items
     If InvOfferComUsu(0).SelectedItem = FLAGORO Then
-        Amount = IIf(Val(txtAgregar.Text) > InvOroComUsu(1).Amount(1), InvOroComUsu(1).Amount(1), Val(txtAgregar.Text))
+        Amount = IIf(Val(txtAgregar.text) > InvOroComUsu(1).Amount(1), InvOroComUsu(1).Amount(1), Val(txtAgregar.text))
         ' Estoy quitando, paso un valor negativo
         Amount = Amount * (-1)
         
@@ -486,11 +550,11 @@ Private Sub imgQuitar_Click()
             Call InvOroComUsu(0).ChangeSlotItemAmount(1, InvOroComUsu(0).Amount(1) - Amount)
             Call InvOroComUsu(1).ChangeSlotItemAmount(1, InvOroComUsu(1).Amount(1) + Amount)
         
-            Call PrintCommerceMsg("¡¡Quitaste " & Amount * (-1) & " moneda" & IIf(Val(txtAgregar.Text) = 1, "", "s") & " de oro de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+            Call PrintCommerceMsg("¡¡Quitaste " & Amount * (-1) & " moneda" & IIf(Val(txtAgregar.text) = 1, "", "s") & " de oro de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
         End If
     Else
-        Amount = IIf(Val(txtAgregar.Text) > InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), _
-                    InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), Val(txtAgregar.Text))
+        Amount = IIf(Val(txtAgregar.text) > InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), _
+                    InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), Val(txtAgregar.text))
         ' Estoy quitando, paso un valor negativo
         Amount = Amount * (-1)
         
@@ -521,16 +585,30 @@ Private Sub imgQuitar_Click()
     ' Si quito todos los items de la oferta, no puede confirmarla
     If Not HasAnyItem(InvOfferComUsu(0)) And _
        Not HasAnyItem(InvOroComUsu(1)) Then HabilitarConfirmar (False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgQuitar_Click de frmComerciarUsu.frm")
 End Sub
 
 Private Sub imgRechazar_Click()
+On Error GoTo ErrHandler
+  
     If Not cBotonRechazar.IsEnabled Then Exit Sub  ' Deshabilitado
     
     Call WriteUserCommerceReject
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgRechazar_Click de frmComerciarUsu.frm")
 End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
 
@@ -554,10 +632,17 @@ Private Sub Form_Load()
     Call PrintCommerceMsg("> Luego que el otro usuario confirme su oferta, podrás aceptarla o rechazarla. Si la rechazas, se terminará el comercio.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Cuando ambos acepten la oferta del otro, se realizará el intercambio.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Si se intercambian más ítems de los que pueden entrar en tu inventario, es probable que caigan al suelo, así que presta mucha atención a esto.", FontTypeNames.FONTTYPE_GUILDMSG)
-    tmInv.enabled = True
+    tmInv.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmComerciarUsu.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
 
     Dim GrhPath As String
     GrhPath = DirGraficos
@@ -588,6 +673,11 @@ Private Sub LoadButtons()
                                         GrhPath & "BotonCancelarRolloverComUsu.jpg", _
                                         GrhPath & "BotonCancelarClickComUsu.jpg", Me)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmComerciarUsu.frm")
 End Sub
 
 Private Sub Form_LostFocus()
@@ -617,7 +707,14 @@ End Sub
 
 Private Sub picInvOroOfertaOtro_Click()
     ' No se puede seleccionar el oro que oferta el otro :P
+On Error GoTo ErrHandler
+  
     InvOroComUsu(2).DeselectItem
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picInvOroOfertaOtro_Click de frmComerciarUsu.frm")
 End Sub
 
 Private Sub picInvOroOfertaProp_Click()
@@ -633,29 +730,36 @@ Private Sub SendTxt_Change()
 'Author: Unknown
 'Last Modify Date: 03/10/2009
 '**************************************************************
-    If Len(SendTxt.Text) > 160 Then
+On Error GoTo ErrHandler
+  
+    If Len(SendTxt.text) > 160 Then
         sCommerceChat = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim i As Long
+        Dim I As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For i = 1 To Len(SendTxt.Text)
-            CharAscii = Asc(mid$(SendTxt.Text, i, 1))
+        For I = 1 To Len(SendTxt.text)
+            CharAscii = Asc(mid$(SendTxt.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next i
+        Next I
         
-        If tempstr <> SendTxt.Text Then
+        If tempstr <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.Text = tempstr
+            SendTxt.text = tempstr
         End If
         
-        sCommerceChat = SendTxt.Text
+        sCommerceChat = SendTxt.text
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_Change de frmComerciarUsu.frm")
 End Sub
 
 Private Sub SendTxt_KeyPress(KeyAscii As Integer)
@@ -666,22 +770,36 @@ End Sub
 
 Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
     'Send text
+On Error GoTo ErrHandler
+  
     If KeyCode = vbKeyReturn Then
         If LenB(sCommerceChat) <> 0 Then Call WriteCommerceChat(sCommerceChat)
         
         sCommerceChat = ""
-        SendTxt.Text = ""
+        SendTxt.text = ""
         KeyCode = 0
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_KeyUp de frmComerciarUsu.frm")
 End Sub
 
 Private Sub tmInv_Timer()
+On Error GoTo ErrHandler
+  
     InvComUsu.DrawInventory
     InvOfferComUsu(0).DrawInventory
     InvOfferComUsu(1).DrawInventory
     InvOroComUsu(0).DrawInventory
     InvOroComUsu(1).DrawInventory
     InvOroComUsu(2).DrawInventory
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmInv_Timer de frmComerciarUsu.frm")
 End Sub
 
 Private Sub txtAgregar_Change()
@@ -690,40 +808,61 @@ Private Sub txtAgregar_Change()
 'Last Modify Date: 03/10/2009
 '**************************************************************
     'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
     Dim tempstr As String
     Dim CharAscii As Integer
     
-    For i = 1 To Len(txtAgregar.Text)
-        CharAscii = Asc(mid$(txtAgregar.Text, i, 1))
+    For I = 1 To Len(txtAgregar.text)
+        CharAscii = Asc(mid$(txtAgregar.text, I, 1))
         
         If CharAscii >= 48 And CharAscii <= 57 Then
             tempstr = tempstr & Chr$(CharAscii)
         End If
-    Next i
+    Next I
     
-    If tempstr <> txtAgregar.Text Then
+    If tempstr <> txtAgregar.text Then
         'We only set it if it's different, otherwise the event will be raised
         'constantly and the client will crush
-        txtAgregar.Text = tempstr
+        txtAgregar.text = tempstr
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtAgregar_Change de frmComerciarUsu.frm")
 End Sub
 
 Private Sub txtAgregar_KeyDown(KeyCode As Integer, Shift As Integer)
 If Not ((KeyCode >= 48 And KeyCode <= 57) Or KeyCode = vbKeyBack Or _
         KeyCode = vbKeyDelete Or (KeyCode >= 37 And KeyCode <= 40)) Then
+On Error GoTo ErrHandler
+  
     KeyCode = 0
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtAgregar_KeyDown de frmComerciarUsu.frm")
 End Sub
 
 Private Sub txtAgregar_KeyPress(KeyAscii As Integer)
 If Not ((KeyAscii >= 48 And KeyAscii <= 57) Or KeyAscii = vbKeyBack Or _
         KeyAscii = vbKeyDelete Or (KeyAscii >= 37 And KeyAscii <= 40)) Then
     'txtCant = KeyCode
+On Error GoTo ErrHandler
+  
     KeyAscii = 0
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtAgregar_KeyPress de frmComerciarUsu.frm")
 End Sub
 
 Private Function CheckAvailableSlot(ByVal InvSlot As Byte, ByVal Amount As Long) As Byte
@@ -732,79 +871,114 @@ Private Function CheckAvailableSlot(ByVal InvSlot As Byte, ByVal Amount As Long)
 'Last Modify Date: 30/11/2009
 'Search for an available slot to put an item. If found returns the slot, else returns 0.
 '***************************************************
-    Dim Slot As Long
+    Dim slot As Long
 On Error GoTo Err
     ' Primero chequeo si puedo sumar esa cantidad en algun slot que ya tenga ese item
-    For Slot = 1 To INV_OFFER_SLOTS
-        If InvComUsu.ObjIndex(InvSlot) = InvOfferComUsu(0).ObjIndex(Slot) Then
-            If InvOfferComUsu(0).Amount(Slot) + Amount <= MAX_INVENTORY_OBJS Then
+    For slot = 1 To INV_OFFER_SLOTS
+        If InvComUsu.ObjIndex(InvSlot) = InvOfferComUsu(0).ObjIndex(slot) Then
+            If InvOfferComUsu(0).Amount(slot) + Amount <= MAX_INVENTORY_OBJS Then
                 ' Puedo sumarlo aca
-                CheckAvailableSlot = Slot
+                CheckAvailableSlot = slot
                 Exit Function
             End If
         End If
-    Next Slot
+    Next slot
     
     ' No lo puedo sumar, me fijo si hay alguno vacio
-    For Slot = 1 To INV_OFFER_SLOTS
-        If InvOfferComUsu(0).ObjIndex(Slot) = 0 Then
+    For slot = 1 To INV_OFFER_SLOTS
+        If InvOfferComUsu(0).ObjIndex(slot) = 0 Then
             ' Esta vacio, lo dejo aca
-            CheckAvailableSlot = Slot
+            CheckAvailableSlot = slot
             Exit Function
         End If
-    Next Slot
+    Next slot
     Exit Function
 Err:
-    Debug.Print "Slot: " & Slot
+    Debug.Print "Slot: " & slot
 End Function
 
 Public Sub UpdateInvCom(ByVal ObjIndex As Integer, ByVal Amount As Long)
-    Dim Slot As Byte
+On Error GoTo ErrHandler
+  
+    Dim slot As Byte
     Dim RemainingAmount As Long
     Dim DifAmount As Long
     
     RemainingAmount = Amount
     
-    For Slot = 1 To MAX_INVENTORY_SLOTS
+    For slot = 1 To MAX_INVENTORY_SLOTS
         
-        If InvComUsu.ObjIndex(Slot) = ObjIndex Then
-            DifAmount = Inventario.Amount(Slot) - InvComUsu.Amount(Slot)
+        If InvComUsu.ObjIndex(slot) = ObjIndex Then
+            DifAmount = Inventario.Amount(slot) - InvComUsu.Amount(slot)
             If DifAmount > 0 Then
                 If RemainingAmount > DifAmount Then
                     RemainingAmount = RemainingAmount - DifAmount
-                    Call InvComUsu.ChangeSlotItemAmount(Slot, Inventario.Amount(Slot))
+                    Call InvComUsu.ChangeSlotItemAmount(slot, Inventario.Amount(slot))
                 Else
-                    Call InvComUsu.ChangeSlotItemAmount(Slot, InvComUsu.Amount(Slot) + RemainingAmount)
+                    Call InvComUsu.ChangeSlotItemAmount(slot, InvComUsu.Amount(slot) + RemainingAmount)
                     Exit Sub
                 End If
             End If
         End If
-    Next Slot
+    Next slot
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateInvCom de frmComerciarUsu.frm")
 End Sub
 
 Public Sub PrintCommerceMsg(ByRef msg As String, ByVal FontIndex As Integer)
+On Error GoTo ErrHandler
+  
     
     With FontTypes(FontIndex)
         Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, msg, .red, .green, .blue, .bold, .italic)
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PrintCommerceMsg de frmComerciarUsu.frm")
 End Sub
 
 Public Function HasAnyItem(ByRef Inventory As clsGraphicalInventory) As Boolean
+On Error GoTo ErrHandler
+  
 
-    Dim Slot As Long
+    Dim slot As Long
     
-    For Slot = 1 To Inventory.MaxObjs
-        If Inventory.Amount(Slot) > 0 Then HasAnyItem = True: Exit Function
-    Next Slot
+    For slot = 1 To Inventory.MaxObjs
+        If Inventory.Amount(slot) > 0 Then HasAnyItem = True: Exit Function
+    Next slot
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasAnyItem de frmComerciarUsu.frm")
 End Function
 
 Public Sub HabilitarConfirmar(ByVal Habilitar As Boolean)
+On Error GoTo ErrHandler
+  
     Call cBotonConfirmar.EnableButton(Habilitar)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HabilitarConfirmar de frmComerciarUsu.frm")
 End Sub
 
 Public Sub HabilitarAceptarRechazar(ByVal Habilitar As Boolean)
+On Error GoTo ErrHandler
+  
     Call cBotonAceptar.EnableButton(Habilitar)
     Call cBotonRechazar.EnableButton(Habilitar)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HabilitarAceptarRechazar de frmComerciarUsu.frm")
 End Sub

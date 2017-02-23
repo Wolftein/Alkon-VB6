@@ -89,6 +89,8 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Public Sub cmdRecover_Click()
 
+On Error GoTo ErrHandler
+  
 If Not IntervalAllowConnection(Me, "cmdRecover_Click") Then Exit Sub
 
 If Trim(frmAccountRecover.txtName.Text) = "" Or Trim(frmAccountRecover.txtToken.Text) = "" Then
@@ -100,5 +102,10 @@ Call modAccount.Set_Acc_Data_To_Recover
 
 Call modAccount.Prepare_And_Connect(E_MODO.AccountRecover)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub cmdRecover_Click de frmAccountRecover.frm")
 End Sub
 

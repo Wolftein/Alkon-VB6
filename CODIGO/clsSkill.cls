@@ -42,8 +42,15 @@ Public Sub Initialize(Optional ByVal bNatural As Byte = 0, Optional ByVal bAssig
 'Date: 14/04/2015
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     bNaturalPoints = bNatural
     bAssignedPoints = bAssigned
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsSkill.cls")
 End Sub
 
 Public Property Get Assigned() As Byte
@@ -97,6 +104,13 @@ Public Sub Reset()
 'Date: 14/04/2015
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     bNaturalPoints = 0
     bAssignedPoints = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Reset de clsSkill.cls")
 End Sub

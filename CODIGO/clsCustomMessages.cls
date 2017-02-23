@@ -104,6 +104,8 @@ Private Sub Class_Terminate()
 'Last Modification: 07/26/07
 'Stores all messages back into config file for later use.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim handle As Integer
     Dim i As Long
     Dim directories() As String
@@ -131,6 +133,11 @@ Private Sub Class_Terminate()
     Next i
     
     Close handle
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsCustomMessages.cls")
 End Sub
 
 ''
@@ -206,6 +213,8 @@ Private Function MessageIsValid(ByRef msg As String) As Boolean
 'it was causing problems and detected as many messages
 'as wrong with nothing bad on them
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim i As Long
     Dim Char As String * 1
     Dim ascii As Byte
@@ -243,4 +252,9 @@ Private Function MessageIsValid(ByRef msg As String) As Boolean
     If Len(msg) > MAX_MESSAGE_LENGTH Then Exit Function
     
     MessageIsValid = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MessageIsValid de clsCustomMessages.cls")
 End Function

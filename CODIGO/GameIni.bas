@@ -87,12 +87,21 @@ Public MiCabecera As tCabecera
 Public Config_Inicio As tGameIni
 
 Public Sub IniciarCabecera(ByRef Cabecera As tCabecera)
+On Error GoTo ErrHandler
+  
     Cabecera.Desc = "Argentum Online by Noland Studios. Copyright Noland-Studios 2001, pablomarquez@noland-studios.com.ar"
     Cabecera.CRC = Rnd * 100
     Cabecera.MagicWord = Rnd * 10
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IniciarCabecera de GameIni.bas")
 End Sub
 
 Public Function LeerGameIni() As tGameIni
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     Dim GameIni As tGameIni
     N = FreeFile
@@ -104,10 +113,17 @@ Public Function LeerGameIni() As tGameIni
     Close #N
 
     LeerGameIni = GameIni
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LeerGameIni de GameIni.bas")
 End Function
 
 Public Sub LoadDefaultGamePaths()
     ' Check if the default data isn't loaded, then use the default values.
+On Error GoTo ErrHandler
+  
     If Config_Inicio.DirGraficos = vbNullString Then
         Config_Inicio.DirGraficos = "Graficos"
     End If
@@ -123,9 +139,16 @@ Public Sub LoadDefaultGamePaths()
     If Config_Inicio.DirSonidos = vbNullString Then
         Config_Inicio.DirSonidos = "WAV"
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadDefaultGamePaths de GameIni.bas")
 End Sub
 
 Public Sub EscribirGameIni(ByRef GameIniConfiguration As tGameIni)
+On Error GoTo ErrHandler
+  
 On Local Error Resume Next
 
 Dim N As Integer
@@ -134,5 +157,10 @@ Open App.path & "\init\Inicio.con" For Binary As #N
 Put #N, , MiCabecera
 Put #N, , GameIniConfiguration
 Close #N
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EscribirGameIni de GameIni.bas")
 End Sub
 

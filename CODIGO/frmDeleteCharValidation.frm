@@ -52,20 +52,28 @@ Private cBotonConfirmar As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub txtToken_Validator()
-
 End Sub
 
 Private Sub Form_Load()
 ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaBorrarChar.jpg")
     Call LoadButtons
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmDeleteCharValidation.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -83,6 +91,11 @@ Private Sub LoadButtons()
     Call cBotonConfirmar.Initialize(imgConfirmar, GrhPath & "BotonDeleteCharConfirmar.jpg", _
                                     GrhPath & "BotonDeleteCharConfirmarRollover.jpg", _
                                     GrhPath & "BotonDeleteCharConfirmarClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmDeleteCharValidation.frm")
 End Sub
 
 Private Sub imgCancelar_Click()
@@ -90,6 +103,8 @@ Private Sub imgCancelar_Click()
 End Sub
 
 Private Sub imgConfirmar_Click()
+On Error GoTo ErrHandler
+  
     'If Not IntervalAllowConnection(Me, "imgConfirmar_Click") Then Exit Sub
     If txtToken = "" Then
         MsgBox "Debes indicar un token para borrar el personaje"
@@ -98,15 +113,28 @@ Private Sub imgConfirmar_Click()
     Call Set_Acc_Data_To_Delete
     Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
     Call CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgConfirmar_Click de frmDeleteCharValidation.frm")
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmDeleteCharValidation.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
+  
 End Sub
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana

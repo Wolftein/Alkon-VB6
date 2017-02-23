@@ -25,6 +25,8 @@ Public IntMapWidth As Byte
 Public IntMapHeight As Byte
 
 Public Sub InicializarMapa(ByVal TIPO As Byte)
+On Error GoTo ErrHandler
+  
     Dim X As Byte
     Dim Y As Byte
     Dim MapType As String
@@ -48,9 +50,16 @@ Public Sub InicializarMapa(ByVal TIPO As Byte)
     
     Call MapaGrafico.Initialize(ClientSetup.ddexConfig, frmMapa.picMapa, IntMapWidth, IntMapHeight)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InicializarMapa de modInteractiveMap.bas")
 End Sub
 
 Public Sub LoadIntMapInfo()
+On Error GoTo ErrHandler
+  
     Dim NumMaps As Integer
     Dim I As Integer
     
@@ -68,9 +77,16 @@ Public Sub LoadIntMapInfo()
         IntMapInfo(I).Grh = Val(GetVar(IniPath & "MapData.dat", "Mapa" & I, "Grh"))
     Next I
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadIntMapInfo de modInteractiveMap.bas")
 End Sub
 
 Public Sub ShowIntMapInfo(ByVal Mapa As Integer)
+On Error GoTo ErrHandler
+  
     With frmMapa
         .lblMapa = Mapa
         .lblNivel = IntMapInfo(Mapa).Nivel
@@ -80,4 +96,9 @@ Public Sub ShowIntMapInfo(ByVal Mapa As Integer)
         .txtNpcs = IntMapInfo(Mapa).Npcs
         .lblRegion = IntMapInfo(Mapa).Region
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowIntMapInfo de modInteractiveMap.bas")
 End Sub

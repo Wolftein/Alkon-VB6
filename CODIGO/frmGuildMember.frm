@@ -159,6 +159,8 @@ Public LastButtonPressed As clsGraphicalButton
 Private Sub Form_Load()
 
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
 
@@ -166,9 +168,16 @@ Private Sub Form_Load()
     
     Call LoadButtons
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildMember.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -192,6 +201,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonCerrarRolloverMimebroClan.jpg", _
                                     GrhPath & "BotonCerrarClickMimebroClan.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmGuildMember.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -207,35 +221,64 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmGuildMember.frm")
 End Sub
 
 Private Sub imgDetalles_Click()
+On Error GoTo ErrHandler
+  
     If lstClanes.ListIndex = -1 Then Exit Sub
-    
     frmGuildBrief.EsLeader = False
 
     Call WriteGuildRequestDetails(lstClanes.List(lstClanes.ListIndex))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDetalles_Click de frmGuildMember.frm")
 End Sub
 
 Private Sub imgNoticias_Click()
+On Error GoTo ErrHandler
+  
     bShowGuildNews = True
     Call WriteShowGuildNews
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgNoticias_Click de frmGuildMember.frm")
 End Sub
 
 Private Sub txtSearch_Change()
-    Call FiltrarListaClanes(txtSearch.Text)
+    Call FiltrarListaClanes(txtSearch.text)
 End Sub
 
 Private Sub txtSearch_GotFocus()
+On Error GoTo ErrHandler
+  
     With txtSearch
         .SelStart = 0
-        .SelLength = Len(.Text)
+        .SelLength = Len(.text)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtSearch_GotFocus de frmGuildMember.frm")
 End Sub
 
 Public Sub FiltrarListaClanes(ByRef sCompare As String)
+On Error GoTo ErrHandler
+  
 
     Dim lIndex As Long
     
@@ -259,5 +302,10 @@ Public Sub FiltrarListaClanes(ByRef sCompare As String)
         End With
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FiltrarListaClanes de frmGuildMember.frm")
 End Sub
 

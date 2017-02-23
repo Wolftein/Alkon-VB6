@@ -491,6 +491,8 @@ End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -498,9 +500,16 @@ Private Sub Form_Load()
     
     Call LoadButtons
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildBrief.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -541,6 +550,11 @@ Private Sub LoadButtons()
         imgOfrecerPaz.Visible = False
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmGuildBrief.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -556,28 +570,63 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmGuildBrief.frm")
 End Sub
 
 Private Sub imgDeclararGuerra_Click()
+On Error GoTo ErrHandler
+  
     Call WriteGuildDeclareWar(Nombre.Caption)
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDeclararGuerra_Click de frmGuildBrief.frm")
 End Sub
 
 Private Sub imgOfrecerAlianza_Click()
     frmCommet.Nombre = Nombre.Caption
+On Error GoTo ErrHandler
+  
     frmCommet.T = TIPO.ALIANZA
     Call frmCommet.Show(vbModal, frmGuildBrief)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgOfrecerAlianza_Click de frmGuildBrief.frm")
 End Sub
 
 Private Sub imgOfrecerPaz_Click()
     frmCommet.Nombre = Nombre.Caption
+On Error GoTo ErrHandler
+  
     frmCommet.T = TIPO.PAZ
     Call frmCommet.Show(vbModal, frmGuildBrief)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgOfrecerPaz_Click de frmGuildBrief.frm")
 End Sub
 
 Private Sub imgSolicitarIngreso_Click()
     Call frmGuildSol.RecieveSolicitud(Nombre.Caption)
+On Error GoTo ErrHandler
+  
     Call frmGuildSol.Show(vbModal, frmGuildBrief)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSolicitarIngreso_Click de frmGuildBrief.frm")
 End Sub

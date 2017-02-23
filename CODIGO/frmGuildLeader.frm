@@ -42,10 +42,10 @@ Begin VB.Form frmGuildLeader
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   210
-      Left            =   3090
+      Left            =   3080
       TabIndex        =   6
       Top             =   2340
-      Width           =   2580
+      Width           =   2570
    End
    Begin VB.TextBox txtFiltrarClanes 
       Alignment       =   2  'Center
@@ -62,10 +62,10 @@ Begin VB.Form frmGuildLeader
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   210
-      Left            =   270
+      Left            =   260
       TabIndex        =   5
       Top             =   2340
-      Width           =   2580
+      Width           =   2570
    End
    Begin VB.TextBox txtguildnews 
       Appearance      =   0  'Flat
@@ -81,12 +81,12 @@ Begin VB.Form frmGuildLeader
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   690
-      Left            =   225
+      Left            =   215
       MaxLength       =   100
       MultiLine       =   -1  'True
       TabIndex        =   4
       Top             =   3435
-      Width           =   5475
+      Width           =   5465
    End
    Begin VB.ListBox solicitudes 
       Appearance      =   0  'Flat
@@ -103,11 +103,11 @@ Begin VB.Form frmGuildLeader
       ForeColor       =   &H00FFFFFF&
       Height          =   1395
       ItemData        =   "frmGuildLeader.frx":0000
-      Left            =   255
+      Left            =   245
       List            =   "frmGuildLeader.frx":0002
       TabIndex        =   2
       Top             =   4890
-      Width           =   2610
+      Width           =   2600
    End
    Begin VB.ListBox members 
       Appearance      =   0  'Flat
@@ -124,11 +124,11 @@ Begin VB.Form frmGuildLeader
       ForeColor       =   &H00FFFFFF&
       Height          =   1395
       ItemData        =   "frmGuildLeader.frx":0004
-      Left            =   3090
+      Left            =   3080
       List            =   "frmGuildLeader.frx":0006
       TabIndex        =   1
       Top             =   600
-      Width           =   2595
+      Width           =   2585
    End
    Begin VB.ListBox guildslist 
       Appearance      =   0  'Flat
@@ -145,81 +145,81 @@ Begin VB.Form frmGuildLeader
       ForeColor       =   &H00FFFFFF&
       Height          =   1395
       ItemData        =   "frmGuildLeader.frx":0008
-      Left            =   270
+      Left            =   260
       List            =   "frmGuildLeader.frx":000A
       TabIndex        =   0
       Top             =   600
-      Width           =   2595
+      Width           =   2585
    End
    Begin VB.Image imgCerrar 
       Height          =   195
-      Left            =   5625
+      Left            =   5615
       Tag             =   "1"
       Top             =   165
-      Width           =   195
+      Width           =   185
    End
    Begin VB.Image imgPropuestasAlianzas 
       Height          =   375
-      Left            =   3030
+      Left            =   3020
       Tag             =   "1"
       Top             =   6270
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Image imgPropuestasPaz 
       Height          =   375
-      Left            =   3030
+      Left            =   3020
       Tag             =   "1"
       Top             =   5820
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Image imgEditarURL 
       Height          =   375
-      Left            =   3030
+      Left            =   3020
       Tag             =   "1"
       Top             =   5370
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Image imgEditarCodex 
       Height          =   375
-      Left            =   3030
+      Left            =   3020
       Tag             =   "1"
       Top             =   4920
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Image imgActualizar 
       Height          =   375
-      Left            =   3030
+      Left            =   3020
       Tag             =   "1"
       Top             =   4245
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Image imgDetallesSolicitudes 
       Height          =   375
-      Left            =   225
+      Left            =   215
       Tag             =   "1"
       Top             =   6720
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Image imgDetallesMiembros 
       Height          =   375
-      Left            =   3060
+      Left            =   3050
       Tag             =   "1"
       Top             =   2700
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Image imgDetallesClan 
       Height          =   375
-      Left            =   210
+      Left            =   200
       Tag             =   "1"
       Top             =   2700
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Image imgElecciones 
       Height          =   375
-      Left            =   3030
+      Left            =   3020
       Tag             =   "1"
       Top             =   6720
-      Width           =   2715
+      Width           =   2705
    End
    Begin VB.Label Miembros 
       Alignment       =   2  'Center
@@ -236,10 +236,10 @@ Begin VB.Form frmGuildLeader
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   1875
+      Left            =   1865
       TabIndex        =   3
       Top             =   6420
-      Width           =   255
+      Width           =   245
    End
 End
 Attribute VB_Name = "frmGuildLeader"
@@ -299,15 +299,24 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanAdmin.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildLeader.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -367,6 +376,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonCerrarForm.jpg", Me)
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmGuildLeader.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -378,11 +392,18 @@ Private Sub guildslist_MouseMove(Button As Integer, Shift As Integer, X As Singl
 End Sub
 
 Private Sub imgActualizar_Click()
+On Error GoTo ErrHandler
+  
     Dim k As String
 
     k = Replace(txtguildnews, vbCrLf, "º")
     
     Call WriteGuildUpdateNews(k)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgActualizar_Click de frmGuildLeader.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -394,27 +415,55 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmGuildLeader.frm")
 End Sub
 
 Private Sub imgDetallesClan_Click()
+On Error GoTo ErrHandler
+  
     frmGuildBrief.EsLeader = True
     Call WriteGuildRequestDetails(guildslist.List(guildslist.ListIndex))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDetallesClan_Click de frmGuildLeader.frm")
 End Sub
 
 Private Sub imgDetallesMiembros_Click()
+On Error GoTo ErrHandler
+  
     If members.ListIndex = -1 Then Exit Sub
     
     frmCharInfo.frmType = CharInfoFrmType.frmMembers
     Call WriteGuildMemberInfo(members.List(members.ListIndex))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDetallesMiembros_Click de frmGuildLeader.frm")
 End Sub
 
 Private Sub imgDetallesSolicitudes_Click()
+On Error GoTo ErrHandler
+  
     If solicitudes.ListIndex = -1 Then Exit Sub
     
     frmCharInfo.frmType = CharInfoFrmType.frmMembershipRequests
     Call WriteGuildMemberInfo(solicitudes.List(solicitudes.ListIndex))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDetallesSolicitudes_Click de frmGuildLeader.frm")
 End Sub
 
 Private Sub imgEditarCodex_Click()
@@ -427,10 +476,17 @@ End Sub
 
 Private Sub imgElecciones_Click()
     
+On Error GoTo ErrHandler
+  
     If MsgBox("Al abrir las elecciones los miembros del clan podrán votar un nuevo lider." & vbCrLf & _
         "Desea abrirlas de todas formas?", vbYesNo + vbInformation, "Abrir elecciones") = vbNo Then Exit Sub
     Call WriteGuildOpenElections
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgElecciones_Click de frmGuildLeader.frm")
 End Sub
 
 Private Sub imgPropuestasAlianzas_Click()
@@ -450,8 +506,15 @@ Private Sub solicitudes_MouseMove(Button As Integer, Shift As Integer, X As Sing
 End Sub
 
 Private Sub txtguildnews_Change()
-    If Len(txtguildnews.Text) > MAX_NEWS_LENGTH Then _
-        txtguildnews.Text = Left$(txtguildnews.Text, MAX_NEWS_LENGTH)
+On Error GoTo ErrHandler
+  
+    If Len(txtguildnews.text) > MAX_NEWS_LENGTH Then _
+        txtguildnews.text = Left$(txtguildnews.text, MAX_NEWS_LENGTH)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtguildnews_Change de frmGuildLeader.frm")
 End Sub
 
 Private Sub txtguildnews_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -459,17 +522,26 @@ Private Sub txtguildnews_MouseMove(Button As Integer, Shift As Integer, X As Sin
 End Sub
 
 Private Sub txtFiltrarClanes_Change()
-    Call FiltrarListaClanes(txtFiltrarClanes.Text)
+    Call FiltrarListaClanes(txtFiltrarClanes.text)
 End Sub
 
 Private Sub txtFiltrarClanes_GotFocus()
+On Error GoTo ErrHandler
+  
     With txtFiltrarClanes
         .SelStart = 0
-        .SelLength = Len(.Text)
+        .SelLength = Len(.text)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtFiltrarClanes_GotFocus de frmGuildLeader.frm")
 End Sub
 
 Private Sub FiltrarListaClanes(ByRef sCompare As String)
+On Error GoTo ErrHandler
+  
 
     Dim lIndex As Long
     
@@ -491,20 +563,34 @@ Private Sub FiltrarListaClanes(ByRef sCompare As String)
         .Visible = True
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FiltrarListaClanes de frmGuildLeader.frm")
 End Sub
 
 Private Sub txtFiltrarMiembros_Change()
-    Call FiltrarListaMiembros(txtFiltrarMiembros.Text)
+    Call FiltrarListaMiembros(txtFiltrarMiembros.text)
 End Sub
 
 Private Sub txtFiltrarMiembros_GotFocus()
+On Error GoTo ErrHandler
+  
     With txtFiltrarMiembros
         .SelStart = 0
-        .SelLength = Len(.Text)
+        .SelLength = Len(.text)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtFiltrarMiembros_GotFocus de frmGuildLeader.frm")
 End Sub
 
 Private Sub FiltrarListaMiembros(ByRef sCompare As String)
+On Error GoTo ErrHandler
+  
 
     Dim lIndex As Long
     
@@ -525,6 +611,11 @@ Private Sub FiltrarListaMiembros(ByRef sCompare As String)
         
         .Visible = True
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FiltrarListaMiembros de frmGuildLeader.frm")
 End Sub
 
 

@@ -515,6 +515,8 @@ Private UsarMacro As Boolean
 Private Sub Form_Load()
     
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -522,10 +524,17 @@ Private Sub Form_Load()
     
     Me.Picture = LoadPicture(App.path & "\graficos\VentanaCarpinteriaItems.jpg")
     LoadButtons
-     tmInv.enabled = True
+     tmInv.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCarp.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     Dim Index As Long
     
@@ -601,12 +610,19 @@ Private Sub LoadButtons()
     imgPestania(ePestania.ieMejorar).MouseIcon = picMouseIcon
     
     imgChkMacro.MouseIcon = picMouseIcon
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmCarp.frm")
 End Sub
 
 Private Sub LoadDefaultValues()
+On Error GoTo ErrHandler
+  
     
     Dim MaxConstItem As Integer
-    Dim i As Integer
+    Dim I As Integer
 
     Cargando = True
     
@@ -614,9 +630,9 @@ Private Sub LoadDefaultValues()
     MaxConstItem = IIf(MaxConstItem < 1, 1, MaxConstItem)
     MaxConstItem = IIf(UserClase = eClass.Worker, MaxConstItem, 1)
     
-    For i = 1 To MaxConstItem
-        cboItemsCiclo.AddItem i
-    Next i
+    For I = 1 To MaxConstItem
+        cboItemsCiclo.AddItem I
+    Next I
     
     cboItemsCiclo.ListIndex = 0
     
@@ -627,10 +643,17 @@ Private Sub LoadDefaultValues()
     UltimaPestania = ePestania.ieItems
     
     Cargando = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadDefaultValues de frmCarp.frm")
 End Sub
 
 
 Private Sub Construir(ByVal Index As Integer)
+On Error GoTo ErrHandler
+  
 
     Dim ItemIndex As Integer
     Dim CantItemsCiclo As Integer
@@ -642,7 +665,7 @@ Private Sub Construir(ByVal Index As Integer)
         Case ePestania.ieItems
         
             If UsarMacro Then
-                CantItemsCiclo = Val(cboItemsCiclo.Text)
+                CantItemsCiclo = Val(cboItemsCiclo.text)
                 MacroBltIndex = ObjCarpintero(ItemIndex).ObjIndex
                 frmMain.ActivarMacroTrabajo
             Else
@@ -650,7 +673,7 @@ Private Sub Construir(ByVal Index As Integer)
                 CantItemsCiclo = Val(cboItemsCiclo.List(cboItemsCiclo.ListCount - 1))
             End If
             
-            Call WriteInitCrafting(Val(txtCantItems.Text), CantItemsCiclo)
+            Call WriteInitCrafting(Val(txtCantItems.text), CantItemsCiclo)
             Call WriteCraftCarpenter(ObjCarpintero(ItemIndex).ObjIndex)
             
         Case ePestania.ieMejorar
@@ -659,10 +682,17 @@ Private Sub Construir(ByVal Index As Integer)
         
     CerrarVentana
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Construir de frmCarp.frm")
 End Sub
 
 Public Sub HideExtraControls(ByVal NumItems As Integer, Optional ByVal Upgrading As Boolean = False)
-    Dim i As Integer
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
     
     picMaderas0.Visible = (NumItems >= 1)
     picMaderas1.Visible = (NumItems >= 2)
@@ -680,15 +710,15 @@ Public Sub HideExtraControls(ByVal NumItems As Integer, Optional ByVal Upgrading
     imgMejorar3.Visible = (NumItems >= 4 And Upgrading)
 
     
-    For i = 1 To MAX_LIST_ITEMS
-        picItem(i).Visible = (NumItems >= i)
-        imgMarcoItem(i).Visible = (NumItems >= i)
-        imgMarcoMaderas(i).Visible = (NumItems >= i)
+    For I = 1 To MAX_LIST_ITEMS
+        picItem(I).Visible = (NumItems >= I)
+        imgMarcoItem(I).Visible = (NumItems >= I)
+        imgMarcoMaderas(I).Visible = (NumItems >= I)
 
         ' Upgrade
-        imgMarcoUpgrade(i).Visible = (NumItems >= i And Upgrading)
-        picUpgrade(i).Visible = (NumItems >= i And Upgrading)
-    Next i
+        imgMarcoUpgrade(I).Visible = (NumItems >= I And Upgrading)
+        picUpgrade(I).Visible = (NumItems >= I And Upgrading)
+    Next I
     
     If NumItems > MAX_LIST_ITEMS Then
         Scroll.Visible = True
@@ -703,9 +733,16 @@ Public Sub HideExtraControls(ByVal NumItems As Integer, Optional ByVal Upgrading
     cboItemsCiclo.Visible = Not Upgrading And UsarMacro
     imgChkMacro.Visible = Not Upgrading
     imgCantidadCiclo.Visible = Not Upgrading And UsarMacro
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HideExtraControls de frmCarp.frm")
 End Sub
 
 Private Sub RenderItem(ByRef Pic As PictureBox, ByVal GrhIndex As Long)
+On Error GoTo ErrHandler
+  
     Dim SR As RECT
     Dim DR As RECT
     
@@ -726,55 +763,74 @@ Private Sub RenderItem(ByRef Pic As PictureBox, ByVal GrhIndex As Long)
     
     Set utilEx = New Cls_UtilEx
                
-    Call GetImageFromNum(GrhData(GrhIndex).fileNum, bb)
+    Call GetImageFromNum(GrhData(GrhIndex).FileNum, bb)
     Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderItem de frmCarp.frm")
 End Sub
 
 Public Sub RenderList(ByVal Inicio As Integer)
-Dim i As Long
+On Error GoTo ErrHandler
+  
+Dim I As Long
 Dim NumItems As Integer
 
 NumItems = UBound(ObjCarpintero)
 Inicio = Inicio - 1
 
-For i = 1 To MAX_LIST_ITEMS
-    If i + Inicio <= NumItems Then
-        With ObjCarpintero(i + Inicio)
+For I = 1 To MAX_LIST_ITEMS
+    If I + Inicio <= NumItems Then
+        With ObjCarpintero(I + Inicio)
             ' Agrego el item
-            Call RenderItem(picItem(i), .GrhIndex)
-            picItem(i).ToolTipText = .Name
+            Call RenderItem(picItem(I), .GrhIndex)
+            picItem(I).ToolTipText = .Name
         
             ' Inventario de leños
-            Call InvMaderasCarpinteria(i).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0)
-            Call InvMaderasCarpinteria(i).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0)
+            Call InvMaderasCarpinteria(I).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0)
+            Call InvMaderasCarpinteria(I).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0)
         End With
     End If
-Next i
+Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderList de frmCarp.frm")
 End Sub
 
 Public Sub RenderUpgradeList(ByVal Inicio As Integer)
-Dim i As Long
+On Error GoTo ErrHandler
+  
+Dim I As Long
 Dim NumItems As Integer
 
 NumItems = UBound(CarpinteroMejorar)
 Inicio = Inicio - 1
 
-For i = 1 To MAX_LIST_ITEMS
-    If i + Inicio <= NumItems Then
-        With CarpinteroMejorar(i + Inicio)
+For I = 1 To MAX_LIST_ITEMS
+    If I + Inicio <= NumItems Then
+        With CarpinteroMejorar(I + Inicio)
             ' Agrego el item
-            Call RenderItem(picItem(i), .GrhIndex)
-            picItem(i).ToolTipText = .Name
+            Call RenderItem(picItem(I), .GrhIndex)
+            picItem(I).ToolTipText = .Name
             
-            Call RenderItem(picUpgrade(i), .UpgradeGrhIndex)
-            picUpgrade(i).ToolTipText = .UpgradeName
+            Call RenderItem(picUpgrade(I), .UpgradeGrhIndex)
+            picUpgrade(I).ToolTipText = .UpgradeName
         
             ' Inventario de leños
-            Call InvMaderasCarpinteria(i).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0)
-            Call InvMaderasCarpinteria(i).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0)
+            Call InvMaderasCarpinteria(I).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0)
+            Call InvMaderasCarpinteria(I).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0)
         End With
     End If
-Next i
+Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderUpgradeList de frmCarp.frm")
 End Sub
 
 
@@ -783,15 +839,22 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
     
-    For i = 1 To MAX_LIST_ITEMS
-        Set InvMaderasCarpinteria(i) = Nothing
-    Next i
+    For I = 1 To MAX_LIST_ITEMS
+        Set InvMaderasCarpinteria(I) = Nothing
+    Next I
 
     MirandoCarpinteria = False
     
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmCarp.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -799,6 +862,8 @@ Private Sub imgCerrar_Click()
 End Sub
 
 Private Sub imgChkMacro_Click()
+On Error GoTo ErrHandler
+  
     UsarMacro = Not UsarMacro
     
     If UsarMacro Then
@@ -809,6 +874,11 @@ Private Sub imgChkMacro_Click()
     
     cboItemsCiclo.Visible = UsarMacro
     imgCantidadCiclo.Visible = UsarMacro
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkMacro_Click de frmCarp.frm")
 End Sub
 
 Private Sub imgConstruir0_Click()
@@ -844,6 +914,8 @@ Private Sub imgMejorar3_Click()
 End Sub
 
 Private Sub imgPestania_Click(Index As Integer)
+On Error GoTo ErrHandler
+  
     Dim NumItems As Integer
     
     If Cargando Then Exit Sub
@@ -877,30 +949,42 @@ Private Sub imgPestania_Click(Index As Integer)
 
     UltimaPestania = Index
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgPestania_Click de frmCarp.frm")
 End Sub
 
 Private Sub Scroll_Change()
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
     
     If Cargando Then Exit Sub
     
-    i = Scroll.value
+    I = Scroll.value
     ' Cargo inventarios e imagenes
     
     Select Case UltimaPestania
         Case ePestania.ieItems
-            Call RenderList(i + 1)
+            Call RenderList(I + 1)
         Case ePestania.ieMejorar
-            Call RenderUpgradeList(i + 1)
+            Call RenderUpgradeList(I + 1)
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Scroll_Change de frmCarp.frm")
 End Sub
 Private Sub tmInv_Timer()
 On Error GoTo Err:
 
-    Dim i As Integer
-    For i = 1 To MAX_LIST_ITEMS
-          Call InvMaderasCarpinteria(i).DrawInventory
-    Next i
+    Dim I As Integer
+    For I = 1 To MAX_LIST_ITEMS
+          Call InvMaderasCarpinteria(I).DrawInventory
+    Next I
     
     Exit Sub
     
@@ -912,7 +996,14 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmCarp.frm")
 End Sub
 
