@@ -2038,8 +2038,9 @@ End Type
 ' New type for holding the pathfinding info
 
 Public Type tDrops
-    ObjIndex As Integer
-    Amount As Long
+    DropIndex As Integer
+    Probabilidad As Byte
+    NoExcluyente As Byte
 End Type
 
 
@@ -2107,6 +2108,7 @@ Public Type npc
     
     GiveGLD As Long
     Drop() As tDrops
+    NroDrops As Integer
     
     'Flecha en NPC
     TengoFlechas(1 To 4) As Integer

@@ -47,7 +47,7 @@ Public Function TirarItemAlPiso(Pos As WorldPos, Obj As Obj, Optional NotPirata 
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim NuevaPos As WorldPos
     NuevaPos.X = 0
@@ -60,7 +60,7 @@ On Error GoTo Errhandler
     TirarItemAlPiso = NuevaPos
 
     Exit Function
-Errhandler:
+ErrHandler:
 
 End Function
 
@@ -75,17 +75,17 @@ On Error GoTo ErrHandler
   
     Dim MiObj As Obj
     Dim bDrop As Boolean
-    Dim i As Long
+    Dim I As Long
      
     'Flecha en NPC
-    For i = 1 To 4
+    For I = 1 To 4
         With npc
-            If .TengoFlechas(i) > 0 Then
+            If .TengoFlechas(I) > 0 Then
                 'modificar más adelante
-                MiObj.Amount = Porcentaje(RandomNumber(10, 30), .TengoFlechas(i))
+                MiObj.Amount = Porcentaje(RandomNumber(10, 30), .TengoFlechas(I))
                 
                 If MiObj.Amount <> 0 Then
-                    Select Case i
+                    Select Case I
                         Case 1
                             MiObj.ObjIndex = ConstantesItems.Flecha      ' Flecha
                         Case 2
@@ -110,7 +110,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NPCDropArrows de Modulo_InventANDobj.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NPCDropArrows de Modulo_InventANDobj.bas")
 End Sub
 
 Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean, Optional ByVal canDropGuildItem As Boolean = True)
@@ -127,7 +127,8 @@ On Error GoTo ErrHandler
 On Error Resume Next
 
     With npc
-        Dim i As Byte
+        Dim I As Byte
+        Dim a As Byte
         Dim MiObj As Obj
         Dim NroDrop As Integer
         Dim Random As Integer
@@ -135,13 +136,13 @@ On Error Resume Next
         
         ' Tira todo el inventario
         If IsPretoriano Then
-            For i = 1 To MAX_INVENTORY_SLOTS
-                If .Invent.Object(i).ObjIndex > 0 Then
-                      MiObj.Amount = .Invent.Object(i).Amount
-                      MiObj.ObjIndex = .Invent.Object(i).ObjIndex
+            For I = 1 To MAX_INVENTORY_SLOTS
+                If .Invent.Object(I).ObjIndex > 0 Then
+                      MiObj.Amount = .Invent.Object(I).Amount
+                      MiObj.ObjIndex = .Invent.Object(I).ObjIndex
                       Call TirarItemAlPiso(.Pos, MiObj)
                 End If
-            Next i
+            Next I
             
             ' Dropea oro?
             If .GiveGLD > 0 Then _
@@ -149,56 +150,40 @@ On Error Resume Next
             Exit Sub
         End If
         
-        Random = RandomNumber(1, 100)
-        
-        ' Tiene 10% de prob de no tirar nada
-        If Random <= 90 Then
-            NroDrop = 1
-            
-            If Random <= 10 Then
-                NroDrop = NroDrop + 1
-                 
-                For i = 1 To 3
-                    ' 10% de ir pasando de etapas
-                    If RandomNumber(1, 100) <= 10 Then
-                        NroDrop = NroDrop + 1
-                    Else
-                        Exit For
-                    End If
-                Next i
-                
-            End If
-            
-
-            ObjIndex = .Drop(NroDrop).ObjIndex
-            If ObjIndex > 0 Then
-            
-                'Exit if we can't drop guild items.
-                If ObjIndex = ConstantesItems.RequiredGuildItem And Not canDropGuildItem Then
-                    Exit Sub
-                End If
-            
-                If ObjIndex = ConstantesItems.Oro Then
-                    Call TirarOroNpc(.Drop(NroDrop).Amount, npc.Pos)
-                Else
-                    MiObj.Amount = .Drop(NroDrop).Amount
-                    MiObj.ObjIndex = ObjIndex
+        For I = 1 To .NroDrops
+            If RandomNumber(1, 100) <= .Drop(I).Probabilidad Then
+                For a = 1 To DropData(.Drop(I).DropIndex).NumItems
+                    ObjIndex = DropData(.Drop(I).DropIndex).Item(a).ObjIndex
+                    If ObjIndex > 0 Then
+                        'Exit if we can't drop guild items.
+                        If ObjIndex = ConstantesItems.RequiredGuildItem And Not canDropGuildItem Then
+                            Exit For
+                        End If
                     
-                    Call TirarItemAlPiso(.Pos, MiObj)
-                    
-                    If ObjData(ObjIndex).Log = 1 Then
-                        Call LogDesarrollo(npc.Name & " dropeó " & MiObj.Amount & " " & _
-                            ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+                        If ObjIndex = ConstantesItems.Oro Then
+                            Call TirarOroNpc(DropData(.Drop(I).DropIndex).Item(a).Amount, npc.Pos)
+                        Else
+                            MiObj.Amount = DropData(.Drop(I).DropIndex).Item(a).Amount
+                            MiObj.ObjIndex = ObjIndex
+                            
+                            Call TirarItemAlPiso(.Pos, MiObj)
+                            
+                            If ObjData(ObjIndex).Log = 1 Then
+                                Call LogDesarrollo(npc.Name & " dropeó " & MiObj.Amount & " " & _
+                                    ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+                            End If
+                        End If
                     End If
-                End If
+                Next a
+                If .Drop(I).NoExcluyente = 0 Then Exit For
             End If
-        End If
+        Next I
     End With
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NPC_TIRAR_ITEMS de Modulo_InventANDobj.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NPC_TIRAR_ITEMS de Modulo_InventANDobj.bas")
 End Sub
 
 Function QuedanItems(ByVal NpcIndex As Integer, ByVal ObjIndex As Integer) As Boolean
@@ -212,10 +197,10 @@ On Error GoTo ErrHandler
 
 On Error Resume Next
 
-    Dim i As Integer
+    Dim I As Integer
     If Npclist(NpcIndex).Invent.NroItems > 0 Then
-        For i = 1 To MAX_INVENTORY_SLOTS
-            If Npclist(NpcIndex).Invent.Object(i).ObjIndex = ObjIndex Then
+        For I = 1 To MAX_INVENTORY_SLOTS
+            If Npclist(NpcIndex).Invent.Object(I).ObjIndex = ObjIndex Then
                 QuedanItems = True
                 Exit Function
             End If
@@ -226,7 +211,7 @@ On Error Resume Next
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function QuedanItems de Modulo_InventANDobj.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuedanItems de Modulo_InventANDobj.bas")
 End Function
 
 ''
@@ -249,12 +234,12 @@ On Error Resume Next
 'Devuelve la cantidad original del obj de un npc
 
     Dim ln As String, npcfile As String
-    Dim i As Integer
+    Dim I As Integer
     
     npcfile = DatPath & "NPCs.dat"
      
-    For i = 1 To MAX_INVENTORY_SLOTS
-        ln = GetVar(npcfile, "NPC" & Npclist(NpcIndex).Numero, "Obj" & i)
+    For I = 1 To MAX_INVENTORY_SLOTS
+        ln = GetVar(npcfile, "NPC" & Npclist(NpcIndex).Numero, "Obj" & I)
         If ObjIndex = Val(ReadField(1, ln, 45)) Then
             EncontrarCant = Val(ReadField(2, ln, 45))
             Exit Function
@@ -267,7 +252,7 @@ On Error Resume Next
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EncontrarCant de Modulo_InventANDobj.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EncontrarCant de Modulo_InventANDobj.bas")
 End Function
 
 Sub ResetNpcInv(ByVal NpcIndex As Integer)
@@ -281,15 +266,15 @@ On Error GoTo ErrHandler
 
 On Error Resume Next
 
-    Dim i As Integer
+    Dim I As Integer
     
     With Npclist(NpcIndex)
         .Invent.NroItems = 0
         
-        For i = 1 To MAX_INVENTORY_SLOTS
-           .Invent.Object(i).ObjIndex = 0
-           .Invent.Object(i).Amount = 0
-        Next i
+        For I = 1 To MAX_INVENTORY_SLOTS
+           .Invent.Object(I).ObjIndex = 0
+           .Invent.Object(I).Amount = 0
+        Next I
         
         .InvReSpawn = 0
     End With
@@ -298,7 +283,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcInv de Modulo_InventANDobj.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetNpcInv de Modulo_InventANDobj.bas")
 End Sub
 
 ''
@@ -363,7 +348,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarNpcInvItem de Modulo_InventANDobj.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarNpcInvItem de Modulo_InventANDobj.bas")
 End Sub
 
 Sub CargarInvent(ByVal NpcIndex As Integer)
@@ -397,7 +382,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarInvent de Modulo_InventANDobj.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarInvent de Modulo_InventANDobj.bas")
 End Sub
 
 
@@ -406,7 +391,7 @@ Public Sub TirarOroNpc(ByVal Cantidad As Long, ByRef Pos As WorldPos)
 'Autor: ZaMa
 'Last Modification: 13/02/2010
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If Cantidad > 0 Then
         Dim MiObj As Obj
@@ -435,7 +420,7 @@ On Error GoTo Errhandler
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 

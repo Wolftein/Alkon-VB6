@@ -2735,11 +2735,16 @@ On Error GoTo ErrHandler
             Next LoopC
         End If
         
-        For LoopC = 1 To Constantes.MaxNpcDrops
-            ln = GetVar(npcfile, "NPC" & NpcNumber, "Drop" & LoopC)
-            .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
-            .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
-        Next LoopC
+        .NroDrops = Val(GetVar(npcfile, "NPC" & NpcNumber, "NRODROPS"))
+        If .NroDrops > 0 Then
+            ReDim .Drop(1 To .NroDrops) As tDrops
+            For LoopC = 1 To .NroDrops
+                ln = GetVar(npcfile, "NPC" & NpcNumber, "Drop" & LoopC)
+                .Drop(LoopC).DropIndex = Val(ReadField(1, ln, 45))
+                .Drop(LoopC).Probabilidad = Val(ReadField(2, ln, 45))
+                .Drop(LoopC).NoExcluyente = Val(ReadField(3, ln, 45))
+            Next LoopC
+        End If
         
         .flags.NPCActive = True
         .flags.Respawn = Val(GetVar(npcfile, "NPC" & NpcNumber, "ReSpawn"))
