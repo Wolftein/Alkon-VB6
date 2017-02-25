@@ -1518,6 +1518,8 @@ On Error Resume Next
     LastUser = 0
     NumUsers = 0
     
+    Call InitUserArrays
+    
     Call FreeNPCs
     Call FreeCharIndexes
     
