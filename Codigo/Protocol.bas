@@ -19085,7 +19085,7 @@ On Error GoTo ErrHandler
 'TODO : Este valor es calculable, no debería NI EXISTIR, ya sea en el servidor ni en el cliente!!!
         Call .WriteLong(UserList(UserIndex).Stats.UsuariosMatados)
         
-        Call .WriteInteger(UserList(UserIndex).Stats.NPCsMuertos)
+        Call .WriteLong(UserList(UserIndex).Stats.NPCsMuertos)
         
         Call .WriteByte(UserList(UserIndex).clase)
         Call .WriteLong(UserList(UserIndex).Counters.Pena)
