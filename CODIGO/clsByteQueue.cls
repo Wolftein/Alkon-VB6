@@ -109,7 +109,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsByteQueue.cls")
 End Sub
 
 ''
@@ -128,7 +128,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsByteQueue.cls")
 End Sub
 
 ''
@@ -171,7 +171,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CopyBuffer de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CopyBuffer de clsByteQueue.cls")
 End Sub
 
 ''
@@ -199,7 +199,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function min de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function min de clsByteQueue.cls")
 End Function
 
 ''
@@ -221,8 +221,7 @@ Private Function WriteData(ByRef buf() As Byte, ByVal dataLength As Long) As Lon
 'If the queueCapacity allows it copyes a byte buffer to the queue, if not it throws NOT_ENOUGH_DATA
 '***************************************************
     'Check if there is enough free space
-On Error GoTo ErrHandler
-  
+
     If queueCapacity - queueLength - dataLength < 0 Then
         Call Err.Raise(NOT_ENOUGH_SPACE)
         Exit Function
@@ -234,11 +233,7 @@ On Error GoTo ErrHandler
     'Update length of data
     queueLength = queueLength + dataLength
     WriteData = dataLength
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteData de clsByteQueue.cls")
+
 End Function
 
 ''
@@ -262,8 +257,7 @@ Private Function ReadData(ByRef buf() As Byte, ByVal dataLength As Long) As Long
 'If enough memory is available, it copies the requested number of bytes to the buffer
 '***************************************************
     'Check if we can read the number of bytes requested
-On Error GoTo ErrHandler
-  
+
     If dataLength > queueLength Then
         Call Err.Raise(NOT_ENOUGH_DATA)
         Exit Function
@@ -272,11 +266,7 @@ On Error GoTo ErrHandler
     'Copy data to buffer
     Call CopyMemory(buf(0), data(0), dataLength)
     ReadData = dataLength
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadData de clsByteQueue.cls")
+
 End Function
 
 ''
@@ -309,7 +299,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RemoveData de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RemoveData de clsByteQueue.cls")
 End Function
 
 ''
@@ -337,7 +327,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteByte de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteByte de clsByteQueue.cls")
 End Function
 
 ''
@@ -366,7 +356,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteInteger de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteInteger de clsByteQueue.cls")
 End Function
 
 ''
@@ -395,7 +385,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteLong de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteLong de clsByteQueue.cls")
 End Function
 
 ''
@@ -424,7 +414,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteSingle de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteSingle de clsByteQueue.cls")
 End Function
 
 ''
@@ -453,7 +443,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteDouble de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteDouble de clsByteQueue.cls")
 End Function
 
 ''
@@ -481,7 +471,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteBoolean de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteBoolean de clsByteQueue.cls")
 End Function
 
 ''
@@ -511,7 +501,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteASCIIStringFixed de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteASCIIStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -541,7 +531,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteUnicodeStringFixed de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteUnicodeStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -576,7 +566,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteASCIIString de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteASCIIString de clsByteQueue.cls")
 End Function
 
 ''
@@ -611,7 +601,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteUnicodeString de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteUnicodeString de clsByteQueue.cls")
 End Function
 
 ''
@@ -640,7 +630,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteBlock de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WriteBlock de clsByteQueue.cls")
 End Function
 
 ''
@@ -670,7 +660,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadByte de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadByte de clsByteQueue.cls")
 End Function
 
 ''
@@ -701,7 +691,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadInteger de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadInteger de clsByteQueue.cls")
 End Function
 
 ''
@@ -732,7 +722,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadLong de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadLong de clsByteQueue.cls")
 End Function
 
 ''
@@ -763,7 +753,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadSingle de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadSingle de clsByteQueue.cls")
 End Function
 
 ''
@@ -794,7 +784,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadDouble de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadDouble de clsByteQueue.cls")
 End Function
 
 ''
@@ -824,7 +814,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadBoolean de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadBoolean de clsByteQueue.cls")
 End Function
 
 ''
@@ -844,8 +834,7 @@ Public Function ReadASCIIStringFixed(ByVal length As Long) As String
 'Last Modification: 04/27/06
 'Reads a fixed length ASCII string from the queue and removes it
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     If length <= 0 Then Exit Function
     
     If queueLength >= length Then
@@ -860,10 +849,6 @@ On Error GoTo ErrHandler
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
   
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadASCIIStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -883,8 +868,7 @@ Public Function ReadUnicodeStringFixed(ByVal length As Long) As String
 'Last Modification: 04/27/06
 'Reads a fixed length UNICODE string from the queue and removes it
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     If length <= 0 Then Exit Function
     
     If queueLength >= length * 2 Then
@@ -898,11 +882,7 @@ On Error GoTo ErrHandler
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadUnicodeStringFixed de clsByteQueue.cls")
+
 End Function
 
 ''
@@ -921,8 +901,7 @@ Public Function ReadASCIIString() As String
 'Last Modification: 04/27/06
 'Reads a variable length ASCII string from the queue and removes it
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     Dim buf(1) As Byte
     Dim length As Integer
     
@@ -953,11 +932,7 @@ On Error GoTo ErrHandler
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadASCIIString de clsByteQueue.cls")
+
 End Function
 
 ''
@@ -976,8 +951,7 @@ Public Function ReadUnicodeString() As String
 'Last Modification: 04/27/06
 'Reads a variable length UNICODE string from the queue and removes it
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     Dim buf(1) As Byte
     Dim length As Integer
     
@@ -1005,11 +979,7 @@ On Error GoTo ErrHandler
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadUnicodeString de clsByteQueue.cls")
+
 End Function
 
 ''
@@ -1039,7 +1009,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadBlock de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadBlock de clsByteQueue.cls")
 End Function
 
 ''
@@ -1066,9 +1036,9 @@ On Error GoTo ErrHandler
     PeekByte = buf(0)
   
   Exit Function
-  
+   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekByte de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PeekByte de clsByteQueue.cls")
 End Function
 
 ''
@@ -1098,7 +1068,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekInteger de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PeekInteger de clsByteQueue.cls")
 End Function
 
 ''
@@ -1128,7 +1098,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekLong de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PeekLong de clsByteQueue.cls")
 End Function
 
 ''
@@ -1158,7 +1128,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekSingle de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PeekSingle de clsByteQueue.cls")
 End Function
 
 ''
@@ -1188,7 +1158,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekDouble de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PeekDouble de clsByteQueue.cls")
 End Function
 
 ''
@@ -1217,7 +1187,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekBoolean de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PeekBoolean de clsByteQueue.cls")
 End Function
 
 ''
@@ -1236,8 +1206,7 @@ Public Function PeekASCIIStringFixed(ByVal length As Long) As String
 'Last Modification: 04/27/06
 'Reads a fixed length ASCII string from the queue but doesn't removes it
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     If length <= 0 Then Exit Function
     
     If queueLength >= length Then
@@ -1252,10 +1221,6 @@ On Error GoTo ErrHandler
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
   
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekASCIIStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -1274,8 +1239,7 @@ Public Function PeekUnicodeStringFixed(ByVal length As Long) As String
 'Last Modification: 04/27/06
 'Reads a fixed length UNICODE string from the queue but doesn't removes it
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     If length <= 0 Then Exit Function
     
     If queueLength >= length * 2 Then
@@ -1290,10 +1254,6 @@ On Error GoTo ErrHandler
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
   
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekUnicodeStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -1311,8 +1271,7 @@ Public Function PeekASCIIString() As String
 'Last Modification: 04/27/06
 'Reads a variable length ASCII string from the queue but doesn't removes it
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     Dim buf(1) As Byte
     Dim length As Integer
     
@@ -1344,11 +1303,7 @@ On Error GoTo ErrHandler
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekASCIIString de clsByteQueue.cls")
+
 End Function
 
 ''
@@ -1366,8 +1321,7 @@ Public Function PeekUnicodeString() As String
 'Last Modification: 04/27/06
 'Reads a variable length UNICODE string from the queue but doesn't removes it
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     Dim buf(1) As Byte
     Dim length As Integer
     
@@ -1397,11 +1351,7 @@ On Error GoTo ErrHandler
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekUnicodeString de clsByteQueue.cls")
+
 End Function
 
 ''
@@ -1429,7 +1379,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekBlock de clsByteQueue.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PeekBlock de clsByteQueue.cls")
 End Function
 
 ''
@@ -1511,4 +1461,6 @@ Public Property Get NotEnoughSpaceErrCode() As Long
 '***************************************************
     NotEnoughSpaceErrCode = NOT_ENOUGH_SPACE
 End Property
+
+
 
