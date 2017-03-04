@@ -687,15 +687,15 @@ On Error GoTo ErrHandler
         Pos.Map = mapa 'mapa
         altpos.Map = mapa
         
-        tmpPos = RandomNumber(1, UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos))
-        nextPos = tmpPos
-        prevPos = tmpPos
-        
         If PuedeAgua = True Then
             TipoPos = 1
         Else
             TipoPos = 0
         End If
+        
+        tmpPos = RandomNumber(1, UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos))
+        nextPos = tmpPos
+        prevPos = tmpPos
         
         Do While Not PosicionValida
             Pos.X = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(tmpPos).X
