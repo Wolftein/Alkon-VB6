@@ -506,6 +506,7 @@ On Error GoTo ErrHandler
         
        'Flecha en NPC
         If UserList(UserIndex).Invent.WeaponEqpObjIndex <> 0 Then
+            'This entire block should be refactored because now we can drop not only arrows, but also knifes
             If ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).Municion = 1 Then
                 Select Case UserList(UserIndex).Invent.MunicionEqpObjIndex
                     Case ConstantesItems.Flecha
@@ -516,6 +517,16 @@ On Error GoTo ErrHandler
                         .TengoFlechas(3) = .TengoFlechas(3) + 1
                     Case ConstantesItems.Flecha3
                         .TengoFlechas(4) = .TengoFlechas(4) + 1
+                    Case ConstantesItems.FlechaNewbie
+                        .TengoFlechas(5) = .TengoFlechas(5) + 1
+                End Select
+            End If
+            
+            'This entire block should be refactored because now we can drop not only arrows, but also knifes
+            If ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).proyectil = 1 Then
+                Select Case UserList(UserIndex).Invent.WeaponEqpObjIndex
+                    Case ConstantesItems.Cuchillas
+                        .TengoFlechas(6) = .TengoFlechas(6) + 1
                 End Select
             End If
         End If
