@@ -1634,7 +1634,7 @@ On Error GoTo ErrHandler
     Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.Target, InvComUsu)
+                              eMoveType.target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1694,7 +1694,7 @@ On Error GoTo ErrHandler
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, InvBanco(1))
+                                eMoveType.target, InvBanco(1))
 
     Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
@@ -2995,7 +2995,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = Log(privs) / Log(2)
+            .priv = log(privs) / log(2)
         Else
             .priv = 0
         End If
@@ -4912,7 +4912,7 @@ Private Sub HandleMiniStats()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 20 Then
+    If incomingData.length < 22 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4924,7 +4924,7 @@ On Error GoTo ErrHandler
         .CiudadanosMatados = incomingData.ReadLong()
         .CriminalesMatados = incomingData.ReadLong()
         .UsuariosMatados = incomingData.ReadLong()
-        .NpcsMatados = incomingData.ReadInteger()
+        .NpcsMatados = incomingData.ReadLong()
         .Clase = ListaClases(incomingData.ReadByte())
         .PenaCarcel = incomingData.ReadLong()
     End With
@@ -15917,7 +15917,7 @@ On Error GoTo ErrHandler
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, AccBank(1))
+                                eMoveType.target, AccBank(1))
 
     Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
