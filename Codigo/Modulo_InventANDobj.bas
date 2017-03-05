@@ -151,7 +151,7 @@ On Error Resume Next
         End If
         
         For I = 1 To .NroDrops
-            If RandomNumber(1, 100) <= .Drop(I).Probabilidad Then
+            If RandomDecimalNumber(0, 100) <= .Drop(I).Probabilidad Then
                 For a = 1 To DropData(.Drop(I).DropIndex).NumItems
                     ObjIndex = DropData(.Drop(I).DropIndex).Item(a).ObjIndex
                     If ObjIndex > 0 Then

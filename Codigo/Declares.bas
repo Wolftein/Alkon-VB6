@@ -2039,7 +2039,7 @@ End Type
 
 Public Type tDrops
     DropIndex As Integer
-    Probabilidad As Byte
+    Probabilidad As Single
     NoExcluyente As Byte
 End Type
 
