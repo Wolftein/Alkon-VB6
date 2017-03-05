@@ -157,7 +157,7 @@ Private Enum ServerPacketID
     DumbNoMore              ' NESTUP
     SendSkills              ' SKILLS
     TrainerCreatureList     ' LSTCRI
-    GuildNews               ' GUILDNE
+    guildNews               ' GUILDNE
     OfferDetails            ' PEACEDE & ALLIEDE
     AlianceProposalsList    ' ALLIEPR
     PeaceProposalsList      ' PEACEPR
@@ -865,7 +865,7 @@ On Error Resume Next
         Case ServerPacketID.TrainerCreatureList     ' LSTCRI
             Call HandleTrainerCreatureList
         
-        Case ServerPacketID.GuildNews               ' GUILDNE
+        Case ServerPacketID.guildNews               ' GUILDNE
             Call HandleGuildNews
         
         Case ServerPacketID.OfferDetails            ' PEACEDE and ALLIEDE
@@ -1634,7 +1634,7 @@ On Error GoTo ErrHandler
     Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.Target, InvComUsu)
+                              eMoveType.target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1694,9 +1694,9 @@ On Error GoTo ErrHandler
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, InvBanco(1))
+                                eMoveType.target, InvBanco(1))
 
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -2995,7 +2995,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = Log(privs) / Log(2)
+            .priv = log(privs) / log(2)
         Else
             .priv = 0
         End If
@@ -3194,6 +3194,8 @@ On Error GoTo ErrHandler
     Dim CharIndex As Integer
     Dim tempint As Integer
     Dim headIndex As Integer
+    Dim FxIndex As Integer
+    Dim FxLoops As Integer
     
     CharIndex = incomingData.ReadInteger()
     
@@ -3235,7 +3237,9 @@ On Error GoTo ErrHandler
         tempint = incomingData.ReadInteger()
         If tempint <> 0 Then .Casco = CascoAnimData(tempint)
         
-        Call SetCharacterFx(CharIndex, incomingData.ReadInteger(), incomingData.ReadInteger())
+        FxIndex = incomingData.ReadInteger()
+        FxLoops = incomingData.ReadInteger()
+        'Call SetCharacterFx(CharIndex, FxIndex, FxLoops)
     End With
     
     Call RefreshAllChars
@@ -4908,7 +4912,7 @@ Private Sub HandleMiniStats()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 20 Then
+    If incomingData.length < 22 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4920,7 +4924,7 @@ On Error GoTo ErrHandler
         .CiudadanosMatados = incomingData.ReadLong()
         .CriminalesMatados = incomingData.ReadLong()
         .UsuariosMatados = incomingData.ReadLong()
-        .NpcsMatados = incomingData.ReadInteger()
+        .NpcsMatados = incomingData.ReadLong()
         .Clase = ListaClases(incomingData.ReadByte())
         .PenaCarcel = incomingData.ReadLong()
     End With
@@ -5519,11 +5523,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -5570,21 +5574,32 @@ On Error GoTo ErrHandler
     
     Dim I As Long
     Dim List() As String
+    Dim guildListString As String
+    Dim guildMembersString As String
+    Dim guildNews As String
+    Dim applicantRequestList As String
     
     With frmGuildLeader
+        
         'Get list of existing guilds
-        GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
+        guildListString = buffer.ReadASCIIString()
+        guildMembersString = buffer.ReadASCIIString()
+        guildNews = buffer.ReadASCIIString()
+        applicantRequestList = buffer.ReadASCIIString()
         
         'Empty the list
         Call .guildslist.Clear
+        
+        GuildNames = Split(guildListString, SEPARATOR)
         
         For I = 0 To UBound(GuildNames())
             Call .guildslist.AddItem(Trim(GuildNames(I)))
         Next I
         
         'Get list of guild's members
-        GuildMembers = Split(buffer.ReadASCIIString(), SEPARATOR)
+        GuildMembers = Split(guildMembersString, SEPARATOR)
         .Miembros.Caption = CStr(UBound(GuildMembers()) + 1)
+        
         
         'Empty the list
         Call .members.Clear
@@ -5593,10 +5608,10 @@ On Error GoTo ErrHandler
             Call .members.AddItem(Trim(GuildMembers(I)))
         Next I
         
-        .txtguildnews = buffer.ReadASCIIString()
+        .txtguildnews = guildNews
         
         'Get list of join requests
-        List = Split(buffer.ReadASCIIString(), SEPARATOR)
+        List = Split(applicantRequestList, SEPARATOR)
         
         Call incomingData.CopyBuffer(buffer)
         
@@ -15902,9 +15917,9 @@ On Error GoTo ErrHandler
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, AccBank(1))
+                                eMoveType.target, AccBank(1))
 
-    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
