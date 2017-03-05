@@ -1425,7 +1425,7 @@ On Error GoTo ErrHandler
     ' Variable initialization
     UserClase = incomingData.ReadByte
     EngineRun = True
-    Nombres = True
+    Nombres = eNombresView.Fixed
     bRain = False
     
     ' Clean account session token.
@@ -5523,11 +5523,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points

@@ -773,7 +773,13 @@ Type tItemsConstruibles
     UpgradeGrhIndex As Integer
 End Type
 
-Public Nombres As Boolean
+Public Enum eNombresView
+    Off = 0
+    Rollover = 1
+    Fixed = 2
+End Enum
+
+Public Nombres As eNombresView
 
 'User status vars
 Global OtroInventario(1 To MAX_INVENTORY_SLOTS) As Inventory

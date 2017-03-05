@@ -2688,7 +2688,10 @@ On Error GoTo ErrHandler
                 
                 'Draw name over head
                 If LenB(.Nombre) > 0 Then
-                    If Nombres And (esGM(UserCharIndex) Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2) Then
+                    If (Nombres = eNombresView.Rollover _
+                        And (Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2)) _
+                        Or (Nombres = eNombresView.Fixed And (esGM(UserCharIndex) Or _
+                        (.NpcNumber = 0 Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2))) Then
                         Pos = getTagPosition(.Nombre)
                         
                         If .NpcNumber = 0 Then
