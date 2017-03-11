@@ -400,7 +400,6 @@ On Error Resume Next
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
     
-  
   Exit Sub
   
 ErrHandler:
