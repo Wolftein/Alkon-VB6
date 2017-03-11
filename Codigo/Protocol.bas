@@ -22203,8 +22203,8 @@ Public Sub HandleMenuAction(ByVal UserIndex As Integer)
 'Last Modification: 22/03/2012
 'Handles the "MenuAction" message.
 '***************************************************
-    If .incomingData.length < 4 Then
-        Err.Raise .incomingData.NotEnoughDataErrCode
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
         
