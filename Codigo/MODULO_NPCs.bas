@@ -688,12 +688,25 @@ On Error GoTo ErrHandler
         altpos.Map = mapa
         
         If PuedeAgua = True Then
-            TipoPos = 1
+            If PuedeTierra = True Then
+                TipoPos = RandomNumber(0, 1)
+            Else
+                TipoPos = 1
+            End If
         Else
             TipoPos = 0
         End If
         
+        If UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos) = 0 Then
+            If TipoPos = 1 Then
+                TipoPos = 0
+            Else
+                TipoPos = 1
+            End If
+        End If
+        
         tmpPos = RandomNumber(1, UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos))
+        
         nextPos = tmpPos
         prevPos = tmpPos
         
