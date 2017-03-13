@@ -2109,7 +2109,7 @@ Public Type npc
     Drop() As tDrops
     
     'Flecha en NPC
-    TengoFlechas(1 To 4) As Integer
+    TengoFlechas(1 To 6) As Integer
     
     Stats As NPCStats
     flags As NPCFlags
@@ -2815,6 +2815,8 @@ Public Type tConstantesItems
     Flecha1 As Integer
     Flecha2 As Integer
     Flecha3 As Integer
+    FlechaNewbie As Integer
+    Cuchillas As Integer
     Oro As Integer
     NumPescados As Integer
     Pescado1 As Integer
