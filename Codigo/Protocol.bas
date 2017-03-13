@@ -1004,6 +1004,7 @@ On Error Resume Next
             
         Case ClientPacketID.Retar
             Call HandleRetar(UserIndex)
+            
         Case ClientPacketID.AccBankExtractItem
             Call HandleAccBankExtractItem(UserIndex)
         
@@ -1043,26 +1044,14 @@ On Error Resume Next
         Case ClientPacketID.AccBankChangePass
             Call HandleAccBankChangePass(UserIndex)
             
-        Case ClientPacketID.FriendMessage
-            Call HandleFriendMessage(UserIndex)
-            
-        Case ClientPacketID.FriendChat
-            Call HandleFriendChat(UserIndex)
-            
         Case ClientPacketID.AddToRoom
             Call HandleAddToRoom(UserIndex)
-            
-        Case ClientPacketID.SendOwnRoom
-            Call HandleSendOwnRoom(UserIndex)
             
         Case ClientPacketID.FriendMessage
             Call HandleFriendMessage(UserIndex)
             
         Case ClientPacketID.FriendChat
             Call HandleFriendChat(UserIndex)
-            
-        Case ClientPacketID.AddToRoom
-            Call HandleAddToRoom(UserIndex)
             
         Case ClientPacketID.SendOwnRoom
             Call HandleSendOwnRoom(UserIndex)
@@ -1193,9 +1182,6 @@ Private Sub HandleGMCommands(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-
-
-
 Dim Command As Byte
 Dim bytes(2) As Byte
 With UserList(UserIndex)
@@ -1719,7 +1705,9 @@ Private Sub HandleHome(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 With UserList(UserIndex)
+
     Call .incomingData.ReadByte
+    
     If .flags.TargetNpcTipo = eNPCType.Gobernador Then
         Call setHome(UserIndex, Npclist(.flags.TargetNPC).Ciudad, .flags.TargetNPC)
     Else
@@ -2963,13 +2951,14 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
 'Last Modification: 07/25/09
 '07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+      
     Dim Slot As Byte
     Dim Amount As Integer
     
@@ -3020,13 +3009,14 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
 'Last Modification: 07/25/09
 '07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     Dim Slot As Byte
     Dim Amount As Integer
     Dim X As Byte
@@ -3089,13 +3079,14 @@ Private Sub HandleCastSpell(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '13/11/2009: ZaMa - Ahora los npcs pueden atacar al usuario si quizo castear un hechizo
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -3140,13 +3131,13 @@ Private Sub HandleLeftClick(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex).incomingData
         'Remove packet ID
         Call .ReadByte
@@ -3177,13 +3168,13 @@ Private Sub HandleDoubleClick(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex).incomingData
         'Remove packet ID
         Call .ReadByte
@@ -3214,13 +3205,13 @@ Private Sub HandleRightClick(ByVal UserIndex As Integer)
 'Last Modification: 10/05/2011
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+      
     With UserList(UserIndex).incomingData
         'Remove packet ID
         Call .ReadByte
@@ -3252,13 +3243,13 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - El pirata se puede ocultar en barca
 '13/04/2014: D'Artagnan - Interval checking
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -3348,14 +3339,13 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 'Last Modification: 29/01/2010
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
-
     If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
-
+    
+On Error GoTo ErrHandler
+  
     Dim TotalItems As Long
     Dim ItemsPorCiclo As Integer
     
@@ -3419,13 +3409,13 @@ Private Sub HandleUseItem(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -3466,13 +3456,13 @@ Private Sub HandleCraftBlacksmith(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).incomingData
         'Remove packet ID
         Call .ReadByte
@@ -3506,13 +3496,13 @@ Private Sub HandleCraftCarpenter(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex).incomingData
         'Remove packet ID
         Call .ReadByte
@@ -3548,13 +3538,13 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
 '12/01/2010: ZaMa - Ahora se admiten armas arrojadizas (proyectiles sin municiones).
 '14/01/2010: ZaMa - Ya no se pierden municiones al atacar npcs con dueño.
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -3954,13 +3944,13 @@ Private Sub HandleSpellInfo(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+      
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -4010,13 +4000,13 @@ Private Sub HandleEquipItem(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -4055,13 +4045,13 @@ Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
 ' 10/01/2008: Tavo - Se cancela la salida del juego si el user esta saliendo
 ' 06/28/2008: NicoNZ - Sólo se puede cambiar si está inmovilizado.
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -4117,13 +4107,13 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
 'Last Modification: 11/19/09
 '11/19/09: Pato - Adapting to new skills system.
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 1 + NUMSKILLS Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -4195,12 +4185,12 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         'Remove packet ID
@@ -4249,13 +4239,13 @@ Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -4308,13 +4298,13 @@ Private Sub HandleBankExtractItem(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -4360,13 +4350,13 @@ Private Sub HandleCommerceSell(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -4413,13 +4403,13 @@ Private Sub HandleBankDeposit(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -4537,13 +4527,13 @@ Private Sub HandleMoveSpell(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).incomingData
         'Remove packet ID
         Call .ReadByte
@@ -4576,13 +4566,13 @@ Private Sub HandleMoveBank(ByVal UserIndex As Integer)
 'Last Modification: 06/14/09
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex).incomingData
         'Remove packet ID
         Call .ReadByte
@@ -7314,13 +7304,13 @@ Private Sub HandleCentinelReport(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+      
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -7822,13 +7812,13 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '10/07/2010: ZaMa - Now normal npcs don't answer if asked to gamble.
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -7913,13 +7903,13 @@ Private Sub HandleInquiryVote(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -7948,13 +7938,12 @@ Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -8013,7 +8002,6 @@ Private Sub HandleLeaveFaction(ByVal UserIndex As Integer)
 ' 05/17/06 - Maraxus
 '***************************************************
 On Error GoTo ErrHandler
-  
 
     Dim TalkToKing As Boolean
     Dim TalkToDemon As Boolean
@@ -8116,13 +8104,13 @@ Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -8239,13 +8227,13 @@ Private Sub HandleGuildFundate(ByVal UserIndex As Integer)
 'Last Modification: 14/12/2009
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 1 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         Call .incomingData.ReadByte
         
@@ -8274,13 +8262,13 @@ Private Sub HandleGuildFundation(ByVal UserIndex As Integer)
 'Last Modification: 14/12/2009
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -8406,7 +8394,7 @@ Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
         Exit Sub
     End If
     
-'On Error GoTo ErrHandler
+On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
@@ -8443,6 +8431,7 @@ Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
         Call .incomingData.CopyBuffer(buffer)
     End With
     
+    Exit Sub
 ErrHandler:
     Dim error As Long
     error = Err.Number
@@ -9422,13 +9411,13 @@ Private Sub HandleItemUpgrade(ByVal UserIndex As Integer)
 'Last Modification: 12/09/09
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
-
+    
+On Error GoTo ErrHandler
+    
     With UserList(UserIndex)
         Dim ItemIndex As Integer
         
@@ -16869,6 +16858,11 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
 'Maneja el evento de aceptar una quest.
 '16/11/2010: ZaMa - Si no hay un slot disponible aviso al usuario y salgo de la rutina (evita rt9).
 '***************************************************
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
 On Error GoTo ErrHandler
   
     Dim NpcIndex As Integer
@@ -16877,10 +16871,7 @@ On Error GoTo ErrHandler
     Dim QuestIndex As Integer
     Dim SelectedQuest As Byte
     
-    If UserList(UserIndex).incomingData.length < 2 Then
-        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
+
     
     With UserList(UserIndex)
 
@@ -17029,16 +17020,15 @@ Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)
 'Maneja el paquete QuestAbandon.
 '16/11/2010: ZaMa - Agrego validacion de nro de slot de quest.
 '***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim QuestSlot As Byte
-    Dim CheckTimedQuest As Boolean
-    
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
+  
+    Dim QuestSlot As Byte
+    Dim CheckTimedQuest As Boolean
     
     With UserList(UserIndex)
         'Leemos el paquete.
@@ -17095,12 +17085,13 @@ Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
 'Last modified: 29/01/2011
 'Maneja el paquete RequestQuestReward.
 '***************************************************
-On Error GoTo ErrHandler
   
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         ' Leemos el paquete.
@@ -19085,7 +19076,7 @@ On Error GoTo ErrHandler
 'TODO : Este valor es calculable, no debería NI EXISTIR, ya sea en el servidor ni en el cliente!!!
         Call .WriteLong(UserList(UserIndex).Stats.UsuariosMatados)
         
-        Call .WriteInteger(UserList(UserIndex).Stats.NPCsMuertos)
+        Call .WriteLong(UserList(UserIndex).Stats.NPCsMuertos)
         
         Call .WriteByte(UserList(UserIndex).clase)
         Call .WriteLong(UserList(UserIndex).Counters.Pena)
@@ -21740,37 +21731,37 @@ Public Sub HandleMoveItem(ByVal UserIndex As Integer)
 'Last Modification: 07/08/2014 (D'Artagnan)
 '07/08/2014: D'Artagnan - Bank item support.
 '***************************************************
-On Error GoTo ErrHandler
-  
-With UserList(UserIndex)
-
-    Dim originalSlot As Byte
-    Dim newSlot As Byte
-    Dim moveType As eMoveType
-    
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
-    Call .incomingData.ReadByte
+    On Error GoTo ErrHandler
+      
+    With UserList(UserIndex)
     
-    originalSlot = .incomingData.ReadByte
-    newSlot = .incomingData.ReadByte
-    moveType = .incomingData.ReadByte
-    
-    Select Case moveType
-        Case eMoveType.Inventory
-            Call InvUsuario.moveItem(UserIndex, originalSlot, newSlot)
-        
-        Case eMoveType.bank
-            Call MoveBankItem(UserIndex, originalSlot, newSlot)
-    End Select
-    
-End With
+        Dim originalSlot As Byte
+        Dim newSlot As Byte
+        Dim moveType As eMoveType
 
-  
-  Exit Sub
+        Call .incomingData.ReadByte
+        
+        originalSlot = .incomingData.ReadByte
+        newSlot = .incomingData.ReadByte
+        moveType = .incomingData.ReadByte
+        
+        Select Case moveType
+            Case eMoveType.Inventory
+                Call InvUsuario.moveItem(UserIndex, originalSlot, newSlot)
+            
+            Case eMoveType.bank
+                Call MoveBankItem(UserIndex, originalSlot, newSlot)
+        End Select
+        
+    End With
+    
+      
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMoveItem de Protocol.bas")
@@ -22212,15 +22203,15 @@ Public Sub HandleMenuAction(ByVal UserIndex As Integer)
 'Last Modification: 22/03/2012
 'Handles the "MenuAction" message.
 '***************************************************
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+        
 On Error GoTo ErrHandler
-  
-
+ 
     With UserList(UserIndex)
-        If .incomingData.length < 4 Then
-            Err.Raise .incomingData.NotEnoughDataErrCode
-            Exit Sub
-        End If
-    
+
         'Remove packet ID
         Call .incomingData.ReadByte
         
@@ -22804,7 +22795,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         Exit Sub
     End If
     
-    On Error GoTo ErrHandler
+On Error GoTo ErrHandler
     
     With UserList(UserIndex)
     
@@ -22890,13 +22881,13 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 'Last Modification: 02/06/2014 (D'Artagnan)
 'Crea y conecta un personaje de la cuenta.
 '***************************************************
-On Error GoTo ErrHandler
-  
- 
+
     If UserList(UserIndex).incomingData.length < 14 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+
+On Error GoTo ErrHandler
 
 '
 ' @ Crea un personaje.
@@ -23143,14 +23134,13 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 'Last Modification: 19/07/2014 (D'Artagnan)
 'Deletes char slot.
 '***************************************************
-On Error GoTo ErrHandler
-  
-     
     If UserList(UserIndex).incomingData.length < 9 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+      
     With UserList(UserIndex)
         'Remove packetID.
         Call .incomingData.ReadByte
@@ -23516,6 +23506,7 @@ End Sub
 #End If ' ACCOUNTS
 
 Private Sub HandleGuildDesafio(ByVal UserIndex As Integer)
+    
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -23677,12 +23668,12 @@ ErrHandler:
 End Sub
 
 Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 12 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         Dim Amount_gold As Long
@@ -23984,6 +23975,7 @@ Private Sub HandleAceptarDuelo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     Call UserList(UserIndex).incomingData.ReadByte
+    
     If UserList(UserIndex).flags.DueloIndex > 0 Then
         If Not DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).estado = eDuelState.Esperando_Jugadores Then Exit Sub
         If GetUserTeam(UserList(UserIndex).flags.DueloIndex, UserIndex) > 0 Then Exit Sub
@@ -24247,13 +24239,15 @@ Private Sub HandleAccBankExtractItem(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Usuario retira objeto de la boveda
 '***************************************************
-On Error GoTo ErrHandler
-  
+    
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -24294,13 +24288,13 @@ Private Sub HandleAccBankDepositItem(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Usuario deposita objeto en al boveda
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -24341,13 +24335,13 @@ Private Sub HandleAccBankExtractGold(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Usuario retira oro
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -24401,13 +24395,13 @@ Private Sub HandleAccBankDepositGold(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Usuario deposita oro
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -24481,12 +24475,12 @@ Private Sub HandleAccBankStart(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Recibe la solicitud para iniciar la boveda de cuenta
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
     
     Dim Pass As String
     
@@ -24577,13 +24571,13 @@ Private Sub HandleAccBankChangePass(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Cambia la contraseña de la boveda de cuenta
 '***************************************************
-On Error GoTo ErrHandler
-  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
+On Error GoTo ErrHandler
+  
     Dim Pass As String
     Dim Token As String
     
@@ -24703,11 +24697,12 @@ Public Sub HandleFriendMessage(ByVal UserIndex As Integer)
 'Last Modification: 17/09/2016
 'Maneja en un solo paquete todas las acciones relacionadas a un solo amigo.
 '***************************************************
-On Error GoTo ErrHandler
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
     
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
@@ -24789,11 +24784,12 @@ Public Sub HandleFriendChat(ByVal UserIndex As Integer)
 'Last Modification: 17/09/2016
 'Recibe el chat para reenviar a la sala interna de cada amigo.
 '***************************************************
-On Error GoTo ErrHandler
     If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
     
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
@@ -24895,11 +24891,12 @@ Public Sub HandleAddToRoom(ByVal UserIndex As Integer)
 'Last Modification: 17/09/2016
 'Agrega a un amigo a la sala.
 '***************************************************
-On Error GoTo ErrHandler
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
 
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
@@ -25005,11 +25002,12 @@ Public Sub HandleSendOwnRoom(ByVal UserIndex As Integer)
 'Last Modification: 17/09/2016
 'Recibe la sala local del usuario en relacion a los demas participantes de la sala.
 '***************************************************
-On Error GoTo ErrHandler
     If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
 
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
@@ -25160,11 +25158,12 @@ Public Sub HandleLeaveChat(ByVal UserIndex As Integer)
 'Last Modification: 17/09/2016
 'El amigo se retira de la sala de chat.
 '***************************************************
-On Error GoTo ErrHandler
     If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
 
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
@@ -25218,11 +25217,12 @@ Public Sub HandleWrongChat(ByVal UserIndex As Integer)
 'Last Modification: 17/09/2016
 'El amigo se retira de la sala de chat.
 '***************************************************
-On Error GoTo ErrHandler
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
 
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
@@ -25251,11 +25251,12 @@ Public Sub HandleChangeProfileName(ByVal UserIndex As Integer)
 'Last Modification: 17/09/2016
 'Solicita un cambio de nombre de perfil.
 '***************************************************
-On Error GoTo ErrHandler
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+On Error GoTo ErrHandler
 
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
