@@ -469,7 +469,7 @@ On Error GoTo ErrHandler
         
         Dim I As Long
        
-        For I = 1 To 4
+        For I = 1 To 6
             .TengoFlechas(I) = 0
         Next I
         
