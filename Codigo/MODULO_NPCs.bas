@@ -469,7 +469,7 @@ On Error GoTo ErrHandler
         
         Dim I As Long
        
-        For I = 1 To 4
+        For I = 1 To 6
             .TengoFlechas(I) = 0
         Next I
         
@@ -659,6 +659,8 @@ On Error GoTo ErrHandler
     Dim prevPos As Long
     Dim TipoPos As Byte
     
+    Dim FirstValidPos As Long
+    
     Dim Map As Integer
     Dim X As Integer
     Dim Y As Integer
@@ -688,12 +690,25 @@ On Error GoTo ErrHandler
         altpos.Map = mapa
         
         If PuedeAgua = True Then
-            TipoPos = 1
+            If PuedeTierra = True Then
+                TipoPos = RandomNumber(0, 1)
+            Else
+                TipoPos = 1
+            End If
         Else
             TipoPos = 0
         End If
         
+        If UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos) = 0 Then
+            If TipoPos = 1 Then
+                TipoPos = 0
+            Else
+                TipoPos = 1
+            End If
+        End If
+        
         tmpPos = RandomNumber(1, UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos))
+        
         nextPos = tmpPos
         prevPos = tmpPos
         
@@ -701,17 +716,22 @@ On Error GoTo ErrHandler
             Pos.X = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(tmpPos).X
             Pos.Y = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(tmpPos).Y
             
-            If LegalPosNPC(Pos.Map, Pos.X, Pos.Y, PuedeAgua, ForcePos) And _
-                Not HayPCarea(Pos) And TestSpawnTrigger(Pos, PuedeAgua) Then
-                With Npclist(nIndex)
-                    .Pos.Map = Pos.Map
-                    .Pos.X = Pos.X
-                    .Pos.Y = Pos.Y
-                    .Orig = .Pos
-                End With
+            If LegalPosNPC(Pos.Map, Pos.X, Pos.Y, PuedeAgua, ForcePos) And TestSpawnTrigger(Pos, PuedeAgua) Then
+                If FirstValidPos = 0 Then FirstValidPos = tmpPos
                 
-                PosicionValida = True
-            Else
+                If Not HayPCarea(Pos) Then
+                    With Npclist(nIndex)
+                        .Pos.Map = Pos.Map
+                        .Pos.X = Pos.X
+                        .Pos.Y = Pos.Y
+                        .Orig = .Pos
+                    End With
+                    
+                    PosicionValida = True
+                End If
+            End If
+            
+            If PosicionValida = False Then
                 If tmpPos < nextPos Then
                     If nextPos < UBound(MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos) Then
                         nextPos = nextPos + 1
@@ -721,7 +741,18 @@ On Error GoTo ErrHandler
                             prevPos = prevPos - 1
                             tmpPos = prevPos
                         Else
-                            Exit Function
+                            If FirstValidPos > 0 Then
+                                With Npclist(nIndex)
+                                    .Pos.Map = Pos.Map
+                                    .Pos.X = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(FirstValidPos).X
+                                    .Pos.Y = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(FirstValidPos).Y
+                                    .Orig = .Pos
+                                End With
+                                
+                                PosicionValida = True
+                            Else
+                                Exit Function
+                            End If
                         End If
                     End If
                 Else
@@ -733,7 +764,18 @@ On Error GoTo ErrHandler
                             nextPos = nextPos + 1
                             tmpPos = nextPos
                         Else
-                            Exit Function
+                            If FirstValidPos > 0 Then
+                                With Npclist(nIndex)
+                                    .Pos.Map = Pos.Map
+                                    .Pos.X = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(FirstValidPos).X
+                                    .Pos.Y = MapInfo(Pos.Map).NpcSpawnPos(TipoPos).Pos(FirstValidPos).Y
+                                    .Orig = .Pos
+                                End With
+                                
+                                PosicionValida = True
+                            Else
+                                Exit Function
+                            End If
                         End If
                     End If
                 End If
