@@ -44,6 +44,7 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -647,7 +648,10 @@ On Error GoTo ErrHandler
     Else
         Call ShowRooms(scrBar.value)
     End If
-  
+    
+    If ActualRoom > 0 Then
+        lblName.Caption = ChatRoom(ActualRoom).RoomName
+    End If
   Exit Sub
   
 ErrHandler:
@@ -793,6 +797,7 @@ On Error GoTo ErrHandler
                     lblSala(I - 1).ToolTipText = ChatList(I).Name
                     lblSala(I - 1).Visible = True
                     imgSala(I - 1).Visible = True
+                    ChatRoom(offset + I).RoomName = RoomName
                     If ChatList(I).Room = ActualRoom Then
                         imgSala(I - 1).Picture = picSalaSelect
                     Else
