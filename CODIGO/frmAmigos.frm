@@ -44,6 +44,7 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -524,6 +525,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgSolicitudes_Click()
+    Call frmAmigosSolicitudes.UpdateLists
     frmAmigosSolicitudes.Show , frmAmigos
 End Sub
 
