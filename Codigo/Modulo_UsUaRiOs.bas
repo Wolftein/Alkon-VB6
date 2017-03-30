@@ -1655,11 +1655,13 @@ On Error GoTo ErrHandler
             UserList(UserIndex).Reputacion.PlebeRep = ConstantesBalance.MaxRep
         End If
         
-        If Npclist(NpcIndex).MaestroUser <> UserIndex Then
-            'hacemos que el npc se defienda
-            If Npclist(NpcIndex).flags.Boss = 0 Then 'Si es un boss no se ve afectado
-                Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
-                Npclist(NpcIndex).Hostile = 1
+        If UserList(UserIndex).flags.AdminPerseguible = True Then
+            If Npclist(NpcIndex).MaestroUser <> UserIndex Then
+                'hacemos que el npc se defienda
+                If Npclist(NpcIndex).flags.Boss = 0 Then 'Si es un boss no se ve afectado
+                    Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
+                    Npclist(NpcIndex).Hostile = 1
+                End If
             End If
         End If
         
