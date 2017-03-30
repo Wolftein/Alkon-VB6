@@ -736,6 +736,7 @@ On Error GoTo ErrHandler
             
             If Npclist(NpcIndex).MaestroUser > 0 Then
                 Call AllFollowAmo(Npclist(NpcIndex).MaestroUser)
+                Call ContarMuerte(UserIndex, Npclist(NpcIndex).MaestroUser)
             Else
                 'Al matarlo no lo sigue mas
                 With Npclist(NpcIndex)
