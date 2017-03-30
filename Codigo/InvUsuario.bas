@@ -140,7 +140,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarNewbieObj de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarNewbieObj de InvUsuario.bas")
 End Sub
 
 Sub LimpiarInventario(ByVal UserIndex As Integer)
@@ -196,7 +196,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarInventario de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LimpiarInventario de InvUsuario.bas")
 End Sub
 
 Sub TirarOro(ByVal Cantidad As Long, ByVal UserIndex As Integer)
@@ -413,7 +413,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DropObjCloseUser de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DropObjCloseUser de InvUsuario.bas")
 End Sub
 Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, _
     ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal isDrop As Boolean = False)
@@ -506,7 +506,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DropObj de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DropObj de InvUsuario.bas")
 End Sub
 
 Sub EraseObj(ByVal num As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -533,7 +533,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EraseObj de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EraseObj de InvUsuario.bas")
 End Sub
 
 Sub MakeObj(ByRef Obj As Obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -566,7 +566,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MakeObj de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MakeObj de InvUsuario.bas")
 End Sub
 
 Function MeterItemEnInventario(ByVal UserIndex As Integer, ByRef MiObj As Obj) As Boolean
@@ -711,7 +711,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GetObj de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetObj de InvUsuario.bas")
 End Sub
 
 Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal RefreshChar As Boolean)
@@ -971,7 +971,7 @@ Dim FaltaPrimeraJerarquia As Boolean
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FaccionPuedeUsarItem de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FaccionPuedeUsarItem de InvUsuario.bas")
 End Function
 
 Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -1476,6 +1476,11 @@ On Error GoTo ErrHandler
                         End If
                         
                         If .flags.TargetObj = ConstantesItems.LeñaElfica And Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
+                            If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
+                                Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                            Else
+                                Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar ramitas élficas", FontTypeNames.FONTTYPE_INFO)
+                            End If
                             Exit Sub
                         End If
                             
@@ -1971,7 +1976,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UseInvItem de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UseInvItem de InvUsuario.bas")
 End Sub
 
 Private Function SurpriseObj(ByVal ObjIndex As Integer) As Obj
@@ -2013,7 +2018,7 @@ SurpriseObj = Obj
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SurpriseObj de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SurpriseObj de InvUsuario.bas")
 End Function
 
 Sub EnivarArmasConstruibles(ByVal UserIndex As Integer)
@@ -2030,7 +2035,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnivarArmasConstruibles de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnivarArmasConstruibles de InvUsuario.bas")
 End Sub
  
 Sub EnivarObjConstruibles(ByVal UserIndex As Integer)
@@ -2047,7 +2052,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnivarObjConstruibles de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnivarObjConstruibles de InvUsuario.bas")
 End Sub
 
 Sub EnivarArmadurasConstruibles(ByVal UserIndex As Integer)
@@ -2064,7 +2069,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnivarArmadurasConstruibles de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnivarArmadurasConstruibles de InvUsuario.bas")
 End Sub
 
 Sub TirarTodo(ByVal UserIndex As Integer)
@@ -2116,7 +2121,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ItemSeCae de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ItemSeCae de InvUsuario.bas")
 End Function
 
 Sub TirarTodosLosItems(ByVal UserIndex As Integer)
@@ -2200,7 +2205,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ItemNewbie de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ItemNewbie de InvUsuario.bas")
 End Function
 
 Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
@@ -2251,7 +2256,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TirarTodosLosItemsNoNewbies de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TirarTodosLosItemsNoNewbies de InvUsuario.bas")
 End Sub
 
 Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
@@ -2292,7 +2297,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TirarTodosLosItemsEnMochila de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TirarTodosLosItemsEnMochila de InvUsuario.bas")
 End Sub
 
 Public Function getObjType(ByVal ObjIndex As Integer) As eOBJType
@@ -2312,7 +2317,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getObjType de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getObjType de InvUsuario.bas")
 End Function
 
 Public Sub moveItem(ByVal UserIndex As Integer, ByVal originalSlot As Integer, ByVal newSlot As Integer)
@@ -2386,7 +2391,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub moveItem de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub moveItem de InvUsuario.bas")
 End Sub
 
 Public Sub AddInventoryItem(ByVal nUserIndex As Integer, ByVal nItemID As Integer, ByVal nAmount As Integer, _
@@ -2411,7 +2416,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddInventoryItem de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddInventoryItem de InvUsuario.bas")
 End Sub
 
 Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
@@ -2429,7 +2434,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsSecondaryArmour de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsSecondaryArmour de InvUsuario.bas")
 End Function
 
 Public Function DropAllowed(ByVal nUserIndex As Integer, Optional ByVal bLogCheating As Boolean = True) As Boolean
@@ -2462,7 +2467,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DropAllowed de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DropAllowed de InvUsuario.bas")
 End Function
 
 Public Function MagicObjectEquipped(ByVal nUserIndex As Integer) As Boolean
@@ -2499,5 +2504,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MagicObjectEquipped de InvUsuario.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MagicObjectEquipped de InvUsuario.bas")
 End Function
