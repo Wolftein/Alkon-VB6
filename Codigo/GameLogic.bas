@@ -1097,11 +1097,12 @@ End Sub
 Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 16/09/2014
+'Last Modification: 30/03/2017
 '13/02/2009: ZaMa - El nombre del gm que aparece por consola al clickearlo, tiene el color correspondiente a su rango
 '07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '16/09/2014: D'Artagnan - Citizen or criminal tags unvisible if enlisted.
 '27/07/2016: Anagrama - Ahora muestra en consola el nombre de los npc no hostiles.
+'30/03/2017: G Toyz - Ahora muestra en consola el nombre y el tag de los npcs no hostiles.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1413,7 +1414,7 @@ With UserList(UserIndex)
                         End If
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "Ves a " & Npclist(TempCharIndex).Name & ".", FontTypeNames.FONTTYPE_NPCNAME)
+                    Call WriteConsoleMsg(UserIndex, "Ves a " & Npclist(TempCharIndex).Name & " - <" & Npclist(TempCharIndex).Tag & ">.", FontTypeNames.FONTTYPE_NPCNAME)
                 End If
                 
                 FoundSomething = 1
