@@ -175,7 +175,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Accion de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Accion de Acciones.bas")
 End Sub
 
 Public Sub AccionParaForo(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -208,7 +208,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaForo de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaForo de Acciones.bas")
 End Sub
 
 Sub AccionParaPuerta(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -275,7 +275,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaPuerta de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaPuerta de Acciones.bas")
 End Sub
 
 Sub AccionParaCartel(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -301,7 +301,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaCartel de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaCartel de Acciones.bas")
 End Sub
 
 Sub AccionParaRamita(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -336,6 +336,11 @@ With UserList(UserIndex)
         Call WriteConsoleMsg(UserIndex, "No puedes hacer fogatas en zona segura.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
+    
+    If HayAgua(Map, X, Y) Then
+        Call WriteConsoleMsg(UserIndex, "No puedes encender una fogata en el agua.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
 
     SkillSupervivencia = GetSkills(UserIndex, eSkill.Supervivencia)
     
@@ -353,7 +358,7 @@ With UserList(UserIndex)
     
     If exito = 1 Then
         If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
-        
+            
             If MapData(Map, X, Y).ObjInfo.ObjIndex = ConstantesItems.RamitaElfica Then
                 ' Set an elfic campfire as the spawn object
                 Obj.ObjIndex = ConstantesItems.FogataElfica
@@ -402,7 +407,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
 End Sub
 
 Private Sub AccionParaFogata(ByVal UserIndex As Integer)
@@ -435,7 +440,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaFogata de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaFogata de Acciones.bas")
 End Sub
 
 Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
@@ -476,5 +481,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SumLastNpcInvocked de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SumLastNpcInvocked de Acciones.bas")
 End Sub
