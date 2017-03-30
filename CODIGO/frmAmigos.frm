@@ -525,6 +525,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgSolicitudes_Click()
+    Call frmAmigosSolicitudes.UpdateLists
     frmAmigosSolicitudes.Show , frmAmigos
 End Sub
 
