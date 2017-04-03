@@ -82,7 +82,7 @@ On Error Resume Next
                     If Not CommerceAllowed(UserIndex) Then Exit Sub
                     
                     If Distancia(Npclist(tempIndex).Pos, .Pos) > 3 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
