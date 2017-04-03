@@ -1469,9 +1469,10 @@ Public Sub ShowMenu(ByVal UserIndex As Integer, ByVal Map As Integer, _
     ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Autor: ZaMa
-'Last Modification: 27/11/2014 (D'Artagnan)
+'Last Modification: 30/03/2017: [G Toyz]
 'Shows menu according to user, npc or object right clicked.
 '27/11/2014: D'Artagnan - Bug fixes.
+'30/03/2017: G Toyz - Fix: No abrían los comercios.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1578,13 +1579,10 @@ On Error GoTo ErrHandler
                     MenuIndex = Npclist(tmpIndex).MenuIndex
                 End If
                 
-                If Npclist(tmpIndex).flags.Domable <> 0 Then
-
-                    MenuIndex = eMenues.ieNpcDomable
+                If Npclist(tmpIndex).flags.Domable <> 0 Then MenuIndex = eMenues.ieNpcDomable
                     
-                    .TargetNpcTipo = Npclist(tmpIndex).NPCtype
-                    .TargetNPC = tmpIndex
-                End If
+                .TargetNpcTipo = Npclist(tmpIndex).NPCtype
+                .TargetNPC = tmpIndex
 
                 ' Alive or priest target?
                 If MapData(Map, X, Y).NpcIndex > 0 Then
