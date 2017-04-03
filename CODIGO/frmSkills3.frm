@@ -807,7 +807,7 @@ On Error GoTo ErrHandler
     
     Dim lSkill As Long
     For lSkill = 1 To NUMSKILLS
-        text1(lSkill).Caption = UserSkills(lSkill).Both
+        Text1(lSkill).Caption = UserSkills(lSkill).Both
     Next lSkill
     
     Alocados = SkillPoints
@@ -893,8 +893,8 @@ On Error GoTo ErrHandler
     Call cBotonMas(9).Initialize(imgMas9, GrhPath & "BotonSkillsMas.jpg", _
                                     GrhPath & "BotonSkillsMasRollover.jpg", _
                                     GrhPath & "BotonSkillsMasClick.jpg", Me)
-
-    Call cBotonMas(11).Initialize(imgMas10, GrhPath & "BotonSkillsMas.jpg", _
+                                    
+    Call cBotonMas(10).Initialize(imgMas10, GrhPath & "BotonSkillsMas.jpg", _
                                     GrhPath & "BotonSkillsMasRollover.jpg", _
                                     GrhPath & "BotonSkillsMasClick.jpg", Me, _
                                     GrhPath & "BotonSkillsMasDisabled.jpg", Not bPuedeEscudo)
@@ -1011,8 +1011,8 @@ On Error GoTo ErrHandler
   
     If Alocados > 0 Then
 
-        If Val(text1(SkillIndex).Caption) < MAXSKILLPOINTS Then
-            text1(SkillIndex).Caption = Val(text1(SkillIndex).Caption) + 1
+        If Val(Text1(SkillIndex).Caption) < MAXSKILLPOINTS Then
+            Text1(SkillIndex).Caption = Val(Text1(SkillIndex).Caption) + 1
             flags(SkillIndex) = flags(SkillIndex) + 1
             Alocados = Alocados - 1
         End If
@@ -1032,8 +1032,8 @@ On Error GoTo ErrHandler
   
     If Alocados < SkillPoints Then
         
-        If Val(text1(SkillIndex).Caption) > 0 And flags(SkillIndex) > 0 Then
-            text1(SkillIndex).Caption = Val(text1(SkillIndex).Caption) - 1
+        If Val(Text1(SkillIndex).Caption) > 0 And flags(SkillIndex) > 0 Then
+            Text1(SkillIndex).Caption = Val(Text1(SkillIndex).Caption) - 1
             flags(SkillIndex) = flags(SkillIndex) - 1
             Alocados = Alocados + 1
         End If
@@ -1070,7 +1070,7 @@ On Error GoTo ErrHandler
     Dim I As Long
     
     For I = 1 To NUMSKILLS
-        If CByte(text1(I).Caption) > UserSkills(I).Both Then
+        If CByte(Text1(I).Caption) > UserSkills(I).Both Then
             If MsgBox("La asignación de puntos es irreversible, ¿desea continuar?", vbYesNo) = vbYes Then
                 Exit For
             Else
@@ -1080,7 +1080,7 @@ On Error GoTo ErrHandler
     Next I
 
     For I = 1 To NUMSKILLS
-        skillChanges(I) = CByte(text1(I).Caption) - UserSkills(I).Both
+        skillChanges(I) = CByte(Text1(I).Caption) - UserSkills(I).Both
         
         'Actualizamos nuestros datos locales
         UserSkills(I).Assigned = UserSkills(I).Assigned + skillChanges(I)
