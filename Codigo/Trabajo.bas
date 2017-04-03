@@ -3094,10 +3094,16 @@ On Error GoTo ErrHandler
                 End If
                 
             Case eMenuAction.ieMakeFireWood
-                
                 If CanMakeFireWood(UserIndex, Slot) Then
-                    Call TratarDeHacerFogata(.flags.TargetObjMap, _
-                            .flags.TargetObjX, .flags.TargetObjY, UserIndex)
+                    If Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
+                        If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
+                            Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                        Else
+                            Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
+                        End If
+                        Exit Sub
+                    End If
+                    Call TratarDeHacerFogata(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                 End If
                 
             Case eMenuAction.ieLightFire
@@ -3299,7 +3305,8 @@ On Error GoTo ErrHandler
         End If
 
         ' Target is wood?
-        If (.flags.TargetObj <> ConstantesItems.Leña) Then
+        If (.flags.TargetObj <> ConstantesItems.Leña And .flags.TargetObj <> ConstantesItems.LeñaElfica) Then
+            Call WriteConsoleMsg(UserIndex, "Debes clickear sobre los troncos.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
