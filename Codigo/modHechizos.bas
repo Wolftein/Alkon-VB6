@@ -968,8 +968,8 @@ On Error GoTo ErrHandler
         
         
         If (Hechizos(HechizoIndex).Warp = 0 And _
-            .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * ManaBonus) Or _
-           (HechizoIndex = 53 And .Stats.MinMAN < FullAttributesRequiredManna(UserIndex)) Or _
+            .Stats.MinMAN < Fix(Hechizos(HechizoIndex).ManaRequerido * ManaBonus)) Or _
+           (HechizoIndex = 53 And .Stats.MinMAN < Fix(FullAttributesRequiredManna(UserIndex))) Or _
            (Hechizos(HechizoIndex).Warp = 1 And _
             .Stats.MinMAN < PetInvocationRequiredManna(UserIndex, HechizoIndex) * ManaBonus) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
