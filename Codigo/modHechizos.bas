@@ -1049,12 +1049,13 @@ End Sub
 Sub HechizoInvocacion(ByVal UserIndex As Integer, ByRef HechizoCasteado As Boolean)
 '***************************************************
 'Author: Uknown
-'Last modification: 29/01/2015
+'Last modification: 31/03/2017
 'Sale del sub si no hay una posición valida.
 '18/11/2009: Optimizacion de codigo.
 '18/09/2010: ZaMa - No se permite invocar en mapas con InvocarSinEfecto.
 '29/01/2015: D'Artagnan - Ring required.
 '08/11/2015: D'Artagnan - Earn skill experience when warping.
+'31/03/2017: G Toyz - Avisa que has llegado a la cantidad máxima de mascotas.
 '***************************************************
 
 On Error GoTo error
@@ -1107,7 +1108,10 @@ With UserList(UserIndex)
         
     ' Invocacion normal
     Else
-        If .NroMascotas >= ConstantesBalance.MaxMascotas Then Exit Sub
+        If .NroMascotas >= ConstantesBalance.MaxMascotas Then
+            Call WriteConsoleMsg(UserIndex, "Ya has alcanzado la máxima cantidad de mascotas", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
         
         ' Ring required.
         If Not SpellAllowedByWeaponStaff(UserIndex, SpellIndex) And Not MagicObjectEquipped(UserIndex) Then
