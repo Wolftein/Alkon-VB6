@@ -1414,7 +1414,7 @@ With UserList(UserIndex)
                         End If
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "Ves a " & Npclist(TempCharIndex).Name & " - <" & Npclist(TempCharIndex).Tag & ">.", FontTypeNames.FONTTYPE_NPCNAME)
+                    Call WriteConsoleMsg(UserIndex, "Ves a " & Npclist(TempCharIndex).Name & IIf(Len(Npclist(TempCharIndex).Tag) > 0, " - <" & Npclist(TempCharIndex).Tag & ">", vbNullString) & ".", FontTypeNames.FONTTYPE_NPCNAME)
                 End If
                 
                 FoundSomething = 1
