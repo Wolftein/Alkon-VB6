@@ -1606,10 +1606,6 @@ On Error GoTo ErrHandler
                     If MenuIndex = eMenues.ieFogata Then
                         If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
                     End If
-                    If tmpIndex = ConstantesItems.LeñaElfica And MenuIndex = eMenues.ieLenia Then
-                        ' Only users with Regeneration passive skill should be able to create campfires
-                        If Not HasPassiveAssigned(UserIndex, VitalRestoration) Then Exit Sub
-                    End If
     
                     .TargetObj = tmpIndex
                     .TargetObjMap = Map
