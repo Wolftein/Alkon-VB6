@@ -24474,7 +24474,7 @@ End Sub
 Private Sub HandleAccBankStart(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Anagrama
-'Last Modification: 22/08/2016
+'Last Modification: 06/04/2017 - G Toyz
 'Recibe la solicitud para iniciar la boveda de cuenta
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
@@ -24503,15 +24503,15 @@ On Error GoTo ErrHandler
         
         'Validate target NPC
         If UserList(UserIndex).flags.TargetNPC > 0 Then
-            If Distancia(Npclist(UserList(UserIndex).flags.TargetNPC).Pos, UserList(UserIndex).Pos) > 3 Then
-                Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
-                Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
-                Exit Sub
-            End If
-            
-            'If it's the banker....
             If Npclist(UserList(UserIndex).flags.TargetNPC).NPCtype = eNPCType.Banquero Then
+                If Distancia(Npclist(UserList(UserIndex).flags.TargetNPC).Pos, UserList(UserIndex).Pos) > 3 Then
+                    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
+                    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+                    Exit Sub
+                End If
                 Call IniciarDepositoAcc(UserIndex, Pass)
+            Else
+                Call WriteConsoleMsg(UserIndex, "Este " & IIf(Npclist(UserList(UserIndex).flags.TargetNPC).Comercia, "comerciante", "NPC") & " no es un banco.", FontTypeNames.FONTTYPE_INFO)
             End If
         Else
             Call WriteConsoleMsg(UserIndex, "Primero haz click izquierdo sobre el personaje.", FontTypeNames.FONTTYPE_INFO)
