@@ -54,6 +54,8 @@ Private Declare Function PreCargarGrafico Lib "DDEX.dll" (ByRef puntero As Any, 
 
 Private Declare Function ZoomPantalla Lib "DDEX.dll" (ByRef puntero As Any, ByVal zoom As Long) As Long
 
+Private Declare Function CreateDDEX Lib "DDEX.dll" (ByRef plugin As Any, ByRef puntero As Any, ByVal ventana As Long, ByRef carga As Any, ByRef Configuracion As Any) As Long
+
 Private Declare Function IniciarMotor Lib "DDEX.dll" (ByRef puntero As Any, ByVal ventana As Long, ByRef carga As Any, ByRef Configuracion As Any) As Long
 
 Private Declare Function RotarPantalla Lib "DDEX.dll" (ByRef puntero As Any, ByVal angulo As Long) As Long
@@ -258,8 +260,24 @@ IniciarDefferal = Iniciar(hwnd, carpeta, cfg2)
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IniciarDefferal de Cls_DDEx.cls")
 End Function
+
+'pluginName name of plugin with .dll ext("DDEX_DX8_2008.dll")
 'carpeta = la carpeta donde se encuentren los graficos
 'soporta BMP y PNG  automaticamente se carga el BMP numero y si no existe lo busca en PNG
+Friend Function InitFromPlugin(pluginName As String, ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) As Boolean
+On Error GoTo ErrHandler
+  
+    On Error Resume Next
+    puntero = 0
+    InitFromPlugin = True
+    cfg.isDefferal = 0
+    If CreateDDEX(ByVal StrPtr(StrConv(pluginName, vbFromUnicode)), puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then InitFromPlugin = False
+    
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InitFromPlugin de Cls_DDEx.cls")
+End Function
 
 Friend Function Iniciar(ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) As Boolean
 On Error GoTo ErrHandler
@@ -267,11 +285,9 @@ On Error GoTo ErrHandler
     On Error Resume Next
     puntero = 0
     Iniciar = True
-    cfg.MODO2 = 1
     cfg.isDefferal = 0
     If IniciarMotor(puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then Iniciar = False
-    'IniciarMotor ByVal VB6_ArrayPointer(puntero), hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cc
-  
+    'If CreateDDEX(ByVal StrPtr(StrConv("DDEX_DX8_2008.dll", vbFromUnicode)), puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then Iniciar = False
   Exit Function
   
 ErrHandler:
