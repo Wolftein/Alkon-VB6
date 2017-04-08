@@ -2739,9 +2739,9 @@ On Error GoTo ErrHandler
             If .fX(I).FxIndex <> 0 Then
                 LastIndex = I
 #If (ConAlfaB = 1) Then
-                Call DDrawTransGrhtoSurfaceAlpha(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, 1, 1)
+                Call DDrawTransGrhtoSurfaceAlpha(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).offsetX, PixelOffsetY + FxData(.fX(I).FxIndex).offsetY, 1, 1)
 #Else
-                Call DDrawTransGrhtoSurface(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, 1, 1)
+                Call DDrawTransGrhtoSurface(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).offsetX, PixelOffsetY + FxData(.fX(I).FxIndex).offsetY, 1, 1)
 #End If
                 
                 'Check if animation is over
@@ -2756,9 +2756,9 @@ On Error GoTo ErrHandler
                 'Draw FX
         If .glowFxIndex <> 0 Then
 #If (ConAlfaB = 1) Then
-            Call DDrawTransGrhtoSurfaceAlpha(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, 1, 1)
+            Call DDrawTransGrhtoSurfaceAlpha(.glowfX, PixelOffsetX + FxData(.glowFxIndex).offsetX, PixelOffsetY + FxData(.glowFxIndex).offsetY, 1, 1)
 #Else
-            Call DDrawTransGrhtoSurface(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, 1, 1)
+            Call DDrawTransGrhtoSurface(.glowfX, PixelOffsetX + FxData(.glowFxIndex).offsetX, PixelOffsetY + FxData(.glowFxIndex).offsetY, 1, 1)
 #End If
             
             'Check if animation is over
@@ -2774,7 +2774,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal Slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2787,7 +2787,7 @@ On Error GoTo ErrHandler
     Dim MyIndex As Byte
     
     With charlist(CharIndex)
-        If slot = 255 Then
+        If Slot = 255 Then
             If fX = 0 Then Exit Sub
             
             For I = 1 To .LastFx
@@ -2806,7 +2806,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         Else
-            MyIndex = slot
+            MyIndex = Slot
         End If
         
         .fX(MyIndex).FxIndex = fX
@@ -2864,23 +2864,47 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanViewPort de TileEngine.bas")
 End Sub
+Public Function GetAccountDrawRect(ByVal Slot As Integer) As RECT
+
+Dim gridX As Integer
+Dim gridY As Integer
+
+Dim offsetX As Integer
+Dim offsetY As Integer
+
+gridX = (Slot - 1) Mod 4
+gridY = (Slot - 1) / 4
+  
+offsetX = gridX * 100
+offsetY = gridY * 100
+
+GetAccountDrawRect.Left = offsetX
+GetAccountDrawRect.Top = offsetY
+
+GetAccountDrawRect.Bottom = GetAccountDrawRect.Top + 100
+GetAccountDrawRect.Right = GetAccountDrawRect.Left + 100
+End Function
+
 Public Sub Draw_Account_Grh(ByVal c_Slot As Byte, ByVal X As Byte, ByVal Y As Byte, ByVal file_Index As Long, ByRef N_Rect As RECT, ByRef AUX_Rect As RECT)
  
 '
 ' @ Dibuja un grh en el formulario de cuentas.
 On Error GoTo ErrHandler
-  
- 
- 
-With BackBufferSurface
+Dim offsetRect As RECT
+
+offsetRect = GetAccountDrawRect(CInt(c_Slot))
+
+Call MainDDEX.DBEx(file_Index, N_Rect, offsetRect.Left + X, offsetRect.Top + Y, DDEXRGBA(255, 255, 255, 255))
+
+'With BackBufferSurface
     
-     Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
+'     Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
-     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
+'     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPj(c_Slot - 1).Refresh
+'     Call frmAccount.picPj(c_Slot - 1).Refresh
  
-End With
+'End With
  
   
   Exit Sub
