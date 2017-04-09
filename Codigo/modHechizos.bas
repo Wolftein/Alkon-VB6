@@ -444,7 +444,7 @@ On Error GoTo ErrHandler
         
         ' Paralisis/Inmobilize
         If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
-            
+            If UserList(UserIndex).flags.AdminPerseguible = True Then Exit Sub
             If Hechizos(Spell).Paraliza = 1 Then
                 If Hechizos(Spell).ByPassPassive = 0 Then
                     If PassiveConditionMet(UserIndex, ParalysisImmunity) Then
