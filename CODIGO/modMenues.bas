@@ -88,6 +88,9 @@ On Error GoTo ErrHandler
         Case eMenuAction.ieSummonLastNpc
             If LastNpcSummoned <> 0 Then Call WriteTrain(LastNpcSummoned)
         
+        Case eMenuAction.ieRestToggle
+            Call WriteRest
+        
         Case eMenuAction.ieBank
             Call WriteBankStart
             
@@ -113,7 +116,7 @@ On Error GoTo ErrHandler
             Call WriteStopSharingNpc
         
         Case eMenuAction.ieBlacksmith, eMenuAction.ieMakeLingot, eMenuAction.ieMeltDown, _
-            eMenuAction.ieTameNpc, eMenuAction.ieMakeFireWood, eMenuAction.ieLightFire, eMenuAction.ieRestToggle
+            eMenuAction.ieTameNpc, eMenuAction.ieMakeFireWood, eMenuAction.ieLightFire
             
             Call WriteMenuAction(Action, Inventario.SelectedItem)
     End Select
