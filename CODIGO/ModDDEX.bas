@@ -12,10 +12,10 @@ Public Type tDDEXEFFECTVALUES
 End Type
 
 Public Type tDDEXRGBA
-    a As Byte
-    r As Byte
-    g As Byte
     b As Byte
+    g As Byte
+    r As Byte
+    a As Byte
 End Type
 
 Public Type DDEXLIGHTDRAW
