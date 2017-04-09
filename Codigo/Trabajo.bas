@@ -3095,14 +3095,6 @@ On Error GoTo ErrHandler
                 
             Case eMenuAction.ieMakeFireWood
                 If CanMakeFireWood(UserIndex, Slot) Then
-                    If Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
-                        If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
-                            Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
-                        Else
-                            Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
-                        End If
-                        Exit Sub
-                    End If
                     Call TratarDeHacerFogata(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                 End If
                 
@@ -3292,8 +3284,9 @@ End Function
 Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
-'Last Modification: 23/03/2012
+'Last Modification: 06/04/2017
 'Checks if user can make FireWood.
+'06/04/2017 - G Toyz - Los chequeos para la leña élfica los hago acá.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -3325,6 +3318,17 @@ On Error GoTo ErrHandler
         If (.Invent.Object(Slot).Equipped = 0) Then
             Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
+        End If
+        
+        If .flags.TargetObj = ConstantesItems.LeñaElfica Then
+            If Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
+                If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
+                    Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                Else
+                    Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
+                End If
+                Exit Function
+            End If
         End If
     End With
     
