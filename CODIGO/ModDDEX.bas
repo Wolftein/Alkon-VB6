@@ -445,7 +445,7 @@ End Sub
 Public Sub DDEXLoad(hwnd As Long)
 On Error GoTo ErrHandler
   
-  If Not MainDDEX.Iniciar(hwnd, "Graficos", ddexConfig) Then
+  If Not MainDDEX.InitFromPlugin(ClientSetup.ddexSelectedPlugin, hwnd, "Graficos", ddexConfig) Then
         MsgBox "Error al iniciar video"
         End
     End If
@@ -555,7 +555,7 @@ Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
 On Error GoTo ErrHandler
   
    Set ddex_ = New Cls_DDEx
-   Call ddex_.Iniciar(hwnd, "Graficos", ddexConfig)
+   Call ddex_.InitFromPlugin(ClientSetup.ddexSelectedPlugin, hwnd, "Graficos", ddexConfig)
    Set MakeDefaultDDEx = ddex_
   
   Exit Function
