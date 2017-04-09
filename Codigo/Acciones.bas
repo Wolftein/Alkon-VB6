@@ -142,7 +142,7 @@ On Error Resume Next
                             Call AccionParaRamita(Map, X, Y, UserIndex)
                         End If
                     Case eOBJType.otFogata
-                        Call AccionParaFogata(UserIndex)
+                        Call UserRest(UserIndex)
                 End Select
             '>>>>>>>>>>>OBJETOS QUE OCUPAM MAS DE UN TILE<<<<<<<<<<<<<
             ElseIf MapData(Map, X + 1, Y).ObjInfo.ObjIndex > 0 Then
@@ -415,7 +415,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
 End Sub
 
-Private Sub AccionParaFogata(ByVal UserIndex As Integer)
+Public Sub UserRest(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Lex
 'Last Modification: 05/04/12

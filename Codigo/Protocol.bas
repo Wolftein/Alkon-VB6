@@ -6238,31 +6238,9 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        'Dead users can't use pets
-        If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Solo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex = ConstantesItems.Fogata Then
-            Call WriteRestOK(UserIndex)
-            
-            If Not .flags.Descansar Then
-                Call WriteConsoleMsg(UserIndex, "Te acomodás junto a la fogata y comienzas a descansar.", FontTypeNames.FONTTYPE_INFO)
-            Else
-                Call WriteConsoleMsg(UserIndex, "Te levantas.", FontTypeNames.FONTTYPE_INFO)
-            End If
-            
-            .flags.Descansar = Not .flags.Descansar
+        If .flags.TargetObj = ConstantesItems.Fogata Then
+            Call UserRest(UserIndex)
         Else
-            If .flags.Descansar Then
-                Call WriteRestOK(UserIndex)
-                Call WriteConsoleMsg(UserIndex, "Te levantas.", FontTypeNames.FONTTYPE_INFO)
-                
-                .flags.Descansar = False
-                Exit Sub
-            End If
-            
             Call WriteConsoleMsg(UserIndex, "No hay ninguna fogata junto a la cual descansar.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
