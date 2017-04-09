@@ -2321,19 +2321,61 @@ ErrHandler:
 End Function
 
 Public Sub moveItem(ByVal UserIndex As Integer, ByVal originalSlot As Integer, ByVal newSlot As Integer)
+
+'**************************************************************
+'Autor: -
+'Last Modification: 04/04/2017
+'30/03/2017: G Toyz - Retabulado, ahora los objetos se unen en caso de ser el mismo y tener una cantidad menor a 10.000.
+'04/04/2017: G Toyz - Ahora sólo se switchean los objetos que no son del mismo tipo. Los demás se tratan de unir y en caso _
+                                      de superar la cantidad 10.000 en objetos entre ambos lo que hace es dejar en 10000 al lugar en donde _
+                                      draggeaste y la posición original del objeto que quisiste mover queda el resto de 10000.
+'**************************************************************
+
 On Error GoTo ErrHandler
   
-
-Dim tmpObj As UserOBJ
-Dim newObjIndex As Integer, originalObjIndex As Integer
-If (originalSlot <= 0) Or (newSlot <= 0) Then Exit Sub
-
-With UserList(UserIndex)
-    If (originalSlot > .CurrentInventorySlots) Or (newSlot > .CurrentInventorySlots) Then Exit Sub
+    Dim tmpObj As UserOBJ
+    Dim newObjIndex As Integer
+    Dim originalObjIndex As Integer
+    Dim cantidadTotal As Integer
+    Dim unionObjetos As Boolean
+    Dim cantidadFaltanteNuevoSlot As Integer '
     
-    tmpObj = .Invent.Object(originalSlot)
-    .Invent.Object(originalSlot) = .Invent.Object(newSlot)
-    .Invent.Object(newSlot) = tmpObj
+    If (originalSlot <= 0) Or (newSlot <= 0) Then Exit Sub
+
+    With UserList(UserIndex)
+     
+        If (originalSlot > .CurrentInventorySlots) Or (newSlot > .CurrentInventorySlots) Then Exit Sub
+        
+        'G Toyz:
+        
+        If .Invent.Object(originalSlot).ObjIndex = .Invent.Object(newSlot).ObjIndex Then
+            cantidadTotal = .Invent.Object(newSlot).Amount + .Invent.Object(originalSlot).Amount
+            If cantidadTotal <= MAX_INVENTORY_OBJS Then
+                .Invent.Object(newSlot).Amount = cantidadTotal
+                If .Invent.Object(originalSlot).Equipped = 1 Then
+                    .Invent.Object(newSlot).Equipped = 1
+                    .Invent.Object(originalSlot).Equipped = 0
+                End If
+                .Invent.Object(originalSlot).Amount = 0
+                .Invent.Object(originalSlot).ObjIndex = 0
+                unionObjetos = True
+            Else
+                cantidadFaltanteNuevoSlot = MAX_INVENTORY_OBJS - .Invent.Object(newSlot).Amount
+                If cantidadFaltanteNuevoSlot > 0 Then
+                    .Invent.Object(originalSlot).Amount = .Invent.Object(originalSlot).Amount - cantidadFaltanteNuevoSlot
+                    .Invent.Object(newSlot).Amount = .Invent.Object(newSlot).Amount + cantidadFaltanteNuevoSlot
+                    unionObjetos = True
+                End If
+            End If
+        End If
+        
+        If unionObjetos = False Then
+            tmpObj = .Invent.Object(originalSlot)
+            .Invent.Object(originalSlot) = .Invent.Object(newSlot)
+            .Invent.Object(newSlot) = tmpObj
+        End If
+        
+        '//G Toyz
     
     'Viva VB6 y sus putas deficiencias.
     If .Invent.AnilloEqpSlot = originalSlot Then
