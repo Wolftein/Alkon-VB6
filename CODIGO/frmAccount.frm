@@ -29,7 +29,6 @@ Begin VB.Form frmAccount
       Width           =   1095
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -44,7 +43,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -59,7 +57,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -74,7 +71,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -89,7 +85,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -104,7 +99,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -119,7 +113,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -134,7 +127,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -143,7 +135,7 @@ Begin VB.Form frmAccount
       Left            =   2550
       ScaleHeight     =   84
       ScaleLeft       =   35
-      ScaleMode       =   0  'User
+      ScaleMode       =   0  'Usuario
       ScaleWidth      =   84
       TabIndex        =   0
       Top             =   3150
@@ -323,7 +315,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAccount.frm")
 End Sub
-
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
@@ -358,6 +349,10 @@ End Sub
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCuenta.jpg")
     Call LoadButtons
+End Sub
+
+Private Sub Form_Paint()
+    modAccount.Draw_All_Chars
 End Sub
 
 Public Sub imgBorrarPersonaje_Click()
@@ -499,4 +494,8 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawPictureBorder de frmAccount.frm")
+End Sub
+
+Private Sub picPj_Paint(Index As Integer)
+    modAccount.Draw_All_Chars
 End Sub

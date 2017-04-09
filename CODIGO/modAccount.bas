@@ -92,7 +92,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim i As Integer
+    Dim I As Integer
     Dim tempCharacter As tAccChars
     Dim emptyCharacter As tAccChars
     
@@ -100,18 +100,18 @@ On Error GoTo ErrHandler
     
     ' Reorder array if necessary.
     If nCharSlot < Acc_Data.nCharCount Then
-        For i = nCharSlot + 1 To Acc_Data.nCharCount
+        For I = nCharSlot + 1 To Acc_Data.nCharCount
             ' Get character data at the current slot.
-            tempCharacter = Acc_Data.Acc_Char(i)
+            tempCharacter = Acc_Data.Acc_Char(I)
             
             If tempCharacter.Char_Name <> vbNullString Then
                 ' Store it in the previous slot.
-                Acc_Data.Acc_Char(i - 1) = tempCharacter
-                Call Draw_Char_Slot(i - 1)
+                Acc_Data.Acc_Char(I - 1) = tempCharacter
+                Call Draw_Char_Slot(I - 1)
                 
-                Call AccountCleanGUISlot(i)
+                Call AccountCleanGUISlot(I)
             End If
-        Next i
+        Next I
     Else
         Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     End If
@@ -144,7 +144,7 @@ Public Sub AccountReset()
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     Dim emptyData As tAccData
     Dim sToken As String
     
@@ -152,9 +152,9 @@ On Error GoTo ErrHandler
     Acc_Data = emptyData
     Acc_Data.Acc_Token = sToken
     
-    For i = 1 To ACCPJS
-        Call AccountCleanGUISlot(i)
-    Next i
+    For I = 1 To ACCPJS
+        Call AccountCleanGUISlot(I)
+    Next I
   
   Exit Sub
   
@@ -306,19 +306,56 @@ Public Sub Draw_All_Chars()
 ' @ Dibuja todos los personajes
 On Error GoTo ErrHandler
   
- 
-Dim i   As Long
- 
- 
-For i = 1 To UBound(Acc_Data.Acc_Char())
-    With Acc_Data.Acc_Char(i)
+  Dim gridX As Integer
+Dim gridY As Integer
+
+Dim offsetX As Integer
+Dim offsetY As Integer
+
+
+Dim source As RECT
+Dim dest As RECT
+
+dest.Left = 0
+dest.Top = 0
+dest.Bottom = 100
+dest.Right = 100
+
+Dim I   As Long
+MainDDEX.MasterLight 120, 120, 120
+MainDDEX.ResetLights
+MainDDEX.RemoveScreenEffect -1
+MainDDEX.LimpiarPantalla
+
+For I = 1 To UBound(Acc_Data.Acc_Char())
+    With Acc_Data.Acc_Char(I)
          If .Char_Name <> vbNullString Then
-            Call Draw_Char_Slot(CByte(i))
+            Call Draw_Char_Slot(CByte(I))
          End If
     End With
-Next i
- 
-  
+Next I
+    Dim ld As DDEXLIGHTDRAW
+    ld.r = Mod_TileEngine.GetAccountDrawRect(Acc_Data.Acc_Char_Selected)
+    ld.image = 35554
+    ld.type = 0
+    
+    ld.color.a = 255
+    ld.color.r = 210
+    ld.color.g = 210
+    ld.color.b = 210
+    
+    MainDDEX.AddLight ld
+MainDDEX.DibujarScreen
+MainDDEX.MostrarPantalla
+
+For I = 1 To UBound(Acc_Data.Acc_Char())
+    With Acc_Data.Acc_Char(I)
+         If .Char_Name <> vbNullString Then
+            MainDDEX.MostrarPantallaEx Mod_TileEngine.GetAccountDrawRect(I), dest, frmAccount.picPj(I - 1).hwnd
+         End If
+    End With
+Next I
+
   Exit Sub
   
 ErrHandler:
@@ -330,9 +367,6 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
 '
 ' @ Dibuja un personaje.
 On Error GoTo ErrHandler
-  
-
-    Call CleanViewPort
     Dim xoffset As Integer
     Dim yoffset As Integer
     
