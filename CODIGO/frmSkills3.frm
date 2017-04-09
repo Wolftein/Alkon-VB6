@@ -1471,8 +1471,8 @@ On Error GoTo ErrHandler
     imgMenos10.Enabled = bPuedeEscudo
 
     ' Proyectiles
-    imgMas17.Enabled = bPuedeCombateDistancia
-    imgMenos17.Enabled = bPuedeCombateDistancia
+    imgMas16.Enabled = bPuedeCombateDistancia
+    imgMenos16.Enabled = bPuedeCombateDistancia
   
   Exit Sub
   
