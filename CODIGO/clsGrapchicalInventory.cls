@@ -98,7 +98,7 @@ isDraging = False
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub Class_Terminate()
@@ -114,7 +114,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub ScrollInventory(ByVal Up As Boolean)
@@ -139,7 +139,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ScrollInventory de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ScrollInventory de clsGrapchicalInventory.cls")
 End Sub
 
 Public Function CanScroll(ByVal Up As Boolean)
@@ -161,7 +161,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanScroll de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanScroll de clsGrapchicalInventory.cls")
 End Function
 
 Public Sub SelectGold()
@@ -188,7 +188,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SelectGold de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SelectGold de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub DeselectItem()
@@ -215,10 +215,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DeselectItem de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeselectItem de clsGrapchicalInventory.cls")
 End Sub
 
-Public Sub ChangeSlotItemAmount(ByVal Slot As Byte, ByVal Amount As Long)
+Public Sub ChangeSlotItemAmount(ByVal slot As Byte, ByVal Amount As Long)
 '***************************************************
 'Author: ZaMa
 'Created Date: 30/11/2009
@@ -228,16 +228,16 @@ Public Sub ChangeSlotItemAmount(ByVal Slot As Byte, ByVal Amount As Long)
 On Error GoTo ErrHandler
   
     
-    Inventory(Slot).Amount = Amount
+    Inventory(slot).Amount = Amount
     
     'Update Amount
-    Call DrawInventorySlot(Slot)
+    Call DrawInventorySlot(slot)
 
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeSlotItemAmount de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ChangeSlotItemAmount de clsGrapchicalInventory.cls")
 End Sub
 
 Public Function Dragging() As Boolean
@@ -253,7 +253,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Dragging de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Dragging de clsGrapchicalInventory.cls")
 End Function
 
 Public Property Get SelectedItem() As Long
@@ -265,107 +265,107 @@ Public Property Get SelectedItem() As Long
     SelectedItem = InvSelectedItem
 End Property
 
-Public Property Get MaxHit(ByVal Slot As Byte) As Integer
+Public Property Get MaxHit(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the max hit of the selected item
 '***************************************************
-    MaxHit = Inventory(Slot).MaxHit
+    MaxHit = Inventory(slot).MaxHit
 End Property
 
-Public Property Get MinHit(ByVal Slot As Byte) As Integer
+Public Property Get MinHit(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the min hit of the selected item
 '***************************************************
-    MinHit = Inventory(Slot).MinHit
+    MinHit = Inventory(slot).MinHit
 End Property
 
-Public Property Get MaxDef(ByVal Slot As Byte) As Integer
+Public Property Get MaxDef(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the defense of the selected item
 '***************************************************
-    MaxDef = Inventory(Slot).MaxDef
+    MaxDef = Inventory(slot).MaxDef
 End Property
 
-Public Property Get MinDef(ByVal Slot As Byte) As Integer
+Public Property Get MinDef(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Budi
 'Last Modify Date: 02/1209
 'Retrieves the defense of the selected item
 '***************************************************
-    MinDef = Inventory(Slot).MinDef
+    MinDef = Inventory(slot).MinDef
 End Property
 
-Public Property Get GrhIndex(ByVal Slot As Byte) As Integer
+Public Property Get GrhIndex(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the grh index of the selected item
 '***************************************************
-    GrhIndex = Inventory(Slot).GrhIndex
+    GrhIndex = Inventory(slot).GrhIndex
 End Property
 
-Public Property Get Valor(ByVal Slot As Byte) As Single
+Public Property Get Valor(ByVal slot As Byte) As Single
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the value of the selected item
 '***************************************************
-    Valor = Inventory(Slot).Valor
+    Valor = Inventory(slot).Valor
 End Property
 
-Public Property Get Amount(ByVal Slot As Byte) As Long
+Public Property Get Amount(ByVal slot As Byte) As Long
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's amount
 '***************************************************
-    If Slot = FLAGORO Then
+    If slot = FLAGORO Then
         Amount = UserGLD
-    ElseIf Slot >= LBound(Inventory) And Slot <= UBound(Inventory) Then
-        Amount = Inventory(Slot).Amount
+    ElseIf slot >= LBound(Inventory) And slot <= UBound(Inventory) Then
+        Amount = Inventory(slot).Amount
     End If
 End Property
 
-Public Property Get ObjIndex(ByVal Slot As Byte) As Integer
+Public Property Get ObjIndex(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object index
 '***************************************************
-    ObjIndex = Inventory(Slot).ObjIndex
+    ObjIndex = Inventory(slot).ObjIndex
 End Property
 
-Public Property Get OBJType(ByVal Slot As Byte) As Integer
+Public Property Get OBJType(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object type
 '***************************************************
-    OBJType = Inventory(Slot).OBJType
+    OBJType = Inventory(slot).OBJType
 End Property
 
-Public Property Get ItemName(ByVal Slot As Byte) As String
+Public Property Get ItemName(ByVal slot As Byte) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's name
 '***************************************************
-    ItemName = Inventory(Slot).Name
+    ItemName = Inventory(slot).Name
 End Property
 
-Public Property Get Equipped(ByVal Slot As Byte) As Boolean
+Public Property Get Equipped(ByVal slot As Byte) As Boolean
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves True if the item at the given pos is eqiupped
 '***************************************************
-    Equipped = Inventory(Slot).Equipped
+    Equipped = Inventory(slot).Equipped
 End Property
 
 Public Property Get MaxObjs() As Byte
@@ -437,7 +437,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetMaxObjs de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetMaxObjs de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub ToggleShowValue(ByVal bShow As Boolean)
@@ -450,16 +450,16 @@ On Error GoTo ErrHandler
   
     ShowValue = bShow
     
-    Dim Slot As Integer
+    Dim slot As Integer
     ' Update Inventory
-    For Slot = 1 To Me.MaxObjs
-        DrawInventorySlot (Slot)
-    Next Slot
+    For slot = 1 To Me.MaxObjs
+        DrawInventorySlot (slot)
+    Next slot
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ToggleShowValue de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ToggleShowValue de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub ClearAllSlots()
@@ -471,19 +471,19 @@ Public Sub ClearAllSlots()
 On Error GoTo ErrHandler
   
 
-    Dim Slot As Long
-    For Slot = 1 To Me.MaxObjs
-        Call SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0)
-    Next Slot
+    Dim slot As Long
+    For slot = 1 To Me.MaxObjs
+        Call SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0)
+    Next slot
 
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClearAllSlots de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearAllSlots de clsGrapchicalInventory.cls")
 End Sub
 
-Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
+Public Sub SetItem(ByVal slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
     ByVal eGrhIndex As Integer, ByVal eObjType As Integer, ByVal eMaxHit As Integer, ByVal eMinHit As Integer, _
     ByVal MaxDef As Integer, ByVal MinDef As Integer, ByVal eValor As Single, ByVal eName As String, _
     ByVal MaxAmount As Long)
@@ -494,9 +494,9 @@ Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
 '***************************************************
 On Error GoTo ErrHandler
   
-    If Slot < 1 Or Slot > UBound(Inventory) Then Exit Sub
+    If slot < 1 Or slot > UBound(Inventory) Then Exit Sub
     
-    With Inventory(Slot)
+    With Inventory(slot)
         .Amount = eAmount
         .MaxDef = MaxDef
         .MinDef = MinDef
@@ -514,12 +514,12 @@ On Error GoTo ErrHandler
     'If InventoryWindow.Visible = False Then InventoryWindow.Visible = True
     
     'Render inventory slot (we don't need to render the whole inventory)
-    Call DrawInventorySlot(Slot)
+    Call DrawInventorySlot(slot)
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetItem de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetItem de clsGrapchicalInventory.cls")
 End Sub
 
 Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
@@ -552,7 +552,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ClickItem de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ClickItem de clsGrapchicalInventory.cls")
 End Function
 
 Public Sub DrawInventory()
@@ -612,7 +612,7 @@ On Error GoTo ErrHandler
             'Render the item grh and the amount
             'InvSurface.SetForeColor vbWhite
             'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
-            DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
+            DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).FileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
             
             'InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, Inventory(loopc).Amount, False
             DDex.DBTexto Inventory(loopc).Amount, destRect.Left + startdX / 2, destRect.Top + startdY / 2, DDEXColors.White, invFont
@@ -664,7 +664,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawInventory de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawInventory de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -700,9 +700,9 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseMove de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseMove de clsGrapchicalInventory.cls")
 End Sub
-Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -717,7 +717,7 @@ On Error GoTo ErrHandler
             
             
             If InvSelectedItem <= MaxObjs Then
-            If source.hwnd = InventoryWindow.hwnd Then
+            If Source.hwnd = InventoryWindow.hwnd Then
             
                     If nDropSlot <> slotDragged Then
                         InvSelectedItem = nDropSlot
@@ -730,7 +730,7 @@ On Error GoTo ErrHandler
             End If
             If Not dropInventory Is Nothing Then
             
-            If source.hwnd = dropInventory.InventoryWindow.hwnd Then
+            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
                        Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
  End If
  End If
@@ -751,7 +751,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_DragDrop de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_DragDrop de clsGrapchicalInventory.cls")
 End Sub
 Public Sub DragFinish()
 On Error GoTo ErrHandler
@@ -762,7 +762,7 @@ isDraging = False
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DragFinish de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DragFinish de clsGrapchicalInventory.cls")
 End Sub
 Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim temp_x As Integer
@@ -786,7 +786,7 @@ On Error GoTo ErrHandler
                Set utilEx = New Cls_UtilEx
                Set LastDragDrop = Me
                
-               Call GetImageFromNum(GrhData(Inventory(slotDragged).GrhIndex).fileNum, bb)
+               Call GetImageFromNum(GrhData(Inventory(slotDragged).GrhIndex).FileNum, bb)
                 Set curIcon = utilEx.ByteArrayToIcon(bb())
                  Set InventoryWindow.DragIcon = curIcon
                  InventoryWindow.Drag
@@ -796,7 +796,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseDown de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseDown de clsGrapchicalInventory.cls")
 End Sub
 
 Private Function DragAllowed(ByVal nSlot As Integer) As Boolean
@@ -821,10 +821,10 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DragAllowed de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DragAllowed de clsGrapchicalInventory.cls")
 End Function
 
-Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y As Integer)
+Private Sub DrawFloatingItem(ByVal slot As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Ignacio Mariano Tirabasso (Budi)
 'Last Modify Date: 18/08/14 (D'Artagnan)
@@ -897,7 +897,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawFloatingItem de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawFloatingItem de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub LoadFloatingItem(ByVal nSlot As Integer)
@@ -919,7 +919,7 @@ On Error GoTo ErrHandler
     If Not DragAllowed(nSlot) Then Exit Sub
     
     ' Create item surface.
-    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).fileNum))
+    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).FileNum))
     hdcSurface = Surface.GetDC
     
     ' Load pixel data.
@@ -942,7 +942,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadFloatingItem de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadFloatingItem de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub DeleteFloatingItem()
@@ -965,10 +965,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DeleteFloatingItem de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeleteFloatingItem de clsGrapchicalInventory.cls")
 End Sub
 
-Private Sub DrawInventorySlot(ByVal Slot As Integer)
+Private Sub DrawInventorySlot(ByVal slot As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/04/06
@@ -984,11 +984,11 @@ Exit Sub
     upperLeftSlot = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
     'If not in renderable area we exit
-    If Slot < upperLeftSlot Then Exit Sub
+    If slot < upperLeftSlot Then Exit Sub
     
     With destRect
-        .Top = ((Slot - upperLeftSlot) \ (InventoryWindow.ScaleWidth \ ownTilePixelWidth)) * ownTilePixelHeight
-        .Left = ((Slot - 1) Mod (InventoryWindow.ScaleWidth \ ownTilePixelWidth)) * ownTilePixelWidth
+        .Top = ((slot - upperLeftSlot) \ (InventoryWindow.ScaleWidth \ ownTilePixelWidth)) * ownTilePixelHeight
+        .Left = ((slot - 1) Mod (InventoryWindow.ScaleWidth \ ownTilePixelWidth)) * ownTilePixelWidth
         .Bottom = .Top + ownTilePixelHeight
         .Right = .Left + ownTilePixelWidth
     End With
@@ -996,11 +996,11 @@ Exit Sub
     'Clear the slot area
     'Call InvSurface.BltColorFill(destRect, InventoryWindow.BackColor)
     
-    If Inventory(Slot).GrhIndex Then
+    If Inventory(slot).GrhIndex Then
         'Get source rect
         With SrcRectSlot
-            .Left = GrhData(Inventory(Slot).GrhIndex).sX
-            .Top = GrhData(Inventory(Slot).GrhIndex).sY
+            .Left = GrhData(Inventory(slot).GrhIndex).sX
+            .Top = GrhData(Inventory(slot).GrhIndex).sY
             .Right = .Left + TilePixelWidth
             .Bottom = .Top + TilePixelHeight
         End With
@@ -1012,7 +1012,7 @@ Exit Sub
         If ShowValue Then
             Dim sValue As String
             
-            With Inventory(Slot)
+            With Inventory(slot)
                 
                 sValue = IIf(ValueFormated, Format(.Amount, "#,###,###,###"), .Amount)
                 
@@ -1025,13 +1025,13 @@ Exit Sub
         End If
         
         'If equipped we render "E"
-        If Inventory(Slot).Equipped Then
+        If Inventory(slot).Equipped Then
          '   InvSurface.SetForeColor vbYellow
         '    InvSurface.DrawText destRect.Left + 20, destRect.Top + 20, "E", False
         End If
         
         'Render a box around the selected item
-        If InvSelectedItem = Slot Then
+        If InvSelectedItem = slot Then
             If ImgContainer Then
           '      InvSurface.SetForeColor vbGreen
            '     InvSurface.setDrawStyle DrawStyleConstants.vbDot
@@ -1048,7 +1048,7 @@ Exit Sub
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawInventorySlot de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawInventorySlot de clsGrapchicalInventory.cls")
 End Sub
 
 #If ConMenuesConextuales = 1 Then   'Argument list varies!!!
@@ -1075,7 +1075,7 @@ On Error GoTo ErrHandler
 '24/08/14: Optional arguments: moveType and dropInventoryL. (D'Artagnan)
 '***************************************************
     Set DDex = New Cls_DDEx
-    DDex.Iniciar InvPic.hwnd, "Graficos", ddexConfig
+    Call DDex.InitFromPlugin(ClientSetup.ddexSelectedPlugin, InvPic.hwnd, "Graficos", ddexConfig)
         
     Set InventoryWindow = InvPic
     ValueFormated = FormatValue
@@ -1115,7 +1115,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGrapchicalInventory.cls")
 End Sub
 
 Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1221,7 +1221,7 @@ Me.DragFinish
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseUp de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseUp de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub RaiseDragDoneEvent(ByVal nOriginalSlot As Integer, ByVal nNewSlot As Integer, _
@@ -1239,7 +1239,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RaiseDragDoneEvent de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RaiseDragDoneEvent de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub RaiseUpdateSlotInfoEvent(ByVal nSlot As Integer)
@@ -1255,7 +1255,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RaiseUpdateSlotInfoEvent de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RaiseUpdateSlotInfoEvent de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub Release()
@@ -1272,5 +1272,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Release de clsGrapchicalInventory.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Release de clsGrapchicalInventory.cls")
 End Sub

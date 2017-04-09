@@ -79,6 +79,7 @@ Public Type tSetupMods
     bRightClick As Boolean
     ddexConfig As DDEXCFG
     ddexConfigured As Boolean
+    ddexSelectedPlugin As String
 End Type
 
 Public ClientSetup As tSetupMods
@@ -96,7 +97,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IniciarCabecera de GameIni.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IniciarCabecera de GameIni.bas")
 End Sub
 
 Public Function LeerGameIni() As tGameIni
@@ -117,7 +118,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LeerGameIni de GameIni.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LeerGameIni de GameIni.bas")
 End Function
 
 Public Sub LoadDefaultGamePaths()
@@ -143,7 +144,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadDefaultGamePaths de GameIni.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadDefaultGamePaths de GameIni.bas")
 End Sub
 
 Public Sub EscribirGameIni(ByRef GameIniConfiguration As tGameIni)
@@ -161,6 +162,6 @@ Close #N
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EscribirGameIni de GameIni.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EscribirGameIni de GameIni.bas")
 End Sub
 

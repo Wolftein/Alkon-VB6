@@ -86,7 +86,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoScroll de clsGraphicalMap.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoScroll de clsGraphicalMap.cls")
 End Sub
 
 Private Function CanScroll(ByVal Direccion As Byte)
@@ -107,7 +107,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanScroll de clsGraphicalMap.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanScroll de clsGraphicalMap.cls")
 End Function
 
 Private Function ClickMap(ByVal X As Long, ByVal Y As Long) As Long
@@ -133,7 +133,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ClickMap de clsGraphicalMap.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ClickMap de clsGraphicalMap.cls")
 End Function
 
 Public Sub RenderMap()
@@ -203,7 +203,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderMap de clsGraphicalMap.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderMap de clsGraphicalMap.cls")
 End Sub
 
 
@@ -215,7 +215,9 @@ On Error GoTo ErrHandler
 
     Set MapWindow = MapPic
     Set DDex = New Cls_DDEx
-    DDex.Iniciar MapPic.hwnd, "Graficos", ddexConfig
+    
+    Call DDex.InitFromPlugin(ClientSetup.ddexSelectedPlugin, MapPic.hwnd, "Graficos", ddexConfig)
+    
     DDex.SetGetBytes AddressOf DDEXProxyGetBytes
     
     'Make sure auto-redraw is set to true
@@ -242,7 +244,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGraphicalMap.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGraphicalMap.cls")
 End Sub
 
 Private Sub CenterMap()
@@ -278,7 +280,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CenterMap de clsGraphicalMap.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CenterMap de clsGraphicalMap.cls")
 End Sub
 
 Private Sub MapWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -298,7 +300,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MapWindow_MouseUp de clsGraphicalMap.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MapWindow_MouseUp de clsGraphicalMap.cls")
 End Sub
 
 
