@@ -306,34 +306,35 @@ Public Sub Draw_All_Chars()
 ' @ Dibuja todos los personajes
 On Error GoTo ErrHandler
   
-  Dim gridX As Integer
-Dim gridY As Integer
+    Dim gridX As Integer
+    Dim gridY As Integer
+    
+    Dim OffsetX As Integer
+    Dim OffsetY As Integer
+    
+    
+    Dim Source As RECT
+    Dim dest As RECT
+    
+    dest.Left = 0
+    dest.Top = 0
+    dest.Bottom = 100
+    dest.Right = 100
 
-Dim offsetX As Integer
-Dim offsetY As Integer
+    Dim I   As Long
+    MainDDEX.MasterLight 120, 120, 120
+    MainDDEX.ResetLights
+    MainDDEX.RemoveScreenEffect -1
+    MainDDEX.LimpiarPantalla
+    
+    For I = 1 To UBound(Acc_Data.Acc_Char())
+        With Acc_Data.Acc_Char(I)
+             If .Char_Name <> vbNullString Then
+                Call Draw_Char_Slot(CByte(I))
+             End If
+        End With
+    Next I
 
-
-Dim source As RECT
-Dim dest As RECT
-
-dest.Left = 0
-dest.Top = 0
-dest.Bottom = 100
-dest.Right = 100
-
-Dim I   As Long
-MainDDEX.MasterLight 120, 120, 120
-MainDDEX.ResetLights
-MainDDEX.RemoveScreenEffect -1
-MainDDEX.LimpiarPantalla
-
-For I = 1 To UBound(Acc_Data.Acc_Char())
-    With Acc_Data.Acc_Char(I)
-         If .Char_Name <> vbNullString Then
-            Call Draw_Char_Slot(CByte(I))
-         End If
-    End With
-Next I
     Dim ld As DDEXLIGHTDRAW
     ld.r = Mod_TileEngine.GetAccountDrawRect(Acc_Data.Acc_Char_Selected)
     ld.image = 35554
@@ -345,16 +346,16 @@ Next I
     ld.color.b = 210
     
     MainDDEX.AddLight ld
-MainDDEX.DibujarScreen
-MainDDEX.MostrarPantalla
+    MainDDEX.DibujarScreen
+    MainDDEX.MostrarPantalla
 
-For I = 1 To UBound(Acc_Data.Acc_Char())
-    With Acc_Data.Acc_Char(I)
-         If .Char_Name <> vbNullString Then
-            MainDDEX.MostrarPantallaEx Mod_TileEngine.GetAccountDrawRect(I), dest, frmAccount.picPj(I - 1).hwnd
-         End If
-    End With
-Next I
+    For I = 1 To UBound(Acc_Data.Acc_Char())
+        With Acc_Data.Acc_Char(I)
+             If .Char_Name <> vbNullString Then
+                MainDDEX.MostrarPantallaEx Mod_TileEngine.GetAccountDrawRect(I), dest, frmAccount.picPj(I - 1).hwnd
+             End If
+        End With
+    Next I
 
   Exit Sub
   
