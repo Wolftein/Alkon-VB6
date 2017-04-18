@@ -455,9 +455,7 @@ On Error GoTo ErrHandler
             End If
             
             If .flags.Paralizado = 0 Then
-                
-                Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
-                
+        
                  If AnilloObjIndex > 0 Then
                     If ObjData(AnilloObjIndex).ImpideParalizar <> 0 Then
                         Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la paralisis.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -476,7 +474,7 @@ On Error GoTo ErrHandler
                     If AnilloObjIndex > 0 Then
                         If ObjData(AnilloObjIndex).ImpideInmobilizar <> 0 Then
                             .flags.Inmovilizado = 0
-                            Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
+                            Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmovilizar.", FontTypeNames.FONTTYPE_FIGHT)
                             Exit Sub
                         End If
                     End If
@@ -488,7 +486,7 @@ On Error GoTo ErrHandler
                 .Counters.Paralisis = IntervaloParalizado
                   
                 Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha paralizado.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                
+                Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras) ' G Toyz: Llamada reposicionada.
                 Call WriteParalizeOK(UserIndex)
                 
             End If
