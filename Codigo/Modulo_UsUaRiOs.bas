@@ -2350,7 +2350,7 @@ On Error GoTo ErrHandler
         End If
         
         If .NroMascotas Then Call WarpMascotas(UserIndex)
-        
+
         If Forced = False Then 'Si fue forzado hacia esa posicion no tomo el intervalo
             ' No puede ser atacado cuando cambia de mapa, por cierto tiempo
             Call IntervaloPermiteSerAtacado(UserIndex, True)
@@ -2406,6 +2406,16 @@ On Error GoTo ErrHandler
     Dim canWarp As Boolean
     Dim index As Integer
     Dim iMinHP As Integer
+    Dim SpawnPos As WorldPos
+    
+    SpawnPos.Map = UserList(UserIndex).Pos.Map
+    SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
+    SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
+    
+    If HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y) Then
+        Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
     
     NroPets = UserList(UserIndex).NroMascotas
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
@@ -2450,30 +2460,17 @@ On Error GoTo ErrHandler
         
         If petType > 0 And canWarp Then
         
-            Dim SpawnPos As WorldPos
-        
-            SpawnPos.Map = UserList(UserIndex).Pos.Map
-            SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
-            SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
-        
             index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
-            
-            'Controlamos que se sumoneo OK - should never happen. Continue to allow removal of other pets if not alone
-            ' Exception: Pets don't spawn in water if they can't swim
-            If index = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
-            Else
-                UserList(UserIndex).MascotasIndex(I) = index
+            UserList(UserIndex).MascotasIndex(I) = index
 
-                ' Nos aseguramos de que conserve el hp, si estaba dañado
-                If (UserList(UserIndex).MascotasLife(I) <> 0) Then
-                    Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(I)
-                End If
-                Npclist(index).MenuIndex = eMenues.ieMascota
-                Npclist(index).MaestroUser = UserIndex
-                Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
-                Call FollowAmo(index)
+            ' Nos aseguramos de que conserve el hp, si estaba dañado
+            If (UserList(UserIndex).MascotasLife(I) <> 0) Then
+                Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(I)
             End If
+            Npclist(index).MenuIndex = eMenues.ieMascota
+            Npclist(index).MaestroUser = UserIndex
+            Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
+            Call FollowAmo(index)
         End If
     Next I
     
@@ -2595,13 +2592,15 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RevivePet de Modulo_UsUaRiOs.bas")
 End Function
 
-Public Sub WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer)
+Function WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer) As Boolean
 '************************************************
 'Author: ZaMa
 'Last Modified: 18/11/2009
 'Warps a pet without changing its stats
 '************************************************
 On Error GoTo ErrHandler
+  
+    WarpMascota = False
   
     Dim petType As Integer
     Dim NpcIndex As Integer
@@ -2613,6 +2612,11 @@ On Error GoTo ErrHandler
         TargetPos.Map = .flags.TargetMap
         TargetPos.X = .flags.TargetX
         TargetPos.Y = .flags.TargetY
+        
+        If HayAgua(TargetPos.Map, TargetPos.X, TargetPos.Y) Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota no pueden transitar este sector del mapa, intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
         
         NpcIndex = .MascotasIndex(PetIndex)
             
@@ -2631,35 +2635,31 @@ On Error GoTo ErrHandler
         .NroMascotas = .NroMascotas + 1
         NpcIndex = SpawnNpc(petType, TargetPos, False, False)
         
-        'Controlamos que se sumoneo OK - should never happen. Continue to allow removal of other pets if not alone
-        ' Exception: Pets don't spawn in water if they can't swim
-        If NpcIndex = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Tu mascota no pueden transitar este sector del mapa, intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
-        Else
-            .MascotasIndex(PetIndex) = NpcIndex
+        .MascotasIndex(PetIndex) = NpcIndex
 
-            With Npclist(NpcIndex)
-                ' Nos aseguramos de que conserve el hp, si estaba dañado
-                If UserList(UserIndex).MascotasLife(PetIndex) <> 0 Then
-                    .Stats.MinHp = UserList(UserIndex).MascotasLife(PetIndex)
-                End If
-                
-                .MaestroUser = UserIndex
-                .Movement = TipoAI.SigueAmo
-                .MenuIndex = eMenues.ieMascota
-                .Target = 0
-                .TargetNPC = 0
-            End With
+        With Npclist(NpcIndex)
+            ' Nos aseguramos de que conserve el hp, si estaba dañado
+            If UserList(UserIndex).MascotasLife(PetIndex) <> 0 Then
+                .Stats.MinHp = UserList(UserIndex).MascotasLife(PetIndex)
+            End If
             
-            Call FollowAmo(NpcIndex)
-        End If
+            .MaestroUser = UserIndex
+            .Movement = TipoAI.SigueAmo
+            .MenuIndex = eMenues.ieMascota
+            .Target = 0
+            .TargetNPC = 0
+        End With
+            
+        Call FollowAmo(NpcIndex)
     End With
   
-  Exit Sub
+  WarpMascota = True
+  
+  Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WarpMascota de Modulo_UsUaRiOs.bas")
-End Sub
+End Function
 
 
 ''

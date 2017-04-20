@@ -1102,7 +1102,7 @@ With UserList(UserIndex)
         
         ' La invoco cerca mio
         If PetIndex > 0 Then
-            Call WarpMascota(UserIndex, PetIndex)
+            If Not WarpMascota(UserIndex, PetIndex) Then Exit Sub
             Call SubirSkill(UserIndex, eSkill.Domar, True)
         End If
         
