@@ -334,7 +334,7 @@ On Error GoTo ErrHandler
                             If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
                                 RestarCriminalidad (UserTarget(I))
                             End If
-
+            
                             Call UserDie(UserTarget(I))
                         End If
                     End If
@@ -437,6 +437,13 @@ On Error GoTo ErrHandler
                 'Muere
                 If .Stats.MinHp < 1 Then
                     .Stats.MinHp = 0
+                    If Npclist(NpcIndex).MaestroUser > 0 Then
+                        If UserList(UserIndex).flags.AtacablePor <> Npclist(NpcIndex).MaestroUser Then
+                            Call Statistics.StoreFrag(Npclist(NpcIndex).MaestroUser, UserIndex)
+                            Call ContarMuerte(UserIndex, Npclist(NpcIndex).MaestroUser)
+                        End If
+                        Call ActStats(UserIndex, Npclist(NpcIndex).MaestroUser)
+                    End If
                     Call UserDie(UserIndex)
                 End If
             End If
