@@ -406,22 +406,7 @@ End Sub
 
 Public Sub imgEntrarPersonaje_Click()
 On Error GoTo ErrHandler
-  
-    If Acc_Data.Acc_Char_Selected > 0 Then
-        If Not IntervalAllowConnection(Me, "imgEntrarPersonaje_Click") Then Exit Sub
-        
-        'Deactivate death effect.
-        DeathEffect.State = DeathEffectStates.Inactive
-        
-        ' Get user name
-        UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
-        uName = complexNameToSimple(UserName, False)
-         
-        If UserName <> "" Then
-            Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
-        End If
-    End If
-  
+        Call Entrar(Me, "imgEntrarPersonaje_Click")
   Exit Sub
   
 ErrHandler:
@@ -450,6 +435,19 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPj_MouseUp de frmAccount.frm")
+End Sub
+
+Private Sub picPJ_dblclick(Index As Integer)
+
+' G Toyz - 21/04
+
+On Error GoTo ErrHandler
+
+    Call Entrar(Me, "picPJ_dblclick")
+    
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPJ_dblclick de frmAccount.frm")
 End Sub
 
 Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
@@ -498,4 +496,30 @@ End Sub
 
 Private Sub picPj_Paint(Index As Integer)
     modAccount.Draw_All_Chars
+End Sub
+
+Private Sub Entrar(ByVal objObject As Object, _
+                                        ByVal sCallbackFunction As String)
+' G Toyz: 21/04
+
+On Error GoTo ErrHandler
+
+    If Acc_Data.Acc_Char_Selected > 0 Then
+        If Not IntervalAllowConnection(Me, sCallbackFunction) Then Exit Sub
+        'Deactivate death effect.
+        DeathEffect.State = DeathEffectStates.Inactive
+        
+        ' Get user name
+        UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
+        uName = complexNameToSimple(UserName, False)
+         
+        If UserName <> "" Then
+            Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
+        End If
+    End If
+
+Exit Sub
+
+ErrHandler:
+	Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Entrar de frmAccount.frm")
 End Sub
