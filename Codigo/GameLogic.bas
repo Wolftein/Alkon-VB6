@@ -1097,11 +1097,12 @@ End Sub
 Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 16/09/2014
+'Last Modification: 30/03/2017
 '13/02/2009: ZaMa - El nombre del gm que aparece por consola al clickearlo, tiene el color correspondiente a su rango
 '07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '16/09/2014: D'Artagnan - Citizen or criminal tags unvisible if enlisted.
 '27/07/2016: Anagrama - Ahora muestra en consola el nombre de los npc no hostiles.
+'30/03/2017: G Toyz - Ahora muestra en consola el nombre y el tag de los npcs no hostiles.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1413,7 +1414,7 @@ With UserList(UserIndex)
                         End If
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "Ves a " & Npclist(TempCharIndex).Name & ".", FontTypeNames.FONTTYPE_NPCNAME)
+                    Call WriteConsoleMsg(UserIndex, "Ves a " & Npclist(TempCharIndex).Name & IIf(Len(Npclist(TempCharIndex).Tag) > 0, " - <" & Npclist(TempCharIndex).Tag & ">", vbNullString) & ".", FontTypeNames.FONTTYPE_NPCNAME)
                 End If
                 
                 FoundSomething = 1
@@ -1469,9 +1470,10 @@ Public Sub ShowMenu(ByVal UserIndex As Integer, ByVal Map As Integer, _
     ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Autor: ZaMa
-'Last Modification: 27/11/2014 (D'Artagnan)
+'Last Modification: 30/03/2017: [G Toyz]
 'Shows menu according to user, npc or object right clicked.
 '27/11/2014: D'Artagnan - Bug fixes.
+'30/03/2017: G Toyz - Fix: No abrían los comercios.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1578,13 +1580,10 @@ On Error GoTo ErrHandler
                     MenuIndex = Npclist(tmpIndex).MenuIndex
                 End If
                 
-                If Npclist(tmpIndex).flags.Domable <> 0 Then
-
-                    MenuIndex = eMenues.ieNpcDomable
+                If Npclist(tmpIndex).flags.Domable <> 0 Then MenuIndex = eMenues.ieNpcDomable
                     
-                    .TargetNpcTipo = Npclist(tmpIndex).NPCtype
-                    .TargetNPC = tmpIndex
-                End If
+                .TargetNpcTipo = Npclist(tmpIndex).NPCtype
+                .TargetNPC = tmpIndex
 
                 ' Alive or priest target?
                 If MapData(Map, X, Y).NpcIndex > 0 Then
@@ -1606,10 +1605,6 @@ On Error GoTo ErrHandler
 
                     If MenuIndex = eMenues.ieFogata Then
                         If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
-                    End If
-                    If tmpIndex = ConstantesItems.LeñaElfica And MenuIndex = eMenues.ieLenia Then
-                        ' Only users with Regeneration passive skill should be able to create campfires
-                        If Not HasPassiveAssigned(UserIndex, VitalRestoration) Then Exit Sub
                     End If
     
                     .TargetObj = tmpIndex

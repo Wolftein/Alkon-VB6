@@ -3094,16 +3094,19 @@ On Error GoTo ErrHandler
                 End If
                 
             Case eMenuAction.ieMakeFireWood
-                
                 If CanMakeFireWood(UserIndex, Slot) Then
-                    Call TratarDeHacerFogata(.flags.TargetObjMap, _
-                            .flags.TargetObjX, .flags.TargetObjY, UserIndex)
+                    Call TratarDeHacerFogata(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                 End If
                 
             Case eMenuAction.ieLightFire
                 If .flags.TargetObj = ConstantesItems.FogataApagada Or .flags.TargetObj = ConstantesItems.RamitaElfica Then
                     'If the passiveskill is not assigned, do nothing
                     If .flags.TargetObj = ConstantesItems.RamitaElfica And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
+                             If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
+                                Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                            Else
+                                Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
+                            End If
                         Exit Sub
                     End If
                 
@@ -3281,8 +3284,9 @@ End Function
 Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
-'Last Modification: 23/03/2012
+'Last Modification: 06/04/2017
 'Checks if user can make FireWood.
+'06/04/2017 - G Toyz - Los chequeos para la leña élfica los hago acá.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -3294,7 +3298,8 @@ On Error GoTo ErrHandler
         End If
 
         ' Target is wood?
-        If (.flags.TargetObj <> ConstantesItems.Leña) Then
+        If (.flags.TargetObj <> ConstantesItems.Leña And .flags.TargetObj <> ConstantesItems.LeñaElfica) Then
+            Call WriteConsoleMsg(UserIndex, "Debes clickear sobre los troncos.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
@@ -3313,6 +3318,17 @@ On Error GoTo ErrHandler
         If (.Invent.Object(Slot).Equipped = 0) Then
             Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
+        End If
+        
+        If .flags.TargetObj = ConstantesItems.LeñaElfica Then
+            If Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
+                If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
+                    Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                Else
+                    Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
+                End If
+                Exit Function
+            End If
         End If
     End With
     

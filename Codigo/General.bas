@@ -404,7 +404,6 @@ On Error Resume Next
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
     
-  
   Exit Sub
   
 ErrHandler:
@@ -646,6 +645,8 @@ On Error Resume Next
         .Flecha1 = Val(Leer.GetValue("Items", "Flecha1"))
         .Flecha2 = Val(Leer.GetValue("Items", "Flecha2"))
         .Flecha3 = Val(Leer.GetValue("Items", "Flecha3"))
+        .FlechaNewbie = Val(Leer.GetValue("Items", "FlechaNewbie"))
+        .Cuchillas = Val(Leer.GetValue("Items", "Cuchillas"))
         .Oro = Val(Leer.GetValue("Items", "Oro"))
         .NumPescados = Val(Leer.GetValue("Items", "NumPescados"))
         .Pescado1 = Val(Leer.GetValue("Items", "Pescado1"))
@@ -1521,6 +1522,8 @@ On Error Resume Next
     
     LastUser = 0
     NumUsers = 0
+    
+    Call InitUserArrays
     
     Call FreeNPCs
     Call FreeCharIndexes

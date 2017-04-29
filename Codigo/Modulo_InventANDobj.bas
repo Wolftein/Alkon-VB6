@@ -78,7 +78,7 @@ On Error GoTo ErrHandler
     Dim I As Long
      
     'Flecha en NPC
-    For I = 1 To 4
+    For I = 1 To 6
         With npc
             If .TengoFlechas(I) > 0 Then
                 'modificar más adelante
@@ -94,6 +94,10 @@ On Error GoTo ErrHandler
                             MiObj.ObjIndex = ConstantesItems.Flecha2  ' Flecha +2
                         Case 4
                             MiObj.ObjIndex = ConstantesItems.Flecha3 ' Flecha +3
+                        Case 5
+                            MiObj.ObjIndex = ConstantesItems.FlechaNewbie ' Flecha Newbie
+                        Case 6
+                            MiObj.ObjIndex = ConstantesItems.Cuchillas 'Cuchillas
                     End Select
                     
                     Call TirarItemAlPiso(.Pos, MiObj)
@@ -159,6 +163,7 @@ On Error Resume Next
                         If ObjIndex = ConstantesItems.RequiredGuildItem And Not canDropGuildItem Then
                             Exit For
                         End If
+
                     
                         If ObjIndex = ConstantesItems.Oro Then
                             Call TirarOroNpc(DropData(.Drop(I).DropIndex).Item(a).Amount, npc.Pos)

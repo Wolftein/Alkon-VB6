@@ -87,7 +87,7 @@ Call StartWinsock(desc)
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IniciaWsApi de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IniciaWsApi de wskapiAO.bas")
 End Sub
 
 Public Sub LimpiaWsApi()
@@ -113,7 +113,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiaWsApi de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LimpiaWsApi de wskapiAO.bas")
 End Sub
 
 Public Function WndProc(ByVal hWnd As Long, ByVal msg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
@@ -194,7 +194,7 @@ On Error Resume Next
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WndProc de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WndProc de wskapiAO.bas")
 End Function
 
 'Retorna 0 cuando se envió o se metio en la cola,
@@ -261,12 +261,12 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WsApiEnviar de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WsApiEnviar de wskapiAO.bas")
 End Function
 
 Public Sub LogApiSock(ByVal str As String)
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim nfile As Integer
 nfile = FreeFile ' obtenemos un canal
@@ -276,7 +276,7 @@ Close #nfile
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
 End Sub
 
 Public Sub EventoSockAccept(ByVal SockID As Long)
@@ -290,7 +290,7 @@ On Error GoTo ErrHandler
     Dim ret As Long
     Dim Tam As Long, sa As sockaddr
     Dim NuevoSock As Long
-    Dim i As Long
+    Dim I As Long
     Dim str As String
     Dim data() As Byte
     
@@ -306,8 +306,8 @@ On Error GoTo ErrHandler
     ret = accept(SockID, sa, Tam)
 
     If ret = INVALID_SOCKET Then
-        i = Err.LastDllError
-        Call LogCriticEvent("Error en Accept() API " & i & ": " & GetWSAErrorString(i))
+        I = Err.LastDllError
+        Call LogCriticEvent("Error en Accept() API " & I & ": " & GetWSAErrorString(I))
         Exit Sub
     End If
 
@@ -327,8 +327,8 @@ On Error GoTo ErrHandler
     NuevoSock = ret
     
     If setsockopt(NuevoSock, SOL_SOCKET, SO_LINGER, 0, 4) <> 0 Then
-        i = Err.LastDllError
-        Call LogCriticEvent("Error al setear lingers." & i & ": " & GetWSAErrorString(i))
+        I = Err.LastDllError
+        Call LogCriticEvent("Error al setear lingers." & I & ": " & GetWSAErrorString(I))
     End If
     
     If Not SecurityIp.IpSecurityAceptarNuevaConexion(sa.sin_addr) Then
@@ -354,13 +354,13 @@ On Error GoTo ErrHandler
     
     'Seteamos el tamaño del buffer de entrada
     If setsockopt(NuevoSock, SOL_SOCKET, SO_RCVBUFFER, SIZE_RCVBUF, 4) <> 0 Then
-        i = Err.LastDllError
-        Call LogCriticEvent("Error al setear el tamaño del buffer de entrada " & i & ": " & GetWSAErrorString(i))
+        I = Err.LastDllError
+        Call LogCriticEvent("Error al setear el tamaño del buffer de entrada " & I & ": " & GetWSAErrorString(I))
     End If
     'Seteamos el tamaño del buffer de salida
     If setsockopt(NuevoSock, SOL_SOCKET, SO_SNDBUFFER, SIZE_SNDBUF, 4) <> 0 Then
-        i = Err.LastDllError
-        Call LogCriticEvent("Error al setear el tamaño del buffer de salida " & i & ": " & GetWSAErrorString(i))
+        I = Err.LastDllError
+        Call LogCriticEvent("Error al setear el tamaño del buffer de salida " & I & ": " & GetWSAErrorString(I))
     End If
     
     '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -384,8 +384,8 @@ On Error GoTo ErrHandler
         
         UserList(NewIndex).ip = GetAscIP(sa.sin_addr)
         'Busca si esta banneada la ip
-        For i = 1 To BanIps.Count
-            If BanIps.Item(i) = UserList(NewIndex).ip Then
+        For I = 1 To BanIps.Count
+            If BanIps.Item(I) = UserList(NewIndex).ip Then
                 'Call apiclosesocket(NuevoSock)
                 Call WriteErrorMsg(NewIndex, "Su IP se encuentra bloqueada en este servidor.")
                 Call FlushBuffer(NewIndex)
@@ -393,7 +393,7 @@ On Error GoTo ErrHandler
                 Call WSApiCloseSocket(NuevoSock, 0)
                 Exit Sub
             End If
-        Next i
+        Next I
         
         If NewIndex > LastUser Then LastUser = NewIndex
         
@@ -421,7 +421,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EventoSockAccept de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EventoSockAccept de wskapiAO.bas")
 End Sub
 
 Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
@@ -453,7 +453,7 @@ On Error GoTo ErrHandler
                     
                     If (.LastCompletedPacket = 137 Or .LastCompletedPacket = 138) And Amount >= 100 Then
                         Dim m As Integer
-                        Dim i As Integer
+                        Dim I As Integer
                
                         Dim str As String
                         If UserList(Slot).incomingData.length >= 60 Then
@@ -466,9 +466,9 @@ On Error GoTo ErrHandler
                         Call buffer.CopyBuffer(UserList(Slot).incomingData)
                         
                         str = ""
-                        For i = 0 To m
+                        For I = 0 To m
                             str = str & CStr(buffer.ReadByte()) & " "
-                        Next i
+                        Next I
                         Call OutputDebugString("AO: " & str)
                         
                         Set buffer = Nothing
@@ -486,7 +486,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EventoSockRead de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EventoSockRead de wskapiAO.bas")
 End Sub
 
 Public Sub EventoSockClose(ByVal Slot As Integer)
@@ -515,39 +515,41 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EventoSockClose de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EventoSockClose de wskapiAO.bas")
 End Sub
 
 Public Sub WSApiReiniciarSockets()
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     'Cierra el socket de escucha
     If SockListen >= 0 Then Call apiclosesocket(SockListen)
     
     'Cierra todas las conexiones
-    For i = 1 To MaxUsers
-        If UserList(i).ConnID <> -1 And UserList(i).ConnIDValida Then
-            Call CloseSocket(i)
+    For I = 1 To MaxUsers
+        If UserList(I).ConnID <> -1 And UserList(I).ConnIDValida Then
+            Call CloseSocket(I)
         End If
         
         'Call ResetUserSlot(i)
-    Next i
+    Next I
     
-    For i = 1 To MaxUsers
-        Set UserList(i).incomingData = Nothing
-        Set UserList(i).outgoingData = Nothing
-    Next i
+    For I = 1 To MaxUsers
+        Set UserList(I).incomingData = Nothing
+        Set UserList(I).outgoingData = Nothing
+    Next I
     
     ' No 'ta el PRESERVE :p
     ReDim UserList(1 To MaxUsers)
-    For i = 1 To MaxUsers
-        UserList(i).ConnID = -1
-        UserList(i).ConnIDValida = False
+    For I = 1 To MaxUsers
+        UserList(I).ConnID = -1
+        UserList(I).ConnIDValida = False
         
-        Set UserList(i).incomingData = New clsByteQueue
-        Set UserList(i).outgoingData = New clsByteQueue
-    Next i
+        Set UserList(I).incomingData = New clsByteQueue
+        Set UserList(I).outgoingData = New clsByteQueue
+    Next I
+    
+    Call InitUserArrays
     
     LastUser = 1
     NumUsers = 0
@@ -560,7 +562,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WSApiReiniciarSockets de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WSApiReiniciarSockets de wskapiAO.bas")
 End Sub
 
 Public Sub WSApiCloseSocket(ByVal Socket As Long, ByVal UserIndex As Long)
@@ -572,7 +574,7 @@ Call ShutDown(Socket, SD_BOTH)
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WSApiCloseSocket de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WSApiCloseSocket de wskapiAO.bas")
 End Sub
 
 Public Function CondicionSocket(ByRef lpCallerId As WSABUF, ByRef lpCallerData As WSABUF, ByRef lpSQOS As FLOWSPEC, ByVal Reserved As Long, ByRef lpCalleeId As WSABUF, ByRef lpCalleeData As WSABUF, ByRef Group As Long, ByVal dwCallbackData As Long) As Long
@@ -602,5 +604,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CondicionSocket de wskapiAO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CondicionSocket de wskapiAO.bas")
 End Function

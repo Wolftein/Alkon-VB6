@@ -3281,7 +3281,7 @@ On Error GoTo ErrHandler
     Dim rsQuery As Recordset
 
     Dim str As String
-    str = "SELECT UIP.NAME, PT.Description, UP.END_DATE " & _
+    str = "SELECT IFNULL(UIP.NAME, '') as NAME, IFNULL(PT.Description, '') as DESCRIPTION, IFNULL(UP.END_DATE, '2025-12-30 00:00:00') AS END_DATE " & _
                                 "FROM USER_INFO UI " & _
                                 "LEFT JOIN USER_PUNISHMENT UP " & _
                                 "   ON UI.ID_BAN_PUNISHMENT = UP.ID_PUNISHMENT " & _

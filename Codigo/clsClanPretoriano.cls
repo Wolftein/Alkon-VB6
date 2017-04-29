@@ -1102,7 +1102,10 @@ On Error GoTo ErrHandler
     
     If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then
         ' It sacrifices itself giving a fatal blow if close to death
-        If SpellCasterSacrifice(NpcIndex) Then Exit Sub
+        If SpellCasterSacrifice(NpcIndex) Then
+            Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
+            Exit Sub
+        End If
         
         ' If healthy then choose best target
         BestTarget = SpellCasterBestTarget(NpcIndex, Accion)

@@ -334,7 +334,7 @@ On Error GoTo ErrHandler
                             If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
                                 RestarCriminalidad (UserTarget(I))
                             End If
-
+            
                             Call UserDie(UserTarget(I))
                         End If
                     End If
@@ -437,6 +437,13 @@ On Error GoTo ErrHandler
                 'Muere
                 If .Stats.MinHp < 1 Then
                     .Stats.MinHp = 0
+                    If Npclist(NpcIndex).MaestroUser > 0 Then
+                        If UserList(UserIndex).flags.AtacablePor <> Npclist(NpcIndex).MaestroUser Then
+                            Call Statistics.StoreFrag(Npclist(NpcIndex).MaestroUser, UserIndex)
+                            Call ContarMuerte(UserIndex, Npclist(NpcIndex).MaestroUser)
+                        End If
+                        Call ActStats(UserIndex, Npclist(NpcIndex).MaestroUser)
+                    End If
                     Call UserDie(UserIndex)
                 End If
             End If
@@ -444,7 +451,7 @@ On Error GoTo ErrHandler
         
         ' Paralisis/Inmobilize
         If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
-            
+            If UserList(UserIndex).flags.AdminPerseguible = False Then Exit Sub
             If Hechizos(Spell).Paraliza = 1 Then
                 If Hechizos(Spell).ByPassPassive = 0 Then
                     If PassiveConditionMet(UserIndex, ParalysisImmunity) Then
@@ -455,9 +462,7 @@ On Error GoTo ErrHandler
             End If
             
             If .flags.Paralizado = 0 Then
-                
-                Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
-                
+        
                  If AnilloObjIndex > 0 Then
                     If ObjData(AnilloObjIndex).ImpideParalizar <> 0 Then
                         Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la paralisis.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -476,7 +481,7 @@ On Error GoTo ErrHandler
                     If AnilloObjIndex > 0 Then
                         If ObjData(AnilloObjIndex).ImpideInmobilizar <> 0 Then
                             .flags.Inmovilizado = 0
-                            Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
+                            Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmovilizar.", FontTypeNames.FONTTYPE_FIGHT)
                             Exit Sub
                         End If
                     End If
@@ -488,7 +493,7 @@ On Error GoTo ErrHandler
                 .Counters.Paralisis = IntervaloParalizado
                   
                 Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha paralizado.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                
+                Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras) ' G Toyz: Llamada reposicionada.
                 Call WriteParalizeOK(UserIndex)
                 
             End If
@@ -968,8 +973,8 @@ On Error GoTo ErrHandler
         
         
         If (Hechizos(HechizoIndex).Warp = 0 And _
-            .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * ManaBonus) Or _
-           (HechizoIndex = 53 And .Stats.MinMAN < FullAttributesRequiredManna(UserIndex)) Or _
+            .Stats.MinMAN < Fix(Hechizos(HechizoIndex).ManaRequerido * ManaBonus)) Or _
+           (HechizoIndex = 53 And .Stats.MinMAN < Fix(FullAttributesRequiredManna(UserIndex))) Or _
            (Hechizos(HechizoIndex).Warp = 1 And _
             .Stats.MinMAN < PetInvocationRequiredManna(UserIndex, HechizoIndex) * ManaBonus) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
@@ -1049,12 +1054,13 @@ End Sub
 Sub HechizoInvocacion(ByVal UserIndex As Integer, ByRef HechizoCasteado As Boolean)
 '***************************************************
 'Author: Uknown
-'Last modification: 29/01/2015
+'Last modification: 31/03/2017
 'Sale del sub si no hay una posición valida.
 '18/11/2009: Optimizacion de codigo.
 '18/09/2010: ZaMa - No se permite invocar en mapas con InvocarSinEfecto.
 '29/01/2015: D'Artagnan - Ring required.
 '08/11/2015: D'Artagnan - Earn skill experience when warping.
+'31/03/2017: G Toyz - Avisa que has llegado a la cantidad máxima de mascotas.
 '***************************************************
 
 On Error GoTo error
@@ -1101,13 +1107,16 @@ With UserList(UserIndex)
         
         ' La invoco cerca mio
         If PetIndex > 0 Then
-            Call WarpMascota(UserIndex, PetIndex)
+            If Not WarpMascota(UserIndex, PetIndex) Then Exit Sub
             Call SubirSkill(UserIndex, eSkill.Domar, True)
         End If
         
     ' Invocacion normal
     Else
-        If .NroMascotas >= ConstantesBalance.MaxMascotas Then Exit Sub
+        If .NroMascotas >= ConstantesBalance.MaxMascotas Then
+            Call WriteConsoleMsg(UserIndex, "Ya has alcanzado la máxima cantidad de mascotas", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
         
         ' Ring required.
         If Not SpellAllowedByWeaponStaff(UserIndex, SpellIndex) And Not MagicObjectEquipped(UserIndex) Then
