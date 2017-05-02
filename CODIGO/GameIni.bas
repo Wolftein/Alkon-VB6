@@ -30,7 +30,10 @@ Attribute VB_Name = "GameIni"
 'La Plata - Pcia, Buenos Aires - Republica Argentina
 'Código Postal 1900
 'Pablo Ignacio Márquez
-
+'
+' [MODULE DESCRIPTION]
+' This module is intended to include all kind of operations related to
+' Loading and Saving game initialization configurations.
 
 
 Option Explicit
@@ -79,7 +82,7 @@ Public Type tSetupMods
     bRightClick As Boolean
     ddexConfig As DDEXCFG
     ddexConfigured As Boolean
-    ddexSelectedPlugin As String
+    ddexSelectedPlugin As String * 32
 End Type
 
 Public ClientSetup As tSetupMods
@@ -165,3 +168,69 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EscribirGameIni de GameIni.bas")
 End Sub
 
+Public Sub LoadUserConfig()
+On Error GoTo ErrHandler
+    
+    Dim iniMan As clsIniManager
+    Set iniMan = New clsIniManager
+    Dim sPath As String
+    
+    sPath = App.path & INIT_PATH & "UserConfig.ini"
+    
+    If Not FileExist(sPath, vbArchive) Then
+        ' Create a default configuration file if it's not present
+    End If
+    
+    Call iniMan.Initialize(sPath)
+    
+    ' Load GraphicsEngine Config
+    If iniMan.KeyExists("GraphicsEngine") Then
+        ClientSetup.ddexConfig.api = API_grafica.OGL ' This is not used anymore, but needed. FUCK YOU LOOPZER!
+        ClientSetup.ddexConfig.isDefferal = iniMan.GetValue("GraphicsEngine", "UseDeferral")
+        ClientSetup.ddexConfig.memoria = iniMan.GetValue("GraphicsEngine", "MemoryMode")
+        ClientSetup.ddexConfig.Modo = iniMan.GetValue("GraphicsEngine", "VideoMode")
+        ClientSetup.ddexConfig.MODO2 = iniMan.GetValue("GraphicsEngine", "VertexMode")
+        ClientSetup.ddexConfig.vsync = 0 ' Not used anymore, but needed.
+        ClientSetup.ddexSelectedPlugin = iniMan.GetValue("GraphicsEngine", "SelectedPlugin")
+        ClientSetup.ddexConfigured = True
+    Else
+        'Load the default graphics
+        Call LoadDefaultUserConfig
+    End If
+    
+    ' Check if there's a ddex plugin selected
+    If ClientSetup.ddexSelectedPlugin = "" Then
+        ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
+    End If
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserConfig de frmOpciones.frm")
+End Sub
+
+Public Sub SaveUserConfig()
+    Dim iniMan As clsIniManager
+    Set iniMan = New clsIniManager
+    Dim sPath As String
+    sPath = App.path & INIT_PATH & "UserConfig.ini"
+    
+    Call iniMan.Initialize(sPath)
+    
+    Call iniMan.ChangeValue("GraphicsEngine", "UseDeferral", ClientSetup.ddexConfig.isDefferal)
+    Call iniMan.ChangeValue("GraphicsEngine", "MemoryMode", ClientSetup.ddexConfig.memoria)
+    Call iniMan.ChangeValue("GraphicsEngine", "VideoMode", ClientSetup.ddexConfig.Modo)
+    Call iniMan.ChangeValue("GraphicsEngine", "VertexMode", ClientSetup.ddexConfig.MODO2)
+    Call iniMan.ChangeValue("GraphicsEngine", "SelectedPlugin", ClientSetup.ddexSelectedPlugin)
+    
+End Sub
+
+
+Private Sub LoadDefaultUserConfig()
+    ClientSetup.ddexConfig.api = API_grafica.OGL ' This is not used anymore, but needed. FUCK YOU LOOPZER!
+    ClientSetup.ddexConfig.isDefferal = 1
+    ClientSetup.ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_A
+    ClientSetup.ddexConfig.Modo = Modo.DX9_HARD
+    ClientSetup.ddexConfig.MODO2 = MODO2.DX9_VH
+    ClientSetup.ddexConfig.vsync = 0 ' Not used anymore, but needed.
+    ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
+End Sub

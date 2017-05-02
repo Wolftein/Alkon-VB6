@@ -1199,6 +1199,7 @@ On Error GoTo ErrHandler
     
     'Load ao.dat config file
     Call LoadClientSetup
+    Call GameIni.LoadUserConfig
     
     'Set the initial friends arrays to avoid errors.
     ReDim Amigos(1 To 1) As tAmigos
@@ -1460,9 +1461,9 @@ On Error GoTo ErrHandler
     
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
-    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
     Call InitializeMenues
@@ -1764,6 +1765,7 @@ Error:
     End If
 End Sub
 
+
 Private Sub LoadClientSetup()
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -1787,19 +1789,19 @@ On Error GoTo ErrHandler
 
     End If
         
-    If ClientSetup.ddexConfigured = False Then
-        ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
-        ClientSetup.ddexConfig.api = API_grafica.DX9
-        ClientSetup.ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_A
-        ClientSetup.ddexConfig.Modo = Modo.DX9_HARD
-        ClientSetup.ddexConfig.MODO2 = MODO2.DX9_VH
-        ClientSetup.ddexConfig.vsync = True
-        ClientSetup.ddexConfigured = True
-    End If
+    'If ClientSetup.ddexConfigured = False Then
+    '    ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
+    '    ClientSetup.ddexConfig.api = API_grafica.DX9
+    '    ClientSetup.ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_A
+    '    ClientSetup.ddexConfig.Modo = Modo.DX9_HARD
+    '    ClientSetup.ddexConfig.MODO2 = MODO2.DX9_VH
+    '    ClientSetup.ddexConfig.vsync = True
+    '    ClientSetup.ddexConfigured = True
+    'End If
     
-    If ClientSetup.ddexSelectedPlugin = "" Then
-        ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
-    End If
+    'If ClientSetup.ddexSelectedPlugin = "" Then
+    '    ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
+    'End If
     
     NoRes = ClientSetup.bNoRes
     
@@ -1815,6 +1817,7 @@ On Error GoTo ErrHandler
     DialogosClanes.CantidadDialogos = ClientSetup.bCantMsgs
     
     rightClickActivated = Not ClientSetup.bRightClick
+    
   
   Exit Sub
   
