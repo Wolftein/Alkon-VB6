@@ -82,7 +82,7 @@ Public Type tSetupMods
     bRightClick As Boolean
     ddexConfig As DDEXCFG
     ddexConfigured As Boolean
-    ddexSelectedPlugin As String * 32
+    ddexSelectedPlugin As String
 End Type
 
 Public ClientSetup As tSetupMods
@@ -179,6 +179,7 @@ On Error GoTo ErrHandler
     
     If Not FileExist(sPath, vbArchive) Then
         ' Create a default configuration file if it's not present
+        Call LoadDefaultUserConfig
     End If
     
     Call iniMan.Initialize(sPath)
@@ -205,15 +206,26 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserConfig de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserConfig de mod_GameIni.bas")
 End Sub
 
 Public Sub SaveUserConfig()
+On Error GoTo ErrHandler:
     Dim iniMan As clsIniManager
     Set iniMan = New clsIniManager
     Dim sPath As String
+    Dim oFile As Integer
+    
     sPath = App.path & INIT_PATH & "UserConfig.ini"
     
+    If Not FileExist(sPath, vbArchive) Then
+        ' Create an empty file if don't exists.
+        oFile = FreeFile
+        Open sPath For Append As #oFile
+            
+        Close #oFile
+    End If
+        
     Call iniMan.Initialize(sPath)
     
     Call iniMan.ChangeValue("GraphicsEngine", "UseDeferral", ClientSetup.ddexConfig.isDefferal)
@@ -221,11 +233,18 @@ Public Sub SaveUserConfig()
     Call iniMan.ChangeValue("GraphicsEngine", "VideoMode", ClientSetup.ddexConfig.Modo)
     Call iniMan.ChangeValue("GraphicsEngine", "VertexMode", ClientSetup.ddexConfig.MODO2)
     Call iniMan.ChangeValue("GraphicsEngine", "SelectedPlugin", ClientSetup.ddexSelectedPlugin)
+    Call iniMan.DumpFile(sPath)
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserConfig de mod_GameIni.bas")
     
 End Sub
 
 
 Private Sub LoadDefaultUserConfig()
+On Error GoTo ErrHandler:
+
     ClientSetup.ddexConfig.api = API_grafica.OGL ' This is not used anymore, but needed. FUCK YOU LOOPZER!
     ClientSetup.ddexConfig.isDefferal = 1
     ClientSetup.ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_A
@@ -233,4 +252,12 @@ Private Sub LoadDefaultUserConfig()
     ClientSetup.ddexConfig.MODO2 = MODO2.DX9_VH
     ClientSetup.ddexConfig.vsync = 0 ' Not used anymore, but needed.
     ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
+    
+    'Save the default values.
+    Call SaveUserConfig
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadDefaultUserConfig de mod_GameIni.bas")
+  
 End Sub
+
