@@ -774,7 +774,7 @@ Type tItemsConstruibles
 End Type
 
 Public Enum eNombresView
-    Off = 0
+    off = 0
     Rollover = 1
     Fixed = 2
 End Enum
@@ -1192,6 +1192,7 @@ Public Const CAR_ESPECIALES_CLANES = ".;,'"
 Public Const CAR_COMUNES_CLANES = "    "
 
 Public Const DAT_PATH As String = "\DAT\"
+Public Const INIT_PATH As String = "\INIT\"
 
 Public Const REDUCTOR_PRECIOVENTA As Single = 1.5
 
