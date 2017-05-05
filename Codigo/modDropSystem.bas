@@ -3,7 +3,7 @@ Option Explicit
 
 Private Type tDropItem
     ObjIndex As Integer
-    Amount As Integer
+    Amount As Long
 End Type
 
 Public Type tDropData
