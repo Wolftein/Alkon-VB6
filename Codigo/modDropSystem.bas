@@ -16,10 +16,9 @@ Public DropData() As tDropData
 Public Sub LoadDropData()
 On Error GoTo ErrHandler
 
-    Dim I As Byte
-    Dim a As Byte
-    Dim Item As Byte
-    Dim NumDrops As Byte
+    Dim I As Long
+    Dim Item As Integer
+    Dim NumDrops As Long
     Dim Tmp As String
     Dim TmpArray() As String
     
