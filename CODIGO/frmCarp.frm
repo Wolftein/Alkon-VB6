@@ -789,8 +789,8 @@ For I = 1 To MAX_LIST_ITEMS
             picItem(I).ToolTipText = .Name
         
             ' Inventario de leños
-            Call InvMaderasCarpinteria(I).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0)
-            Call InvMaderasCarpinteria(I).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0)
+            Call InvMaderasCarpinteria(I).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0, True)
+            Call InvMaderasCarpinteria(I).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0, True)
         End With
     End If
 Next I
@@ -821,8 +821,8 @@ For I = 1 To MAX_LIST_ITEMS
             picUpgrade(I).ToolTipText = .UpgradeName
         
             ' Inventario de leños
-            Call InvMaderasCarpinteria(I).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0)
-            Call InvMaderasCarpinteria(I).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0)
+            Call InvMaderasCarpinteria(I).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0, True)
+            Call InvMaderasCarpinteria(I).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0, True)
         End With
     End If
 Next I

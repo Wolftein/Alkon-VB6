@@ -190,6 +190,7 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -484,7 +485,7 @@ On Error GoTo ErrHandler
                     Call InvOfferComUsu(0).SetItem(OfferSlot, .ObjIndex(InvSlot), _
                                                     Amount, 0, .GrhIndex(InvSlot), .OBJType(InvSlot), _
                                                     .MaxHit(InvSlot), .MinHit(InvSlot), .MaxDef(InvSlot), .MinDef(InvSlot), _
-                                                    .Valor(InvSlot), .ItemName(InvSlot), 0)
+                                                    .Valor(InvSlot), .ItemName(InvSlot), 0, .canUse(InvSlot))
                 End If
             End If
         End If
@@ -573,7 +574,7 @@ On Error GoTo ErrHandler
                  ' Actualizo el inventario de oferta
                  If .Amount(.SelectedItem) + Amount = 0 Then
                      ' Borro el item
-                     Call .SetItem(.SelectedItem, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
+                     Call .SetItem(.SelectedItem, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
                  Else
                      ' Le resto la cantidad deseada
                      Call .ChangeSlotItemAmount(.SelectedItem, .Amount(.SelectedItem) + Amount)

@@ -765,9 +765,9 @@ For I = 1 To MAX_LIST_ITEMS
             picItem(I).ToolTipText = .Name
             
              ' Inventariode lingotes
-            Call InvLingosHerreria(I).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0)
-            Call InvLingosHerreria(I).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0)
-            Call InvLingosHerreria(I).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0)
+            Call InvLingosHerreria(I).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0, True)
+            Call InvLingosHerreria(I).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0, True)
+            Call InvLingosHerreria(I).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0, True)
         End With
     End If
 Next I
@@ -798,9 +798,9 @@ For I = 1 To MAX_LIST_ITEMS
             picUpgradeItem(I).ToolTipText = .UpgradeName
             
              ' Inventariode lingotes
-            Call InvLingosHerreria(I).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0)
-            Call InvLingosHerreria(I).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0)
-            Call InvLingosHerreria(I).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0)
+            Call InvLingosHerreria(I).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0, True)
+            Call InvLingosHerreria(I).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0, True)
+            Call InvLingosHerreria(I).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0, True)
         End With
     End If
 Next I
