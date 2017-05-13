@@ -3068,4 +3068,20 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMillisecondsFromCurrentHour de General.bas")
 End Function
 
-
+Public Function checkCanUseItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer) As Boolean
+    
+    With ObjData(ObjIndex)
+        If Not .OBJType = otAnillo And .OBJType = otArmadura And .OBJType = otBarcos And .OBJType = otCASCO _
+                                        And .OBJType = otESCUDO And .OBJType = otFlechas And .OBJType = otWeapon Then
+            checkCanUseItem = True
+            Exit Function
+        End If
+        
+        If Not ClasePuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
+        If Not SexoPuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
+        If .OBJType = otArmadura Then: If Not CheckRazaUsaRopa(UserIndex, ObjIndex) Then Exit Function
+        If Not FaccionPuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
+    End With
+    
+    checkCanUseItem = True
+End Function
