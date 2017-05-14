@@ -35,7 +35,7 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
+Private Declare Function GetDC Lib "user32" (ByVal hwnd As Long) As Long
 
 Private DDex As Cls_DDEx
 Private curIcon As StdPicture
@@ -368,6 +368,12 @@ Public Property Get Equipped(ByVal slot As Byte) As Boolean
     Equipped = Inventory(slot).Equipped
 End Property
 
+Public Property Get canUse(ByVal indexSlot As Byte) As Boolean
+'Autor: G Toyz
+'Fecha: 5/17 (mm/aa)
+    canUse = Inventory(indexSlot).canUse
+End Property
+
 Public Property Get MaxObjs() As Byte
 '***************************************************
 'Author: Torres Patricio (Pato)
@@ -473,7 +479,7 @@ On Error GoTo ErrHandler
 
     Dim slot As Long
     For slot = 1 To Me.MaxObjs
-        Call SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0)
+        Call SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0, True)
     Next slot
 
   
@@ -486,7 +492,7 @@ End Sub
 Public Sub SetItem(ByVal slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
     ByVal eGrhIndex As Integer, ByVal eObjType As Integer, ByVal eMaxHit As Integer, ByVal eMinHit As Integer, _
     ByVal MaxDef As Integer, ByVal MinDef As Integer, ByVal eValor As Single, ByVal eName As String, _
-    ByVal MaxAmount As Long)
+    ByVal MaxAmount As Long, ByVal canUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/04/06
@@ -509,6 +515,7 @@ On Error GoTo ErrHandler
         .OBJType = eObjType
         .Valor = eValor
         .MaxAmount = MaxAmount
+        .canUse = canUse
     End With
     
     'If InventoryWindow.Visible = False Then InventoryWindow.Visible = True
@@ -608,11 +615,16 @@ On Error GoTo ErrHandler
                 .Right = .Left + ownTilePixelWidth
                 .Bottom = .Top + ownTilePixelHeight
             End With
-            
+                        
+            If Not Inventory(loopc).canUse Then
+                Call DDex.SetDrawEffect(RENDER_EFFECTS.REDSCALE)
+            End If
             'Render the item grh and the amount
             'InvSurface.SetForeColor vbWhite
             'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
             DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).FileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
+            
+            Call DDex.SetDrawEffect(RENDER_EFFECTS.Custom)
             
             'InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, Inventory(loopc).Amount, False
             DDex.DBTexto Inventory(loopc).Amount, destRect.Left + startdX / 2, destRect.Top + startdY / 2, DDEXColors.White, invFont
@@ -702,7 +714,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseMove de clsGrapchicalInventory.cls")
 End Sub
-Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
+Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -717,7 +729,7 @@ On Error GoTo ErrHandler
             
             
             If InvSelectedItem <= MaxObjs Then
-            If Source.hwnd = InventoryWindow.hwnd Then
+            If source.hwnd = InventoryWindow.hwnd Then
             
                     If nDropSlot <> slotDragged Then
                         InvSelectedItem = nDropSlot
@@ -730,7 +742,7 @@ On Error GoTo ErrHandler
             End If
             If Not dropInventory Is Nothing Then
             
-            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
+            If source.hwnd = dropInventory.InventoryWindow.hwnd Then
                        Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
  End If
  End If

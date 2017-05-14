@@ -1634,7 +1634,7 @@ On Error GoTo ErrHandler
     Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.target, InvComUsu)
+                              eMoveType.Target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1645,7 +1645,7 @@ Set InvComNpc.dropInventory = InvComUsu
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
                     .Amount(I), .Equipped(I), .GrhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                    .Valor(I), .ItemName(I), 0)
+                    .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         End If
     Next I
@@ -1657,7 +1657,7 @@ Set InvComNpc.dropInventory = InvComUsu
                 Call InvComNpc.SetItem(I, .ObjIndex, _
                     .Amount, 0, .GrhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                    .Valor, .Name, 0)
+                    .Valor, .Name, 0, .canUse)
             End With
         End If
     Next I
@@ -1694,7 +1694,7 @@ On Error GoTo ErrHandler
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, InvBanco(1))
+                                eMoveType.Target, InvBanco(1))
 
     Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
@@ -1704,7 +1704,7 @@ On Error GoTo ErrHandler
             Call InvBanco(1).SetItem(I, .ObjIndex(I), _
                 .Amount(I), .Equipped(I), .GrhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                .Valor(I), .ItemName(I), 0)
+                .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
     Next I
     
@@ -1713,7 +1713,7 @@ On Error GoTo ErrHandler
             Call InvBanco(0).SetItem(I, .ObjIndex, _
                 .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                .Valor, .Name, 0)
+                .Valor, .Name, 0, .canUse)
         End With
     Next I
     
@@ -1779,15 +1779,15 @@ On Error GoTo ErrHandler
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
                     .Amount(I), .Equipped(I), .GrhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                    .Valor(I), .ItemName(I), 0)
+                    .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         End If
     Next I
 
     ' Inventarios de oro
-    Call InvOroComUsu(0).SetItem(1, ORO_INDEX, UserGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
-    Call InvOroComUsu(1).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
-    Call InvOroComUsu(2).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
+    Call InvOroComUsu(0).SetItem(1, ORO_INDEX, UserGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0, True)
+    Call InvOroComUsu(1).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0, True)
+    Call InvOroComUsu(2).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0, True)
 
 
     'Set state and show form
@@ -2995,7 +2995,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = log(privs) / log(2)
+            .priv = Log(privs) / Log(2)
         Else
             .priv = 0
         End If
@@ -3823,7 +3823,7 @@ Private Sub HandleChangeInventorySlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 7 Then
+    If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3844,6 +3844,7 @@ On Error GoTo ErrHandler
     Dim value As Single
     Dim nPrimaryArmourMinDef As Integer
     Dim nPrimaryArmourMaxDef As Integer
+    Dim canUse As Boolean
     
     Dim tempInventory As clsGraphicalInventory
     
@@ -3854,6 +3855,7 @@ On Error GoTo ErrHandler
     ObjIndex = incomingData.ReadInteger()
     Amount = incomingData.ReadInteger()
     Equipped = incomingData.ReadBoolean()
+    canUse = incomingData.ReadBoolean()
     
     ' Limpio todo
     If slot = 0 Then
@@ -3946,7 +3948,7 @@ On Error GoTo ErrHandler
         oldObjIndex = Inventario.ObjIndex(slot)
         
         Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
-            MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
+            MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
     
         If Not (InvBanco(1) Is Nothing) Then
             Set tempInventory = InvBanco(1)
@@ -3958,7 +3960,7 @@ On Error GoTo ErrHandler
 
         If Not (tempInventory Is Nothing) Then
             Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
-                MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
+                MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
         
@@ -4056,7 +4058,7 @@ On Error GoTo ErrHandler
             Call frmComerciarUsu.UpdateInvCom(.ObjIndex(slot), Amount)
             
             ' Borro el item
-            Call .SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
+            Call .SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
         End If
     End With
     
@@ -4085,7 +4087,7 @@ Private Sub HandleChangeBankSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 6 Then
+    If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4101,6 +4103,9 @@ On Error GoTo ErrHandler
     
     Dim Amount As Integer
     Amount = incomingData.ReadInteger()
+    
+    Dim canUse As Boolean
+    canUse = incomingData.ReadBoolean()
     
     If slot = 0 Then
         ReDim UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
@@ -4119,11 +4124,12 @@ On Error GoTo ErrHandler
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
             .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
             .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
+            .canUse = canUse
             
             If Comerciando Then
                 Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
                     .Equipped, .GrhIndex, .OBJType, .MaxHit, _
-                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0)
+                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
             End If
         End With
@@ -4756,7 +4762,7 @@ Private Sub HandleChangeNPCInventorySlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 8 Then
+    If incomingData.length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4776,6 +4782,9 @@ On Error GoTo ErrHandler
     Dim ObjIndex As Integer
     ObjIndex = incomingData.ReadInteger()
     
+    Dim canUse As Boolean
+    canUse = incomingData.ReadBoolean()
+    
     ' Clear
     If slot = 0 Then
         ReDim NPCInventory(1 To MAX_NPC_INVENTORY_SLOTS) As NpCinV
@@ -4794,6 +4803,7 @@ On Error GoTo ErrHandler
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
             .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
+            .canUse = canUse
             
             If Comerciando Then
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
@@ -4801,7 +4811,7 @@ On Error GoTo ErrHandler
                     Call InvComNpc.SetItem(slot, .ObjIndex, _
                         .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                        .Valor, .Name, 0)
+                        .Valor, .Name, 0, .canUse)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
                 ElseIf .Amount <> InvComNpc.Amount(slot) Then
                     Call InvComNpc.ChangeSlotItemAmount(slot, .Amount)
@@ -5844,7 +5854,7 @@ On Error GoTo ErrHandler
                     Call InvComUsu.SetItem(I, .ObjIndex(I), _
                         .Amount(I), .Equipped(I), .GrhIndex(I), _
                         .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                        .Valor(I), .ItemName(I), 0)
+                        .Valor(I), .ItemName(I), 0, .canUse(I))
                 End With
             ' Vendio o compro cierta cantidad de un item que ya tenia
             ElseIf Inventario.Amount(I) <> InvComUsu.Amount(I) Then
@@ -5860,7 +5870,7 @@ On Error GoTo ErrHandler
                     Call InvComNpc.SetItem(I, .ObjIndex, _
                         .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                        .Valor, .Name, 0)
+                        .Valor, .Name, 0, .canUse)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
             ElseIf NPCInventory(I).Amount <> InvComNpc.Amount(I) Then
@@ -5897,7 +5907,7 @@ On Error GoTo ErrHandler
             With Inventario
                 Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
                     .Equipped(I), .GrhIndex(I), .OBJType(I), .MaxHit(I), _
-                    .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0)
+                    .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         Next I
         
@@ -5931,7 +5941,7 @@ Private Sub HandleChangeUserTradeSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 8 Then
+    If incomingData.length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5947,6 +5957,9 @@ On Error GoTo ErrHandler
     
     Dim Amount As Long
     Amount = incomingData.ReadLong
+    
+    Dim canUse As Boolean
+    canUse = incomingData.ReadBoolean
     
     Dim tempInventory As clsGraphicalInventory
     If OfferSlot = GOLD_OFFER_SLOT Then
@@ -5968,7 +5981,7 @@ On Error GoTo ErrHandler
             CInt(Val(.GetValue(sMain, "MaxDef"))), _
             CInt(Val(.GetValue(sMain, "MinDef"))), _
             CSng(Val(.GetValue(sMain, "Valor")) / REDUCTOR_PRECIOVENTA), _
-            .GetValue(sMain, "Name"), 0)
+            .GetValue(sMain, "Name"), 0, canUse)
     End With
     
     Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
@@ -15848,7 +15861,7 @@ Private Sub HandleAccBankChangeSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 6 Then
+    If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15864,6 +15877,9 @@ On Error GoTo ErrHandler
     
     Dim Amount As Integer
     Amount = incomingData.ReadInteger()
+    
+    Dim canUse As Boolean
+    canUse = incomingData.ReadBoolean()
     
     If slot = 0 Then
         ReDim AccBankInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
@@ -15882,11 +15898,12 @@ On Error GoTo ErrHandler
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
             .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
             .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
+            .canUse = canUse
             
             If Comerciando Then
                 Call AccBank(0).SetItem(slot, .ObjIndex, .Amount, _
                     .Equipped, .GrhIndex, .OBJType, .MaxHit, _
-                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0)
+                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call AccBank(0).RaiseUpdateSlotInfoEvent(0)
             End If
         End With
@@ -15917,7 +15934,7 @@ On Error GoTo ErrHandler
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, AccBank(1))
+                                eMoveType.Target, AccBank(1))
 
     Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
@@ -15927,7 +15944,7 @@ On Error GoTo ErrHandler
             Call AccBank(1).SetItem(I, .ObjIndex(I), _
                 .Amount(I), .Equipped(I), .GrhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                .Valor(I), .ItemName(I), 0)
+                .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
     Next I
     
@@ -15936,7 +15953,7 @@ On Error GoTo ErrHandler
             Call AccBank(0).SetItem(I, .ObjIndex, _
                 .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                .Valor, .Name, 0)
+                .Valor, .Name, 0, .canUse)
         End With
     Next I
     
