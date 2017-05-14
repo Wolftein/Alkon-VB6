@@ -3823,7 +3823,7 @@ Private Sub HandleChangeInventorySlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 7 Then
+    If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4087,7 +4087,7 @@ Private Sub HandleChangeBankSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 6 Then
+    If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4762,7 +4762,7 @@ Private Sub HandleChangeNPCInventorySlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 8 Then
+    If incomingData.length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5533,11 +5533,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -5941,7 +5941,7 @@ Private Sub HandleChangeUserTradeSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 8 Then
+    If incomingData.length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15861,7 +15861,7 @@ Private Sub HandleAccBankChangeSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 6 Then
+    If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
