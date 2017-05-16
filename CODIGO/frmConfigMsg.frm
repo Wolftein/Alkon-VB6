@@ -15,6 +15,12 @@ Begin VB.Form frmConfigMsg
    ScaleWidth      =   3720
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
+   Begin VB.Image imgChckAmigos 
+      Height          =   195
+      Left            =   2090
+      Top             =   2080
+      Width           =   195
+   End
    Begin VB.Image imgChckInfo 
       Height          =   195
       Left            =   2090
@@ -78,6 +84,7 @@ Private partyEnabled As Boolean
 Private combateEnabled As Boolean
 Private trabajoEnabled As Boolean
 Private infoEnabled As Boolean
+Private amigosEnabled As Boolean
 
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -115,20 +122,23 @@ On Error GoTo ErrHandler
         Call WriteVar(App.path & CustomPath, "CONFIG", "Combate", 0)
         Call WriteVar(App.path & CustomPath, "CONFIG", "Trabajo", 0)
         Call WriteVar(App.path & CustomPath, "CONFIG", "Info", 0)
+        Call WriteVar(App.path & CustomPath, "CONFIG", "Amigos", 0)
     End If
+    
     
     clanEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Clan"))
     partyEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Party"))
     combateEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Combate"))
     trabajoEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Trabajo"))
     infoEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Info"))
+    amigosEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Amigos"))
     
     If clanEnabled Then imgChckClan.Picture = picCheckBox
     If partyEnabled Then imgChckParty.Picture = picCheckBox
     If combateEnabled Then imgChckCombate.Picture = picCheckBox
     If trabajoEnabled Then imgChckTrabajo.Picture = picCheckBox
     If infoEnabled Then imgChckInfo.Picture = picCheckBox
-
+    If amigosEnabled Then imgChckAmigos.Picture = picCheckBox
   
   Exit Sub
   
@@ -251,6 +261,23 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChckTrabajo_Click de frmConfigMsg.frm")
 End Sub
 
+Private Sub imgChckAmigos_Click()
+On Error GoTo ErrHandler
+  
+    amigosEnabled = Not amigosEnabled
+    
+    If amigosEnabled Then
+        imgChckAmigos.Picture = picCheckBox
+    Else
+        Set imgChckAmigos.Picture = Nothing
+    End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChckAmigos_Click de frmConfigMsg.frm")
+End Sub
+
 Private Sub imgGuardar_Click()
         
 On Error GoTo ErrHandler
@@ -261,10 +288,10 @@ On Error GoTo ErrHandler
     Call WriteVar(App.path & CustomPath, "CONFIG", "Combate", CInt(combateEnabled) * -1)
     Call WriteVar(App.path & CustomPath, "CONFIG", "Trabajo", CInt(trabajoEnabled) * -1)
     Call WriteVar(App.path & CustomPath, "CONFIG", "Info", CInt(infoEnabled) * -1)
+    Call WriteVar(App.path & CustomPath, "CONFIG", "Amigos", CInt(amigosEnabled) * -1)
     
     Call CerrarVentana
 
-  
   Exit Sub
   
 ErrHandler:
