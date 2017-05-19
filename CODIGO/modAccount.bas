@@ -313,7 +313,7 @@ On Error GoTo ErrHandler
     Dim OffsetY As Integer
     
     
-    Dim Source As RECT
+    Dim source As RECT
     Dim dest As RECT
     
     dest.Left = 0
@@ -378,8 +378,6 @@ On Error GoTo ErrHandler
         Dim s_Rect     As RECT
         Dim t_Grh      As Grh
         Dim t_Position As Integer
-        
-        frmAccount.picPj(char_Slot - 1).Cls
                 
         'Setea el tamaño.
         With s_Rect

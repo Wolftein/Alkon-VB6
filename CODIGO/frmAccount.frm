@@ -19,6 +19,12 @@ Begin VB.Form frmAccount
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
+   Begin VB.Timer tDraw 
+      Enabled         =   0   'False
+      Interval        =   10
+      Left            =   11310
+      Top             =   810
+   End
    Begin VB.CommandButton cmdExit 
       Caption         =   "Salir"
       Height          =   375
@@ -315,6 +321,15 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAccount.frm")
 End Sub
+
+Private Sub Form_Activate()
+    tDraw.Enabled = True
+End Sub
+
+Private Sub Form_Deactivate()
+    tDraw.Enabled = False
+End Sub
+
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
@@ -494,10 +509,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawPictureBorder de frmAccount.frm")
 End Sub
 
-Private Sub picPj_Paint(Index As Integer)
-    modAccount.Draw_All_Chars
-End Sub
-
 Private Sub Entrar(ByVal objObject As Object, _
                                         ByVal sCallbackFunction As String)
 ' G Toyz: 21/04
@@ -521,5 +532,11 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-	Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Entrar de frmAccount.frm")
+        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Entrar de frmAccount.frm")
+End Sub
+
+Private Sub tDraw_Timer()
+    If Me.Visible Then
+        Call modAccount.Draw_All_Chars
+    End If
 End Sub
