@@ -26,6 +26,8 @@ Option Explicit
 'futura funcion que iniciara la prueba de rendimiento
 Private Declare Function IniciarPrueba Lib "DDEX.dll" () As Long
 
+Private Declare Function UI_GetUIComponentFromImage Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long) As tDDEXUICOMPONENT
+
 Private Declare Function SetPresentEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
 
 Private Declare Function SetRenderEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
@@ -147,6 +149,7 @@ Public Enum RENDER_EFFECTS
 End Enum
 
 Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
+Private UI As Cls_DDExUI
 
 Private puntero As Long
 
@@ -567,4 +570,21 @@ Public Sub RemoveScreenEffect(effect As PRESENT_EFFECTS)
         ClearPresentEffect puntero, effect
 End Sub
 
+Friend Function GetUIComponentFromImage(archivo As Long) As tDDEXUICOMPONENT
+On Error GoTo ErrHandler
+  
+GetUIComponentFromImage = UI_GetUIComponentFromImage(puntero, archivo)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetUIComponentFromImage de Cls_DDEx.cls")
+End Function
 
+Friend Function GetUI() As Cls_DDExUI
+    If UI Is Nothing Then
+        Set UI = New Cls_DDExUI
+        Call UI.SetDDEXPointer(puntero)
+    End If
+    Set GetUI = UI
+End Function

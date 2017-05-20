@@ -35,7 +35,7 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private Declare Function GetDC Lib "user32" (ByVal hwnd As Long) As Long
+Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
 
 Private DDex As Cls_DDEx
 Private curIcon As StdPicture
@@ -622,7 +622,7 @@ On Error GoTo ErrHandler
             'Render the item grh and the amount
             'InvSurface.SetForeColor vbWhite
             'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
-            DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).FileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
+            DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
             
             Call DDex.SetDrawEffect(RENDER_EFFECTS.Custom)
             
@@ -782,8 +782,10 @@ Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As 
     Dim TempItem As Integer
 On Error GoTo ErrHandler
   
-    Dim utilEx As Cls_UtilEx
-    Dim bb() As Byte
+    Dim UI As Cls_DDExUI
+    
+    Set UI = MainDDEX.GetUI()
+    
     Me.DragFinish
         InventoryWindow_MouseUp MouseButtonConstants.vbLeftButton, 0, X, Y
         If Button = vbRightButton Then
@@ -795,13 +797,11 @@ On Error GoTo ErrHandler
             If DragAllowed(TempItem) Then
                 slotDragged = TempItem
                 isDraging = True
-               Set utilEx = New Cls_UtilEx
-               Set LastDragDrop = Me
+                Set LastDragDrop = Me
                
-               Call GetImageFromNum(GrhData(Inventory(slotDragged).GrhIndex).FileNum, bb)
-                Set curIcon = utilEx.ByteArrayToIcon(bb())
-                 Set InventoryWindow.DragIcon = curIcon
-                 InventoryWindow.Drag
+                Set curIcon = UI.GetImageAsStdPicture(GrhData(Inventory(slotDragged).GrhIndex).fileNum)
+                Set InventoryWindow.DragIcon = curIcon
+                InventoryWindow.Drag
             End If
     End If
   
@@ -931,7 +931,7 @@ On Error GoTo ErrHandler
     If Not DragAllowed(nSlot) Then Exit Sub
     
     ' Create item surface.
-    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).FileNum))
+    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).fileNum))
     hdcSurface = Surface.GetDC
     
     ' Load pixel data.
