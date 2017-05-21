@@ -1206,11 +1206,14 @@ On Error GoTo ErrHandler
     ReDim AmigosPendientes(1 To 1) As tAmigos
     ReDim AmigosSolicitados(1 To 1) As tAmigos
     
-    If ClientSetup.bDinamic Then
-        Set SurfaceDB = New clsSurfaceManDyn
-    Else
-        Set SurfaceDB = New clsSurfaceManStatic
-    End If
+    ' The surface manager will be always dynamic.
+    Set SurfaceDB = New clsSurfaceManDyn
+    
+    'If ClientSetup.bDinamic Then
+    '    Set SurfaceDB = New clsSurfaceManDyn
+    'Else
+    '    Set SurfaceDB = New clsSurfaceManStatic
+    'End If
  
 #If Testeo = 0 Then
     If FindPreviousInstance Then
