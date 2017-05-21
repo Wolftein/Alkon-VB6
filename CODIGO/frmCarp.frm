@@ -758,14 +758,11 @@ On Error GoTo ErrHandler
     DR.Right = 32
     DR.Bottom = 32
     
-    Dim utilEx As Cls_UtilEx
-    Dim bb() As Byte
+    Dim UI As Cls_DDExUI
     
-    Set utilEx = New Cls_UtilEx
+    Set UI = MainDDEX.GetUI()
                
-    Call GetImageFromNum(GrhData(GrhIndex).FileNum, bb)
-    Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
-  
+    Set Pic.Picture = UI.GetImageAsStdPicture(GrhData(GrhIndex).fileNum)
   Exit Sub
   
 ErrHandler:
