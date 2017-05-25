@@ -306,14 +306,13 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando efectos ambientales"
     Call LoadLightTransitions
         
-    ' Objetos de Herreria
-    frmCargando.Label1(2).Caption = "Cargando Objetos de Herrería"
-    Call LoadArmasHerreria
-    Call LoadArmadurasHerreria
+    ' Recetas de Crafteo
+    frmCargando.Label1(2).Caption = "Cargando Recetas de Crafteo"
+    Call LoadCraftingRecipes
     
-    ' Objetos de Capinteria
-    frmCargando.Label1(2).Caption = "Cargando Objetos de Carpintería"
-    Call LoadObjCarpintero
+    ' Estaciones de Crafteo
+    frmCargando.Label1(2).Caption = "Cargando Estaciones de Crafteo"
+    Call LoadCraftingStations
     
     ' Balance.dat
     frmCargando.Label1(2).Caption = "Cargando Balance.Dat"
