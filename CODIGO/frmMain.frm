@@ -1,7 +1,7 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   9000
@@ -250,7 +250,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -291,7 +290,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -320,7 +318,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -349,7 +346,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -378,7 +374,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1389,7 +1384,7 @@ On Error GoTo ErrHandler
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdINFO.MouseIcon = picMouseIcon
+    cmdInfo.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -2252,6 +2247,7 @@ On Error GoTo ErrHandler
   
     macrotrabajo.Enabled = False
     MacroBltIndex = 0
+    MacroStation = 0
     UsingSkill = 0
     MousePointer = vbDefault
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo DESACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)
@@ -3008,7 +3004,7 @@ On Error GoTo ErrHandler
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdINFO.Visible = False
+    cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -3034,7 +3030,7 @@ On Error GoTo ErrHandler
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdINFO.Visible = True
+    cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True

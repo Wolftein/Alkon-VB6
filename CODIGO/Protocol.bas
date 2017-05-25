@@ -248,6 +248,9 @@ Private Enum ServerPacketID
     UpdateProfileName
     
     StartPresentEffect
+    
+    BlacksmithUpgrades
+    CarpenterUpgrades
 End Enum
 
 Private Enum ClientPacketID
@@ -443,6 +446,8 @@ Private Enum ClientPacketID
     LeaveChat
     WrongChat
     ChangeProfileName
+    
+    CraftItem
 End Enum
 
 Public Enum FontTypeNames
@@ -1085,6 +1090,12 @@ On Error Resume Next
         Case ServerPacketID.StartPresentEffect
             Call HandleStartPresentEffect
 
+        Case ServerPacketID.BlacksmithUpgrades
+            Call HandleBlacksmithUpgrades
+            
+        Case ServerPacketID.CarpenterUpgrades
+            Call HandleCarpenterUpgrades
+            
 #If SeguridadAlkon Then
         Case Else
             Call HandleIncomingDataEx
@@ -1634,7 +1645,7 @@ On Error GoTo ErrHandler
     Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.target, InvComUsu)
+                              eMoveType.Target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1694,9 +1705,9 @@ On Error GoTo ErrHandler
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, InvBanco(1))
+                                eMoveType.Target, InvBanco(1))
 
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -1872,10 +1883,11 @@ On Error GoTo ErrHandler
   
     Call incomingData.ReadByte
     
-    If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
-        Call WriteCraftBlacksmith(MacroBltIndex)
+    If frmMain.macrotrabajo.Enabled And (MacroStation > 0) And (MacroBltIndex > 0) Then
+        Call WriteCraftItem(MacroStation, MacroBltIndex)
     Else
-        frmHerrero.Show , frmMain
+        Call frmCraft.Initialize(0)
+        frmCraft.Show , frmMain
         MirandoHerreria = True
     End If
   
@@ -1899,10 +1911,11 @@ On Error GoTo ErrHandler
   
     Call incomingData.ReadByte
     
-    If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
-        Call WriteCraftCarpenter(MacroBltIndex)
+    If frmMain.macrotrabajo.Enabled And (MacroStation > 0) And (MacroBltIndex > 0) Then
+        Call WriteCraftItem(MacroStation, MacroBltIndex)
     Else
-        frmCarp.Show , frmMain
+        Call frmCraft.Initialize(1)
+        frmCraft.Show , frmMain
         MirandoCarpinteria = True
     End If
   
@@ -2995,7 +3008,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = log(privs) / log(2)
+            .priv = Log(privs) / Log(2)
         Else
             .priv = 0
         End If
@@ -4304,12 +4317,13 @@ On Error GoTo ErrHandler
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(incomingData)
-    Dim isInitialized As Boolean
+    Dim IsInitialized As Boolean
     
     'Remove packet ID
     Call buffer.ReadByte
     
     Dim Count As Integer
+    Dim MatCount As Integer
     Dim I As Long
     Dim J As Long
     Dim k As Long
@@ -4317,69 +4331,24 @@ On Error GoTo ErrHandler
     Count = buffer.ReadInteger()
     
     ReDim ArmasHerrero(Count) As tItemsConstruibles
-    ReDim HerreroMejorar(0) As tItemsConstruibles
-    
+
     For I = 1 To Count
         With ArmasHerrero(I)
-            .Name = buffer.ReadASCIIString()    'Get the object's name
-            .GrhIndex = buffer.ReadInteger()
-            .LinH = buffer.ReadInteger()        'The iron needed
-            .LinP = buffer.ReadInteger()        'The silver needed
-            .LinO = buffer.ReadInteger()        'The gold needed
             .ObjIndex = buffer.ReadInteger()
-            .Upgrade = buffer.ReadInteger()
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            MatCount = buffer.ReadInteger()
+            ReDim .CraftItem(1 To MatCount)
+            For k = 1 To MatCount
+                .CraftItem(k).ObjIndex = buffer.ReadInteger()
+                .CraftItem(k).Amount = buffer.ReadInteger()
+            Next k
         End With
     Next I
-    
-    isInitialized = InvLingosHerreria(1) Is Nothing
-    
-    For I = 1 To MAX_LIST_ITEMS
-        If isInitialized Then
-            Set InvLingosHerreria(I) = New clsGraphicalInventory
-        End If
         
-    Next I
-    
-    With frmHerrero
-        If isInitialized Then
-            Call InvLingosHerreria(1).Initialize(ClientSetup.ddexConfig, .picLingotes0, 3, , , , , , False)
-            Call InvLingosHerreria(2).Initialize(ClientSetup.ddexConfig, .picLingotes1, 3, , , , , , False)
-            Call InvLingosHerreria(3).Initialize(ClientSetup.ddexConfig, .picLingotes2, 3, , , , , , False)
-            Call InvLingosHerreria(4).Initialize(ClientSetup.ddexConfig, .picLingotes3, 3, , , , , , False)
-        End If
-        ' Inicializo los inventarios
-        Call .HideExtraControls(Count)
-        Call .RenderList(1, True)
-    End With
-    
-    For I = 1 To Count
-        With ArmasHerrero(I)
-            If .Upgrade Then
-                For k = 1 To Count
-                    If .Upgrade = ArmasHerrero(k).ObjIndex Then
-                        J = J + 1
-                
-                        ReDim Preserve HerreroMejorar(J) As tItemsConstruibles
-                        
-                        HerreroMejorar(J).Name = .Name
-                        HerreroMejorar(J).GrhIndex = .GrhIndex
-                        HerreroMejorar(J).ObjIndex = .ObjIndex
-                        HerreroMejorar(J).UpgradeName = ArmasHerrero(k).Name
-                        HerreroMejorar(J).UpgradeGrhIndex = ArmasHerrero(k).GrhIndex
-                        HerreroMejorar(J).LinH = ArmasHerrero(k).LinH - .LinH * 0.85
-                        HerreroMejorar(J).LinP = ArmasHerrero(k).LinP - .LinP * 0.85
-                        HerreroMejorar(J).LinO = ArmasHerrero(k).LinO - .LinO * 0.85
-                        
-                        Exit For
-                    End If
-                Next k
-            End If
-        End With
-    Next I
-    
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
-    
+
 ErrHandler:
     Dim Error As Long
     Error = Err.Number
@@ -4387,7 +4356,6 @@ On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
-
     If Error <> 0 Then _
         Err.Raise Error
 End Sub
@@ -4416,6 +4384,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim Count As Integer
+    Dim MatCount As Integer
     Dim I As Long
     Dim J As Long
     Dim k As Long
@@ -4426,46 +4395,21 @@ On Error GoTo ErrHandler
     
     For I = 1 To Count
         With ArmadurasHerrero(I)
-            .Name = buffer.ReadASCIIString()    'Get the object's name
-            .GrhIndex = buffer.ReadInteger()
-            .LinH = buffer.ReadInteger()        'The iron needed
-            .LinP = buffer.ReadInteger()        'The silver needed
-            .LinO = buffer.ReadInteger()        'The gold needed
             .ObjIndex = buffer.ReadInteger()
-            .Upgrade = buffer.ReadInteger()
-        End With
-    Next I
-    
-    J = UBound(HerreroMejorar)
-    
-    For I = 1 To Count
-        With ArmadurasHerrero(I)
-            If .Upgrade Then
-                For k = 1 To Count
-                    If .Upgrade = ArmadurasHerrero(k).ObjIndex Then
-                        J = J + 1
-                
-                        ReDim Preserve HerreroMejorar(J) As tItemsConstruibles
-                        
-                        HerreroMejorar(J).Name = .Name
-                        HerreroMejorar(J).GrhIndex = .GrhIndex
-                        HerreroMejorar(J).ObjIndex = .ObjIndex
-                        HerreroMejorar(J).UpgradeName = ArmadurasHerrero(k).Name
-                        HerreroMejorar(J).UpgradeGrhIndex = ArmadurasHerrero(k).GrhIndex
-                        HerreroMejorar(J).LinH = ArmadurasHerrero(k).LinH - .LinH * 0.85
-                        HerreroMejorar(J).LinP = ArmadurasHerrero(k).LinP - .LinP * 0.85
-                        HerreroMejorar(J).LinO = ArmadurasHerrero(k).LinO - .LinO * 0.85
-                        
-                        Exit For
-                    End If
-                Next k
-            End If
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            MatCount = buffer.ReadInteger()
+            ReDim .CraftItem(1 To MatCount)
+            For k = 1 To MatCount
+                .CraftItem(k).ObjIndex = buffer.ReadInteger()
+                .CraftItem(k).Amount = buffer.ReadInteger()
+            Next k
         End With
     Next I
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
-    
+
 ErrHandler:
     Dim Error As Long
     Error = Err.Number
@@ -4487,7 +4431,7 @@ Private Sub HandleCarpenterObjects()
 'Last Modification: 05/17/06
 '
 '***************************************************
-Dim isInitialized As Boolean
+Dim IsInitialized As Boolean
 
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -4503,6 +4447,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim Count As Integer
+    Dim MatCount As Integer
     Dim I As Long
     Dim J As Long
     Dim k As Long
@@ -4510,69 +4455,24 @@ On Error GoTo ErrHandler
     Count = buffer.ReadInteger()
     
     ReDim ObjCarpintero(Count) As tItemsConstruibles
-    ReDim CarpinteroMejorar(0) As tItemsConstruibles
-    
+
     For I = 1 To Count
         With ObjCarpintero(I)
-            .Name = buffer.ReadASCIIString()        'Get the object's name
-            .GrhIndex = buffer.ReadInteger()
-            .Madera = buffer.ReadInteger()          'The wood needed
-            .MaderaElfica = buffer.ReadInteger()    'The elfic wood needed
             .ObjIndex = buffer.ReadInteger()
-            .Upgrade = buffer.ReadInteger()
-        End With
-    Next I
-    
-    
-    isInitialized = InvMaderasCarpinteria(1) Is Nothing
-    
-    For I = 1 To MAX_LIST_ITEMS
-        If isInitialized Then
-            Set InvMaderasCarpinteria(I) = New clsGraphicalInventory
-        End If
-    Next I
-
-    
-    With frmCarp
-        ' Inicializo los inventarios
-        If isInitialized Then
-            Call InvMaderasCarpinteria(1).Initialize(ClientSetup.ddexConfig, .picMaderas0, 2, , , , , , False)
-            Call InvMaderasCarpinteria(2).Initialize(ClientSetup.ddexConfig, .picMaderas1, 2, , , , , , False)
-            Call InvMaderasCarpinteria(3).Initialize(ClientSetup.ddexConfig, .picMaderas2, 2, , , , , , False)
-            Call InvMaderasCarpinteria(4).Initialize(ClientSetup.ddexConfig, .picMaderas3, 2, , , , , , False)
-        End If
-
-        Call .HideExtraControls(Count)
-        Call .RenderList(1)
-    End With
-    
-    For I = 1 To Count
-        With ObjCarpintero(I)
-            If .Upgrade Then
-                For k = 1 To Count
-                    If .Upgrade = ObjCarpintero(k).ObjIndex Then
-                        J = J + 1
-                
-                        ReDim Preserve CarpinteroMejorar(J) As tItemsConstruibles
-                        
-                        CarpinteroMejorar(J).Name = .Name
-                        CarpinteroMejorar(J).GrhIndex = .GrhIndex
-                        CarpinteroMejorar(J).ObjIndex = .ObjIndex
-                        CarpinteroMejorar(J).UpgradeName = ObjCarpintero(k).Name
-                        CarpinteroMejorar(J).UpgradeGrhIndex = ObjCarpintero(k).GrhIndex
-                        CarpinteroMejorar(J).Madera = ObjCarpintero(k).Madera - .Madera * 0.85
-                        CarpinteroMejorar(J).MaderaElfica = ObjCarpintero(k).MaderaElfica - .MaderaElfica * 0.85
-                        
-                        Exit For
-                    End If
-                Next k
-            End If
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            MatCount = buffer.ReadInteger()
+            ReDim .CraftItem(1 To MatCount)
+            For k = 1 To MatCount
+                .CraftItem(k).ObjIndex = buffer.ReadInteger()
+                .CraftItem(k).Amount = buffer.ReadInteger()
+            Next k
         End With
     Next I
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
-    
+
 ErrHandler:
     Dim Error As Long
     Error = Err.Number
@@ -5523,11 +5423,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -15917,9 +15817,9 @@ On Error GoTo ErrHandler
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, AccBank(1))
+                                eMoveType.Target, AccBank(1))
 
-    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -16787,3 +16687,146 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnBoss de Protocol.bas")
 End Sub
+
+Public Sub WriteCraftItem(ByVal Station As Byte, ByVal StationIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 07/04/2017
+'Envía la estación y la receta a construir.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    With outgoingData
+        Call .WriteByte(ClientPacketID.CraftItem)
+        Call .WriteByte(Station)
+        Call .WriteInteger(StationIndex)
+    End With
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCraftItem de Protocol.bas")
+End Sub
+
+Private Sub HandleBlacksmithUpgrades()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 07/04/2017
+'
+'***************************************************
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+    Call buffer.CopyBuffer(incomingData)
+
+    
+    'Remove packet ID
+    Call buffer.ReadByte
+    
+    Dim Count As Integer
+    Dim MatCount As Integer
+    Dim I As Long
+    Dim J As Long
+    Dim k As Long
+    
+    Count = buffer.ReadInteger()
+    
+    ReDim UpgradeHerrero(Count) As tItemsConstruibles
+    
+    For I = 1 To Count
+        With UpgradeHerrero(I)
+            .ObjIndex = buffer.ReadInteger()
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            MatCount = buffer.ReadInteger()
+            ReDim .CraftItem(1 To MatCount)
+            For k = 1 To MatCount
+                .CraftItem(k).ObjIndex = buffer.ReadInteger()
+                .CraftItem(k).Amount = buffer.ReadInteger()
+            Next k
+        End With
+    Next I
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(buffer)
+    
+    Exit Sub
+    
+ErrHandler:
+    Dim Error As Long
+    Error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+
+    If Error <> 0 Then _
+        Err.Raise Error
+End Sub
+
+
+Private Sub HandleCarpenterUpgrades()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 07/04/2017
+'
+'***************************************************
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+    Call buffer.CopyBuffer(incomingData)
+
+    
+    'Remove packet ID
+    Call buffer.ReadByte
+    
+    Dim Count As Integer
+    Dim MatCount As Integer
+    Dim I As Long
+    Dim J As Long
+    Dim k As Long
+    
+    Count = buffer.ReadInteger()
+    
+    ReDim UpgradeCarpintero(Count) As tItemsConstruibles
+    
+    For I = 1 To Count
+        With UpgradeCarpintero(I)
+            .ObjIndex = buffer.ReadInteger()
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            MatCount = buffer.ReadInteger()
+            ReDim .CraftItem(1 To MatCount)
+            For k = 1 To MatCount
+                .CraftItem(k).ObjIndex = buffer.ReadInteger()
+                .CraftItem(k).Amount = buffer.ReadInteger()
+            Next k
+        End With
+    Next I
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(buffer)
+    
+    Exit Sub
+    
+ErrHandler:
+    Dim Error As Long
+    Error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+
+    If Error <> 0 Then _
+        Err.Raise Error
+End Sub
+

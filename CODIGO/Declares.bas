@@ -66,10 +66,12 @@ Public invRecompenzas As clsGraphicalInventory
 Public invNpcDestino As clsGraphicalInventory
 
 'Inventarios de herreria
-Public Const MAX_LIST_ITEMS As Byte = 4
-Public InvLingosHerreria(1 To MAX_LIST_ITEMS) As clsGraphicalInventory
-Public InvMaderasCarpinteria(1 To MAX_LIST_ITEMS) As clsGraphicalInventory
-                
+Public Const MAX_LIST_ITEMS As Byte = 7
+Public Const MAX_CRAFT_MATERIAL As Byte = 8
+Public InvCraftItem(1 To MAX_LIST_ITEMS) As clsGraphicalInventory
+Public InvCraftSelItem As clsGraphicalInventory
+Public InvCraftMaterial(1 To 8) As clsGraphicalInventory
+
 Public SurfaceDB As clsSurfaceManager   'No va new porque es una interfaz, el new se pone al decidir que clase de objeto es
 Public CustomKeys As clsCustomKeys
 Public CustomMessages As clsCustomMessages
@@ -125,6 +127,7 @@ Public Const INT_USEITEMDCK As Integer = 125
 Public Const INT_SENTRPU As Integer = 2000
 Public Const INT_PER_CONNECTION As Integer = 5600
 
+Public MacroStation As Byte
 Public MacroBltIndex As Integer
 
 Public Const CASPER_HEAD As Integer = 500
@@ -249,8 +252,8 @@ Public NumEscudosAnims As Integer
 Public ArmasHerrero() As tItemsConstruibles
 Public ArmadurasHerrero() As tItemsConstruibles
 Public ObjCarpintero() As tItemsConstruibles
-Public CarpinteroMejorar() As tItemsConstruibles
-Public HerreroMejorar() As tItemsConstruibles
+Public UpgradeHerrero() As tItemsConstruibles
+Public UpgradeCarpintero() As tItemsConstruibles
 
 Public UsaMacro As Boolean
 Public CnTd As Byte
@@ -759,18 +762,16 @@ Type tEstadisticasUsu
     PenaCarcel As Long
 End Type
 
+Type tCraftItem
+    ObjIndex As Integer
+    Amount As Integer
+End Type
+
 Type tItemsConstruibles
     Name As String
     ObjIndex As Integer
     GrhIndex As Integer
-    LinH As Integer
-    LinP As Integer
-    LinO As Integer
-    Madera As Integer
-    MaderaElfica As Integer
-    Upgrade As Integer
-    UpgradeName As String
-    UpgradeGrhIndex As Integer
+    CraftItem() As tCraftItem
 End Type
 
 Public Enum eNombresView
@@ -987,8 +988,8 @@ Public Declare Function writeprivateprofilestring Lib "kernel32" Alias "WritePri
 Public Declare Function getprivateprofilestring Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
-Public Declare Function GetKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
-Public Declare Function GetAsyncKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
@@ -1117,7 +1118,7 @@ Public picMouseIcon As Picture
 
 Public Enum eMoveType
     Inventory = 1
-    target
+    Target
     InventoryToTarget
     TargetToInventory
     None
