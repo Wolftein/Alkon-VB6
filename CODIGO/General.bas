@@ -2765,8 +2765,7 @@ On Error GoTo ErrHandler
     Dim path As String
     Dim oFile As Integer
     
-    path = App.path & "\Errores" & Day(Now) & Month(Now) & Year(Now) & "-" & _
-                    Hour(Now) & Minute(Now) & Second(Now) & ".log"
+    path = App.path & "\Errores_" & Format(Now, "yyyyMMdd") & ".log"
     oFile = FreeFile
     
     Open path For Append As #oFile
