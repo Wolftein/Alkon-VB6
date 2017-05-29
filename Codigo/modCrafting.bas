@@ -1,0 +1,628 @@
+Attribute VB_Name = "modCrafting"
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Modulo contenedor de todos los metodos y propiedades que forman parte del sistema unificado de crafteo complejo.
+'***************************************************
+Option Explicit
+
+Public Type tCraftStation
+    RecipeIndex As Integer
+    CraftingProbability As Byte
+    BlacksmithSkillNeeded As Byte
+    CarpenterSkillNeeded As Byte
+End Type
+
+Public Type tCraftingItem
+    ObjIndex As Integer
+    Amount As Integer
+End Type
+
+Public Type tCraftingRecipes
+    ObjIndex As Integer
+    CraftItem() As tCraftingItem
+End Type
+
+Public Enum eCraftingStation
+    Herreria = 0
+    Carpinteria = 1
+End Enum
+
+Public Enum eCraftingSubStation
+    ArmasH = 0
+    ArmadurasH
+    UpgradeH
+    ObjC
+    UpgradeC
+    LASTINDEX
+End Enum
+
+Public CraftingRecipes() As tCraftingRecipes
+Public ArmasHerrero() As tCraftStation
+Public ArmadurasHerrero() As tCraftStation
+Public UpgradeHerrero() As tCraftStation
+Public ObjCarpintero() As tCraftStation
+Public UpgradeCarpintero() As tCraftStation
+
+Public Sub LoadCraftingRecipes()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Carga de DATs las recetas de crafteo.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I As Byte
+    Dim a As Byte
+    Dim NumRecipes As Byte
+    Dim Tmp As String
+    
+    NumRecipes = Val(GetVar(DatPath & "CraftingRecipes.dat", "INIT", "Recipes"))
+    ReDim CraftingRecipes(1 To NumRecipes) As tCraftingRecipes
+
+    For I = 1 To NumRecipes
+        With CraftingRecipes(I)
+            .ObjIndex = Val(GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "Item"))
+            ReDim .CraftItem(1 To Val(GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "CraftItems")))
+            For a = 1 To UBound(.CraftItem)
+                Tmp = GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "CraftItem" & a)
+                .CraftItem(a).ObjIndex = Val(ReadField(1, Tmp, Asc("-")))
+                .CraftItem(a).Amount = Val(ReadField(2, Tmp, Asc("-")))
+            Next a
+        End With
+    Next I
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadCraftingRecipes del Módulo modCrafting")
+End Sub
+
+Public Sub LoadCraftingStations()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Carga todos los dats relacionados al crafting.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Call LoadArmasHerrero
+    Call LoadArmadurasHerrero
+    Call LoadUpgradeHerrero
+    Call LoadObjCarpintero
+    Call LoadUpgradeCarpintero
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadCraftingStations del Módulo modCrafting")
+End Sub
+
+Public Sub LoadArmasHerrero()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Carga de DATs las armas de herreria.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I As Byte
+    Dim a As Byte
+    Dim NumRecipes As Byte
+    Dim Tmp As String
+    
+    NumRecipes = Val(GetVar(DatPath & "ArmasHerrero.dat", "INIT", "Recipes"))
+    ReDim ArmasHerrero(1 To NumRecipes) As tCraftStation
+
+    For I = 1 To NumRecipes
+        With ArmasHerrero(I)
+            .RecipeIndex = Val(GetVar(DatPath & "ArmasHerrero.dat", "Recipe" & I, "RecipeIndex"))
+            .CraftingProbability = Val(GetVar(DatPath & "ArmasHerrero.dat", "Recipe" & I, "CraftingProbability"))
+            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ArmasHerrero.dat", "Recipe" & I, "BlacksmithSkillNeeded"))
+            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ArmasHerrero.dat", "Recipe" & I, "CarpenterSkillNeeded"))
+        End With
+    Next I
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadArmasHerrero del Módulo modCrafting")
+End Sub
+
+Public Sub LoadArmadurasHerrero()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Carga de DATs las armaduras de herreria.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I As Byte
+    Dim a As Byte
+    Dim NumRecipes As Byte
+    Dim Tmp As String
+    
+    NumRecipes = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "INIT", "Recipes"))
+    ReDim ArmadurasHerrero(1 To NumRecipes) As tCraftStation
+
+    For I = 1 To NumRecipes
+        With ArmadurasHerrero(I)
+            .RecipeIndex = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Recipe" & I, "RecipeIndex"))
+            .CraftingProbability = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Recipe" & I, "RecipeIndex"))
+            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Recipe" & I, "RecipeIndex"))
+            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Recipe" & I, "RecipeIndex"))
+        End With
+    Next I
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadArmadurasHerrero del Módulo modCrafting")
+End Sub
+
+Public Sub LoadUpgradeHerrero()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Carga de DATs las mejoras de herreria.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I As Byte
+    Dim a As Byte
+    Dim NumRecipes As Byte
+    Dim Tmp As String
+    
+    NumRecipes = Val(GetVar(DatPath & "UpgradeHerrero.dat", "INIT", "Recipes"))
+    ReDim UpgradeHerrero(1 To NumRecipes) As tCraftStation
+
+    For I = 1 To NumRecipes
+        With UpgradeHerrero(I)
+            .RecipeIndex = Val(GetVar(DatPath & "UpgradeHerrero.dat", "Recipe" & I, "RecipeIndex"))
+            .CraftingProbability = Val(GetVar(DatPath & "UpgradeHerrero.dat", "Recipe" & I, "CraftingProbability"))
+            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "UpgradeHerrero.dat", "Recipe" & I, "BlacksmithSkillNeeded"))
+            .CarpenterSkillNeeded = Val(GetVar(DatPath & "UpgradeHerrero.dat", "Recipe" & I, "CarpenterSkillNeeded"))
+        End With
+    Next I
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadUpgradeHerrero del Módulo modCrafting")
+End Sub
+
+Public Sub LoadObjCarpintero()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Carga de DATs los objetos de carpinteria.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I As Byte
+    Dim a As Byte
+    Dim NumRecipes As Byte
+    Dim Tmp As String
+    
+    NumRecipes = Val(GetVar(DatPath & "ObjCarpintero.dat", "INIT", "Recipes"))
+    ReDim ObjCarpintero(1 To NumRecipes) As tCraftStation
+
+    For I = 1 To NumRecipes
+        With ObjCarpintero(I)
+            .RecipeIndex = Val(GetVar(DatPath & "ObjCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+            .CraftingProbability = Val(GetVar(DatPath & "ObjCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ObjCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ObjCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+        End With
+    Next I
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadObjCarpintero del Módulo modCrafting")
+End Sub
+
+Public Sub LoadUpgradeCarpintero()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Carga de DATs las mejoras de carpinteria.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I As Byte
+    Dim a As Byte
+    Dim NumRecipes As Byte
+    Dim Tmp As String
+    
+    NumRecipes = Val(GetVar(DatPath & "UpgradeCarpintero.dat", "INIT", "Recipes"))
+    ReDim UpgradeCarpintero(1 To NumRecipes) As tCraftStation
+
+    For I = 1 To NumRecipes
+        With UpgradeCarpintero(I)
+            .RecipeIndex = Val(GetVar(DatPath & "UpgradeCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+            .CraftingProbability = Val(GetVar(DatPath & "UpgradeCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "UpgradeCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+            .CarpenterSkillNeeded = Val(GetVar(DatPath & "UpgradeCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+        End With
+    Next I
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadUpgradeCarpintero del Módulo modCrafting")
+End Sub
+
+Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal Station As Byte, ByVal StationIndex As Integer) As Boolean
+'***************************************************
+'Author: Anagrama
+'Last Modification: 01/04/2017
+'01/04/2017: Anagrama - Valida si el usuario puede construir los items solicitado, dentro de la estacion de crafteo solicitada.
+'***************************************************
+On Error GoTo ErrHandler
+    Dim WeaponIndex As Integer
+    
+    If Station < 0 Or Station > eCraftingSubStation.LASTINDEX Then Exit Function
+    
+    Select Case Station
+        Case eCraftingSubStation.ArmasH
+            If StationIndex < 1 Or StationIndex > UBound(ArmasHerrero) Then Exit Function
+            
+            WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
+        
+            If WeaponIndex <> ConstantesItems.MartilloHerrero And WeaponIndex <> ConstantesItems.MartilloHerreroNW Then
+                Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteStopWorking(UserIndex)
+                Exit Function
+            End If
+        
+            If ArmasHerrero(StationIndex).BlacksmithSkillNeeded <= _
+                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                If Not ArmasHerrero(StationIndex).CarpenterSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Function
+                End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+            
+            Call ConstruirObjeto(UserIndex, ArmasHerrero(StationIndex).RecipeIndex)
+        Case eCraftingSubStation.ArmadurasH
+            If StationIndex < 1 Or StationIndex > UBound(ArmadurasHerrero) Then Exit Function
+            
+            WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
+        
+            If WeaponIndex <> ConstantesItems.MartilloHerrero And WeaponIndex <> ConstantesItems.MartilloHerreroNW Then
+                Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteStopWorking(UserIndex)
+                Exit Function
+            End If
+            
+            If ArmadurasHerrero(StationIndex).BlacksmithSkillNeeded <= _
+                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                If Not ArmadurasHerrero(StationIndex).CarpenterSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Function
+                End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+            
+            Call ConstruirObjeto(UserIndex, ArmadurasHerrero(StationIndex).RecipeIndex)
+        Case eCraftingSubStation.UpgradeH
+            If StationIndex < 1 Or StationIndex > UBound(UpgradeHerrero) Then Exit Function
+            
+            WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
+        
+            If WeaponIndex <> ConstantesItems.MartilloHerrero And WeaponIndex <> ConstantesItems.MartilloHerreroNW Then
+                Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteStopWorking(UserIndex)
+                Exit Function
+            End If
+            
+            If UpgradeHerrero(StationIndex).BlacksmithSkillNeeded <= _
+                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                If Not UpgradeHerrero(StationIndex).CarpenterSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Function
+                End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+            
+            Call ConstruirObjeto(UserIndex, UpgradeHerrero(StationIndex).RecipeIndex)
+        Case eCraftingSubStation.ObjC
+            If StationIndex < 1 Or StationIndex > UBound(ObjCarpintero) Then Exit Function
+            
+            WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
+        
+            If WeaponIndex <> ConstantesItems.SerruchoCarpintero And WeaponIndex <> ConstantesItems.SerruchoCarpinteroNW Then
+                Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteStopWorking(UserIndex)
+                Exit Function
+            End If
+            
+            If ObjCarpintero(StationIndex).BlacksmithSkillNeeded <= _
+                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                If Not ObjCarpintero(StationIndex).CarpenterSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Function
+                End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+            
+            Call ConstruirObjeto(UserIndex, ObjCarpintero(StationIndex).RecipeIndex)
+        Case eCraftingSubStation.UpgradeC
+            If StationIndex < 1 Or StationIndex > UBound(UpgradeCarpintero) Then Exit Function
+            
+            WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
+        
+            If WeaponIndex <> ConstantesItems.SerruchoCarpintero And WeaponIndex <> ConstantesItems.SerruchoCarpinteroNW Then
+                Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteStopWorking(UserIndex)
+                Exit Function
+            End If
+            
+            If UpgradeCarpintero(StationIndex).BlacksmithSkillNeeded <= _
+                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                If Not UpgradeCarpintero(StationIndex).CarpenterSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Function
+                End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+            
+            Call ConstruirObjeto(UserIndex, UpgradeCarpintero(StationIndex).RecipeIndex)
+    End Select
+    
+    PuedeConstruir = True
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeConstruir de modCrafting.bas")
+End Function
+
+Public Function ConstruirObjeto(ByVal UserIndex As Integer, ByVal RecipeIndex As Integer) As Boolean
+'***************************************************
+'Author: Anagrama
+'Last Modification: 01/04/2017
+'01/04/2017: Anagrama - Construye el objeto indicado si es posible.
+'***************************************************
+On Error GoTo ErrHandler
+    Dim CantidadItems As Integer
+    Dim OtroUserIndex As Integer
+    
+    With UserList(UserIndex)
+        If isTradingWithUser(UserIndex) Then
+            OtroUserIndex = getTradingUser(UserIndex)
+                
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
+                Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
+                
+                Call LimpiarComercioSeguro(UserIndex)
+                Call Protocol.FlushBuffer(OtroUserIndex)
+            End If
+        End If
+            
+        CantidadItems = .Construir.PorCiclo
+        
+        If .Construir.Cantidad < CantidadItems Then _
+            CantidadItems = .Construir.Cantidad
+            
+        If .Construir.Cantidad > 0 Then _
+            .Construir.Cantidad = .Construir.Cantidad - CantidadItems
+            
+        If CantidadItems = 0 Then
+            Call WriteStopWorking(UserIndex)
+            Exit Function
+        End If
+
+        While CantidadItems > 0 And Not TieneMateriales(UserIndex, RecipeIndex, CantidadItems)
+            CantidadItems = CantidadItems - 1
+        Wend
+        
+        If CantidadItems = 0 Then
+            Call WriteConsoleMsg(UserIndex, "¡No tienes suficientes materiales para construir este objeto!.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteStopWorking(UserIndex)
+            Exit Function
+        End If
+        
+        'Sacamos energía
+        If .clase = eClass.Worker Then
+            'Chequeamos que tenga los puntos antes de sacarselos
+            If .Stats.MinSta >= ConstantesTrabajo.EsfuerzoExcavarMinero Then
+                .Stats.MinSta = .Stats.MinSta - ConstantesTrabajo.EsfuerzoExcavarMinero
+                Call WriteUpdateSta(UserIndex)
+            Else
+                Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+        Else
+            'Chequeamos que tenga los puntos antes de sacarselos
+            If .Stats.MinSta >= ConstantesTrabajo.EsfuerzoExcavarGeneral Then
+                .Stats.MinSta = .Stats.MinSta - ConstantesTrabajo.EsfuerzoExcavarGeneral
+                Call WriteUpdateSta(UserIndex)
+            Else
+                Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+        End If
+        
+        Call QuitarMateriales(UserIndex, RecipeIndex, CantidadItems)
+        
+        ' AGREGAR FX
+        
+        Select Case ObjData(CraftingRecipes(RecipeIndex).ObjIndex).OBJType
+        
+            Case eOBJType.otWeapon
+                Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+            Case eOBJType.otESCUDO
+                Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " escudos!", "el escudo!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+            Case Is = eOBJType.otCASCO
+                Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " cascos!", "el casco!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+            Case eOBJType.otArmadura
+                Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " armaduras!", "la armadura!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+            Case Else
+                Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " objetos!", "el objeto!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+        End Select
+        
+        Dim MiObj As Obj
+        
+        MiObj.Amount = CantidadItems
+        MiObj.ObjIndex = CraftingRecipes(RecipeIndex).ObjIndex
+        If Not MeterItemEnInventario(UserIndex, MiObj) Then
+            Call TirarItemAlPiso(.Pos, MiObj)
+        End If
+        
+        'Log de construcción de Items. Pablo (ToxicWaste) 10/09/07
+        If ObjData(MiObj.ObjIndex).Log = 1 Then
+            Call LogDesarrollo(.Name & " ha construído " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name)
+        End If
+        
+        If .Invent.WeaponEqpObjIndex = ConstantesItems.MartilloHerrero Or .Invent.WeaponEqpObjIndex = ConstantesItems.MartilloHerreroNW Then
+            Call SubirSkill(UserIndex, eSkill.Herreria, True)
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.MartilloHerrero, .Pos.X, .Pos.Y))
+        ElseIf .Invent.WeaponEqpObjIndex = ConstantesItems.SerruchoCarpintero Or .Invent.WeaponEqpObjIndex = ConstantesItems.SerruchoCarpinteroNW Then
+            Call SubirSkill(UserIndex, eSkill.Carpinteria, True)
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Leñador, .Pos.X, .Pos.Y))
+        End If
+        
+        If Not criminal(UserIndex) Or .flags.Seguro = False Then
+            .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
+            If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
+                .Reputacion.PlebeRep = ConstantesBalance.MaxRep
+        End If
+        
+        .Counters.Trabajando = .Counters.Trabajando + 1
+        
+        ConstruirObjeto = True
+    End With
+
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ConstruirObjeto de modCrafting.bas")
+End Function
+
+Public Function TieneMateriales(ByVal UserIndex As Integer, ByVal RecipeIndex As Integer, ByVal CantidadItems As Integer) As Boolean
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Verifica si tiene materiales suficientes para fabricar la receta indicada.
+'***************************************************
+On Error GoTo ErrHandler:
+    Dim I As Integer
+    
+    If RecipeIndex < 1 Or RecipeIndex > UBound(CraftingRecipes) Then Exit Function
+    If CantidadItems < 1 Then Exit Function
+    
+    With CraftingRecipes(RecipeIndex)
+        For I = 1 To UBound(.CraftItem)
+            If Not TieneObjetos(.CraftItem(I).ObjIndex, .CraftItem(I).Amount * CantidadItems, UserIndex) Then
+                Exit Function
+            End If
+        Next I
+    End With
+    
+    TieneMateriales = True
+    
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TieneMateriales de modCrafting.bas")
+End Function
+
+Public Sub QuitarMateriales(ByVal UserIndex As Integer, ByVal RecipeIndex As Integer, ByVal CantidadItems As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Remueve los materiales necesarios para el objeto a construir.
+'***************************************************
+On Error GoTo ErrHandler:
+    Dim I As Integer
+    
+    If RecipeIndex < 1 Or RecipeIndex > UBound(CraftingRecipes) Then Exit Sub
+    If CantidadItems < 1 Then Exit Sub
+    
+    With CraftingRecipes(RecipeIndex)
+        For I = 1 To UBound(.CraftItem)
+            Call QuitarObjetos(.CraftItem(I).ObjIndex, .CraftItem(I).Amount * CantidadItems, UserIndex)
+        Next I
+    End With
+
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarMateriales de modCrafting.bas")
+End Sub
+
+Public Sub InitCraftStation(ByVal UserIndex As Integer, ByVal Station As Byte)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Inicializa el crafteo de forma unificada.
+'***************************************************
+On Error GoTo ErrHandler:
+
+    Select Case Station
+        Case eCraftingStation.Herreria
+            Call SendBlacksmithStation(UserIndex)
+        Case eCraftingStation.Carpinteria
+            Call SendCarpenterStation(UserIndex)
+    End Select
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitCraftStation de modCrafting.bas")
+End Sub
+
+Public Sub SendBlacksmithStation(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Envia todos los paquetes para herreria.
+'***************************************************
+On Error GoTo ErrHandler:
+
+    Call WriteBlacksmithWeapons(UserIndex)
+    Call WriteBlacksmithArmors(UserIndex)
+    Call WriteBlacksmithUpgrades(UserIndex)
+    Call WriteShowBlacksmithForm(UserIndex)
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendBlacksmithStation de modCrafting.bas")
+End Sub
+
+Public Sub SendCarpenterStation(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Envia todos los paquetes para carpinteria.
+'***************************************************
+On Error GoTo ErrHandler:
+
+    Call WriteCarpenterObjects(UserIndex)
+    Call WriteCarpenterUpgrades(UserIndex)
+    Call WriteShowCarpenterForm(UserIndex)
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCarpenterStation de modCrafting.bas")
+End Sub
