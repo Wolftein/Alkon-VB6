@@ -82,7 +82,7 @@ On Error Resume Next
                     If Not CommerceAllowed(UserIndex) Then Exit Sub
                     
                     If Distancia(Npclist(tempIndex).Pos, .Pos) > 3 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
@@ -132,12 +132,17 @@ On Error Resume Next
                     Case eOBJType.otLeña    'Leña
                         If (tempIndex = ConstantesItems.FogataApagada Or tempIndex = ConstantesItems.RamitaElfica) And .flags.Muerto = 0 Then
                             If tempIndex = ConstantesItems.RamitaElfica And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
+                                If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
+                                    Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                                Else
+                                    Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
+                                End If
                                 Exit Sub
                             End If
                             Call AccionParaRamita(Map, X, Y, UserIndex)
                         End If
                     Case eOBJType.otFogata
-                        Call AccionParaFogata(UserIndex)
+                        Call UserRest(UserIndex)
                 End Select
             '>>>>>>>>>>>OBJETOS QUE OCUPAM MAS DE UN TILE<<<<<<<<<<<<<
             ElseIf MapData(Map, X + 1, Y).ObjInfo.ObjIndex > 0 Then
@@ -410,7 +415,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
 End Sub
 
-Private Sub AccionParaFogata(ByVal UserIndex As Integer)
+Public Sub UserRest(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Lex
 'Last Modification: 05/04/12

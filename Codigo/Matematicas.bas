@@ -43,7 +43,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Porcentaje de Matematicas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Porcentaje de Matematicas.bas")
 End Function
 
 Function Distancia(ByRef wp1 As WorldPos, ByRef wp2 As WorldPos) As Long
@@ -61,7 +61,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Distancia de Matematicas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Distancia de Matematicas.bas")
 End Function
 
 Function Distance(ByVal X1 As Integer, ByVal Y1 As Integer, ByVal X2 As Integer, ByVal Y2 As Integer) As Double
@@ -81,7 +81,7 @@ Distance = Sqr(((Y1 - Y2) ^ 2 + (X1 - X2) ^ 2))
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Distance de Matematicas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Distance de Matematicas.bas")
 End Function
 
 Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long) As Long
@@ -92,12 +92,12 @@ Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long)
 '**************************************************************
 On Error GoTo ErrHandler
   
-    RandomNumber = Fix(Rnd * (UpperBound - LowerBound + 1)) + LowerBound
+    RandomNumber = Fix(rnd * (UpperBound - LowerBound + 1)) + LowerBound
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RandomNumber de Matematicas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomNumber de Matematicas.bas")
 End Function
 
 Function RandomDecimalNumber(ByVal LowerBound As Long, ByVal UpperBound As Variant) As Double
@@ -109,12 +109,12 @@ Function RandomDecimalNumber(ByVal LowerBound As Long, ByVal UpperBound As Varia
 On Error GoTo ErrHandler
   
 
-    RandomDecimalNumber = Rnd * (UpperBound - LowerBound + 1) + LowerBound
+    RandomDecimalNumber = rnd * (UpperBound - LowerBound) + LowerBound
 
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RandomDecimalNumber de Matematicas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomDecimalNumber de Matematicas.bas")
 End Function
 

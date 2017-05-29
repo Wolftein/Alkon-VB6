@@ -334,6 +334,10 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando Duelos.dat"
     Call LoadDuelData
     
+    ' Drops
+    frmCargando.Label1(2).Caption = "Cargando Drops.dat"
+    Call LoadDropData
+    
     ' Mapas
     If BootDelBackUp Then
         frmCargando.Label1(2).Caption = "Cargando BackUp"
@@ -2491,13 +2495,17 @@ On Error GoTo ErrHandler
                     .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
                 Next LoopC
                 
-                ReDim .Drop(1 To Constantes.MaxNpcDrops) As tDrops
-                For LoopC = 1 To Constantes.MaxNpcDrops
-                    ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
-                    .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
-                    .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
-                Next LoopC
-        
+                .NroDrops = Val(Leer.GetValue("NPC" & NpcNumber, "NroDrops"))
+                If .NroDrops > 0 Then
+                    ReDim .Drop(1 To .NroDrops) As tDrops
+                    For LoopC = 1 To .NroDrops
+                        ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
+                        .Drop(LoopC).DropIndex = Val(ReadField(1, ln, 45))
+                        .Drop(LoopC).Probabilidad = Val(ReadField(2, ln, 45))
+                        .Drop(LoopC).NoExcluyente = Val(ReadField(3, ln, 45))
+                    Next LoopC
+                End If
+                
                 With .Intervalos
                     .Walk = Val(Leer.GetValue("NPC" & NpcNumber, "IntWalk"))
                     .Hit = Val(Leer.GetValue("NPC" & NpcNumber, "IntHit"))
@@ -3059,4 +3067,20 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMillisecondsFromCurrentHour de General.bas")
 End Function
 
-
+Public Function checkCanUseItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer) As Boolean
+    
+    With ObjData(ObjIndex)
+        If Not .OBJType = otAnillo And .OBJType = otArmadura And .OBJType = otBarcos And .OBJType = otCASCO _
+                                        And .OBJType = otESCUDO And .OBJType = otFlechas And .OBJType = otWeapon Then
+            checkCanUseItem = True
+            Exit Function
+        End If
+        
+        If Not ClasePuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
+        If Not SexoPuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
+        If .OBJType = otArmadura Then: If Not CheckRazaUsaRopa(UserIndex, ObjIndex) Then Exit Function
+        If Not FaccionPuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
+    End With
+    
+    checkCanUseItem = True
+End Function

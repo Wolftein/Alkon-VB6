@@ -132,6 +132,7 @@ On Error Resume Next
 
     With npc
         Dim I As Byte
+        Dim a As Byte
         Dim MiObj As Obj
         Dim NroDrop As Integer
         Dim Random As Integer
@@ -153,50 +154,35 @@ On Error Resume Next
             Exit Sub
         End If
         
-        Random = RandomNumber(1, 100)
-        
-        ' Tiene 10% de prob de no tirar nada
-        If Random <= 90 Then
-            NroDrop = 1
-            
-            If Random <= 10 Then
-                NroDrop = NroDrop + 1
-                 
-                For I = 1 To 3
-                    ' 10% de ir pasando de etapas
-                    If RandomNumber(1, 100) <= 10 Then
-                        NroDrop = NroDrop + 1
-                    Else
-                        Exit For
-                    End If
-                Next I
-                
-            End If
-            
+        For I = 1 To .NroDrops
+            If RandomDecimalNumber(0, 100) <= .Drop(I).Probabilidad Then
+                For a = 1 To DropData(.Drop(I).DropIndex).NumItems
+                    ObjIndex = DropData(.Drop(I).DropIndex).Item(a).ObjIndex
+                    If ObjIndex > 0 Then
+                        'Exit if we can't drop guild items.
+                        If ObjIndex = ConstantesItems.RequiredGuildItem And Not canDropGuildItem Then
+                            Exit For
+                        End If
 
-            ObjIndex = .Drop(NroDrop).ObjIndex
-            If ObjIndex > 0 Then
-            
-                'Exit if we can't drop guild items.
-                If ObjIndex = ConstantesItems.RequiredGuildItem And Not canDropGuildItem Then
-                    Exit Sub
-                End If
-            
-                If ObjIndex = ConstantesItems.Oro Then
-                    Call TirarOroNpc(.Drop(NroDrop).Amount, npc.Pos)
-                Else
-                    MiObj.Amount = .Drop(NroDrop).Amount
-                    MiObj.ObjIndex = ObjIndex
                     
-                    Call TirarItemAlPiso(.Pos, MiObj)
-                    
-                    If ObjData(ObjIndex).Log = 1 Then
-                        Call LogDesarrollo(npc.Name & " dropeó " & MiObj.Amount & " " & _
-                            ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+                        If ObjIndex = ConstantesItems.Oro Then
+                            Call TirarOroNpc(DropData(.Drop(I).DropIndex).Item(a).Amount, npc.Pos)
+                        Else
+                            MiObj.Amount = DropData(.Drop(I).DropIndex).Item(a).Amount
+                            MiObj.ObjIndex = ObjIndex
+                            
+                            Call TirarItemAlPiso(.Pos, MiObj)
+                            
+                            If ObjData(ObjIndex).Log = 1 Then
+                                Call LogDesarrollo(npc.Name & " dropeó " & MiObj.Amount & " " & _
+                                    ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+                            End If
+                        End If
                     End If
-                End If
+                Next a
+                If .Drop(I).NoExcluyente = 0 Then Exit For
             End If
-        End If
+        Next I
     End With
   
   Exit Sub

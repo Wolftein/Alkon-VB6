@@ -1327,11 +1327,15 @@ On Error GoTo ErrHandler
             Next LoopC
         End With
         
-        ReDim .Drop(1 To Constantes.MaxNpcDrops) As tDrops
-        For LoopC = 1 To Constantes.MaxNpcDrops
-            .Drop(LoopC).ObjIndex = NpcData(NpcNumber).Drop(LoopC).ObjIndex
-            .Drop(LoopC).Amount = NpcData(NpcNumber).Drop(LoopC).Amount
-        Next LoopC
+        .NroDrops = NpcData(NpcNumber).NroDrops
+        If .NroDrops > 0 Then
+            ReDim .Drop(1 To .NroDrops) As tDrops
+            For LoopC = 1 To .NroDrops
+                .Drop(LoopC).DropIndex = NpcData(NpcNumber).Drop(LoopC).DropIndex
+                .Drop(LoopC).Probabilidad = NpcData(NpcNumber).Drop(LoopC).Probabilidad
+                .Drop(LoopC).NoExcluyente = NpcData(NpcNumber).Drop(LoopC).NoExcluyente
+            Next LoopC
+        End If
         
         .flags.LanzaSpells = NpcData(NpcNumber).flags.LanzaSpells
         If .flags.LanzaSpells > 0 Then ReDim .Spells(1 To .flags.LanzaSpells)

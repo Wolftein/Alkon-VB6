@@ -736,6 +736,13 @@ On Error GoTo ErrHandler
             
             If Npclist(NpcIndex).MaestroUser > 0 Then
                 Call AllFollowAmo(Npclist(NpcIndex).MaestroUser)
+                
+                If .flags.AtacablePor <> Npclist(NpcIndex).MaestroUser Then
+                    Call Statistics.StoreFrag(Npclist(NpcIndex).MaestroUser, UserIndex)
+                    Call ContarMuerte(UserIndex, Npclist(NpcIndex).MaestroUser)
+                End If
+                
+                Call ActStats(UserIndex, Npclist(NpcIndex).MaestroUser)
             Else
                 'Al matarlo no lo sigue mas
                 With Npclist(NpcIndex)

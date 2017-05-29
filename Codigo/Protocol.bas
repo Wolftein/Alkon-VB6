@@ -6245,31 +6245,9 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        'Dead users can't use pets
-        If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Solo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex = ConstantesItems.Fogata Then
-            Call WriteRestOK(UserIndex)
-            
-            If Not .flags.Descansar Then
-                Call WriteConsoleMsg(UserIndex, "Te acomodás junto a la fogata y comienzas a descansar.", FontTypeNames.FONTTYPE_INFO)
-            Else
-                Call WriteConsoleMsg(UserIndex, "Te levantas.", FontTypeNames.FONTTYPE_INFO)
-            End If
-            
-            .flags.Descansar = Not .flags.Descansar
+        If .flags.TargetObj = ConstantesItems.Fogata Then
+            Call UserRest(UserIndex)
         Else
-            If .flags.Descansar Then
-                Call WriteRestOK(UserIndex)
-                Call WriteConsoleMsg(UserIndex, "Te levantas.", FontTypeNames.FONTTYPE_INFO)
-                
-                .flags.Descansar = False
-                Exit Sub
-            End If
-            
             Call WriteConsoleMsg(UserIndex, "No hay ninguna fogata junto a la cual descansar.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
@@ -6699,8 +6677,9 @@ End Sub
 Private Sub HandleBankStart(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 28/10/2014
+'Last Modification: 29/03/2017
 '28/10/2014: D'Artagnan - Can't commerce while sailing.
+'29/03/2017: G Toyz - Posicioné bien el chequeo de si es o no un banquero y corregí los mensajes en consola.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -6712,13 +6691,14 @@ On Error GoTo ErrHandler
         
         'Validate target NPC
         If .flags.TargetNPC > 0 Then
-            If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
-                Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
-                Exit Sub
-            End If
-            
             'If it's the banker....
             If Npclist(.flags.TargetNPC).NPCtype = eNPCType.Banquero Then
+            
+                If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
+                    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
                 Call IniciarDeposito(UserIndex)
             End If
         Else
@@ -18483,7 +18463,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
-    ByVal Amount As Integer, ByVal Equipped As Byte)
+    ByVal Amount As Integer, ByVal Equipped As Byte, ByVal canUse As Boolean)
 On Error GoTo ErrHandler
   
     
@@ -18501,6 +18481,7 @@ On Error GoTo ErrHandler
         Call .WriteInteger(ObjIndex)
         Call .WriteInteger(Amount)
         Call .WriteBoolean(Equipped)
+        Call .WriteBoolean(canUse)
     End With
   
   Exit Sub
@@ -18537,7 +18518,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeBankSlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
-    ByVal Amount As Integer)
+                                                            ByVal Amount As Integer, ByVal canUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
@@ -18552,6 +18533,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(Slot)
         Call .WriteInteger(ObjIndex)
         Call .WriteInteger(Amount)
+        Call .WriteBoolean(canUse)
     End With
 Exit Sub
 
@@ -18994,7 +18976,8 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeNPCInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, _
-    ByVal Amount As Integer, ByVal Price As Single, ByVal ObjIndex As Integer)
+                                                                          ByVal Amount As Integer, ByVal Price As Single, _
+                                                                          ByVal ObjIndex As Integer, ByVal canUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 03/05/2012
@@ -19011,6 +18994,7 @@ On Error GoTo ErrHandler
         Call .WriteInteger(Amount)
         Call .WriteSingle(Price)
         Call .WriteInteger(ObjIndex)
+        Call .WriteBoolean(canUse)
     End With
 Exit Sub
 
@@ -19892,7 +19876,8 @@ End Sub
 ' @param    amount The number of objects offered.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, ByVal Amount As Long)
+Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, _
+                                                                      ByVal Amount As Long, ByVal canUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
@@ -19909,6 +19894,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(OfferSlot)
         Call .WriteInteger(ObjIndex)
         Call .WriteLong(Amount)
+        Call .WriteBoolean(canUse)
     End With
   
   Exit Sub
@@ -24501,7 +24487,7 @@ End Sub
 Private Sub HandleAccBankStart(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Anagrama
-'Last Modification: 22/08/2016
+'Last Modification: 06/04/2017 - G Toyz
 'Recibe la solicitud para iniciar la boveda de cuenta
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
@@ -24530,15 +24516,15 @@ On Error GoTo ErrHandler
         
         'Validate target NPC
         If UserList(UserIndex).flags.TargetNPC > 0 Then
-            If Distancia(Npclist(UserList(UserIndex).flags.TargetNPC).Pos, UserList(UserIndex).Pos) > 3 Then
-                Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
-                Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
-                Exit Sub
-            End If
-            
-            'If it's the banker....
             If Npclist(UserList(UserIndex).flags.TargetNPC).NPCtype = eNPCType.Banquero Then
+                If Distancia(Npclist(UserList(UserIndex).flags.TargetNPC).Pos, UserList(UserIndex).Pos) > 3 Then
+                    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
+                    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+                    Exit Sub
+                End If
                 Call IniciarDepositoAcc(UserIndex, Pass)
+            Else
+                Call WriteConsoleMsg(UserIndex, "Este " & IIf(Npclist(UserList(UserIndex).flags.TargetNPC).Comercia, "comerciante", "NPC") & " no es un banco.", FontTypeNames.FONTTYPE_INFO)
             End If
         Else
             Call WriteConsoleMsg(UserIndex, "Primero haz click izquierdo sobre el personaje.", FontTypeNames.FONTTYPE_INFO)
