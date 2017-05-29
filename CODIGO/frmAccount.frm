@@ -19,6 +19,12 @@ Begin VB.Form frmAccount
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
+   Begin VB.Timer tDraw 
+      Enabled         =   0   'False
+      Interval        =   10
+      Left            =   11310
+      Top             =   810
+   End
    Begin VB.CommandButton cmdExit 
       Caption         =   "Salir"
       Height          =   375
@@ -29,7 +35,6 @@ Begin VB.Form frmAccount
       Width           =   1095
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -44,7 +49,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -59,7 +63,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -74,7 +77,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -89,7 +91,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -104,7 +105,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -119,7 +119,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -134,7 +133,6 @@ Begin VB.Form frmAccount
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       DrawStyle       =   5  'Transparent
@@ -143,7 +141,7 @@ Begin VB.Form frmAccount
       Left            =   2550
       ScaleHeight     =   84
       ScaleLeft       =   35
-      ScaleMode       =   0  'User
+      ScaleMode       =   0  'Usuario
       ScaleWidth      =   84
       TabIndex        =   0
       Top             =   3150
@@ -324,6 +322,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAccount.frm")
 End Sub
 
+Private Sub Form_Activate()
+    tDraw.Enabled = True
+End Sub
+
+Private Sub Form_Deactivate()
+    tDraw.Enabled = False
+End Sub
+
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
@@ -358,6 +364,10 @@ End Sub
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCuenta.jpg")
     Call LoadButtons
+End Sub
+
+Private Sub Form_Paint()
+    modAccount.Draw_All_Chars
 End Sub
 
 Public Sub imgBorrarPersonaje_Click()
@@ -411,22 +421,7 @@ End Sub
 
 Public Sub imgEntrarPersonaje_Click()
 On Error GoTo ErrHandler
-  
-    If Acc_Data.Acc_Char_Selected > 0 Then
-        If Not IntervalAllowConnection(Me, "imgEntrarPersonaje_Click") Then Exit Sub
-        
-        'Deactivate death effect.
-        DeathEffect.State = DeathEffectStates.Inactive
-        
-        ' Get user name
-        UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
-        uName = complexNameToSimple(UserName, False)
-         
-        If UserName <> "" Then
-            Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
-        End If
-    End If
-  
+        Call Entrar(Me, "imgEntrarPersonaje_Click")
   Exit Sub
   
 ErrHandler:
@@ -455,6 +450,19 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPj_MouseUp de frmAccount.frm")
+End Sub
+
+Private Sub picPJ_dblclick(Index As Integer)
+
+' G Toyz - 21/04
+
+On Error GoTo ErrHandler
+
+    Call Entrar(Me, "picPJ_dblclick")
+    
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPJ_dblclick de frmAccount.frm")
 End Sub
 
 Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
@@ -499,4 +507,36 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawPictureBorder de frmAccount.frm")
+End Sub
+
+Private Sub Entrar(ByVal objObject As Object, _
+                                        ByVal sCallbackFunction As String)
+' G Toyz: 21/04
+
+On Error GoTo ErrHandler
+
+    If Acc_Data.Acc_Char_Selected > 0 Then
+        If Not IntervalAllowConnection(Me, sCallbackFunction) Then Exit Sub
+        'Deactivate death effect.
+        DeathEffect.State = DeathEffectStates.Inactive
+        
+        ' Get user name
+        UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
+        uName = complexNameToSimple(UserName, False)
+         
+        If UserName <> "" Then
+            Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
+        End If
+    End If
+
+Exit Sub
+
+ErrHandler:
+        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Entrar de frmAccount.frm")
+End Sub
+
+Private Sub tDraw_Timer()
+    If Me.Visible Then
+        Call modAccount.Draw_All_Chars
+    End If
 End Sub

@@ -26,6 +26,8 @@ Option Explicit
 'futura funcion que iniciara la prueba de rendimiento
 Private Declare Function IniciarPrueba Lib "DDEX.dll" () As Long
 
+Private Declare Function UI_GetUIComponentFromImage Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long) As tDDEXUICOMPONENT
+
 Private Declare Function SetPresentEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
 
 Private Declare Function SetRenderEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
@@ -53,6 +55,8 @@ Private Declare Function DibujarLineaEx Lib "DDEX.dll" (ByRef puntero As Any, By
 Private Declare Function PreCargarGrafico Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long) As Long
 
 Private Declare Function ZoomPantalla Lib "DDEX.dll" (ByRef puntero As Any, ByVal zoom As Long) As Long
+
+Private Declare Function CreateDDEX Lib "DDEX.dll" (ByRef plugin As Any, ByRef puntero As Any, ByVal ventana As Long, ByRef carga As Any, ByRef Configuracion As Any) As Long
 
 Private Declare Function IniciarMotor Lib "DDEX.dll" (ByRef puntero As Any, ByVal ventana As Long, ByRef carga As Any, ByRef Configuracion As Any) As Long
 
@@ -145,6 +149,7 @@ Public Enum RENDER_EFFECTS
 End Enum
 
 Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
+Private UI As Cls_DDExUI
 
 Private puntero As Long
 
@@ -258,8 +263,24 @@ IniciarDefferal = Iniciar(hwnd, carpeta, cfg2)
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IniciarDefferal de Cls_DDEx.cls")
 End Function
+
+'pluginName name of plugin with .dll ext("DDEX_DX8_2008.dll")
 'carpeta = la carpeta donde se encuentren los graficos
 'soporta BMP y PNG  automaticamente se carga el BMP numero y si no existe lo busca en PNG
+Friend Function InitFromPlugin(pluginName As String, ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) As Boolean
+On Error GoTo ErrHandler
+  
+    On Error Resume Next
+    puntero = 0
+    InitFromPlugin = True
+    cfg.isDefferal = 0
+    If CreateDDEX(ByVal StrPtr(StrConv(pluginName, vbFromUnicode)), puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then InitFromPlugin = False
+    
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InitFromPlugin de Cls_DDEx.cls")
+End Function
 
 Friend Function Iniciar(ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) As Boolean
 On Error GoTo ErrHandler
@@ -267,11 +288,9 @@ On Error GoTo ErrHandler
     On Error Resume Next
     puntero = 0
     Iniciar = True
-    cfg.MODO2 = 1
     cfg.isDefferal = 0
     If IniciarMotor(puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then Iniciar = False
-    'IniciarMotor ByVal VB6_ArrayPointer(puntero), hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cc
-  
+    'If CreateDDEX(ByVal StrPtr(StrConv("DDEX_DX8_2008.dll", vbFromUnicode)), puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then Iniciar = False
   Exit Function
   
 ErrHandler:
@@ -551,4 +570,21 @@ Public Sub RemoveScreenEffect(effect As PRESENT_EFFECTS)
         ClearPresentEffect puntero, effect
 End Sub
 
+Friend Function GetUIComponentFromImage(archivo As Long) As tDDEXUICOMPONENT
+On Error GoTo ErrHandler
+  
+GetUIComponentFromImage = UI_GetUIComponentFromImage(puntero, archivo)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetUIComponentFromImage de Cls_DDEx.cls")
+End Function
 
+Friend Function GetUI() As Cls_DDExUI
+    If UI Is Nothing Then
+        Set UI = New Cls_DDExUI
+        Call UI.SetDDEXPointer(puntero)
+    End If
+    Set GetUI = UI
+End Function

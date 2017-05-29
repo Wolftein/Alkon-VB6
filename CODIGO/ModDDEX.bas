@@ -4,6 +4,14 @@ Option Explicit
 
 Public ddexConfig As DDEXCFG
 
+Public Type tDDEXUICOMPONENT
+    icon As Long
+    hdc As Long
+    BITMAP As Long
+    cursor As Long
+    File As Long
+End Type
+
 Public Type tDDEXEFFECTVALUES
     r As Single
     g As Single
@@ -12,10 +20,10 @@ Public Type tDDEXEFFECTVALUES
 End Type
 
 Public Type tDDEXRGBA
-    a As Byte
-    r As Byte
-    g As Byte
     b As Byte
+    g As Byte
+    r As Byte
+    a As Byte
 End Type
 
 Public Type DDEXLIGHTDRAW
@@ -27,7 +35,7 @@ End Type
 
 
 Public Type DDEXFILEARR
-     FileNum As Long
+     fileNum As Long
      pointer As Long
      size As Long
      FileType As Byte
@@ -445,7 +453,7 @@ End Sub
 Public Sub DDEXLoad(hwnd As Long)
 On Error GoTo ErrHandler
   
-  If Not MainDDEX.Iniciar(hwnd, "Graficos", ddexConfig) Then
+  If Not MainDDEX.InitFromPlugin(ClientSetup.ddexSelectedPlugin, hwnd, "Graficos", ddexConfig) Then
         MsgBox "Error al iniciar video"
         End
     End If
@@ -555,7 +563,7 @@ Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
 On Error GoTo ErrHandler
   
    Set ddex_ = New Cls_DDEx
-   Call ddex_.Iniciar(hwnd, "Graficos", ddexConfig)
+   Call ddex_.InitFromPlugin(ClientSetup.ddexSelectedPlugin, hwnd, "Graficos", ddexConfig)
    Set MakeDefaultDDEx = ddex_
   
   Exit Function
@@ -711,7 +719,7 @@ Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
 On Error GoTo ErrHandler
   
     DDEXProxyFreeBytes
-    If GetImageFromNum(data.FileNum, imageBytes) Then
+    If GetImageFromNum(data.fileNum, imageBytes) Then
         data.FileType = 1
         data.pointer = VarPtr(imageBytes(0))
         data.size = UBound(imageBytes)
@@ -738,7 +746,7 @@ ErrHandler:
 End Sub
 
 
-Public Function GetImageFromNum(ByVal FileNum As Long, ByRef data() As Byte) As Boolean
+Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As Boolean
 '*****************************************************************
 'Author: Loopzer
 'Last Modify Date: 19/01/2015
@@ -748,11 +756,11 @@ On Error GoTo ErrHandler
   
     Dim InfoHead As INFOHEADER
     
-    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", FileNum & ".BMP", InfoHead) Then
+    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".BMP", InfoHead) Then
         'Extract!
         GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
     Else
-        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", FileNum & ".PNG", InfoHead) Then
+        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".PNG", InfoHead) Then
             'Extract!
             GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
         Else

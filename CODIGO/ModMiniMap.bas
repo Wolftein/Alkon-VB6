@@ -81,7 +81,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GenerarMiniMapa de ModMiniMap.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GenerarMiniMapa de ModMiniMap.bas")
 End Sub
 
 Public Sub MiniMapDrawPoint(ByVal X As Byte, ByVal Y As Byte, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte)
@@ -99,7 +99,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MiniMapDrawPoint de ModMiniMap.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MiniMapDrawPoint de ModMiniMap.bas")
 End Sub
 
 Public Sub MiniMapUpdateSizeModifier()
@@ -121,7 +121,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MiniMapUpdateSizeModifier de ModMiniMap.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MiniMapUpdateSizeModifier de ModMiniMap.bas")
 End Sub
 
 Public Sub RenderMiniMap()
@@ -146,7 +146,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderMiniMap de ModMiniMap.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderMiniMap de ModMiniMap.bas")
 End Sub
 
 Public Sub ResetMiniMap()
@@ -164,5 +164,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetMiniMap de ModMiniMap.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetMiniMap de ModMiniMap.bas")
 End Sub

@@ -49,7 +49,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadMenuInfo de modMenues.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadMenuInfo de modMenues.bas")
 End Sub
 
 Public Sub PerformMenuAction(ByVal Action As Byte)
@@ -90,7 +90,7 @@ On Error GoTo ErrHandler
         
         Case eMenuAction.ieRestToggle
             Call WriteRest
-            
+        
         Case eMenuAction.ieBank
             Call WriteBankStart
             
@@ -124,5 +124,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PerformMenuAction de modMenues.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PerformMenuAction de modMenues.bas")
 End Sub

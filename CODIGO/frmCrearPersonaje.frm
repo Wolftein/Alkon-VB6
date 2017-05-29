@@ -943,7 +943,7 @@ On Error GoTo ErrHandler
     
     Call LoadHelp
     
-    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
+    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
     Dir = SOUTH
     
     Cargando = False
@@ -1049,25 +1049,25 @@ End Sub
 Private Sub CargarCombos()
 On Error GoTo ErrHandler
   
-    Dim I As Integer
+    Dim i As Integer
     
     lstProfesion.Clear
     
-    For I = LBound(ListaClases) To NroClases
-        lstProfesion.AddItem ListaClases(I)
-    Next I
+    For i = LBound(ListaClases) To NroClases
+        lstProfesion.AddItem ListaClases(i)
+    Next i
     
     lstHogar.Clear
     
-    For I = LBound(Ciudades()) To UBound(Ciudades())
-        lstHogar.AddItem Ciudades(I)
-    Next I
+    For i = LBound(Ciudades()) To UBound(Ciudades())
+        lstHogar.AddItem Ciudades(i)
+    Next i
     
     lstRaza.Clear
     
-    For I = LBound(ListaRazas()) To NroRazas
-        lstRaza.AddItem ListaRazas(I)
-    Next I
+    For i = LBound(ListaRazas()) To NroRazas
+        lstRaza.AddItem ListaRazas(i)
+    Next i
     
   
   Exit Sub
@@ -1198,7 +1198,7 @@ Private Sub imgCrear_Click()
 
 On Error GoTo ErrHandler
   
-    Dim I As Integer
+    Dim i As Integer
     Dim CharAscii As Byte
     
     UserName = complexNameToSimple(txtNombre.text, True)
@@ -1471,11 +1471,25 @@ On Error GoTo ErrHandler
     Static Frame As Byte
     
     If currentGrh = 0 Then Exit Sub
+    Dim i   As Long
+    MainDDEX.MasterLight 150, 150, 150
+    MainDDEX.ResetLights
+    MainDDEX.RemoveScreenEffect -1
+    MainDDEX.LimpiarPantalla
+    UpdateHeadSelection
+    
     UserHead = CheckCabeza(UserHead)
     
     Frame = Frame + 1
     If Frame >= GrhData(currentGrh).NumFrames Then Frame = 1
-    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
+    'Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
+    
+    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 200, 200, 0)
+    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 232, 200, 0)
+    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 200, 232, 0)
+    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 232, 232, 0)
+    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 200, 264, 0)
+    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 232, 264, 0)
     
     Grh = GrhData(currentGrh).Frames(Frame)
     
@@ -1485,10 +1499,11 @@ On Error GoTo ErrHandler
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPj.Width / 2 - .pixelWidth / 2
-        Y = (picPj.Height - .pixelHeight) - 5
+        X = picPJ.Width / 2 - .pixelWidth / 2
+        Y = (picPJ.Height - .pixelHeight) - 5
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        'Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
+        Call MainDDEX.DBGrafico(.FileNum, 200 + X, 200 + Y, SR)
         Y = Y + .pixelHeight
     End With
     
@@ -1500,11 +1515,44 @@ On Error GoTo ErrHandler
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPj.Width / 2 - .pixelWidth / 2
+        X = picPJ.Width / 2 - .pixelWidth / 2
         Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        'Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
+        Call MainDDEX.DBGrafico(.FileNum, 200 + X, 200 + Y, SR)
     End With
+    
+    Dim source As RECT
+    Dim dest As RECT
+    
+    source.Left = 200
+    source.Top = 200
+    source.Bottom = 200 + picPJ.Height
+    source.Right = 200 + picPJ.Width
+      
+    dest.Left = 0
+    dest.Top = 0
+    dest.Bottom = picPJ.Height
+    dest.Right = picPJ.Width
+        
+      
+    MainDDEX.DibujarScreen
+    MainDDEX.MostrarPantalla
+    MainDDEX.MostrarPantallaEx source, dest, picPJ.hwnd
+       
+    For i = 0 To picHead.Count - 1
+        dest.Left = 0
+        dest.Top = 0
+        dest.Bottom = picHead(i).Height
+        dest.Right = picHead(i).Width
+        
+        source.Left = 30 * i
+        source.Top = 0
+        source.Bottom = picHead(i).Height
+        source.Right = source.Left + picHead(i).Width
+        
+        MainDDEX.MostrarPantallaEx source, dest, picHead(i).hwnd
+    Next
   
   Exit Sub
   
@@ -1521,7 +1569,7 @@ On Error GoTo ErrHandler
     Dim X As Long
     Dim Y As Long
     
-    Call DrawImageInPicture(picHead(PicIndex), Me.Picture, 0, 0, , , picHead(PicIndex).Left, picHead(PicIndex).Top)
+    'Call DrawImageInPicture(picHead(PicIndex), Me.Picture, 0, 0, , , picHead(PicIndex).Left, picHead(PicIndex).Top)
     
     Grh = HeadData(Head).Head(Dir).GrhIndex
 
@@ -1534,7 +1582,8 @@ On Error GoTo ErrHandler
         X = picHead(PicIndex).Width / 2 - .pixelWidth / 2
         Y = 1
         
-        Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, X, Y, Grh, SR, vbBlack)
+        'Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, X, Y, Grh, SR, vbBlack)
+        Call MainDDEX.DBGrafico(.FileNum, (PicIndex * 30) + X, 1, SR)
     End With
     
   
@@ -1850,7 +1899,7 @@ Private Sub UpdateRazaMod()
 On Error GoTo ErrHandler
   
     Dim SelRaza As Integer
-    Dim I As Integer
+    Dim i As Integer
        
    SelRaza = lstRaza.ListIndex + 1
    
@@ -1976,7 +2025,7 @@ Private Sub LoadCharInfo()
 On Error GoTo ErrHandler
   
     Dim SearchVar As String
-    Dim I As Integer
+    Dim i As Integer
     
     NroRazas = UBound(ListaRazas())
     NroClases = UBound(ListaClases())
@@ -1985,9 +2034,9 @@ On Error GoTo ErrHandler
     ReDim ModClase(1 To NroClases)
     
     'Modificadores de Clase
-    For I = 1 To NroClases
-        With ModClase(I)
-            SearchVar = ListaClases(I)
+    For i = 1 To NroClases
+        With ModClase(i)
+            SearchVar = ListaClases(i)
             
             .Evasion = Val(GetVar(IniPath & "CharInfo.dat", "MODEVASION", SearchVar))
             .AtaqueArmas = Val(GetVar(IniPath & "CharInfo.dat", "MODATAQUEARMAS", SearchVar))
@@ -1999,12 +2048,12 @@ On Error GoTo ErrHandler
             .Magia = Val(GetVar(IniPath & "CharInfo.dat", "MODMAGIA", SearchVar))
             .Vida = Val(GetVar(IniPath & "CharInfo.dat", "MODVIDA", SearchVar))
         End With
-    Next I
+    Next i
     
     'Modificadores de Raza
-    For I = 1 To NroRazas
-        With ModRaza(I)
-            SearchVar = Replace(ListaRazas(I), " ", "")
+    For i = 1 To NroRazas
+        With ModRaza(i)
+            SearchVar = Replace(ListaRazas(i), " ", "")
         
             .Fuerza = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Fuerza"))
             .Agilidad = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Agilidad"))
@@ -2012,7 +2061,7 @@ On Error GoTo ErrHandler
             .Carisma = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Carisma"))
             .Constitucion = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Constitucion"))
         End With
-    Next I
+    Next i
 
   
   Exit Sub

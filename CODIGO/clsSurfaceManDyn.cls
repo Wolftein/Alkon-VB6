@@ -45,7 +45,7 @@ Option Explicit
 
 'Inherit from the surface manager
 Implements clsSurfaceManager
-
+Private Const SRCCOPY = &HCC0020        ' (DWORD) dest = origen
 Private Const BYTES_PER_MB As Long = 1048576                        '1Mb = 1024 Kb = 1024 * 1024 bytes = 1048576 bytes
 Private Const MIN_MEMORY_TO_USE As Long = 4 * BYTES_PER_MB          '4 Mb
 Private Const DEFAULT_MEMORY_TO_USE As Long = 16 * BYTES_PER_MB     '16 Mb
@@ -80,6 +80,19 @@ Private Declare Function GetTickCount Lib "kernel32" () As Long
 'Private Const DIB_PAL_COLORS As Long = 1
 Private Const DIB_RGB_COLORS As Long = 0
 
+Private Type BITMAP '24 bytes
+        bmType As Long
+        bmWidth As Long
+        bmHeight As Long
+        bmWidthBytes As Long
+        bmPlanes As Integer
+        bmBitsPixel As Integer
+        bmBits As Long
+End Type
+
+Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal X As Long, ByVal Y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, ByVal ySrc As Long, ByVal dwRop As Long) As Long
+
+Private Declare Function GetObjectGDI Lib "gdi32" Alias "GetObjectA" (ByVal hObject As Long, ByVal nCount As Long, ByRef lpObject As Any) As Long
 
 Private Declare Function SetDIBitsToDevice Lib "GDI32.dll" _
     (ByVal hdc As Long, ByVal XDest As Long, ByVal YDest As Long, _
@@ -101,7 +114,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsSurfaceManDyn.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsSurfaceManDyn.cls")
 End Sub
 
 Private Sub Class_Terminate()
@@ -130,7 +143,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsSurfaceManDyn.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsSurfaceManDyn.cls")
 End Sub
 
 Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMemory As Boolean, ByVal graphicPath As String, Optional ByVal maxMemoryUsageInMb As Long = -1)
@@ -158,7 +171,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub clsSurfaceManager_Initialize de clsSurfaceManDyn.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub clsSurfaceManager_Initialize de clsSurfaceManDyn.cls")
 End Sub
 
 Private Property Get clsSurfaceManager_Surface(ByVal fileIndex As Long) As DirectDrawSurface7
@@ -197,14 +210,16 @@ On Error GoTo ErrHandler
     Dim ddsd As DDSURFACEDESC2
     Dim ddck As DDCOLORKEY
     Dim data() As Byte
-    Dim bmpInfo As BITMAPINFO
+    Dim bmpInfo As BITMAP
+    Dim bltRect As RECT
     Dim sDC As Long
-    
+    Dim component As tDDEXUICOMPONENT
+    Dim bmp As BITMAP
+    Dim r As Long
+    component = MainDDEX.GetUI().GetUIComponentFromImage(fileIndex)
     'get Bitmap
-    Dim fileName As String
+    r = GetObjectGDI(component.BITMAP, 24, bmp)
     
-    Call Get_Bitmap(ResourcePath, CStr(fileIndex) & ".BMP", bmpInfo, data)
-
     'Set up the surface desc
     ddsd.lFlags = DDSD_CAPS Or DDSD_HEIGHT Or DDSD_WIDTH
     If useVideoMemory Then
@@ -212,9 +227,9 @@ On Error GoTo ErrHandler
     Else
         ddsd.ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
     End If
-    ddsd.lWidth = bmpInfo.bmiHeader.biWidth
-    ddsd.lHeight = bmpInfo.bmiHeader.biHeight
-        
+    ddsd.lWidth = bmp.bmWidth
+    ddsd.lHeight = bmp.bmHeight
+
     With newSurface
         .fileIndex = fileIndex
         
@@ -226,7 +241,7 @@ On Error GoTo ErrHandler
         
         sDC = .Surface.GetDC
         
-        Call SetDIBitsToDevice(sDC, 0, 0, bmpInfo.bmiHeader.biWidth, bmpInfo.bmiHeader.biHeight, 0, 0, 0, bmpInfo.bmiHeader.biHeight, data(0), bmpInfo, DIB_RGB_COLORS)
+        BitBlt sDC, 0, 0, ddsd.lWidth, ddsd.lHeight, component.hdc, 0, 0, SRCCOPY
         
         Call .Surface.ReleaseDC(sDC)
         
@@ -339,5 +354,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RemoveLRU de clsSurfaceManDyn.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RemoveLRU de clsSurfaceManDyn.cls")
 End Function

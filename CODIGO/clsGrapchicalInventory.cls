@@ -368,6 +368,12 @@ Public Property Get Equipped(ByVal slot As Byte) As Boolean
     Equipped = Inventory(slot).Equipped
 End Property
 
+Public Property Get canUse(ByVal indexSlot As Byte) As Boolean
+'Autor: G Toyz
+'Fecha: 5/17 (mm/aa)
+    canUse = Inventory(indexSlot).canUse
+End Property
+
 Public Property Get MaxObjs() As Byte
 '***************************************************
 'Author: Torres Patricio (Pato)
@@ -473,7 +479,7 @@ On Error GoTo ErrHandler
 
     Dim slot As Long
     For slot = 1 To Me.MaxObjs
-        Call SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0)
+        Call SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0, True)
     Next slot
 
   
@@ -486,7 +492,7 @@ End Sub
 Public Sub SetItem(ByVal slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
     ByVal eGrhIndex As Integer, ByVal eObjType As Integer, ByVal eMaxHit As Integer, ByVal eMinHit As Integer, _
     ByVal MaxDef As Integer, ByVal MinDef As Integer, ByVal eValor As Single, ByVal eName As String, _
-    ByVal MaxAmount As Long)
+    ByVal MaxAmount As Long, ByVal canUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/04/06
@@ -509,6 +515,7 @@ On Error GoTo ErrHandler
         .OBJType = eObjType
         .Valor = eValor
         .MaxAmount = MaxAmount
+        .canUse = canUse
     End With
     
     'If InventoryWindow.Visible = False Then InventoryWindow.Visible = True
@@ -608,11 +615,16 @@ On Error GoTo ErrHandler
                 .Right = .Left + ownTilePixelWidth
                 .Bottom = .Top + ownTilePixelHeight
             End With
-            
+                        
+            If Not Inventory(loopc).canUse Then
+                Call DDex.SetDrawEffect(RENDER_EFFECTS.REDSCALE)
+            End If
             'Render the item grh and the amount
             'InvSurface.SetForeColor vbWhite
             'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
             DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).FileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
+            
+            Call DDex.SetDrawEffect(RENDER_EFFECTS.Custom)
             
             'InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, Inventory(loopc).Amount, False
             If Inventory(loopc).Amount > 0 Then DDex.DBTexto Inventory(loopc).Amount, destRect.Left + startdX / 2, destRect.Top + startdY / 2, DDEXColors.White, invFont
@@ -770,8 +782,10 @@ Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As 
     Dim TempItem As Integer
 On Error GoTo ErrHandler
   
-    Dim utilEx As Cls_UtilEx
-    Dim bb() As Byte
+    Dim UI As Cls_DDExUI
+    
+    Set UI = MainDDEX.GetUI()
+    
     Me.DragFinish
         InventoryWindow_MouseUp MouseButtonConstants.vbLeftButton, 0, X, Y
         If Button = vbRightButton Then
@@ -783,13 +797,11 @@ On Error GoTo ErrHandler
             If DragAllowed(TempItem) Then
                 slotDragged = TempItem
                 isDraging = True
-               Set utilEx = New Cls_UtilEx
-               Set LastDragDrop = Me
+                Set LastDragDrop = Me
                
-               Call GetImageFromNum(GrhData(Inventory(slotDragged).GrhIndex).FileNum, bb)
-                Set curIcon = utilEx.ByteArrayToIcon(bb())
-                 Set InventoryWindow.DragIcon = curIcon
-                 InventoryWindow.Drag
+                Set curIcon = UI.GetImageAsStdPicture(GrhData(Inventory(slotDragged).GrhIndex).fileNum)
+                Set InventoryWindow.DragIcon = curIcon
+                InventoryWindow.Drag
             End If
     End If
   
@@ -1075,7 +1087,7 @@ On Error GoTo ErrHandler
 '24/08/14: Optional arguments: moveType and dropInventoryL. (D'Artagnan)
 '***************************************************
     Set DDex = New Cls_DDEx
-    DDex.Iniciar InvPic.hwnd, "Graficos", ddexConfig
+    Call DDex.InitFromPlugin(ClientSetup.ddexSelectedPlugin, InvPic.hwnd, "Graficos", ddexConfig)
         
     Set InventoryWindow = InvPic
     ValueFormated = FormatValue

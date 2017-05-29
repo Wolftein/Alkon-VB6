@@ -724,15 +724,11 @@ On Error GoTo ErrHandler
     DR.Right = 32
     DR.Bottom = 32
     
-    Dim utilEx As Cls_UtilEx
-    Dim bb() As Byte
+    Dim UI As Cls_DDExUI
     
-    Set utilEx = New Cls_UtilEx
+    Set UI = MainDDEX.GetUI()
                
-    Call GetImageFromNum(GrhData(GrhIndex).FileNum, bb)
-    Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
-                 
-
+    Set Pic.Picture = UI.GetImageAsStdPicture(GrhData(GrhIndex).fileNum)
   
   Exit Sub
   
@@ -766,7 +762,7 @@ For I = 1 To MAX_LIST_ITEMS
             
              ' Inventariode lingotes
             For a = 1 To UBound(.CraftItem)
-                Call InvLingosHerreria(I).SetItem(a, 0, .CraftItem(a).Amount, 0, clsObjs.GetValue("OBJ" & .CraftItem(a).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & .CraftItem(a).ObjIndex, "Name"), 0)
+                Call InvLingosHerreria(I).SetItem(a, 0, .CraftItem(a).Amount, 0, clsObjs.GetValue("OBJ" & .CraftItem(a).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & .CraftItem(a).ObjIndex, "Name"), 0, True)
             Next a
         End With
     End If

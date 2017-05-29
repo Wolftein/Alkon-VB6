@@ -1199,17 +1199,21 @@ On Error GoTo ErrHandler
     
     'Load ao.dat config file
     Call LoadClientSetup
+    Call GameIni.LoadUserConfig
     
     'Set the initial friends arrays to avoid errors.
     ReDim Amigos(1 To 1) As tAmigos
     ReDim AmigosPendientes(1 To 1) As tAmigos
     ReDim AmigosSolicitados(1 To 1) As tAmigos
     
-    If ClientSetup.bDinamic Then
-        Set SurfaceDB = New clsSurfaceManDyn
-    Else
-        Set SurfaceDB = New clsSurfaceManStatic
-    End If
+    ' The surface manager will be always dynamic.
+    Set SurfaceDB = New clsSurfaceManDyn
+    
+    'If ClientSetup.bDinamic Then
+    '    Set SurfaceDB = New clsSurfaceManDyn
+    'Else
+    '    Set SurfaceDB = New clsSurfaceManStatic
+    'End If
  
 #If Testeo = 0 Then
     If FindPreviousInstance Then
@@ -1764,6 +1768,7 @@ Error:
     End If
 End Sub
 
+
 Private Sub LoadClientSetup()
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -1786,20 +1791,20 @@ On Error GoTo ErrHandler
         ClientSetup.bDinamic = True
 
     End If
-    
-    If ClientSetup.ddexConfigured = False Then
-        'ddexConfig.api = API_grafica.DX9
-        'ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_D
-        'ddexConfig.Modo = Modo.DX9_SOF
-        'ddexConfig.MODO2 = MODO2.DX9_VS
         
-        ClientSetup.ddexConfig.api = API_grafica.DX9
-        ClientSetup.ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_A
-        ClientSetup.ddexConfig.Modo = Modo.DX9_HARD
-        ClientSetup.ddexConfig.MODO2 = MODO2.DX9_VH
-        ClientSetup.ddexConfig.vsync = True
-        ClientSetup.ddexConfigured = True
-    End If
+    'If ClientSetup.ddexConfigured = False Then
+    '    ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
+    '    ClientSetup.ddexConfig.api = API_grafica.DX9
+    '    ClientSetup.ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_A
+    '    ClientSetup.ddexConfig.Modo = Modo.DX9_HARD
+    '    ClientSetup.ddexConfig.MODO2 = MODO2.DX9_VH
+    '    ClientSetup.ddexConfig.vsync = True
+    '    ClientSetup.ddexConfigured = True
+    'End If
+    
+    'If ClientSetup.ddexSelectedPlugin = "" Then
+    '    ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
+    'End If
     
     NoRes = ClientSetup.bNoRes
     
@@ -1815,6 +1820,7 @@ On Error GoTo ErrHandler
     DialogosClanes.CantidadDialogos = ClientSetup.bCantMsgs
     
     rightClickActivated = Not ClientSetup.bRightClick
+    
   
   Exit Sub
   
