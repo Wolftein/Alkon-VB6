@@ -1532,9 +1532,10 @@ On Error GoTo ErrHandler
                         Case ConstantesItems.SerruchoCarpintero, ConstantesItems.SerruchoCarpinteroNW
                             
                             ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = objIndex Then
-                                Call EnivarObjConstruibles(userIndex)
-                                Call WriteShowCarpenterForm(userIndex)
+                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
+                                Call InitCraftStation(UserIndex, eCraftingStation.Carpinteria)
+                                'Call EnivarObjConstruibles(UserIndex)
+                                'Call WriteShowCarpenterForm(UserIndex)
                             Else
                                 Call WriteConsoleMsg(userIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If

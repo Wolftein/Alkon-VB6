@@ -2301,9 +2301,6 @@ Public FX() As FXdata
 Public SpawnList() As tCriaturasEntrenador
 Public LevelSkill(1 To 50) As LevelSkill
 Public ForbidenNames() As String
-Public ArmasHerrero() As Integer
-Public ArmadurasHerrero() As Integer
-Public ObjCarpintero() As Integer
 Public MD5s() As String
 Public BanIps As Collection
 Public Parties(1 To MAX_PARTIES) As clsParty

@@ -800,57 +800,57 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GrabarMapa de FileIO.bas")
 End Sub
 
-Sub LoadArmasHerreria()
+'Sub LoadArmasHerreria()
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+'On Error GoTo ErrHandler
   
 
-    Dim N As Integer, lc As Integer
+'    Dim N As Integer, lc As Integer
     
-    N = Val(GetVar(DatPath & "ArmasHerrero.dat", "INIT", "NumArmas"))
+'    N = Val(GetVar(DatPath & "ArmasHerrero.dat", "INIT", "NumArmas"))
     
-    ReDim Preserve ArmasHerrero(1 To N) As Integer
+'    ReDim Preserve ArmasHerrero(1 To N) As Integer
     
-    For lc = 1 To N
-        ArmasHerrero(lc) = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & lc, "Index"))
-    Next lc
+'    For lc = 1 To N
+'        ArmasHerrero(lc) = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & lc, "Index"))
+'    Next lc
 
   
-  Exit Sub
+'  Exit Sub
   
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmasHerreria de FileIO.bas")
-End Sub
+'ErrHandler:
+'  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmasHerreria de FileIO.bas")
+'End Sub
 
-Sub LoadArmadurasHerreria()
+'Sub LoadArmadurasHerreria()
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+'On Error GoTo ErrHandler
   
 
-    Dim N As Integer, lc As Integer
+'    Dim N As Integer, lc As Integer
     
-    N = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "INIT", "NumArmaduras"))
+'    N = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "INIT", "NumArmaduras"))
     
-    ReDim Preserve ArmadurasHerrero(1 To N) As Integer
+'    ReDim Preserve ArmadurasHerrero(1 To N) As Integer
     
-    For lc = 1 To N
-        ArmadurasHerrero(lc) = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & lc, "Index"))
-    Next lc
+'    For lc = 1 To N
+'        ArmadurasHerrero(lc) = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & lc, "Index"))
+'    Next lc
 
   
-  Exit Sub
+'  Exit Sub
   
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasHerreria de FileIO.bas")
-End Sub
+'ErrHandler:
+'  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasHerreria de FileIO.bas")
+'End Sub
 
 Sub LoadBalance()
 '***************************************************
@@ -953,31 +953,31 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadBalance de FileIO.bas")
 End Sub
 
-Sub LoadObjCarpintero()
+'Sub LoadObjCarpintero()
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+'On Error GoTo ErrHandler
   
 
-    Dim N As Integer, lc As Integer
+'    Dim N As Integer, lc As Integer
     
-    N = Val(GetVar(DatPath & "ObjCarpintero.dat", "INIT", "NumObjs"))
+'    N = Val(GetVar(DatPath & "ObjCarpintero.dat", "INIT", "NumObjs"))
     
-    ReDim Preserve ObjCarpintero(1 To N) As Integer
+'    ReDim Preserve ObjCarpintero(1 To N) As Integer
     
-    For lc = 1 To N
-        ObjCarpintero(lc) = Val(GetVar(DatPath & "ObjCarpintero.dat", "Obj" & lc, "Index"))
-    Next lc
+'    For lc = 1 To N
+'        ObjCarpintero(lc) = Val(GetVar(DatPath & "ObjCarpintero.dat", "Obj" & lc, "Index"))
+'    Next lc
 
   
-  Exit Sub
+'  Exit Sub
   
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
-End Sub
+'ErrHandler:
+'  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
+'End Sub
 
 
 

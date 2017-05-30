@@ -223,6 +223,8 @@ Private Enum ServerPacketID
     
     StartPresentEffect
     
+    BlacksmithUpgrades
+    CarpenterUpgrades
 End Enum
 
 Private Enum ClientPacketID
@@ -417,6 +419,8 @@ Private Enum ClientPacketID
     LeaveChat
     WrongChat
     ChangeProfileName
+    
+    CraftItem
 End Enum
 #End If
  
@@ -1065,6 +1069,9 @@ On Error Resume Next
         Case ClientPacketID.ChangeProfileName
             Call HandleChangeProfileName(UserIndex)
 
+        Case ClientPacketID.CraftItem
+            Call HandleCraftItem(UserIndex)
+            
 #If SeguridadAlkon Then
         Case Else
             Call HandleIncomingDataEx(UserIndex)
@@ -3476,7 +3483,7 @@ On Error GoTo ErrHandler
         If ObjData(Item).SkHerreria = 0 Then Exit Sub
         
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-        Call HerreroConstruirItem(UserIndex, Item)
+        Call PuedeConstruir(UserIndex, 1, Item)
     End With
   
   Exit Sub
@@ -3516,7 +3523,7 @@ On Error GoTo ErrHandler
         If ObjData(Item).SkCarpinteria = 0 Then Exit Sub
         
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-        Call CarpinteroConstruirItem(UserIndex, Item)
+        Call PuedeConstruir(UserIndex, 3, Item)
     End With
   
   Exit Sub
@@ -3845,9 +3852,9 @@ On Error GoTo ErrHandler
                 'Target wehatever is in that tile
                 
                 If CanBlacksmith(UserIndex) Then
-                    Call EnivarArmasConstruibles(UserIndex)
-                    Call EnivarArmadurasConstruibles(UserIndex)
-                    Call WriteShowBlacksmithForm(UserIndex)
+                    Call InitCraftStation(UserIndex, eCraftingStation.Herreria)
+                    'Call EnivarArmadurasConstruibles(UserIndex)
+                    'Call WriteShowBlacksmithForm(UserIndex)
                 End If
         End Select
     End With
@@ -9410,7 +9417,7 @@ On Error GoTo ErrHandler
         If Not TieneObjetos(ItemIndex, 1, UserIndex) Then Exit Sub
         
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-        Call DoUpgrade(UserIndex, ItemIndex)
+        'Call DoUpgrade(UserIndex, ItemIndex)
     End With
   
   Exit Sub
@@ -18654,13 +18661,16 @@ Public Sub WriteBlacksmithWeapons(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/15/2008 (NicoNZ) Habia un error al fijarse los skills del personaje
+'                   01/04/2017: Anagrama - Modificada la lógica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
 'Writes the "BlacksmithWeapons" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
     Dim I As Long
+    Dim a As Byte
     Dim Obj As ObjData
     Dim validIndexes() As Integer
     Dim Count As Integer
+    Dim RecipeIndex As Integer
     
     ReDim validIndexes(1 To UBound(ArmasHerrero()))
     
@@ -18668,11 +18678,16 @@ On Error GoTo ErrHandler
         Call .WriteByte(ServerPacketID.BlacksmithWeapons)
         
         For I = 1 To UBound(ArmasHerrero())
-            ' Can the user create this object? If so add it to the list....
-            If ObjData(ArmasHerrero(I)).SkHerreria <= _
-               Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                Count = Count + 1
-                validIndexes(Count) = I
+            If ArmasHerrero(I).RecipeIndex > 0 And ArmasHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+                ' Can the user create this object? If so add it to the list....
+                If ArmasHerrero(I).BlacksmithSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                    If ArmasHerrero(I).CarpenterSkillNeeded <= _
+                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                            Count = Count + 1
+                            validIndexes(Count) = I
+                    End If
+                End If
             End If
         Next I
         
@@ -18681,14 +18696,13 @@ On Error GoTo ErrHandler
         
         ' Write the needed data of each object
         For I = 1 To Count
-            Obj = ObjData(ArmasHerrero(validIndexes(I)))
-            Call .WriteASCIIString(Obj.Name)
-            Call .WriteInteger(Obj.GrhIndex)
-            Call .WriteInteger(Obj.LingH)
-            Call .WriteInteger(Obj.LingP)
-            Call .WriteInteger(Obj.LingO)
-            Call .WriteInteger(ArmasHerrero(validIndexes(I)))
-            Call .WriteInteger(Obj.Upgrade)
+            RecipeIndex = ArmasHerrero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
+            Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
+            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
+            Next a
         Next I
     End With
 Exit Sub
@@ -18710,13 +18724,16 @@ Public Sub WriteBlacksmithArmors(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/15/2008 (NicoNZ) Habia un error al fijarse los skills del personaje
+'                   01/04/2017: Anagrama - Modificada la lógica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
 'Writes the "BlacksmithArmors" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
     Dim I As Long
+    Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
     Dim Count As Integer
+    Dim RecipeIndex As Integer
     
     ReDim validIndexes(1 To UBound(ArmadurasHerrero()))
     
@@ -18724,11 +18741,16 @@ On Error GoTo ErrHandler
         Call .WriteByte(ServerPacketID.BlacksmithArmors)
         
         For I = 1 To UBound(ArmadurasHerrero())
-            ' Can the user create this object? If so add it to the list....
-            If ObjData(ArmadurasHerrero(I)).SkHerreria <= _
-               Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                Count = Count + 1
-                validIndexes(Count) = I
+            If ArmadurasHerrero(I).RecipeIndex > 0 And ArmadurasHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+                ' Can the user create this object? If so add it to the list....
+                If ArmadurasHerrero(I).BlacksmithSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                    If ArmadurasHerrero(I).CarpenterSkillNeeded <= _
+                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                            Count = Count + 1
+                            validIndexes(Count) = I
+                    End If
+                End If
             End If
         Next I
         
@@ -18737,14 +18759,13 @@ On Error GoTo ErrHandler
         
         ' Write the needed data of each object
         For I = 1 To Count
-            Obj = ObjData(ArmadurasHerrero(validIndexes(I)))
-            Call .WriteASCIIString(Obj.Name)
-            Call .WriteInteger(Obj.GrhIndex)
-            Call .WriteInteger(Obj.LingH)
-            Call .WriteInteger(Obj.LingP)
-            Call .WriteInteger(Obj.LingO)
-            Call .WriteInteger(ArmadurasHerrero(validIndexes(I)))
-            Call .WriteInteger(Obj.Upgrade)
+            RecipeIndex = ArmadurasHerrero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
+            Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
+            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
+            Next a
         Next I
     End With
 Exit Sub
@@ -18766,13 +18787,16 @@ Public Sub WriteCarpenterObjects(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
+'                   01/04/2017: Anagrama - Modificada la lógica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
 'Writes the "CarpenterObjects" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
     Dim I As Long
+    Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
     Dim Count As Integer
+    Dim RecipeIndex As Integer
     
     ReDim validIndexes(1 To UBound(ObjCarpintero()))
     
@@ -18780,11 +18804,16 @@ On Error GoTo ErrHandler
         Call .WriteByte(ServerPacketID.CarpenterObjects)
         
         For I = 1 To UBound(ObjCarpintero())
-            ' Can the user create this object? If so add it to the list....
-            If ObjData(ObjCarpintero(I)).SkCarpinteria <= _
-               GetSkills(UserIndex, eSkill.Carpinteria) \ ModCarpinteria(UserList(UserIndex).clase) Then
-                Count = Count + 1
-                validIndexes(Count) = I
+            If ObjCarpintero(I).RecipeIndex > 0 And ObjCarpintero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+                ' Can the user create this object? If so add it to the list....
+                If ObjCarpintero(I).BlacksmithSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                    If ObjCarpintero(I).CarpenterSkillNeeded <= _
+                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                            Count = Count + 1
+                            validIndexes(Count) = I
+                    End If
+                End If
             End If
         Next I
         
@@ -18793,13 +18822,13 @@ On Error GoTo ErrHandler
         
         ' Write the needed data of each object
         For I = 1 To Count
-            Obj = ObjData(ObjCarpintero(validIndexes(I)))
-            Call .WriteASCIIString(Obj.Name)
-            Call .WriteInteger(Obj.GrhIndex)
-            Call .WriteInteger(Obj.Madera)
-            Call .WriteInteger(Obj.MaderaElfica)
-            Call .WriteInteger(ObjCarpintero(validIndexes(I)))
-            Call .WriteInteger(Obj.Upgrade)
+            RecipeIndex = ObjCarpintero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
+            Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
+            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
+            Next a
         Next I
     End With
 Exit Sub
@@ -25423,5 +25452,152 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareStartEffect de Protocol.bas")
 End Sub
+
+Private Sub HandleCraftItem(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 06/04/2017
+'Recibe la petición para fabricar un item y su estación de trabajo correspondiente.
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+  
+    With UserList(UserIndex).incomingData
+        'Remove packet ID
+        Call .ReadByte
+        
+        Dim Station As Byte
+        Dim StationIndex As Integer
+        
+        Station = .ReadByte()
+        StationIndex = .ReadInteger()
+
+        If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
+        
+        Call PuedeConstruir(UserIndex, Station, StationIndex)
+    End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftItem de Protocol.bas")
+End Sub
+
+Public Sub WriteBlacksmithUpgrades(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Envia mejoras de herrero.
+'***************************************************
+On Error GoTo ErrHandler
+    Dim I As Long
+    Dim a As Integer
+    Dim Obj As ObjData
+    Dim validIndexes() As Integer
+    Dim Count As Integer
+    Dim RecipeIndex As Integer
+    
+    ReDim validIndexes(1 To UBound(UpgradeHerrero()))
+    
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.BlacksmithUpgrades)
+        
+        For I = 1 To UBound(UpgradeHerrero())
+            If UpgradeHerrero(I).RecipeIndex > 0 And UpgradeHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+                ' Can the user create this object? If so add it to the list....
+                If UpgradeHerrero(I).BlacksmithSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                    If UpgradeHerrero(I).CarpenterSkillNeeded <= _
+                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                            Count = Count + 1
+                            validIndexes(Count) = I
+                    End If
+                End If
+            End If
+        Next I
+        
+        ' Write the number of objects in the list
+        Call .WriteInteger(Count)
+        
+        ' Write the needed data of each object
+        For I = 1 To Count
+            RecipeIndex = UpgradeHerrero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
+            Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
+            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
+            Next a
+        Next I
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteCarpenterUpgrades(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 05/04/2017
+'05/04/2017: Anagrama - Envia mejoras de carpintero.
+'***************************************************
+On Error GoTo ErrHandler
+    Dim I As Long
+    Dim a As Integer
+    Dim Obj As ObjData
+    Dim validIndexes() As Integer
+    Dim Count As Integer
+    Dim RecipeIndex As Integer
+    
+    ReDim validIndexes(1 To UBound(UpgradeCarpintero()))
+    
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.CarpenterUpgrades)
+        
+        For I = 1 To UBound(UpgradeCarpintero())
+            If UpgradeCarpintero(I).RecipeIndex > 0 And UpgradeCarpintero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+                ' Can the user create this object? If so add it to the list....
+                If UpgradeCarpintero(I).BlacksmithSkillNeeded <= _
+                    Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+                    If UpgradeCarpintero(I).CarpenterSkillNeeded <= _
+                        Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+                            Count = Count + 1
+                            validIndexes(Count) = I
+                    End If
+                End If
+            End If
+        Next I
+        
+        ' Write the number of objects in the list
+        Call .WriteInteger(Count)
+        
+        ' Write the needed data of each object
+        For I = 1 To Count
+            RecipeIndex = UpgradeCarpintero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
+            Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
+            For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
+                Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
+            Next a
+        Next I
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
 
 
