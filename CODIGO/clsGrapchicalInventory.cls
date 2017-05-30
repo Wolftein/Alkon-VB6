@@ -35,7 +35,7 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private Declare Function GetDC Lib "user32" (ByVal hwnd As Long) As Long
+Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
 
 Private DDex As Cls_DDEx
 Private curIcon As StdPicture
@@ -492,7 +492,7 @@ End Sub
 Public Sub SetItem(ByVal slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
     ByVal eGrhIndex As Integer, ByVal eObjType As Integer, ByVal eMaxHit As Integer, ByVal eMinHit As Integer, _
     ByVal MaxDef As Integer, ByVal MinDef As Integer, ByVal eValor As Single, ByVal eName As String, _
-    ByVal MaxAmount As Long, ByVal canUse As Boolean)
+    ByVal MaxAmount As Long, Optional ByVal canUse As Boolean = True)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/04/06
@@ -622,7 +622,7 @@ On Error GoTo ErrHandler
             'Render the item grh and the amount
             'InvSurface.SetForeColor vbWhite
             'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
-            DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).FileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
+            DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
             
             Call DDex.SetDrawEffect(RENDER_EFFECTS.Custom)
             
@@ -714,7 +714,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseMove de clsGrapchicalInventory.cls")
 End Sub
-Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -729,7 +729,7 @@ On Error GoTo ErrHandler
             
             
             If InvSelectedItem <= MaxObjs Then
-            If source.hwnd = InventoryWindow.hwnd Then
+            If Source.hwnd = InventoryWindow.hwnd Then
             
                     If nDropSlot <> slotDragged Then
                         InvSelectedItem = nDropSlot
@@ -742,7 +742,7 @@ On Error GoTo ErrHandler
             End If
             If Not dropInventory Is Nothing Then
             
-            If source.hwnd = dropInventory.InventoryWindow.hwnd Then
+            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
                        Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
  End If
  End If
@@ -931,7 +931,7 @@ On Error GoTo ErrHandler
     If Not DragAllowed(nSlot) Then Exit Sub
     
     ' Create item surface.
-    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).FileNum))
+    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).fileNum))
     hdcSurface = Surface.GetDC
     
     ' Load pixel data.
