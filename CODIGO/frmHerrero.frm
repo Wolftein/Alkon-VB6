@@ -576,7 +576,8 @@ On Error GoTo ErrHandler
         
             If UsarMacro Then
                 CantItemsCiclo = Val(cboItemsCiclo.text)
-                MacroBltIndex = ArmasHerrero(ItemIndex).ObjIndex
+                MacroBltIndex = ItemIndex
+                MacroStation = 1
                 frmMain.ActivarMacroTrabajo
             Else
                 ' Que cosntruya el maximo, total si sobra no importa, valida el server
@@ -584,13 +585,14 @@ On Error GoTo ErrHandler
             End If
             
             Call WriteInitCrafting(Val(txtCantItems.text), CantItemsCiclo)
-            Call WriteCraftBlacksmith(ArmasHerrero(ItemIndex).ObjIndex)
+            Call WriteCraftItem(1, ItemIndex)
             
         Case ePestania.ieArmaduras
         
             If UsarMacro Then
                 CantItemsCiclo = Val(cboItemsCiclo.text)
-                MacroBltIndex = ArmadurasHerrero(ItemIndex).ObjIndex
+                MacroBltIndex = ItemIndex
+                MacroStation = 2
                 frmMain.ActivarMacroTrabajo
              Else
                 ' Que cosntruya el maximo, total si sobra no importa, valida el server
@@ -598,10 +600,7 @@ On Error GoTo ErrHandler
             End If
             
             Call WriteInitCrafting(Val(txtCantItems.text), CantItemsCiclo)
-            Call WriteCraftBlacksmith(ArmadurasHerrero(ItemIndex).ObjIndex)
-        
-        Case ePestania.ieMejorar
-            Call WriteItemUpgrade(HerreroMejorar(ItemIndex).ObjIndex)
+            Call WriteCraftItem(2, ItemIndex)
     End Select
     
     CerrarVentana
@@ -741,6 +740,7 @@ Public Sub RenderList(ByVal Inicio As Integer, ByVal Armas As Boolean)
 On Error GoTo ErrHandler
   
 Dim I As Long
+Dim a As Integer
 Dim NumItems As Integer
 Dim ObjHerrero() As tItemsConstruibles
 
@@ -757,13 +757,13 @@ For I = 1 To MAX_LIST_ITEMS
     If I + Inicio <= NumItems Then
         With ObjHerrero(I + Inicio)
             ' Agrego el item
-            Call RenderItem(picItem(I), .GrhIndex)
-            picItem(I).ToolTipText = .Name
+            Call RenderItem(picItem(I), clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex"))
+            picItem(I).ToolTipText = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             
              ' Inventariode lingotes
-            Call InvLingosHerreria(I).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0, True)
-            Call InvLingosHerreria(I).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0, True)
-            Call InvLingosHerreria(I).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0, True)
+            For a = 1 To UBound(.CraftItem)
+                Call InvLingosHerreria(I).SetItem(a, 0, .CraftItem(a).Amount, 0, clsObjs.GetValue("OBJ" & .CraftItem(a).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & .CraftItem(a).ObjIndex, "Name"), 0, True)
+            Next a
         End With
     End If
 Next I
@@ -772,39 +772,6 @@ Next I
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderList de frmHerrero.frm")
-End Sub
-
-Public Sub RenderUpgradeList(ByVal Inicio As Integer)
-On Error GoTo ErrHandler
-  
-Dim I As Long
-Dim NumItems As Integer
-
-NumItems = UBound(HerreroMejorar)
-Inicio = Inicio - 1
-
-For I = 1 To MAX_LIST_ITEMS
-    If I + Inicio <= NumItems Then
-        With HerreroMejorar(I + Inicio)
-            ' Agrego el item
-            Call RenderItem(picItem(I), .GrhIndex)
-            picItem(I).ToolTipText = .Name
-            
-            Call RenderItem(picUpgradeItem(I), .UpgradeGrhIndex)
-            picUpgradeItem(I).ToolTipText = .UpgradeName
-            
-             ' Inventariode lingotes
-            Call InvLingosHerreria(I).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0, True)
-            Call InvLingosHerreria(I).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0, True)
-            Call InvLingosHerreria(I).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0, True)
-        End With
-    End If
-Next I
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderUpgradeList de frmHerrero.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -953,16 +920,6 @@ On Error GoTo ErrHandler
             Call RenderList(1, False)
             
             Armas = False
-            
-        Case ePestania.ieMejorar
-            ' Background
-            Me.Picture = Pestanias(ePestania.ieMejorar)
-            
-            NumItems = UBound(HerreroMejorar)
-            
-            Call HideExtraControls(NumItems, True)
-            
-            Call RenderUpgradeList(1)
     End Select
 
     UltimaPestania = Index
@@ -988,8 +945,6 @@ On Error GoTo ErrHandler
             Call RenderList(I + 1, True)
         Case ePestania.ieArmaduras
             Call RenderList(I + 1, False)
-        Case ePestania.ieMejorar
-            Call RenderUpgradeList(I + 1)
     End Select
   
   Exit Sub

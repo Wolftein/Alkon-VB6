@@ -666,7 +666,8 @@ On Error GoTo ErrHandler
         
             If UsarMacro Then
                 CantItemsCiclo = Val(cboItemsCiclo.text)
-                MacroBltIndex = ObjCarpintero(ItemIndex).ObjIndex
+                MacroBltIndex = ItemIndex
+                MacroStation = 3
                 frmMain.ActivarMacroTrabajo
             Else
                 ' Que cosntruya el maximo, total si sobra no importa, valida el server
@@ -674,10 +675,7 @@ On Error GoTo ErrHandler
             End If
             
             Call WriteInitCrafting(Val(txtCantItems.text), CantItemsCiclo)
-            Call WriteCraftCarpenter(ObjCarpintero(ItemIndex).ObjIndex)
-            
-        Case ePestania.ieMejorar
-            Call WriteItemUpgrade(CarpinteroMejorar(ItemIndex).ObjIndex)
+            Call WriteCraftItem(3, ItemIndex)
     End Select
         
     CerrarVentana
@@ -773,6 +771,7 @@ Public Sub RenderList(ByVal Inicio As Integer)
 On Error GoTo ErrHandler
   
 Dim I As Long
+Dim a As Integer
 Dim NumItems As Integer
 
 NumItems = UBound(ObjCarpintero)
@@ -786,8 +785,9 @@ For I = 1 To MAX_LIST_ITEMS
             picItem(I).ToolTipText = .Name
         
             ' Inventario de leños
-            Call InvMaderasCarpinteria(I).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0, True)
-            Call InvMaderasCarpinteria(I).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0, True)
+            For a = 1 To UBound(.CraftItem)
+                Call InvMaderasCarpinteria(I).SetItem(a, 0, .CraftItem(a).Amount, 0, clsObjs.GetValue("OBJ" & .CraftItem(a).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & .CraftItem(a).ObjIndex, "Name"), 0, True)
+            Next a
         End With
     End If
 Next I
@@ -797,39 +797,6 @@ Next I
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderList de frmCarp.frm")
 End Sub
-
-Public Sub RenderUpgradeList(ByVal Inicio As Integer)
-On Error GoTo ErrHandler
-  
-Dim I As Long
-Dim NumItems As Integer
-
-NumItems = UBound(CarpinteroMejorar)
-Inicio = Inicio - 1
-
-For I = 1 To MAX_LIST_ITEMS
-    If I + Inicio <= NumItems Then
-        With CarpinteroMejorar(I + Inicio)
-            ' Agrego el item
-            Call RenderItem(picItem(I), .GrhIndex)
-            picItem(I).ToolTipText = .Name
-            
-            Call RenderItem(picUpgrade(I), .UpgradeGrhIndex)
-            picUpgrade(I).ToolTipText = .UpgradeName
-        
-            ' Inventario de leños
-            Call InvMaderasCarpinteria(I).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0, True)
-            Call InvMaderasCarpinteria(I).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0, True)
-        End With
-    End If
-Next I
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderUpgradeList de frmCarp.frm")
-End Sub
-
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
@@ -940,8 +907,7 @@ On Error GoTo ErrHandler
             NumItems = UBound(CarpinteroMejorar)
             
             Call HideExtraControls(NumItems, True)
-            
-            Call RenderUpgradeList(1)
+
     End Select
 
     UltimaPestania = Index
@@ -966,8 +932,7 @@ On Error GoTo ErrHandler
     Select Case UltimaPestania
         Case ePestania.ieItems
             Call RenderList(I + 1)
-        Case ePestania.ieMejorar
-            Call RenderUpgradeList(I + 1)
+
     End Select
   
   Exit Sub
