@@ -509,7 +509,7 @@ On Error Resume Next
     PacketID = UserList(UserIndex).incomingData.PeekByte()
     UserList(UserIndex).StringPacketBuffer = PacketID & "-" & UserList(UserIndex).StringPacketBuffer
 
-    If PacketID > 172 Then
+    If PacketID > 173 Then
         Call OutputDebugString("AO: Nick:" & UserList(UserIndex).Name & " - " & UserList(UserIndex).StringPacketBuffer)
         UserList(UserIndex).StringPacketBuffer = ""
     End If
@@ -11231,7 +11231,7 @@ Private Sub HandleForgive(ByVal UserIndex As Integer)
 'Last Modification: 07/06/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 43 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11269,6 +11269,8 @@ On Error GoTo ErrHandler
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
     End With
+    
+    Exit Sub
 
 ErrHandler:
     Dim error As Long
