@@ -88,9 +88,9 @@ On Error GoTo ErrHandler
 
     Call LoadArmasHerrero
     Call LoadArmadurasHerrero
-    Call LoadUpgradeHerrero
+    'Call LoadUpgradeHerrero
     Call LoadObjCarpintero
-    Call LoadUpgradeCarpintero
+    'Call LoadUpgradeCarpintero
     
     Exit Sub
     
@@ -116,10 +116,10 @@ On Error GoTo ErrHandler
 
     For I = 1 To NumRecipes
         With ArmasHerrero(I)
-            .RecipeIndex = Val(GetVar(DatPath & "ArmasHerrero.dat", "Recipe" & I, "RecipeIndex"))
-            .CraftingProbability = Val(GetVar(DatPath & "ArmasHerrero.dat", "Recipe" & I, "CraftingProbability"))
-            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ArmasHerrero.dat", "Recipe" & I, "BlacksmithSkillNeeded"))
-            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ArmasHerrero.dat", "Recipe" & I, "CarpenterSkillNeeded"))
+            .RecipeIndex = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & I, "RecipeIndex"))
+            .CraftingProbability = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & I, "CraftingProbability"))
+            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & I, "BlacksmithSkillNeeded"))
+            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & I, "CarpenterSkillNeeded"))
         End With
     Next I
     
@@ -147,10 +147,10 @@ On Error GoTo ErrHandler
 
     For I = 1 To NumRecipes
         With ArmadurasHerrero(I)
-            .RecipeIndex = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Recipe" & I, "RecipeIndex"))
-            .CraftingProbability = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Recipe" & I, "RecipeIndex"))
-            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Recipe" & I, "RecipeIndex"))
-            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Recipe" & I, "RecipeIndex"))
+            .RecipeIndex = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & I, "RecipeIndex"))
+            .CraftingProbability = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & I, "CraftingProbability"))
+            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & I, "BlacksmithSkillNeeded"))
+            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & I, "CarpenterSkillNeeded"))
         End With
     Next I
     
@@ -209,10 +209,10 @@ On Error GoTo ErrHandler
 
     For I = 1 To NumRecipes
         With ObjCarpintero(I)
-            .RecipeIndex = Val(GetVar(DatPath & "ObjCarpintero.dat", "Recipe" & I, "RecipeIndex"))
-            .CraftingProbability = Val(GetVar(DatPath & "ObjCarpintero.dat", "Recipe" & I, "RecipeIndex"))
-            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ObjCarpintero.dat", "Recipe" & I, "RecipeIndex"))
-            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ObjCarpintero.dat", "Recipe" & I, "RecipeIndex"))
+            .RecipeIndex = Val(GetVar(DatPath & "ObjCarpintero.dat", "OBJ" & I, "RecipeIndex"))
+            .CraftingProbability = Val(GetVar(DatPath & "ObjCarpintero.dat", "OBJ" & I, "CraftingProbability"))
+            .BlacksmithSkillNeeded = Val(GetVar(DatPath & "ObjCarpintero.dat", "OBJ" & I, "BlacksmithSkillNeeded"))
+            .CarpenterSkillNeeded = Val(GetVar(DatPath & "ObjCarpintero.dat", "OBJ" & I, "CarpenterSkillNeeded"))
         End With
     Next I
     
