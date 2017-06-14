@@ -9,7 +9,6 @@ Begin VB.Form frmCraft
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   Picture         =   "frmCraft.frx":0000
    ScaleHeight     =   7095
    ScaleWidth      =   8295
    ShowInTaskbar   =   0   'False
@@ -723,6 +722,7 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("AO: Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de frmCraft.frm")
+  CerrarVentana
 End Sub
 
 Public Sub HideExtraControls(ByVal NumItems As Integer)
@@ -779,7 +779,7 @@ ErrHandler:
 End Sub
 
 
-Private Sub RenderItem(ByRef Pic As PictureBox, ByVal GrhIndex As Long)
+Private Sub RenderItem(ByRef Pic As pictureBox, ByVal GrhIndex As Long)
 On Error GoTo ErrHandler
   
     
@@ -798,14 +798,14 @@ On Error GoTo ErrHandler
     DR.Right = 32
     DR.Bottom = 32
     
-    Dim utilEx As Cls_UtilEx
-    Dim bb() As Byte
+    'Dim utilEx As Cls_UtilEx
+    'Dim bb() As Byte
     
-    Set utilEx = New Cls_UtilEx
+    'Set utilEx = New Cls_UtilEx
                
-    Call GetImageFromNum(GrhData(GrhIndex).fileNum, bb)
-    Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
-  
+    'Call GetImageFromNum(GrhData(GrhIndex).fileNum, bb)
+    'Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
+  'Call Mod_TileEngine.DrawTransparentGrhtoPictureBox(Pic, 0, 0, GrhIndex)
   Exit Sub
   
 ErrHandler:

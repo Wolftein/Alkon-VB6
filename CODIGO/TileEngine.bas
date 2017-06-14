@@ -38,6 +38,7 @@ Option Explicit
 '''
 ''' DDEX
 '''
+
 Public ColorAnimation As Cls_DDEXColorAnimation
 Public DayLightAnimation As Cls_DDEXColorAnimation
 Public MainDDEX As Cls_DDEx
@@ -98,7 +99,7 @@ Public Type GrhData
     sX As Integer
     sY As Integer
     
-    FileNum As Long
+    fileNum As Long
     
     pixelWidth As Integer
     pixelHeight As Integer
@@ -376,6 +377,11 @@ Private Declare Function BltEfectoNoche Lib "vbabdx" (ByRef lpDDSDest As Any, By
         ByVal pitchDst As Long, ByVal dwMode As Long) As Long
 
 #End If
+
+Public Const SRCCOPY = &HCC0020        ' (DWORD) dest = origen
+Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal X As Long, ByVal Y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, ByVal ySrc As Long, ByVal dwRop As Long) As Long
+
+Private Declare Function GetObjectGDI Lib "gdi32" Alias "GetObjectA" (ByVal hObject As Long, ByVal nCount As Long, ByRef lpObject As Any) As Long
 
 'Very percise counter 64bit system counter
 Private Declare Function QueryPerformanceFrequency Lib "kernel32" (lpFrequency As Currency) As Long
@@ -1150,8 +1156,8 @@ On Error GoTo ErrorHandler
                     If .TileHeight <= 0 Then GoTo ErrorHandler
                 Else
                     'Read in normal GRH data
-                    Get handle, , .FileNum
-                    If .FileNum <= 0 Then GoTo ErrorHandler
+                    Get handle, , .fileNum
+                    If .fileNum <= 0 Then GoTo ErrorHandler
                     
                     Get handle, , GrhData(Grh).sX
                     If .sX < 0 Then GoTo ErrorHandler
@@ -1305,7 +1311,7 @@ End Function
 
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
-    Dim SourceRect As RECT
+    Dim sourceRect As RECT
 On Error GoTo Error
         
     If Animate Then
@@ -1341,14 +1347,14 @@ On Error GoTo Error
             End If
         End If
         
-        SourceRect.Left = .sX
-        SourceRect.Top = .sY
-        SourceRect.Right = SourceRect.Left + .pixelWidth
-        SourceRect.Bottom = SourceRect.Top + .pixelHeight
+        sourceRect.Left = .sX
+        sourceRect.Top = .sY
+        sourceRect.Right = sourceRect.Left + .pixelWidth
+        sourceRect.Bottom = sourceRect.Top + .pixelHeight
         
         'Draw
         'Call BackBufferSurface.BltFast(X, Y, SurfaceDB.Surface(.fileNum), SourceRect, DDBLTFAST_WAIT)
-        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, sourceRect)
     End With
 Exit Sub
 
@@ -1366,7 +1372,7 @@ End Sub
 Sub DDrawTransGrhIndextoSurface(ByVal GrhIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte)
 On Error GoTo ErrHandler
   
-    Dim SourceRect As RECT
+    Dim sourceRect As RECT
     
     With GrhData(GrhIndex)
         'Center Grh over X,Y pos
@@ -1380,13 +1386,13 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        SourceRect.Left = .sX
-        SourceRect.Top = .sY
-        SourceRect.Right = SourceRect.Left + .pixelWidth
-        SourceRect.Bottom = SourceRect.Top + .pixelHeight
+        sourceRect.Left = .sX
+        sourceRect.Top = .sY
+        sourceRect.Right = sourceRect.Left + .pixelWidth
+        sourceRect.Bottom = sourceRect.Top + .pixelHeight
         
         'Draw
-        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, sourceRect)
     End With
   
   Exit Sub
@@ -1400,7 +1406,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
 'Draws a GRH transparently to a X and Y position
 '*****************************************************************
     Dim CurrentGrhIndex As Integer
-    Dim SourceRect As RECT
+    Dim sourceRect As RECT
     
 On Error GoTo Error
     
@@ -1438,23 +1444,23 @@ On Error GoTo Error
             End If
         End If
                 
-        SourceRect.Left = .sX
-        SourceRect.Top = .sY
-        SourceRect.Right = SourceRect.Left + .pixelWidth
-        SourceRect.Bottom = SourceRect.Top + .pixelHeight
+        sourceRect.Left = .sX
+        sourceRect.Top = .sY
+        sourceRect.Right = sourceRect.Left + .pixelWidth
+        sourceRect.Bottom = sourceRect.Top + .pixelHeight
         
         If X < BackBufferRect.Left Then
-            SourceRect.Left = SourceRect.Left - X
+            sourceRect.Left = sourceRect.Left - X
             X = 0
         End If
         
         If Y < BackBufferRect.Top Then
-            SourceRect.Top = SourceRect.Top - Y
+            sourceRect.Top = sourceRect.Top - Y
             Y = 0
         End If
         
         'Draw
-        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, sourceRect)
     End With
 Exit Sub
 
@@ -1476,7 +1482,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
 'Draws a GRH transparently to a X and Y position
 '*****************************************************************
     Dim CurrentGrhIndex As Integer
-    Dim SourceRect As RECT
+    Dim sourceRect As RECT
     
 On Error GoTo Error
     
@@ -1513,23 +1519,23 @@ On Error GoTo Error
             End If
         End If
         
-        SourceRect.Left = .sX
-        SourceRect.Top = .sY
-        SourceRect.Right = SourceRect.Left + .pixelWidth
-        SourceRect.Bottom = SourceRect.Top + .pixelHeight
+        sourceRect.Left = .sX
+        sourceRect.Top = .sY
+        sourceRect.Right = sourceRect.Left + .pixelWidth
+        sourceRect.Bottom = sourceRect.Top + .pixelHeight
         
         If X < BackBufferRect.Left Then
-            SourceRect.Left = SourceRect.Left - X
+            sourceRect.Left = sourceRect.Left - X
             X = 0
         End If
         
         If Y < BackBufferRect.Top Then
-            SourceRect.Top = SourceRect.Top - Y
+            sourceRect.Top = sourceRect.Top - Y
             Y = 0
         End If
         
         'Draw
-        Call MainDDEX.DBAlfa(.FileNum, SourceRect, X, Y, DDEXRGBA(125, 255, 255, 255))
+        Call MainDDEX.DBAlfa(.fileNum, sourceRect, X, Y, DDEXRGBA(125, 255, 255, 255))
     End With
 Exit Sub
 
@@ -1572,13 +1578,13 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetBitmapDimensions de TileEngine.bas")
 End Function
 
-Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal GrhIndex As Integer, ByRef SourceRect As RECT, ByRef destRect As RECT)
+Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal GrhIndex As Integer, ByRef sourceRect As RECT, ByRef destRect As RECT)
 '*****************************************************************
 'Draws a Grh's portion to the given area of any Device Context
 '*****************************************************************
 On Error GoTo ErrHandler
   
-MainDDEX.DBGrafico GrhData(GrhIndex).FileNum, destRect.Left, destRect.Top, SourceRect, False
+MainDDEX.DBGrafico GrhData(GrhIndex).fileNum, destRect.Left, destRect.Top, sourceRect, False
 MainDDEX.MostrarPantallaEx destRect, destRect, hdc
 '    Call SurfaceDB.Surface(GrhData(GrhIndex).FileNum).BltToDC(hdc, SourceRect, destRect)
   
@@ -1587,8 +1593,29 @@ MainDDEX.MostrarPantallaEx destRect, destRect, hdc
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawGrhtoHdc de TileEngine.bas")
 End Sub
+Public Sub DrawTransparentGrhtoPictureBox(ByRef picBox As pictureBox, ByVal dstX As Long, ByVal dstY As Long, ByVal GrhIndex As Integer)
+On Error GoTo ErrHandler
+  
+    Dim uiComponent As tDDEXUICOMPONENT
+    
+    Dim sourceRect As RECT
+    uiComponent = MainDDEX.GetUIComponentFromImage(GrhData(GrhIndex).fileNum)
+    With GrhData(GrhIndex)
+        sourceRect.Left = .sX
+        sourceRect.Top = .sY
+        sourceRect.Right = sourceRect.Left + .pixelWidth
+        sourceRect.Bottom = sourceRect.Top + .pixelHeight
+        BitBlt picBox.hdc, dstX, dstY, .pixelWidth, .pixelHeight, uiComponent.hdc, .sX, .sY, SRCCOPY
+    End With
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawTransparentGrhtoPictureBox de TileEngine.bas")
+End Sub
 
-Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByVal dstY As Long, ByVal GrhIndex As Integer, ByRef SourceRect As RECT, ByVal TransparentColor As Long)
+
+
+Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByVal dstY As Long, ByVal GrhIndex As Integer, ByRef sourceRect As RECT, ByVal TransparentColor As Long)
 '**************************************************************
 'Author: Torres Patricio (Pato)
 'Last Modify Date: 12/22/2009
@@ -1603,16 +1630,16 @@ On Error GoTo ErrHandler
     Dim srchdc As Long
     Dim Surface As DirectDrawSurface7
     
-    Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).FileNum)
+    Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).fileNum)
     
     srchdc = Surface.GetDC
     
-    For X = SourceRect.Left To SourceRect.Right - 1
-        For Y = SourceRect.Top To SourceRect.Bottom - 1
+    For X = sourceRect.Left To sourceRect.Right - 1
+        For Y = sourceRect.Top To sourceRect.Bottom - 1
             color = GetPixel(srchdc, X, Y)
             
             If color <> TransparentColor Then
-                Call SetPixel(dsthdc, dstX + (X - SourceRect.Left), dstY + (Y - SourceRect.Top), color)
+                Call SetPixel(dsthdc, dstX + (X - sourceRect.Left), dstY + (Y - sourceRect.Top), color)
             End If
         Next Y
     Next X
@@ -1625,7 +1652,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawTransparentGrhtoHdc de TileEngine.bas")
 End Sub
 
-Public Sub DrawImageInPicture(ByRef PictureBox As PictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional x2, Optional y2, Optional Width2, Optional Height2)
+Public Sub DrawImageInPicture(ByRef pictureBox As pictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional x2, Optional y2, Optional Width2, Optional Height2)
 '**************************************************************
 'Author: Torres Patricio (Pato)
 'Last Modify Date: 12/28/2009
@@ -1634,7 +1661,7 @@ Public Sub DrawImageInPicture(ByRef PictureBox As PictureBox, ByRef Picture As S
 On Error GoTo ErrHandler
   
 
-Call PictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, x2, y2, Width2, Height2)
+Call pictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, x2, y2, Width2, Height2)
   
   Exit Sub
   
@@ -1984,7 +2011,7 @@ Sub DrawNegativeLight(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, 
 'Draws a GRH transparently to a X and Y position
 '*****************************************************************
     Dim CurrentGrhIndex As Integer
-    Dim SourceRect As RECT
+    Dim sourceRect As RECT
     
 On Error GoTo Error
     
@@ -2022,10 +2049,10 @@ On Error GoTo Error
             End If
         End If
                 
-        SourceRect.Left = .sX
-        SourceRect.Top = .sY
-        SourceRect.Right = SourceRect.Left + .pixelWidth
-        SourceRect.Bottom = SourceRect.Top + .pixelHeight
+        sourceRect.Left = .sX
+        sourceRect.Top = .sY
+        sourceRect.Right = sourceRect.Left + .pixelWidth
+        sourceRect.Bottom = sourceRect.Top + .pixelHeight
         
         
           Dim light As DDEXLIGHTDRAW
@@ -2034,7 +2061,7 @@ On Error GoTo Error
           light.color.r = 255
           light.color.g = 255
           light.color.b = 255
-          light.image = .FileNum
+          light.image = .fileNum
           
           light.r.Left = X
           light.r.Top = Y
@@ -2739,9 +2766,9 @@ On Error GoTo ErrHandler
             If .fX(I).FxIndex <> 0 Then
                 LastIndex = I
 #If (ConAlfaB = 1) Then
-                Call DDrawTransGrhtoSurfaceAlpha(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).offsetX, PixelOffsetY + FxData(.fX(I).FxIndex).offsetY, 1, 1)
+                Call DDrawTransGrhtoSurfaceAlpha(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, 1, 1)
 #Else
-                Call DDrawTransGrhtoSurface(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).offsetX, PixelOffsetY + FxData(.fX(I).FxIndex).offsetY, 1, 1)
+                Call DDrawTransGrhtoSurface(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, 1, 1)
 #End If
                 
                 'Check if animation is over
@@ -2756,9 +2783,9 @@ On Error GoTo ErrHandler
                 'Draw FX
         If .glowFxIndex <> 0 Then
 #If (ConAlfaB = 1) Then
-            Call DDrawTransGrhtoSurfaceAlpha(.glowfX, PixelOffsetX + FxData(.glowFxIndex).offsetX, PixelOffsetY + FxData(.glowFxIndex).offsetY, 1, 1)
+            Call DDrawTransGrhtoSurfaceAlpha(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, 1, 1)
 #Else
-            Call DDrawTransGrhtoSurface(.glowfX, PixelOffsetX + FxData(.glowFxIndex).offsetX, PixelOffsetY + FxData(.glowFxIndex).offsetY, 1, 1)
+            Call DDrawTransGrhtoSurface(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, 1, 1)
 #End If
             
             'Check if animation is over
@@ -2774,7 +2801,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal Slot As Byte = 255)
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2787,7 +2814,7 @@ On Error GoTo ErrHandler
     Dim MyIndex As Byte
     
     With charlist(CharIndex)
-        If Slot = 255 Then
+        If slot = 255 Then
             If fX = 0 Then Exit Sub
             
             For I = 1 To .LastFx
@@ -2806,7 +2833,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         Else
-            MyIndex = Slot
+            MyIndex = slot
         End If
         
         .fX(MyIndex).FxIndex = fX
@@ -2864,22 +2891,22 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanViewPort de TileEngine.bas")
 End Sub
-Public Function GetAccountDrawRect(ByVal Slot As Integer) As RECT
+Public Function GetAccountDrawRect(ByVal slot As Integer) As RECT
 
 Dim gridX As Integer
 Dim gridY As Integer
 
-Dim offsetX As Integer
-Dim offsetY As Integer
+Dim OffsetX As Integer
+Dim OffsetY As Integer
 
-gridX = (Slot - 1) Mod 4
-gridY = (Slot - 1) / 4
+gridX = (slot - 1) Mod 4
+gridY = (slot - 1) / 4
   
-offsetX = gridX * 100
-offsetY = gridY * 100
+OffsetX = gridX * 100
+OffsetY = gridY * 100
 
-GetAccountDrawRect.Left = offsetX
-GetAccountDrawRect.Top = offsetY
+GetAccountDrawRect.Left = OffsetX
+GetAccountDrawRect.Top = OffsetY
 
 GetAccountDrawRect.Bottom = GetAccountDrawRect.Top + 100
 GetAccountDrawRect.Right = GetAccountDrawRect.Left + 100
