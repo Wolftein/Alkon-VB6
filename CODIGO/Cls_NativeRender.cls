@@ -1,0 +1,86 @@
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+  Persistable = 0  'NotPersistable
+  DataBindingBehavior = 0  'vbNone
+  DataSourceBehavior  = 0  'vbNone
+  MTSTransactionMode  = 0  'NotAnMTSObject
+END
+Attribute VB_Name = "Cls_NativeRender"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
+Option Explicit
+Private Type DRAWTEXTPARAMS
+    cbSize As Long
+    iTabLength As Long
+    iLeftMargin As Long
+    iRightMargin As Long
+    uiLengthDrawn As Long
+End Type
+
+Private Const DT_BOTTOM = &H8
+Private Const DT_CALCRECT = &H400
+Private Const DT_CENTER = &H1
+Private Const DT_CHARSTREAM = 4          '  Flujo de caracteres, PLP
+Private Const DT_DISPFILE = 6            '  Archivo de pantalla
+Private Const DT_EXPANDTABS = &H40
+Private Const DT_EXTERNALLEADING = &H200
+Private Const DT_INTERNAL = &H1000
+Private Const DT_LEFT = &H0
+Private Const DT_METAFILE = 5            '  Metarchivo, VDM
+Private Const DT_NOCLIP = &H100
+Private Const DT_NOPREFIX = &H800
+Private Const DT_PLOTTER = 0             '  Trazador gráfico de vectores
+Private Const DT_RASCAMERA = 3           '  Cámara de barrido
+Private Const DT_RASDISPLAY = 1          '  Pantalla de barrido
+Private Const DT_RASPRINTER = 2          '  Impresora de barrido
+Private Const DT_RIGHT = &H2
+Private Const DT_SINGLELINE = &H20
+Private Const DT_TABSTOP = &H80
+Private Const DT_TOP = &H0
+Private Const DT_VCENTER = &H4
+Private Const DT_WORDBREAK = &H10
+
+Private Const SRCCOPY = &HCC0020        ' (DWORD) dest = origen
+Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal x As Long, ByVal y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, ByVal ySrc As Long, ByVal dwRop As Long) As Long
+
+Private Declare Function DrawText Lib "user32" Alias "DrawTextA" (ByVal hDC As Long, ByVal lpStr As String, ByVal nCount As Long, lpRect As RECT, ByVal wFormat As Long) As Long
+Private Declare Function DrawTextEx Lib "user32" Alias "DrawTextExA" (ByVal hDC As Long, ByVal lpsz As String, ByVal n As Long, lpRect As RECT, ByVal un As Long, lpDrawTextParams As DRAWTEXTPARAMS) As Long
+
+Private Declare Function GetObjectGDI Lib "gdi32" Alias "GetObjectA" (ByVal hObject As Long, ByVal nCount As Long, ByRef lpObject As Any) As Long
+
+Private ddexUI As Cls_DDExUI
+
+Public Sub SetDDEXUI(ByRef ddexUI_ As Cls_DDExUI)
+    Set ddexUI = ddexUI_
+End Sub
+
+Public Sub DrawToHdc(fileNum As Long, hDC As Long, ByVal x As Integer, ByVal y As Integer, sourceRect As RECT)
+On Error GoTo ErrHandler
+    Dim uiComponent As tDDEXUICOMPONENT
+    
+    uiComponent = ddexUI.GetUIComponentFromImage(fileNum)
+    If uiComponent.hDC Then
+        With sourceRect
+            BitBlt hDC, y, x, .Right - .Left, .Bottom - .Top, uiComponent.hDC, .Left, .Top, SRCCOPY
+        End With
+    End If
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawToHdc de Cls_NativeRender.cls")
+End Sub
+Public Sub DrawTextToHdc(ByRef text As String, ByVal hDC As Long, ByVal x As Integer, ByVal y As Integer)
+On Error GoTo ErrHandler
+    Dim desRect As RECT
+    desRect.Left = x
+    desRect.Top = y
+    Call DrawText(hDC, text, -1, desRect, DT_LEFT Or DT_TOP Or DT_CALCRECT)
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawToHdc de Cls_NativeRender.cls")
+End Sub
+
+
+
