@@ -575,12 +575,13 @@ On Error GoTo ErrHandler
     Dim CantItemsCiclo As Integer
     
     If Scroll.Visible = True Then ItemIndex = Scroll.value
-    ItemIndex = ItemIndex + 1
-
+    'ItemIndex = ItemIndex + 1
+    ItemIndex = SelItem
+    
     If UsarMacro Then
         CantItemsCiclo = Val(cboItemsCiclo.text)
         MacroBltIndex = ItemIndex
-        MacroStation = 1
+        MacroStation = SubStation
         frmMain.ActivarMacroTrabajo
     Else
         ' Que cosntruya el maximo, total si sobra no importa, valida el server
@@ -941,6 +942,27 @@ On Error GoTo ErrHandler
     picSelItem.ToolTipText = CraftList(SelItem).Name
     lblSelItem.Caption = CraftList(SelItem).Name
   
+    Call RenderItem(picMaterial1, 0)
+    picMaterial1.ToolTipText = vbNullString
+    Call RenderItem(picMaterial2, 0)
+    picMaterial2.ToolTipText = vbNullString
+    Call RenderItem(picMaterial3, 0)
+    picMaterial3.ToolTipText = vbNullString
+    Call RenderItem(picMaterial4, 0)
+    picMaterial4.ToolTipText = vbNullString
+    Call RenderItem(picMaterial5, 0)
+    picMaterial5.ToolTipText = vbNullString
+    Call RenderItem(picMaterial6, 0)
+    picMaterial6.ToolTipText = vbNullString
+    Call RenderItem(picMaterial7, 0)
+    picMaterial7.ToolTipText = vbNullString
+    Call RenderItem(picMaterial8, 0)
+    picMaterial8.ToolTipText = vbNullString
+    
+    For I = 1 To MAX_CRAFT_MATERIAL
+        Call InvCraftMaterial(I).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
+    Next I
+    
     If 1 <= NumItems Then
         ' Agrego el item
         Call RenderItem(picMaterial1, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "GrhIndex"))
@@ -995,7 +1017,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderSelItem de frmCraft.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1042,6 +1064,7 @@ End Sub
 Private Sub imgTab3_Click()
     Call TabClick(3)
 End Sub
+
 
 Private Sub picCheckBox_Click()
     
@@ -1113,7 +1136,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TabClick de frmCraft.frm")
 End Sub
 
-Private Sub picMaterial_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMaterial_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1201,7 +1224,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picItem7_Click de frmCraft.frm")
 End Sub
 
-Private Sub picSelItem_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picSelItem_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
