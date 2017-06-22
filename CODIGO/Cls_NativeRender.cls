@@ -44,10 +44,13 @@ Private Const DT_VCENTER = &H4
 Private Const DT_WORDBREAK = &H10
 
 Private Const SRCCOPY = &HCC0020        ' (DWORD) dest = origen
-Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal x As Long, ByVal y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, ByVal ySrc As Long, ByVal dwRop As Long) As Long
+Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal X As Long, ByVal Y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, ByVal ySrc As Long, ByVal dwRop As Long) As Long
 
-Private Declare Function DrawText Lib "user32" Alias "DrawTextA" (ByVal hDC As Long, ByVal lpStr As String, ByVal nCount As Long, lpRect As RECT, ByVal wFormat As Long) As Long
-Private Declare Function DrawTextEx Lib "user32" Alias "DrawTextExA" (ByVal hDC As Long, ByVal lpsz As String, ByVal n As Long, lpRect As RECT, ByVal un As Long, lpDrawTextParams As DRAWTEXTPARAMS) As Long
+Private Declare Function DrawText Lib "user32" Alias "DrawTextA" (ByVal hdc As Long, ByVal lpStr As String, ByVal nCount As Long, lpRect As RECT, ByVal wFormat As Long) As Long
+Private Declare Function DrawTextEx Lib "user32" Alias "DrawTextExA" (ByVal hdc As Long, ByVal lpsz As String, ByVal N As Long, lpRect As RECT, ByVal un As Long, lpDrawTextParams As DRAWTEXTPARAMS) As Long
+
+Private Declare Function Rectangle Lib "gdi32" (ByVal hdc As Long, ByVal X1 As Long, ByVal Y1 As Long, ByVal X2 As Long, ByVal Y2 As Long) As Long
+Private Declare Function FillRect Lib "user32" (ByVal hdc As Long, lpRect As RECT, ByVal hBrush As Long) As Long
 
 Private Declare Function GetObjectGDI Lib "gdi32" Alias "GetObjectA" (ByVal hObject As Long, ByVal nCount As Long, ByRef lpObject As Any) As Long
 
@@ -57,26 +60,34 @@ Public Sub SetDDEXUI(ByRef ddexUI_ As Cls_DDExUI)
     Set ddexUI = ddexUI_
 End Sub
 
-Public Sub DrawToHdc(fileNum As Long, hDC As Long, ByVal x As Integer, ByVal y As Integer, sourceRect As RECT)
+Public Sub DrawRectangle(ByVal hdc As Long, r As RECT)
+On Error GoTo ErrHandler
+    Call Rectangle(hdc, r.Left, r.Top, r.Right, r.Bottom)
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawRectangle de Cls_NativeRender.cls")
+End Sub
+
+Public Sub DrawToHdc(fileNum As Long, hdc As Long, ByVal X As Integer, ByVal Y As Integer, sourceRect As RECT)
 On Error GoTo ErrHandler
     Dim uiComponent As tDDEXUICOMPONENT
     
     uiComponent = ddexUI.GetUIComponentFromImage(fileNum)
-    If uiComponent.hDC Then
+    If uiComponent.hdc Then
         With sourceRect
-            BitBlt hDC, y, x, .Right - .Left, .Bottom - .Top, uiComponent.hDC, .Left, .Top, SRCCOPY
+            BitBlt hdc, Y, X, .Right - .Left, .Bottom - .Top, uiComponent.hdc, .Left, .Top, SRCCOPY
         End With
     End If
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawToHdc de Cls_NativeRender.cls")
 End Sub
-Public Sub DrawTextToHdc(ByRef text As String, ByVal hDC As Long, ByVal x As Integer, ByVal y As Integer)
+Public Sub DrawTextToHdc(ByRef text As String, ByVal hdc As Long, ByVal X As Integer, ByVal Y As Integer)
 On Error GoTo ErrHandler
     Dim desRect As RECT
-    desRect.Left = x
-    desRect.Top = y
-    Call DrawText(hDC, text, -1, desRect, DT_LEFT Or DT_TOP Or DT_CALCRECT)
+    desRect.Left = X
+    desRect.Top = Y
+    Call DrawText(hdc, text, -1, desRect, DT_LEFT Or DT_TOP Or DT_CALCRECT)
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawToHdc de Cls_NativeRender.cls")
