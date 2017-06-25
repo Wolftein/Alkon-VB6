@@ -60,7 +60,7 @@ Private dragAndDropOn As Boolean
 
 Private Inventory() As Inventory    'User's inventory
 
-Public WithEvents InventoryWindow As pictureBox    'Placeholder where to render the inventory
+Public WithEvents InventoryWindow As PictureBox    'Placeholder where to render the inventory
 Attribute InventoryWindow.VB_VarHelpID = -1
 
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
@@ -620,19 +620,19 @@ On Error GoTo ErrHandler
             
             'InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, Inventory(loopc).Amount, False
             If Inventory(loopc).Amount > 0 Then
-                Call pictureRender.DrawText(str$(Inventory(loopc).Amount), destRect.Left + startdX / 2, destRect.Top + startdY / 2)
+                Call pictureRender.DrawText(str$(Inventory(loopc).Amount), destRect.Left + startdX / 2, destRect.Top + startdY / 2, vbWhite)
             End If
             'If equipped we render "E"
             If Inventory(loopc).Equipped Then
                 InventoryWindow.ForeColor = vbYellow
-                Call pictureRender.DrawText("E", destRect.Left + 20, destRect.Top + 20)
+                Call pictureRender.DrawText("E", destRect.Left + 20, destRect.Top + 20, vbYellow)
             End If
             
             'Render a box around the selected item
             If InvSelectedItem = loopc Then
                 If ImgContainer Then
                     InventoryWindow.ForeColor = vbWhite
-                    Call pictureRender.DrawRectangle(destRect)
+                    Call pictureRender.DrawRectangle(destRect, vbWhite)
                 End If
             End If
         End If
@@ -1045,11 +1045,11 @@ ErrHandler:
 End Sub
 
 #If ConMenuesConextuales = 1 Then   'Argument list varies!!!
-    Friend Sub Initialize(ByRef render As Cls_NativeRender, ByRef InvPic As pictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
+    Friend Sub Initialize(ByRef Render As Cls_NativeRender, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
 On Error GoTo ErrHandler
 
 #Else   'Argument list varies!!!
-    Friend Sub Initialize(ByRef render As Cls_NativeRender, ByRef InvPic As pictureBox, ByVal MaxObjs As Byte, _
+    Friend Sub Initialize(ByRef Render As Cls_NativeRender, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, _
                           Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 32, _
                           Optional ByVal TileHeight As Integer = 32, Optional ByVal startX As Integer = 0, _
                           Optional ByVal startY As Integer = 0, Optional ByVal bImgContainer As Boolean = True, _
@@ -1106,7 +1106,7 @@ On Error GoTo ErrHandler
   
     Set pictureRender = New Cls_NativeRenderPictureBox
     
-    Call pictureRender.SetNativeRender(render)
+    Call pictureRender.SetNativeRender(Render)
     
     Call pictureRender.SetPictureBox(InventoryWindow)
     
