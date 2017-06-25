@@ -68,12 +68,21 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawRectangle de Cls_NativeRender.cls")
 End Sub
 
-Public Sub DrawToHdc(fileNum As Long, hdc As Long, ByVal X As Integer, ByVal Y As Integer, sourceRect As RECT)
+Public Sub DrawToHdc(fileNum As Long, hdc As Long, ByVal X As Integer, ByVal Y As Integer, sourceRect As RECT, Optional effect As SRRenderEffect = SRRenderEffect.none)
 On Error GoTo ErrHandler
     Dim uiComponent As tDDEXUICOMPONENT
+    Dim hdcUsed As Long
     
     uiComponent = ddexUI.GetUIComponentFromImage(fileNum)
-    If uiComponent.hdc Then
+    
+    Select Case effect
+     Case SRRenderEffect.none
+        hdcUsed = uiComponent.hdc
+     Case SRRenderEffect.redscale
+        hdcUsed = uiComponent.icon
+    End Select
+    
+    If hdcUsed Then
         With sourceRect
             BitBlt hdc, Y, X, .Right - .Left, .Bottom - .Top, uiComponent.hdc, .Left, .Top, SRCCOPY
         End With
