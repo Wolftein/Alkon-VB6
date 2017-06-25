@@ -68,7 +68,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawRectangle de Cls_NativeRender.cls")
 End Sub
 
-Public Sub DrawToHdc(fileNum As Long, hdc As Long, ByVal X As Integer, ByVal Y As Integer, sourceRect As RECT, Optional effect As SRRenderEffect = SRRenderEffect.none)
+Public Sub DrawToHdc(fileNum As Long, hdc As Long, ByVal X As Integer, ByVal Y As Integer, sourceRect As RECT, Optional effect As SRRenderEffect = SRRenderEffect.None)
 On Error GoTo ErrHandler
     Dim uiComponent As tDDEXUICOMPONENT
     Dim hdcUsed As Long
@@ -76,15 +76,15 @@ On Error GoTo ErrHandler
     uiComponent = ddexUI.GetUIComponentFromImage(fileNum)
     
     Select Case effect
-     Case SRRenderEffect.none
-        hdcUsed = uiComponent.hdc
-     Case SRRenderEffect.redscale
-        hdcUsed = uiComponent.icon
+     Case SRRenderEffect.None
+        hdcUsed = uiComponent.BITMAP
+     Case SRRenderEffect.RedScale
+        hdcUsed = uiComponent.BITMAPRed
     End Select
     
     If hdcUsed Then
         With sourceRect
-            BitBlt hdc, Y, X, .Right - .Left, .Bottom - .Top, uiComponent.hdc, .Left, .Top, SRCCOPY
+            BitBlt hdc, X, Y, .Right - .Left, .Bottom - .Top, uiComponent.hdc, .Left, .Top, SRCCOPY
         End With
     End If
     Exit Sub
@@ -96,7 +96,9 @@ On Error GoTo ErrHandler
     Dim desRect As RECT
     desRect.Left = X
     desRect.Top = Y
-    Call DrawText(hdc, text, -1, desRect, DT_LEFT Or DT_TOP Or DT_CALCRECT)
+    desRect.Bottom = Y + 12
+    desRect.Right = X + 100
+    Call DrawText(hdc, text, -1, desRect, DT_LEFT Or DT_TOP Or DT_NOCLIP)
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawToHdc de Cls_NativeRender.cls")

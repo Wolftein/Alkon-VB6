@@ -630,39 +630,39 @@ On Error GoTo ErrHandler
     CargarImagenes
     
     Set InvCraftSelItem = New clsGraphicalInventory
-    Call InvCraftSelItem.Initialize(ClientSetup.ddexConfig, picSelItem, 1, , , , , , False)
+    Call InvCraftSelItem.Initialize(Mod_SimpleRender.simpleRenderFactory, picSelItem, 1, , , , , , False)
 
     If MAX_CRAFT_MATERIAL >= 1 Then
         Set InvCraftMaterial(1) = New clsGraphicalInventory
-        Call InvCraftMaterial(1).Initialize(ClientSetup.ddexConfig, picMaterial1, 10, , , , , , False)
+        Call InvCraftMaterial(1).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial1, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 2 Then
         Set InvCraftMaterial(2) = New clsGraphicalInventory
-        Call InvCraftMaterial(2).Initialize(ClientSetup.ddexConfig, picMaterial2, 10, , , , , , False)
+        Call InvCraftMaterial(2).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial2, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 3 Then
         Set InvCraftMaterial(3) = New clsGraphicalInventory
-        Call InvCraftMaterial(3).Initialize(ClientSetup.ddexConfig, picMaterial3, 10, , , , , , False)
+        Call InvCraftMaterial(3).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial3, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 4 Then
         Set InvCraftMaterial(4) = New clsGraphicalInventory
-        Call InvCraftMaterial(4).Initialize(ClientSetup.ddexConfig, picMaterial4, 10, , , , , , False)
+        Call InvCraftMaterial(4).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial4, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 5 Then
         Set InvCraftMaterial(5) = New clsGraphicalInventory
-        Call InvCraftMaterial(5).Initialize(ClientSetup.ddexConfig, picMaterial5, 10, , , , , , False)
+        Call InvCraftMaterial(5).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial5, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 6 Then
         Set InvCraftMaterial(6) = New clsGraphicalInventory
-        Call InvCraftMaterial(6).Initialize(ClientSetup.ddexConfig, picMaterial6, 10, , , , , , False)
+        Call InvCraftMaterial(6).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial6, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 7 Then
         Set InvCraftMaterial(7) = New clsGraphicalInventory
-        Call InvCraftMaterial(7).Initialize(ClientSetup.ddexConfig, picMaterial7, 10, , , , , , False)
+        Call InvCraftMaterial(7).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial7, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 8 Then
         Set InvCraftMaterial(8) = New clsGraphicalInventory
-        Call InvCraftMaterial(8).Initialize(ClientSetup.ddexConfig, picMaterial8, 10, , , , , , False)
+        Call InvCraftMaterial(8).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial8, 10, , , , , , False)
     End If
 
     Call HideExtraControls(UBound(CraftList))
@@ -690,31 +690,31 @@ On Error GoTo ErrHandler
 
     If UBound(CraftList) >= 1 Then
         Set InvCraftItem(1) = New clsGraphicalInventory
-        Call InvCraftItem(1).Initialize(ClientSetup.ddexConfig, picItem1, 1, , , , , , False)
+        Call InvCraftItem(1).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem1, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 2 Then
         Set InvCraftItem(2) = New clsGraphicalInventory
-        Call InvCraftItem(2).Initialize(ClientSetup.ddexConfig, picItem2, 1, , , , , , False)
+        Call InvCraftItem(2).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem2, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 3 Then
         Set InvCraftItem(3) = New clsGraphicalInventory
-        Call InvCraftItem(3).Initialize(ClientSetup.ddexConfig, picItem3, 1, , , , , , False)
+        Call InvCraftItem(3).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem3, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 4 Then
         Set InvCraftItem(4) = New clsGraphicalInventory
-        Call InvCraftItem(4).Initialize(ClientSetup.ddexConfig, picItem4, 1, , , , , , False)
+        Call InvCraftItem(4).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem4, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 5 Then
         Set InvCraftItem(5) = New clsGraphicalInventory
-        Call InvCraftItem(5).Initialize(ClientSetup.ddexConfig, picItem5, 1, , , , , , False)
+        Call InvCraftItem(5).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem5, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 6 Then
         Set InvCraftItem(6) = New clsGraphicalInventory
-        Call InvCraftItem(6).Initialize(ClientSetup.ddexConfig, picItem6, 1, , , , , , False)
+        Call InvCraftItem(6).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem6, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 7 Then
         Set InvCraftItem(7) = New clsGraphicalInventory
-        Call InvCraftItem(7).Initialize(ClientSetup.ddexConfig, picItem7, 1, , , , , , False)
+        Call InvCraftItem(7).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem7, 1, , , , , , False)
     End If
 
     Call RenderList(1)
@@ -780,7 +780,7 @@ ErrHandler:
 End Sub
 
 
-Private Sub RenderItem(ByRef Pic As pictureBox, ByVal GrhIndex As Long)
+Private Sub RenderItem(ByRef pic As pictureBox, ByVal GrhIndex As Long)
 On Error GoTo ErrHandler
   
     
@@ -1017,7 +1017,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderSelItem de frmCraft.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1136,7 +1136,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TabClick de frmCraft.frm")
 End Sub
 
-Private Sub picMaterial_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMaterial_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1224,7 +1224,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picItem7_Click de frmCraft.frm")
 End Sub
 
-Private Sub picSelItem_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picSelItem_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 

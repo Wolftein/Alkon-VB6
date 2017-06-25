@@ -14,6 +14,8 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Implements Cls_SimpleRenderBase
+Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (Destination As Any, Source As Any, ByVal Length As Long)
+
 Private DDex As Cls_DDEx
 Private defaultFont As tFuente
 
@@ -21,16 +23,30 @@ Private Sub Cls_SimpleRenderBase_Clean()
     Call DDex.LimpiarPantalla
 End Sub
 
+Private Sub Cls_SimpleRenderBase_Dispose()
+    Call DDex.Termina
+End Sub
+
 Private Sub Cls_SimpleRenderBase_DrawImage(fileNum As Long, ByVal X As Integer, ByVal Y As Integer, sourceRect As DxVBLib.RECT)
     Call DDex.DBGrafico(fileNum, X, Y, sourceRect)
 End Sub
+
+Private Function ColorLongToDDEXColor(color As Long) As tDDEXRGBA
+    Dim ctmp As tDDEXRGBA
+    
+    CopyMemory ctmp, color, 4
+    ColorLongToDDEXColor.a = 255
+    ColorLongToDDEXColor.r = ctmp.b
+    ColorLongToDDEXColor.g = ctmp.g
+    ColorLongToDDEXColor.b = ctmp.r
+End Function
 
 Private Sub Cls_SimpleRenderBase_DrawRectangle(r As DxVBLib.RECT, color As Long)
     Call DDex.DbCaja(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, DDEXColors.White)
 End Sub
 
 Private Sub Cls_SimpleRenderBase_DrawText(text As String, ByVal X As Integer, ByVal Y As Integer, color As Long)
-    Call DDex.DBTexto(text, X, Y, DDEXColors.Yellow, defaultFont)
+    Call DDex.DBTexto(text, X, Y, ColorLongToDDEXColor(color), defaultFont)
 End Sub
 
 Private Sub Cls_SimpleRenderBase_Present()

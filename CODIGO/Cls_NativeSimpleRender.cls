@@ -19,6 +19,9 @@ Private Render As Cls_NativeRenderPictureBox
 
 Private currentEffect As SRRenderEffect
 
+Private Sub Cls_SimpleRenderBase_Dispose()
+End Sub
+
 Private Sub Cls_SimpleRenderBase_Clean()
     Call Render.Clean
 End Sub

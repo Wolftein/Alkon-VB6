@@ -26,7 +26,7 @@ Friend Sub Init(ddexPlugin_ As String, ByRef ddexConfig_ As DDEXCFG, graphicFold
     graphicFolder = graphicFolder_
 End Sub
 'TODO don't make default font
-Private Function Cls_SimpleRenderFactory_Make(ByRef pic As PictureBox) As Cls_SimpleRenderBase
+Private Function Cls_SimpleRenderFactory_Make(ByRef pic As pictureBox) As Cls_SimpleRenderBase
     Dim DDex  As Cls_DDEx
     Dim DDEXSimpleRender As Cls_DDEXSimpleRender
     Dim font As tFuente

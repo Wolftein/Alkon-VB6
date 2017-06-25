@@ -142,6 +142,7 @@ Class=Cls_DDEXSimpleRender; CODIGO\Cls_DDEXSimpleRender.cls
 Module=Mod_SimpleRender; CODIGO\Mod_SimpleRender.bas
 Class=Cls_SimpleRenderFactory; CODIGO\Cls_SimpleRenderFactory.cls
 Class=Cls_DDEXSimpleRenderFactory; CODIGO\Cls_DDEXSimpleRenderFactory.cls
+Class=Cls_NativeSimpleRenderFactory; CODIGO\Cls_NativeSimpleRenderFactory.cls
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

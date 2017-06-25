@@ -28,4 +28,5 @@ Public Sub DrawText(ByRef text As String, ByVal X As Integer, ByVal Y As Integer
 End Sub
 Public Sub SetFont(fontName As String, size As Long, bold As Boolean, italic As Boolean)
 End Sub
-
+Public Sub Dispose()
+End Sub
