@@ -17,6 +17,6 @@ Public Sub InitSimpleRender()
     
     Set nativeSimpleRenderFactory = New Cls_NativeSimpleRenderFactory
     Call nativeSimpleRenderFactory.Init(MainNativeRender)
-    Set simpleRenderFactory = ddexSimpleRenderFactory
-    'Set simpleRenderFactory = nativeSimpleRenderFactory
+    'Set simpleRenderFactory = ddexSimpleRenderFactory
+    Set simpleRenderFactory = nativeSimpleRenderFactory
 End Sub

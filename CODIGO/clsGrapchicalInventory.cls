@@ -60,7 +60,7 @@ Private dragAndDropOn As Boolean
 
 Private Inventory() As Inventory    'User's inventory
 
-Public WithEvents InventoryWindow As PictureBox    'Placeholder where to render the inventory
+Public WithEvents InventoryWindow As pictureBox    'Placeholder where to render the inventory
 Attribute InventoryWindow.VB_VarHelpID = -1
 
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
@@ -706,7 +706,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseMove de clsGrapchicalInventory.cls")
 End Sub
-Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -721,7 +721,7 @@ On Error GoTo ErrHandler
             
             
             If InvSelectedItem <= MaxObjs Then
-            If source.hwnd = InventoryWindow.hwnd Then
+            If Source.hwnd = InventoryWindow.hwnd Then
             
                     If nDropSlot <> slotDragged Then
                         InvSelectedItem = nDropSlot
@@ -734,7 +734,7 @@ On Error GoTo ErrHandler
             End If
             If Not dropInventory Is Nothing Then
             
-            If source.hwnd = dropInventory.InventoryWindow.hwnd Then
+            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
                        Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
  End If
  End If
@@ -1056,11 +1056,11 @@ ErrHandler:
 End Sub
 
 #If ConMenuesConextuales = 1 Then   'Argument list varies!!!
-    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
+    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As pictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
 On Error GoTo ErrHandler
 
 #Else   'Argument list varies!!!
-    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, _
+    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As pictureBox, ByVal MaxObjs As Byte, _
                           Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 32, _
                           Optional ByVal TileHeight As Integer = 32, Optional ByVal startX As Integer = 0, _
                           Optional ByVal startY As Integer = 0, Optional ByVal bImgContainer As Boolean = True, _

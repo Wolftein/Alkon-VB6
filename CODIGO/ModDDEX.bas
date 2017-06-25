@@ -7,6 +7,7 @@ Public ddexConfig As DDEXCFG
 Public Type tDDEXUICOMPONENT
     icon As Long
     hdc As Long
+    hdcRed As Long
     BITMAP As Long
     BITMAPRed As Long
     cursor As Long

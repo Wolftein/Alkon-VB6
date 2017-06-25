@@ -53,6 +53,9 @@ Private Declare Function Rectangle Lib "gdi32" (ByVal hdc As Long, ByVal X1 As L
 Private Declare Function FillRect Lib "user32" (ByVal hdc As Long, lpRect As RECT, ByVal hBrush As Long) As Long
 
 Private Declare Function GetObjectGDI Lib "gdi32" Alias "GetObjectA" (ByVal hObject As Long, ByVal nCount As Long, ByRef lpObject As Any) As Long
+Private Declare Function SelectObject Lib "gdi32" (ByVal hdc As Long, ByVal hObject As Long) As Long
+Private Declare Function DeleteObject Lib "gdi32" (ByVal hObject As Long) As Long
+Private Declare Function CreateCompatibleDC Lib "gdi32" (ByVal hdc As Long) As Long
 
 Private ddexUI As Cls_DDExUI
 
@@ -77,14 +80,14 @@ On Error GoTo ErrHandler
     
     Select Case effect
      Case SRRenderEffect.None
-        hdcUsed = uiComponent.BITMAP
+        hdcUsed = uiComponent.hdc
      Case SRRenderEffect.RedScale
-        hdcUsed = uiComponent.BITMAPRed
+        hdcUsed = uiComponent.hdcRed
     End Select
     
     If hdcUsed Then
         With sourceRect
-            BitBlt hdc, X, Y, .Right - .Left, .Bottom - .Top, uiComponent.hdc, .Left, .Top, SRCCOPY
+            BitBlt hdc, X, Y, .Right - .Left, .Bottom - .Top, hdcUsed, .Left, .Top, SRCCOPY
         End With
     End If
     Exit Sub
