@@ -33,14 +33,14 @@ Private Sub BlopConfigure(ByRef blop As Cls_FakeParticle)
     Dim r As RECT
     Dim c As tDDEXRGBA
     c = DDEXColors.blue
-    r.Bottom = 12
+    r.Bottom = 10
     r.Right = 8
     
     'Call blop.ConfigureFull(IIf((Rnd * 2) = 1, 22043, 22040), r, c, (Rnd * 700), (Rnd * 100) - 100, _
     0, ((Rnd * 12.1) + 1#), 0)
     
     Call blop.ConfigureFull(IIf((Rnd * 2) = 1, 35557, 35558), r, c, (Rnd * 700), (Rnd * 100) - 100, _
-    0, ((Rnd * 12.1) + 1#), 0)
+    -2#, ((Rnd * 12.1) + 1#), 0)
 End Sub
 
 Private Sub BlopDraw(ByRef blop As Cls_FakeParticle, ByRef DDex As Cls_DDEx)

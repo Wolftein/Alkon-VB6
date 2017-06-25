@@ -441,7 +441,7 @@ On Error GoTo ErrHandler
     DDEXColors.Yellow = DDEXRGBA(255, 255, 255, 0)
     DDEXColors.green = DDEXRGBA(255, 0, 255, 0)
     DDEXColors.blue = DDEXRGBA(255, 0, 0, 255)
-    DDEXColors.red = DDEXRGBA(255, 255, 0, 0)
+    DDEXColors.red = DDEXRGBA(255, 255, 0, 255)
     Set MainDDEX = New Cls_DDEx
     DDEXBlack = DDEXRGBA(255, 255, 255, 255)
     
