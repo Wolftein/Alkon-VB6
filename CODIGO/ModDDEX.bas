@@ -164,8 +164,8 @@ End Enum
 
 Public Type CParticula
     efecto As Long
-    X As Long
-    Y As Long
+    x As Long
+    y As Long
     X2 As Long
     Y2 As Long
     Ancho As Long
@@ -204,7 +204,7 @@ End Enum
 Public PresenterEffects(PresenterEffectsEnum.ENUMSIZE - 1) As IPresenterEffect
 
 Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
-Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal X As Long, ByVal Y As Long) As Long
+Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal x As Long, ByVal y As Long) As Long
 
 Public Sub InitPresenterEffects()
 On Error GoTo ErrHandler
@@ -372,8 +372,8 @@ On Error GoTo ErrHandler
     c.diametro = 100
     c.efecto = DDEXEFECTOS.CIRCULAR_1
     c.efecto = DDEXEFECTOS.SOPLETE_1
-    c.X = 150
-    c.Y = 150
+    c.x = 150
+    c.y = 150
     c.archivo = 2
     c.RECT.Left = 0
     c.RECT.Top = 0
@@ -402,8 +402,8 @@ On Error GoTo ErrHandler
     c.diametro = 100
     c.efecto = DDEXEFECTOS.CIRCULAR_1
     'c.efecto = DDEXEFECTOS.SOPLETE_1
-    c.X = 150
-    c.Y = 150
+    c.x = 150
+    c.y = 150
     c.archivo = 2
     c.RECT.Left = 0
     c.RECT.Top = 0
@@ -440,7 +440,8 @@ On Error GoTo ErrHandler
     DDEXColors.Black = DDEXRGBA(255, 0, 0, 0)
     DDEXColors.Yellow = DDEXRGBA(255, 255, 255, 0)
     DDEXColors.green = DDEXRGBA(255, 0, 255, 0)
-    
+    DDEXColors.blue = DDEXRGBA(255, 0, 0, 255)
+    DDEXColors.red = DDEXRGBA(255, 255, 0, 0)
     Set MainDDEX = New Cls_DDEx
     DDEXBlack = DDEXRGBA(255, 255, 255, 255)
     
@@ -479,7 +480,7 @@ On Error GoTo ErrHandler
     Set MainDDEXUI = MainDDEX.GetUI()
     Set MainNativeRender = New Cls_NativeRender
     Call MainNativeRender.SetDDEXUI(MainDDEXUI)
-    
+    Call InitWeather
   Exit Sub
   
 ErrHandler:
@@ -503,8 +504,8 @@ On Error GoTo ErrHandler
   
     MapBanner.text = text
     MapBanner.State = FadeIn
-    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, text) / 2)
-    MapBanner.Y = 50
+    MapBanner.x = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, text) / 2)
+    MapBanner.y = 50
     MapBanner.Opacity = 150
     Call MapBanner.animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), duration, False)
     Call MapBanner.animation.Start
@@ -553,7 +554,7 @@ On Error GoTo ErrHandler
         c.g = 255
         c.b = 255
         
-        Call MainDDEX.DBTexto(MapBanner.text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
+        Call MainDDEX.DBTexto(MapBanner.text, MapBanner.x, MapBanner.y, c, MapBanner.font)
     End If
   
   Exit Sub

@@ -1707,7 +1707,7 @@ On Error GoTo ErrHandler
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
 
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -3133,8 +3133,8 @@ On Error GoTo ErrHandler
     y = incomingData.ReadByte()
     
     With charlist(CharIndex)
-        If .fX(0).FxIndex >= 40 And .fX(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
-            .fX(0).FxIndex = 0
+        If .fx(0).FxIndex >= 40 And .fx(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
+            .fx(0).FxIndex = 0
         End If
         
         ' Play steps sounds if the user is not an admin of any kind
@@ -3623,6 +3623,12 @@ On Error GoTo ErrHandler
     
     bRain = Not bRain
   
+    If bRain And bLluvia(UserMap) Then
+        Call Mod_Weather.SetWeather(WEATHER_EFFECTS.RAIN)
+    Else
+        Call Mod_Weather.ResetWeather
+    End If
+    
   Exit Sub
   
 ErrHandler:
@@ -3649,20 +3655,20 @@ On Error GoTo ErrHandler
     Call incomingData.ReadByte
     
     Dim CharIndex As Integer
-    Dim fX As Integer
+    Dim fx As Integer
     Dim Loops As Integer
     Dim slot As Byte
     
     CharIndex = incomingData.ReadInteger()
-    fX = incomingData.ReadInteger()
+    fx = incomingData.ReadInteger()
     Loops = incomingData.ReadInteger()
     slot = incomingData.ReadByte()
     
     ' Reads if the effect received is a glow effect or not
     If incomingData.ReadBoolean Then
-        Call SetCharacterGlowFx(CharIndex, fX, Loops)
+        Call SetCharacterGlowFx(CharIndex, fx, Loops)
     Else
-        Call SetCharacterFx(CharIndex, fX, Loops, slot)
+        Call SetCharacterFx(CharIndex, fx, Loops, slot)
     End If
     
   
@@ -15836,7 +15842,7 @@ On Error GoTo ErrHandler
     Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, AccBank(1))
 
-    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
