@@ -176,16 +176,17 @@ Begin VB.Form frmMain
       BorderStyle     =   0  'None
       CausesValidation=   0   'False
       ClipControls    =   0   'False
+      FillColor       =   &H0000FFFF&
       BeginProperty Font 
-         Name            =   "MS Sans Serif"
+         Name            =   "Verdana"
          Size            =   8.25
          Charset         =   0
-         Weight          =   700
+         Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      ForeColor       =   &H80000008&
+      ForeColor       =   &H000000FF&
       Height          =   1995
       Left            =   8940
       ScaleHeight     =   133
@@ -250,6 +251,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -290,6 +292,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -318,6 +321,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -346,6 +350,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -374,6 +379,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1384,7 +1390,7 @@ On Error GoTo ErrHandler
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdInfo.MouseIcon = picMouseIcon
+    cmdINFO.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -3004,7 +3010,7 @@ On Error GoTo ErrHandler
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdInfo.Visible = False
+    cmdINFO.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -3030,7 +3036,7 @@ On Error GoTo ErrHandler
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdInfo.Visible = True
+    cmdINFO.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True

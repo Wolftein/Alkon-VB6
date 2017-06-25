@@ -7,6 +7,7 @@ Public ddexConfig As DDEXCFG
 Public Type tDDEXUICOMPONENT
     icon As Long
     hdc As Long
+    hdcRed As Long
     BITMAP As Long
     BITMAPRed As Long
     cursor As Long
@@ -226,7 +227,7 @@ On Error GoTo ErrHandler
   
     Dim I As Integer
     For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
-        PresenterEffects(I).render
+        PresenterEffects(I).Render
     Next I
   
   Exit Sub
@@ -479,7 +480,8 @@ On Error GoTo ErrHandler
     Set MainDDEXUI = MainDDEX.GetUI()
     Set MainNativeRender = New Cls_NativeRender
     Call MainNativeRender.SetDDEXUI(MainDDEXUI)
-    
+    Call InitSimpleRender
+    Call Inventario.Initialize(Mod_SimpleRender.simpleRenderFactory, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
   Exit Sub
   
 ErrHandler:

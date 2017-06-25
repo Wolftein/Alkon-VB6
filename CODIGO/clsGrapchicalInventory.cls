@@ -35,9 +35,9 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
+Private Declare Function GetDC Lib "user32" (ByVal hwnd As Long) As Long
 
-Private DDex As Cls_DDEx
+Private Render As Cls_SimpleRenderBase
 Private curIcon As StdPicture
 Private invFont As tFuente
 Private isDraging As Boolean
@@ -60,7 +60,7 @@ Private dragAndDropOn As Boolean
 
 Private Inventory() As Inventory    'User's inventory
 
-Public WithEvents InventoryWindow As PictureBox    'Placeholder where to render the inventory
+Public WithEvents InventoryWindow As pictureBox    'Placeholder where to render the inventory
 Attribute InventoryWindow.VB_VarHelpID = -1
 
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
@@ -109,7 +109,7 @@ Private Sub Class_Terminate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    DDex.Termina
+    Render.Dispose
   
   Exit Sub
   
@@ -599,8 +599,7 @@ On Error GoTo ErrHandler
     
     'Clear the inventory window
     
-    DDex.LimpiarPantalla
-    
+    Render.Clean
     'Clear the slot area
     'Call InvSurface.BltColorFill(TempRect, InventoryWindow.BackColor)
     'Debug.Print InvSelectedItem
@@ -617,33 +616,26 @@ On Error GoTo ErrHandler
             End With
                         
             If Not Inventory(loopc).canUse Then
-                Call DDex.SetDrawEffect(RENDER_EFFECTS.REDSCALE)
+                Call Render.SetRenderEffect(SRRenderEffect.RedScale)
             End If
             'Render the item grh and the amount
             'InvSurface.SetForeColor vbWhite
             'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
-            DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
+            Render.DrawImage GrhData(Inventory(loopc).GrhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
             
-            Call DDex.SetDrawEffect(RENDER_EFFECTS.Custom)
+            Call Render.SetRenderEffect(SRRenderEffect.None)
             
             'InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, Inventory(loopc).Amount, False
-            If Inventory(loopc).Amount > 0 Then DDex.DBTexto Inventory(loopc).Amount, destRect.Left + startdX / 2, destRect.Top + startdY / 2, DDEXColors.White, invFont
+            If Inventory(loopc).Amount > 0 Then Render.DrawText CStr(Inventory(loopc).Amount), destRect.Left + startdX / 2, destRect.Top + startdY / 2, vbWhite
             'If equipped we render "E"
             If Inventory(loopc).Equipped Then
-                'InvSurface.SetForeColor vbYellow
-                'InvSurface.DrawText destRect.Left + 20, destRect.Top + 20, "E", False
-                DDex.DBTexto "E", destRect.Left + 20, destRect.Top + 20, DDEXColors.Yellow, invFont
+                Render.DrawText "E", destRect.Left + 20, destRect.Top + 20, vbYellow
             End If
             
             'Render a box around the selected item
             If InvSelectedItem = loopc Then
                 If ImgContainer Then
-                    'InvSurface.SetForeColor vbGreen
-                    'InvSurface.setDrawStyle DrawStyleConstants.vbDot
-                    'InvSurface.DrawBox destRect.Left, destRect.Top, destRect.Left + ownTilePixelWidth, destRect.Top + ownTilePixelHeight
-                    'DDex.DbCajaEx destRect.Left, destRect.Top, CLng(ownTilePixelWidth), CLng(ownTilePixelHeight), DDEXColors.Green
-                    'DDex.DBGrafico 2, destRect.Left, destRect.Top, boxRect
-                    DDex.DbCaja destRect.Left, destRect.Top, destRect.Right - destRect.Left, destRect.Bottom - destRect.Top, DDEXColors.White
+                    Render.DrawRectangle destRect, vbWhite
                 End If
             End If
         End If
@@ -665,7 +657,7 @@ On Error GoTo ErrHandler
 
     'Call bufferInvSurface.BltFast(0, 0, InvSurface, TempRect, DDBLTFAST_WAIT)
     'Call InvSurface.BltToDC(InventoryWindow.hdc, TempRect, TempRect)
-    DDex.MostrarPantalla
+    Render.Present
     
     'If dragAndDropOn And Dragging Then
     '    Call DrawFloatingItem(slotDragged, nInventoryX, nInventoryY)
@@ -1064,13 +1056,11 @@ ErrHandler:
 End Sub
 
 #If ConMenuesConextuales = 1 Then   'Argument list varies!!!
-    Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
+    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As pictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
 On Error GoTo ErrHandler
-  
-
 
 #Else   'Argument list varies!!!
-    Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, _
+    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As pictureBox, ByVal MaxObjs As Byte, _
                           Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 32, _
                           Optional ByVal TileHeight As Integer = 32, Optional ByVal startX As Integer = 0, _
                           Optional ByVal startY As Integer = 0, Optional ByVal bImgContainer As Boolean = True, _
@@ -1086,8 +1076,6 @@ On Error GoTo ErrHandler
 '03/12/09: I added the optionals args FontSize, TileWidth, TileHeight, startX and startY. (Budi)
 '24/08/14: Optional arguments: moveType and dropInventoryL. (D'Artagnan)
 '***************************************************
-    Set DDex = New Cls_DDEx
-    Call DDex.InitFromPlugin(ClientSetup.ddexSelectedPlugin, InvPic.hwnd, "Graficos", ddexConfig)
         
     Set InventoryWindow = InvPic
     ValueFormated = FormatValue
@@ -1111,9 +1099,13 @@ On Error GoTo ErrHandler
         inventoryMoveType = moveType
         Set dropInventory = dropInventoryL
     End If
-    DDex.SetGetBytes AddressOf DDEXProxyGetBytes
     
-    invFont = ModDDEX.CreateFontInDDEX(DDex, "Verdana", 7, True, False, 255, 255, 255, 255)
+    Set Render = factory.Make(InventoryWindow)
+    Call Render.SetFont("Verdana", 7, True, False)
+    'InvPic.font = "Verdana"
+    'InvPic.font.size = 7
+    'InvPic.font.bold = True
+    
     'invFont = DDex.CrearFuente("Verdana", 7, True, False)
     
     If ImgContainer Then _

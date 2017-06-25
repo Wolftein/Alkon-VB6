@@ -53,6 +53,9 @@ Private Declare Function Rectangle Lib "gdi32" (ByVal hdc As Long, ByVal X1 As L
 Private Declare Function FillRect Lib "user32" (ByVal hdc As Long, lpRect As RECT, ByVal hBrush As Long) As Long
 
 Private Declare Function GetObjectGDI Lib "gdi32" Alias "GetObjectA" (ByVal hObject As Long, ByVal nCount As Long, ByRef lpObject As Any) As Long
+Private Declare Function SelectObject Lib "gdi32" (ByVal hdc As Long, ByVal hObject As Long) As Long
+Private Declare Function DeleteObject Lib "gdi32" (ByVal hObject As Long) As Long
+Private Declare Function CreateCompatibleDC Lib "gdi32" (ByVal hdc As Long) As Long
 
 Private ddexUI As Cls_DDExUI
 
@@ -68,14 +71,23 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawRectangle de Cls_NativeRender.cls")
 End Sub
 
-Public Sub DrawToHdc(fileNum As Long, hdc As Long, ByVal X As Integer, ByVal Y As Integer, sourceRect As RECT)
+Public Sub DrawToHdc(fileNum As Long, hdc As Long, ByVal X As Integer, ByVal Y As Integer, sourceRect As RECT, Optional effect As SRRenderEffect = SRRenderEffect.None)
 On Error GoTo ErrHandler
     Dim uiComponent As tDDEXUICOMPONENT
+    Dim hdcUsed As Long
     
     uiComponent = ddexUI.GetUIComponentFromImage(fileNum)
-    If uiComponent.hdc Then
+    
+    Select Case effect
+     Case SRRenderEffect.None
+        hdcUsed = uiComponent.hdc
+     Case SRRenderEffect.RedScale
+        hdcUsed = uiComponent.hdcRed
+    End Select
+    
+    If hdcUsed Then
         With sourceRect
-            BitBlt hdc, Y, X, .Right - .Left, .Bottom - .Top, uiComponent.hdc, .Left, .Top, SRCCOPY
+            BitBlt hdc, X, Y, .Right - .Left, .Bottom - .Top, hdcUsed, .Left, .Top, SRCCOPY
         End With
     End If
     Exit Sub
@@ -87,7 +99,9 @@ On Error GoTo ErrHandler
     Dim desRect As RECT
     desRect.Left = X
     desRect.Top = Y
-    Call DrawText(hdc, text, -1, desRect, DT_LEFT Or DT_TOP Or DT_CALCRECT)
+    desRect.Bottom = Y + 12
+    desRect.Right = X + 100
+    Call DrawText(hdc, text, -1, desRect, DT_LEFT Or DT_TOP Or DT_NOCLIP)
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawToHdc de Cls_NativeRender.cls")
