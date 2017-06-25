@@ -942,72 +942,55 @@ On Error GoTo ErrHandler
     picSelItem.ToolTipText = CraftList(SelItem).Name
     lblSelItem.Caption = CraftList(SelItem).Name
   
-    Call RenderItem(picMaterial1, 0)
-    picMaterial1.ToolTipText = vbNullString
-    Call RenderItem(picMaterial2, 0)
-    picMaterial2.ToolTipText = vbNullString
-    Call RenderItem(picMaterial3, 0)
-    picMaterial3.ToolTipText = vbNullString
-    Call RenderItem(picMaterial4, 0)
-    picMaterial4.ToolTipText = vbNullString
-    Call RenderItem(picMaterial5, 0)
-    picMaterial5.ToolTipText = vbNullString
-    Call RenderItem(picMaterial6, 0)
-    picMaterial6.ToolTipText = vbNullString
-    Call RenderItem(picMaterial7, 0)
-    picMaterial7.ToolTipText = vbNullString
-    Call RenderItem(picMaterial8, 0)
-    picMaterial8.ToolTipText = vbNullString
-    
     For I = 1 To MAX_CRAFT_MATERIAL
         Call InvCraftMaterial(I).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
     Next I
     
     If 1 <= NumItems Then
         ' Agrego el item
-        Call RenderItem(picMaterial1, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "GrhIndex"))
+        'Call RenderItem(picMaterial1, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "GrhIndex"))
         picMaterial1.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "Name")
         Call InvCraftMaterial(1).SetItem(1, 0, CraftList(SelItem).CraftItem(1).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "Name"), 0)
     End If
     If 2 <= NumItems Then
         ' Agrego el item
-        Call RenderItem(picMaterial2, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "GrhIndex"))
+        'Call RenderItem(picMaterial2, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "GrhIndex"))
         picMaterial2.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "Name")
         Call InvCraftMaterial(2).SetItem(1, 0, CraftList(SelItem).CraftItem(2).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "Name"), 0)
     End If
     If 3 <= NumItems Then
         ' Agrego el item
-        Call RenderItem(picMaterial3, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "GrhIndex"))
+        'Call RenderItem(picMaterial3, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "GrhIndex"))
         picMaterial3.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "Name")
         Call InvCraftMaterial(3).SetItem(1, 0, CraftList(SelItem).CraftItem(3).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "Name"), 0)
     End If
     If 4 <= NumItems Then
         ' Agrego el item
-        Call RenderItem(picMaterial4, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "GrhIndex"))
+        'Call RenderItem(picMaterial4, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "GrhIndex"))
         picMaterial4.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "Name")
         Call InvCraftMaterial(4).SetItem(1, 0, CraftList(SelItem).CraftItem(4).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "Name"), 0)
     End If
     If 5 <= NumItems Then
         ' Agrego el item
-        Call RenderItem(picMaterial5, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "GrhIndex"))
+        'Call RenderItem(picMaterial5, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "GrhIndex"))
         picMaterial5.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "Name")
         Call InvCraftMaterial(5).SetItem(1, 0, CraftList(SelItem).CraftItem(5).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "Name"), 0)
     End If
     If 6 <= NumItems Then
         ' Agrego el item
-        Call RenderItem(picMaterial6, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "GrhIndex"))
+        'Call RenderItem(picMaterial6, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "GrhIndex"))
         picMaterial6.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "Name")
         Call InvCraftMaterial(6).SetItem(1, 0, CraftList(SelItem).CraftItem(6).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "Name"), 0)
     End If
     If 7 <= NumItems Then
         ' Agrego el item
-        Call RenderItem(picMaterial7, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "GrhIndex"))
+        'Call RenderItem(picMaterial7, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "GrhIndex"))
         picMaterial7.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "Name")
         Call InvCraftMaterial(7).SetItem(1, 0, CraftList(SelItem).CraftItem(7).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "Name"), 0)
     End If
     If 8 <= NumItems Then
         ' Agrego el item
-        Call RenderItem(picMaterial8, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "GrhIndex"))
+        'Call RenderItem(picMaterial8, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "GrhIndex"))
         picMaterial8.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "Name")
         Call InvCraftMaterial(8).SetItem(1, 0, CraftList(SelItem).CraftItem(8).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "Name"), 0)
     End If
