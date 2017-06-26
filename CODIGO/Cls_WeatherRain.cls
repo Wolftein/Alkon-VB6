@@ -15,10 +15,11 @@ Option Explicit
 
 Implements IWeatherEffect
 
-Private Const BlopMax = 100
+Private Const BlopMax = 300
 
 Private blops(BlopMax) As Cls_FakeParticle
-
+Private color As tDDEXRGBA
+Private mainRect As RECT
 Private Sub Class_Initialize()
     Dim I As Integer
     
@@ -26,21 +27,14 @@ Private Sub Class_Initialize()
         Set blops(I) = New Cls_FakeParticle
         BlopConfigure blops(I)
     Next I
-    
+    color = ModDDEX.DDEXRGBA(200, 255, 255, 255)
+    mainRect.Bottom = 8
+    mainRect.Right = 8
 End Sub
 
 Private Sub BlopConfigure(ByRef blop As Cls_FakeParticle)
-    Dim r As RECT
-    Dim c As tDDEXRGBA
-    c = DDEXColors.blue
-    r.Bottom = 10
-    r.Right = 8
-    
-    'Call blop.ConfigureFull(IIf((Rnd * 2) = 1, 22043, 22040), r, c, (Rnd * 700), (Rnd * 100) - 100, _
-    0, ((Rnd * 12.1) + 1#), 0)
-    
-    Call blop.ConfigureFull(IIf((Rnd * 2) = 1, 35557, 35558), r, c, (Rnd * 700), (Rnd * 100) - 100, _
-    -2#, ((Rnd * 12.1) + 1#), 0)
+    Call blop.ConfigureFull(35556, mainRect, color, (Rnd * 1000) - 300, (Rnd * 500) - 600, _
+    -(Rnd * 0.5), ((Rnd * 2.1) + 5#), 0)
 End Sub
 
 Private Sub BlopDraw(ByRef blop As Cls_FakeParticle, ByRef DDex As Cls_DDEx)
@@ -74,7 +68,7 @@ Private Sub IWeatherEffect_Tick()
     For I = 0 To BlopMax - 1
         BlopTick blops(I)
         
-        If blops(I).x <= -10 Or blops(I).y > 700 Then
+        If blops(I).X <= -10 Or blops(I).Y > 700 Then
             BlopConfigure blops(I)
         End If
         
