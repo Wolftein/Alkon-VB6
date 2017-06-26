@@ -49,7 +49,7 @@ End Type
 Public Type tGameIni
     Puerto As Long
     Musica As Byte
-    fX As Byte
+    fx As Byte
     tip As Byte
     Password As String
     Name As String
@@ -198,6 +198,9 @@ On Error GoTo ErrHandler
         'Load the default graphics
         Call LoadDefaultUserConfig
     End If
+    
+    Call Mod_Weather.WeatherReadConfig(iniMan)
+    Call Mod_SimpleRender.SimpleRenderReadConfig(iniMan)
     
     ' Check if there's a ddex plugin selected
     If ClientSetup.ddexSelectedPlugin = "" Then
