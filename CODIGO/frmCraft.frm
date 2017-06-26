@@ -1,5 +1,7 @@
 VERSION 5.00
 Begin VB.Form frmCraft 
+   Appearance      =   0  'Flat
+   BackColor       =   &H80000005&
    BorderStyle     =   0  'None
    Caption         =   "Form1"
    ClientHeight    =   7095
@@ -9,49 +11,57 @@ Begin VB.Form frmCraft
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   7095
-   ScaleWidth      =   8295
+   ScaleHeight     =   473
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   553
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.PictureBox picItem7 
+      Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
+      BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
+      ForeColor       =   &H80000008&
       Height          =   480
-      Left            =   510
-      ScaleHeight     =   480
-      ScaleWidth      =   480
+      Left            =   525
+      ScaleHeight     =   36.571
+      ScaleMode       =   0  'User
+      ScaleWidth      =   36.571
       TabIndex        =   25
-      Top             =   6270
+      Top             =   6255
       Visible         =   0   'False
       Width           =   480
    End
    Begin VB.PictureBox picItem6 
+      Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
+      BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
+      ForeColor       =   &H80000008&
       Height          =   480
-      Left            =   510
+      Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
       TabIndex        =   23
-      Top             =   5430
+      Top             =   5415
       Visible         =   0   'False
       Width           =   480
    End
    Begin VB.PictureBox picItem5 
+      Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
+      BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
+      ForeColor       =   &H80000008&
       Height          =   480
-      Left            =   540
+      Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
       TabIndex        =   16
-      Top             =   4590
+      Top             =   4575
       Visible         =   0   'False
       Width           =   480
    End
@@ -60,129 +70,132 @@ Begin VB.Form frmCraft
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   5880
-      ScaleHeight     =   450
-      ScaleWidth      =   450
+      Height          =   480
+      Left            =   5865
+      ScaleHeight     =   480
+      ScaleWidth      =   480
       TabIndex        =   15
-      Top             =   2430
-      Width           =   450
+      Top             =   2415
+      Width           =   480
    End
    Begin VB.PictureBox picMaterial7 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   4320
-      ScaleHeight     =   450
-      ScaleWidth      =   450
+      Height          =   480
+      Left            =   4305
+      ScaleHeight     =   480
+      ScaleWidth      =   480
       TabIndex        =   14
-      Top             =   2430
-      Width           =   450
+      Top             =   2415
+      Width           =   480
    End
    Begin VB.PictureBox picMaterial6 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   5100
-      ScaleHeight     =   450
-      ScaleWidth      =   450
+      Height          =   480
+      Left            =   5085
+      ScaleHeight     =   480
+      ScaleWidth      =   480
       TabIndex        =   13
-      Top             =   2430
-      Width           =   450
+      Top             =   2415
+      Width           =   480
    End
    Begin VB.PictureBox picMaterial5 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   5880
-      ScaleHeight     =   450
-      ScaleWidth      =   450
+      Height          =   480
+      Left            =   5865
+      ScaleHeight     =   480
+      ScaleWidth      =   480
       TabIndex        =   12
-      Top             =   3150
-      Width           =   450
+      Top             =   3135
+      Width           =   480
    End
    Begin VB.PictureBox picMaterial4 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   4320
-      ScaleHeight     =   450
-      ScaleWidth      =   450
+      Height          =   480
+      Left            =   4305
+      ScaleHeight     =   480
+      ScaleWidth      =   480
       TabIndex        =   11
-      Top             =   3150
-      Width           =   450
+      Top             =   3135
+      Width           =   480
    End
    Begin VB.PictureBox picMaterial3 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   4320
-      ScaleHeight     =   450
-      ScaleWidth      =   450
+      Height          =   480
+      Left            =   4305
+      ScaleHeight     =   480
+      ScaleWidth      =   480
       TabIndex        =   10
-      Top             =   3900
-      Width           =   450
+      Top             =   3885
+      Width           =   480
    End
    Begin VB.PictureBox picMaterial2 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   5880
-      ScaleHeight     =   450
-      ScaleWidth      =   450
+      Height          =   480
+      Left            =   5865
+      ScaleHeight     =   480
+      ScaleWidth      =   480
       TabIndex        =   9
-      Top             =   3900
-      Width           =   450
+      Top             =   3885
+      Width           =   480
    End
    Begin VB.PictureBox picMaterial1 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   5100
-      ScaleHeight     =   450
-      ScaleWidth      =   450
+      Height          =   480
+      Left            =   5085
+      ScaleHeight     =   480
+      ScaleWidth      =   480
       TabIndex        =   8
-      Top             =   3900
-      Width           =   450
+      Top             =   3885
+      Width           =   480
    End
    Begin VB.PictureBox picSelItem 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
-      Height          =   450
-      Left            =   5100
-      ScaleHeight     =   450
-      ScaleWidth      =   450
-      TabIndex        =   7
-      Top             =   3150
-      Width           =   450
-   End
-   Begin VB.PictureBox picItem1 
-      AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
-      Left            =   540
+      Left            =   5085
       ScaleHeight     =   480
       ScaleWidth      =   480
+      TabIndex        =   7
+      Top             =   3135
+      Width           =   480
+   End
+   Begin VB.PictureBox picItem1 
+      Appearance      =   0  'Flat
+      AutoRedraw      =   -1  'True
+      BackColor       =   &H80000005&
+      BorderStyle     =   0  'None
+      FillStyle       =   0  'Solid
+      ForeColor       =   &H80000008&
+      Height          =   480
+      Left            =   525
+      ScaleHeight     =   24
+      ScaleMode       =   0  'User
+      ScaleWidth      =   24
       TabIndex        =   6
-      Top             =   1425
+      Top             =   1410
       Visible         =   0   'False
       Width           =   480
    End
@@ -195,44 +208,50 @@ Begin VB.Form frmCraft
       Width           =   255
    End
    Begin VB.PictureBox picItem2 
+      Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
+      BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
+      ForeColor       =   &H80000008&
       Height          =   480
-      Left            =   540
+      Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
       TabIndex        =   4
-      Top             =   2220
+      Top             =   2205
       Visible         =   0   'False
       Width           =   480
    End
    Begin VB.PictureBox picItem3 
+      Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
+      BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
+      ForeColor       =   &H80000008&
       Height          =   480
-      Left            =   540
+      Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
       TabIndex        =   3
-      Top             =   3015
+      Top             =   3000
       Visible         =   0   'False
       Width           =   480
    End
    Begin VB.PictureBox picItem4 
+      Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
+      BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
+      ForeColor       =   &H80000008&
       Height          =   480
-      Left            =   540
+      Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
       TabIndex        =   2
-      Top             =   3810
+      Top             =   3795
       Visible         =   0   'False
       Width           =   480
    End
@@ -293,14 +312,27 @@ Begin VB.Form frmCraft
       Width           =   3615
    End
    Begin VB.Image imgMarcoItem 
-      Height          =   780
+      Height          =   570
       Index           =   6
-      Left            =   360
-      Top             =   6120
+      Left            =   480
+      Top             =   6210
       Visible         =   0   'False
-      Width           =   780
+      Width           =   570
    End
    Begin VB.Label lblItem 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   6
       Left            =   1170
@@ -310,14 +342,27 @@ Begin VB.Form frmCraft
       Width           =   1575
    End
    Begin VB.Image imgMarcoItem 
-      Height          =   780
+      Height          =   570
       Index           =   5
-      Left            =   360
-      Top             =   5280
+      Left            =   480
+      Top             =   5374
       Visible         =   0   'False
-      Width           =   780
+      Width           =   570
    End
    Begin VB.Label lblItem 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   5
       Left            =   1170
@@ -328,16 +373,30 @@ Begin VB.Form frmCraft
    End
    Begin VB.Label lblSelItem 
       Alignment       =   2  'Center
+      Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Left            =   4290
+      ForeColor       =   &H80000008&
+      Height          =   285
+      Left            =   4275
       TabIndex        =   22
-      Top             =   1950
-      Width           =   2055
+      Top             =   1920
+      Width           =   2100
    End
    Begin VB.Label lblItem 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   4
       Left            =   1200
@@ -347,6 +406,19 @@ Begin VB.Form frmCraft
       Width           =   1575
    End
    Begin VB.Label lblItem 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   3
       Left            =   1200
@@ -356,6 +428,19 @@ Begin VB.Form frmCraft
       Width           =   1575
    End
    Begin VB.Label lblItem 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   2
       Left            =   1200
@@ -365,6 +450,19 @@ Begin VB.Form frmCraft
       Width           =   1575
    End
    Begin VB.Label lblItem 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   1
       Left            =   1200
@@ -374,21 +472,34 @@ Begin VB.Form frmCraft
       Width           =   1575
    End
    Begin VB.Label lblItem 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   0
       Left            =   1200
       TabIndex        =   17
-      Top             =   1440
+      Top             =   1560
       Visible         =   0   'False
       Width           =   1575
    End
    Begin VB.Image imgMarcoItem 
-      Height          =   780
+      Height          =   570
       Index           =   4
-      Left            =   390
-      Top             =   4440
+      Left            =   480
+      Top             =   4534
       Visible         =   0   'False
-      Width           =   780
+      Width           =   570
    End
    Begin VB.Image imgTab3 
       Height          =   495
@@ -415,12 +526,12 @@ Begin VB.Form frmCraft
       Width           =   1710
    End
    Begin VB.Image imgMarcoItem 
-      Height          =   780
+      Height          =   570
       Index           =   0
-      Left            =   390
-      Top             =   1275
+      Left            =   487
+      Top             =   1360
       Visible         =   0   'False
-      Width           =   780
+      Width           =   570
    End
    Begin VB.Image picCheckBox 
       Height          =   300
@@ -436,28 +547,28 @@ Begin VB.Form frmCraft
       Width           =   255
    End
    Begin VB.Image imgMarcoItem 
-      Height          =   780
+      Height          =   570
       Index           =   1
-      Left            =   390
-      Top             =   2070
+      Left            =   480
+      Top             =   2167
       Visible         =   0   'False
-      Width           =   780
+      Width           =   570
    End
    Begin VB.Image imgMarcoItem 
-      Height          =   780
+      Height          =   570
       Index           =   2
-      Left            =   390
-      Top             =   2865
+      Left            =   480
+      Top             =   2948
       Visible         =   0   'False
-      Width           =   780
+      Width           =   570
    End
    Begin VB.Image imgMarcoItem 
-      Height          =   780
+      Height          =   570
       Index           =   3
-      Left            =   390
-      Top             =   3660
+      Left            =   480
+      Top             =   3756
       Visible         =   0   'False
-      Width           =   780
+      Width           =   570
    End
 End
 Attribute VB_Name = "frmCraft"
@@ -1036,6 +1147,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmCraft.frm")
 End Sub
 
+
 Private Sub imgTab1_Click()
     Call TabClick(1)
 End Sub
@@ -1047,6 +1159,7 @@ End Sub
 Private Sub imgTab3_Click()
     Call TabClick(3)
 End Sub
+
 
 
 Private Sub picCheckBox_Click()
