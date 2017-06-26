@@ -20,9 +20,9 @@ Private nativeRender As Cls_NativeRender
 Public Sub Init(ByRef nativeRender_ As Cls_NativeRender)
     Set nativeRender = nativeRender_
 End Sub
-Private Function Cls_SimpleRenderFactory_Make(pic As PictureBox) As Cls_SimpleRenderBase
+Private Function Cls_SimpleRenderFactory_Make(pic As pictureBox) As Cls_SimpleRenderBase
     Dim native As Cls_NativeSimpleRender
-    
+    pic.AutoRedraw = True
     Dim nativeRenderPictureBox As Cls_NativeRenderPictureBox
     
     Set native = New Cls_NativeSimpleRender
