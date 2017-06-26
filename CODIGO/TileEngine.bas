@@ -166,7 +166,7 @@ Public Type Char
     Escudo As ShieldAnimData
     UsandoArma As Boolean
     
-    fX(0 To 10) As CharFx
+    fx(0 To 10) As CharFx
     LastFx As Byte
     
     glowfX As Grh
@@ -702,7 +702,7 @@ On Error GoTo ErrHandler
         .Atacable = False
         
         For I = 0 To .LastFx
-            .fX(I).FxIndex = 0
+            .fx(I).FxIndex = 0
         Next I
         
         .glowFxIndex = 0
@@ -974,8 +974,8 @@ On Error Resume Next
         .scrollDirectionY = Sgn(addY)
         
         'parche para que no medite cuando camina
-        If .fX(0).FxIndex = FxMeditar.CHICO Or .fX(0).FxIndex = FxMeditar.GRANDE Or .fX(0).FxIndex = FxMeditar.MEDIANO Or .fX(0).FxIndex = FxMeditar.XGRANDE Or .fX(0).FxIndex = FxMeditar.XXGRANDE Then
-            .fX(0).FxIndex = 0
+        If .fx(0).FxIndex = FxMeditar.CHICO Or .fx(0).FxIndex = FxMeditar.GRANDE Or .fx(0).FxIndex = FxMeditar.MEDIANO Or .fx(0).FxIndex = FxMeditar.XGRANDE Or .fx(0).FxIndex = FxMeditar.XXGRANDE Then
+            .fx(0).FxIndex = 0
         End If
     End With
     
@@ -1654,7 +1654,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawTransparentGrhtoHdc de TileEngine.bas")
 End Sub
 
-Public Sub DrawImageInPicture(ByRef pictureBox As pictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional x2, Optional y2, Optional Width2, Optional Height2)
+Public Sub DrawImageInPicture(ByRef pictureBox As pictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional X2, Optional Y2, Optional Width2, Optional Height2)
 '**************************************************************
 'Author: Torres Patricio (Pato)
 'Last Modify Date: 12/28/2009
@@ -1663,7 +1663,7 @@ Public Sub DrawImageInPicture(ByRef pictureBox As pictureBox, ByRef Picture As S
 On Error GoTo ErrHandler
   
 
-Call pictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, x2, y2, Width2, Height2)
+Call pictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, X2, Y2, Width2, Height2)
   
   Exit Sub
   
@@ -1942,24 +1942,8 @@ On Error GoTo ErrHandler
         Next y
     End If
     
-'TODO : Check this!!
-    If bLluvia(UserMap) = 1 Then
-        If bRain Then
-            'Figure out what frame to draw
-            If llTick < DirectX.TickCount - 50 Then
-                iFrameIndex = iFrameIndex + 1
-                If iFrameIndex > 7 Then iFrameIndex = 0
-                llTick = DirectX.TickCount
-            End If
-
-            For y = 0 To 4
-                For x = 0 To 4
-                    'Call BackBufferSurface.BltFast(LTLluvia(Y), LTLluvia(X), SurfaceDB.Surface(15168), RLluvia(iFrameIndex), DDBLTFAST_SRCCOLORKEY + DDBLTFAST_WAIT)
-                    Call MainDDEX.DBGrafico(15168, y * 128, x * 128, RLluvia(iFrameIndex))
-                Next x
-            Next y
-        End If
-    End If
+    Call Mod_Weather.currentWeather.Tick
+    Call Mod_Weather.currentWeather.Draw(MainDDEX, bTecho)
     
   
   Exit Sub
@@ -2383,7 +2367,7 @@ On Error GoTo ErrHandler
             #End If
         End If
         
-        Call Dialogos.Render
+        Call Dialogos.render
             
         'Display front-buffer!
         'MainDDEX.MostrarPantalla
@@ -2765,17 +2749,17 @@ On Error GoTo ErrHandler
         
         'Draw FX
         For I = 0 To .LastFx
-            If .fX(I).FxIndex <> 0 Then
+            If .fx(I).FxIndex <> 0 Then
                 LastIndex = I
 #If (ConAlfaB = 1) Then
-                Call DDrawTransGrhtoSurfaceAlpha(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, 1, 1)
+                Call DDrawTransGrhtoSurfaceAlpha(.fx(I).FxGrh, PixelOffsetX + FxData(.fx(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fx(I).FxIndex).OffsetY, 1, 1)
 #Else
-                Call DDrawTransGrhtoSurface(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, 1, 1)
+                Call DDrawTransGrhtoSurface(.fx(I).FxGrh, PixelOffsetX + FxData(.fx(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fx(I).FxIndex).OffsetY, 1, 1)
 #End If
                 
                 'Check if animation is over
-                If .fX(I).FxGrh.Started = 0 Then _
-                    .fX(I).FxIndex = 0
+                If .fx(I).FxGrh.Started = 0 Then _
+                    .fx(I).FxIndex = 0
             End If
         Next I
         
@@ -2803,7 +2787,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fx As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2817,10 +2801,10 @@ On Error GoTo ErrHandler
     
     With charlist(CharIndex)
         If slot = 255 Then
-            If fX = 0 Then Exit Sub
+            If fx = 0 Then Exit Sub
             
             For I = 1 To .LastFx
-                If .fX(I).FxIndex = 0 Then
+                If .fx(I).FxIndex = 0 Then
                     MyIndex = I
                     Exit For
                 End If
@@ -2838,12 +2822,12 @@ On Error GoTo ErrHandler
             MyIndex = slot
         End If
         
-        .fX(MyIndex).FxIndex = fX
+        .fx(MyIndex).FxIndex = fx
         
-        If .fX(MyIndex).FxIndex > 0 Then
-            Call InitGrh(.fX(MyIndex).FxGrh, FxData(fX).Animacion)
+        If .fx(MyIndex).FxIndex > 0 Then
+            Call InitGrh(.fx(MyIndex).FxGrh, FxData(fx).Animacion)
         
-            .fX(MyIndex).FxGrh.Loops = Loops
+            .fx(MyIndex).FxGrh.Loops = Loops
         End If
     End With
   
@@ -2853,7 +2837,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetCharacterFx de TileEngine.bas")
 End Sub
 
-Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer)
+Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fx As Integer, ByVal Loops As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2862,10 +2846,10 @@ Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, B
 On Error GoTo ErrHandler
   
     With charlist(CharIndex)
-        .glowFxIndex = fX
+        .glowFxIndex = fx
         
         If .glowFxIndex > 0 Then
-            Call InitGrh(.glowfX, FxData(fX).Animacion)
+            Call InitGrh(.glowfX, FxData(fx).Animacion)
         
             .glowfX.Loops = Loops
         End If
