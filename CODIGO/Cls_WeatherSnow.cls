@@ -37,7 +37,7 @@ Private Sub Class_Initialize()
 End Sub
 
 Private Sub BlopConfigure(ByRef blop As Cls_FakeParticle)
-    Call blop.ConfigureFull(36000, mainRect, color, (Rnd * 1000) - 300, (Rnd * 500) - 600, _
+    Call blop.ConfigureFull(35555, mainRect, color, (Rnd * 1000) - 300, (Rnd * 500) - 600, _
     (Rnd * 0.3), ((Rnd * 2.1)) + 1#, 0.5)
 End Sub
 
