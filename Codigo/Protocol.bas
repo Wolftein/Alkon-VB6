@@ -18465,7 +18465,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
-    ByVal Amount As Integer, ByVal Equipped As Byte, ByVal canUse As Boolean)
+    ByVal Amount As Integer, ByVal Equipped As Byte, ByVal CanUse As Boolean)
 On Error GoTo ErrHandler
   
     
@@ -18483,7 +18483,7 @@ On Error GoTo ErrHandler
         Call .WriteInteger(ObjIndex)
         Call .WriteInteger(Amount)
         Call .WriteBoolean(Equipped)
-        Call .WriteBoolean(canUse)
+        Call .WriteBoolean(CanUse)
     End With
   
   Exit Sub
@@ -18520,7 +18520,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeBankSlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
-                                                            ByVal Amount As Integer, ByVal canUse As Boolean)
+                                                            ByVal Amount As Integer, ByVal CanUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
@@ -18535,7 +18535,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(Slot)
         Call .WriteInteger(ObjIndex)
         Call .WriteInteger(Amount)
-        Call .WriteBoolean(canUse)
+        Call .WriteBoolean(CanUse)
     End With
 Exit Sub
 
@@ -18979,7 +18979,7 @@ End Sub
 
 Public Sub WriteChangeNPCInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, _
                                                                           ByVal Amount As Integer, ByVal Price As Single, _
-                                                                          ByVal ObjIndex As Integer, ByVal canUse As Boolean)
+                                                                          ByVal ObjIndex As Integer, ByVal CanUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 03/05/2012
@@ -18996,7 +18996,7 @@ On Error GoTo ErrHandler
         Call .WriteInteger(Amount)
         Call .WriteSingle(Price)
         Call .WriteInteger(ObjIndex)
-        Call .WriteBoolean(canUse)
+        Call .WriteBoolean(CanUse)
     End With
 Exit Sub
 
@@ -19879,7 +19879,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, _
-                                                                      ByVal Amount As Long, ByVal canUse As Boolean)
+                                                                      ByVal Amount As Long, ByVal CanUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
@@ -19896,7 +19896,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(OfferSlot)
         Call .WriteInteger(ObjIndex)
         Call .WriteLong(Amount)
-        Call .WriteBoolean(canUse)
+        Call .WriteBoolean(CanUse)
     End With
   
   Exit Sub
@@ -24209,7 +24209,7 @@ End Sub
 
 
 Public Sub WriteChangeAccBankSlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
-    ByVal Amount As Integer)
+    ByVal Amount As Integer, ByVal CanUse As Boolean)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 22/08/2016
@@ -24222,6 +24222,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(Slot)
         Call .WriteInteger(ObjIndex)
         Call .WriteInteger(Amount)
+        Call .WriteBoolean(CanUse)
     End With
 Exit Sub
 

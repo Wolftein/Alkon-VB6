@@ -347,6 +347,7 @@ On Error GoTo ErrHandler
     Dim LoopC As Long
     Dim ObjIndex As Integer
     Dim Amount As Integer
+    Dim CanUse As Boolean
     
     With BovedaCuenta(UserList(UserIndex).flags.AccountBank)
         'Actualiza un solo slot
@@ -356,17 +357,19 @@ On Error GoTo ErrHandler
             If ObjIndex > 0 Then
                 Amount = .Object(Slot).Amount
             End If
-            Call WriteChangeAccBankSlot(UserIndex, Slot, ObjIndex, Amount)
+            CanUse = General.checkCanUseItem(UserIndex, ObjIndex)
+            Call WriteChangeAccBankSlot(UserIndex, Slot, ObjIndex, Amount, CanUse)
         Else
             ' Limpio todos en el cliente
-            Call WriteChangeAccBankSlot(UserIndex, 0, 0, 0)
+            Call WriteChangeAccBankSlot(UserIndex, 0, 0, 0, True)
             
             'Actualiza todos los slots
             For LoopC = 1 To MAX_BANCOINVENTORY_SLOTS
                 
                 ObjIndex = .Object(LoopC).ObjIndex
                 If ObjIndex > 0 Then
-                    Call WriteChangeAccBankSlot(UserIndex, CByte(LoopC), ObjIndex, .Object(LoopC).Amount)
+                    CanUse = General.checkCanUseItem(UserIndex, ObjIndex)
+                    Call WriteChangeAccBankSlot(UserIndex, CByte(LoopC), ObjIndex, .Object(LoopC).Amount, CanUse)
                 End If
             Next LoopC
         End If
