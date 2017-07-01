@@ -138,9 +138,9 @@ On Error GoTo ErrHandler
     'Boss spawn y respawn
     If Npclist(NpcIndex).flags.Boss > 0 Then
         Call RestartBossSpawn(Npclist(NpcIndex).flags.Boss)
-    Else
-        Call CheckBossSpawn(NpcIndex)
     End If
+    
+    Call CheckBossSpawn(NpcIndex)
     
     'Quitamos el npc
     Call QuitarNPC(NpcIndex)
