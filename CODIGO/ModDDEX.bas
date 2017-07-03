@@ -50,6 +50,9 @@ Public Type tDDEXCONSTCOLORS
     blue As tDDEXRGBA
     Yellow As tDDEXRGBA
     green As tDDEXRGBA
+    
+    fullAlpha As tDDEXRGBA
+    voidAlpha As tDDEXRGBA
 End Type
 
 
@@ -443,6 +446,10 @@ On Error GoTo ErrHandler
     DDEXColors.green = DDEXRGBA(255, 0, 255, 0)
     DDEXColors.blue = DDEXRGBA(255, 0, 0, 255)
     DDEXColors.red = DDEXRGBA(255, 255, 0, 255)
+    
+    DDEXColors.fullAlpha = DDEXRGBA(255, 255, 255, 255)
+    DDEXColors.voidAlpha = DDEXRGBA(0, 255, 255, 255)
+    
     Set MainDDEX = New Cls_DDEx
     DDEXBlack = DDEXRGBA(255, 255, 255, 255)
     
@@ -463,13 +470,13 @@ On Error GoTo ErrHandler
     
     MainDDEX.SetGetBytes AddressOf DDEXProxyGetBytes
     
-    Set ColorAnimation = New Cls_DDEXColorAnimation
+    Set colorAnimation = New Cls_DDEXColorAnimation
     Set DayLightAnimation = New Cls_DDEXColorAnimation
     
-    Call ColorAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 255, 255, 255), 200, True)
+    Call colorAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 255, 255, 255), 200, True)
     Call DayLightAnimation.Init(DDEXRGBA(255, 160, 160, 160), DDEXRGBA(250, 160, 160, 160), 1000, False)
     
-    Call ColorAnimation.Start
+    Call colorAnimation.Start
     Call DayLightAnimation.Start
     
     Call LoadFontDescription
