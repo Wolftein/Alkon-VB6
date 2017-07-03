@@ -152,6 +152,7 @@ Class=Cls_NativeSimpleRenderFactory; CODIGO\Cls_NativeSimpleRenderFactory.cls
 Class=Cls_WeatherSnow; CODIGO\Cls_WeatherSnow.cls
 Class=IAnimation; CODIGO\IAnimation.cls
 Class=Cls_TranslationAnimation; CODIGO\Cls_TranslationAnimation.cls
+Class=Cls_AuraManager; CODIGO\Cls_AuraManager.cls
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
