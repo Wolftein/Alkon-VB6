@@ -104,7 +104,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetArmourAmount de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetArmourAmount de ModFacciones.bas")
 End Function
 
 Private Sub GiveFactionArmours(ByVal UserIndex As Integer, ByVal IsCaos As Boolean)
@@ -171,7 +171,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GiveFactionArmours de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GiveFactionArmours de ModFacciones.bas")
 End Sub
 
 Public Sub GiveExpReward(ByVal UserIndex As Integer, ByVal Rango As Long)
@@ -201,7 +201,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GiveExpReward de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GiveExpReward de ModFacciones.bas")
 End Sub
 
 Public Sub EnlistarArmadaReal(ByVal UserIndex As Integer)
@@ -300,7 +300,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnlistarArmadaReal de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnlistarArmadaReal de ModFacciones.bas")
 End Sub
 
 Public Sub RecompensaArmadaReal(ByVal UserIndex As Integer)
@@ -462,7 +462,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RecompensaArmadaReal de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecompensaArmadaReal de ModFacciones.bas")
 End Sub
 
 Public Sub ExpulsarFaccionReal(ByVal UserIndex As Integer, Optional Expulsado As Boolean = True)
@@ -511,7 +511,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionReal de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionReal de ModFacciones.bas")
 End Sub
 
 Public Sub ExpulsarFaccionCaos(ByVal UserIndex As Integer, Optional Expulsado As Boolean = True)
@@ -560,7 +560,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionCaos de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionCaos de ModFacciones.bas")
 End Sub
 
 Public Function TituloReal(ByVal UserIndex As Integer) As String
@@ -606,7 +606,7 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
     Case 1
         TituloReal = "Soldado"
     Case 2
-        TituloReal = "Sargento"
+        TituloReal = "Escudero"
     Case 3
         TituloReal = "Teniente"
     Case 4
@@ -614,9 +614,9 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
     Case 5
         TituloReal = "Comandante"
     Case 6
-        TituloReal = "Coronel"
+        TituloReal = "Senescal"
     Case 7
-        TituloReal = "General"
+        TituloReal = "Mariscal"
     Case 8
         TituloReal = "Ejecutor Imperial"
     Case 9
@@ -658,7 +658,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TituloReal de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TituloReal de ModFacciones.bas")
 End Function
 
 Public Sub EnlistarCaos(ByVal UserIndex As Integer)
@@ -759,7 +759,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnlistarCaos de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnlistarCaos de ModFacciones.bas")
 End Sub
 
 Public Sub RecompensaCaos(ByVal UserIndex As Integer)
@@ -904,7 +904,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RecompensaCaos de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecompensaCaos de ModFacciones.bas")
 End Sub
 
 Public Function TituloCaos(ByVal UserIndex As Integer) As String
@@ -944,7 +944,7 @@ End If
 
 Select Case UserList(UserIndex).Faccion.RecompensasCaos
     Case 0
-        TituloCaos = "Esbirro"
+        TituloCaos = "Acólito"
     Case 1
         TituloCaos = "Alma Siniestra"
     Case 2
@@ -960,7 +960,7 @@ Select Case UserList(UserIndex).Faccion.RecompensasCaos
             TituloCaos = "Acechadora Sombría"
         End If
     Case 4
-        TituloCaos = "Acólito"
+        TituloCaos = "Esbirro"
     Case 5
         TituloCaos = "Verdugo"
     Case 6
@@ -1011,6 +1011,6 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TituloCaos de ModFacciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TituloCaos de ModFacciones.bas")
 End Function
 
