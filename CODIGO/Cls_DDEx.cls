@@ -67,6 +67,8 @@ Private Declare Function TerminarMotor Lib "DDEX.dll" (ByRef puntero As Any) As 
 Private Declare Function DibujarRGrafico Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal x As Long, ByVal y As Long) As Long
 
 Private Declare Function DibujarRGraficoAlpha Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal x As Long, ByVal y As Long, ByRef color As Any) As Long
+Private Declare Function DibujarRGraficoAlphaEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal x As Long, ByVal y As Long, ByRef color As Any, ByVal angle As Long) As Long
+
 
 Private Declare Function DibujarRGraficoEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal x As Long, ByVal y As Long, ByRef color As Any, ByVal angulo As Long) As Long
 
@@ -411,7 +413,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DbCajaEx de Cls_DDEx.cls")
 End Sub
-
 Friend Sub DbLinea(x As Long, y As Long, X2 As Long, Y2 As Long, lColor As tDDEXRGBA)
 On Error GoTo ErrHandler
   
@@ -511,13 +512,21 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DBEx de Cls_DDEx.cls")
 End Sub
+Friend Sub DBAlfaEx(archivo As Long, Rec As RECT, ByVal x As Integer, ByVal y As Integer, c As tDDEXRGBA, ByVal angle As Integer)
+On Error GoTo ErrHandler
+  
+    DibujarRGraficoAlphaEx puntero, archivo, Rec, x, y, c, angle
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DBAlfa de Cls_DDEx.cls")
+End Sub
 
 Friend Sub DBAlfa(archivo As Long, Rec As RECT, ByVal x As Integer, ByVal y As Integer, c As tDDEXRGBA)
 On Error GoTo ErrHandler
   
     DibujarRGraficoAlpha puntero, archivo, Rec, x, y, c
-    'DibujarRGraficoAlpha ByVal VB6_ArrayPointer(puntero), archivo, Rec, X, Y, c
-  
   Exit Sub
   
 ErrHandler:
