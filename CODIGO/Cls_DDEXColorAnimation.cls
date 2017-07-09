@@ -46,17 +46,12 @@ Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As 
 Private pointer As Long
 
 
-Friend Sub Init(fromColor As tDDEXRGBA, toColor As tDDEXRGBA, duration As Long, isLoop As Boolean)
+Friend Sub Init(fromColor As tDDEXRGBA, toColor As tDDEXRGBA, ByVal duration As Long, ByVal isLoop As Boolean)
 On Error GoTo ErrHandler
-  
-    
     pointer = ColorAnimation_Create(fromColor, toColor, duration, isLoop)
-
-  
   Exit Sub
-  
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Init de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Init de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Public Sub Start()
@@ -67,7 +62,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Start de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Start de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Friend Sub Configure(fromColor As tDDEXRGBA, toColor As tDDEXRGBA, duration As Long, isLoop As Boolean)
@@ -78,7 +73,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Configure de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Configure de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Public Sub StartWithTicks(ticks As Long)
@@ -89,7 +84,7 @@ ColorAnimation_StartWithTicks pointer, ticks
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub StartWithTicks de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub StartWithTicks de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Public Sub Tick()
@@ -100,7 +95,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Tick de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Tick de Cls_DDEXColorAnimation.cls")
 End Sub
 Public Sub TickWithTicks(ticks As Long)
 On Error GoTo ErrHandler
@@ -110,7 +105,7 @@ ColorAnimation_TickWithTicks pointer, ticks
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TickWithTicks de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TickWithTicks de Cls_DDEXColorAnimation.cls")
 End Sub
 
 Public Function IsComplete() As Boolean
@@ -122,7 +117,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsComplete de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsComplete de Cls_DDEXColorAnimation.cls")
 End Function
 Friend Function GetColorAndIsComplete(ByRef c As tDDEXRGBA) As Boolean
 On Error GoTo ErrHandler
@@ -132,7 +127,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetColorAndIsComplete de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetColorAndIsComplete de Cls_DDEXColorAnimation.cls")
 End Function
 Friend Function GetColor() As tDDEXRGBA
 On Error GoTo ErrHandler
@@ -148,7 +143,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetColor de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetColor de Cls_DDEXColorAnimation.cls")
 End Function
 
 Public Sub Delete()
@@ -159,7 +154,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Delete de Cls_DDEXColorAnimation.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Delete de Cls_DDEXColorAnimation.cls")
 End Sub
 
 

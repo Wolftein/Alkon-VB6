@@ -64,15 +64,17 @@ Private Declare Function RotarPantalla Lib "DDEX.dll" (ByRef puntero As Any, ByV
 
 Private Declare Function TerminarMotor Lib "DDEX.dll" (ByRef puntero As Any) As Long
 
-Private Declare Function DibujarRGrafico Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal X As Long, ByVal Y As Long) As Long
+Private Declare Function DibujarRGrafico Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal x As Long, ByVal y As Long) As Long
 
-Private Declare Function DibujarRGraficoAlpha Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal X As Long, ByVal Y As Long, ByRef color As Any) As Long
+Private Declare Function DibujarRGraficoAlpha Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal x As Long, ByVal y As Long, ByRef color As Any) As Long
+Private Declare Function DibujarRGraficoAlphaEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal x As Long, ByVal y As Long, ByRef color As Any, ByVal angle As Long) As Long
 
-Private Declare Function DibujarRGraficoEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal X As Long, ByVal Y As Long, ByRef color As Any, ByVal angulo As Long) As Long
 
-Private Declare Function DibujarTexto Lib "DDEX.dll" (ByRef puntero As Any, ByRef Texto As Any, ByVal X As Long, ByVal Y As Long, ByRef color As Any, ByVal fuente As Long) As Long
+Private Declare Function DibujarRGraficoEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal x As Long, ByVal y As Long, ByRef color As Any, ByVal angulo As Long) As Long
 
-Private Declare Function DibujarTextoSombreado Lib "DDEX.dll" (ByRef puntero As Any, ByRef Texto As Any, ByVal X As Long, ByVal Y As Long, ByRef color As Any, ByVal fuente As Long, _
+Private Declare Function DibujarTexto Lib "DDEX.dll" (ByRef puntero As Any, ByRef Texto As Any, ByVal x As Long, ByVal y As Long, ByRef color As Any, ByVal fuente As Long) As Long
+
+Private Declare Function DibujarTextoSombreado Lib "DDEX.dll" (ByRef puntero As Any, ByRef Texto As Any, ByVal x As Long, ByVal y As Long, ByRef color As Any, ByVal fuente As Long, _
  ByVal Xs As Long, ByVal Ys As Long, ByRef cs As Any) As Long
 
 'Private Declare Function CargarFuenteX Lib "DDEX.dll" (ByRef puntero As Any, ByRef fuente As Any, ByVal tam As Long, ByVal Negrita As Byte, ByVal Cursiva As Byte) As Long
@@ -138,7 +140,7 @@ Public Enum RENDER_EFFECTS
     None = 0
     INVERTCOLORS = 1
     GREYSCALE = 2
-    REDSCALE = 3
+    RedScale = 3
     GREENSCALE = 4
     BLUESCALE = 5
     INVERTTEXTURE = 6
@@ -343,22 +345,22 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CrearFuente de Cls_DDEx.cls")
 End Function
-Friend Sub DBTextoSombreado(ByVal str As String, ByVal X As Integer, ByVal Y As Integer, lColor As tDDEXRGBA, fuente As Long, ByVal Xs As Integer, ByVal Ys As Integer, cs As tDDEXRGBA)
+Friend Sub DBTextoSombreado(ByVal str As String, ByVal x As Integer, ByVal y As Integer, lColor As tDDEXRGBA, fuente As Long, ByVal Xs As Integer, ByVal Ys As Integer, cs As tDDEXRGBA)
 On Error GoTo ErrHandler
   
     If LenB(str) = 0 Then Exit Sub
-    DibujarTextoSombreado puntero, ByVal StrPtr(StrConv(str, vbFromUnicode)), X, Y, lColor, fuente, Xs, Ys, cs
+    DibujarTextoSombreado puntero, ByVal StrPtr(StrConv(str, vbFromUnicode)), x, y, lColor, fuente, Xs, Ys, cs
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DBTextoSombreado de Cls_DDEx.cls")
 End Sub
-Friend Sub DBTexto(ByVal str As String, ByVal X As Integer, ByVal Y As Integer, lColor As tDDEXRGBA, ByRef fuente As tFuente)
+Friend Sub DBTexto(ByVal str As String, ByVal x As Integer, ByVal y As Integer, lColor As tDDEXRGBA, ByRef fuente As tFuente)
 On Error GoTo ErrHandler
   
     If LenB(str) = 0 Then Exit Sub
-    DibujarTexto puntero, ByVal StrPtr(StrConv(str, vbFromUnicode)), X, Y, lColor, fuente.IDFuente
+    DibujarTexto puntero, ByVal StrPtr(StrConv(str, vbFromUnicode)), x, y, lColor, fuente.IDFuente
   
   Exit Sub
   
@@ -379,14 +381,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveScreenShot de Cls_DDEx.cls")
 End Sub
 
-Friend Sub DbCaja(X As Long, Y As Long, Ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
+Friend Sub DbCaja(x As Long, y As Long, Ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
 On Error GoTo ErrHandler
   
     Dim r As RECT
-    r.Left = X
-    r.Top = Y
-    r.Bottom = Y + alto
-    r.Right = X + Ancho
+    r.Left = x
+    r.Top = y
+    r.Bottom = y + alto
+    r.Right = x + Ancho
     DibujarCaja puntero, r, lColor, angulo
     'DibujarCajaEx ByVal VB6_ArrayPointer(puntero), r, lColor, angulo
   
@@ -395,14 +397,14 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DbCaja de Cls_DDEx.cls")
 End Sub
-Friend Sub DbCajaEx(X As Long, Y As Long, Ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
+Friend Sub DbCajaEx(x As Long, y As Long, Ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
 On Error GoTo ErrHandler
   
     Dim r As RECT
-    r.Left = X
-    r.Top = Y
-    r.Bottom = Y + alto
-    r.Right = X + Ancho
+    r.Left = x
+    r.Top = y
+    r.Bottom = y + alto
+    r.Right = x + Ancho
     DibujarCajaEx puntero, r, lColor, angulo
     'DibujarCajaEx ByVal VB6_ArrayPointer(puntero), r, lColor, angulo
   
@@ -411,15 +413,14 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DbCajaEx de Cls_DDEx.cls")
 End Sub
-
-Friend Sub DbLinea(X As Long, Y As Long, x2 As Long, y2 As Long, lColor As tDDEXRGBA)
+Friend Sub DbLinea(x As Long, y As Long, X2 As Long, Y2 As Long, lColor As tDDEXRGBA)
 On Error GoTo ErrHandler
   
     Dim r As RECT
-    r.Left = X
-    r.Top = Y
-    r.Bottom = y2
-    r.Right = x2
+    r.Left = x
+    r.Top = y
+    r.Bottom = Y2
+    r.Right = X2
     DibujarLineaEx ByVal VB6_ArrayPointer(puntero), r, lColor
   
   Exit Sub
@@ -500,10 +501,10 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LimpiarPantalla de Cls_DDEx.cls")
 End Sub
-Friend Sub DBEx(archivo As Long, Rec As RECT, ByVal X As Integer, ByVal Y As Integer, c As tDDEXRGBA, Optional angulo As Long = 0)
+Friend Sub DBEx(archivo As Long, Rec As RECT, ByVal x As Integer, ByVal y As Integer, c As tDDEXRGBA, Optional ByVal angulo As Long = 0)
 On Error GoTo ErrHandler
   
-    DibujarRGraficoEx puntero, archivo, Rec, X, Y, c, angulo
+    DibujarRGraficoEx puntero, archivo, Rec, x, y, c, angulo
     'DibujarRGraficoEx ByVal VB6_ArrayPointer(puntero), archivo, Rec, X, Y, c, angulo
   
   Exit Sub
@@ -511,22 +512,30 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DBEx de Cls_DDEx.cls")
 End Sub
-
-Friend Sub DBAlfa(archivo As Long, Rec As RECT, ByVal X As Integer, ByVal Y As Integer, c As tDDEXRGBA)
+Friend Sub DBAlfaEx(archivo As Long, Rec As RECT, ByVal x As Integer, ByVal y As Integer, c As tDDEXRGBA, ByVal angle As Integer)
 On Error GoTo ErrHandler
   
-    DibujarRGraficoAlpha puntero, archivo, Rec, X, Y, c
-    'DibujarRGraficoAlpha ByVal VB6_ArrayPointer(puntero), archivo, Rec, X, Y, c
+    DibujarRGraficoAlphaEx puntero, archivo, Rec, x, y, c, angle
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DBAlfa de Cls_DDEx.cls")
 End Sub
-Friend Sub DBGrafico(archivo As Long, ByVal X As Long, ByVal Y As Long, RRect As RECT, Optional ColorKey As Boolean = True)
+
+Friend Sub DBAlfa(archivo As Long, Rec As RECT, ByVal x As Integer, ByVal y As Integer, c As tDDEXRGBA)
 On Error GoTo ErrHandler
   
-    DibujarRGrafico puntero, archivo, RRect, X, Y
+    DibujarRGraficoAlpha puntero, archivo, Rec, x, y, c
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DBAlfa de Cls_DDEx.cls")
+End Sub
+Friend Sub DBGrafico(archivo As Long, ByVal x As Long, ByVal y As Long, RRect As RECT, Optional ColorKey As Boolean = True)
+On Error GoTo ErrHandler
+  
+    DibujarRGrafico puntero, archivo, RRect, x, y
     'DibujarRGrafico ByVal VB6_ArrayPointer(puntero), archivo, RRect, X, Y
   
   Exit Sub
