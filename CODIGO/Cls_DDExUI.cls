@@ -41,6 +41,7 @@ Private Declare Function OleCreatePictureIndirect Lib "olepro32.dll" _
 
 
 Private Declare Function UI_GetUIComponentFromImage Lib "DDEX.dll" (ByRef pointer As Any, ByVal fileNum As Long) As tDDEXUICOMPONENT
+Private Declare Function UI_GetUICursor Lib "DDEX.dll" (ByRef pointer As Any, ByVal grhIndex As Long, ByVal fileNum As Long, ByRef RECT As RECT) As Long
 Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
 
 Private ddexPointer As Long
@@ -60,6 +61,25 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetUIComponentFromImage de Cls_DDEx.cls")
 End Function
 
+Public Function GetGrhIndexAsStdPicture(ByVal grhIndex As Long) As StdPicture
+On Error GoTo ErrHandler
+    Dim r As RECT
+    Dim hcursor As Long
+    
+    r.Left = GrhData(grhIndex).sX
+    r.Top = GrhData(grhIndex).sY
+    r.Right = r.Left + GrhData(grhIndex).pixelWidth
+    r.Bottom = r.Top + GrhData(grhIndex).pixelHeight
+    
+    hcursor = UI_GetUICursor(ddexPointer, grhIndex, GrhData(grhIndex).fileNum, r)
+    Set GetGrhIndexAsStdPicture = GetPicture(hcursor, vbPicTypeIcon, False)
+
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGrhIndexAsStdPicture de Cls_UtilEx.cls")
+End Function
+
 Public Function GetImageAsStdPicture(fileNum As Long) As StdPicture
 On Error GoTo ErrHandler
     Dim component As tDDEXUICOMPONENT
@@ -69,7 +89,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ByteArrayToIcon de Cls_UtilEx.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetImageAsStdPicture de Cls_UtilEx.cls")
 End Function
 
 Private Function GetPicture(hImage As Long, _

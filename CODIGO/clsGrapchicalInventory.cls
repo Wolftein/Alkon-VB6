@@ -80,8 +80,8 @@ Private nInventoryY As Integer
 #End If
 
 Private Type POINTAPI
-    X As Long
-    Y As Long
+    x As Long
+    y As Long
 End Type
 
 
@@ -301,13 +301,13 @@ Public Property Get MinDef(ByVal slot As Byte) As Integer
     MinDef = Inventory(slot).MinDef
 End Property
 
-Public Property Get GrhIndex(ByVal slot As Byte) As Integer
+Public Property Get grhIndex(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the grh index of the selected item
 '***************************************************
-    GrhIndex = Inventory(slot).GrhIndex
+    grhIndex = Inventory(slot).grhIndex
 End Property
 
 Public Property Get Valor(ByVal slot As Byte) As Single
@@ -507,7 +507,7 @@ On Error GoTo ErrHandler
         .MaxDef = MaxDef
         .MinDef = MinDef
         .Equipped = eEquipped
-        .GrhIndex = eGrhIndex
+        .grhIndex = eGrhIndex
         .MaxHit = eMaxHit
         .MinHit = eMinHit
         .Name = eName
@@ -529,7 +529,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetItem de clsGrapchicalInventory.cls")
 End Sub
 
-Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
+Private Function ClickItem(ByVal x As Long, ByVal y As Long) As Long
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
@@ -541,15 +541,15 @@ On Error GoTo ErrHandler
     Dim temp_x As Long
     Dim temp_y As Long
     
-    temp_x = X \ ownTilePixelWidth
-    temp_y = Y \ ownTilePixelHeight
+    temp_x = x \ ownTilePixelWidth
+    temp_y = y \ ownTilePixelHeight
     
     TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
     'Make sure it's within limits
     If TempItem > 0 And TempItem <= UBound(Inventory) Then
         'Make sure slot isn't empty
-        If Inventory(TempItem).GrhIndex Then
+        If Inventory(TempItem).grhIndex Then
             ClickItem = TempItem
         Else
             ClickItem = 0
@@ -606,11 +606,11 @@ On Error GoTo ErrHandler
     For loopc = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1 To UBound(Inventory)
     'For loopc = 1 To UBound(Inventory)
     
-        If Inventory(loopc).GrhIndex Then
+        If Inventory(loopc).grhIndex Then
             'Get source rect
             With SrcRect
-                .Left = GrhData(Inventory(loopc).GrhIndex).sX
-                .Top = GrhData(Inventory(loopc).GrhIndex).sY
+                .Left = GrhData(Inventory(loopc).grhIndex).sX
+                .Top = GrhData(Inventory(loopc).grhIndex).sY
                 .Right = .Left + ownTilePixelWidth
                 .Bottom = .Top + ownTilePixelHeight
             End With
@@ -621,7 +621,7 @@ On Error GoTo ErrHandler
             'Render the item grh and the amount
             'InvSurface.SetForeColor vbWhite
             'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
-            Render.DrawImage GrhData(Inventory(loopc).GrhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
+            Render.DrawImage GrhData(Inventory(loopc).grhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
             
             Call Render.SetRenderEffect(SRRenderEffect.None)
             
@@ -671,7 +671,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawInventory de clsGrapchicalInventory.cls")
 End Sub
 
-Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
@@ -685,14 +685,14 @@ On Error GoTo ErrHandler
     Dim TempItem As Integer
     
     If Button = vbRightButton Then
-        nInventoryX = X
-        nInventoryY = Y
+        nInventoryX = x
+        nInventoryY = y
     Else
         'Exit if it got outside the control's area
-        If X < 0 Or Y < 0 Or X > Me.Width Or Y > Me.UsableHeight Then Exit Sub
+        If x < 0 Or y < 0 Or x > Me.Width Or y > Me.UsableHeight Then Exit Sub
         
-        temp_x = X \ ownTilePixelWidth
-        temp_y = Y \ ownTilePixelHeight
+        temp_x = x \ ownTilePixelWidth
+        temp_y = y \ ownTilePixelHeight
         
         TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
@@ -706,7 +706,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InventoryWindow_MouseMove de clsGrapchicalInventory.cls")
 End Sub
-Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
+Private Sub InventoryWindow_DragDrop(Source As Control, x As Single, y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -714,8 +714,8 @@ On Error GoTo ErrHandler
   
     Dim nDropSlot As Integer
         
-    temp_x = X \ ownTilePixelWidth
-            temp_y = Y \ ownTilePixelHeight
+    temp_x = x \ ownTilePixelWidth
+            temp_y = y \ ownTilePixelHeight
         
             nDropSlot = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
             
@@ -768,7 +768,7 @@ isDraging = False
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DragFinish de clsGrapchicalInventory.cls")
 End Sub
-Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -779,10 +779,10 @@ On Error GoTo ErrHandler
     Set UI = MainDDEX.GetUI()
     
     Me.DragFinish
-        InventoryWindow_MouseUp MouseButtonConstants.vbLeftButton, 0, X, Y
+        InventoryWindow_MouseUp MouseButtonConstants.vbLeftButton, 0, x, y
         If Button = vbRightButton Then
-           temp_x = X \ ownTilePixelWidth
-          temp_y = Y \ ownTilePixelHeight
+           temp_x = x \ ownTilePixelWidth
+          temp_y = y \ ownTilePixelHeight
         
             TempItem = temp_x + (temp_y + InventoryOffset) * (Me.Width \ ownTilePixelWidth) + 1
             
@@ -790,8 +790,8 @@ On Error GoTo ErrHandler
                 slotDragged = TempItem
                 isDraging = True
                 Set LastDragDrop = Me
-               
-                Set curIcon = UI.GetImageAsStdPicture(GrhData(Inventory(slotDragged).GrhIndex).fileNum)
+
+                Set curIcon = UI.GetGrhIndexAsStdPicture(Inventory(slotDragged).grhIndex)
                 Set InventoryWindow.DragIcon = curIcon
                 InventoryWindow.Drag
             End If
@@ -818,7 +818,7 @@ On Error GoTo ErrHandler
     If nSlot > (UBound(Inventory) - 1) Then
         DragAllowed = False
     Else
-        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
+        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).grhIndex, False)
     End If
     
   
@@ -828,7 +828,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DragAllowed de clsGrapchicalInventory.cls")
 End Function
 
-Private Sub DrawFloatingItem(ByVal slot As Integer, ByVal X As Integer, ByVal Y As Integer)
+Private Sub DrawFloatingItem(ByVal slot As Integer, ByVal x As Integer, ByVal y As Integer)
 '***************************************************
 'Author: Ignacio Mariano Tirabasso (Budi)
 'Last Modify Date: 18/08/14 (D'Artagnan)
@@ -860,9 +860,9 @@ On Error GoTo ErrHandler
     ' Delete previous data
     For nItemX = 0 To 32
         For nItemY = 0 To 32
-            If aptPreviousPos(nItemX, nItemY).X > 0 Then
-                Call pixelArray.SetPixel(aptPreviousPos(nItemX, nItemY).X, _
-                                         aptPreviousPos(nItemX, nItemY).Y, _
+            If aptPreviousPos(nItemX, nItemY).x > 0 Then
+                Call pixelArray.SetPixel(aptPreviousPos(nItemX, nItemY).x, _
+                                         aptPreviousPos(nItemX, nItemY).y, _
                                          acrPreviousColor(nItemX, nItemY))
             End If
         Next nItemY
@@ -877,13 +877,13 @@ On Error GoTo ErrHandler
     For nItemX = 0 To 32
         For nItemY = 0 To 32
             If acrFloatingItem(nItemX, nItemY) > 0 Then
-                ptScreen.X = nOffsetX + nItemX + X
-                ptScreen.Y = nOffsetY + nItemY + Y
+                ptScreen.x = nOffsetX + nItemX + x
+                ptScreen.y = nOffsetY + nItemY + y
     
                 aptPreviousPos(nItemX, nItemY) = ptScreen
-                acrPreviousColor(nItemX, nItemY) = pixelArray.GetPixel(ptScreen.X, ptScreen.Y)
+                acrPreviousColor(nItemX, nItemY) = pixelArray.GetPixel(ptScreen.x, ptScreen.y)
     
-                Call pixelArray.SetPixel(ptScreen.X, ptScreen.Y, acrFloatingItem(nItemX, nItemY))
+                Call pixelArray.SetPixel(ptScreen.x, ptScreen.y, acrFloatingItem(nItemX, nItemY))
             End If
         Next nItemY
     Next nItemX
@@ -912,7 +912,7 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim X As Long, Y As Long
+    Dim x As Long, y As Long
     Dim crCurPixelColor As Long
     Dim itemPixelArray As clsPixelArray
     
@@ -923,21 +923,21 @@ On Error GoTo ErrHandler
     If Not DragAllowed(nSlot) Then Exit Sub
     
     ' Create item surface.
-    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).fileNum))
+    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).grhIndex).fileNum))
     hdcSurface = Surface.GetDC
     
     ' Load pixel data.
     Set itemPixelArray = New clsPixelArray
     Call itemPixelArray.LoadDC(hdcSurface)
     
-    For X = 0 To 32
-        For Y = 0 To 32
+    For x = 0 To 32
+        For y = 0 To 32
             ' Read pixel.
-            crCurPixelColor = itemPixelArray.GetPixel(X, Y)
+            crCurPixelColor = itemPixelArray.GetPixel(x, y)
             ' Store data.
-            acrFloatingItem(X, Y) = crCurPixelColor
-        Next Y
-    Next X
+            acrFloatingItem(x, y) = crCurPixelColor
+        Next y
+    Next x
     
     ' Release resources.
     Call Surface.ReleaseDC(hdcSurface)
@@ -1000,11 +1000,11 @@ Exit Sub
     'Clear the slot area
     'Call InvSurface.BltColorFill(destRect, InventoryWindow.BackColor)
     
-    If Inventory(slot).GrhIndex Then
+    If Inventory(slot).grhIndex Then
         'Get source rect
         With SrcRectSlot
-            .Left = GrhData(Inventory(slot).GrhIndex).sX
-            .Top = GrhData(Inventory(slot).GrhIndex).sY
+            .Left = GrhData(Inventory(slot).grhIndex).sX
+            .Top = GrhData(Inventory(slot).grhIndex).sY
             .Right = .Left + TilePixelWidth
             .Bottom = .Top + TilePixelHeight
         End With
@@ -1122,7 +1122,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGrapchicalInventory.cls")
 End Sub
 
-Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 24/08/14 (D'Artagnan)
@@ -1141,8 +1141,8 @@ On Error GoTo ErrHandler
     Dim moveType As eMoveType
     Dim bValidDropInventory As Boolean
     
-    temp_x = Me.Left + X
-    temp_y = Me.Top + Y
+    temp_x = Me.Left + x
+    temp_y = Me.Top + y
     
     ' There might not be a drop inventory.
     If Not dropInventory Is Nothing Then
@@ -1175,8 +1175,8 @@ Me.DragFinish
                 End If
             End If
             
-            temp_x = X \ ownTilePixelWidth
-            temp_y = Y \ ownTilePixelHeight
+            temp_x = x \ ownTilePixelWidth
+            temp_y = y \ ownTilePixelHeight
         
             nDropSlot = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
             
@@ -1205,7 +1205,7 @@ Me.DragFinish
         If isDraging Then Exit Sub
         
         'Get the currently clickced item
-        InvSelectedItem = ClickItem(CInt(X), CInt(Y))
+        InvSelectedItem = ClickItem(CInt(x), CInt(y))
         
         'Update needed inventory slots
         If prevSelItem <> InvSelectedItem Then
@@ -1218,7 +1218,7 @@ Me.DragFinish
     'If it was a right click on the same item we had selected before, show popup menu
     If Button = vbRightButton And prevSelItem = InvSelectedItem Then
         'Show the provided menu as a popup
-        Call InventoryWindow.Parent.PopUpMenu(ItemMenu, , X, Y)
+        Call InventoryWindow.Parent.PopUpMenu(ItemMenu, , x, y)
     End If
 #End If
   
