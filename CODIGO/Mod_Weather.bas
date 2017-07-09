@@ -4,6 +4,7 @@ Option Explicit
 Public Enum WEATHER_EFFECTS
     Normal = 0
     RAIN
+    RAIN_WITH_THUNDERS
     SNOW
     Custom
     ENUM_SIZE 'Este tiene que ser siempre el ultimo
@@ -36,6 +37,7 @@ Public Sub InitWeather()
         Set Weathers(WEATHER_EFFECTS.RAIN) = New Cls_WeatherRain
     End If
     
+    Set Weathers(WEATHER_EFFECTS.RAIN_WITH_THUNDERS) = New Cls_WeatherRainWithThunders
     Set Weathers(WEATHER_EFFECTS.SNOW) = New Cls_WeatherSnow
     
     Call ResetWeather
