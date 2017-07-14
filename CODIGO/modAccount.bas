@@ -107,7 +107,7 @@ On Error GoTo ErrHandler
             If tempCharacter.Char_Name <> vbNullString Then
                 ' Store it in the previous slot.
                 Acc_Data.Acc_Char(I - 1) = tempCharacter
-                Call Draw_Char_Slot(I - 1)
+                
                 
                 Call AccountCleanGUISlot(I)
             End If
@@ -172,7 +172,7 @@ On Error GoTo ErrHandler
 With Acc_Data
      .Acc_Char(char_Slot) = acc_Type
      
-     Call Draw_Char_Slot(char_Slot)
+     
      
      If (.Acc_Waiting_Response = True) Then
         If (.Acc_Waiting_CharName = .Acc_Char(char_Slot).Char_Name) Then
@@ -313,7 +313,7 @@ On Error GoTo ErrHandler
     Dim OffsetY As Integer
     
     
-    Dim source As RECT
+    Dim Source As RECT
     Dim dest As RECT
     
     dest.Left = 0
@@ -376,7 +376,7 @@ On Error GoTo ErrHandler
         
     With Acc_Data.Acc_Char(char_Slot)
         Dim s_Rect     As RECT
-        Dim t_Grh      As Grh
+        Dim t_Grh      As grh
         Dim t_Position As Integer
                 
         'Setea el tamaño.
@@ -397,7 +397,7 @@ On Error GoTo ErrHandler
             DrawGrh t_Grh, 18 + xoffset, 22 + yoffset, char_Slot
            
             'prepara el offset de la cabeza.
-            t_Position = BodyData(8).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth + yoffset
+            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.grhIndex).pixelWidth + yoffset
            
             t_Grh = HeadData(CASPER_HEAD).Head(3)
            
@@ -416,8 +416,8 @@ On Error GoTo ErrHandler
                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
-                    t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth + yoffset
-                    nHeadOffset = BodyData(.Body).HeadOffset.Y
+                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.grhIndex).pixelWidth + yoffset
+                    nHeadOffset = BodyData(.Body).HeadOffset.y
                     
                     DrawGrh t_Grh, IIf(bSailing, 8, 19 + xoffset), IIf(bSailing, 0, 15 + yoffset), char_Slot
                 End If
@@ -442,7 +442,7 @@ On Error GoTo ErrHandler
                     If (.Casco <> 2) Then
                         t_Grh = CascoAnimData(.Casco).Head(3)
                         
-                        DrawGrh t_Grh, 23 + xoffset, 41 - GrhData(t_Grh.GrhIndex).pixelHeight + nHeadOffset, char_Slot
+                        DrawGrh t_Grh, 23 + xoffset, 41 - GrhData(t_Grh.grhIndex).pixelHeight + nHeadOffset, char_Slot
                     End If
                     
                     'Escudo
@@ -462,16 +462,16 @@ ErrHandler:
 End Sub
  
  
-Sub DrawGrh(Grh As Grh, ByVal X As Byte, ByVal Y As Byte, ByVal char_Slot As Byte)
+Sub DrawGrh(grh As grh, ByVal x As Byte, ByVal y As Byte, ByVal char_Slot As Byte)
  
 On Error GoTo ErrHandler
   
 Dim N_Rect As RECT, AUX_Rect As RECT
 Dim iGrhIndex As Integer
  
-    If Grh.GrhIndex <= 0 Then Exit Sub
+    If grh.grhIndex <= 0 Then Exit Sub
    
-    iGrhIndex = GrhData(Grh.GrhIndex).Frames(Grh.FrameCounter)
+    iGrhIndex = GrhData(grh.grhIndex).Frames(grh.FrameCounter)
        
     With N_Rect
         .Left = GrhData(iGrhIndex).sX
@@ -487,7 +487,7 @@ Dim iGrhIndex As Integer
         .Bottom = 84
     End With
    
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, x, y, GrhData(iGrhIndex).fileNum, N_Rect, AUX_Rect)
    
   
   Exit Sub
