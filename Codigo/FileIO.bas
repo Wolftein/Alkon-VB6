@@ -1633,6 +1633,7 @@ On Error GoTo ErrHandler
         End If
         
         .NroMascotas = CInt(UserFile.GetValue("MASCOTAS", "NroMascotas"))
+        .SelectedPet = CInt(UserFile.GetValue("MASCOTAS", "SelectedPet"))
         For LoopC = 1 To ConstantesBalance.MaxMascotas
             .MascotasType(LoopC) = Val(UserFile.GetValue("MASCOTAS", "MAS" & LoopC))
         Next LoopC
