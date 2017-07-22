@@ -225,6 +225,9 @@ Private Enum ServerPacketID
     
     BlacksmithUpgrades
     CarpenterUpgrades
+    
+    'Put new packets before this one. LastServerPacketId should be the last element of the enum
+    LastServerPacketId
 End Enum
 
 Private Enum ClientPacketID
@@ -421,12 +424,15 @@ Private Enum ClientPacketID
     ChangeProfileName
     
     CraftItem
+    
+    'Put new packets before this one. LastClientPacketId should be the last element of the enum
+    LastClientPacketId
 End Enum
 #End If
  
 ''
 'The last existing client packet id.
-Private Const LAST_CLIENT_PACKET_ID As Byte = 172
+Private Const LAST_CLIENT_PACKET_ID As Byte = ClientPacketID.LastClientPacketId
 
 Public Enum FontTypeNames
     FONTTYPE_TALK
@@ -25602,5 +25608,7 @@ ErrHandler:
     End If
 End Sub
 
-
-
+Public Sub InitProtocol()
+    LAST_CLIENT_PACKET_ID = ClientPacketID.LastClientPacketId - 1
+    EXTENDED_PROTOCOL_PACKET_ID = LAST_CLIENT_PACKET_ID + 1
+End Sub

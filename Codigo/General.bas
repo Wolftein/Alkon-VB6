@@ -357,6 +357,13 @@ On Error Resume Next
     ' Home distance
     Call generateMatrix
     
+    'Init the protocol
+#If SeguridadAlkon Then
+    Call ProtocolPackets.InitProtocol
+#Else
+    Call Protocol.InitProtocol
+#End If
+
     ' Connections
     Call ResetUsersConnections
     
