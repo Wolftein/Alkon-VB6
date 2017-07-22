@@ -70,7 +70,7 @@ Public Enum eConsoleType
     Agrupaciones
     Custom
     Friends
-    Last '4 (Used for redim)
+    last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -82,7 +82,7 @@ Private Type tFont
 End Type
 
 Private Enum ServerPacketID
-        logged                  ' LOGGED
+    logged                  ' LOGGED
     RemoveDialogs           ' QTDL
     RemoveCharDialog        ' QDL
     NavigateToggle          ' NAVEG
@@ -251,6 +251,9 @@ Private Enum ServerPacketID
     
     BlacksmithUpgrades
     CarpenterUpgrades
+    
+    'Put new packets before this one. LastServerPacketId should be the last element of the enum
+    LastServerPacketId
 End Enum
 
 Private Enum ClientPacketID
@@ -448,6 +451,9 @@ Private Enum ClientPacketID
     ChangeProfileName
     
     CraftItem
+    
+    'Put new packets before this one. LastClientPacketId should be the last element of the enum
+    LastClientPacketId
 End Enum
 
 Public Enum FontTypeNames
@@ -1112,7 +1118,7 @@ On Error Resume Next
     
     
     'Done with this packet, move on to next one
-    If incomingData.length > 0 And Err.Number <> incomingData.NotEnoughDataErrCode Then
+    If incomingData.Length > 0 And Err.Number <> incomingData.NotEnoughDataErrCode Then
         Err.Clear
         Call HandleIncomingData
     End If
@@ -1125,7 +1131,7 @@ End Sub
 Public Sub HandleStartPresentEffect()
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1142,7 +1148,7 @@ On Error GoTo ErrHandler
     If effectByte < PresenterEffectsEnum.ENUMSIZE Then
         effect = effectByte
         If effect = PresenterEffectsEnum.BossAppears Then
-            If incomingData.length < 2 Then
+            If incomingData.Length < 2 Then
                 Err.Raise incomingData.NotEnoughDataErrCode
                 Exit Sub
             End If
@@ -1168,7 +1174,7 @@ On Error GoTo ErrHandler
   
     Dim BodyPart As Byte
     Dim Daño As Integer
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1425,7 +1431,7 @@ On Error GoTo ErrHandler
   
     
     'Check if the packet is complete
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1498,7 +1504,7 @@ Private Sub HandleRemoveCharDialog()
     'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1645,7 +1651,7 @@ On Error GoTo ErrHandler
     Call InvComUsu.Initialize(Mod_SimpleRender.simpleRenderFactory, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(Mod_SimpleRender.simpleRenderFactory, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.Target, InvComUsu)
+                              eMoveType.target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1705,7 +1711,7 @@ On Error GoTo ErrHandler
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, InvBanco(1))
+                                eMoveType.target, InvBanco(1))
 
     Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
@@ -1937,7 +1943,7 @@ Private Sub HandleUpdateSta()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1969,7 +1975,7 @@ Private Sub HandleUpdateMana()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2001,7 +2007,7 @@ Private Sub HandleUpdateHP()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2053,7 +2059,7 @@ Private Sub HandleUpdateChallenge()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 12 Then
+    If incomingData.Length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2105,7 +2111,7 @@ Private Sub HandleUpdateChallengeStat()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2169,7 +2175,7 @@ Private Sub HandleUpdateGold()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2208,7 +2214,7 @@ Private Sub HandleUpdateBankGold()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2239,7 +2245,7 @@ Private Sub HandleUpdateExp()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2283,7 +2289,7 @@ Private Sub HandleUpdateStrenghtAndDexterity()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2318,7 +2324,7 @@ Private Sub HandleUpdateStrenght()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2353,7 +2359,7 @@ Private Sub HandleUpdateDexterity()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2388,7 +2394,7 @@ Private Sub HandleChangeMap()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2439,7 +2445,7 @@ Private Sub HandlePosUpdate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2483,7 +2489,7 @@ Private Sub HandleChatOverHead()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 8 Then
+    If incomingData.Length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2543,7 +2549,7 @@ Private Sub HandleChatPersonalizado()
 'Author: Juan Dalmasso (CHOTS)
 'Last Modification: 11/06/2011
 '***************************************************
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2589,7 +2595,7 @@ Private Sub HandleConsoleMessage()
 'Last Modification: 12/05/11
 'D'Artagnan: Agrego la división de consolas
 '***************************************************
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2676,7 +2682,7 @@ Private Sub HandleGuildChat()
 'Last Modification: 12/05/11 (D'Artagnan)
 'Mensajes de clan van a la consola guild
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2763,7 +2769,7 @@ Private Sub HandleCommerceChat()
 'Last Modification: 03/12/2009
 '
 '***************************************************
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2838,7 +2844,7 @@ Private Sub HandleShowMessageBox()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2879,7 +2885,7 @@ Private Sub HandleUserIndexInServer()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2906,7 +2912,7 @@ Private Sub HandleUserCharIndexInServer()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2940,7 +2946,7 @@ Private Sub HandleCharacterCreate()
 '
 '17/09/14: D'Artagnan - Hostile and merchant attributes.
 '***************************************************
-    If incomingData.length < 28 Then
+    If incomingData.Length < 28 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3008,7 +3014,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = Log(privs) / Log(2)
+            .priv = log(privs) / log(2)
         Else
             .priv = 0
         End If
@@ -3045,7 +3051,7 @@ Private Sub HandleCharacterChangeNick()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 6 Then
+    If incomingData.Length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3084,7 +3090,7 @@ Private Sub HandleCharacterRemove()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3116,7 +3122,7 @@ Private Sub HandleCharacterMove()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3160,7 +3166,7 @@ Private Sub HandleForceCharMove()
 On Error GoTo ErrHandler
   
     
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3196,7 +3202,7 @@ Private Sub HandleCharacterChange()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 18 Then
+    If incomingData.Length < 18 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3274,7 +3280,7 @@ Private Sub HandleObjectCreate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 12 Then
+    If incomingData.Length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3326,7 +3332,7 @@ Private Sub HandleObjectDelete()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3358,7 +3364,7 @@ Private Sub HandleBlockPosition()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3395,7 +3401,7 @@ Private Sub HandlePlayMIDI()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3458,7 +3464,7 @@ Private Sub HandlePlayWave()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3491,7 +3497,7 @@ Private Sub HandleGuildList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3544,7 +3550,7 @@ Private Sub HandleAreaChanged()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3646,7 +3652,7 @@ Private Sub HandleCreateFX()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3689,7 +3695,7 @@ Private Sub HandleUpdateUserStats()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 28 Then
+    If incomingData.Length < 28 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3796,7 +3802,7 @@ Private Sub HandleWorkRequestTarget()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3842,7 +3848,7 @@ Private Sub HandleChangeInventorySlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 8 Then
+    If incomingData.Length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4008,7 +4014,7 @@ Private Sub HandleAddSlots()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4057,7 +4063,7 @@ Private Sub HandleCancelOfferItem()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4106,7 +4112,7 @@ Private Sub HandleChangeBankSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 7 Then
+    If incomingData.Length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4169,7 +4175,7 @@ Private Sub HandleChangeQuestInventorySlot()
 'Last Modification: 20/01/11
 '
 '***************************************************
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4238,7 +4244,7 @@ Private Sub HandleChangeSpellSlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 6 Then
+    If incomingData.Length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4291,7 +4297,7 @@ Private Sub HandleAtributes()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 1 + NUMATRIBUTES Then
+    If incomingData.Length < 1 + NUMATRIBUTES Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4320,7 +4326,7 @@ Private Sub HandleBlacksmithWeapons()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4381,7 +4387,7 @@ Private Sub HandleBlacksmithArmors()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4445,7 +4451,7 @@ Private Sub HandleCarpenterObjects()
 '***************************************************
 Dim IsInitialized As Boolean
 
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4528,7 +4534,7 @@ Private Sub HandleErrorMessage()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4624,7 +4630,7 @@ Private Sub HandleShowSignal()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4668,7 +4674,7 @@ Private Sub HandleChangeNPCInventorySlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4743,7 +4749,7 @@ Private Sub HandleUpdateHungerAndThirst()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4793,7 +4799,7 @@ Private Sub HandleFame()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 29 Then
+    If incomingData.Length < 29 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4828,7 +4834,7 @@ Private Sub HandleMiniStats()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 22 Then
+    If incomingData.Length < 22 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4862,7 +4868,7 @@ Private Sub HandleLevelUp()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4889,7 +4895,7 @@ Private Sub HandleAddForumMessage()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 8 Then
+    If incomingData.Length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4945,7 +4951,7 @@ Private Sub HandleShowForumForm()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4977,7 +4983,7 @@ Private Sub HandleSetInvisible()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5085,7 +5091,7 @@ Private Sub HandleSendSkills()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 1 + NUMSKILLS * 3 Then
+    If incomingData.Length < 1 + NUMSKILLS * 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5124,7 +5130,7 @@ Private Sub HandleTrainerCreatureList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5170,7 +5176,7 @@ Private Sub HandleGuildNews()
 'Last Modification: 11/19/09
 '11/19/09: Pato - Is optional show the frmGuildNews form
 '***************************************************
-    If incomingData.length < 7 Then
+    If incomingData.Length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5232,7 +5238,7 @@ Private Sub HandleOfferDetails()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5271,7 +5277,7 @@ Private Sub HandleAlianceProposalsList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5321,7 +5327,7 @@ Private Sub HandlePeaceProposalsList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5372,7 +5378,7 @@ Private Sub HandleCharacterInfo()
 '14/08/2014 - thesword: txtPeticiones is now loaded with current active guild request from the character
 '
 '***************************************************
-    If incomingData.length < 39 Then
+    If incomingData.Length < 39 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5475,7 +5481,7 @@ Private Sub HandleGuildLeaderInfo()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5563,7 +5569,7 @@ Private Sub HandleGuildDetails()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 26 Then
+    If incomingData.Length < 26 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5704,7 +5710,7 @@ Private Sub HandleShowUserRequest()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5847,7 +5853,7 @@ Private Sub HandleChangeUserTradeSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5909,7 +5915,7 @@ Private Sub HandleSendNight()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5935,7 +5941,7 @@ Private Sub HandleSpawnList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5982,7 +5988,7 @@ Private Sub HandleShowSOSForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6030,7 +6036,7 @@ Private Sub HandleShowDenounces()
 'Last Modification: 14/11/2010
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6077,7 +6083,7 @@ Private Sub HandleShowPartyForm()
 'Last Modification: 11/26/09
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6129,7 +6135,7 @@ Private Sub HandleShowMOTDEditionForm()
 'Last Modification: 05/17/06
 '
 '*************************************Su**************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6191,7 +6197,7 @@ Private Sub HandleUserNameList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6264,7 +6270,7 @@ Private Sub HandleGuildMemberInfo()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6326,7 +6332,7 @@ Private Sub HandleUpdateTagAndStatus()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 6 Then
+    If incomingData.Length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6377,7 +6383,7 @@ End Sub
 Private Sub HandleShowQuestProgress()
 On Error GoTo ErrHandler
   
-    If incomingData.length < 13 Then
+    If incomingData.Length < 13 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6416,7 +6422,7 @@ Private Sub HandleShowNpcQuestList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6454,7 +6460,7 @@ Public Sub HandleChangeQuestSlotInfo()
 On Error GoTo ErrHandler
   
 
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6631,7 +6637,7 @@ On Error GoTo ErrHandler
 ''Last modified: 26/01/2011 by ZaMa
 ''Recibe y maneja el paquete ClearQuestSlot del servidor.
 ''***************************************************
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -13679,10 +13685,10 @@ On Error GoTo ErrHandler
     Dim sndData As String
     
     With outgoingData
-        If .length = 0 Then _
+        If .Length = 0 Then _
             Exit Sub
         
-        sndData = .ReadASCIIStringFixed(.length)
+        sndData = .ReadASCIIStringFixed(.Length)
         
         Call SendData(sndData)
     End With
@@ -13975,7 +13981,7 @@ Private Sub HandleRecordList()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14023,7 +14029,7 @@ Private Sub HandleRecordDetails()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14127,7 +14133,7 @@ Private Sub HandleShowMenu()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14177,7 +14183,7 @@ Private Sub HandleCharacterAttackMovement()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14691,7 +14697,7 @@ Private Sub HandleTournamentCompetitorList()
 'Last Modification: 07/06/2012
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15113,7 +15119,7 @@ Private Sub HandleAccountRemoveChar()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15408,7 +15414,7 @@ Private Sub HandleEnableBerserker()
 On Error GoTo ErrHandler
   
 
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15429,7 +15435,7 @@ End Sub
 Private Sub HandleStartLightTransition()
 On Error GoTo ErrHandler
   
-    If incomingData.length < 12 Then
+    If incomingData.Length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15499,7 +15505,7 @@ ErrHandler:
 End Sub
 
 Private Sub HandleMensajeDuelo()
-    If incomingData.length < 13 Then
+    If incomingData.Length < 13 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15767,7 +15773,7 @@ Private Sub HandleAccBankChangeSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 7 Then
+    If incomingData.Length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15840,7 +15846,7 @@ On Error GoTo ErrHandler
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, AccBank(1))
+                                eMoveType.target, AccBank(1))
 
     Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
@@ -15969,7 +15975,7 @@ Private Sub HandleAccBankUpdateGold()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16238,7 +16244,7 @@ On Error GoTo ErrHandler
   
     
     'Check if the packet is complete
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16421,7 +16427,7 @@ Private Sub HandleFriendEnters()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 6 Then
+    If incomingData.Length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16514,7 +16520,7 @@ On Error GoTo ErrHandler
     Dim FriendIndex As Byte
     Dim Online As Boolean
     
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16592,7 +16598,7 @@ Private Sub HandleRemoveFriend()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16736,7 +16742,7 @@ Private Sub HandleBlacksmithUpgrades()
 'Last Modification: 07/04/2017
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16798,7 +16804,7 @@ Private Sub HandleCarpenterUpgrades()
 'Last Modification: 07/04/2017
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
