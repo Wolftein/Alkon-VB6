@@ -70,7 +70,7 @@ Public Enum eConsoleType
     Agrupaciones
     Custom
     Friends
-    last '4 (Used for redim)
+    Last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -16859,3 +16859,7 @@ On Error GoTo 0
         Err.Raise Error
 End Sub
 
+Public Sub InitProtocol()
+    LAST_CLIENT_PACKET_ID = ClientPacketID.LastClientPacketId - 1
+    EXTENDED_PROTOCOL_PACKET_ID = LAST_CLIENT_PACKET_ID + 1
+End Sub
