@@ -432,7 +432,7 @@ End Enum
  
 ''
 'The last existing client packet id.
-Private Const LAST_CLIENT_PACKET_ID As Byte = ClientPacketID.LastClientPacketId
+Private LAST_CLIENT_PACKET_ID As Byte
 
 Public Enum FontTypeNames
     FONTTYPE_TALK
