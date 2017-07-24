@@ -19,7 +19,7 @@ Begin VB.Form frmCraft
    Begin VB.PictureBox picItem7 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
       ForeColor       =   &H80000008&
@@ -36,7 +36,7 @@ Begin VB.Form frmCraft
    Begin VB.PictureBox picItem6 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
       ForeColor       =   &H80000008&
@@ -52,7 +52,7 @@ Begin VB.Form frmCraft
    Begin VB.PictureBox picItem5 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
       ForeColor       =   &H80000008&
@@ -185,7 +185,7 @@ Begin VB.Form frmCraft
    Begin VB.PictureBox picItem1 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
       ForeColor       =   &H80000008&
@@ -210,7 +210,7 @@ Begin VB.Form frmCraft
    Begin VB.PictureBox picItem2 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
       ForeColor       =   &H80000008&
@@ -226,7 +226,7 @@ Begin VB.Form frmCraft
    Begin VB.PictureBox picItem3 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
       ForeColor       =   &H80000008&
@@ -242,7 +242,7 @@ Begin VB.Form frmCraft
    Begin VB.PictureBox picItem4 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
       ForeColor       =   &H80000008&
@@ -501,21 +501,15 @@ Begin VB.Form frmCraft
       Visible         =   0   'False
       Width           =   570
    End
-   Begin VB.Image imgTab3 
-      Height          =   495
-      Left            =   5160
-      Top             =   360
-      Width           =   1815
-   End
    Begin VB.Image imgTab2 
       Height          =   495
-      Left            =   3240
+      Left            =   4440
       Top             =   360
       Width           =   1815
    End
    Begin VB.Image imgTab1 
       Height          =   495
-      Left            =   1320
+      Left            =   2160
       Top             =   360
       Width           =   1815
    End
@@ -591,9 +585,7 @@ End Enum
 Private Enum eSubStation
     Armas
     Armaduras
-    MejorasHerreria
     ObjCarpinteria
-    MejorasCarpinteria
 End Enum
 
 Private picCheck As Picture
@@ -651,17 +643,17 @@ On Error GoTo ErrHandler
         Call cPicPestania(1).Initialize(imgTab2, ImgPath & "BotonArmaduras.jpg", ImgPath & "BotonArmadurasHover.jpg", ImgPath & "BotonArmadurasClick.jpg", Me, ImgPath & "BotonArmadurasDisabled.jpg")
         imgTab2.Visible = True
         TabType(1) = eSubStation.Armaduras
-        Call cPicPestania(2).Initialize(imgTab3, ImgPath & "BotonMejorar.jpg", ImgPath & "BotonMejorarHover.jpg", ImgPath & "BotonMejorarClick.jpg", Me, ImgPath & "BotonMejorarDisabled.jpg")
-        imgTab3.Visible = True
-        TabType(2) = eSubStation.MejorasHerreria
+        
+        ' Position the buttons
+        imgTab1.Left = 144
+        imgTab2.Left = 315
     ElseIf Station = eStation.Carpinteria Then
         Call cPicPestania(0).Initialize(imgTab1, ImgPath & "BotonItems.jpg", ImgPath & "BotonItemsHover.jpg", ImgPath & "BotonItemsClick.jpg", Me, ImgPath & "BotonItemsDisabled.jpg")
         imgTab1.Visible = True
         TabType(0) = eSubStation.ObjCarpinteria
-        Call cPicPestania(1).Initialize(imgTab2, ImgPath & "BotonMejorar.jpg", ImgPath & "BotonMejorarHover.jpg", ImgPath & "BotonMejorarClick.jpg", Me, ImgPath & "BotonMejorarDisabled.jpg")
-        imgTab2.Visible = True
-        TabType(1) = eSubStation.MejorasCarpinteria
-        imgTab3.Visible = False
+        
+        ' Position the button
+        imgTab1.Left = 230
     End If
     
     Call cPicCerrar.Initialize(imgCerrar, ImgPath & "BotonCrafteoSalir.jpg", ImgPath & "BotonCrafteoSalirRollover.jpg", ImgPath & "BotonCrafteoSalirClick.jpg", Me, ImgPath & "BotonCrafteoSalirDisabled.jpg")
@@ -669,7 +661,6 @@ On Error GoTo ErrHandler
 
     imgTab1.MouseIcon = picMouseIcon
     imgTab2.MouseIcon = picMouseIcon
-    imgTab3.MouseIcon = picMouseIcon
     
     picCheckBox.MouseIcon = picMouseIcon
   
@@ -891,14 +882,14 @@ ErrHandler:
 End Sub
 
 
-Private Sub RenderItem(ByRef pic As pictureBox, ByVal GrhIndex As Long)
+Private Sub RenderItem(ByRef pic As pictureBox, ByVal grhIndex As Long)
 On Error GoTo ErrHandler
   
     
     Dim SR As RECT
     Dim DR As RECT
 
-    With GrhData(GrhIndex)
+    With GrhData(grhIndex)
         SR.Left = .sX
         SR.Top = .sY
         SR.Right = SR.Left + .pixelWidth
@@ -936,12 +927,8 @@ On Error GoTo ErrHandler
         CraftList = ArmasHerrero
     ElseIf SubStation = eSubStation.Armaduras Then
         CraftList = ArmadurasHerrero
-    ElseIf SubStation = eSubStation.MejorasHerreria Then
-        CraftList = UpgradeHerrero
     ElseIf SubStation = eSubStation.ObjCarpinteria Then
         CraftList = ObjCarpintero
-    ElseIf SubStation = eSubStation.MejorasCarpinteria Then
-        CraftList = UpgradeCarpintero
     End If
     
     NumItems = UBound(CraftList)
@@ -949,8 +936,8 @@ On Error GoTo ErrHandler
 
     If 1 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(1).SetItem(1, CraftList(1 + Inicio).ObjIndex, 0, 0, CraftList(1 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(1 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(1 + Inicio).GrhIndex)
+        Call InvCraftItem(1).SetItem(1, CraftList(1 + Inicio).ObjIndex, 0, 0, CraftList(1 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(1 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(1 + Inicio).grhIndex)
         picItem1.ToolTipText = CraftList(1 + Inicio).Name
         lblItem(0).Caption = CraftList(1 + Inicio).Name
         picItem1.Visible = True
@@ -959,8 +946,8 @@ On Error GoTo ErrHandler
     End If
     If 2 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(2).SetItem(1, CraftList(2 + Inicio).ObjIndex, 0, 0, CraftList(2 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(2 + Inicio).Name, 1)
-        Call RenderItem(picItem2, CraftList(2 + Inicio).GrhIndex)
+        Call InvCraftItem(2).SetItem(1, CraftList(2 + Inicio).ObjIndex, 0, 0, CraftList(2 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(2 + Inicio).Name, 1)
+        Call RenderItem(picItem2, CraftList(2 + Inicio).grhIndex)
         picItem2.ToolTipText = CraftList(2 + Inicio).Name
         lblItem(1).Caption = CraftList(2 + Inicio).Name
         picItem2.Visible = True
@@ -969,8 +956,8 @@ On Error GoTo ErrHandler
     End If
     If 3 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(3).SetItem(1, CraftList(3 + Inicio).ObjIndex, 0, 0, CraftList(3 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(3 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(3 + Inicio).GrhIndex)
+        Call InvCraftItem(3).SetItem(1, CraftList(3 + Inicio).ObjIndex, 0, 0, CraftList(3 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(3 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(3 + Inicio).grhIndex)
         picItem3.ToolTipText = CraftList(3 + Inicio).Name
         lblItem(2).Caption = CraftList(3 + Inicio).Name
         picItem3.Visible = True
@@ -979,8 +966,8 @@ On Error GoTo ErrHandler
     End If
     If 4 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(4).SetItem(1, CraftList(4 + Inicio).ObjIndex, 0, 0, CraftList(4 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(4 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(4 + Inicio).GrhIndex)
+        Call InvCraftItem(4).SetItem(1, CraftList(4 + Inicio).ObjIndex, 0, 0, CraftList(4 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(4 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(4 + Inicio).grhIndex)
         picItem4.ToolTipText = CraftList(4 + Inicio).Name
         lblItem(3).Caption = CraftList(4 + Inicio).Name
         picItem4.Visible = True
@@ -989,8 +976,8 @@ On Error GoTo ErrHandler
     End If
     If 5 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(5).SetItem(1, CraftList(5 + Inicio).ObjIndex, 0, 0, CraftList(5 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(5 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(5 + Inicio).GrhIndex)
+        Call InvCraftItem(5).SetItem(1, CraftList(5 + Inicio).ObjIndex, 0, 0, CraftList(5 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(5 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(5 + Inicio).grhIndex)
         picItem5.ToolTipText = CraftList(5 + Inicio).Name
         lblItem(4).Caption = CraftList(5 + Inicio).Name
         picItem5.Visible = True
@@ -999,8 +986,8 @@ On Error GoTo ErrHandler
     End If
     If 6 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(6).SetItem(1, CraftList(6 + Inicio).ObjIndex, 0, 0, CraftList(6 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(6 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(6 + Inicio).GrhIndex)
+        Call InvCraftItem(6).SetItem(1, CraftList(6 + Inicio).ObjIndex, 0, 0, CraftList(6 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(6 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(6 + Inicio).grhIndex)
         picItem6.ToolTipText = CraftList(6 + Inicio).Name
         lblItem(5).Caption = CraftList(6 + Inicio).Name
         picItem6.Visible = True
@@ -1009,8 +996,8 @@ On Error GoTo ErrHandler
     End If
     If 7 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(7).SetItem(1, CraftList(7 + Inicio).ObjIndex, 0, 0, CraftList(7 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(7 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(7 + Inicio).GrhIndex)
+        Call InvCraftItem(7).SetItem(1, CraftList(7 + Inicio).ObjIndex, 0, 0, CraftList(7 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(7 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(7 + Inicio).grhIndex)
         picItem7.ToolTipText = CraftList(7 + Inicio).Name
         lblItem(6).Caption = CraftList(7 + Inicio).Name
         picItem7.Visible = True
@@ -1038,18 +1025,14 @@ On Error GoTo ErrHandler
         CraftList = ArmasHerrero
     ElseIf SubStation = eSubStation.Armaduras Then
         CraftList = ArmadurasHerrero
-    ElseIf SubStation = eSubStation.MejorasHerreria Then
-        CraftList = UpgradeHerrero
     ElseIf SubStation = eSubStation.ObjCarpinteria Then
         CraftList = ObjCarpintero
-    ElseIf SubStation = eSubStation.MejorasCarpinteria Then
-        CraftList = UpgradeCarpintero
     End If
     
     NumItems = UBound(CraftList(SelItem).CraftItem)
     
-    Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
-    Call RenderItem(picSelItem, CraftList(SelItem).GrhIndex)
+    Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
+    Call RenderItem(picSelItem, CraftList(SelItem).grhIndex)
     picSelItem.ToolTipText = CraftList(SelItem).Name
     lblSelItem.Caption = CraftList(SelItem).Name
   
@@ -1111,7 +1094,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderSelItem de frmCraft.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1209,14 +1192,6 @@ On Error GoTo ErrHandler
             If Station = eStation.Herreria Then
                 SubStation = eSubStation.Armaduras
                 CraftList = ArmadurasHerrero
-            ElseIf Station = eStation.Carpinteria Then
-                SubStation = eSubStation.MejorasCarpinteria
-                CraftList = UpgradeCarpintero
-            End If
-        Case 3
-            If Station = eStation.Herreria Then
-                SubStation = eSubStation.MejorasHerreria
-                CraftList = UpgradeHerrero
             End If
     End Select
 
@@ -1232,7 +1207,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TabClick de frmCraft.frm")
 End Sub
 
-Private Sub picMaterial_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMaterial_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1320,7 +1295,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picItem7_Click de frmCraft.frm")
 End Sub
 
-Private Sub picSelItem_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picSelItem_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
