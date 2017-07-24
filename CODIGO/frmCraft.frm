@@ -501,21 +501,15 @@ Begin VB.Form frmCraft
       Visible         =   0   'False
       Width           =   570
    End
-   Begin VB.Image imgTab3 
-      Height          =   495
-      Left            =   5160
-      Top             =   360
-      Width           =   1815
-   End
    Begin VB.Image imgTab2 
       Height          =   495
-      Left            =   3240
+      Left            =   4440
       Top             =   360
       Width           =   1815
    End
    Begin VB.Image imgTab1 
       Height          =   495
-      Left            =   1320
+      Left            =   2160
       Top             =   360
       Width           =   1815
    End
@@ -649,10 +643,17 @@ On Error GoTo ErrHandler
         Call cPicPestania(1).Initialize(imgTab2, ImgPath & "BotonArmaduras.jpg", ImgPath & "BotonArmadurasHover.jpg", ImgPath & "BotonArmadurasClick.jpg", Me, ImgPath & "BotonArmadurasDisabled.jpg")
         imgTab2.Visible = True
         TabType(1) = eSubStation.Armaduras
+        
+        ' Position the buttons
+        imgTab1.Left = 144
+        imgTab2.Left = 315
     ElseIf Station = eStation.Carpinteria Then
         Call cPicPestania(0).Initialize(imgTab1, ImgPath & "BotonItems.jpg", ImgPath & "BotonItemsHover.jpg", ImgPath & "BotonItemsClick.jpg", Me, ImgPath & "BotonItemsDisabled.jpg")
         imgTab1.Visible = True
         TabType(0) = eSubStation.ObjCarpinteria
+        
+        ' Position the button
+        imgTab1.Left = 230
     End If
     
     Call cPicCerrar.Initialize(imgCerrar, ImgPath & "BotonCrafteoSalir.jpg", ImgPath & "BotonCrafteoSalirRollover.jpg", ImgPath & "BotonCrafteoSalirClick.jpg", Me, ImgPath & "BotonCrafteoSalirDisabled.jpg")
@@ -660,7 +661,6 @@ On Error GoTo ErrHandler
 
     imgTab1.MouseIcon = picMouseIcon
     imgTab2.MouseIcon = picMouseIcon
-    imgTab3.MouseIcon = picMouseIcon
     
     picCheckBox.MouseIcon = picMouseIcon
   
