@@ -1100,8 +1100,11 @@ On Error Resume Next
                         vbTab & " LastDllError: " & Err.LastDllError & vbTab & _
                         " - UserIndex: " & UserIndex & "(" & UserList(UserIndex).Name & ") (LastPacket: " & UserList(UserIndex).LastCompletedPacket & ") - producido al manejar el paquete: " & CStr(PacketID))
         Call CloseSocket(UserIndex)
-    Else
+    ElseIf Err.Number = UserList(UserIndex).incomingData.NotEnoughDataErrCode Then
         'Flush buffer - send everything that has been written
+        Err.Clear
+        HandleIncomingData = 100
+    Else
         Call FlushBuffer(UserIndex)
     End If
     
@@ -4131,24 +4134,24 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        Dim I As Long
+        Dim i As Long
         Dim Count As Integer
         Dim Points(1 To NUMSKILLS) As Byte
         
         'Codigo para prevenir el hackeo de los skills
         '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-        For I = 1 To NUMSKILLS
-            Points(I) = .incomingData.ReadByte()
+        For i = 1 To NUMSKILLS
+            Points(i) = .incomingData.ReadByte()
             
-            If Points(I) < 0 Then
+            If Points(i) < 0 Then
                 Call LogHackAttemp(.Name & " IP:" & .ip & " trató de hackear los skills.")
                 .Stats.SkillPts = 0
                 Call CloseSocket(UserIndex)
                 Exit Sub
             End If
             
-            Count = Count + Points(I)
-        Next I
+            Count = Count + Points(i)
+        Next i
         
         If Count > .Stats.SkillPts Then
             Call LogHackAttemp(.Name & " IP:" & .ip & " trató de hackear los skills.")
@@ -4158,26 +4161,26 @@ On Error GoTo ErrHandler
         '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
         
         With .Stats
-            For I = 1 To NUMSKILLS
-                If Points(I) > 0 Then
-                    .SkillPts = .SkillPts - Points(I)
-                    Call AddAssignedSkills(UserIndex, I, Points(I))
+            For i = 1 To NUMSKILLS
+                If Points(i) > 0 Then
+                    .SkillPts = .SkillPts - Points(i)
+                    Call AddAssignedSkills(UserIndex, i, Points(i))
                     
                     ' If we raised the survival skill level, then check for the Passive skills
-                    If I = eSkill.Supervivencia Then
-                        Call CheckPassivesEligibility(UserIndex, I)
+                    If i = eSkill.Supervivencia Then
+                        Call CheckPassivesEligibility(UserIndex, i)
                     End If
                     
                     'Client should prevent this, but just in case...
-                    If GetSkills(UserIndex, I) > 100 Then
-                        .SkillPts = .SkillPts + GetSkills(UserIndex, I) - 100
-                        Call ZeroSkills(UserIndex, I)
-                        Call AddNaturalSkills(UserIndex, I, 100)
+                    If GetSkills(UserIndex, i) > 100 Then
+                        .SkillPts = .SkillPts + GetSkills(UserIndex, i) - 100
+                        Call ZeroSkills(UserIndex, i)
+                        Call AddNaturalSkills(UserIndex, i, 100)
                     End If
                     
-                    Call CheckEluSkill(UserIndex, I, True)
+                    Call CheckEluSkill(UserIndex, i, True)
                 End If
-            Next I
+            Next i
         End With
     End With
   
@@ -6590,7 +6593,7 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim I As Integer
+    Dim i As Integer
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -6652,10 +6655,10 @@ On Error GoTo ErrHandler
             .flags.Comerciando = (Not .flags.TargetUser)
             .ComUsu.DestNick = UserList(.flags.TargetUser).Name
             
-            For I = 1 To MAX_OFFER_SLOTS
-                .ComUsu.cant(I) = 0
-                .ComUsu.Objeto(I) = 0
-            Next I
+            For i = 1 To MAX_OFFER_SLOTS
+                .ComUsu.cant(i) = 0
+                .ComUsu.Objeto(i) = 0
+            Next i
             
             .ComUsu.GoldAmount = 0
             
@@ -8543,7 +8546,7 @@ On Error GoTo ErrHandler
         
         Dim guild As String
         Dim memberCount As Integer
-        Dim I As Long
+        Dim i As Long
         Dim UserName As String
         Dim nGuildIndex As Integer
         
@@ -8687,7 +8690,7 @@ On Error GoTo ErrHandler
         
         If .flags.Privilegios And PlayerType.User Then Exit Sub
     
-        Dim I As Long
+        Dim i As Long
         Dim list As String
         Dim priv As PlayerType
 
@@ -8698,15 +8701,15 @@ On Error GoTo ErrHandler
             priv = priv Or PlayerType.Dios Or PlayerType.Admin
         End If
      
-        For I = 1 To LastUser
-            If UserList(I).ConnID <> -1 Then
-                If UserList(I).Faccion.ArmadaReal = 1 Then
-                    If UserList(I).flags.Privilegios And priv Then
-                        list = list & UserList(I).Name & ", "
+        For i = 1 To LastUser
+            If UserList(i).ConnID <> -1 Then
+                If UserList(i).Faccion.ArmadaReal = 1 Then
+                    If UserList(i).flags.Privilegios And priv Then
+                        list = list & UserList(i).Name & ", "
                     End If
                 End If
             End If
-        Next I
+        Next i
     End With
     
     If Len(list) > 0 Then
@@ -8740,7 +8743,7 @@ On Error GoTo ErrHandler
         
         If .flags.Privilegios And PlayerType.User Then Exit Sub
     
-        Dim I As Long
+        Dim i As Long
         Dim list As String
         Dim priv As PlayerType
 
@@ -8751,15 +8754,15 @@ On Error GoTo ErrHandler
             priv = priv Or PlayerType.Dios Or PlayerType.Admin
         End If
      
-        For I = 1 To LastUser
-            If UserList(I).ConnID <> -1 Then
-                If UserList(I).Faccion.FuerzasCaos = 1 Then
-                    If UserList(I).flags.Privilegios And priv Then
-                        list = list & UserList(I).Name & ", "
+        For i = 1 To LastUser
+            If UserList(i).ConnID <> -1 Then
+                If UserList(i).Faccion.FuerzasCaos = 1 Then
+                    If UserList(i).flags.Privilegios And priv Then
+                        list = list & UserList(i).Name & ", "
                     End If
                 End If
             End If
-        Next I
+        Next i
     End With
 
     If Len(list) > 0 Then
@@ -8806,7 +8809,7 @@ On Error GoTo ErrHandler
         Dim tIndex As Integer
         Dim X As Long
         Dim Y As Long
-        Dim I As Long
+        Dim i As Long
         Dim Found As Boolean
         
         tIndex = NameIndex(UserName)
@@ -8818,9 +8821,9 @@ On Error GoTo ErrHandler
                 If tIndex <= 0 Then 'existe el usuario destino?
                     Call WriteConsoleMsg(UserIndex, "Usuario offline.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    For I = 2 To 5 'esto for sirve ir cambiando la distancia destino
-                        For X = UserList(tIndex).Pos.X - I To UserList(tIndex).Pos.X + I
-                            For Y = UserList(tIndex).Pos.Y - I To UserList(tIndex).Pos.Y + I
+                    For i = 2 To 5 'esto for sirve ir cambiando la distancia destino
+                        For X = UserList(tIndex).Pos.X - i To UserList(tIndex).Pos.X + i
+                            For Y = UserList(tIndex).Pos.Y - i To UserList(tIndex).Pos.Y + i
                                 If MapData(UserList(tIndex).Pos.Map, X, Y).UserIndex = 0 Then
                                     If LegalPos(UserList(tIndex).Pos.Map, X, Y, True, True) Then
                                         Call WarpUserChar(UserIndex, UserList(tIndex).Pos.Map, X, Y, True)
@@ -8835,7 +8838,7 @@ On Error GoTo ErrHandler
                         Next X
                         
                         If Found Then Exit For  ' Feo, pero hay que abortar 3 fors sin usar GoTo
-                    Next I
+                    Next i
                     
                     'No space found??
                     If Not Found Then
@@ -9055,7 +9058,7 @@ On Error GoTo ErrHandler
         Call .incomingData.ReadInteger
         
         Dim Map As Integer
-        Dim I, j As Long
+        Dim i, j As Long
         Dim NPCcount1, NPCcount2 As Integer
         Dim NPCcant1() As Integer
         Dim NPCcant2() As Integer
@@ -9067,21 +9070,21 @@ On Error GoTo ErrHandler
         If .flags.Privilegios And PlayerType.User Then Exit Sub
         
         If MapaValido(Map) Then
-            For I = 1 To LastNPC
+            For i = 1 To LastNPC
                 'VB isn't lazzy, so we put more restrictive condition first to speed up the process
-                If Npclist(I).Pos.Map = Map Then
+                If Npclist(i).Pos.Map = Map Then
                     '¿esta vivo?
-                    If Npclist(I).flags.NPCActive And Npclist(I).Hostile = 1 And Npclist(I).Stats.Alineacion = 2 Then
+                    If Npclist(i).flags.NPCActive And Npclist(i).Hostile = 1 And Npclist(i).Stats.Alineacion = 2 Then
                         If NPCcount1 = 0 Then
                             ReDim List1(0) As String
                             ReDim NPCcant1(0) As Integer
                             NPCcount1 = 1
-                            List1(0) = Npclist(I).Name & ": (" & Npclist(I).Pos.X & "," & Npclist(I).Pos.Y & ")"
+                            List1(0) = Npclist(i).Name & ": (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
                             NPCcant1(0) = 1
                         Else
                             For j = 0 To NPCcount1 - 1
-                                If Left$(List1(j), Len(Npclist(I).Name)) = Npclist(I).Name Then
-                                    List1(j) = List1(j) & ", (" & Npclist(I).Pos.X & "," & Npclist(I).Pos.Y & ")"
+                                If Left$(List1(j), Len(Npclist(i).Name)) = Npclist(i).Name Then
+                                    List1(j) = List1(j) & ", (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
                                     NPCcant1(j) = NPCcant1(j) + 1
                                     Exit For
                                 End If
@@ -9090,7 +9093,7 @@ On Error GoTo ErrHandler
                                 ReDim Preserve List1(0 To NPCcount1) As String
                                 ReDim Preserve NPCcant1(0 To NPCcount1) As Integer
                                 NPCcount1 = NPCcount1 + 1
-                                List1(j) = Npclist(I).Name & ": (" & Npclist(I).Pos.X & "," & Npclist(I).Pos.Y & ")"
+                                List1(j) = Npclist(i).Name & ": (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
                                 NPCcant1(j) = 1
                             End If
                         End If
@@ -9099,12 +9102,12 @@ On Error GoTo ErrHandler
                             ReDim List2(0) As String
                             ReDim NPCcant2(0) As Integer
                             NPCcount2 = 1
-                            List2(0) = Npclist(I).Name & ": (" & Npclist(I).Pos.X & "," & Npclist(I).Pos.Y & ")"
+                            List2(0) = Npclist(i).Name & ": (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
                             NPCcant2(0) = 1
                         Else
                             For j = 0 To NPCcount2 - 1
-                                If Left$(List2(j), Len(Npclist(I).Name)) = Npclist(I).Name Then
-                                    List2(j) = List2(j) & ", (" & Npclist(I).Pos.X & "," & Npclist(I).Pos.Y & ")"
+                                If Left$(List2(j), Len(Npclist(i).Name)) = Npclist(i).Name Then
+                                    List2(j) = List2(j) & ", (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
                                     NPCcant2(j) = NPCcant2(j) + 1
                                     Exit For
                                 End If
@@ -9113,13 +9116,13 @@ On Error GoTo ErrHandler
                                 ReDim Preserve List2(0 To NPCcount2) As String
                                 ReDim Preserve NPCcant2(0 To NPCcount2) As Integer
                                 NPCcount2 = NPCcount2 + 1
-                                List2(j) = Npclist(I).Name & ": (" & Npclist(I).Pos.X & "," & Npclist(I).Pos.Y & ")"
+                                List2(j) = Npclist(i).Name & ": (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
                                 NPCcant2(j) = 1
                             End If
                         End If
                     End If
                 End If
-            Next I
+            Next i
             
             Call WriteConsoleMsg(UserIndex, "Npcs Hostiles en mapa: ", FontTypeNames.FONTTYPE_WARNING)
             If NPCcount1 = 0 Then
@@ -9620,7 +9623,7 @@ Private Sub HandleRequestUserList(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim I As Long
+    Dim i As Long
     Dim names() As String
     Dim Count As Long
     
@@ -9633,14 +9636,14 @@ On Error GoTo ErrHandler
         ReDim names(1 To LastUser) As String
         Count = 1
         
-        For I = 1 To LastUser
-            If (LenB(UserList(I).Name) <> 0) Then
-                If UserList(I).flags.Privilegios And PlayerType.User Then
-                    names(Count) = UserList(I).Name
+        For i = 1 To LastUser
+            If (LenB(UserList(i).Name) <> 0) Then
+                If UserList(i).flags.Privilegios And PlayerType.User Then
+                    names(Count) = UserList(i).Name
                     Count = Count + 1
                 End If
             End If
-        Next I
+        Next i
         
         If Count > 1 Then Call WriteUserNameList(UserIndex, names(), Count - 1)
     End With
@@ -9664,7 +9667,7 @@ Private Sub HandleWorking(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim I As Long
+    Dim i As Long
     Dim users As String
     
     With UserList(UserIndex)
@@ -9673,15 +9676,15 @@ On Error GoTo ErrHandler
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         
-        For I = 1 To LastUser
-            If UserList(I).flags.UserLogged And UserList(I).Counters.Trabajando > 0 Then
-                users = users & ", " & UserList(I).Name
+        For i = 1 To LastUser
+            If UserList(i).flags.UserLogged And UserList(i).Counters.Trabajando > 0 Then
+                users = users & ", " & UserList(i).Name
                 
                 ' Display the user being checked by the centinel
-                If UserList(I).flags.CentinelaIndex <> 0 Then _
+                If UserList(i).flags.CentinelaIndex <> 0 Then _
                     users = users & " (*)"
             End If
-        Next I
+        Next i
         
         If LenB(users) <> 0 Then
             users = Right$(users, Len(users) - 2)
@@ -9710,7 +9713,7 @@ Private Sub HandleHiding(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim I As Long
+    Dim i As Long
     Dim users As String
     
     With UserList(UserIndex)
@@ -9719,11 +9722,11 @@ On Error GoTo ErrHandler
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         
-        For I = 1 To LastUser
-            If (LenB(UserList(I).Name) <> 0) And UserList(I).Counters.Ocultando > 0 Then
-                users = users & UserList(I).Name & ", "
+        For i = 1 To LastUser
+            If (LenB(UserList(i).Name) <> 0) And UserList(i).Counters.Ocultando > 0 Then
+                users = users & UserList(i).Name & ", "
             End If
-        Next I
+        Next i
         
         If LenB(users) <> 0 Then
             users = Left$(users, Len(users) - 2)
@@ -11133,7 +11136,7 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
 
-    Dim I As Long
+    Dim i As Long
     Dim list As String
     Dim priv As PlayerType
     Dim isRM As Boolean
@@ -11149,15 +11152,15 @@ On Error GoTo ErrHandler
         
         isRM = ((.flags.Privilegios And PlayerType.RoleMaster) <> 0)
          
-        For I = 1 To LastUser
-            If UserList(I).flags.UserLogged Then
-                If ((UserList(I).flags.Privilegios And priv) <> 0) Then
-                    If Not (isRM And (((UserList(I).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0)) And (UserList(I).flags.Privilegios And PlayerType.RoleMaster) = 0) Then
-                        list = list & UserList(I).Name & ", "
+        For i = 1 To LastUser
+            If UserList(i).flags.UserLogged Then
+                If ((UserList(i).flags.Privilegios And priv) <> 0) Then
+                    If Not (isRM And (((UserList(i).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0)) And (UserList(i).flags.Privilegios And PlayerType.RoleMaster) = 0) Then
+                        list = list & UserList(i).Name & ", "
                     End If
                 End If
             End If
-        Next I
+        Next i
         
         If LenB(list) <> 0 Then
             list = Left$(list, Len(list) - 2)
@@ -11636,20 +11639,20 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim X As Integer
         Dim Y As Integer
-        Dim I As Long
+        Dim i As Long
         Dim names() As String
         UserName = buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
             names = Split(UserName, ",")
-            For I = LBound(names) To UBound(names)
-                tUser = NameIndex(names(I))
+            For i = LBound(names) To UBound(names)
+                tUser = NameIndex(names(i))
                 
                 If tUser <= 0 Then
-                    If EsDios(names(I)) Or EsAdmin(names(I)) Then
-                        Call WriteConsoleMsg(UserIndex, "Imposible invocar a " & names(I) & ". No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
+                    If EsDios(names(i)) Or EsAdmin(names(i)) Then
+                        Call WriteConsoleMsg(UserIndex, "Imposible invocar a " & names(i) & ". No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "El jugador " & names(I) & " no está online.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "El jugador " & names(i) & " no está online.", FontTypeNames.FONTTYPE_INFO)
                     End If
                     
                 Else
@@ -11660,12 +11663,12 @@ On Error GoTo ErrHandler
                         Y = .Pos.Y + 1
                         Call FindLegalPos(tUser, .Pos.Map, X, Y)
                         Call WarpUserChar(tUser, .Pos.Map, X, Y, True, True)
-                        Call LogGM(.Name, "/SUM " & names(I) & " Map:" & .Pos.Map & " X:" & .Pos.X & " Y:" & .Pos.Y)
+                        Call LogGM(.Name, "/SUM " & names(i) & " Map:" & .Pos.Map & " X:" & .Pos.X & " Y:" & .Pos.Y)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "Imposible invocar a " & names(I) & ". No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Imposible invocar a " & names(i) & ". No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
-            Next I
+            Next i
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -13558,7 +13561,7 @@ On Error GoTo ErrHandler
         Dim bannedIP As String
         Dim tUser As Integer
         Dim Reason As String
-        Dim I As Long
+        Dim i As Long
         
         ' Is it by ip??
         If buffer.ReadBoolean() Then
@@ -13586,14 +13589,14 @@ On Error GoTo ErrHandler
                     Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " baneó la IP " & bannedIP & " por " & Reason, FontTypeNames.FONTTYPE_FIGHT))
                     
                     'Find every player with that ip and ban him!
-                    For I = 1 To LastUser
-                        If UserList(I).ConnIDValida Then
-                            If UserList(I).ip = bannedIP Then
+                    For i = 1 To LastUser
+                        If UserList(i).ConnIDValida Then
+                            If UserList(i).ip = bannedIP Then
                                 ' TODO: Nightw - Remove hardcoded values
-                                Call BanCharacter(UserIndex, UserList(I).Name, "IP POR " & Reason, "", 1)
+                                Call BanCharacter(UserIndex, UserList(i).Name, "IP POR " & Reason, "", 1)
                             End If
                         End If
-                    Next I
+                    Next i
                 End If
             ElseIf tUser <= 0 Then
                 Call WriteConsoleMsg(UserIndex, "El personaje no está online.", FontTypeNames.FONTTYPE_INFO)
@@ -14531,7 +14534,7 @@ On Error GoTo ErrHandler
         Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
-        If UCase$(.Name) <> "MARAXUS" Then Exit Sub
+        If UCase$(.Name) <> "NIGHTW" Then Exit Sub
         
         Call WriteConsoleMsg(UserIndex, "TID: " & CStr(ReiniciarAutoUpdate()), FontTypeNames.FONTTYPE_INFO)
     End With
@@ -14560,7 +14563,7 @@ On Error GoTo ErrHandler
         Call .incomingData.ReadInteger
     
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
-        If UCase$(.Name) <> "MARAXUS" Then Exit Sub
+        If UCase$(.Name) <> "NIGHTW" Then Exit Sub
         
         'time and Time BUG!
         Call LogGM(.Name, .Name & " reinició el mundo.")
@@ -14751,13 +14754,13 @@ On Error GoTo ErrHandler
         
         DeNoche = Not DeNoche
         
-        Dim I As Long
+        Dim i As Long
         
-        For I = 1 To NumUsers
-            If UserList(I).flags.UserLogged And UserList(I).ConnID > -1 Then
-                Call EnviarNoche(I)
+        For i = 1 To NumUsers
+            If UserList(i).flags.UserLogged And UserList(i).ConnID > -1 Then
+                Call EnviarNoche(i)
             End If
-        Next I
+        Next i
     End With
   
   Exit Sub
@@ -18673,7 +18676,7 @@ Public Sub WriteBlacksmithWeapons(ByVal UserIndex As Integer)
 'Writes the "BlacksmithWeapons" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim a As Byte
     Dim Obj As ObjData
     Dim validIndexes() As Integer
@@ -18685,33 +18688,33 @@ On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.BlacksmithWeapons)
         
-        For I = 1 To UBound(ArmasHerrero())
-            If ArmasHerrero(I).RecipeIndex > 0 And ArmasHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+        For i = 1 To UBound(ArmasHerrero())
+            If ArmasHerrero(i).RecipeIndex > 0 And ArmasHerrero(i).RecipeIndex <= UBound(CraftingRecipes) Then
                 ' Can the user create this object? If so add it to the list....
-                If ArmasHerrero(I).BlacksmithSkillNeeded <= _
+                If ArmasHerrero(i).BlacksmithSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If ArmasHerrero(I).CarpenterSkillNeeded <= _
+                    If ArmasHerrero(i).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
                             Count = Count + 1
-                            validIndexes(Count) = I
+                            validIndexes(Count) = i
                     End If
                 End If
             End If
-        Next I
+        Next i
         
         ' Write the number of objects in the list
         Call .WriteInteger(Count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = ArmasHerrero(validIndexes(I)).RecipeIndex
+        For i = 1 To Count
+            RecipeIndex = ArmasHerrero(validIndexes(i)).RecipeIndex
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
             Next a
-        Next I
+        Next i
     End With
 Exit Sub
 
@@ -18736,7 +18739,7 @@ Public Sub WriteBlacksmithArmors(ByVal UserIndex As Integer)
 'Writes the "BlacksmithArmors" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
@@ -18748,33 +18751,33 @@ On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.BlacksmithArmors)
         
-        For I = 1 To UBound(ArmadurasHerrero())
-            If ArmadurasHerrero(I).RecipeIndex > 0 And ArmadurasHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+        For i = 1 To UBound(ArmadurasHerrero())
+            If ArmadurasHerrero(i).RecipeIndex > 0 And ArmadurasHerrero(i).RecipeIndex <= UBound(CraftingRecipes) Then
                 ' Can the user create this object? If so add it to the list....
-                If ArmadurasHerrero(I).BlacksmithSkillNeeded <= _
+                If ArmadurasHerrero(i).BlacksmithSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If ArmadurasHerrero(I).CarpenterSkillNeeded <= _
+                    If ArmadurasHerrero(i).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
                             Count = Count + 1
-                            validIndexes(Count) = I
+                            validIndexes(Count) = i
                     End If
                 End If
             End If
-        Next I
+        Next i
         
         ' Write the number of objects in the list
         Call .WriteInteger(Count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = ArmadurasHerrero(validIndexes(I)).RecipeIndex
+        For i = 1 To Count
+            RecipeIndex = ArmadurasHerrero(validIndexes(i)).RecipeIndex
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
             Next a
-        Next I
+        Next i
     End With
 Exit Sub
 
@@ -18799,7 +18802,7 @@ Public Sub WriteCarpenterObjects(ByVal UserIndex As Integer)
 'Writes the "CarpenterObjects" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
@@ -18811,33 +18814,33 @@ On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.CarpenterObjects)
         
-        For I = 1 To UBound(ObjCarpintero())
-            If ObjCarpintero(I).RecipeIndex > 0 And ObjCarpintero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+        For i = 1 To UBound(ObjCarpintero())
+            If ObjCarpintero(i).RecipeIndex > 0 And ObjCarpintero(i).RecipeIndex <= UBound(CraftingRecipes) Then
                 ' Can the user create this object? If so add it to the list....
-                If ObjCarpintero(I).BlacksmithSkillNeeded <= _
+                If ObjCarpintero(i).BlacksmithSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If ObjCarpintero(I).CarpenterSkillNeeded <= _
+                    If ObjCarpintero(i).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
                             Count = Count + 1
-                            validIndexes(Count) = I
+                            validIndexes(Count) = i
                     End If
                 End If
             End If
-        Next I
+        Next i
         
         ' Write the number of objects in the list
         Call .WriteInteger(Count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = ObjCarpintero(validIndexes(I)).RecipeIndex
+        For i = 1 To Count
+            RecipeIndex = ObjCarpintero(validIndexes(i)).RecipeIndex
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
             Next a
-        Next I
+        Next i
     End With
 Exit Sub
 
@@ -19373,15 +19376,15 @@ Public Sub WriteTrainerCreatureList(ByVal UserIndex As Integer, ByVal NpcIndex A
 'Writes the "TrainerCreatureList" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim str As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.TrainerCreatureList)
         
-        For I = 1 To Npclist(NpcIndex).NroCriaturas
-            str = str & Npclist(NpcIndex).Criaturas(I).NpcName & SEPARATOR
-        Next I
+        For i = 1 To Npclist(NpcIndex).NroCriaturas
+            str = str & Npclist(NpcIndex).Criaturas(i).NpcName & SEPARATOR
+        Next i
         
         If LenB(str) > 0 Then _
             str = Left$(str, Len(str) - 1)
@@ -19414,7 +19417,7 @@ Public Sub WriteGuildNews(ByVal UserIndex As Integer, ByVal GuildNews As String,
 'Writes the "GuildNews" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
@@ -19951,15 +19954,15 @@ Public Sub WriteSpawnList(ByVal UserIndex As Integer, ByRef npcNames() As String
 'Writes the "SpawnList" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.SpawnList)
         
-        For I = LBound(npcNames()) To UBound(npcNames())
-            Tmp = Tmp & npcNames(I) & SEPARATOR
-        Next I
+        For i = LBound(npcNames()) To UBound(npcNames())
+            Tmp = Tmp & npcNames(i) & SEPARATOR
+        Next i
         
         If Len(Tmp) Then _
             Tmp = Left$(Tmp, Len(Tmp) - 1)
@@ -19988,15 +19991,15 @@ Public Sub WriteShowSOSForm(ByVal UserIndex As Integer)
 'Writes the "ShowSOSForm" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ShowSOSForm)
         
-        For I = 1 To Ayuda.Longitud
-            Tmp = Tmp & Ayuda.VerElemento(I) & SEPARATOR
-        Next I
+        For i = 1 To Ayuda.Longitud
+            Tmp = Tmp & Ayuda.VerElemento(i) & SEPARATOR
+        Next i
         
         If LenB(Tmp) <> 0 Then _
             Tmp = Left$(Tmp, Len(Tmp) - 1)
@@ -20063,7 +20066,7 @@ Public Sub WriteShowPartyForm(ByVal UserIndex As Integer)
 'Writes the "ShowPartyForm" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim Tmp As String
     Dim PI As Integer
     Dim Members() As Integer
@@ -20077,11 +20080,11 @@ On Error GoTo ErrHandler
         
         If PI > 0 Then
             Call Parties(PI).ObtenerMiembrosOnline(Members())
-            For I = 1 To Constantes.MaxPartyMembers
-                If Members(I) > 0 Then
-                    Tmp = Tmp & UserList(Members(I)).Name & " (" & Fix(Parties(PI).MiExperiencia(Members(I))) & ")" & SEPARATOR
+            For i = 1 To Constantes.MaxPartyMembers
+                If Members(i) > 0 Then
+                    Tmp = Tmp & UserList(Members(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(Members(i))) & ")" & SEPARATOR
                 End If
-            Next I
+            Next i
         End If
         
         If LenB(Tmp) <> 0 Then _
@@ -20165,16 +20168,16 @@ Public Sub WriteUserNameList(ByVal UserIndex As Integer, ByRef userNamesList() A
 'Writes the "UserNameList" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.UserNameList)
         
         ' Prepare user's names list
-        For I = 1 To cant
-            Tmp = Tmp & userNamesList(I) & SEPARATOR
-        Next I
+        For i = 1 To cant
+            Tmp = Tmp & userNamesList(i) & SEPARATOR
+        Next i
         
         If Len(Tmp) Then _
             Tmp = Left$(Tmp, Len(Tmp) - 1)
@@ -20733,14 +20736,14 @@ Public Function PrepareMessagePlayMidi(ByVal Map As Integer, Optional ByVal Loop
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim I As Byte
+    Dim i As Byte
     
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.PlayMIDI)
         Call .WriteByte(MapInfo(Map).NumMusic)
-        For I = 1 To MapInfo(Map).NumMusic
-            Call .WriteInteger(MapInfo(Map).Music(I))
-        Next I
+        For i = 1 To MapInfo(Map).NumMusic
+            Call .WriteInteger(MapInfo(Map).Music(i))
+        Next i
         Call .WriteInteger(Loops)
         
         PrepareMessagePlayMidi = .ReadASCIIStringFixed(.length)
@@ -21589,7 +21592,7 @@ Public Sub WriteRecordDetails(ByVal UserIndex As Integer, ByVal RecordIndex As I
 'Last Modification: 29/11/2010
 'Writes the "RecordDetails" message to the given user's outgoing data buffer
 '***************************************************
-Dim I As Long
+Dim i As Long
 Dim tIndex As Integer
 Dim tmpStr As String
 Dim TempDate As Date
@@ -21630,9 +21633,9 @@ On Error GoTo ErrHandler
         'Escribo observaciones:
         tmpStr = vbNullString
         If Records(RecordIndex).NumObs Then
-            For I = 1 To Records(RecordIndex).NumObs
-                tmpStr = tmpStr & Records(RecordIndex).Obs(I).Creador & "> " & Records(RecordIndex).Obs(I).Detalles & vbCrLf
-            Next I
+            For i = 1 To Records(RecordIndex).NumObs
+                tmpStr = tmpStr & Records(RecordIndex).Obs(i).Creador & "> " & Records(RecordIndex).Obs(i).Detalles & vbCrLf
+            Next i
             
             tmpStr = Left$(tmpStr, Len(tmpStr) - 1)
         End If
@@ -21659,7 +21662,7 @@ Public Sub WriteRecordList(ByVal UserIndex As Integer)
 'Last Modification: 29/11/2010
 'Writes the "RecordList" message to the given user's outgoing data buffer
 '***************************************************
-Dim I As Long
+Dim i As Long
 
 On Error GoTo ErrHandler
 
@@ -21667,9 +21670,9 @@ On Error GoTo ErrHandler
         Call .WriteByte(ServerPacketID.RecordList)
         
         Call .WriteByte(NumRecords)
-        For I = 1 To NumRecords
-            Call .WriteASCIIString(Records(I).Usuario)
-        Next I
+        For i = 1 To NumRecords
+            Call .WriteASCIIString(Records(i).Usuario)
+        Next i
     End With
 Exit Sub
 
@@ -23806,7 +23809,7 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
         With UserList(UserIndex).outgoingData
             'Is the user a semi, dios or admin?
             Call .WriteByte(ServerPacketID.PunishmentTypeList)
-            Dim I As Integer, j As Integer
+            Dim i As Integer, j As Integer
             Dim list() As tPunishmentType
             
             Select Case PunishmentSubtype
@@ -23822,11 +23825,11 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
                
                ' Write the amount of punishment types
                Call .WriteInteger(UBound(list) - 1)
-               For I = 0 To UBound(list) - 1
-                   Call .WriteInteger(list(I).ID)
-                   Call .WriteASCIIString(list(I).Name)
+               For i = 0 To UBound(list) - 1
+                   Call .WriteInteger(list(i).ID)
+                   Call .WriteASCIIString(list(i).Name)
                    
-               Next I
+               Next i
             End If
         End With
     End If
@@ -24821,7 +24824,7 @@ On Error GoTo ErrHandler
     Dim FriendAmount As Byte
     Dim FriendIndex As Integer
     Dim FriendRoom As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     With buffer
         'Remove Packet ID
@@ -24835,7 +24838,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        For I = 1 To FriendAmount
+        For i = 1 To FriendAmount
             FriendIndex = .ReadInteger()
             FriendRoom = .ReadByte()
             
@@ -24848,7 +24851,7 @@ On Error GoTo ErrHandler
                     Call WriteFriendRetires(UserIndex, FriendIndex, FriendRoom)
                 End If
             End If
-        Next I
+        Next i
         
     End With
     
@@ -24932,7 +24935,7 @@ On Error GoTo ErrHandler
     Dim FriendAmount As Byte
     Dim FriendUserIndex As Integer
     Dim Room As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     With buffer
         'Remove Packet ID
@@ -24954,21 +24957,21 @@ On Error GoTo ErrHandler
             ReDim FriendRoom(1 To FriendAmount) As Byte
             ReDim FriendName(1 To FriendAmount) As String
             
-            For I = 1 To FriendAmount
+            For i = 1 To FriendAmount
                 tmpIndex = .ReadInteger()
-                FriendRoom(I) = .ReadByte()
-                FriendName(I) = .ReadASCIIString()
+                FriendRoom(i) = .ReadByte()
+                FriendName(i) = .ReadASCIIString()
                 
                 If tmpIndex > 0 And tmpIndex <= LastUser Then
                     If UserList(tmpIndex).flags.UserLogged = True Then
-                        If FriendRoom(I) > 0 Then
-                            If FriendName(I) <> vbNullString Then
-                                FriendIndex(I) = tmpIndex
+                        If FriendRoom(i) > 0 Then
+                            If FriendName(i) <> vbNullString Then
+                                FriendIndex(i) = tmpIndex
                             End If
                         End If
                     End If
                 End If
-            Next I
+            Next i
         End If
         
         Call WriteSendRoom(FriendUserIndex, UserIndex, Room, UserList(UserIndex).ProfileName, FriendAmount, FriendIndex, FriendRoom, FriendName)
@@ -24992,7 +24995,7 @@ Public Sub WriteSendRoom(ByVal UserIndex As Integer, ByVal OwnerIndex As Integer
 'Envia el ingreso a la sala de un nuevo amigo con todos los participantes.
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Byte
+    Dim i As Byte
     
     With UserList(UserIndex)
         Call .outgoingData.WriteByte(ServerPacketID.SendRoom)
@@ -25001,11 +25004,11 @@ On Error GoTo ErrHandler
         Call .outgoingData.WriteASCIIString(OwnerName)
         Call .outgoingData.WriteByte(FriendAmount)
         If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                Call .outgoingData.WriteInteger(FriendIndex(I))
-                Call .outgoingData.WriteByte(FriendRoom(I))
-                Call .outgoingData.WriteASCIIString(FriendName(I))
-            Next I
+            For i = 1 To FriendAmount
+                Call .outgoingData.WriteInteger(FriendIndex(i))
+                Call .outgoingData.WriteByte(FriendRoom(i))
+                Call .outgoingData.WriteASCIIString(FriendName(i))
+            Next i
         End If
     End With
     
@@ -25039,7 +25042,7 @@ On Error GoTo ErrHandler
     Dim FriendRoom As Byte
     Dim FriendAmount As Byte
     Dim Room As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     With buffer
         'Remove Packet ID
@@ -25054,7 +25057,7 @@ On Error GoTo ErrHandler
         End If
         
         If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
+            For i = 1 To FriendAmount
                 FriendIndex = .ReadInteger()
                 FriendRoom = .ReadByte()
 
@@ -25065,7 +25068,7 @@ On Error GoTo ErrHandler
                         End If
                     End If
                 End If
-            Next I
+            Next i
         End If
         
     End With
@@ -25195,7 +25198,7 @@ On Error GoTo ErrHandler
     Dim FriendRoom As Byte
     Dim FriendAmount As Byte
     Dim Room As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     With buffer
         'Remove Packet ID
@@ -25211,7 +25214,7 @@ On Error GoTo ErrHandler
         
         If FriendAmount > 0 Then
 
-            For I = 1 To FriendAmount
+            For i = 1 To FriendAmount
                 FriendIndex = .ReadInteger()
                 FriendRoom = .ReadByte()
 
@@ -25222,7 +25225,7 @@ On Error GoTo ErrHandler
                         End If
                     End If
                 End If
-            Next I
+            Next i
         End If
         
     End With
@@ -25372,7 +25375,7 @@ Public Function PrepareStartEffect(ByVal effect As Byte, Optional ByVal Arg1 As 
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim I As Byte
+    Dim i As Byte
     
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.StartPresentEffect)
@@ -25503,7 +25506,7 @@ Public Sub WriteBlacksmithUpgrades(ByVal UserIndex As Integer)
 '05/04/2017: Anagrama - Envia mejoras de herrero.
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
@@ -25515,33 +25518,33 @@ On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.BlacksmithUpgrades)
         
-        For I = 1 To UBound(UpgradeHerrero())
-            If UpgradeHerrero(I).RecipeIndex > 0 And UpgradeHerrero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+        For i = 1 To UBound(UpgradeHerrero())
+            If UpgradeHerrero(i).RecipeIndex > 0 And UpgradeHerrero(i).RecipeIndex <= UBound(CraftingRecipes) Then
                 ' Can the user create this object? If so add it to the list....
-                If UpgradeHerrero(I).BlacksmithSkillNeeded <= _
+                If UpgradeHerrero(i).BlacksmithSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If UpgradeHerrero(I).CarpenterSkillNeeded <= _
+                    If UpgradeHerrero(i).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
                             Count = Count + 1
-                            validIndexes(Count) = I
+                            validIndexes(Count) = i
                     End If
                 End If
             End If
-        Next I
+        Next i
         
         ' Write the number of objects in the list
         Call .WriteInteger(Count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = UpgradeHerrero(validIndexes(I)).RecipeIndex
+        For i = 1 To Count
+            RecipeIndex = UpgradeHerrero(validIndexes(i)).RecipeIndex
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
             Next a
-        Next I
+        Next i
     End With
 Exit Sub
 
@@ -25559,7 +25562,7 @@ Public Sub WriteCarpenterUpgrades(ByVal UserIndex As Integer)
 '05/04/2017: Anagrama - Envia mejoras de carpintero.
 '***************************************************
 On Error GoTo ErrHandler
-    Dim I As Long
+    Dim i As Long
     Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
@@ -25571,33 +25574,33 @@ On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.CarpenterUpgrades)
         
-        For I = 1 To UBound(UpgradeCarpintero())
-            If UpgradeCarpintero(I).RecipeIndex > 0 And UpgradeCarpintero(I).RecipeIndex <= UBound(CraftingRecipes) Then
+        For i = 1 To UBound(UpgradeCarpintero())
+            If UpgradeCarpintero(i).RecipeIndex > 0 And UpgradeCarpintero(i).RecipeIndex <= UBound(CraftingRecipes) Then
                 ' Can the user create this object? If so add it to the list....
-                If UpgradeCarpintero(I).BlacksmithSkillNeeded <= _
+                If UpgradeCarpintero(i).BlacksmithSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                    If UpgradeCarpintero(I).CarpenterSkillNeeded <= _
+                    If UpgradeCarpintero(i).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
                             Count = Count + 1
-                            validIndexes(Count) = I
+                            validIndexes(Count) = i
                     End If
                 End If
             End If
-        Next I
+        Next i
         
         ' Write the number of objects in the list
         Call .WriteInteger(Count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
-            RecipeIndex = UpgradeCarpintero(validIndexes(I)).RecipeIndex
+        For i = 1 To Count
+            RecipeIndex = UpgradeCarpintero(validIndexes(i)).RecipeIndex
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).ObjIndex)
                 Call .WriteInteger(CraftingRecipes(RecipeIndex).CraftItem(a).Amount)
             Next a
-        Next I
+        Next i
     End With
 Exit Sub
 
