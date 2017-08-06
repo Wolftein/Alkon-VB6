@@ -12924,6 +12924,9 @@ On Error GoTo ErrHandler
         
         UserName = buffer.ReadASCIIString()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+        
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             tUser = NameIndex(UserName)
             If tUser <= 0 Then
@@ -12938,9 +12941,7 @@ On Error GoTo ErrHandler
                 End With
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+    
     End With
 
 ErrHandler:
