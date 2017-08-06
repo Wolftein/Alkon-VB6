@@ -23211,7 +23211,7 @@ Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
 'Recovers account.
 '***************************************************
     
-    If UserList(UserIndex).incomingData.length < 12 Then
+    If UserList(UserIndex).incomingData.length < 10 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -23227,79 +23227,72 @@ On Error GoTo ErrHandler
     
     Dim RequestingQuestion As Boolean
     Dim sVersion As String
+       
+    Dim AccountName As String
+    Dim UserToken As String
+    AccountName = buffer.ReadASCIIString()
     
-    'RequestingQuestion = buffer.ReadBoolean()
+    UserToken = UCase$(buffer.ReadASCIIString())
+    sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+    UserList(UserIndex).ClientTempCode = buffer.ReadASCIIString()
     
-    ' Send question
-    'If RequestingQuestion Then
-        
-        Dim AccountName As String
-        Dim UserToken As String
-        AccountName = buffer.ReadASCIIString()
-
-        UserToken = UCase$(buffer.ReadASCIIString())
-        
-
-        sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
-        UserList(UserIndex).ClientTempCode = buffer.ReadASCIIString()
-        
-        If Not VersionOK(sVersion) Then
-            Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
-            Exit Sub
-        End If
-        
-        ' Account exists?
-        Dim sSecretQuestion As String
-        Dim sSecretAnswer As String
-        Dim accountId As Long
-
-        accountId = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
-        If accountId <> 0 Then
-            UserList(UserIndex).accountId = accountId
-
-            'Call WriteAccountQuestion(UserIndex, sSecretQuestion)
-            UserList(UserIndex).AccountName = AccountName
-            
-        ' Invalid
-        Else
-            Call WriteErrorMsg(UserIndex, "Alguno de los datos es incorrecto.")
-            Call FlushBuffer(UserIndex)
-            Call TCP.CloseSocket(UserIndex)
-            Exit Sub
-        End If
-
-        ' valid answer?. We are using the "ANSWER" field to store the token.
-        If UCase$(UserToken) = UCase$(sSecretAnswer) Then
-           
-            Dim NewPass As Integer
-            NewPass = RandomNumber(1555, 6666)
-            
-            ' Update Password
-'#If USE_DB = 1 Then
-            Call UpdateAccountPassword(UserList(UserIndex).accountId, CStr(NewPass), False)
-'#Else
-'            WriteVar GetAccountPath & UserList(UserIndex).AccountName & ".cuenta", "INIT", "Password", CStr(s_Code)
-'#End If
-            Call WriteCloseForm(UserIndex, "frmAccountRecover")
-            Call WriteErrorMsg(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
-            Call FlushBuffer(UserIndex)
-            Call TCP.CloseSocket(UserIndex)
-           
-            'Ya procesamos los datos, cierra el sub.
-            Exit Sub
-         
-        Else
-            ' Invalid
-            Call WriteErrorMsg(UserIndex, "Alguno de los datos es incorrecto.")
-            Call FlushBuffer(UserIndex)
-            Call TCP.CloseSocket(UserIndex)
-            
-            Exit Sub
-       End If
-    
- 
+    ' Copy back the buffer into its original queue.
     Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    
+    If Not VersionOK(sVersion) Then
+        Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
+        Exit Sub
+    End If
+    
+    ' Account exists?
+    Dim sSecretQuestion As String
+    Dim sSecretAnswer As String
+    Dim accountId As Long
+    
+    accountId = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
+    If accountId <> 0 Then
+        UserList(UserIndex).accountId = accountId
+    
+        'Call WriteAccountQuestion(UserIndex, sSecretQuestion)
+        UserList(UserIndex).AccountName = AccountName
+        
+    ' Invalid
+    Else
+        Call WriteErrorMsg(UserIndex, "Alguno de los datos es incorrecto.")
+        Call FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        Exit Sub
+    End If
+    
+    ' valid answer?. We are using the "ANSWER" field to store the token.
+    If UCase$(UserToken) = UCase$(sSecretAnswer) Then
+       
+        Dim NewPass As Integer
+        NewPass = RandomNumber(1555, 6666)
+        
+        ' Update Password
+    '#If USE_DB = 1 Then
+        Call UpdateAccountPassword(UserList(UserIndex).accountId, CStr(NewPass), False)
+    '#Else
+    '            WriteVar GetAccountPath & UserList(UserIndex).AccountName & ".cuenta", "INIT", "Password", CStr(s_Code)
+    '#End If
+        Call WriteCloseForm(UserIndex, "frmAccountRecover")
+        Call WriteErrorMsg(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
+        Call FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+       
+        'Ya procesamos los datos, cierra el sub.
+        Exit Sub
      
+    Else
+        ' Invalid
+        Call WriteErrorMsg(UserIndex, "Alguno de los datos es incorrecto.")
+        Call FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        
+        Exit Sub
+    End If
+       
 ErrHandler:
     Dim error As Long
     error = Err.Number
