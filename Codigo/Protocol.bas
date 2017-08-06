@@ -24527,9 +24527,10 @@ On Error GoTo ErrHandler
         Call .ReadByte
         
         Pass = .ReadASCIIString()
-        
+            
+        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+
         If Not CommerceAllowed(UserIndex) Then
-            Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
             Exit Sub
         End If
         
@@ -24538,7 +24539,6 @@ On Error GoTo ErrHandler
             If Npclist(UserList(UserIndex).flags.TargetNPC).NPCtype = eNPCType.Banquero Then
                 If Distancia(Npclist(UserList(UserIndex).flags.TargetNPC).Pos, UserList(UserIndex).Pos) > 3 Then
                     Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
-                    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
                     Exit Sub
                 End If
                 Call IniciarDepositoAcc(UserIndex, Pass)
@@ -24549,9 +24549,6 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Primero haz click izquierdo sobre el personaje.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
-    
-    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
-    
   
   Exit Sub
   
