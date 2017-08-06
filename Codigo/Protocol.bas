@@ -8182,6 +8182,9 @@ On Error GoTo ErrHandler
         
         Text = buffer.ReadASCIIString()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+        
         If .flags.Silenciado = 0 Then
             'Analize chat...
             Call Statistics.ParseChat(Text)
@@ -8196,8 +8199,6 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Denuncia enviada, espere..", FontTypeNames.FONTTYPE_INFO)
         End If
         
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
