@@ -8809,6 +8809,9 @@ On Error GoTo ErrHandler
         
         UserName = buffer.ReadASCIIString()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+        
         Dim tIndex As Integer
         Dim X As Long
         Dim Y As Long
@@ -8851,8 +8854,6 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
