@@ -23173,7 +23173,7 @@ On Error GoTo ErrHandler
         'Remove packetID.
         Call .incomingData.ReadByte
         
-        Dim auxToken As String
+        Dim sessionToken As String
         Dim CharSlot As Byte
         Dim sVersion As String
         Dim accToken As String
@@ -23181,7 +23181,7 @@ On Error GoTo ErrHandler
         CharSlot = .incomingData.ReadByte()
         sVersion = CStr(.incomingData.ReadByte()) & "." & CStr(.incomingData.ReadByte()) & "." & _
                    CStr(.incomingData.ReadByte())
-        auxToken = .incomingData.ReadASCIIString()
+        sessionToken = .incomingData.ReadASCIIString()
         .ClientTempCode = .incomingData.ReadASCIIString()
         accToken = .incomingData.ReadASCIIString()
         
@@ -23193,7 +23193,7 @@ On Error GoTo ErrHandler
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
-        If AccountUpdateFromSession(UserIndex, auxToken) Then
+        If AccountUpdateFromSession(UserIndex, sessionToken) Then
             Call modAccount.AccountChar_Delete(UserIndex, .AccountName, CharSlot, accToken)
         End If
     End With
