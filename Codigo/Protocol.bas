@@ -23313,12 +23313,12 @@ Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
 '
 '***************************************************
 #If SeguridadAlkon Then
-    If UserList(UserIndex).incomingData.length < 56 Then
+    If UserList(UserIndex).incomingData.length < 69 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
-    If UserList(UserIndex).incomingData.length < 7 Then
+    If UserList(UserIndex).incomingData.length < 9 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -23349,6 +23349,9 @@ On Error GoTo ErrHandler
         sToken = buffer.ReadASCIIString()
         .ClientTempCode = buffer.ReadASCIIString()
         
+        ' Copy the buffer back to the original queue.
+        Call .incomingData.CopyBuffer(buffer)
+        
         If AccountUpdateFromSession(UserIndex, sToken) Then
             ' Get account password.
             Call GetAccountID(.AccountName, sCurrentPassword)
@@ -23366,10 +23369,11 @@ On Error GoTo ErrHandler
         
         Call FlushBuffer(UserIndex)
         Call CloseSocket(UserIndex)
-        Exit Sub
         
     End With
      
+    Exit Sub
+          
 ErrHandler:
     Dim error As Long
     error = Err.Number
