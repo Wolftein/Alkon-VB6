@@ -8617,6 +8617,9 @@ On Error GoTo ErrHandler
         
         message = buffer.ReadASCIIString()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+        
         If Not .flags.Privilegios And PlayerType.User Then
             Call LogGM(.Name, "Mensaje a Gms:" & message)
         
@@ -8627,8 +8630,6 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -23777,6 +23778,7 @@ End Sub
 Private Sub HandleGetPunishmentList(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
+    
     Call WriteGetPunishmentTypeList(UserIndex)
   
   Exit Sub
