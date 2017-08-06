@@ -9046,13 +9046,14 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
 'Last Modification: 30/07/06
 'Pablo (ToxicWaste): modificaciones generales para simplificar la visualización.
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
-    
+
+On Error GoTo ErrHandler
+      
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
