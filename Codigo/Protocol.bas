@@ -23122,6 +23122,9 @@ On Error GoTo ErrHandler
         sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
         .ClientTempCode = buffer.ReadASCIIString()
         
+        ' Copy the buffer back to the original queue
+        Call .incomingData.CopyBuffer(buffer)
+                
         If Not VersionOK(sVersion) Then
             Call WriteCloseForm(UserIndex, "frmAccountCreate")
             Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
@@ -23138,7 +23141,6 @@ On Error GoTo ErrHandler
             #End If
         End If
          
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
