@@ -12151,6 +12151,9 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
         strGuildName = buffer.ReadASCIIString()
         strNewAlign = buffer.ReadByte()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
             If strNewAlign <> ALINEACION_GUILD.MASTER Then
                 Dim GuildIndex As Integer
@@ -12167,30 +12170,21 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
                         
                         ' We should not allow to change the info of an admin's guild.
                         Call WriteConsoleMsg(UserIndex, "No se puede alterar la información de un clan con alineación GameMaster utilizando este comando.", FontTypeNames.FONTTYPE_INFO)
-                        'If we got here then packet is complete, copy data back to original queue
-                        Call .incomingData.CopyBuffer(buffer)
                         Exit Sub
                     End If
                 Else
                     'Guild not found.
                     Call WriteConsoleMsg(UserIndex, "Clan inexistente", FontTypeNames.FONTTYPE_INFO)
-                    'If we got here then packet is complete, copy data back to original queue
-                    Call .incomingData.CopyBuffer(buffer)
                     Exit Sub
                 End If
                 
             Else
                 ' We should not allow to set the alignment to MASTER
                 Call WriteConsoleMsg(UserIndex, "No se puede setear la alineación GameMaster a un clan utilizando este comando.", FontTypeNames.FONTTYPE_INFO)
-                'If we got here then packet is complete, copy data back to original queue
-                Call .incomingData.CopyBuffer(buffer)
                 Exit Sub
             End If
         End If
-
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
-
+        
     End With
 
     Exit Sub
