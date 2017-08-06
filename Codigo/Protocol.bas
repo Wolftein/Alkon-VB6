@@ -23162,7 +23162,7 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 'Last Modification: 19/07/2014 (D'Artagnan)
 'Deletes char slot.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 9 Then
+    If UserList(UserIndex).incomingData.length < 11 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -23170,14 +23170,19 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
       
     With UserList(UserIndex)
-        'Remove packetID.
-        Call .incomingData.ReadByte
-        
+    
+        Dim buffer As New clsByteQueue
         Dim sessionToken As String
         Dim CharSlot As Byte
         Dim sVersion As String
         Dim accToken As String
         
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+        
+        'Remove packetID.
+        Call .incomingData.ReadByte
+            
         CharSlot = .incomingData.ReadByte()
         sVersion = CStr(.incomingData.ReadByte()) & "." & CStr(.incomingData.ReadByte()) & "." & _
                    CStr(.incomingData.ReadByte())
@@ -23185,6 +23190,9 @@ On Error GoTo ErrHandler
         .ClientTempCode = .incomingData.ReadASCIIString()
         accToken = .incomingData.ReadASCIIString()
         
+        ' Copy buffer back to its original queue
+        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+
         If Not VersionOK(sVersion) Then
             Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
             Exit Sub
