@@ -24384,7 +24384,7 @@ On Error GoTo ErrHandler
         
         Amount = .incomingData.ReadLong()
         
-        'Dead people can't leave a faction.. they can't talk...
+        'Dead people can't open the bank.
         If .flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
