@@ -4856,6 +4856,9 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+        
         otherClanIndex = AcceptPeaceProposal(UserIndex, guild, errorStr)
         
         If otherClanIndex = 0 Then
@@ -4865,8 +4868,6 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg("Tu clan ha firmado la paz con " & modGuilds.GuildSpecialName(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
         End If
         
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -5024,6 +5025,9 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+                
         otherClanIndex = modGuilds.AcceptAllianceProposal(UserIndex, guild, errorStr)
         
         If otherClanIndex = 0 Then
@@ -5033,8 +5037,6 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg("Tu clan ha firmado la paz con " & modGuilds.GuildSpecialName(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
         End If
         
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -5188,6 +5190,9 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+        
         Details = modGuilds.GetProposalDetail(UserIndex, guild, RELACIONES_GUILD.ALIADOS, errorStr)
         
         If LenB(Details) = 0 Then
@@ -5196,8 +5201,6 @@ On Error GoTo ErrHandler
             Call WriteOfferDetails(UserIndex, Details)
         End If
         
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -5502,6 +5505,9 @@ On Error GoTo ErrHandler
         
         UserName = buffer.ReadASCIIString()
         
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+        
         If Not modGuilds.AcceptApplicant(UserIndex, UserName, errorStr) Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD)
         Else
@@ -5515,8 +5521,6 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessagePlayWave(43, NO_3D_SOUND, NO_3D_SOUND))
         End If
         
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
