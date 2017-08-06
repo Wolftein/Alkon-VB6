@@ -22908,7 +22908,7 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 'Crea y conecta un personaje de la cuenta.
 '***************************************************
 
-    If UserList(UserIndex).incomingData.length < 14 Then
+    If UserList(UserIndex).incomingData.length < 16 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -22943,10 +22943,10 @@ On Error GoTo ErrHandler
     sToken = buffer.ReadASCIIString()
     sClientTempCode = buffer.ReadASCIIString()
     
-        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
-    
-        UserList(UserIndex).ClientTempCode = sClientTempCode
-    
+    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+
+    UserList(UserIndex).ClientTempCode = sClientTempCode
+
     If Not VersionOK(sVersion) Then
         Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
         Exit Sub
