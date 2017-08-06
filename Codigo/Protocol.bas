@@ -24625,12 +24625,12 @@ On Error GoTo ErrHandler
         
         Token = .ReadASCIIString()
         Pass = .ReadASCIIString()
-            
+        
+        ' Copy buffer back to its original queue
+        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+                    
         Call ChangeAccBankPass(UserIndex, Token, Pass)
     End With
-    
-    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
-    
   
   Exit Sub
   
