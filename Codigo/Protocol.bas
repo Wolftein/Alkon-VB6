@@ -23192,14 +23192,14 @@ On Error GoTo ErrHandler
         Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
         
         'Remove packetID.
-        Call .incomingData.ReadByte
+        Call buffer.ReadByte
             
-        CharSlot = .incomingData.ReadByte()
-        sVersion = CStr(.incomingData.ReadByte()) & "." & CStr(.incomingData.ReadByte()) & "." & _
-                   CStr(.incomingData.ReadByte())
-        sessionToken = .incomingData.ReadASCIIString()
-        .ClientTempCode = .incomingData.ReadASCIIString()
-        accToken = .incomingData.ReadASCIIString()
+        CharSlot = buffer.ReadByte()
+        sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & _
+                   CStr(buffer.ReadByte())
+        sessionToken = buffer.ReadASCIIString()
+        .ClientTempCode = buffer.ReadASCIIString()
+        accToken = buffer.ReadASCIIString()
         
         ' Copy buffer back to its original queue
         Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
@@ -23221,7 +23221,15 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountDeleteChar de Protocol.bas")
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
  
 Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
