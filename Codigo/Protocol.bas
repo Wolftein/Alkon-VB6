@@ -542,10 +542,10 @@ On Error Resume Next
             Exit Function
         
         'He is logged. Reset idle counter if id is valid.
-        ElseIf PacketID <= LAST_CLIENT_PACKET_ID Then
+        ElseIf PacketID < ClientPacketID.LastClientPacketId Then
             UserList(UserIndex).Counters.IdleCount = 0
         End If
-    ElseIf PacketID <= LAST_CLIENT_PACKET_ID Then
+    ElseIf PacketID < ClientPacketID.LastClientPacketId Then
         UserList(UserIndex).Counters.IdleCount = 0
         
         'Is the user logged?
