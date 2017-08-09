@@ -731,6 +731,9 @@ On Error GoTo ErrHandler
     
     CargarImagenes
     
+    ' Disable the craft button. It will be enabled when selecting one of the elements to craft.
+    Call cPicConstruir.EnableButton(False)
+    
     Set InvCraftSelItem = New clsGraphicalInventory
     Call InvCraftSelItem.Initialize(Mod_SimpleRender.simpleRenderFactory, picSelItem, 1, , , , , , False)
 
@@ -1021,6 +1024,10 @@ On Error GoTo ErrHandler
     
     If SelItem = 0 Then Exit Sub
     
+    ' Disable the craft button. It will be enabled when selecting one of the elements to craft.
+    Call cPicConstruir.EnableButton(SelItem <> 0)
+    
+    
     If SubStation = eSubStation.Armas Then
         CraftList = ArmasHerrero
     ElseIf SubStation = eSubStation.Armaduras Then
@@ -1166,7 +1173,7 @@ ErrHandler:
 End Sub
 
 Private Sub picConstruir_Click()
-    Call ConstruirItem
+    If cPicConstruir.IsEnabled Then Call ConstruirItem
 End Sub
 
 Private Sub TabClick(ByVal Index As Integer)
@@ -1179,6 +1186,9 @@ On Error GoTo ErrHandler
             
     Scroll.value = 0
     
+    ' Disable the craft button. It will be enabled when selecting one of the elements to craft.
+    Call cPicConstruir.EnableButton(False)
+        
     Select Case Index
         Case 1
             If Station = eStation.Herreria Then
