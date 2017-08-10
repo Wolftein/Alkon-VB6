@@ -417,13 +417,17 @@ On Error GoTo ErrHandler
             End If
         End If
             
-        CantidadItems = .Construir.PorCiclo
+        CantidadItems = .Construir.Cantidad
         
-        If .Construir.Cantidad < CantidadItems Then _
-            CantidadItems = .Construir.Cantidad
+        'If .Construir.Cantidad < CantidadItems Then _
+        '    CantidadItems = .Construir.Cantidad
             
-        If .Construir.Cantidad > 0 Then _
-            .Construir.Cantidad = .Construir.Cantidad - CantidadItems
+        'If .Construir.Cantidad > 0 Then _
+        '    .Construir.Cantidad = .Construir.Cantidad - CantidadItems
+        
+        If CantidadItems < 0 Then CantidadItems = 0
+        
+        If CantidadItems > 10000 Then CantidadItems = 10000
             
         If CantidadItems = 0 Then
             Call WriteStopWorking(UserIndex)

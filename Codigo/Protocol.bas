@@ -3357,7 +3357,7 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 'Last Modification: 29/01/2010
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 7 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3365,19 +3365,15 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     Dim TotalItems As Long
-    Dim ItemsPorCiclo As Integer
     
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
         
         TotalItems = .incomingData.ReadLong
-        ItemsPorCiclo = .incomingData.ReadInteger
         
         If TotalItems > 0 Then
-            
             .Construir.Cantidad = TotalItems
-            .Construir.PorCiclo = MinimoInt(MaxItemsConstruibles(UserIndex), ItemsPorCiclo)
         End If
     End With
   
