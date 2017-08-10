@@ -708,7 +708,7 @@ End Enum
 Type Inventory
     ObjIndex As Integer
     Name As String
-    GrhIndex As Integer
+    grhIndex As Integer
     '[Alejo]: tipo de datos ahora es Long
     Amount As Long
     '[/Alejo]
@@ -726,7 +726,7 @@ End Type
 Type NpCinV
     ObjIndex As Integer
     Name As String
-    GrhIndex As Integer
+    grhIndex As Integer
     Amount As Integer
     Valor As Single
     OBJType As Integer
@@ -772,7 +772,8 @@ End Type
 Type tItemsConstruibles
     Name As String
     ObjIndex As Integer
-    GrhIndex As Integer
+    StationRecipeIndex As Integer
+    grhIndex As Integer
     CraftItem() As tCraftItem
 End Type
 
@@ -1120,7 +1121,7 @@ Public picMouseIcon As Picture
 
 Public Enum eMoveType
     Inventory = 1
-    Target
+    target
     InventoryToTarget
     TargetToInventory
     None
@@ -1214,11 +1215,11 @@ Public currentLight As tDDEXRGBA
 Public Type tMapBanner
     animation As Cls_DDEXColorAnimation
     font As tFuente
-    Y As Integer
-    X As Integer
+    y As Integer
+    x As Integer
     text As String
     Opacity As Byte
-    State As eMapBannerState
+    state As eMapBannerState
 End Type
 
 Public MapBanner As tMapBanner
