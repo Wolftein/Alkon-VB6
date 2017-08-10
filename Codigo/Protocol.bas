@@ -3357,7 +3357,7 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 'Last Modification: 29/01/2010
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 7 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3365,19 +3365,15 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     Dim TotalItems As Long
-    Dim ItemsPorCiclo As Integer
     
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
         
         TotalItems = .incomingData.ReadLong
-        ItemsPorCiclo = .incomingData.ReadInteger
         
         If TotalItems > 0 Then
-            
             .Construir.Cantidad = TotalItems
-            .Construir.PorCiclo = MinimoInt(MaxItemsConstruibles(UserIndex), ItemsPorCiclo)
         End If
     End With
   
@@ -18753,6 +18749,7 @@ On Error GoTo ErrHandler
         ' Write the needed data of each object
         For I = 1 To Count
             RecipeIndex = ArmasHerrero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
@@ -18816,6 +18813,7 @@ On Error GoTo ErrHandler
         ' Write the needed data of each object
         For I = 1 To Count
             RecipeIndex = ArmadurasHerrero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
@@ -18879,6 +18877,7 @@ On Error GoTo ErrHandler
         ' Write the needed data of each object
         For I = 1 To Count
             RecipeIndex = ObjCarpintero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
@@ -25600,6 +25599,7 @@ On Error GoTo ErrHandler
         ' Write the needed data of each object
         For I = 1 To Count
             RecipeIndex = UpgradeHerrero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)
@@ -25656,6 +25656,7 @@ On Error GoTo ErrHandler
         ' Write the needed data of each object
         For I = 1 To Count
             RecipeIndex = UpgradeCarpintero(validIndexes(I)).RecipeIndex
+            Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
             Call .WriteInteger(UBound(CraftingRecipes(RecipeIndex).CraftItem))
             For a = 1 To UBound(CraftingRecipes(RecipeIndex).CraftItem)

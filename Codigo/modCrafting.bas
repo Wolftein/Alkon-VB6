@@ -31,9 +31,7 @@ End Enum
 Public Enum eCraftingSubStation
     ArmasH = 0
     ArmadurasH
-    UpgradeH
     ObjC
-    UpgradeC
     LASTINDEX
 End Enum
 
@@ -253,7 +251,7 @@ ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadUpgradeCarpintero del Módulo modCrafting")
 End Sub
 
-Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal Station As Byte, ByVal StationIndex As Integer) As Boolean
+Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal Station As Byte, ByVal StationRecipeIndex As Integer) As Boolean
 '***************************************************
 'Author: Anagrama
 'Last Modification: 01/04/2017
@@ -263,22 +261,23 @@ On Error GoTo ErrHandler
     Dim WeaponIndex As Integer
     
     If Station < 0 Or Station > eCraftingSubStation.LASTINDEX Then Exit Function
-    
+        
     Select Case Station
         Case eCraftingSubStation.ArmasH
-            If StationIndex < 1 Or StationIndex > UBound(ArmasHerrero) Then Exit Function
+            If StationRecipeIndex < 1 Or StationRecipeIndex > UBound(ArmasHerrero) Then Exit Function
             
             WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
-        
+
             If WeaponIndex <> ConstantesItems.MartilloHerrero And WeaponIndex <> ConstantesItems.MartilloHerreroNW Then
                 Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
                 Call WriteStopWorking(UserIndex)
                 Exit Function
             End If
-        
-            If ArmasHerrero(StationIndex).BlacksmithSkillNeeded <= _
+            
+            ' Check if the user have the required skills
+            If ArmasHerrero(StationRecipeIndex).BlacksmithSkillNeeded <= _
                 Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                If Not ArmasHerrero(StationIndex).CarpenterSkillNeeded <= _
+                If Not ArmasHerrero(StationRecipeIndex).CarpenterSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
                         Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
@@ -287,10 +286,10 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
-            
-            Call ConstruirObjeto(UserIndex, ArmasHerrero(StationIndex).RecipeIndex)
+        
+            Call ConstruirObjeto(UserIndex, ArmasHerrero(StationRecipeIndex).RecipeIndex)
         Case eCraftingSubStation.ArmadurasH
-            If StationIndex < 1 Or StationIndex > UBound(ArmadurasHerrero) Then Exit Function
+            If StationRecipeIndex < 1 Or StationRecipeIndex > UBound(CraftingRecipes) Then Exit Function
             
             WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
         
@@ -300,9 +299,9 @@ On Error GoTo ErrHandler
                 Exit Function
             End If
             
-            If ArmadurasHerrero(StationIndex).BlacksmithSkillNeeded <= _
+            If ArmadurasHerrero(StationRecipeIndex).BlacksmithSkillNeeded <= _
                 Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                If Not ArmadurasHerrero(StationIndex).CarpenterSkillNeeded <= _
+                If Not ArmadurasHerrero(StationRecipeIndex).CarpenterSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
                         Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
@@ -312,33 +311,33 @@ On Error GoTo ErrHandler
                 Exit Function
             End If
             
-            Call ConstruirObjeto(UserIndex, ArmadurasHerrero(StationIndex).RecipeIndex)
-        Case eCraftingSubStation.UpgradeH
-            If StationIndex < 1 Or StationIndex > UBound(UpgradeHerrero) Then Exit Function
-            
-            WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
-        
-            If WeaponIndex <> ConstantesItems.MartilloHerrero And WeaponIndex <> ConstantesItems.MartilloHerreroNW Then
-                Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
-                Call WriteStopWorking(UserIndex)
-                Exit Function
-            End If
-            
-            If UpgradeHerrero(StationIndex).BlacksmithSkillNeeded <= _
-                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                If Not UpgradeHerrero(StationIndex).CarpenterSkillNeeded <= _
-                    Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                End If
-            Else
-                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
-                Exit Function
-            End If
-            
-            Call ConstruirObjeto(UserIndex, UpgradeHerrero(StationIndex).RecipeIndex)
+            Call ConstruirObjeto(UserIndex, ArmadurasHerrero(StationRecipeIndex).RecipeIndex)
+        'Case eCraftingSubStation.UpgradeH
+        '    If StationRecipeIndex < 1 Or StationRecipeIndex > UBound(UpgradeHerrero) Then Exit Function
+        '
+        '    WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
+        '
+        '    If WeaponIndex <> ConstantesItems.MartilloHerrero And WeaponIndex <> ConstantesItems.MartilloHerreroNW Then
+        '        Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
+        '        Call WriteStopWorking(UserIndex)
+        '        Exit Function
+        '    End If
+        '
+        '    If UpgradeHerrero(StationRecipeIndex).BlacksmithSkillNeeded <= _
+        '        Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+        '        If Not UpgradeHerrero(StationRecipeIndex).CarpenterSkillNeeded <= _
+        '            Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+        '                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
+        '                Exit Function
+        '        End If
+        '    Else
+        '        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
+        '        Exit Function
+        '    End If
+        '
+        '    Call ConstruirObjeto(UserIndex, UpgradeHerrero(StationRecipeIndex).RecipeIndex)
         Case eCraftingSubStation.ObjC
-            If StationIndex < 1 Or StationIndex > UBound(ObjCarpintero) Then Exit Function
+            If StationRecipeIndex < 1 Or StationRecipeIndex > UBound(ObjCarpintero) Then Exit Function
             
             WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
         
@@ -348,9 +347,9 @@ On Error GoTo ErrHandler
                 Exit Function
             End If
             
-            If ObjCarpintero(StationIndex).BlacksmithSkillNeeded <= _
+            If ObjCarpintero(StationRecipeIndex).BlacksmithSkillNeeded <= _
                 Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                If Not ObjCarpintero(StationIndex).CarpenterSkillNeeded <= _
+                If Not ObjCarpintero(StationRecipeIndex).CarpenterSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
                         Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
@@ -360,31 +359,31 @@ On Error GoTo ErrHandler
                 Exit Function
             End If
             
-            Call ConstruirObjeto(UserIndex, ObjCarpintero(StationIndex).RecipeIndex)
-        Case eCraftingSubStation.UpgradeC
-            If StationIndex < 1 Or StationIndex > UBound(UpgradeCarpintero) Then Exit Function
-            
-            WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
-        
-            If WeaponIndex <> ConstantesItems.SerruchoCarpintero And WeaponIndex <> ConstantesItems.SerruchoCarpinteroNW Then
-                Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
-                Call WriteStopWorking(UserIndex)
-                Exit Function
-            End If
-            
-            If UpgradeCarpintero(StationIndex).BlacksmithSkillNeeded <= _
-                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                If Not UpgradeCarpintero(StationIndex).CarpenterSkillNeeded <= _
-                    Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                End If
-            Else
-                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
-                Exit Function
-            End If
-            
-            Call ConstruirObjeto(UserIndex, UpgradeCarpintero(StationIndex).RecipeIndex)
+            Call ConstruirObjeto(UserIndex, ObjCarpintero(StationRecipeIndex).RecipeIndex)
+        'Case eCraftingSubStation.UpgradeC
+        '    If StationRecipeIndex < 1 Or StationRecipeIndex > UBound(UpgradeCarpintero) Then Exit Function
+        '
+        '    WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
+        '
+        '    If WeaponIndex <> ConstantesItems.SerruchoCarpintero And WeaponIndex <> ConstantesItems.SerruchoCarpinteroNW Then
+        '        Call WriteConsoleMsg(UserIndex, "Debes tener equipado el martillo de herrero para trabajar.", FontTypeNames.FONTTYPE_INFO)
+        '        Call WriteStopWorking(UserIndex)
+        '        Exit Function
+        '    End If
+        '
+        '    If UpgradeCarpintero(StationRecipeIndex).BlacksmithSkillNeeded <= _
+        '        Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+        '        If Not UpgradeCarpintero(StationRecipeIndex).CarpenterSkillNeeded <= _
+        '            Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
+        '                Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en carpintería!.", FontTypeNames.FONTTYPE_INFO)
+        '                Exit Function
+        '        End If
+        '    Else
+        '        Call WriteConsoleMsg(UserIndex, "¡No tienes skills suficientes en herrería!.", FontTypeNames.FONTTYPE_INFO)
+        '        Exit Function
+        '    End If
+        '
+        '    Call ConstruirObjeto(UserIndex, UpgradeCarpintero(StationRecipeIndex).RecipeIndex)
     End Select
     
     PuedeConstruir = True
@@ -417,13 +416,17 @@ On Error GoTo ErrHandler
             End If
         End If
             
-        CantidadItems = .Construir.PorCiclo
+        CantidadItems = .Construir.Cantidad
         
-        If .Construir.Cantidad < CantidadItems Then _
-            CantidadItems = .Construir.Cantidad
+        'If .Construir.Cantidad < CantidadItems Then _
+        '    CantidadItems = .Construir.Cantidad
             
-        If .Construir.Cantidad > 0 Then _
-            .Construir.Cantidad = .Construir.Cantidad - CantidadItems
+        'If .Construir.Cantidad > 0 Then _
+        '    .Construir.Cantidad = .Construir.Cantidad - CantidadItems
+        
+        If CantidadItems < 0 Then CantidadItems = 0
+        
+        If CantidadItems > 10000 Then CantidadItems = 10000
             
         If CantidadItems = 0 Then
             Call WriteStopWorking(UserIndex)
