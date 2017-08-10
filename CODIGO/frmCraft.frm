@@ -833,6 +833,8 @@ On Error GoTo ErrHandler
         Scroll.Visible = False
     End If
     
+    'lblSelItem.Caption = ""
+    
     Call InvCraftSelItem.SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
     For I = 1 To MAX_CRAFT_MATERIAL
         Call InvCraftMaterial(I).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
@@ -1108,8 +1110,6 @@ End Sub
 Private Sub imgTab3_Click()
     Call TabClick(3)
 End Sub
-
-
 
 Private Sub picCheckBox_Click()
     
