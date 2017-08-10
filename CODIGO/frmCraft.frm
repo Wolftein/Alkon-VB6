@@ -590,6 +590,7 @@ Private SelItem As Integer
 Private TabType(0 To 2) As Byte
 
 Private clsFormulario As clsFormMovementManager
+Private CraftList() As tItemsConstruibles
 
 Private Sub CargarImagenes()
 On Error GoTo ErrHandler
@@ -658,7 +659,7 @@ On Error GoTo ErrHandler
     
     If Scroll.Visible = True Then ItemIndex = Scroll.value
     'ItemIndex = ItemIndex + 1
-    ItemIndex = SelItem
+    ItemIndex = CraftList(SelItem).StationRecipeIndex
     
     If UsarMacro Then
         MacroBltIndex = ItemIndex
@@ -686,7 +687,6 @@ Public Sub Initialize(ByVal nStation As Byte)
 '***************************************************
 On Error GoTo ErrHandler
     Dim MaxConstItem As Integer
-    Dim CraftList() As tItemsConstruibles
     Dim I As Integer
     Dim IsInitialized As Boolean
     
@@ -883,7 +883,6 @@ On Error GoTo ErrHandler
     Dim I As Long
     Dim a As Integer
     Dim NumItems As Integer
-    Dim CraftList() As tItemsConstruibles
 
     If SubStation = eSubStation.Armas Then
         CraftList = ArmasHerrero

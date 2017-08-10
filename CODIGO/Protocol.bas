@@ -4352,6 +4352,7 @@ On Error GoTo ErrHandler
 
     For I = 1 To Count
         With ArmasHerrero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -4413,6 +4414,7 @@ On Error GoTo ErrHandler
     
     For I = 1 To Count
         With ArmadurasHerrero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -4476,6 +4478,7 @@ On Error GoTo ErrHandler
 
     For I = 1 To Count
         With ObjCarpintero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -16715,7 +16718,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnBoss de Protocol.bas")
 End Sub
 
-Public Sub WriteCraftItem(ByVal Station As Byte, ByVal StationIndex As Integer)
+Public Sub WriteCraftItem(ByVal Station As Byte, ByVal StationRecipeIndex As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 07/04/2017
@@ -16726,7 +16729,7 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.CraftItem)
         Call .WriteByte(Station)
-        Call .WriteInteger(StationIndex)
+        Call .WriteInteger(StationRecipeIndex)
     End With
   Exit Sub
   
@@ -16766,6 +16769,7 @@ On Error GoTo ErrHandler
     
     For I = 1 To Count
         With UpgradeHerrero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -16828,6 +16832,7 @@ On Error GoTo ErrHandler
     
     For I = 1 To Count
         With UpgradeCarpintero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
