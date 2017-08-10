@@ -28,7 +28,7 @@ Begin VB.Form frmCraft
       ScaleHeight     =   36.571
       ScaleMode       =   0  'User
       ScaleWidth      =   36.571
-      TabIndex        =   25
+      TabIndex        =   24
       Top             =   6255
       Visible         =   0   'False
       Width           =   480
@@ -44,7 +44,7 @@ Begin VB.Form frmCraft
       Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   23
+      TabIndex        =   22
       Top             =   5415
       Visible         =   0   'False
       Width           =   480
@@ -60,7 +60,7 @@ Begin VB.Form frmCraft
       Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   16
+      TabIndex        =   15
       Top             =   4575
       Visible         =   0   'False
       Width           =   480
@@ -74,7 +74,7 @@ Begin VB.Form frmCraft
       Left            =   5865
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   15
+      TabIndex        =   14
       Top             =   2415
       Width           =   480
    End
@@ -87,7 +87,7 @@ Begin VB.Form frmCraft
       Left            =   4305
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   14
+      TabIndex        =   13
       Top             =   2415
       Width           =   480
    End
@@ -100,7 +100,7 @@ Begin VB.Form frmCraft
       Left            =   5085
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   13
+      TabIndex        =   12
       Top             =   2415
       Width           =   480
    End
@@ -113,7 +113,7 @@ Begin VB.Form frmCraft
       Left            =   5865
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   12
+      TabIndex        =   11
       Top             =   3135
       Width           =   480
    End
@@ -126,7 +126,7 @@ Begin VB.Form frmCraft
       Left            =   4305
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   11
+      TabIndex        =   10
       Top             =   3135
       Width           =   480
    End
@@ -139,7 +139,7 @@ Begin VB.Form frmCraft
       Left            =   4305
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   10
+      TabIndex        =   9
       Top             =   3885
       Width           =   480
    End
@@ -152,7 +152,7 @@ Begin VB.Form frmCraft
       Left            =   5865
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   9
+      TabIndex        =   8
       Top             =   3885
       Width           =   480
    End
@@ -165,7 +165,7 @@ Begin VB.Form frmCraft
       Left            =   5085
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   8
+      TabIndex        =   7
       Top             =   3885
       Width           =   480
    End
@@ -178,7 +178,7 @@ Begin VB.Form frmCraft
       Left            =   5085
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   7
+      TabIndex        =   6
       Top             =   3135
       Width           =   480
    End
@@ -194,7 +194,7 @@ Begin VB.Form frmCraft
       ScaleHeight     =   24
       ScaleMode       =   0  'User
       ScaleWidth      =   24
-      TabIndex        =   6
+      TabIndex        =   5
       Top             =   1410
       Visible         =   0   'False
       Width           =   480
@@ -202,7 +202,7 @@ Begin VB.Form frmCraft
    Begin VB.VScrollBar Scroll 
       Height          =   5775
       Left            =   120
-      TabIndex        =   5
+      TabIndex        =   4
       Top             =   1170
       Visible         =   0   'False
       Width           =   255
@@ -218,7 +218,7 @@ Begin VB.Form frmCraft
       Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   4
+      TabIndex        =   3
       Top             =   2205
       Visible         =   0   'False
       Width           =   480
@@ -234,7 +234,7 @@ Begin VB.Form frmCraft
       Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   3
+      TabIndex        =   2
       Top             =   3000
       Visible         =   0   'False
       Width           =   480
@@ -250,29 +250,10 @@ Begin VB.Form frmCraft
       Left            =   525
       ScaleHeight     =   480
       ScaleWidth      =   480
-      TabIndex        =   2
+      TabIndex        =   1
       Top             =   3795
       Visible         =   0   'False
       Width           =   480
-   End
-   Begin VB.ComboBox cboItemsCiclo 
-      BackColor       =   &H80000006&
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   315
-      Left            =   6720
-      Style           =   2  'Dropdown List
-      TabIndex        =   1
-      Top             =   3240
-      Width           =   1335
    End
    Begin VB.TextBox txtCantItems 
       Alignment       =   2  'Center
@@ -307,7 +288,7 @@ Begin VB.Form frmCraft
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Left            =   3600
-      TabIndex        =   27
+      TabIndex        =   26
       Top             =   5160
       Width           =   3615
    End
@@ -336,7 +317,7 @@ Begin VB.Form frmCraft
       Height          =   495
       Index           =   6
       Left            =   1170
-      TabIndex        =   26
+      TabIndex        =   25
       Top             =   6240
       Visible         =   0   'False
       Width           =   1575
@@ -366,7 +347,7 @@ Begin VB.Form frmCraft
       Height          =   495
       Index           =   5
       Left            =   1170
-      TabIndex        =   24
+      TabIndex        =   23
       Top             =   5400
       Visible         =   0   'False
       Width           =   1575
@@ -376,10 +357,10 @@ Begin VB.Form frmCraft
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      ForeColor       =   &H80000008&
+      ForeColor       =   &H00FFFFFF&
       Height          =   285
       Left            =   4275
-      TabIndex        =   22
+      TabIndex        =   21
       Top             =   1920
       Width           =   2100
    End
@@ -400,7 +381,7 @@ Begin VB.Form frmCraft
       Height          =   495
       Index           =   4
       Left            =   1200
-      TabIndex        =   21
+      TabIndex        =   20
       Top             =   4560
       Visible         =   0   'False
       Width           =   1575
@@ -422,7 +403,7 @@ Begin VB.Form frmCraft
       Height          =   495
       Index           =   3
       Left            =   1200
-      TabIndex        =   20
+      TabIndex        =   19
       Top             =   3840
       Visible         =   0   'False
       Width           =   1575
@@ -444,7 +425,7 @@ Begin VB.Form frmCraft
       Height          =   495
       Index           =   2
       Left            =   1200
-      TabIndex        =   19
+      TabIndex        =   18
       Top             =   3000
       Visible         =   0   'False
       Width           =   1575
@@ -466,7 +447,7 @@ Begin VB.Form frmCraft
       Height          =   495
       Index           =   1
       Left            =   1200
-      TabIndex        =   18
+      TabIndex        =   17
       Top             =   2160
       Visible         =   0   'False
       Width           =   1575
@@ -488,7 +469,7 @@ Begin VB.Form frmCraft
       Height          =   495
       Index           =   0
       Left            =   1200
-      TabIndex        =   17
+      TabIndex        =   16
       Top             =   1560
       Visible         =   0   'False
       Width           =   1575
@@ -674,23 +655,18 @@ Private Sub ConstruirItem()
 On Error GoTo ErrHandler
   
     Dim ItemIndex As Integer
-    Dim CantItemsCiclo As Integer
     
     If Scroll.Visible = True Then ItemIndex = Scroll.value
     'ItemIndex = ItemIndex + 1
     ItemIndex = SelItem
     
     If UsarMacro Then
-        CantItemsCiclo = Val(cboItemsCiclo.text)
         MacroBltIndex = ItemIndex
         MacroStation = SubStation
         frmMain.ActivarMacroTrabajo
-    Else
-        ' Que cosntruya el maximo, total si sobra no importa, valida el server
-        CantItemsCiclo = Val(cboItemsCiclo.List(cboItemsCiclo.ListCount - 1))
     End If
     
-    Call WriteInitCrafting(Val(txtCantItems.text), CantItemsCiclo)
+    Call WriteInitCrafting(Val(txtCantItems.text))
     Call WriteCraftItem(SubStation, ItemIndex)
 
     CerrarVentana
@@ -771,25 +747,10 @@ On Error GoTo ErrHandler
     End If
 
     Call HideExtraControls(UBound(CraftList))
-
-    picCheckBox.Picture = picCheck
     
     Cargando = True
     
-    MaxConstItem = CInt((UserLvl - 2) * 0.2)
-    MaxConstItem = IIf(MaxConstItem < 1, 1, MaxConstItem)
-    MaxConstItem = IIf(UserClase = eClass.Worker, MaxConstItem, 1)
-    
-    For I = 1 To MaxConstItem
-        cboItemsCiclo.AddItem I
-        DoEvents
-    Next I
-    
-    cboItemsCiclo.ListIndex = 0
-    
     Cargando = False
-    
-    UsarMacro = True
     
     tmInv.Enabled = True
 
@@ -862,8 +823,6 @@ On Error GoTo ErrHandler
         imgMarcoItem(I - 1).Visible = (NumItems >= I)
         lblItem(I - 1).Visible = (NumItems >= I)
     Next I
-
-    cboItemsCiclo.Visible = UsarMacro
 
     If NumItems > MAX_LIST_ITEMS Then
         Scroll.Visible = True
@@ -1101,6 +1060,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderSelItem de frmCraft.frm")
 End Sub
 
+
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
@@ -1163,8 +1123,6 @@ On Error GoTo ErrHandler
     Else
         picCheckBox.Picture = Nothing
     End If
-    
-    cboItemsCiclo.Visible = UsarMacro
 
   Exit Sub
   
@@ -1173,7 +1131,11 @@ ErrHandler:
 End Sub
 
 Private Sub picConstruir_Click()
-    If cPicConstruir.IsEnabled Then Call ConstruirItem
+    If cPicConstruir.IsEnabled Then
+                
+            
+        Call ConstruirItem
+    End If
 End Sub
 
 Private Sub TabClick(ByVal Index As Integer)
