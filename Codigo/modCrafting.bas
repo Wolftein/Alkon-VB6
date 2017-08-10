@@ -500,7 +500,7 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.MartilloHerrero, .Pos.X, .Pos.Y))
         ElseIf .Invent.WeaponEqpObjIndex = ConstantesItems.SerruchoCarpintero Or .Invent.WeaponEqpObjIndex = ConstantesItems.SerruchoCarpinteroNW Then
             Call SubirSkill(UserIndex, eSkill.Carpinteria, True)
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Leñador, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.TrabajoCarpintero, .Pos.X, .Pos.Y))
         End If
         
         If Not criminal(UserIndex) Or .flags.Seguro = False Then
