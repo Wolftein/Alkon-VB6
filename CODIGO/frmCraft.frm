@@ -747,9 +747,7 @@ On Error GoTo ErrHandler
     End If
 
     Call HideExtraControls(UBound(CraftList))
-    
-    Cargando = True
-    
+
     Cargando = False
     
     tmInv.Enabled = True
@@ -833,7 +831,7 @@ On Error GoTo ErrHandler
         Scroll.Visible = False
     End If
     
-    'lblSelItem.Caption = ""
+    lblSelItem.Caption = ""
     
     Call InvCraftSelItem.SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
     For I = 1 To MAX_CRAFT_MATERIAL
