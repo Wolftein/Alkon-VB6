@@ -509,11 +509,11 @@ Begin VB.Form frmCraft
       Width           =   570
    End
    Begin VB.Image picCheckBox 
-      Height          =   300
-      Left            =   7200
+      Height          =   225
+      Left            =   7245
       MousePointer    =   99  'Custom
-      Top             =   4230
-      Width           =   315
+      Top             =   4260
+      Width           =   225
    End
    Begin VB.Image imgCerrar 
       Height          =   240
@@ -749,6 +749,10 @@ On Error GoTo ErrHandler
     Call HideExtraControls(UBound(CraftList))
 
     Cargando = False
+    
+    ' By default, when the form is initialized, we're not using the macro.
+    UsarMacro = False
+    picCheckBox.Picture = Nothing
     
     tmInv.Enabled = True
 
