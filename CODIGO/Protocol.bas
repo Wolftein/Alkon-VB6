@@ -2414,11 +2414,18 @@ On Error GoTo ErrHandler
     
     If FileExist(DirMapas & "Mapa" & UserMap & ".map", vbNormal) Then
         Call SwitchMap(UserMap)
-        If bLluvia(UserMap) = 0 Then
-            If bRain Then
+        ' Is it raining?
+        If bRain Then
+            ' Is it an underground map? If yes, can't rain there!
+            If bLluvia(UserMap) = 0 Then
                 Call Audio.StopWave(RainBufferIndex)
                 RainBufferIndex = 0
                 frmMain.IsPlaying = PlayLoop.plNone
+                Call Mod_Weather.ResetWeather
+             
+            Else
+                
+                Call Mod_Weather.SetWeather(RAIN)
             End If
         End If
     Else
