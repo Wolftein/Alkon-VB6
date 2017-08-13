@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -330,6 +330,8 @@ On Error GoTo ErrHandler
             PortTxt = PuertoDelServidor
         End If
     End If
+    
+    Call txtNombre.SetFocus
   
   Exit Sub
   
@@ -400,7 +402,7 @@ On Error GoTo ErrHandler
     
     IPTxt.text = IPdelServidor
     PortTxt.text = PuertoDelServidor
-  
+     
   Exit Sub
   
 ErrHandler:
@@ -480,7 +482,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmConnect.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -569,7 +571,7 @@ On Error GoTo ErrHandler
             DoEvents
         End If
     #Else
-        If frmMain.Winsock1.State <> sckClosed Then
+        If frmMain.Winsock1.state <> sckClosed Then
             frmMain.Winsock1.Close
             DoEvents
         End If
@@ -631,7 +633,7 @@ On Error GoTo ErrHandler
     frmMain.Socket1.RemotePort = CurServerPort
     frmMain.Socket1.Connect
 #Else
-    If frmMain.Winsock1.State <> sckClosed Then
+    If frmMain.Winsock1.state <> sckClosed Then
         frmMain.Winsock1.Close
         DoEvents
     End If
