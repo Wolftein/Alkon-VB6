@@ -1329,25 +1329,27 @@ With UserList(UserIndex)
     End If
     
     If .NroMascotas > 0 And MapInfo(.Pos.Map).Pk Then
+        
+        Call WarpMascotas(UserIndex)
         Dim MascotasIndex As Integer
         
-        For I = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasType(I) > 0 Then
-                MascotasIndex = SpawnNpc(.MascotasType(I), .Pos, True, True)
-                .MascotasIndex(I) = MascotasIndex
-                
-                If MascotasIndex > 0 Then
-                    Npclist(MascotasIndex).MaestroUser = UserIndex
-                    Npclist(MascotasIndex).MenuIndex = eMenues.ieMascota
-                    If (.MascotasLife(I) <> 0) Then
-                        Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(I)
-                    End If
-                    Call FollowAmo(MascotasIndex)
-                Else
-                    .MascotasIndex(I) = 0
-                End If
-            End If
-        Next I
+        'For I = 1 To ConstantesBalance.MaxMascotas
+        '    If .MascotasType(I) > 0 Then
+        '        MascotasIndex = SpawnNpc(.MascotasType(I), .Pos, True, True)
+        '        .MascotasIndex(I) = MascotasIndex
+        '
+        '        If MascotasIndex > 0 Then
+        '            Npclist(MascotasIndex).MaestroUser = UserIndex
+        '            Npclist(MascotasIndex).MenuIndex = eMenues.ieMascota
+        '            If (.MascotasLife(I) <> 0) Then
+        '                Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(I)
+        '            End If
+        '            Call FollowAmo(MascotasIndex)
+        '        Else
+        '            .MascotasIndex(I) = 0
+        '        End If
+        '    End If
+        'Next I
     End If
     
     If .flags.Navegando = 1 Then

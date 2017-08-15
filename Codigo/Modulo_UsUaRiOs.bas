@@ -2386,7 +2386,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WarpUserChar de Modulo_UsUaRiOs.bas")
 End Sub
 
-Private Sub WarpMascotas(ByVal UserIndex As Integer)
+Public Sub WarpMascotas(ByVal UserIndex As Integer)
 '************************************************
 'Author: Uknown
 'Last Modified: 26/10/2010
@@ -2407,22 +2407,26 @@ On Error GoTo ErrHandler
     Dim index As Integer
     Dim iMinHP As Integer
     Dim SpawnPos As WorldPos
+    Dim isWaterTile As Boolean
+    Dim canMarpIndividualPet As Boolean
     
     SpawnPos.Map = UserList(UserIndex).Pos.Map
     SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
     SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
     
-    If HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y) Then
-        Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
+    isWaterTile = HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y)
+       
+    'If HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y) Then
+    '    Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
+    '    Exit Sub
+    'End If
     
     NroPets = UserList(UserIndex).NroMascotas
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
-    
+
     For I = 1 To ConstantesBalance.MaxMascotas
         index = UserList(UserIndex).MascotasIndex(I)
-        
+                
         If index > 0 Then
             ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
             If Npclist(index).Contadores.TiempoExistencia > 0 Then
@@ -2457,20 +2461,33 @@ On Error GoTo ErrHandler
         Else
             petType = 0
         End If
-        
+                
         If petType > 0 And canWarp Then
-        
-            index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
-            UserList(UserIndex).MascotasIndex(I) = index
-
-            ' Nos aseguramos de que conserve el hp, si estaba dañado
-            If (UserList(UserIndex).MascotasLife(I) <> 0) Then
-                Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(I)
+            canMarpIndividualPet = True
+            
+             ' Check whether the Pet can be invoked or not based on his ability to walk over the water or ground.
+            If isWaterTile And NpcData(petType).flags.AguaValida = 0 Then
+                Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(petType).Name & " no puede transitar sobre el agua. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+                canMarpIndividualPet = False
             End If
-            Npclist(index).MenuIndex = eMenues.ieMascota
-            Npclist(index).MaestroUser = UserIndex
-            Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
-            Call FollowAmo(index)
+            If Not isWaterTile And NpcData(petType).flags.TierraInvalida = 1 Then
+                Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(petType).Name & " no puede transitar sobre la tierra. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+                canMarpIndividualPet = False
+            End If
+        
+            If canMarpIndividualPet Then
+                index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
+                UserList(UserIndex).MascotasIndex(I) = index
+    
+                ' Nos aseguramos de que conserve el hp, si estaba dañado
+                If (UserList(UserIndex).MascotasLife(I) <> 0) Then
+                    Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(I)
+                End If
+                Npclist(index).MenuIndex = eMenues.ieMascota
+                Npclist(index).MaestroUser = UserIndex
+                Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
+                Call FollowAmo(index)
+            End If
         End If
     Next I
     
@@ -2481,7 +2498,7 @@ On Error GoTo ErrHandler
     If Not canWarp Then
         Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
     End If
-    
+        
     UserList(UserIndex).NroMascotas = NroPets
   
   Exit Sub
@@ -2606,19 +2623,27 @@ On Error GoTo ErrHandler
     Dim NpcIndex As Integer
     Dim iMinHP As Integer
     Dim TargetPos As WorldPos
+    Dim isWaterTile As Boolean
     
     With UserList(UserIndex)
         
         TargetPos.Map = .flags.TargetMap
         TargetPos.X = .flags.TargetX
         TargetPos.Y = .flags.TargetY
+                
+        NpcIndex = .MascotasIndex(PetIndex)
         
-        If HayAgua(TargetPos.Map, TargetPos.X, TargetPos.Y) Then
-            Call WriteConsoleMsg(UserIndex, "Tu mascota no pueden transitar este sector del mapa, intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+        isWaterTile = HayAgua(TargetPos.Map, TargetPos.X, TargetPos.Y)
+        
+        ' Check wether the Pet can be invoked or not based on his ability to walk over the water or ground.
+        If isWaterTile And Npclist(NpcIndex).flags.AguaValida = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(NpcIndex).Name & " no puede ser invocada en el lugar seleccionado. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
-        
-        NpcIndex = .MascotasIndex(PetIndex)
+        If Not isWaterTile And Npclist(NpcIndex).flags.TierraInvalida = 1 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(NpcIndex).Name & " no puede ser invocada en el lugar seleccionado. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
             
         'Store data and remove NPC to recreate it after warp
         petType = .MascotasType(PetIndex)
