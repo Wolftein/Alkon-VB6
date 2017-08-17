@@ -256,6 +256,9 @@ Private Enum ServerPacketID
     LastServerPacketId
 End Enum
 
+'The last existing client packet id.
+Private LAST_CLIENT_PACKET_ID As Byte
+
 Private Enum ClientPacketID
     LoginExistingChar       'OLOGIN
     LoginNewChar            'NLOGIN
@@ -1651,7 +1654,7 @@ On Error GoTo ErrHandler
     Call InvComUsu.Initialize(Mod_SimpleRender.simpleRenderFactory, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(Mod_SimpleRender.simpleRenderFactory, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.target, InvComUsu)
+                              eMoveType.Target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1711,7 +1714,7 @@ On Error GoTo ErrHandler
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, InvBanco(1))
+                                eMoveType.Target, InvBanco(1))
 
     Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
@@ -3021,7 +3024,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = log(privs) / log(2)
+            .priv = Log(privs) / Log(2)
         Else
             .priv = 0
         End If
@@ -15854,7 +15857,7 @@ On Error GoTo ErrHandler
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, AccBank(1))
+                                eMoveType.Target, AccBank(1))
 
     Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
@@ -16871,5 +16874,4 @@ End Sub
 
 Public Sub InitProtocol()
     LAST_CLIENT_PACKET_ID = ClientPacketID.LastClientPacketId - 1
-    EXTENDED_PROTOCOL_PACKET_ID = LAST_CLIENT_PACKET_ID + 1
 End Sub
