@@ -16,8 +16,8 @@ Option Explicit
 Private image As Long
 Private imageRect As RECT
 Private color As tDDEXRGBA
-Public X As Single
-Public Y As Single
+Public x As Single
+Public y As Single
 Private Rotation As Single
 Public ForceX As Single
 Public ForceY As Single
@@ -26,8 +26,8 @@ Friend Sub ConfigureFull(imageNum As Long, r As RECT, c As tDDEXRGBA, startX As 
     image = imageNum
     imageRect = r
     color = c
-    X = startX
-    Y = startY
+    x = startX
+    y = startY
     
     Rotation = 0
     ForceX = fx
@@ -39,8 +39,8 @@ Friend Sub Configure(imageNum As Long, r As RECT, c As tDDEXRGBA, startX As Inte
     image = imageNum
     imageRect = r
     color = c
-    X = startX
-    Y = startY
+    x = startX
+    y = startY
     
     Rotation = 0
     ForceX = -(((Rnd) * 15#) + 3#)
@@ -49,11 +49,13 @@ Friend Sub Configure(imageNum As Long, r As RECT, c As tDDEXRGBA, startX As Inte
 End Sub
 
 Public Sub Tick()
-        X = X + ForceX
-        Y = Y + ForceY
+        x = x + ForceX
+        y = y + ForceY
         Rotation = Rotation + ForceRotation
 End Sub
-
+Friend Sub DrawWithOffset(DDex As Cls_DDEx, ByVal xOffset As Integer, ByVal yOffset As Integer)
+   DDex.DBEx image, imageRect, x + xOffset, y + yOffset, color, CLng(Rotation)
+End Sub
 Friend Sub Draw(DDex As Cls_DDEx)
-   DDex.DBEx image, imageRect, X, Y, color, CLng(Rotation)
+   DDex.DBEx image, imageRect, x, y, color, CLng(Rotation)
 End Sub
