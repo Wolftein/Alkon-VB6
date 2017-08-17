@@ -24,7 +24,7 @@ Private Enum ThunderState
     WaitingOff
     ThunderOff
 End Enum
-Private state As ThunderState
+Private State As ThunderState
 Private blops(BlopMax) As Cls_FakeParticle
 Private color As tDDEXRGBA
 Private mainRect As RECT
@@ -33,6 +33,9 @@ Private Const waitingThunderTime As Integer = 2000
 Private Const waitingThunderTimeOffset As Integer = 7000
 Private Const waitingThunderOffTime As Integer = 300
 Private Const soundDelay As Integer = 600
+
+Private OffsetCounterX As Single
+
 Private Sub Class_Initialize()
     Dim I As Integer
     
@@ -47,7 +50,7 @@ Private Sub Class_Initialize()
     
     'minimal time to show thunder
     Interval.Init waitingThunderTime + (Rnd * waitingThunderTimeOffset)
-    state = WaitingThunder
+    State = WaitingThunder
 End Sub
 
 Private Sub BlopConfigure(ByRef blop As Cls_FakeParticle)
@@ -56,7 +59,7 @@ Private Sub BlopConfigure(ByRef blop As Cls_FakeParticle)
 End Sub
 
 Private Sub BlopDraw(ByRef blop As Cls_FakeParticle, ByRef DDex As Cls_DDEx)
-    Call blop.Draw(DDex)
+    Call blop.DrawWithOffset(DDex, OffsetCounterX, 0)
 End Sub
 
 Private Sub BlopTick(ByRef blop As Cls_FakeParticle)
@@ -65,6 +68,19 @@ End Sub
 
 Private Sub IWeatherEffect_Draw(DDex As Cls_DDEx, underRoof As Boolean)
     Dim I As Integer
+    
+    If UserMoving Then
+        '****** Move screen Left and Right if needed ******
+        If AddtoUserPos.x <> 0 Then
+            OffsetCounterX = OffsetCounterX - ScrollPixelsPerFrameX * AddtoUserPos.x * timerTicksPerFrame
+            If Abs(OffsetCounterX) >= Abs(TilePixelWidth * AddtoUserPos.x) Then
+                OffsetCounterX = 0
+            End If
+        End If
+    Else
+        OffsetCounterX = 0
+    End If
+    
     For I = 0 To BlopMax - 1
         Call BlopDraw(blops(I), DDex)
     Next I
@@ -76,14 +92,14 @@ Private Sub IWeatherEffect_Draw(DDex As Cls_DDEx, underRoof As Boolean)
     flashEffect.a = 355
     flashEffect.b = 355
     
-    Select Case state
+    Select Case State
         Case ThunderState.ThunderOff
             MainDDEX.SetScreenEffect
-            state = ThunderState.WaitingThunder
+            State = ThunderState.WaitingThunder
             Interval.Init waitingThunderTime + (Rnd * waitingThunderTimeOffset)
         Case ThunderState.WaitingOff
             If Interval.Puedo Then
-                state = ThunderState.ThunderOff
+                State = ThunderState.ThunderOff
             End If
         Case ThunderState.Sound
             If Rnd * 10 > 5 Then
@@ -91,15 +107,15 @@ Private Sub IWeatherEffect_Draw(DDex As Cls_DDEx, underRoof As Boolean)
             Else
                 Audio.PlayWave "t2.wav"
             End If
-            state = ThunderState.WaitingOff
+            State = ThunderState.WaitingOff
             Interval.Init waitingThunderOffTime
         Case ThunderState.Thunder
                 MainDDEX.SetScreenEffectWithValues PRESENT_EFFECTS.FLASH, flashEffect
-                state = ThunderState.Sound
+                State = ThunderState.Sound
                 Interval.Init soundDelay
         Case ThunderState.WaitingThunder
             If Interval.Puedo Then
-                state = ThunderState.Thunder
+                State = ThunderState.Thunder
             End If
     End Select
 End Sub
@@ -110,7 +126,7 @@ Private Sub IWeatherEffect_Reset()
     For I = 0 To BlopMax - 1
         BlopConfigure blops(I)
     Next I
-    state = WaitingThunder
+    State = WaitingThunder
     Interval.Init waitingThunderTime + (Rnd * waitingThunderTimeOffset)
 End Sub
 
