@@ -2561,7 +2561,7 @@ On Error GoTo ErrHandler
         Dim NpcIndex As Integer
         Dim petPoss As WorldPos
         
-        Call ClosestLegalPos(.Pos, petPoss)
+        Call ClosestLegalPos(.Pos, petPoss, NpcData(.flags.LastTamedPet).flags.AguaValida = 1, Npclist(.flags.LastTamedPet).flags.TierraInvalida = 0)
         
         If petPoss.X = 0 Or petPoss.Y = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota no puede transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
