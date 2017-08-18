@@ -552,6 +552,7 @@ On Error GoTo ErrHandler
                                           .Char.CharIndex, X, Y, .Char.WeaponAnim, .Char.ShieldAnim, _
                                           0, 999, .Char.CascoAnim, UserName, NickColor, Privileges, _
                                           False, False)
+                
             Else
                 'Hide the name and clan - set privs as normal user
                  Call AgregarUser(UserIndex, .Pos.Map, ButIndex)
@@ -2560,7 +2561,7 @@ On Error GoTo ErrHandler
         Dim NpcIndex As Integer
         Dim petPoss As WorldPos
         
-        Call ClosestLegalPos(.Pos, petPoss)
+        Call ClosestLegalPos(.Pos, petPoss, NpcData(.flags.LastTamedPet).flags.AguaValida = 1, Npclist(.flags.LastTamedPet).flags.TierraInvalida = 0)
         
         If petPoss.X = 0 Or petPoss.Y = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota no puede transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
@@ -2637,11 +2638,11 @@ On Error GoTo ErrHandler
         
         ' Check wether the Pet can be invoked or not based on his ability to walk over the water or ground.
         If isWaterTile And Npclist(NpcIndex).flags.AguaValida = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(NpcIndex).Name & " no puede ser invocada en el lugar seleccionado. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Tu mascota " & Npclist(NpcIndex).Name & " no puede ser invocada en el lugar seleccionado. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         If Not isWaterTile And Npclist(NpcIndex).flags.TierraInvalida = 1 Then
-            Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(NpcIndex).Name & " no puede ser invocada en el lugar seleccionado. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Tu mascota " & Npclist(NpcIndex).Name & " no puede ser invocada en el lugar seleccionado. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
             
