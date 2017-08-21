@@ -2532,7 +2532,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
-            ElseIf .MascotasType(PetCounter) = .flags.LastTamedPet Then
+            ElseIf .MascotasType(.SelectedPet) = .flags.LastTamedPet Then
                 Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If

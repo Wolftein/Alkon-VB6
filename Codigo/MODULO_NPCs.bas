@@ -573,7 +573,7 @@ ErrHandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
-Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal PetIndex As Byte)
 '***************************************************
 'Autor: ZaMa
 'Last Modification: 18/11/2009
@@ -581,18 +581,14 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim I As Integer
-    Dim PetIndex As Integer
+    Dim NpcIndex As Integer
 
     With UserList(UserIndex)
         
-        ' Busco el indice de la mascota
-        For I = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasIndex(I) = NpcIndex Then PetIndex = I
-        Next I
-        
         ' Poco probable que pase, pero por las dudas..
         If PetIndex = 0 Then Exit Sub
+        
+        NpcIndex = .MascotasIndex(PetIndex)
         
         ' Limpio el slot de la mascota
         .NroMascotas = .NroMascotas - 1
