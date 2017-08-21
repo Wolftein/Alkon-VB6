@@ -251,6 +251,7 @@ Private Enum ServerPacketID
     
     BlacksmithUpgrades
     CarpenterUpgrades
+    SendPetSelection
 End Enum
 
 Private Enum ClientPacketID
@@ -448,6 +449,8 @@ Private Enum ClientPacketID
     ChangeProfileName
     
     CraftItem
+    SelectPet
+    RequestPetSelection
 End Enum
 
 Public Enum FontTypeNames
@@ -1112,7 +1115,7 @@ On Error Resume Next
     
     
     'Done with this packet, move on to next one
-    If incomingData.length > 0 And Err.Number <> incomingData.NotEnoughDataErrCode Then
+    If incomingData.Length > 0 And Err.Number <> incomingData.NotEnoughDataErrCode Then
         Err.Clear
         Call HandleIncomingData
     End If
@@ -1125,7 +1128,7 @@ End Sub
 Public Sub HandleStartPresentEffect()
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1142,7 +1145,7 @@ On Error GoTo ErrHandler
     If effectByte < PresenterEffectsEnum.ENUMSIZE Then
         effect = effectByte
         If effect = PresenterEffectsEnum.BossAppears Then
-            If incomingData.length < 2 Then
+            If incomingData.Length < 2 Then
                 Err.Raise incomingData.NotEnoughDataErrCode
                 Exit Sub
             End If
@@ -1168,7 +1171,7 @@ On Error GoTo ErrHandler
   
     Dim BodyPart As Byte
     Dim Daño As Integer
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1425,7 +1428,7 @@ On Error GoTo ErrHandler
   
     
     'Check if the packet is complete
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1498,7 +1501,7 @@ Private Sub HandleRemoveCharDialog()
     'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1555,7 +1558,7 @@ On Error GoTo ErrHandler
     #If UsarWrench = 1 Then
         frmMain.Socket1.Disconnect
     #Else
-        If frmMain.Winsock1.State <> sckClosed Then
+        If frmMain.Winsock1.state <> sckClosed Then
             frmMain.Winsock1.Close
         End If
     #End If
@@ -1654,7 +1657,7 @@ Set InvComNpc.dropInventory = InvComUsu
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .GrhIndex(I), _
+                    .Amount(I), .Equipped(I), .grhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
@@ -1666,7 +1669,7 @@ Set InvComNpc.dropInventory = InvComUsu
         If NPCInventory(I).ObjIndex <> 0 Then
             With NPCInventory(I)
                 Call InvComNpc.SetItem(I, .ObjIndex, _
-                    .Amount, 0, .GrhIndex, _
+                    .Amount, 0, .grhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0, .canUse)
             End With
@@ -1713,7 +1716,7 @@ On Error GoTo ErrHandler
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call InvBanco(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .GrhIndex(I), _
+                .Amount(I), .Equipped(I), .grhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
@@ -1722,7 +1725,7 @@ On Error GoTo ErrHandler
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With UserBancoInventory(I)
             Call InvBanco(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .GrhIndex, _
+                .Amount, .Equipped, .grhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .canUse)
         End With
@@ -1788,7 +1791,7 @@ On Error GoTo ErrHandler
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .GrhIndex(I), _
+                    .Amount(I), .Equipped(I), .grhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
@@ -1937,7 +1940,7 @@ Private Sub HandleUpdateSta()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1969,7 +1972,7 @@ Private Sub HandleUpdateMana()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2001,7 +2004,7 @@ Private Sub HandleUpdateHP()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2031,7 +2034,7 @@ On Error GoTo ErrHandler
     Else
         
         ' Disable the grayscale
-        If DeathEffect.State <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
+        If DeathEffect.state <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
             Call GoAlive
         End If
     
@@ -2053,7 +2056,7 @@ Private Sub HandleUpdateChallenge()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 12 Then
+    If incomingData.Length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2105,7 +2108,7 @@ Private Sub HandleUpdateChallengeStat()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2169,7 +2172,7 @@ Private Sub HandleUpdateGold()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2208,7 +2211,7 @@ Private Sub HandleUpdateBankGold()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2239,7 +2242,7 @@ Private Sub HandleUpdateExp()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2283,7 +2286,7 @@ Private Sub HandleUpdateStrenghtAndDexterity()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2318,7 +2321,7 @@ Private Sub HandleUpdateStrenght()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2353,7 +2356,7 @@ Private Sub HandleUpdateDexterity()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2388,7 +2391,7 @@ Private Sub HandleChangeMap()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2439,7 +2442,7 @@ Private Sub HandlePosUpdate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2448,25 +2451,25 @@ On Error GoTo ErrHandler
     Call incomingData.ReadByte
     
     'Remove char from old position
-    If MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex Then
-        MapData(UserPos.X, UserPos.Y).CharIndex = 0
+    If MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex Then
+        MapData(UserPos.x, UserPos.y).CharIndex = 0
     End If
     
     'Set new pos
-    UserPos.X = incomingData.ReadByte()
-    UserPos.Y = incomingData.ReadByte()
+    UserPos.x = incomingData.ReadByte()
+    UserPos.y = incomingData.ReadByte()
     
     'Set char
-    MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex
+    MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex
     charlist(UserCharIndex).Pos = UserPos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
                 
     'Update pos label
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
   
   Exit Sub
   
@@ -2483,7 +2486,7 @@ Private Sub HandleChatOverHead()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 8 Then
+    If incomingData.Length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2543,7 +2546,7 @@ Private Sub HandleChatPersonalizado()
 'Author: Juan Dalmasso (CHOTS)
 'Last Modification: 11/06/2011
 '***************************************************
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2589,7 +2592,7 @@ Private Sub HandleConsoleMessage()
 'Last Modification: 12/05/11
 'D'Artagnan: Agrego la división de consolas
 '***************************************************
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2676,7 +2679,7 @@ Private Sub HandleGuildChat()
 'Last Modification: 12/05/11 (D'Artagnan)
 'Mensajes de clan van a la consola guild
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2763,7 +2766,7 @@ Private Sub HandleCommerceChat()
 'Last Modification: 03/12/2009
 '
 '***************************************************
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2838,7 +2841,7 @@ Private Sub HandleShowMessageBox()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2879,7 +2882,7 @@ Private Sub HandleUserIndexInServer()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2906,7 +2909,7 @@ Private Sub HandleUserCharIndexInServer()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2918,11 +2921,11 @@ On Error GoTo ErrHandler
     UserPos = charlist(UserCharIndex).Pos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
 
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
   
   Exit Sub
   
@@ -2940,7 +2943,7 @@ Private Sub HandleCharacterCreate()
 '
 '17/09/14: D'Artagnan - Hostile and merchant attributes.
 '***************************************************
-    If incomingData.length < 28 Then
+    If incomingData.Length < 28 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2957,8 +2960,8 @@ On Error GoTo ErrHandler
     Dim Body As Integer
     Dim Head As Integer
     Dim Heading As E_Heading
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     Dim weapon As Integer
     Dim shield As Integer
     Dim helmet As Integer
@@ -2970,8 +2973,8 @@ On Error GoTo ErrHandler
     Body = buffer.ReadInteger()
     Head = buffer.ReadInteger()
     Heading = buffer.ReadByte()
-    X = buffer.ReadByte()
-    Y = buffer.ReadByte()
+    x = buffer.ReadByte()
+    y = buffer.ReadByte()
     weapon = buffer.ReadInteger()
     shield = buffer.ReadInteger()
     helmet = buffer.ReadInteger()
@@ -3021,7 +3024,7 @@ On Error GoTo ErrHandler
     End With
     Call incomingData.CopyBuffer(buffer)
     
-    Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
+    Call MakeChar(CharIndex, Body, Head, Heading, x, y, weapon, shield, helmet)
     
     Call RefreshAllChars
     
@@ -3045,7 +3048,7 @@ Private Sub HandleCharacterChangeNick()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 6 Then
+    If incomingData.Length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3084,7 +3087,7 @@ Private Sub HandleCharacterRemove()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3116,7 +3119,7 @@ Private Sub HandleCharacterMove()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3125,12 +3128,12 @@ On Error GoTo ErrHandler
     Call incomingData.ReadByte
     
     Dim CharIndex As Integer
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
     CharIndex = incomingData.ReadInteger()
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
     
     With charlist(CharIndex)
         If .fx(0).FxIndex >= 40 And .fx(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
@@ -3143,7 +3146,7 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    Call MoveCharbyPos(CharIndex, X, Y)
+    Call MoveCharbyPos(CharIndex, x, y)
     
     Call RefreshAllChars
   
@@ -3160,7 +3163,7 @@ Private Sub HandleForceCharMove()
 On Error GoTo ErrHandler
   
     
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3196,7 +3199,7 @@ Private Sub HandleCharacterChange()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 18 Then
+    If incomingData.Length < 18 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3274,7 +3277,7 @@ Private Sub HandleObjectCreate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 12 Then
+    If incomingData.Length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3282,30 +3285,30 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     Dim Luminous As Byte
     Dim OffsetX As Integer
     Dim OffsetY As Integer
     Dim LightSize As Integer
-    Dim GrhIndex As Integer
+    Dim grhIndex As Integer
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
-    GrhIndex = incomingData.ReadInteger()
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
+    grhIndex = incomingData.ReadInteger()
     Luminous = incomingData.ReadByte()
     OffsetX = incomingData.ReadInteger()
     OffsetY = incomingData.ReadInteger()
     LightSize = incomingData.ReadInteger()
     
-    With MapData(X, Y)
-        .ObjGrh.GrhIndex = GrhIndex
+    With MapData(x, y)
+        .ObjGrh.grhIndex = grhIndex
         .OBJInfo.Luminous = Luminous
         .OBJInfo.LightOffsetX = OffsetX
         .OBJInfo.LightOffsetY = OffsetY
         .OBJInfo.LightSize = LightSize
         
-        Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
+        Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
     End With
 
   
@@ -3326,7 +3329,7 @@ Private Sub HandleObjectDelete()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3334,12 +3337,12 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
-    MapData(X, Y).ObjGrh.GrhIndex = 0
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
+    MapData(x, y).ObjGrh.grhIndex = 0
   
   Exit Sub
   
@@ -3358,7 +3361,7 @@ Private Sub HandleBlockPosition()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3366,16 +3369,16 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
     
     If incomingData.ReadBoolean() Then
-        MapData(X, Y).Blocked = 1
+        MapData(x, y).Blocked = 1
     Else
-        MapData(X, Y).Blocked = 0
+        MapData(x, y).Blocked = 0
     End If
   
   Exit Sub
@@ -3395,7 +3398,7 @@ Private Sub HandlePlayMIDI()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3458,7 +3461,7 @@ Private Sub HandlePlayWave()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3491,7 +3494,7 @@ Private Sub HandleGuildList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3544,7 +3547,7 @@ Private Sub HandleAreaChanged()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3552,13 +3555,13 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
         
-    Call CambioDeArea(X, Y)
+    Call CambioDeArea(x, y)
   
   Exit Sub
   
@@ -3602,11 +3605,11 @@ On Error GoTo ErrHandler
   
     Call incomingData.ReadByte
     
-    If Not InMapBounds(UserPos.X, UserPos.Y) Then Exit Sub
+    If Not InMapBounds(UserPos.x, UserPos.y) Then Exit Sub
     
-    bTecho = (MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 4)
+    bTecho = (MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 4)
     If bRain Then
         If bLluvia(UserMap) Then
             'Stop playing the rain sound
@@ -3646,7 +3649,7 @@ Private Sub HandleCreateFX()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3689,7 +3692,7 @@ Private Sub HandleUpdateUserStats()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 28 Then
+    If incomingData.Length < 28 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3764,7 +3767,7 @@ On Error GoTo ErrHandler
     Else
     
          ' Disable the grayscale
-        If DeathEffect.State <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
+        If DeathEffect.state <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
             Call GoAlive
         End If
     
@@ -3796,7 +3799,7 @@ Private Sub HandleWorkRequestTarget()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3842,7 +3845,7 @@ Private Sub HandleChangeInventorySlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 8 Then
+    If incomingData.Length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3854,7 +3857,7 @@ On Error GoTo ErrHandler
     Dim OldName As String
     Dim Amount As Integer
     Dim Equipped As Boolean
-    Dim GrhIndex As Integer
+    Dim grhIndex As Integer
     Dim OBJType As Byte
     Dim MaxHit As Integer
     Dim MinHit As Integer
@@ -3897,7 +3900,7 @@ On Error GoTo ErrHandler
             
             With clsObjs
                 Name = .GetValue(sMain, "Name")
-                GrhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
+                grhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
                 OBJType = CInt(Val(.GetValue(sMain, "OBJType")))
                 MaxHit = CInt(Val(.GetValue(sMain, "MaxHit")))
                 MinHit = CInt(Val(.GetValue(sMain, "MinHit")))
@@ -3966,7 +3969,7 @@ On Error GoTo ErrHandler
         OldName = Inventario.ItemName(slot)
         oldObjIndex = Inventario.ObjIndex(slot)
         
-        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
             MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -3978,7 +3981,7 @@ On Error GoTo ErrHandler
         End If
 
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
@@ -4008,7 +4011,7 @@ Private Sub HandleAddSlots()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4057,7 +4060,7 @@ Private Sub HandleCancelOfferItem()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4106,7 +4109,7 @@ Private Sub HandleChangeBankSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 7 Then
+    If incomingData.Length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4136,7 +4139,7 @@ On Error GoTo ErrHandler
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -4147,7 +4150,7 @@ On Error GoTo ErrHandler
             
             If Comerciando Then
                 Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
-                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
             End If
@@ -4169,7 +4172,7 @@ Private Sub HandleChangeQuestInventorySlot()
 'Last Modification: 20/01/11
 '
 '***************************************************
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4196,7 +4199,7 @@ On Error GoTo ErrHandler
         .ObjIndex = buffer.ReadInteger()
         .Name = buffer.ReadASCIIString()
         .Amount = buffer.ReadInteger()
-        .GrhIndex = buffer.ReadInteger()
+        .grhIndex = buffer.ReadInteger()
         .OBJType = buffer.ReadByte()
     
         ' Update old obj
@@ -4238,7 +4241,7 @@ Private Sub HandleChangeSpellSlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 6 Then
+    If incomingData.Length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4291,7 +4294,7 @@ Private Sub HandleAtributes()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 1 + NUMATRIBUTES Then
+    If incomingData.Length < 1 + NUMATRIBUTES Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4320,7 +4323,7 @@ Private Sub HandleBlacksmithWeapons()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4347,7 +4350,7 @@ On Error GoTo ErrHandler
     For I = 1 To Count
         With ArmasHerrero(I)
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4381,7 +4384,7 @@ Private Sub HandleBlacksmithArmors()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4408,7 +4411,7 @@ On Error GoTo ErrHandler
     For I = 1 To Count
         With ArmadurasHerrero(I)
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4445,7 +4448,7 @@ Private Sub HandleCarpenterObjects()
 '***************************************************
 Dim IsInitialized As Boolean
 
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4471,7 +4474,7 @@ On Error GoTo ErrHandler
     For I = 1 To Count
         With ObjCarpintero(I)
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4528,7 +4531,7 @@ Private Sub HandleErrorMessage()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4553,7 +4556,7 @@ On Error GoTo ErrHandler
         frmMain.Socket1.Disconnect
         frmMain.Socket1.Cleanup
 #Else
-        If frmMain.Winsock1.State <> sckClosed Then _
+        If frmMain.Winsock1.state <> sckClosed Then _
             frmMain.Winsock1.Close
 #End If
     End If
@@ -4624,7 +4627,7 @@ Private Sub HandleShowSignal()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4668,7 +4671,7 @@ Private Sub HandleChangeNPCInventorySlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4703,7 +4706,7 @@ On Error GoTo ErrHandler
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
             .Valor = Price
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -4715,7 +4718,7 @@ On Error GoTo ErrHandler
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
                 If .ObjIndex <> InvComNpc.ObjIndex(slot) Then
                     Call InvComNpc.SetItem(slot, .ObjIndex, _
-                        .Amount, 0, .GrhIndex, _
+                        .Amount, 0, .grhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .canUse)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
@@ -4743,7 +4746,7 @@ Private Sub HandleUpdateHungerAndThirst()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4793,7 +4796,7 @@ Private Sub HandleFame()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 29 Then
+    If incomingData.Length < 29 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4828,7 +4831,7 @@ Private Sub HandleMiniStats()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 22 Then
+    If incomingData.Length < 22 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4862,7 +4865,7 @@ Private Sub HandleLevelUp()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4889,7 +4892,7 @@ Private Sub HandleAddForumMessage()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 8 Then
+    If incomingData.Length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4945,7 +4948,7 @@ Private Sub HandleShowForumForm()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4977,7 +4980,7 @@ Private Sub HandleSetInvisible()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5085,7 +5088,7 @@ Private Sub HandleSendSkills()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 1 + NUMSKILLS * 3 Then
+    If incomingData.Length < 1 + NUMSKILLS * 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5124,7 +5127,7 @@ Private Sub HandleTrainerCreatureList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5170,7 +5173,7 @@ Private Sub HandleGuildNews()
 'Last Modification: 11/19/09
 '11/19/09: Pato - Is optional show the frmGuildNews form
 '***************************************************
-    If incomingData.length < 7 Then
+    If incomingData.Length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5232,7 +5235,7 @@ Private Sub HandleOfferDetails()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5271,7 +5274,7 @@ Private Sub HandleAlianceProposalsList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5321,7 +5324,7 @@ Private Sub HandlePeaceProposalsList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5372,7 +5375,7 @@ Private Sub HandleCharacterInfo()
 '14/08/2014 - thesword: txtPeticiones is now loaded with current active guild request from the character
 '
 '***************************************************
-    If incomingData.length < 39 Then
+    If incomingData.Length < 39 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5475,7 +5478,7 @@ Private Sub HandleGuildLeaderInfo()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5563,7 +5566,7 @@ Private Sub HandleGuildDetails()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 26 Then
+    If incomingData.Length < 26 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5704,7 +5707,7 @@ Private Sub HandleShowUserRequest()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5758,7 +5761,7 @@ On Error GoTo ErrHandler
             If Inventario.ObjIndex(I) <> InvComUsu.ObjIndex(I) Then
                 With Inventario
                     Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .GrhIndex(I), _
+                        .Amount(I), .Equipped(I), .grhIndex(I), _
                         .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                         .Valor(I), .ItemName(I), 0, .canUse(I))
                 End With
@@ -5774,7 +5777,7 @@ On Error GoTo ErrHandler
             If NPCInventory(I).ObjIndex <> InvComNpc.ObjIndex(I) Then
                 With NPCInventory(I)
                     Call InvComNpc.SetItem(I, .ObjIndex, _
-                        .Amount, 0, .GrhIndex, _
+                        .Amount, 0, .grhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .canUse)
                 End With
@@ -5812,7 +5815,7 @@ On Error GoTo ErrHandler
         For I = 1 To Inventario.MaxObjs
             With Inventario
                 Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
-                    .Equipped(I), .GrhIndex(I), .OBJType(I), .MaxHit(I), _
+                    .Equipped(I), .grhIndex(I), .OBJType(I), .MaxHit(I), _
                     .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         Next I
@@ -5847,7 +5850,7 @@ Private Sub HandleChangeUserTradeSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 9 Then
+    If incomingData.Length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5909,7 +5912,7 @@ Private Sub HandleSendNight()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5935,7 +5938,7 @@ Private Sub HandleSpawnList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5982,7 +5985,7 @@ Private Sub HandleShowSOSForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6030,7 +6033,7 @@ Private Sub HandleShowDenounces()
 'Last Modification: 14/11/2010
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6077,7 +6080,7 @@ Private Sub HandleShowPartyForm()
 'Last Modification: 11/26/09
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6129,7 +6132,7 @@ Private Sub HandleShowMOTDEditionForm()
 'Last Modification: 05/17/06
 '
 '*************************************Su**************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6191,7 +6194,7 @@ Private Sub HandleUserNameList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6264,7 +6267,7 @@ Private Sub HandleGuildMemberInfo()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6326,7 +6329,7 @@ Private Sub HandleUpdateTagAndStatus()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 6 Then
+    If incomingData.Length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6377,7 +6380,7 @@ End Sub
 Private Sub HandleShowQuestProgress()
 On Error GoTo ErrHandler
   
-    If incomingData.length < 13 Then
+    If incomingData.Length < 13 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6416,7 +6419,7 @@ Private Sub HandleShowNpcQuestList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6454,7 +6457,7 @@ Public Sub HandleChangeQuestSlotInfo()
 On Error GoTo ErrHandler
   
 
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6631,7 +6634,7 @@ On Error GoTo ErrHandler
 ''Last modified: 26/01/2011 by ZaMa
 ''Recibe y maneja el paquete ClearQuestSlot del servidor.
 ''***************************************************
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -7251,7 +7254,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
+Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, x As Byte, y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7264,8 +7267,8 @@ On Error GoTo ErrHandler
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
   
   Exit Sub
@@ -7328,7 +7331,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteLeftClick(ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7339,8 +7342,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.LeftClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
   
   Exit Sub
@@ -7356,7 +7359,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteRightClick(ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 15/05/2011
@@ -7367,8 +7370,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.RightClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
   
   Exit Sub
@@ -7384,7 +7387,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDoubleClick(ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteDoubleClick(ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7395,8 +7398,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.DoubleClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
   
   Exit Sub
@@ -7560,7 +7563,7 @@ End Sub
 ' @param    skill The skill which the user attempts to use.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As eSkill)
+Public Sub WriteWorkLeftClick(ByVal x As Byte, ByVal y As Byte, ByVal Skill As eSkill)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7571,8 +7574,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.WorkLeftClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
         
         Call .WriteByte(Skill)
     End With
@@ -8710,7 +8713,7 @@ End Sub
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteReleasePet()
+Public Sub WriteReleasePet(ByVal PetIndex As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/11/2009
@@ -8719,7 +8722,8 @@ Public Sub WriteReleasePet()
 On Error GoTo ErrHandler
   
     Call outgoingData.WriteByte(ClientPacketID.ReleasePet)
-  
+    Call outgoingData.WriteByte(PetIndex)
+    
   Exit Sub
   
 ErrHandler:
@@ -10067,7 +10071,7 @@ End Sub
 ' @param    y The y position in the map to which to waro the character.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -10085,8 +10089,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
   
   Exit Sub
@@ -11166,7 +11170,7 @@ End Sub
 ' @param    y The position in the y axis to which the teleport will lead.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Radio As Byte = 0)
+Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte, Optional ByVal Radio As Byte = 0)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -11180,8 +11184,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
         
         Call .WriteByte(Radio)
     End With
@@ -11302,7 +11306,7 @@ End Sub
 ' @param    y       The position in the y axis in which to play the given wave.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -11318,8 +11322,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
   
   Exit Sub
@@ -13525,7 +13529,7 @@ End Sub
 ' @param    Y           The y pos where the king is settled.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 29/10/2010
@@ -13537,8 +13541,8 @@ On Error GoTo ErrHandler
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreatePretorianClan)
         Call .WriteInteger(Map)
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
   
   Exit Sub
@@ -13679,10 +13683,10 @@ On Error GoTo ErrHandler
     Dim sndData As String
     
     With outgoingData
-        If .length = 0 Then _
+        If .Length = 0 Then _
             Exit Sub
         
-        sndData = .ReadASCIIStringFixed(.length)
+        sndData = .ReadASCIIStringFixed(.Length)
         
         Call SendData(sndData)
     End With
@@ -13713,7 +13717,7 @@ On Error GoTo ErrHandler
     
     If Not frmMain.Socket1.Connected Then Exit Sub
 #Else
-    If frmMain.Winsock1.State <> sckConnected Then Exit Sub
+    If frmMain.Winsock1.state <> sckConnected Then Exit Sub
 #End If
 Dim data() As Byte
 Dim I As Long
@@ -13975,7 +13979,7 @@ Private Sub HandleRecordList()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14023,7 +14027,7 @@ Private Sub HandleRecordDetails()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14127,7 +14131,7 @@ Private Sub HandleShowMenu()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14177,7 +14181,7 @@ Private Sub HandleCharacterAttackMovement()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14620,7 +14624,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_PermitedClass de Protocol.bas")
 End Sub
 
-Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 01/06/2012
@@ -14639,8 +14643,8 @@ On Error GoTo ErrHandler
         Call .WriteByte(EditOption)
         
         Call .WriteInteger(Map)
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
   
   Exit Sub
@@ -14691,7 +14695,7 @@ Private Sub HandleTournamentCompetitorList()
 'Last Modification: 07/06/2012
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14772,21 +14776,21 @@ On Error GoTo ErrHandler
     
         ' Maps
         .WaitingMap.Map = buffer.ReadInteger
-        .WaitingMap.X = buffer.ReadByte
-        .WaitingMap.Y = buffer.ReadByte
+        .WaitingMap.x = buffer.ReadByte
+        .WaitingMap.y = buffer.ReadByte
         
         .FinalMap.Map = buffer.ReadInteger
-        .FinalMap.X = buffer.ReadByte
-        .FinalMap.Y = buffer.ReadByte
+        .FinalMap.x = buffer.ReadByte
+        .FinalMap.y = buffer.ReadByte
         
         For lTemp = 1 To MAX_ARENAS
             .Arenas(lTemp).Map = buffer.ReadInteger
             
-            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
-            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos1.x = buffer.ReadByte
+            .Arenas(lTemp).UserPos1.x = buffer.ReadByte
             
-            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
-            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos2.x = buffer.ReadByte
+            .Arenas(lTemp).UserPos2.x = buffer.ReadByte
         Next lTemp
     End With
     
@@ -15113,7 +15117,7 @@ Private Sub HandleAccountRemoveChar()
 'Check if the packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15408,7 +15412,7 @@ Private Sub HandleEnableBerserker()
 On Error GoTo ErrHandler
   
 
-    If incomingData.length < 2 Then
+    If incomingData.Length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15429,7 +15433,7 @@ End Sub
 Private Sub HandleStartLightTransition()
 On Error GoTo ErrHandler
   
-    If incomingData.length < 12 Then
+    If incomingData.Length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15499,7 +15503,7 @@ ErrHandler:
 End Sub
 
 Private Sub HandleMensajeDuelo()
-    If incomingData.length < 13 Then
+    If incomingData.Length < 13 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15767,7 +15771,7 @@ Private Sub HandleAccBankChangeSlot()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 7 Then
+    If incomingData.Length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15797,7 +15801,7 @@ On Error GoTo ErrHandler
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -15808,7 +15812,7 @@ On Error GoTo ErrHandler
             
             If Comerciando Then
                 Call AccBank(0).SetItem(slot, .ObjIndex, .Amount, _
-                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call AccBank(0).RaiseUpdateSlotInfoEvent(0)
             End If
@@ -15848,7 +15852,7 @@ On Error GoTo ErrHandler
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call AccBank(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .GrhIndex(I), _
+                .Amount(I), .Equipped(I), .grhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
@@ -15857,7 +15861,7 @@ On Error GoTo ErrHandler
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With AccBankInventory(I)
             Call AccBank(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .GrhIndex, _
+                .Amount, .Equipped, .grhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .canUse)
         End With
@@ -15969,7 +15973,7 @@ Private Sub HandleAccBankUpdateGold()
     'Check packet is complete
 On Error GoTo ErrHandler
   
-    If incomingData.length < 5 Then
+    If incomingData.Length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16238,7 +16242,7 @@ On Error GoTo ErrHandler
   
     
     'Check if the packet is complete
-    If incomingData.length < 4 Then
+    If incomingData.Length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16421,7 +16425,7 @@ Private Sub HandleFriendEnters()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 6 Then
+    If incomingData.Length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16514,7 +16518,7 @@ On Error GoTo ErrHandler
     Dim FriendIndex As Byte
     Dim Online As Boolean
     
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16592,7 +16596,7 @@ Private Sub HandleRemoveFriend()
 '***************************************************
 On Error GoTo ErrHandler
   
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16736,7 +16740,7 @@ Private Sub HandleBlacksmithUpgrades()
 'Last Modification: 07/04/2017
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16763,7 +16767,7 @@ On Error GoTo ErrHandler
     For I = 1 To Count
         With UpgradeHerrero(I)
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -16798,7 +16802,7 @@ Private Sub HandleCarpenterUpgrades()
 'Last Modification: 07/04/2017
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.Length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -16825,7 +16829,7 @@ On Error GoTo ErrHandler
     For I = 1 To Count
         With UpgradeCarpintero(I)
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -16853,3 +16857,87 @@ On Error GoTo 0
         Err.Raise Error
 End Sub
 
+Public Sub WriteSelectPet(ByVal PetIndex As Byte)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 12/08/2017
+'Envía la mascota a seleccionar.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Call outgoingData.WriteByte(ClientPacketID.SelectPet)
+    Call outgoingData.WriteByte(PetIndex)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSelectPet de Protocol.bas")
+End Sub
+
+
+Public Sub WriteRequestPetSelection()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 12/08/2017
+'Solicita el formulario de selección de mascotas.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Call outgoingData.WriteByte(ClientPacketID.RequestPetSelection)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPetSelection de Protocol.bas")
+End Sub
+
+Private Sub HandleSendPetSelection()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 12/08/2017
+'Recibe la mascota seleccionada y abre el formulario.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Dim FriendIndex As Byte
+    Dim Name As String
+    Dim MyFriendIndex As Byte
+    Dim FriendUserIndex As Integer
+    
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
+  
+    'Remove packet ID
+    Call buffer.ReadByte
+    
+    FriendIndex = buffer.ReadByte
+    Name = buffer.ReadASCIIString
+    FriendUserIndex = buffer.ReadInteger
+    
+    Call incomingData.CopyBuffer(buffer)
+    
+    If FriendIndex = 0 Then 'Es mi nombre de perfil
+        ProfileName = Name
+        
+        If frmAmigosPerfil.Visible = True Then
+            Unload frmAmigosPerfil
+            Call frmAmigos.Show(, frmMain)
+        End If
+        
+        frmAmigos.lblProfile = ProfileName
+    Else
+        MyFriendIndex = GetFriendSlot(FriendIndex)
+        
+        If MyFriendIndex > 0 Then
+            Amigos(MyFriendIndex).FriendName = Name
+            Call UpdateFriendProfile(MyFriendIndex, Name, FriendUserIndex)
+        End If
+    End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateProfileName de Protocol.bas")
+End Sub
