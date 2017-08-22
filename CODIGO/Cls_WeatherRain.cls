@@ -20,6 +20,9 @@ Private Const BlopMax = 300
 Private blops(BlopMax) As Cls_FakeParticle
 Private color As tDDEXRGBA
 Private mainRect As RECT
+
+Private OffsetCounterX As Single
+
 Private Sub Class_Initialize()
     Dim I As Integer
     
@@ -38,7 +41,7 @@ Private Sub BlopConfigure(ByRef blop As Cls_FakeParticle)
 End Sub
 
 Private Sub BlopDraw(ByRef blop As Cls_FakeParticle, ByRef DDex As Cls_DDEx)
-    Call blop.Draw(DDex)
+    Call blop.DrawWithOffset(DDex, OffsetCounterX, 0)
 End Sub
 
 Private Sub BlopTick(ByRef blop As Cls_FakeParticle)
@@ -47,6 +50,18 @@ End Sub
 
 Private Sub IWeatherEffect_Draw(DDex As Cls_DDEx, underRoof As Boolean)
     Dim I As Integer
+
+    If UserMoving Then
+        '****** Move screen Left and Right if needed ******
+        If AddtoUserPos.x <> 0 Then
+            OffsetCounterX = OffsetCounterX - ScrollPixelsPerFrameX * AddtoUserPos.x * timerTicksPerFrame
+            If Abs(OffsetCounterX) >= Abs(TilePixelWidth * AddtoUserPos.x) Then
+                OffsetCounterX = 0
+            End If
+        End If
+    Else
+        OffsetCounterX = 0
+    End If
     For I = 0 To BlopMax - 1
         Call BlopDraw(blops(I), DDex)
     Next I
@@ -68,7 +83,7 @@ Private Sub IWeatherEffect_Tick()
     For I = 0 To BlopMax - 1
         BlopTick blops(I)
         
-        If blops(I).X <= -10 Or blops(I).Y > 700 Then
+        If blops(I).x <= -10 Or blops(I).y > 700 Then
             BlopConfigure blops(I)
         End If
         

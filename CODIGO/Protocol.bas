@@ -82,7 +82,7 @@ Private Type tFont
 End Type
 
 Private Enum ServerPacketID
-        logged                  ' LOGGED
+    logged                  ' LOGGED
     RemoveDialogs           ' QTDL
     RemoveCharDialog        ' QDL
     NavigateToggle          ' NAVEG
@@ -252,7 +252,13 @@ Private Enum ServerPacketID
     BlacksmithUpgrades
     CarpenterUpgrades
     SendPetSelection
+    
+    'Put new packets before this one. LastServerPacketId should be the last element of the enum
+    LastServerPacketId
 End Enum
+
+'The last existing client packet id.
+Private LAST_CLIENT_PACKET_ID As Byte
 
 Private Enum ClientPacketID
     LoginExistingChar       'OLOGIN
@@ -451,6 +457,9 @@ Private Enum ClientPacketID
     CraftItem
     SelectPet
     RequestPetSelection
+    
+    'Put new packets before this one. LastClientPacketId should be the last element of the enum
+    LastClientPacketId
 End Enum
 
 Public Enum FontTypeNames
@@ -2411,11 +2420,18 @@ On Error GoTo ErrHandler
     
     If FileExist(DirMapas & "Mapa" & UserMap & ".map", vbNormal) Then
         Call SwitchMap(UserMap)
-        If bLluvia(UserMap) = 0 Then
-            If bRain Then
+        ' Is it raining?
+        If bRain Then
+            ' Is it an underground map? If yes, can't rain there!
+            If bLluvia(UserMap) = 0 Then
                 Call Audio.StopWave(RainBufferIndex)
                 RainBufferIndex = 0
                 frmMain.IsPlaying = PlayLoop.plNone
+                Call Mod_Weather.ResetWeather
+             
+            Else
+                
+                Call Mod_Weather.SetWeather(RAIN)
             End If
         End If
     Else
@@ -4349,6 +4365,7 @@ On Error GoTo ErrHandler
 
     For I = 1 To Count
         With ArmasHerrero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -4410,6 +4427,7 @@ On Error GoTo ErrHandler
     
     For I = 1 To Count
         With ArmadurasHerrero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -4473,6 +4491,7 @@ On Error GoTo ErrHandler
 
     For I = 1 To Count
         With ObjCarpintero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -5442,11 +5461,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -9768,9 +9787,8 @@ End Sub
 ' Writes the "InitCrafting" message to the outgoing data buffer.
 '
 ' @param    Cantidad The final aumont of item to craft.
-' @param    NroPorCiclo The amount of items to craft per cicle.
 
-Public Sub WriteInitCrafting(ByVal cantidad As Long, ByVal NroPorCiclo As Integer)
+Public Sub WriteInitCrafting(ByVal cantidad As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 29/01/2010
@@ -9782,7 +9800,6 @@ On Error GoTo ErrHandler
         Call .WriteByte(ClientPacketID.InitCrafting)
         Call .WriteLong(cantidad)
         
-        Call .WriteInteger(NroPorCiclo)
     End With
   
   Exit Sub
@@ -16715,7 +16732,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSpawnBoss de Protocol.bas")
 End Sub
 
-Public Sub WriteCraftItem(ByVal Station As Byte, ByVal StationIndex As Integer)
+Public Sub WriteCraftItem(ByVal Station As Byte, ByVal StationRecipeIndex As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 07/04/2017
@@ -16726,7 +16743,7 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.CraftItem)
         Call .WriteByte(Station)
-        Call .WriteInteger(StationIndex)
+        Call .WriteInteger(StationRecipeIndex)
     End With
   Exit Sub
   
@@ -16766,6 +16783,7 @@ On Error GoTo ErrHandler
     
     For I = 1 To Count
         With UpgradeHerrero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -16828,6 +16846,7 @@ On Error GoTo ErrHandler
     
     For I = 1 To Count
         With UpgradeCarpintero(I)
+            .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
@@ -16940,4 +16959,7 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateProfileName de Protocol.bas")
+End Sub
+Public Sub InitProtocol()
+    LAST_CLIENT_PACKET_ID = ClientPacketID.LastClientPacketId - 1
 End Sub

@@ -80,7 +80,7 @@ On Error GoTo ErrHandler
             Call WritePetFollow
             
         Case eMenuAction.ieReleasePet
-            Call WriteReleasePet
+            Call WriteReleasePet(1)
             
         Case eMenuAction.ieTrain
             Call WriteTrainList

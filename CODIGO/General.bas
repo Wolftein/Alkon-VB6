@@ -1259,6 +1259,13 @@ On Error GoTo ErrHandler
     frmResolution.checked = Config_Inicio.CheckedResolution
     tipf = Config_Inicio.tip
     
+    'Init the protocol
+#If SeguridadAlkon Then
+    Call ProtocolPackets.InitProtocol
+#Else
+    Call Protocol.InitProtocol
+#End If
+
     If Not frmResolution.checked Then
         frmResolution.Show
     Else
@@ -2777,3 +2784,4 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogError de General.bas")
 End Sub
+
