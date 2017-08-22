@@ -11,7 +11,7 @@ Begin VB.Form frmMascotas
    MinButton       =   0   'False
    ScaleHeight     =   4755
    ScaleWidth      =   7095
-   StartUpPosition =   3  'Windows Default
+   StartUpPosition =   1  'CenterOwner
    Begin VB.PictureBox picMascota 
       BackColor       =   &H00000000&
       Height          =   1455
@@ -80,5 +80,5 @@ Private Sub Command1_Click()
 End Sub
 
 Private Sub picMascota_Click(Index As Integer)
-    PetIndex = Index
+    PetIndex = Index + 1
 End Sub

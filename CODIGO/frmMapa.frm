@@ -153,7 +153,7 @@ Private Sub Form_LostFocus()
     OnFocus = 0
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -214,7 +214,7 @@ On Error GoTo ErrHandler
     
     Me.Picture = LoadPicture(GrhPath & "VentanaMapa.jpg")
     imgMostrar.Picture = BotonTac
-    Me.Icon = frmMain.Icon
+    Me.icon = frmMain.icon
   
   Exit Sub
   
@@ -222,11 +222,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmMapa.frm")
 End Sub
 
-Private Sub imgMapaGeneral_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgMapaGeneral_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub imgMapaDungeon_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgMapaDungeon_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -250,7 +250,7 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then Unload Me
 End Sub
 
-Private Sub picMapa_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMapa_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
