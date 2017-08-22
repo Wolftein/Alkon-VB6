@@ -582,13 +582,26 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal PetIndex As Byte)
 On Error GoTo ErrHandler
 
     Dim NpcIndex As Integer
+    Dim npcNumber As Integer
 
     With UserList(UserIndex)
         
         ' Poco probable que pase, pero por las dudas..
         If PetIndex = 0 Then Exit Sub
         
+        npcNumber = .MascotasType(PetIndex)
+        
+        ' Validate if the petIndex selected contains a tamed pet.
+        If npcNumber = 0 Then
+            Call WriteConsoleMsg(UserIndex, "El slot seleccionado no contiene una mascota válida.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+            Exit Sub
+        End If
+        
         NpcIndex = .MascotasIndex(PetIndex)
+        If NpcIndex = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota tiene que estar invocada para poder liberarla.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+            Exit Sub
+        End If
         
         ' Limpio el slot de la mascota
         .NroMascotas = .NroMascotas - 1
@@ -598,6 +611,8 @@ On Error GoTo ErrHandler
         
         ' Elimino la mascota
         Call QuitarNPC(NpcIndex)
+        
+        Call WriteConsoleMsg(UserIndex, "Has liberado a tu mascota.", FontTypeNames.FONTTYPE_INFOBOLD, eMessageType.info)
     End With
     
     Exit Sub
@@ -1197,7 +1212,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReSpawnNpc de MODULO_NPCs.bas")
 End Sub
 
-Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, ByVal Map As Integer) As Integer
+Public Function OpenNPC(ByVal npcNumber As Integer, ByVal Respawn As Boolean, ByVal Map As Integer) As Integer
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1209,12 +1224,12 @@ On Error GoTo ErrHandler
     Dim LoopC As Long
     
     'If requested index is invalid, abort
-    If NpcNumber > NumNpcsDat Or NpcNumber <= 0 Then
+    If npcNumber > NumNpcsDat Or npcNumber <= 0 Then
         OpenNPC = MAXNPCS + 1
         Exit Function
     End If
     
-    If Not NpcData(NpcNumber).Exists Then
+    If Not NpcData(npcNumber).Exists Then
         OpenNPC = MAXNPCS + 1
         Exit Function
     End If
@@ -1227,68 +1242,68 @@ On Error GoTo ErrHandler
     End If
     
     With Npclist(NpcIndex)
-        .NumInvocaciones = NpcData(NpcNumber).NumInvocaciones
+        .NumInvocaciones = NpcData(npcNumber).NumInvocaciones
         If .NumInvocaciones > 0 Then
             ReDim .NpcsInvocables(1 To .NumInvocaciones) As Integer
             For LoopC = 1 To .NumInvocaciones
-                .NpcsInvocables(LoopC) = NpcData(NpcNumber).NpcsInvocables(LoopC)
+                .NpcsInvocables(LoopC) = NpcData(npcNumber).NpcsInvocables(LoopC)
             Next LoopC
         End If
         
-        .flags.MaxInvocaciones = NpcData(NpcNumber).flags.MaxInvocaciones
+        .flags.MaxInvocaciones = NpcData(npcNumber).flags.MaxInvocaciones
         If .flags.MaxInvocaciones > 0 Then
             ReDim .flags.Invocacion(1 To .flags.MaxInvocaciones) As Integer
         End If
         
-        .ExtraBodies = NpcData(NpcNumber).ExtraBodies
+        .ExtraBodies = NpcData(npcNumber).ExtraBodies
         If .ExtraBodies > 0 Then
             ReDim .ExtraBody(1 To .ExtraBodies) As Integer
             For LoopC = 1 To .ExtraBodies
-                .ExtraBody(LoopC) = NpcData(NpcNumber).ExtraBody(LoopC)
+                .ExtraBody(LoopC) = NpcData(npcNumber).ExtraBody(LoopC)
             Next LoopC
         End If
         .ActualBody = 0
         
-        .Numero = NpcNumber
-        .Name = NpcData(NpcNumber).Name
-        .desc = NpcData(NpcNumber).desc
+        .Numero = npcNumber
+        .Name = NpcData(npcNumber).Name
+        .desc = NpcData(npcNumber).desc
         
-        .Tag = NpcData(NpcNumber).Tag
+        .Tag = NpcData(npcNumber).Tag
         
-        .PathFinding = NpcData(NpcNumber).PathFinding
-        .Movement = NpcData(NpcNumber).Movement
+        .PathFinding = NpcData(npcNumber).PathFinding
+        .Movement = NpcData(npcNumber).Movement
         .flags.OldMovement = .Movement
         
-        .NPCtype = NpcData(NpcNumber).NPCtype
+        .NPCtype = NpcData(npcNumber).NPCtype
         
-        .Char.body = NpcData(NpcNumber).Char.body
-        .Char.head = NpcData(NpcNumber).Char.head
-        .Char.heading = NpcData(NpcNumber).Char.heading
+        .Char.body = NpcData(npcNumber).Char.body
+        .Char.head = NpcData(npcNumber).Char.head
+        .Char.heading = NpcData(npcNumber).Char.heading
         
-        .Char.WeaponAnim = NpcData(NpcNumber).Char.WeaponAnim
-        .Char.ShieldAnim = NpcData(NpcNumber).Char.ShieldAnim
-        .Char.CascoAnim = NpcData(NpcNumber).Char.CascoAnim
+        .Char.WeaponAnim = NpcData(npcNumber).Char.WeaponAnim
+        .Char.ShieldAnim = NpcData(npcNumber).Char.ShieldAnim
+        .Char.CascoAnim = NpcData(npcNumber).Char.CascoAnim
         
-        .Attackable = NpcData(NpcNumber).Attackable
-        .Comercia = NpcData(NpcNumber).Comercia
-        .Hostile = NpcData(NpcNumber).Hostile
+        .Attackable = NpcData(npcNumber).Attackable
+        .Comercia = NpcData(npcNumber).Comercia
+        .Hostile = NpcData(npcNumber).Hostile
         .flags.OldHostil = .Hostile
         
         If MapInfo(Map).MapaTierra = 0 Then
-            .GiveEXP = NpcData(NpcNumber).GiveEXP
+            .GiveEXP = NpcData(npcNumber).GiveEXP
         Else
-            .GiveEXP = NpcData(NpcNumber).GiveEXPTierra
+            .GiveEXP = NpcData(npcNumber).GiveEXPTierra
         End If
         
         .flags.ExpCount = .GiveEXP
         
-        .Veneno = NpcData(NpcNumber).Veneno
+        .Veneno = NpcData(npcNumber).Veneno
         
-        .GiveGLD = NpcData(NpcNumber).GiveGLD
+        .GiveGLD = NpcData(npcNumber).GiveGLD
         
         ' Load quests
         Dim NumQuests As Integer
-        NumQuests = NpcData(NpcNumber).NumQuests
+        NumQuests = NpcData(npcNumber).NumQuests
         .NumQuests = NumQuests
         
         If NumQuests <> 0 Then
@@ -1300,86 +1315,86 @@ On Error GoTo ErrHandler
         End If
 
         
-        .PoderAtaque = NpcData(NpcNumber).PoderAtaque
-        .PoderEvasion = NpcData(NpcNumber).PoderEvasion
+        .PoderAtaque = NpcData(npcNumber).PoderAtaque
+        .PoderEvasion = NpcData(npcNumber).PoderEvasion
         
-        .InvReSpawn = NpcData(NpcNumber).InvReSpawn
+        .InvReSpawn = NpcData(npcNumber).InvReSpawn
         
         With .Stats
-            .MaxHp = NpcData(NpcNumber).Stats.MaxHp
-            .MinHp = NpcData(NpcNumber).Stats.MinHp
-            .MaxHit = NpcData(NpcNumber).Stats.MaxHit
-            .MinHit = NpcData(NpcNumber).Stats.MinHit
-            .def = NpcData(NpcNumber).Stats.def
-            .defM = NpcData(NpcNumber).Stats.defM
-            .Alineacion = NpcData(NpcNumber).Stats.Alineacion
+            .MaxHp = NpcData(npcNumber).Stats.MaxHp
+            .MinHp = NpcData(npcNumber).Stats.MinHp
+            .MaxHit = NpcData(npcNumber).Stats.MaxHit
+            .MinHit = NpcData(npcNumber).Stats.MinHit
+            .def = NpcData(npcNumber).Stats.def
+            .defM = NpcData(npcNumber).Stats.defM
+            .Alineacion = NpcData(npcNumber).Stats.Alineacion
         End With
         
         With .Invent
-            .NroItems = NpcData(NpcNumber).Invent.NroItems
+            .NroItems = NpcData(npcNumber).Invent.NroItems
             For LoopC = 1 To .NroItems
-                .Object(LoopC).ObjIndex = NpcData(NpcNumber).Invent.Object(LoopC).ObjIndex
-                .Object(LoopC).Amount = NpcData(NpcNumber).Invent.Object(LoopC).Amount
+                .Object(LoopC).ObjIndex = NpcData(npcNumber).Invent.Object(LoopC).ObjIndex
+                .Object(LoopC).Amount = NpcData(npcNumber).Invent.Object(LoopC).Amount
             Next LoopC
         End With
         
-        .NroDrops = NpcData(NpcNumber).NroDrops
+        .NroDrops = NpcData(npcNumber).NroDrops
         If .NroDrops > 0 Then
             ReDim .Drop(1 To .NroDrops) As tDrops
             For LoopC = 1 To .NroDrops
-                .Drop(LoopC).DropIndex = NpcData(NpcNumber).Drop(LoopC).DropIndex
-                .Drop(LoopC).Probabilidad = NpcData(NpcNumber).Drop(LoopC).Probabilidad
-                .Drop(LoopC).NoExcluyente = NpcData(NpcNumber).Drop(LoopC).NoExcluyente
+                .Drop(LoopC).DropIndex = NpcData(npcNumber).Drop(LoopC).DropIndex
+                .Drop(LoopC).Probabilidad = NpcData(npcNumber).Drop(LoopC).Probabilidad
+                .Drop(LoopC).NoExcluyente = NpcData(npcNumber).Drop(LoopC).NoExcluyente
             Next LoopC
         End If
         
-        .flags.LanzaSpells = NpcData(NpcNumber).flags.LanzaSpells
+        .flags.LanzaSpells = NpcData(npcNumber).flags.LanzaSpells
         If .flags.LanzaSpells > 0 Then ReDim .Spells(1 To .flags.LanzaSpells)
         For LoopC = 1 To .flags.LanzaSpells
-            .Spells(LoopC) = NpcData(NpcNumber).Spells(LoopC)
+            .Spells(LoopC) = NpcData(npcNumber).Spells(LoopC)
         Next LoopC
         
         If .NPCtype = eNPCType.Entrenador Then
-            .NroCriaturas = NpcData(NpcNumber).NroCriaturas
+            .NroCriaturas = NpcData(npcNumber).NroCriaturas
             ReDim .Criaturas(1 To .NroCriaturas) As tCriaturasEntrenador
             For LoopC = 1 To .NroCriaturas
-                .Criaturas(LoopC).NpcIndex = NpcData(NpcNumber).Criaturas(LoopC).NpcIndex
-                .Criaturas(LoopC).NpcName = NpcData(NpcNumber).Criaturas(LoopC).NpcName
+                .Criaturas(LoopC).NpcIndex = NpcData(npcNumber).Criaturas(LoopC).NpcIndex
+                .Criaturas(LoopC).NpcName = NpcData(npcNumber).Criaturas(LoopC).NpcName
             Next LoopC
         End If
         
         With .flags
-            .AguaValida = NpcData(NpcNumber).flags.AguaValida
-            .TierraInvalida = NpcData(NpcNumber).flags.TierraInvalida
-            .Faccion = NpcData(NpcNumber).flags.Faccion
-            .AtacaDoble = NpcData(NpcNumber).flags.AtacaDoble
-            .Domable = NpcData(NpcNumber).flags.Domable
+            .AguaValida = NpcData(npcNumber).flags.AguaValida
+            .TierraInvalida = NpcData(npcNumber).flags.TierraInvalida
+            .Faccion = NpcData(npcNumber).flags.Faccion
+            .AtacaDoble = NpcData(npcNumber).flags.AtacaDoble
+            .Domable = NpcData(npcNumber).flags.Domable
             
-            .ShowName = NpcData(NpcNumber).flags.ShowName
+            .ShowName = NpcData(npcNumber).flags.ShowName
             
             .NPCActive = True
             
             If Respawn Then
-                .Respawn = NpcData(NpcNumber).flags.Respawn
+                .Respawn = NpcData(npcNumber).flags.Respawn
             Else
                 .Respawn = 1
             End If
             
-            .BackUp = NpcData(NpcNumber).flags.BackUp
-            .RespawnOrigPos = NpcData(NpcNumber).flags.RespawnOrigPos
+            .BackUp = NpcData(npcNumber).flags.BackUp
+            .RespawnOrigPos = NpcData(npcNumber).flags.RespawnOrigPos
             
-            .AfectaParalisis = NpcData(NpcNumber).flags.AfectaParalisis
+            .AfectaParalisis = NpcData(npcNumber).flags.AfectaParalisis
             
-            .DistanciaMaxima = NpcData(NpcNumber).flags.DistanciaMaxima
+            .DistanciaMaxima = NpcData(npcNumber).flags.DistanciaMaxima
                         
-            .Snd1 = NpcData(NpcNumber).flags.Snd1
-            .Snd2 = NpcData(NpcNumber).flags.Snd2
-            .Snd3 = NpcData(NpcNumber).flags.Snd3
+            .Snd1 = NpcData(npcNumber).flags.Snd1
+            .Snd2 = NpcData(npcNumber).flags.Snd2
+            .Snd3 = NpcData(npcNumber).flags.Snd3
         End With
         
         With .Intervalos
-            .Walk = NpcData(NpcNumber).Intervalos.Walk
-            .Hit = NpcData(NpcNumber).Intervalos.Hit
+            .Walk = NpcData(npcNumber).Intervalos.Walk
+            .Hit = NpcData(npcNumber).Intervalos.Hit
             .MoveAttack = ConstantesBalance.IntMoveAttack
         End With
 
@@ -1387,28 +1402,28 @@ On Error GoTo ErrHandler
         Call .Timers.Initialize(NpcIndex)
         
         If .flags.RespawnOrigPos Then
-            .Orig.Map = NpcData(NpcNumber).Orig.Map
-            .Orig.X = NpcData(NpcNumber).Orig.X
-            .Orig.Y = NpcData(NpcNumber).Orig.Y
+            .Orig.Map = NpcData(npcNumber).Orig.Map
+            .Orig.X = NpcData(npcNumber).Orig.X
+            .Orig.Y = NpcData(npcNumber).Orig.Y
         End If
     
         '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
-        .NroExpresiones = NpcData(NpcNumber).NroExpresiones
+        .NroExpresiones = NpcData(npcNumber).NroExpresiones
         If .NroExpresiones > 0 Then ReDim .Expresiones(1 To .NroExpresiones) As String
         For LoopC = 1 To .NroExpresiones
-            .Expresiones(LoopC) = NpcData(NpcNumber).Expresiones(LoopC)
+            .Expresiones(LoopC) = NpcData(npcNumber).Expresiones(LoopC)
         Next LoopC
         '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
         
-        .MenuIndex = NpcData(NpcNumber).MenuIndex
+        .MenuIndex = NpcData(npcNumber).MenuIndex
         
         'Tipo de items con los que comercia
-        .TipoItems = NpcData(NpcNumber).TipoItems
+        .TipoItems = NpcData(npcNumber).TipoItems
         
-        .Ciudad = NpcData(NpcNumber).Ciudad
-        .level = NpcData(NpcNumber).level
-        .OffsetReducedExp = NpcData(NpcNumber).OffsetReducedExp
-        .OffsetModificator = NpcData(NpcNumber).OffsetModificator
+        .Ciudad = NpcData(npcNumber).Ciudad
+        .level = NpcData(npcNumber).level
+        .OffsetReducedExp = NpcData(npcNumber).OffsetReducedExp
+        .OffsetModificator = NpcData(npcNumber).OffsetModificator
     End With
     
     'Update contadores de NPCs
