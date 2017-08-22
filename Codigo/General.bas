@@ -357,6 +357,13 @@ On Error Resume Next
     ' Home distance
     Call generateMatrix
     
+    'Init the protocol
+#If SeguridadAlkon Then
+    Call ProtocolPackets.InitProtocol
+#Else
+    Call Protocol.InitProtocol
+#End If
+
     ' Connections
     Call ResetUsersConnections
     
@@ -2416,7 +2423,7 @@ On Error GoTo ErrHandler
                         .ExtraBody(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "ExtraBody" & LoopC))
                     Next LoopC
                 End If
-                
+         
                 .flags.AguaValida = Val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
                 .flags.TierraInvalida = Val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
                 .flags.Faccion = Val(Leer.GetValue("NPC" & NpcNumber, "Faccion"))

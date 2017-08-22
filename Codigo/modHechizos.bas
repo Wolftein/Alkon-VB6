@@ -1107,8 +1107,15 @@ With UserList(UserIndex)
         
         ' La invoco cerca mio
         If PetIndex > 0 Then
-            If Not WarpMascota(UserIndex, PetIndex) Then Exit Sub
+            If Not WarpMascota(UserIndex, PetIndex) Then
+                HechizoCasteado = False
+                Exit Sub
+            End If
             Call SubirSkill(UserIndex, eSkill.Domar, True)
+        Else
+            Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota cerca para invocar. Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO)
+            HechizoCasteado = False
+            Exit Sub
         End If
         
     ' Invocacion normal

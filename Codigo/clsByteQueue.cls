@@ -999,15 +999,12 @@ Public Function ReadBlock(ByRef block() As Byte, ByVal dataLength As Long) As Lo
 'Reads a byte array from the queue and removes it
 '***************************************************
     'Read the data and remove it
-On Error GoTo ErrHandler
   
     If dataLength > 0 Then _
         ReadBlock = RemoveData(ReadData(block(), dataLength))
   
   Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadBlock de clsByteQueue.cls")
+
 End Function
 
 ''

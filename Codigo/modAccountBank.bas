@@ -356,8 +356,9 @@ On Error GoTo ErrHandler
             ObjIndex = .Object(Slot).ObjIndex
             If ObjIndex > 0 Then
                 Amount = .Object(Slot).Amount
+                CanUse = General.checkCanUseItem(UserIndex, ObjIndex)
             End If
-            CanUse = General.checkCanUseItem(UserIndex, ObjIndex)
+            
             Call WriteChangeAccBankSlot(UserIndex, Slot, ObjIndex, Amount, CanUse)
         Else
             ' Limpio todos en el cliente
