@@ -1671,7 +1671,7 @@ Set InvComNpc.dropInventory = InvComUsu
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .GrhIndex(I), _
+                    .Amount(I), .Equipped(I), .grhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
@@ -1683,7 +1683,7 @@ Set InvComNpc.dropInventory = InvComUsu
         If NPCInventory(I).ObjIndex <> 0 Then
             With NPCInventory(I)
                 Call InvComNpc.SetItem(I, .ObjIndex, _
-                    .Amount, 0, .GrhIndex, _
+                    .Amount, 0, .grhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0, .canUse)
             End With
@@ -1724,13 +1724,13 @@ On Error GoTo ErrHandler
     Call InvBanco(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, InvBanco(1))
 
-    Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call InvBanco(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .GrhIndex(I), _
+                .Amount(I), .Equipped(I), .grhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
@@ -1739,7 +1739,7 @@ On Error GoTo ErrHandler
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With UserBancoInventory(I)
             Call InvBanco(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .GrhIndex, _
+                .Amount, .Equipped, .grhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .canUse)
         End With
@@ -1805,7 +1805,7 @@ On Error GoTo ErrHandler
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .GrhIndex(I), _
+                    .Amount(I), .Equipped(I), .grhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
@@ -2472,25 +2472,25 @@ On Error GoTo ErrHandler
     Call incomingData.ReadByte
     
     'Remove char from old position
-    If MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex Then
-        MapData(UserPos.x, UserPos.y).CharIndex = 0
+    If MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex Then
+        MapData(UserPos.X, UserPos.Y).CharIndex = 0
     End If
     
     'Set new pos
-    UserPos.x = incomingData.ReadByte()
-    UserPos.y = incomingData.ReadByte()
+    UserPos.X = incomingData.ReadByte()
+    UserPos.Y = incomingData.ReadByte()
     
     'Set char
-    MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex
+    MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex
     charlist(UserCharIndex).Pos = UserPos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
                 
     'Update pos label
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
   
   Exit Sub
   
@@ -2942,11 +2942,11 @@ On Error GoTo ErrHandler
     UserPos = charlist(UserCharIndex).Pos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
 
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
   
   Exit Sub
   
@@ -2981,8 +2981,8 @@ On Error GoTo ErrHandler
     Dim Body As Integer
     Dim Head As Integer
     Dim Heading As E_Heading
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     Dim weapon As Integer
     Dim shield As Integer
     Dim helmet As Integer
@@ -2994,8 +2994,8 @@ On Error GoTo ErrHandler
     Body = buffer.ReadInteger()
     Head = buffer.ReadInteger()
     Heading = buffer.ReadByte()
-    x = buffer.ReadByte()
-    y = buffer.ReadByte()
+    X = buffer.ReadByte()
+    Y = buffer.ReadByte()
     weapon = buffer.ReadInteger()
     shield = buffer.ReadInteger()
     helmet = buffer.ReadInteger()
@@ -3045,7 +3045,7 @@ On Error GoTo ErrHandler
     End With
     Call incomingData.CopyBuffer(buffer)
     
-    Call MakeChar(CharIndex, Body, Head, Heading, x, y, weapon, shield, helmet)
+    Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
     
     Call RefreshAllChars
     
@@ -3149,12 +3149,12 @@ On Error GoTo ErrHandler
     Call incomingData.ReadByte
     
     Dim CharIndex As Integer
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
     CharIndex = incomingData.ReadInteger()
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
     
     With charlist(CharIndex)
         If .fx(0).FxIndex >= 40 And .fx(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
@@ -3167,7 +3167,7 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    Call MoveCharbyPos(CharIndex, x, y)
+    Call MoveCharbyPos(CharIndex, X, Y)
     
     Call RefreshAllChars
   
@@ -3306,30 +3306,30 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     Dim Luminous As Byte
     Dim OffsetX As Integer
     Dim OffsetY As Integer
-    Dim LightSize As Integer
-    Dim GrhIndex As Integer
+    Dim lightSize As Integer
+    Dim grhIndex As Integer
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
-    GrhIndex = incomingData.ReadInteger()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
+    grhIndex = incomingData.ReadInteger()
     Luminous = incomingData.ReadByte()
     OffsetX = incomingData.ReadInteger()
     OffsetY = incomingData.ReadInteger()
-    LightSize = incomingData.ReadInteger()
+    lightSize = incomingData.ReadInteger()
     
-    With MapData(x, y)
-        .ObjGrh.GrhIndex = GrhIndex
+    With MapData(X, Y)
+        .ObjGrh.grhIndex = grhIndex
         .OBJInfo.Luminous = Luminous
         .OBJInfo.LightOffsetX = OffsetX
         .OBJInfo.LightOffsetY = OffsetY
-        .OBJInfo.LightSize = LightSize
+        .OBJInfo.lightSize = lightSize
         
-        Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
+        Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
     End With
 
   
@@ -3358,12 +3358,12 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
-    MapData(x, y).ObjGrh.GrhIndex = 0
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
+    MapData(X, Y).ObjGrh.grhIndex = 0
   
   Exit Sub
   
@@ -3390,16 +3390,16 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
     
     If incomingData.ReadBoolean() Then
-        MapData(x, y).Blocked = 1
+        MapData(X, Y).Blocked = 1
     Else
-        MapData(x, y).Blocked = 0
+        MapData(X, Y).Blocked = 0
     End If
   
   Exit Sub
@@ -3576,13 +3576,13 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
         
-    Call CambioDeArea(x, y)
+    Call CambioDeArea(X, Y)
   
   Exit Sub
   
@@ -3626,11 +3626,11 @@ On Error GoTo ErrHandler
   
     Call incomingData.ReadByte
     
-    If Not InMapBounds(UserPos.x, UserPos.y) Then Exit Sub
+    If Not InMapBounds(UserPos.X, UserPos.Y) Then Exit Sub
     
-    bTecho = (MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4)
+    bTecho = (MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4)
     If bRain Then
         If bLluvia(UserMap) Then
             'Stop playing the rain sound
@@ -3878,7 +3878,7 @@ On Error GoTo ErrHandler
     Dim OldName As String
     Dim Amount As Integer
     Dim Equipped As Boolean
-    Dim GrhIndex As Integer
+    Dim grhIndex As Integer
     Dim OBJType As Byte
     Dim MaxHit As Integer
     Dim MinHit As Integer
@@ -3921,7 +3921,7 @@ On Error GoTo ErrHandler
             
             With clsObjs
                 Name = .GetValue(sMain, "Name")
-                GrhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
+                grhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
                 OBJType = CInt(Val(.GetValue(sMain, "OBJType")))
                 MaxHit = CInt(Val(.GetValue(sMain, "MaxHit")))
                 MinHit = CInt(Val(.GetValue(sMain, "MinHit")))
@@ -3990,7 +3990,7 @@ On Error GoTo ErrHandler
         OldName = Inventario.ItemName(slot)
         oldObjIndex = Inventario.ObjIndex(slot)
         
-        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
             MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -4002,7 +4002,7 @@ On Error GoTo ErrHandler
         End If
 
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
@@ -4160,7 +4160,7 @@ On Error GoTo ErrHandler
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -4171,7 +4171,7 @@ On Error GoTo ErrHandler
             
             If Comerciando Then
                 Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
-                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
             End If
@@ -4220,7 +4220,7 @@ On Error GoTo ErrHandler
         .ObjIndex = buffer.ReadInteger()
         .Name = buffer.ReadASCIIString()
         .Amount = buffer.ReadInteger()
-        .GrhIndex = buffer.ReadInteger()
+        .grhIndex = buffer.ReadInteger()
         .OBJType = buffer.ReadByte()
     
         ' Update old obj
@@ -4372,7 +4372,7 @@ On Error GoTo ErrHandler
         With ArmasHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4434,7 +4434,7 @@ On Error GoTo ErrHandler
         With ArmadurasHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4498,7 +4498,7 @@ On Error GoTo ErrHandler
         With ObjCarpintero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4730,7 +4730,7 @@ On Error GoTo ErrHandler
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
             .Valor = Price
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -4742,7 +4742,7 @@ On Error GoTo ErrHandler
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
                 If .ObjIndex <> InvComNpc.ObjIndex(slot) Then
                     Call InvComNpc.SetItem(slot, .ObjIndex, _
-                        .Amount, 0, .GrhIndex, _
+                        .Amount, 0, .grhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .canUse)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
@@ -5785,7 +5785,7 @@ On Error GoTo ErrHandler
             If Inventario.ObjIndex(I) <> InvComUsu.ObjIndex(I) Then
                 With Inventario
                     Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .GrhIndex(I), _
+                        .Amount(I), .Equipped(I), .grhIndex(I), _
                         .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                         .Valor(I), .ItemName(I), 0, .canUse(I))
                 End With
@@ -5801,7 +5801,7 @@ On Error GoTo ErrHandler
             If NPCInventory(I).ObjIndex <> InvComNpc.ObjIndex(I) Then
                 With NPCInventory(I)
                     Call InvComNpc.SetItem(I, .ObjIndex, _
-                        .Amount, 0, .GrhIndex, _
+                        .Amount, 0, .grhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .canUse)
                 End With
@@ -5839,7 +5839,7 @@ On Error GoTo ErrHandler
         For I = 1 To Inventario.MaxObjs
             With Inventario
                 Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
-                    .Equipped(I), .GrhIndex(I), .OBJType(I), .MaxHit(I), _
+                    .Equipped(I), .grhIndex(I), .OBJType(I), .MaxHit(I), _
                     .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         Next I
@@ -7278,7 +7278,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, x As Byte, y As Byte)
+Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7291,8 +7291,8 @@ On Error GoTo ErrHandler
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -7355,7 +7355,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteLeftClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7366,8 +7366,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.LeftClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -7383,7 +7383,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteRightClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 15/05/2011
@@ -7394,8 +7394,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.RightClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -7411,7 +7411,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDoubleClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteDoubleClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7422,8 +7422,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.DoubleClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -7587,7 +7587,7 @@ End Sub
 ' @param    skill The skill which the user attempts to use.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWorkLeftClick(ByVal x As Byte, ByVal y As Byte, ByVal Skill As eSkill)
+Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As eSkill)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7598,8 +7598,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.WorkLeftClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
         
         Call .WriteByte(Skill)
     End With
@@ -10093,7 +10093,7 @@ End Sub
 ' @param    y The y position in the map to which to waro the character.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -10111,8 +10111,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -11192,7 +11192,7 @@ End Sub
 ' @param    y The position in the y axis to which the teleport will lead.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte, Optional ByVal Radio As Byte = 0)
+Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Radio As Byte = 0)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -11206,8 +11206,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
         
         Call .WriteByte(Radio)
     End With
@@ -11328,7 +11328,7 @@ End Sub
 ' @param    y       The position in the y axis in which to play the given wave.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -11344,8 +11344,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -13551,7 +13551,7 @@ End Sub
 ' @param    Y           The y pos where the king is settled.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 29/10/2010
@@ -13563,8 +13563,8 @@ On Error GoTo ErrHandler
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreatePretorianClan)
         Call .WriteInteger(Map)
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -14646,7 +14646,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_PermitedClass de Protocol.bas")
 End Sub
 
-Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 01/06/2012
@@ -14665,8 +14665,8 @@ On Error GoTo ErrHandler
         Call .WriteByte(EditOption)
         
         Call .WriteInteger(Map)
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -14798,21 +14798,21 @@ On Error GoTo ErrHandler
     
         ' Maps
         .WaitingMap.Map = buffer.ReadInteger
-        .WaitingMap.x = buffer.ReadByte
-        .WaitingMap.y = buffer.ReadByte
+        .WaitingMap.X = buffer.ReadByte
+        .WaitingMap.Y = buffer.ReadByte
         
         .FinalMap.Map = buffer.ReadInteger
-        .FinalMap.x = buffer.ReadByte
-        .FinalMap.y = buffer.ReadByte
+        .FinalMap.X = buffer.ReadByte
+        .FinalMap.Y = buffer.ReadByte
         
         For lTemp = 1 To MAX_ARENAS
             .Arenas(lTemp).Map = buffer.ReadInteger
             
-            .Arenas(lTemp).UserPos1.x = buffer.ReadByte
-            .Arenas(lTemp).UserPos1.x = buffer.ReadByte
+            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
             
-            .Arenas(lTemp).UserPos2.x = buffer.ReadByte
-            .Arenas(lTemp).UserPos2.x = buffer.ReadByte
+            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
         Next lTemp
     End With
     
@@ -15823,7 +15823,7 @@ On Error GoTo ErrHandler
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -15834,7 +15834,7 @@ On Error GoTo ErrHandler
             
             If Comerciando Then
                 Call AccBank(0).SetItem(slot, .ObjIndex, .Amount, _
-                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call AccBank(0).RaiseUpdateSlotInfoEvent(0)
             End If
@@ -15868,13 +15868,13 @@ On Error GoTo ErrHandler
     Call AccBank(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, AccBank(1))
 
-    Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call AccBank(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .GrhIndex(I), _
+                .Amount(I), .Equipped(I), .grhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
@@ -15883,7 +15883,7 @@ On Error GoTo ErrHandler
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With AccBankInventory(I)
             Call AccBank(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .GrhIndex, _
+                .Amount, .Equipped, .grhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .canUse)
         End With
@@ -16555,7 +16555,11 @@ On Error GoTo ErrHandler
         End If
         
     Next I
-
+    
+    If Not HasPets Then
+        PetSelectedIndex = 0
+    End If
+    
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendFriend de Protocol.bas")
@@ -16822,7 +16826,7 @@ On Error GoTo ErrHandler
         With UpgradeHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -16885,7 +16889,7 @@ On Error GoTo ErrHandler
         With UpgradeCarpintero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)

@@ -1,94 +1,105 @@
 VERSION 5.00
 Begin VB.Form frmMascotas 
-   BorderStyle     =   1  'Fixed Single
+   Appearance      =   0  'Flat
+   BackColor       =   &H00000000&
+   BorderStyle     =   0  'None
    Caption         =   "Mascotas"
-   ClientHeight    =   4755
-   ClientLeft      =   45
-   ClientTop       =   390
-   ClientWidth     =   7095
+   ClientHeight    =   3840
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   5760
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   4755
-   ScaleWidth      =   7095
+   ScaleHeight     =   3840
+   ScaleWidth      =   5760
+   ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.Timer tmInv 
       Interval        =   120
-      Left            =   6240
-      Top             =   3720
-   End
-   Begin VB.PictureBox picMascota3 
-      Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
-      ForeColor       =   &H80000008&
-      Height          =   1535
-      Left            =   4920
-      ScaleHeight     =   1500
-      ScaleWidth      =   1500
-      TabIndex        =   4
-      Top             =   840
-      Width           =   1535
-   End
-   Begin VB.PictureBox picMascota2 
-      Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
-      ForeColor       =   &H80000008&
-      Height          =   1535
-      Left            =   2880
-      ScaleHeight     =   1500
-      ScaleWidth      =   1500
-      TabIndex        =   3
-      Top             =   840
-      Width           =   1535
+      Left            =   5160
+      Top             =   3240
    End
    Begin VB.PictureBox picMascota1 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
-      ForeColor       =   &H80000008&
-      Height          =   1530
-      Left            =   720
-      ScaleHeight     =   1500
-      ScaleWidth      =   1500
+      BorderStyle     =   0  'None
+      ForeColor       =   &H00FFFFFF&
+      Height          =   1190
+      Left            =   625
+      ScaleHeight     =   1185
+      ScaleWidth      =   1185
       TabIndex        =   2
-      Top             =   840
-      Width           =   1530
+      Top             =   628
+      Width           =   1190
    End
-   Begin VB.CommandButton Command1 
-      Caption         =   "Liberar"
-      Height          =   495
-      Left            =   1800
+   Begin VB.PictureBox picMascota2 
+      Appearance      =   0  'Flat
+      AutoRedraw      =   -1  'True
+      BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H80000008&
+      Height          =   1190
+      Left            =   2310
+      ScaleHeight     =   1185
+      ScaleWidth      =   1185
       TabIndex        =   1
-      Top             =   3600
-      Width           =   1695
+      Top             =   628
+      Width           =   1190
    End
-   Begin VB.CommandButton cmdSeleccionar 
-      Caption         =   "Seleccionar"
-      Height          =   495
-      Left            =   3600
+   Begin VB.PictureBox picMascota3 
+      Appearance      =   0  'Flat
+      AutoRedraw      =   -1  'True
+      BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H80000008&
+      Height          =   1190
+      Left            =   3995
+      ScaleHeight     =   1185
+      ScaleWidth      =   1185
       TabIndex        =   0
-      Top             =   3600
-      Width           =   1575
+      Top             =   628
+      Width           =   1190
+   End
+   Begin VB.Image imgBox 
+      Height          =   1500
+      Index           =   3
+      Left            =   3840
+      Top             =   480
+      Width           =   1500
+   End
+   Begin VB.Image imgBox 
+      Height          =   1500
+      Index           =   2
+      Left            =   2160
+      Top             =   480
+      Width           =   1500
+   End
+   Begin VB.Image imgBox 
+      Height          =   1500
+      Index           =   1
+      Left            =   480
+      Top             =   480
+      Width           =   1500
    End
    Begin VB.Image imgSeleccionar 
-      Height          =   375
-      Left            =   3720
-      Top             =   2880
-      Width           =   1575
+      Height          =   660
+      Left            =   3000
+      Top             =   2400
+      Width           =   1425
    End
    Begin VB.Image imgCerrar 
       Height          =   255
-      Left            =   6720
+      Left            =   5385
       Top             =   120
       Width           =   255
    End
    Begin VB.Image imgLiberar 
-      Height          =   375
-      Left            =   1800
-      Top             =   2880
-      Width           =   1575
+      Height          =   660
+      Left            =   1200
+      Top             =   2400
+      Width           =   1425
    End
 End
 Attribute VB_Name = "frmMascotas"
@@ -98,11 +109,14 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
-Private PetIndex As Byte
 Private clsFormulario As clsFormMovementManager
 Private cBotonCerrar As clsGraphicalButton
 Private cBotonLiberar As clsGraphicalButton
 Private cBotonSeleccionar As clsGraphicalButton
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
 
 Private Sub Form_Initialize()
 
@@ -183,8 +197,9 @@ On Error GoTo ErrHandler
     '
     '    ' Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
     'Next I
-   
+    
     Call LoadButtons
+    Call SelectBox(PetSelectedIndex)
   
   Exit Sub
   
@@ -204,10 +219,18 @@ On Error GoTo ErrHandler
     Set cBotonSeleccionar = New clsGraphicalButton
     
     'Set LastButtonPressed = New clsGraphicalButton
+    
+    Me.Picture = LoadPicture(GrhPath & "VentanaMascotas.jpg")
 
-    'Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarForm.jpg", GrhPath & "BotonCerrarFormRollover.jpg", GrhPath & "BotonCerrarFormClick.jpg", Me)
-    'Call cBotonLiberar.Initialize(imgLiberar, GrhPath & "BotonMascotasLiberar.jpg", GrhPath & "BotonMascotasLiberarApretado.jpg", GrhPath & "BotonMascotasLiberarApretado.jpg", Me, GrhPath & "BotonMascotasLiberarDisabled.jpg")
-    'Call cBotonSeleccionar.Initialize(imgSeleccionar, GrhPath & "BotonMascotasSeleccionar.jpg", GrhPath & "BotonMascotasSeleccionarApretado.jpg", GrhPath & "BotonMascotasSeleccionarApretado.jpg", Me, GrhPath & "BotonMascotasSeleccionarDisabled.jpg")
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonMascotaSalir.jpg", GrhPath & "BotonMascotaSalirRollover.jpg", GrhPath & "BotonMascotaSalirClick.jpg", Me)
+    Call cBotonLiberar.Initialize(imgLiberar, GrhPath & "BotonMascotasLiberar.jpg", GrhPath & "BotonMascotasLiberarRollover.jpg", GrhPath & "BotonMascotasLiberarClick.jpg", Me, GrhPath & "BotonMascotasLiberarDisabled.jpg")
+    Call cBotonSeleccionar.Initialize(imgSeleccionar, GrhPath & "BotonMascotasSeleccionar.jpg", GrhPath & "BotonMascotasSeleccionarRollover.jpg", GrhPath & "BotonMascotasSeleccionarClick.jpg", Me, GrhPath & "BotonMascotasSeleccionarDisabled.jpg")
+    
+    'Call cMascotaBox1.Initialize(imgBox1, GrhPath & "CajaMascota.jpg", GrhPath & "CajaMascotaRollover.jpg", GrhPath & "CajaMascotaClick.jpg", Me, GrhPath & "CajaMascotaDisabled.jpg")
+    'Call cMascotaBox2.Initialize(imgBox2, GrhPath & "CajaMascota.jpg", GrhPath & "CajaMascotaRollover.jpg", GrhPath & "CajaMascotaClick.jpg", Me, GrhPath & "CajaMascotaDisabled.jpg")
+    'Call cMascotaBox3.Initialize(imgBox3, GrhPath & "CajaMascota.jpg", GrhPath & "CajaMascotaRollover.jpg", GrhPath & "CajaMascotaClick.jpg", Me, GrhPath & "CajaMascotaDisabled.jpg")
+    
+    
   
   Exit Sub
   
@@ -219,7 +242,6 @@ Public Sub InitializePetContainer(ByRef pBox As pictureBox)
     Set InvPets(1) = New clsGraphicalInventory
     Call InvPets(1).Initialize(Mod_SimpleRender.simpleRenderFactory, pBox, 1, , , , , , False)
 End Sub
-
 
 
 Private Sub imgCerrar_Click()
@@ -239,16 +261,46 @@ ErrHandler:
 End Sub
 
 Private Sub imgLiberar_Click()
-    Call WriteReleasePet(PetIndex)
+    Call WriteReleasePet(PetSelectedIndex)
 End Sub
 
 Private Sub imgSeleccionar_Click()
-    Call WriteSelectPet(PetIndex)
+    Call WriteSelectPet(PetSelectedIndex)
 End Sub
 
-'Private Sub picMascota_Click(Index As Integer)
-'    PetIndex = Index + 1
-'End Sub
+Private Sub picMascota1_Click()
+    PetSelectedIndex = 1
+    Call SelectBox(PetSelectedIndex)
+End Sub
+
+Private Sub picMascota2_Click()
+    PetSelectedIndex = 2
+    Call SelectBox(PetSelectedIndex)
+End Sub
+
+Private Sub picMascota3_Click()
+    PetSelectedIndex = 3
+    Call SelectBox(PetSelectedIndex)
+End Sub
+
+Private Sub SelectBox(ByVal element As Byte)
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    Dim I As Integer
+    For I = 1 To 3
+        If I = element Then
+            imgBox(I).Picture = LoadPicture(GrhPath & "CajaMascotaClick.jpg")
+        Else
+            imgBox(I).Picture = LoadPicture(GrhPath & "CajaMascota.jpg")
+        End If
+    Next I
+End Sub
+
+Public Sub RefreshBoxes()
+    Call SelectBox(PetSelectedIndex)
+End Sub
+
 Private Sub tmInv_Timer()
     Call InvPets(1).DrawInventory
     Call InvPets(2).DrawInventory
