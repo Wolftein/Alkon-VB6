@@ -274,22 +274,22 @@ Begin VB.Form frmCraft
       MaxLength       =   5
       TabIndex        =   0
       Text            =   "1"
-      Top             =   2220
+      Top             =   2265
       Width           =   1290
    End
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
       Interval        =   120
-      Left            =   7320
-      Top             =   5160
+      Left            =   7680
+      Top             =   6480
    End
    Begin VB.Label lblSkills 
       BackStyle       =   0  'Transparent
       ForeColor       =   &H00FFFFFF&
       Height          =   495
-      Left            =   3600
+      Left            =   4230
       TabIndex        =   26
-      Top             =   5160
+      Top             =   5085
       Width           =   3615
    End
    Begin VB.Image imgMarcoItem 
@@ -302,13 +302,13 @@ Begin VB.Form frmCraft
    End
    Begin VB.Label lblItem 
       Appearance      =   0  'Flat
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
          Charset         =   0
-         Weight          =   700
+         Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
@@ -316,11 +316,11 @@ Begin VB.Form frmCraft
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   6
-      Left            =   1170
+      Left            =   1140
       TabIndex        =   25
-      Top             =   6240
+      Top             =   6345
       Visible         =   0   'False
-      Width           =   1575
+      Width           =   2580
    End
    Begin VB.Image imgMarcoItem 
       Height          =   570
@@ -332,13 +332,13 @@ Begin VB.Form frmCraft
    End
    Begin VB.Label lblItem 
       Appearance      =   0  'Flat
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
          Charset         =   0
-         Weight          =   700
+         Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
@@ -346,11 +346,11 @@ Begin VB.Form frmCraft
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   5
-      Left            =   1170
+      Left            =   1140
       TabIndex        =   23
-      Top             =   5400
+      Top             =   5505
       Visible         =   0   'False
-      Width           =   1575
+      Width           =   2580
    End
    Begin VB.Label lblSelItem 
       Alignment       =   2  'Center
@@ -366,13 +366,13 @@ Begin VB.Form frmCraft
    End
    Begin VB.Label lblItem 
       Appearance      =   0  'Flat
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
          Charset         =   0
-         Weight          =   700
+         Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
@@ -380,21 +380,21 @@ Begin VB.Form frmCraft
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   4
-      Left            =   1200
+      Left            =   1140
       TabIndex        =   20
-      Top             =   4560
+      Top             =   4665
       Visible         =   0   'False
-      Width           =   1575
+      Width           =   2580
    End
    Begin VB.Label lblItem 
       Appearance      =   0  'Flat
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
          Charset         =   0
-         Weight          =   700
+         Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
@@ -402,21 +402,21 @@ Begin VB.Form frmCraft
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   3
-      Left            =   1200
+      Left            =   1140
       TabIndex        =   19
-      Top             =   3840
+      Top             =   3885
       Visible         =   0   'False
-      Width           =   1575
+      Width           =   2580
    End
    Begin VB.Label lblItem 
       Appearance      =   0  'Flat
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
          Charset         =   0
-         Weight          =   700
+         Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
@@ -424,21 +424,21 @@ Begin VB.Form frmCraft
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   2
-      Left            =   1200
+      Left            =   1140
       TabIndex        =   18
-      Top             =   3000
+      Top             =   3090
       Visible         =   0   'False
-      Width           =   1575
+      Width           =   2580
    End
    Begin VB.Label lblItem 
       Appearance      =   0  'Flat
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
          Charset         =   0
-         Weight          =   700
+         Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
@@ -446,21 +446,21 @@ Begin VB.Form frmCraft
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   1
-      Left            =   1200
+      Left            =   1140
       TabIndex        =   17
-      Top             =   2160
+      Top             =   2295
       Visible         =   0   'False
-      Width           =   1575
+      Width           =   2580
    End
    Begin VB.Label lblItem 
       Appearance      =   0  'Flat
-      BackColor       =   &H80000005&
+      BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
          Charset         =   0
-         Weight          =   700
+         Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
@@ -468,11 +468,11 @@ Begin VB.Form frmCraft
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   0
-      Left            =   1200
+      Left            =   1140
       TabIndex        =   16
-      Top             =   1560
+      Top             =   1500
       Visible         =   0   'False
-      Width           =   1575
+      Width           =   2580
    End
    Begin VB.Image imgMarcoItem 
       Height          =   570
@@ -496,8 +496,8 @@ Begin VB.Form frmCraft
    End
    Begin VB.Image picConstruir 
       Height          =   420
-      Left            =   4680
-      Top             =   6000
+      Left            =   5280
+      Top             =   6120
       Width           =   1710
    End
    Begin VB.Image imgMarcoItem 
@@ -512,7 +512,7 @@ Begin VB.Form frmCraft
       Height          =   225
       Left            =   7245
       MousePointer    =   99  'Custom
-      Top             =   4260
+      Top             =   3420
       Width           =   225
    End
    Begin VB.Image imgCerrar 
@@ -848,14 +848,14 @@ ErrHandler:
 End Sub
 
 
-Private Sub RenderItem(ByRef pic As pictureBox, ByVal grhIndex As Long)
+Private Sub RenderItem(ByRef pic As pictureBox, ByVal GrhIndex As Long)
 On Error GoTo ErrHandler
   
     
     Dim SR As RECT
     Dim DR As RECT
 
-    With GrhData(grhIndex)
+    With GrhData(GrhIndex)
         SR.Left = .sX
         SR.Top = .sY
         SR.Right = SR.Left + .pixelWidth
@@ -901,8 +901,8 @@ On Error GoTo ErrHandler
 
     If 1 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(1).SetItem(1, CraftList(1 + Inicio).ObjIndex, 0, 0, CraftList(1 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(1 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(1 + Inicio).grhIndex)
+        Call InvCraftItem(1).SetItem(1, CraftList(1 + Inicio).ObjIndex, 0, 0, CraftList(1 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(1 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(1 + Inicio).GrhIndex)
         picItem1.ToolTipText = CraftList(1 + Inicio).Name
         lblItem(0).Caption = CraftList(1 + Inicio).Name
         picItem1.Visible = True
@@ -911,8 +911,8 @@ On Error GoTo ErrHandler
     End If
     If 2 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(2).SetItem(1, CraftList(2 + Inicio).ObjIndex, 0, 0, CraftList(2 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(2 + Inicio).Name, 1)
-        Call RenderItem(picItem2, CraftList(2 + Inicio).grhIndex)
+        Call InvCraftItem(2).SetItem(1, CraftList(2 + Inicio).ObjIndex, 0, 0, CraftList(2 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(2 + Inicio).Name, 1)
+        Call RenderItem(picItem2, CraftList(2 + Inicio).GrhIndex)
         picItem2.ToolTipText = CraftList(2 + Inicio).Name
         lblItem(1).Caption = CraftList(2 + Inicio).Name
         picItem2.Visible = True
@@ -921,8 +921,8 @@ On Error GoTo ErrHandler
     End If
     If 3 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(3).SetItem(1, CraftList(3 + Inicio).ObjIndex, 0, 0, CraftList(3 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(3 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(3 + Inicio).grhIndex)
+        Call InvCraftItem(3).SetItem(1, CraftList(3 + Inicio).ObjIndex, 0, 0, CraftList(3 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(3 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(3 + Inicio).GrhIndex)
         picItem3.ToolTipText = CraftList(3 + Inicio).Name
         lblItem(2).Caption = CraftList(3 + Inicio).Name
         picItem3.Visible = True
@@ -931,8 +931,8 @@ On Error GoTo ErrHandler
     End If
     If 4 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(4).SetItem(1, CraftList(4 + Inicio).ObjIndex, 0, 0, CraftList(4 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(4 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(4 + Inicio).grhIndex)
+        Call InvCraftItem(4).SetItem(1, CraftList(4 + Inicio).ObjIndex, 0, 0, CraftList(4 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(4 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(4 + Inicio).GrhIndex)
         picItem4.ToolTipText = CraftList(4 + Inicio).Name
         lblItem(3).Caption = CraftList(4 + Inicio).Name
         picItem4.Visible = True
@@ -941,8 +941,8 @@ On Error GoTo ErrHandler
     End If
     If 5 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(5).SetItem(1, CraftList(5 + Inicio).ObjIndex, 0, 0, CraftList(5 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(5 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(5 + Inicio).grhIndex)
+        Call InvCraftItem(5).SetItem(1, CraftList(5 + Inicio).ObjIndex, 0, 0, CraftList(5 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(5 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(5 + Inicio).GrhIndex)
         picItem5.ToolTipText = CraftList(5 + Inicio).Name
         lblItem(4).Caption = CraftList(5 + Inicio).Name
         picItem5.Visible = True
@@ -951,8 +951,8 @@ On Error GoTo ErrHandler
     End If
     If 6 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(6).SetItem(1, CraftList(6 + Inicio).ObjIndex, 0, 0, CraftList(6 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(6 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(6 + Inicio).grhIndex)
+        Call InvCraftItem(6).SetItem(1, CraftList(6 + Inicio).ObjIndex, 0, 0, CraftList(6 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(6 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(6 + Inicio).GrhIndex)
         picItem6.ToolTipText = CraftList(6 + Inicio).Name
         lblItem(5).Caption = CraftList(6 + Inicio).Name
         picItem6.Visible = True
@@ -961,8 +961,8 @@ On Error GoTo ErrHandler
     End If
     If 7 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(7).SetItem(1, CraftList(7 + Inicio).ObjIndex, 0, 0, CraftList(7 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(7 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(7 + Inicio).grhIndex)
+        Call InvCraftItem(7).SetItem(1, CraftList(7 + Inicio).ObjIndex, 0, 0, CraftList(7 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(7 + Inicio).Name, 1)
+        Call RenderItem(picItem1, CraftList(7 + Inicio).GrhIndex)
         picItem7.ToolTipText = CraftList(7 + Inicio).Name
         lblItem(6).Caption = CraftList(7 + Inicio).Name
         picItem7.Visible = True
@@ -1000,8 +1000,8 @@ On Error GoTo ErrHandler
     
     NumItems = UBound(CraftList(SelItem).CraftItem)
     
-    Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
-    Call RenderItem(picSelItem, CraftList(SelItem).grhIndex)
+    Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
+    Call RenderItem(picSelItem, CraftList(SelItem).GrhIndex)
     picSelItem.ToolTipText = CraftList(SelItem).Name
     lblSelItem.Caption = CraftList(SelItem).Name
   
@@ -1112,6 +1112,7 @@ End Sub
 Private Sub imgTab3_Click()
     Call TabClick(3)
 End Sub
+
 
 Private Sub picCheckBox_Click()
     
