@@ -1020,6 +1020,9 @@ On Error GoTo ErrHandler
                 ' Set the last tamed npc
                 .flags.LastTamedPet = Npclist(NpcIndex).Numero
                 
+                ' Send the list of pets to the client.
+                Call WriteSendPetList(UserIndex)
+                
                 ' Es zona segura?
                 CanStay = (MapInfo(.Pos.Map).Pk = True)
                 
@@ -1036,6 +1039,7 @@ On Error GoTo ErrHandler
                 End If
                 
                 Call SubirSkill(UserIndex, eSkill.Domar, True)
+                
         
             Else
                 If Not .flags.UltimoMensaje = 5 Then

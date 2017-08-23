@@ -226,6 +226,7 @@ Private Enum ServerPacketID
     BlacksmithUpgrades
     CarpenterUpgrades
     SendPetSelection
+    SendPetList
     
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -18061,7 +18062,7 @@ End Sub
 Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
-                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, Optional ByVal npcNumber As Integer = 0)
+                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, Optional ByVal NpcNumber As Integer = 0)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 17/09/14
@@ -18072,7 +18073,7 @@ On Error GoTo ErrHandler
     Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed( _
         PrepareMessageCharacterCreate( _
             body, head, heading, CharIndex, X, Y, weapon, shield, FX, FXLoops, _
-            helmet, Name, NickColor, Privileges, bHostile, bMerchant, npcNumber _
+            helmet, Name, NickColor, Privileges, bHostile, bMerchant, NpcNumber _
         ) _
     )
 Exit Sub
@@ -20265,7 +20266,7 @@ ErrHandler:
     End If
 End Sub
 
-Public Sub WriteShowNpcQuestList(ByVal UserIndex As Integer, ByVal npcNumber As Integer)
+Public Sub WriteShowNpcQuestList(ByVal UserIndex As Integer, ByVal NpcNumber As Integer)
 '***************************************************
 'Autor: ZaMa
 'Last modified: 19/05/2012
@@ -20278,7 +20279,7 @@ Public Sub WriteShowNpcQuestList(ByVal UserIndex As Integer, ByVal npcNumber As 
         'ID del paquete
         Call .WriteByte(ServerPacketID.ShowNpcQuestList)
         ' Nro. Npc a mostrar
-        Call .WriteInteger(npcNumber)
+        Call .WriteInteger(NpcNumber)
         
     End With
 Exit Sub
@@ -21036,7 +21037,7 @@ End Function
 Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
-                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, Optional ByVal npcNumber As Integer = 0) As String
+                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, Optional ByVal NpcNumber As Integer = 0) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 17/09/14
@@ -21064,7 +21065,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(Privileges)
         Call .WriteBoolean(bHostile)
         Call .WriteBoolean(bMerchant)
-        Call .WriteInteger(npcNumber)
+        Call .WriteInteger(NpcNumber)
         
         PrepareMessageCharacterCreate = .ReadASCIIStringFixed(.length)
     End With
@@ -25755,6 +25756,34 @@ On Error GoTo ErrHandler
             Else
                 Call .outgoingData.WriteASCIIString("")
                 Call .outgoingData.WriteInteger(0)
+                Call .outgoingData.WriteInteger(0)
+            End If
+        Next I
+        
+    End With
+    
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del Módulo Protocol")
+    End If
+End Sub
+
+Public Sub WriteSendPetList(UserIndex)
+On Error GoTo ErrHandler
+    Dim I As Byte
+    
+    With UserList(UserIndex)
+        Call .outgoingData.WriteByte(ServerPacketID.SendPetList)
+        
+        For I = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasType(I) > 0 Then
+                Call .outgoingData.WriteInteger(Npclist(.MascotasType(I)).Char.body)
+            Else
                 Call .outgoingData.WriteInteger(0)
             End If
         Next I
