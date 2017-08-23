@@ -141,7 +141,7 @@ Begin VB.Form frmAccount
       Left            =   2550
       ScaleHeight     =   84
       ScaleLeft       =   35
-      ScaleMode       =   0  'Usuario
+      ScaleMode       =   0  'User
       ScaleWidth      =   84
       TabIndex        =   0
       Top             =   3150
@@ -330,7 +330,7 @@ Private Sub Form_Deactivate()
     tDraw.Enabled = False
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
   
@@ -428,7 +428,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEntrarPersonaje_Click de frmAccount.frm")
 End Sub
 
-Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
 On Error GoTo ErrHandler
   
     Dim I As Long

@@ -251,8 +251,10 @@ Private Enum ServerPacketID
     
     BlacksmithUpgrades
     CarpenterUpgrades
+        
     SendPetSelection
-    
+    SendPetList
+        
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum
@@ -1108,6 +1110,9 @@ On Error Resume Next
         Case ServerPacketID.CarpenterUpgrades
             Call HandleCarpenterUpgrades
             
+        Case ServerPacketID.SendPetList
+            Call HandleSendPetList
+            
 #If SeguridadAlkon Then
         Case Else
             Call HandleIncomingDataEx
@@ -1567,7 +1572,7 @@ On Error GoTo ErrHandler
     #If UsarWrench = 1 Then
         frmMain.Socket1.Disconnect
     #Else
-        If frmMain.Winsock1.state <> sckClosed Then
+        If frmMain.Winsock1.State <> sckClosed Then
             frmMain.Winsock1.Close
         End If
     #End If
@@ -1657,7 +1662,7 @@ On Error GoTo ErrHandler
     Call InvComUsu.Initialize(Mod_SimpleRender.simpleRenderFactory, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(Mod_SimpleRender.simpleRenderFactory, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.Target, InvComUsu)
+                              eMoveType.target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1666,7 +1671,7 @@ Set InvComNpc.dropInventory = InvComUsu
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .grhIndex(I), _
+                    .Amount(I), .Equipped(I), .GrhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
@@ -1678,7 +1683,7 @@ Set InvComNpc.dropInventory = InvComUsu
         If NPCInventory(I).ObjIndex <> 0 Then
             With NPCInventory(I)
                 Call InvComNpc.SetItem(I, .ObjIndex, _
-                    .Amount, 0, .grhIndex, _
+                    .Amount, 0, .GrhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0, .canUse)
             End With
@@ -1717,7 +1722,7 @@ On Error GoTo ErrHandler
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, InvBanco(1))
+                                eMoveType.target, InvBanco(1))
 
     Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
@@ -1725,7 +1730,7 @@ On Error GoTo ErrHandler
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call InvBanco(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .grhIndex(I), _
+                .Amount(I), .Equipped(I), .GrhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
@@ -1734,7 +1739,7 @@ On Error GoTo ErrHandler
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With UserBancoInventory(I)
             Call InvBanco(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .grhIndex, _
+                .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .canUse)
         End With
@@ -1800,7 +1805,7 @@ On Error GoTo ErrHandler
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .grhIndex(I), _
+                    .Amount(I), .Equipped(I), .GrhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
@@ -2043,7 +2048,7 @@ On Error GoTo ErrHandler
     Else
         
         ' Disable the grayscale
-        If DeathEffect.state <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
+        If DeathEffect.State <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
             Call GoAlive
         End If
     
@@ -3027,7 +3032,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = Log(privs) / Log(2)
+            .priv = log(privs) / log(2)
         Else
             .priv = 0
         End If
@@ -3307,24 +3312,24 @@ On Error GoTo ErrHandler
     Dim OffsetX As Integer
     Dim OffsetY As Integer
     Dim LightSize As Integer
-    Dim grhIndex As Integer
+    Dim GrhIndex As Integer
     
     x = incomingData.ReadByte()
     y = incomingData.ReadByte()
-    grhIndex = incomingData.ReadInteger()
+    GrhIndex = incomingData.ReadInteger()
     Luminous = incomingData.ReadByte()
     OffsetX = incomingData.ReadInteger()
     OffsetY = incomingData.ReadInteger()
     LightSize = incomingData.ReadInteger()
     
     With MapData(x, y)
-        .ObjGrh.grhIndex = grhIndex
+        .ObjGrh.GrhIndex = GrhIndex
         .OBJInfo.Luminous = Luminous
         .OBJInfo.LightOffsetX = OffsetX
         .OBJInfo.LightOffsetY = OffsetY
         .OBJInfo.LightSize = LightSize
         
-        Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
+        Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
     End With
 
   
@@ -3358,7 +3363,7 @@ On Error GoTo ErrHandler
     
     x = incomingData.ReadByte()
     y = incomingData.ReadByte()
-    MapData(x, y).ObjGrh.grhIndex = 0
+    MapData(x, y).ObjGrh.GrhIndex = 0
   
   Exit Sub
   
@@ -3783,7 +3788,7 @@ On Error GoTo ErrHandler
     Else
     
          ' Disable the grayscale
-        If DeathEffect.state <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
+        If DeathEffect.State <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
             Call GoAlive
         End If
     
@@ -3873,7 +3878,7 @@ On Error GoTo ErrHandler
     Dim OldName As String
     Dim Amount As Integer
     Dim Equipped As Boolean
-    Dim grhIndex As Integer
+    Dim GrhIndex As Integer
     Dim OBJType As Byte
     Dim MaxHit As Integer
     Dim MinHit As Integer
@@ -3916,7 +3921,7 @@ On Error GoTo ErrHandler
             
             With clsObjs
                 Name = .GetValue(sMain, "Name")
-                grhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
+                GrhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
                 OBJType = CInt(Val(.GetValue(sMain, "OBJType")))
                 MaxHit = CInt(Val(.GetValue(sMain, "MaxHit")))
                 MinHit = CInt(Val(.GetValue(sMain, "MinHit")))
@@ -3985,7 +3990,7 @@ On Error GoTo ErrHandler
         OldName = Inventario.ItemName(slot)
         oldObjIndex = Inventario.ObjIndex(slot)
         
-        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
             MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -3997,7 +4002,7 @@ On Error GoTo ErrHandler
         End If
 
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
@@ -4155,7 +4160,7 @@ On Error GoTo ErrHandler
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -4166,7 +4171,7 @@ On Error GoTo ErrHandler
             
             If Comerciando Then
                 Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
-                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
             End If
@@ -4215,7 +4220,7 @@ On Error GoTo ErrHandler
         .ObjIndex = buffer.ReadInteger()
         .Name = buffer.ReadASCIIString()
         .Amount = buffer.ReadInteger()
-        .grhIndex = buffer.ReadInteger()
+        .GrhIndex = buffer.ReadInteger()
         .OBJType = buffer.ReadByte()
     
         ' Update old obj
@@ -4367,7 +4372,7 @@ On Error GoTo ErrHandler
         With ArmasHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4429,7 +4434,7 @@ On Error GoTo ErrHandler
         With ArmadurasHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4493,7 +4498,7 @@ On Error GoTo ErrHandler
         With ObjCarpintero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4575,7 +4580,7 @@ On Error GoTo ErrHandler
         frmMain.Socket1.Disconnect
         frmMain.Socket1.Cleanup
 #Else
-        If frmMain.Winsock1.state <> sckClosed Then _
+        If frmMain.Winsock1.State <> sckClosed Then _
             frmMain.Winsock1.Close
 #End If
     End If
@@ -4725,7 +4730,7 @@ On Error GoTo ErrHandler
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
             .Valor = Price
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -4737,7 +4742,7 @@ On Error GoTo ErrHandler
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
                 If .ObjIndex <> InvComNpc.ObjIndex(slot) Then
                     Call InvComNpc.SetItem(slot, .ObjIndex, _
-                        .Amount, 0, .grhIndex, _
+                        .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .canUse)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
@@ -5780,7 +5785,7 @@ On Error GoTo ErrHandler
             If Inventario.ObjIndex(I) <> InvComUsu.ObjIndex(I) Then
                 With Inventario
                     Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .grhIndex(I), _
+                        .Amount(I), .Equipped(I), .GrhIndex(I), _
                         .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                         .Valor(I), .ItemName(I), 0, .canUse(I))
                 End With
@@ -5796,7 +5801,7 @@ On Error GoTo ErrHandler
             If NPCInventory(I).ObjIndex <> InvComNpc.ObjIndex(I) Then
                 With NPCInventory(I)
                     Call InvComNpc.SetItem(I, .ObjIndex, _
-                        .Amount, 0, .grhIndex, _
+                        .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .canUse)
                 End With
@@ -5834,7 +5839,7 @@ On Error GoTo ErrHandler
         For I = 1 To Inventario.MaxObjs
             With Inventario
                 Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
-                    .Equipped(I), .grhIndex(I), .OBJType(I), .MaxHit(I), _
+                    .Equipped(I), .GrhIndex(I), .OBJType(I), .MaxHit(I), _
                     .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         Next I
@@ -13734,7 +13739,7 @@ On Error GoTo ErrHandler
     
     If Not frmMain.Socket1.Connected Then Exit Sub
 #Else
-    If frmMain.Winsock1.state <> sckConnected Then Exit Sub
+    If frmMain.Winsock1.State <> sckConnected Then Exit Sub
 #End If
 Dim data() As Byte
 Dim I As Long
@@ -15818,7 +15823,7 @@ On Error GoTo ErrHandler
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -15829,7 +15834,7 @@ On Error GoTo ErrHandler
             
             If Comerciando Then
                 Call AccBank(0).SetItem(slot, .ObjIndex, .Amount, _
-                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call AccBank(0).RaiseUpdateSlotInfoEvent(0)
             End If
@@ -15861,7 +15866,7 @@ On Error GoTo ErrHandler
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, AccBank(1))
+                                eMoveType.target, AccBank(1))
 
     Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
@@ -15869,7 +15874,7 @@ On Error GoTo ErrHandler
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call AccBank(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .grhIndex(I), _
+                .Amount(I), .Equipped(I), .GrhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
@@ -15878,7 +15883,7 @@ On Error GoTo ErrHandler
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With AccBankInventory(I)
             Call AccBank(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .grhIndex, _
+                .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .canUse)
         End With
@@ -16524,6 +16529,38 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendFriend de Protocol.bas")
 End Sub
 
+Private Sub HandleSendPetList()
+'***************************************************
+'Author: Nightw
+'Last Modification: 18/09/2016
+'Receive the list of pets tammed by the user
+'***************************************************
+     If incomingData.Length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+        
+    Dim I As Integer
+        
+    'Remove packet ID
+    Call incomingData.ReadByte
+
+    For I = 1 To 3
+        PetList(I) = incomingData.ReadInteger
+        
+        If PetList(I) > 0 Then
+            HasPets = True
+        End If
+        
+    Next I
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendFriend de Protocol.bas")
+End Sub
+
 Private Sub HandleSetOnlineFriend()
 '***************************************************
 'Author: Anagrama
@@ -16785,7 +16822,7 @@ On Error GoTo ErrHandler
         With UpgradeHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -16848,7 +16885,7 @@ On Error GoTo ErrHandler
         With UpgradeCarpintero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
