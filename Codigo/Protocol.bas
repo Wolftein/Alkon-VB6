@@ -25706,6 +25706,8 @@ On Error GoTo ErrHandler
         If UserList(UserIndex).MascotasIndex(MascotaIndex) > 0 Then
             UserList(UserIndex).SelectedPet = MascotaIndex
         End If
+        
+        Call WriteConsoleMsg(UserIndex, "Has seleccionado a tu " & NpcData(UserList(UserIndex).MascotasType(MascotaIndex)).Name & " como mascota predeterminada. Ahora podrás resucitarla e invocarla.", FONTTYPE_INFO, info)
     End With
   
   Exit Sub
