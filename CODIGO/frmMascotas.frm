@@ -122,25 +122,7 @@ Private Sub Form_Initialize()
 
 On Error GoTo ErrHandler
     Dim I As Integer
-    
-    'Set InvPets(I) = New clsGraphicalInventory
-    'Call InvPets(I).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota2, 10, , , , , , False)
-    
-    'For I = 1 To 3
-    '    Set InvPets(I) = New clsGraphicalInventory
-    '
-    '    Call InvPets(I).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota2, 10, , , , , , False)
-    '
-    '    Debug.Print PetList(I)
-    '    If PetList(I) > 0 Then
-    '        Call InvPets(1).SetItem(1, 1, 0, 0, PetList(I), 0, 0, 0, 0, 0, 0, "", 0, True)
-    '    Else
-    '        Call InvPets(1).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
-    '    End If
-        
-        ' Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
-    'Next I
-      
+
   Exit Sub
   
 ErrHandler:
@@ -148,7 +130,6 @@ ErrHandler:
 End Sub
 
 Private Sub Form_Load()
-    ' Handles Form movement (drag and drop).
 On Error GoTo ErrHandler
   
     Set clsFormulario = New clsFormMovementManager
@@ -162,9 +143,6 @@ On Error GoTo ErrHandler
     Set InvPets(3) = New clsGraphicalInventory
     Call InvPets(3).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota3, 1, , , , , , False)
 
-    Dim I As Integer
-    
-    
     If PetList(1) > 0 Then
         Call InvPets(1).SetItem(1, 1, 0, 0, BodyData(PetList(1)).Walk(SOUTH).GrhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
     Else
@@ -182,21 +160,6 @@ On Error GoTo ErrHandler
     Else
         Call InvPets(3).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
     End If
-    
-    'For I = 1 To 3
-    '    Set InvPets(I) = New clsGraphicalInventory
-    '
-    '    Call InvPets(I).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota2, 10, , , , , , False)
-    '
-    '    Debug.Print PetList(I)
-    '    If PetList(I) > 0 Then
-    '        Call InvPets(1).SetItem(1, 1, 0, 0, PetList(I), 0, 0, 0, 0, 0, 0, "", 0, True)
-    '    Else
-    '        Call InvPets(1).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
-    '    End If
-    '
-    '    ' Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
-    'Next I
     
     Call LoadButtons
     Call SelectBox(PetSelectedIndex)
@@ -218,20 +181,12 @@ On Error GoTo ErrHandler
     Set cBotonLiberar = New clsGraphicalButton
     Set cBotonSeleccionar = New clsGraphicalButton
     
-    'Set LastButtonPressed = New clsGraphicalButton
-    
     Me.Picture = LoadPicture(GrhPath & "VentanaMascotas.jpg")
 
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonMascotaSalir.jpg", GrhPath & "BotonMascotaSalirRollover.jpg", GrhPath & "BotonMascotaSalirClick.jpg", Me)
     Call cBotonLiberar.Initialize(imgLiberar, GrhPath & "BotonMascotasLiberar.jpg", GrhPath & "BotonMascotasLiberarRollover.jpg", GrhPath & "BotonMascotasLiberarClick.jpg", Me, GrhPath & "BotonMascotasLiberarDisabled.jpg")
     Call cBotonSeleccionar.Initialize(imgSeleccionar, GrhPath & "BotonMascotasSeleccionar.jpg", GrhPath & "BotonMascotasSeleccionarRollover.jpg", GrhPath & "BotonMascotasSeleccionarClick.jpg", Me, GrhPath & "BotonMascotasSeleccionarDisabled.jpg")
-    
-    'Call cMascotaBox1.Initialize(imgBox1, GrhPath & "CajaMascota.jpg", GrhPath & "CajaMascotaRollover.jpg", GrhPath & "CajaMascotaClick.jpg", Me, GrhPath & "CajaMascotaDisabled.jpg")
-    'Call cMascotaBox2.Initialize(imgBox2, GrhPath & "CajaMascota.jpg", GrhPath & "CajaMascotaRollover.jpg", GrhPath & "CajaMascotaClick.jpg", Me, GrhPath & "CajaMascotaDisabled.jpg")
-    'Call cMascotaBox3.Initialize(imgBox3, GrhPath & "CajaMascota.jpg", GrhPath & "CajaMascotaRollover.jpg", GrhPath & "CajaMascotaClick.jpg", Me, GrhPath & "CajaMascotaDisabled.jpg")
-    
-    
-  
+      
   Exit Sub
   
 ErrHandler:
