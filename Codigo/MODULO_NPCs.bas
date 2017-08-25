@@ -573,7 +573,7 @@ ErrHandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
-Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal PetIndex As Byte)
 '***************************************************
 'Autor: ZaMa
 'Last Modification: 18/11/2009
@@ -581,18 +581,27 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim I As Integer
-    Dim PetIndex As Integer
+    Dim NpcIndex As Integer
+    Dim NpcNumber As Integer
 
     With UserList(UserIndex)
         
-        ' Busco el indice de la mascota
-        For I = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasIndex(I) = NpcIndex Then PetIndex = I
-        Next I
-        
         ' Poco probable que pase, pero por las dudas..
         If PetIndex = 0 Then Exit Sub
+        
+        NpcNumber = .MascotasType(PetIndex)
+        
+        ' Validate if the petIndex selected contains a tamed pet.
+        If NpcNumber = 0 Then
+            Call WriteConsoleMsg(UserIndex, "El slot seleccionado no contiene una mascota válida.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+            Exit Sub
+        End If
+        
+        NpcIndex = .MascotasIndex(PetIndex)
+        If NpcIndex = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota tiene que estar invocada para poder liberarla.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+            Exit Sub
+        End If
         
         ' Limpio el slot de la mascota
         .NroMascotas = .NroMascotas - 1
@@ -602,6 +611,11 @@ On Error GoTo ErrHandler
         
         ' Elimino la mascota
         Call QuitarNPC(NpcIndex)
+        
+        Call WriteConsoleMsg(UserIndex, "Has liberado a tu mascota.", FontTypeNames.FONTTYPE_INFOBOLD, eMessageType.info)
+        
+        ' Send the pet list to the user
+        Call WriteSendPetList(UserIndex)
     End With
     
     Exit Sub

@@ -225,6 +225,8 @@ Private Enum ServerPacketID
     
     BlacksmithUpgrades
     CarpenterUpgrades
+    SendPetSelection
+    SendPetList
     
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -424,6 +426,8 @@ Private Enum ClientPacketID
     ChangeProfileName
     
     CraftItem
+    SelectPet
+    RequestPetSelection
     
     'Put new packets before this one. LastClientPacketId should be the last element of the enum
     LastClientPacketId
@@ -515,7 +519,7 @@ On Error Resume Next
     PacketID = UserList(UserIndex).incomingData.PeekByte()
     UserList(UserIndex).StringPacketBuffer = PacketID & "-" & UserList(UserIndex).StringPacketBuffer
 
-    If PacketID > 173 Then
+    If PacketID > ClientPacketID.LastClientPacketId Then
         Call OutputDebugString("AO: Nick:" & UserList(UserIndex).Name & " - " & UserList(UserIndex).StringPacketBuffer)
         UserList(UserIndex).StringPacketBuffer = ""
     End If
@@ -1077,6 +1081,9 @@ On Error Resume Next
 
         Case ClientPacketID.CraftItem
             Call HandleCraftItem(UserIndex)
+            
+        Case ClientPacketID.SelectPet
+            Call HandleSelectPet(UserIndex)
             
 #If SeguridadAlkon Then
         Case Else
@@ -6163,10 +6170,18 @@ Private Sub HandleReleasePet(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
+    Dim PetIndex As Byte
+    
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
-        
+        PetIndex = .incomingData.ReadByte
+
         'Dead users can't use pets
         If .flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
@@ -6174,22 +6189,13 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar una mascota, haz click izquierdo sobre ella.", FontTypeNames.FONTTYPE_INFO)
+        If PetIndex < 1 Or PetIndex > 3 Then
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar una mascota.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-        
-        'Make usre it's the user's pet
-        If Npclist(.flags.TargetNPC).MaestroUser <> UserIndex Then Exit Sub
-        
-        'Make sure it's close enough
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
+
         'Do it
-        Call QuitarPet(UserIndex, .flags.TargetNPC)
+        Call QuitarPet(UserIndex, PetIndex)
             
     End With
   
@@ -25671,6 +25677,129 @@ ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
+    End If
+End Sub
+
+Private Sub HandleSelectPet(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 30/07/2017
+'Setea la mascota en estado de seleccionada.
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+  
+    With UserList(UserIndex).incomingData
+        'Remove packet ID
+        Call .ReadByte
+
+        Dim MascotaIndex As Byte
+        
+        MascotaIndex = .ReadByte()
+
+        If MascotaIndex < 1 Or MascotaIndex > 3 Then Exit Sub
+        
+        If UserList(UserIndex).MascotasIndex(MascotaIndex) > 0 Then
+            UserList(UserIndex).SelectedPet = MascotaIndex
+        End If
+        
+        Call WriteConsoleMsg(UserIndex, "Has seleccionado a tu " & NpcData(UserList(UserIndex).MascotasType(MascotaIndex)).Name & " como mascota predeterminada. Ahora podrás resucitarla e invocarla.", FONTTYPE_INFO, info)
+    End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSelectPet de Protocol.bas")
+End Sub
+
+Private Sub HandleRequestPetSelection(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 13/08/2017
+'Recibe la solicitud para abrir el formulario de selección de mascota.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    With UserList(UserIndex).incomingData
+        'Remove packet ID
+        Call .ReadByte
+
+        Call WriteSendPetSelection(UserIndex)
+    End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPetSelection de Protocol.bas")
+End Sub
+
+Public Sub WriteSendPetSelection(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 13/08/2017
+'Envía la mascota seleccionada actualmente para abrir el formulario.
+'***************************************************
+On Error GoTo ErrHandler
+    Dim I As Byte
+    
+    With UserList(UserIndex)
+        Call .outgoingData.WriteByte(ServerPacketID.SendPetSelection)
+        Call .outgoingData.WriteByte(.SelectedPet)
+        
+        For I = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasIndex(I) > 0 Then
+                Call .outgoingData.WriteASCIIString(NpcData(.MascotasIndex(I)).Name)
+                Call .outgoingData.WriteInteger(NpcData(.MascotasIndex(I)).Char.body)
+                Call .outgoingData.WriteInteger(NpcData(.MascotasIndex(I)).Char.head)
+            Else
+                Call .outgoingData.WriteASCIIString("")
+                Call .outgoingData.WriteInteger(0)
+                Call .outgoingData.WriteInteger(0)
+            End If
+        Next I
+        
+    End With
+    
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del Módulo Protocol")
+    End If
+End Sub
+
+Public Sub WriteSendPetList(UserIndex)
+On Error GoTo ErrHandler
+    Dim I As Byte
+    
+    With UserList(UserIndex)
+        Call .outgoingData.WriteByte(ServerPacketID.SendPetList)
+        
+        For I = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasType(I) > 0 Then
+                Call .outgoingData.WriteInteger(Npclist(.MascotasType(I)).Char.body)
+            Else
+                Call .outgoingData.WriteInteger(0)
+            End If
+        Next I
+        
+    End With
+    
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del Módulo Protocol")
     End If
 End Sub
 

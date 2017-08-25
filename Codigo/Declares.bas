@@ -1880,6 +1880,7 @@ Public Type User
     MascotasType() As Integer
     MascotasLife() As Integer
     NroMascotas As Integer
+    SelectedPet As Byte
     
     Stats As UserStats
     flags As UserFlags

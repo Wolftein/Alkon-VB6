@@ -2540,22 +2540,20 @@ On Error GoTo ErrHandler
         
         If .NroMascotas > 0 Then
             Dim PetIndex As Integer
-            Dim PetCounter As Integer
-            For PetCounter = 1 To ConstantesBalance.MaxMascotas
-            
-                PetIndex = .MascotasIndex(PetCounter)
-                
-                If PetIndex > 0 Then
-                    If Npclist(PetIndex).Numero = .flags.LastTamedPet Then
-                        Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Function
-                    End If
-                ElseIf .MascotasType(PetCounter) = .flags.LastTamedPet Then
+            If .SelectedPet = 0 Then
+                Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota seleccionada para revivir.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+            PetIndex = .MascotasIndex(.SelectedPet)
+            If PetIndex > 0 Then
+                If Npclist(PetIndex).Numero = .flags.LastTamedPet Then
                     Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
-                
-            Next PetCounter
+            ElseIf .MascotasType(.SelectedPet) = .flags.LastTamedPet Then
+                Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
         End If
         
         Dim NpcIndex As Integer

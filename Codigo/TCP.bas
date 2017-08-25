@@ -1352,6 +1352,9 @@ With UserList(UserIndex)
         'Next I
     End If
     
+    ' Send the pet list to the user.
+    Call WriteSendPetList(UserIndex)
+    
     If .flags.Navegando = 1 Then
         Call WriteNavigateToggle(UserIndex)
     End If
