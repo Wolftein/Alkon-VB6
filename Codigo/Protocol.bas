@@ -6193,6 +6193,11 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar una mascota.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
+        
+        If UserList(UserIndex).NroMascotas = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
 
         'Do it
         Call QuitarPet(UserIndex, PetIndex)
@@ -25701,7 +25706,15 @@ On Error GoTo ErrHandler
         
         MascotaIndex = .ReadByte()
 
-        If MascotaIndex < 1 Or MascotaIndex > 3 Then Exit Sub
+        If MascotaIndex < 1 Or MascotaIndex > 3 Then
+            Call WriteConsoleMsg(UserIndex, "Debes seleccionar una mascota", FontTypeNames.FONTTYPE_INFO, info)
+            Exit Sub
+        End If
+        
+        If UserList(UserIndex).NroMascotas = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
         
         If UserList(UserIndex).MascotasIndex(MascotaIndex) > 0 Then
             UserList(UserIndex).SelectedPet = MascotaIndex
