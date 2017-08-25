@@ -251,7 +251,10 @@ Private Enum ServerPacketID
     
     BlacksmithUpgrades
     CarpenterUpgrades
-    
+        
+    SendPetSelection
+    SendPetList
+        
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum
@@ -454,6 +457,8 @@ Private Enum ClientPacketID
     ChangeProfileName
     
     CraftItem
+    SelectPet
+    RequestPetSelection
     
     'Put new packets before this one. LastClientPacketId should be the last element of the enum
     LastClientPacketId
@@ -1105,6 +1110,9 @@ On Error Resume Next
         Case ServerPacketID.CarpenterUpgrades
             Call HandleCarpenterUpgrades
             
+        Case ServerPacketID.SendPetList
+            Call HandleSendPetList
+            
 #If SeguridadAlkon Then
         Case Else
             Call HandleIncomingDataEx
@@ -1564,7 +1572,7 @@ On Error GoTo ErrHandler
     #If UsarWrench = 1 Then
         frmMain.Socket1.Disconnect
     #Else
-        If frmMain.Winsock1.state <> sckClosed Then
+        If frmMain.Winsock1.State <> sckClosed Then
             frmMain.Winsock1.Close
         End If
     #End If
@@ -1654,7 +1662,7 @@ On Error GoTo ErrHandler
     Call InvComUsu.Initialize(Mod_SimpleRender.simpleRenderFactory, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(Mod_SimpleRender.simpleRenderFactory, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.Target, InvComUsu)
+                              eMoveType.target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1714,9 +1722,9 @@ On Error GoTo ErrHandler
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, InvBanco(1))
+                                eMoveType.target, InvBanco(1))
 
-    Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -2040,7 +2048,7 @@ On Error GoTo ErrHandler
     Else
         
         ' Disable the grayscale
-        If DeathEffect.state <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
+        If DeathEffect.State <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
             Call GoAlive
         End If
     
@@ -2464,25 +2472,25 @@ On Error GoTo ErrHandler
     Call incomingData.ReadByte
     
     'Remove char from old position
-    If MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex Then
-        MapData(UserPos.x, UserPos.y).CharIndex = 0
+    If MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex Then
+        MapData(UserPos.X, UserPos.Y).CharIndex = 0
     End If
     
     'Set new pos
-    UserPos.x = incomingData.ReadByte()
-    UserPos.y = incomingData.ReadByte()
+    UserPos.X = incomingData.ReadByte()
+    UserPos.Y = incomingData.ReadByte()
     
     'Set char
-    MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex
+    MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex
     charlist(UserCharIndex).Pos = UserPos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
                 
     'Update pos label
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
   
   Exit Sub
   
@@ -2934,11 +2942,11 @@ On Error GoTo ErrHandler
     UserPos = charlist(UserCharIndex).Pos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
 
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
   
   Exit Sub
   
@@ -2973,8 +2981,8 @@ On Error GoTo ErrHandler
     Dim Body As Integer
     Dim Head As Integer
     Dim Heading As E_Heading
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     Dim weapon As Integer
     Dim shield As Integer
     Dim helmet As Integer
@@ -2986,8 +2994,8 @@ On Error GoTo ErrHandler
     Body = buffer.ReadInteger()
     Head = buffer.ReadInteger()
     Heading = buffer.ReadByte()
-    x = buffer.ReadByte()
-    y = buffer.ReadByte()
+    X = buffer.ReadByte()
+    Y = buffer.ReadByte()
     weapon = buffer.ReadInteger()
     shield = buffer.ReadInteger()
     helmet = buffer.ReadInteger()
@@ -3024,7 +3032,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = Log(privs) / Log(2)
+            .priv = log(privs) / log(2)
         Else
             .priv = 0
         End If
@@ -3037,7 +3045,7 @@ On Error GoTo ErrHandler
     End With
     Call incomingData.CopyBuffer(buffer)
     
-    Call MakeChar(CharIndex, Body, Head, Heading, x, y, weapon, shield, helmet)
+    Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
     
     Call RefreshAllChars
     
@@ -3141,12 +3149,12 @@ On Error GoTo ErrHandler
     Call incomingData.ReadByte
     
     Dim CharIndex As Integer
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
     CharIndex = incomingData.ReadInteger()
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
     
     With charlist(CharIndex)
         If .fx(0).FxIndex >= 40 And .fx(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
@@ -3159,7 +3167,7 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    Call MoveCharbyPos(CharIndex, x, y)
+    Call MoveCharbyPos(CharIndex, X, Y)
     
     Call RefreshAllChars
   
@@ -3298,28 +3306,28 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     Dim Luminous As Byte
     Dim OffsetX As Integer
     Dim OffsetY As Integer
-    Dim LightSize As Integer
+    Dim lightSize As Integer
     Dim grhIndex As Integer
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
     grhIndex = incomingData.ReadInteger()
     Luminous = incomingData.ReadByte()
     OffsetX = incomingData.ReadInteger()
     OffsetY = incomingData.ReadInteger()
-    LightSize = incomingData.ReadInteger()
+    lightSize = incomingData.ReadInteger()
     
-    With MapData(x, y)
+    With MapData(X, Y)
         .ObjGrh.grhIndex = grhIndex
         .OBJInfo.Luminous = Luminous
         .OBJInfo.LightOffsetX = OffsetX
         .OBJInfo.LightOffsetY = OffsetY
-        .OBJInfo.LightSize = LightSize
+        .OBJInfo.lightSize = lightSize
         
         Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
     End With
@@ -3350,12 +3358,12 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
-    MapData(x, y).ObjGrh.grhIndex = 0
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
+    MapData(X, Y).ObjGrh.grhIndex = 0
   
   Exit Sub
   
@@ -3382,16 +3390,16 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
     
     If incomingData.ReadBoolean() Then
-        MapData(x, y).Blocked = 1
+        MapData(X, Y).Blocked = 1
     Else
-        MapData(x, y).Blocked = 0
+        MapData(X, Y).Blocked = 0
     End If
   
   Exit Sub
@@ -3568,13 +3576,13 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
         
-    Call CambioDeArea(x, y)
+    Call CambioDeArea(X, Y)
   
   Exit Sub
   
@@ -3618,11 +3626,11 @@ On Error GoTo ErrHandler
   
     Call incomingData.ReadByte
     
-    If Not InMapBounds(UserPos.x, UserPos.y) Then Exit Sub
+    If Not InMapBounds(UserPos.X, UserPos.Y) Then Exit Sub
     
-    bTecho = (MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4)
+    bTecho = (MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4)
     If bRain Then
         If bLluvia(UserMap) Then
             'Stop playing the rain sound
@@ -3780,7 +3788,7 @@ On Error GoTo ErrHandler
     Else
     
          ' Disable the grayscale
-        If DeathEffect.state <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
+        If DeathEffect.State <> DeathEffectStates.ToAlive And UserEstado <> 0 Then
             Call GoAlive
         End If
     
@@ -4572,7 +4580,7 @@ On Error GoTo ErrHandler
         frmMain.Socket1.Disconnect
         frmMain.Socket1.Cleanup
 #Else
-        If frmMain.Winsock1.state <> sckClosed Then _
+        If frmMain.Winsock1.State <> sckClosed Then _
             frmMain.Winsock1.Close
 #End If
     End If
@@ -7270,7 +7278,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, x As Byte, y As Byte)
+Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7283,8 +7291,8 @@ On Error GoTo ErrHandler
         
         Call .WriteByte(slot)
         Call .WriteInteger(Amount)
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -7347,7 +7355,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteLeftClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7358,8 +7366,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.LeftClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -7375,7 +7383,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteRightClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 15/05/2011
@@ -7386,8 +7394,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.RightClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -7403,7 +7411,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDoubleClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteDoubleClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7414,8 +7422,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.DoubleClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -7579,7 +7587,7 @@ End Sub
 ' @param    skill The skill which the user attempts to use.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWorkLeftClick(ByVal x As Byte, ByVal y As Byte, ByVal Skill As eSkill)
+Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As eSkill)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7590,8 +7598,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.WorkLeftClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
         
         Call .WriteByte(Skill)
     End With
@@ -8729,7 +8737,7 @@ End Sub
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteReleasePet()
+Public Sub WriteReleasePet(ByVal PetIndex As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/11/2009
@@ -8738,7 +8746,8 @@ Public Sub WriteReleasePet()
 On Error GoTo ErrHandler
   
     Call outgoingData.WriteByte(ClientPacketID.ReleasePet)
-  
+    Call outgoingData.WriteByte(PetIndex)
+    
   Exit Sub
   
 ErrHandler:
@@ -10084,7 +10093,7 @@ End Sub
 ' @param    y The y position in the map to which to waro the character.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -10102,8 +10111,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -11183,7 +11192,7 @@ End Sub
 ' @param    y The position in the y axis to which the teleport will lead.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte, Optional ByVal Radio As Byte = 0)
+Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Radio As Byte = 0)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -11197,8 +11206,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
         
         Call .WriteByte(Radio)
     End With
@@ -11319,7 +11328,7 @@ End Sub
 ' @param    y       The position in the y axis in which to play the given wave.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -11335,8 +11344,8 @@ On Error GoTo ErrHandler
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -13542,7 +13551,7 @@ End Sub
 ' @param    Y           The y pos where the king is settled.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 29/10/2010
@@ -13554,8 +13563,8 @@ On Error GoTo ErrHandler
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreatePretorianClan)
         Call .WriteInteger(Map)
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -13730,7 +13739,7 @@ On Error GoTo ErrHandler
     
     If Not frmMain.Socket1.Connected Then Exit Sub
 #Else
-    If frmMain.Winsock1.state <> sckConnected Then Exit Sub
+    If frmMain.Winsock1.State <> sckConnected Then Exit Sub
 #End If
 Dim data() As Byte
 Dim I As Long
@@ -14637,7 +14646,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTorunamentEdit_PermitedClass de Protocol.bas")
 End Sub
 
-Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 01/06/2012
@@ -14656,8 +14665,8 @@ On Error GoTo ErrHandler
         Call .WriteByte(EditOption)
         
         Call .WriteInteger(Map)
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
   
   Exit Sub
@@ -14789,21 +14798,21 @@ On Error GoTo ErrHandler
     
         ' Maps
         .WaitingMap.Map = buffer.ReadInteger
-        .WaitingMap.x = buffer.ReadByte
-        .WaitingMap.y = buffer.ReadByte
+        .WaitingMap.X = buffer.ReadByte
+        .WaitingMap.Y = buffer.ReadByte
         
         .FinalMap.Map = buffer.ReadInteger
-        .FinalMap.x = buffer.ReadByte
-        .FinalMap.y = buffer.ReadByte
+        .FinalMap.X = buffer.ReadByte
+        .FinalMap.Y = buffer.ReadByte
         
         For lTemp = 1 To MAX_ARENAS
             .Arenas(lTemp).Map = buffer.ReadInteger
             
-            .Arenas(lTemp).UserPos1.x = buffer.ReadByte
-            .Arenas(lTemp).UserPos1.x = buffer.ReadByte
+            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
             
-            .Arenas(lTemp).UserPos2.x = buffer.ReadByte
-            .Arenas(lTemp).UserPos2.x = buffer.ReadByte
+            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
         Next lTemp
     End With
     
@@ -15857,9 +15866,9 @@ On Error GoTo ErrHandler
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, AccBank(1))
+                                eMoveType.target, AccBank(1))
 
-    Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -16520,6 +16529,42 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendFriend de Protocol.bas")
 End Sub
 
+Private Sub HandleSendPetList()
+'***************************************************
+'Author: Nightw
+'Last Modification: 18/09/2016
+'Receive the list of pets tammed by the user
+'***************************************************
+     If incomingData.Length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+        
+    Dim I As Integer
+        
+    'Remove packet ID
+    Call incomingData.ReadByte
+
+    For I = 1 To 3
+        PetList(I) = incomingData.ReadInteger
+        
+        If PetList(I) > 0 Then
+            HasPets = True
+        End If
+        
+    Next I
+    
+    If Not HasPets Then
+        PetSelectedIndex = 0
+    End If
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendFriend de Protocol.bas")
+End Sub
+
 Private Sub HandleSetOnlineFriend()
 '***************************************************
 'Author: Anagrama
@@ -16872,6 +16917,90 @@ On Error GoTo 0
         Err.Raise Error
 End Sub
 
+Public Sub WriteSelectPet(ByVal PetIndex As Byte)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 12/08/2017
+'Envía la mascota a seleccionar.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Call outgoingData.WriteByte(ClientPacketID.SelectPet)
+    Call outgoingData.WriteByte(PetIndex)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSelectPet de Protocol.bas")
+End Sub
+
+
+Public Sub WriteRequestPetSelection()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 12/08/2017
+'Solicita el formulario de selección de mascotas.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Call outgoingData.WriteByte(ClientPacketID.RequestPetSelection)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPetSelection de Protocol.bas")
+End Sub
+
+Private Sub HandleSendPetSelection()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 12/08/2017
+'Recibe la mascota seleccionada y abre el formulario.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Dim FriendIndex As Byte
+    Dim Name As String
+    Dim MyFriendIndex As Byte
+    Dim FriendUserIndex As Integer
+    
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
+  
+    'Remove packet ID
+    Call buffer.ReadByte
+    
+    FriendIndex = buffer.ReadByte
+    Name = buffer.ReadASCIIString
+    FriendUserIndex = buffer.ReadInteger
+    
+    Call incomingData.CopyBuffer(buffer)
+    
+    If FriendIndex = 0 Then 'Es mi nombre de perfil
+        ProfileName = Name
+        
+        If frmAmigosPerfil.Visible = True Then
+            Unload frmAmigosPerfil
+            Call frmAmigos.Show(, frmMain)
+        End If
+        
+        frmAmigos.lblProfile = ProfileName
+    Else
+        MyFriendIndex = GetFriendSlot(FriendIndex)
+        
+        If MyFriendIndex > 0 Then
+            Amigos(MyFriendIndex).FriendName = Name
+            Call UpdateFriendProfile(MyFriendIndex, Name, FriendUserIndex)
+        End If
+    End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateProfileName de Protocol.bas")
+End Sub
 Public Sub InitProtocol()
     LAST_CLIENT_PACKET_ID = ClientPacketID.LastClientPacketId - 1
 End Sub

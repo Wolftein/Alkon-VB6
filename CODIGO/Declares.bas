@@ -72,6 +72,9 @@ Public InvCraftItem(1 To MAX_LIST_ITEMS) As clsGraphicalInventory
 Public InvCraftSelItem As clsGraphicalInventory
 Public InvCraftMaterial(1 To 8) As clsGraphicalInventory
 
+'Inventario del sistema de mascotas
+Public InvPets(1 To 3) As clsGraphicalInventory
+
 Public SurfaceDB As clsSurfaceManager   'No va new porque es una interfaz, el new se pone al decidir que clase de objeto es
 Public CustomKeys As clsCustomKeys
 Public CustomMessages As clsCustomMessages
@@ -708,7 +711,7 @@ End Enum
 Type Inventory
     ObjIndex As Integer
     Name As String
-    grhIndex As Integer
+    GrhIndex As Integer
     '[Alejo]: tipo de datos ahora es Long
     Amount As Long
     '[/Alejo]
@@ -726,7 +729,7 @@ End Type
 Type NpCinV
     ObjIndex As Integer
     Name As String
-    grhIndex As Integer
+    GrhIndex As Integer
     Amount As Integer
     Valor As Single
     OBJType As Integer
@@ -773,7 +776,7 @@ Type tItemsConstruibles
     Name As String
     ObjIndex As Integer
     StationRecipeIndex As Integer
-    grhIndex As Integer
+    GrhIndex As Integer
     CraftItem() As tCraftItem
 End Type
 
@@ -845,6 +848,13 @@ Public MirandoCarpinteria As Boolean
 Public MirandoHerreria As Boolean
 Public MirandoPanelQuest As Boolean
 '<-------------------------NUEVO-------------------------->
+
+'<-------------------------PET SYSTEM-------------------------->
+Public HasPets As Boolean
+Public PetList(1 To 3) As Integer
+Public PetSelectedIndex As Byte
+'<-------------------------PET SYSTEM-------------------------->
+
 
 Public UserClase As eClass
 Public UserSexo As eGenero
@@ -1219,7 +1229,7 @@ Public Type tMapBanner
     x As Integer
     text As String
     Opacity As Byte
-    state As eMapBannerState
+    State As eMapBannerState
 End Type
 
 Public MapBanner As tMapBanner

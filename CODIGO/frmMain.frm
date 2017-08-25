@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.Ocx"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
 Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
@@ -29,6 +29,14 @@ Begin VB.Form frmMain
    ScaleWidth      =   798
    StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
+   Begin VB.CommandButton Command1 
+      Caption         =   "M"
+      Height          =   375
+      Left            =   11400
+      TabIndex        =   41
+      Top             =   6360
+      Width           =   375
+   End
    Begin SocketWrenchCtrl.Socket Socket1 
       Left            =   8070
       Top             =   1920
@@ -251,7 +259,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -292,7 +299,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -321,7 +327,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -350,7 +355,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -379,7 +383,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1229,6 +1232,17 @@ Attribute UserMenu.VB_VarHelpID = -1
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
+Private Sub Command1_Click()
+On Error GoTo ErrHandler
+        
+    Call frmMascotas.Show(, Me)
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Coord_DblClick de frmMain.frm")
+End Sub
+
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
 On Error GoTo ErrHandler
@@ -1390,7 +1404,7 @@ On Error GoTo ErrHandler
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdINFO.MouseIcon = picMouseIcon
+    cmdInfo.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -1561,13 +1575,13 @@ End Sub
 Public Sub ControlSM(ByVal Index As Byte, ByVal Mostrar As Boolean)
 On Error GoTo ErrHandler
   
-Dim GrhIndex As Long
+Dim grhIndex As Long
 Dim SR As RECT
 Dim DR As RECT
 
-GrhIndex = GRH_INI_SM + Index + SM_CANT * (CInt(Mostrar) + 1)
+grhIndex = GRH_INI_SM + Index + SM_CANT * (CInt(Mostrar) + 1)
 
-With GrhData(GrhIndex)
+With GrhData(grhIndex)
     SR.Left = .sX
     SR.Right = SR.Left + .pixelWidth
     SR.Top = .sY
@@ -1579,7 +1593,7 @@ With GrhData(GrhIndex)
     DR.Bottom = .pixelHeight
 End With
 
-Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, GrhIndex, SR, 242)
+Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, grhIndex, SR, 242)
 picSM(Index).Refresh
 
 Select Case Index
@@ -1968,13 +1982,13 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lblLvl_Click de frmMain.frm")
 End Sub
 
-Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub picMain_DragDrop(Source As Control, x As Single, y As Single)
     Inventario.DragFinish
 On Error GoTo ErrHandler
   
     Dim tx As Byte
     Dim tY As Byte
-    Call ConvertCPtoTP(X, Y, tx, tY)
+    Call ConvertCPtoTP(x, y, tx, tY)
 
     If ShiftKey Then
         Debug.Print "Drop con shift"
@@ -2036,7 +2050,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_KeyUp de frmMain.frm")
 End Sub
 
-Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
 If SendCMSTXT.Visible Then
 On Error GoTo ErrHandler
   
@@ -2055,7 +2069,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_MouseDown de frmMain.frm")
 End Sub
 
-Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
 If SendCMSTXT.Visible Then
 On Error GoTo ErrHandler
   
@@ -2064,8 +2078,8 @@ End If
 If SendTxt.Visible Then
     SendTxt.SetFocus
 End If
-    clicX = X
-    clicY = Y
+    clicX = x
+    clicY = y
   
   Exit Sub
   
@@ -2173,7 +2187,7 @@ Private Sub imgOpciones_Click()
 
 End Sub
 
-Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 
 End Sub
@@ -2391,8 +2405,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2407,10 +2421,10 @@ ErrHandler:
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
+If picInv.Visible Then
 On Error GoTo ErrHandler
   
-    PicInv.SetFocus
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2421,7 +2435,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecTxt_KeyDown de frmMain.frm")
 End Sub
 
-Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     StartCheckingLinks
 On Error GoTo ErrHandler
   
@@ -2506,8 +2520,8 @@ On Error GoTo ErrHandler
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2724,7 +2738,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdLanzar_Click de frmMain.frm")
 End Sub
 
-Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     UsaMacro = False
 On Error GoTo ErrHandler
   
@@ -2785,7 +2799,7 @@ End If
                 If UsingSkill = 0 Then
                     If Autorun_Activado Then
                         Dim destino As eAutorun
-                        destino = ObtenerDireccion(tx, tY, UserPos.X, UserPos.Y)
+                        destino = ObtenerDireccion(tx, tY, UserPos.x, UserPos.y)
                         SetAutorun (destino)
                     End If
                     
@@ -2895,7 +2909,7 @@ On Error GoTo ErrHandler
   
     Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
     If Not MirandoForo And Not Comerciando Then 'frmComerciar.Visible And Not frmBancoObj.Visible Then
-        If MapData(tx, tY).ObjGrh.GrhIndex = 600 Then
+        If MapData(tx, tY).ObjGrh.grhIndex = 600 Then
             Call WriteWorkLeftClick(tx, tY, eSkill.Herreria)
         Else
             Call WriteDoubleClick(tx, tY)
@@ -2908,12 +2922,12 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_DblClick de frmMain.frm")
 End Sub
 
-Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
 
 On Error GoTo ErrHandler
   
-    MouseX = X
-    MouseY = Y
+    MouseX = x
+    MouseY = y
     
     'Trim to fit screen
     If MouseX < 0 Then
@@ -3004,13 +3018,13 @@ On Error GoTo ErrHandler
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdINFO.Visible = False
+    cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -3036,14 +3050,14 @@ On Error GoTo ErrHandler
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdINFO.Visible = True
+    cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -3072,7 +3086,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picInv_DblClick de frmMain.frm")
 End Sub
   
-Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
 On Error GoTo ErrHandler
     Call Audio.PlayWave(SND_CLICK)
   
@@ -3142,8 +3156,8 @@ On Error GoTo ErrHandler
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -3204,8 +3218,8 @@ Private Sub Socket1_Connect()
     'Clean input and output buffers
 On Error GoTo ErrHandler
   
-    Call incomingData.ReadASCIIStringFixed(incomingData.length)
-    Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
+    Call incomingData.ReadASCIIStringFixed(incomingData.Length)
+    Call outgoingData.ReadASCIIStringFixed(outgoingData.Length)
     
 #If SeguridadAlkon Then
     Call ConnectionStablished(Socket1.PeerAddress)
@@ -3425,7 +3439,7 @@ On Error GoTo ErrHandler
     Second.Enabled = False
     Connected = False
     
-    If Winsock1.State <> sckClosed Then _
+    If Winsock1.state <> sckClosed Then _
         Winsock1.Close
     
     frmConnect.MousePointer = vbNormal
@@ -3478,8 +3492,8 @@ Private Sub Winsock1_Connect()
     'Clean input and output buffers
 On Error GoTo ErrHandler
   
-    Call incomingData.ReadASCIIStringFixed(incomingData.length)
-    Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
+    Call incomingData.ReadASCIIStringFixed(incomingData.Length)
+    Call outgoingData.ReadASCIIStringFixed(outgoingData.Length)
     
 #If SeguridadAlkon Then
     Call ConnectionStablished(Winsock1.RemoteHostIP)
@@ -3546,7 +3560,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Winsock1_DataArrival de frmMain.frm")
 End Sub
 
-Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
     '*********************************************
     'Handle socket errors
     '*********************************************
@@ -3557,7 +3571,7 @@ On Error GoTo ErrHandler
     frmConnect.MousePointer = 1
     Second.Enabled = False
 
-    If Winsock1.State <> sckClosed Then _
+    If Winsock1.state <> sckClosed Then _
         Winsock1.Close
 
     If Not frmCrearPersonaje.Visible Then
@@ -3689,7 +3703,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgPestania_Click de frmMain.frm")
 End Sub
 
-Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     
     ' No updates
 On Error GoTo ErrHandler

@@ -54,7 +54,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AuxWriteWhisper de ProtocolCmdParse.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AuxWriteWhisper de ProtocolCmdParse.bas")
 End Sub
 
 ''
@@ -216,7 +216,7 @@ On Error GoTo ErrHandler
                     End With
                     Exit Sub
                 End If
-                Call WriteReleasePet
+                Call WriteReleasePet(1)
                 
             Case "/ENTRENAR"
                 If UserEstado = 1 Then 'Muerto
@@ -1852,7 +1852,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ParseUserCommand de ProtocolCmdParse.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ParseUserCommand de ProtocolCmdParse.bas")
 End Sub
 
 ''
@@ -1881,7 +1881,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowConsoleMsg de ProtocolCmdParse.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowConsoleMsg de ProtocolCmdParse.bas")
 End Sub
 
 ''
@@ -1928,7 +1928,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidNumber de ProtocolCmdParse.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidNumber de ProtocolCmdParse.bas")
 End Function
 
 ''
@@ -1962,7 +1962,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function validipv4str de ProtocolCmdParse.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function validipv4str de ProtocolCmdParse.bas")
 End Function
 
 ''
@@ -1996,7 +1996,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function str2ipv4l de ProtocolCmdParse.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function str2ipv4l de ProtocolCmdParse.bas")
 End Function
 
 ''
@@ -2034,5 +2034,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AEMAILSplit de ProtocolCmdParse.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AEMAILSplit de ProtocolCmdParse.bas")
 End Function
