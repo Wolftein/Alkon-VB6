@@ -1,7 +1,7 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.Ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   9000
@@ -29,14 +29,6 @@ Begin VB.Form frmMain
    ScaleWidth      =   798
    StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
-   Begin VB.CommandButton Command1 
-      Caption         =   "M"
-      Height          =   375
-      Left            =   11400
-      TabIndex        =   41
-      Top             =   6360
-      Width           =   375
-   End
    Begin SocketWrenchCtrl.Socket Socket1 
       Left            =   8070
       Top             =   1920
@@ -68,6 +60,14 @@ Begin VB.Form frmMain
       Timeout         =   10000
       Type            =   1
       Urgent          =   0   'False
+   End
+   Begin VB.CommandButton Command1 
+      Caption         =   "M"
+      Height          =   375
+      Left            =   11400
+      TabIndex        =   41
+      Top             =   6360
+      Width           =   375
    End
    Begin VB.Timer CheckSavedPackets 
       Interval        =   1000
@@ -259,6 +259,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -299,6 +300,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -327,6 +329,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -355,6 +358,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -380,9 +384,10 @@ Begin VB.Form frmMain
       Visible         =   0   'False
       Width           =   8205
       _ExtentX        =   14473
-      _ExtentY        =   2593
+      _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1234,7 +1239,8 @@ Dim CtrlMaskOn As Boolean
 
 Private Sub Command1_Click()
 On Error GoTo ErrHandler
-        
+    
+    Unload frmMascotas
     Call frmMascotas.Show(, Me)
     
     Exit Sub
@@ -1426,7 +1432,7 @@ On Error GoTo ErrHandler
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.Last - 1)
+    ReDim MainTabs(eConsoleType.last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1712,7 +1718,7 @@ On Error GoTo ErrHandler
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -2961,7 +2967,7 @@ Private Sub RestoreTabs()
     ' Restore Tab
 On Error GoTo ErrHandler
   
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2970,7 +2976,7 @@ On Error GoTo ErrHandler
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
   
   Exit Sub
@@ -3439,7 +3445,7 @@ On Error GoTo ErrHandler
     Second.Enabled = False
     Connected = False
     
-    If Winsock1.state <> sckClosed Then _
+    If Winsock1.State <> sckClosed Then _
         Winsock1.Close
     
     frmConnect.MousePointer = vbNormal
@@ -3571,7 +3577,7 @@ On Error GoTo ErrHandler
     frmConnect.MousePointer = 1
     Second.Enabled = False
 
-    If Winsock1.state <> sckClosed Then _
+    If Winsock1.State <> sckClosed Then _
         Winsock1.Close
 
     If Not frmCrearPersonaje.Visible Then
@@ -3693,7 +3699,7 @@ On Error GoTo ErrHandler
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
         
     Call Audio.PlayWave(SND_CLICK)
   
@@ -3711,7 +3717,7 @@ On Error GoTo ErrHandler
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3730,7 +3736,7 @@ On Error GoTo ErrHandler
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
   
   Exit Sub

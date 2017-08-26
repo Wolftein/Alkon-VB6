@@ -132,9 +132,24 @@ End Sub
 Private Sub Form_Load()
 On Error GoTo ErrHandler
   
+    'Set the form manager to allow the form to be moved
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
 
+    ' Load the pet information
+    Call LoadPetInformation
+    
+    Call LoadButtons
+    Call SelectBox(PetSelectedIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMascotas.frm")
+End Sub
+
+Public Sub LoadPetInformation()
+On Error GoTo ErrHandler
 
     Set InvPets(1) = New clsGraphicalInventory
     Call InvPets(1).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota1, 1, , , , , , False)
@@ -144,28 +159,25 @@ On Error GoTo ErrHandler
     Call InvPets(3).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota3, 1, , , , , , False)
 
     If PetList(1) > 0 Then
-        Call InvPets(1).SetItem(1, 1, 0, 0, BodyData(PetList(1)).Walk(SOUTH).GrhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
+        Call InvPets(1).SetItem(1, 1, 0, 0, BodyData(PetList(1)).Walk(SOUTH).grhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
     Else
         Call InvPets(1).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
     End If
     
     If PetList(2) > 0 Then
-        Call InvPets(2).SetItem(1, 1, 0, 0, BodyData(PetList(2)).Walk(SOUTH).GrhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
+        Call InvPets(2).SetItem(1, 1, 0, 0, BodyData(PetList(2)).Walk(SOUTH).grhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
     Else
         Call InvPets(2).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
     End If
     
     If PetList(3) > 0 Then
-        Call InvPets(3).SetItem(1, 1, 0, 0, BodyData(PetList(3)).Walk(SOUTH).GrhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
+        Call InvPets(3).SetItem(1, 1, 0, 0, BodyData(PetList(3)).Walk(SOUTH).grhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
     Else
         Call InvPets(3).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
     End If
     
-    Call LoadButtons
-    Call SelectBox(PetSelectedIndex)
-  
-  Exit Sub
-  
+    Exit Sub
+    
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMascotas.frm")
 End Sub
