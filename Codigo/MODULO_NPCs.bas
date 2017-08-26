@@ -44,11 +44,11 @@ Attribute VB_Name = "NPCs"
 
 Option Explicit
 
-Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+Sub MatarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
-'
+' Kills the user's pet
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -58,10 +58,7 @@ On Error GoTo ErrHandler
     For I = 1 To ConstantesBalance.MaxMascotas
       If UserList(UserIndex).MascotasIndex(I) = NpcIndex Then
          UserList(UserIndex).MascotasIndex(I) = 0
-         UserList(UserIndex).MascotasType(I) = 0
          UserList(UserIndex).MascotasLife(I) = 0
-         
-         UserList(UserIndex).NroMascotas = UserList(UserIndex).NroMascotas - 1
          Exit For
       End If
     Next I
@@ -71,6 +68,24 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarMascota de MODULO_NPCs.bas")
 End Sub
+
+Public Function AlivePetCount(ByVal UserIndex As Integer) As Byte
+    Dim count As Byte
+    Dim I As Integer
+    count = 0
+    
+    With UserList(UserIndex)
+        For I = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasLife(I) > 0 Then
+                count = count + 1
+            End If
+        Next I
+    End With
+    
+    AlivePetCount = count
+    
+End Function
+
 
 Sub QuitarMascotaNpc(ByVal Maestro As Integer)
 '***************************************************
@@ -158,7 +173,8 @@ On Error GoTo ErrHandler
             If .NroMascotas > 0 Then
                 Dim T As Integer
                 For T = 1 To ConstantesBalance.MaxMascotas
-                      If .MascotasIndex(T) > 0 Then
+                      ' La mascota está invocada? y viva?
+                      If .MascotasIndex(T) > 0 And .MascotasLife(T) Then
                           If Npclist(.MascotasIndex(T)).TargetNPC = NpcIndex Then
                                   Call FollowAmo(.MascotasIndex(T))
                           End If
@@ -480,7 +496,9 @@ On Error GoTo ErrHandler
         End If
         .ExtraBodies = 0
         
-        If .MaestroUser > 0 Then Call QuitarMascota(.MaestroUser, NpcIndex)
+        ' Kill the pet and reset the alive pet information, but don't remove the pet
+        ' from the user available pet list.
+        If .MaestroUser > 0 Then Call MatarMascota(.MaestroUser, NpcIndex)
         If .MaestroNpc > 0 Then Call QuitarMascotaNpc(.MaestroNpc)
         If .Owner > 0 Then Call PerdioNpc(.Owner)
         

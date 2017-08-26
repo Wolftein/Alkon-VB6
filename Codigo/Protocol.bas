@@ -4144,7 +4144,7 @@ On Error GoTo ErrHandler
         Call .incomingData.ReadByte
         
         Dim I As Long
-        Dim Count As Integer
+        Dim count As Integer
         Dim Points(1 To NUMSKILLS) As Byte
         
         'Codigo para prevenir el hackeo de los skills
@@ -4159,10 +4159,10 @@ On Error GoTo ErrHandler
                 Exit Sub
             End If
             
-            Count = Count + Points(I)
+            count = count + Points(I)
         Next I
         
-        If Count > .Stats.SkillPts Then
+        If count > .Stats.SkillPts Then
             Call LogHackAttemp(.Name & " IP:" & .ip & " trató de hackear los skills.")
             Call CloseSocket(UserIndex)
             Exit Sub
@@ -5897,15 +5897,15 @@ Private Sub HandleOnline(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim Count As Long
+    Dim count As Long
     
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        Count = GetUsersCount()
+        count = GetUsersCount()
         
-        Call WriteConsoleMsg(UserIndex, "Número de usuarios: " & CStr(Count), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Número de usuarios: " & CStr(count), FontTypeNames.FONTTYPE_INFO)
     End With
   
   Exit Sub
@@ -6201,7 +6201,7 @@ On Error GoTo ErrHandler
 
         'Do it
         Call QuitarPet(UserIndex, PetIndex)
-            
+        
     End With
   
   Exit Sub
@@ -7761,7 +7761,7 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim Name As String
-        Dim Count As Integer
+        Dim count As Integer
         
         Name = buffer.ReadASCIIString()
         
@@ -7790,13 +7790,13 @@ On Error GoTo ErrHandler
                     Call SendUserPunishments(UserIndex, userID)
 #Else
                 If FileExist(CharPath & Name & ".chr", vbNormal) Then
-                    Count = Val(GetVar(CharPath & Name & ".chr", "PENAS", "Cant"))
-                    If Count = 0 Then
+                    count = Val(GetVar(CharPath & Name & ".chr", "PENAS", "Cant"))
+                    If count = 0 Then
                         Call WriteConsoleMsg(UserIndex, "Sin prontuario..", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        While Count > 0
-                            Call WriteConsoleMsg(UserIndex, Count & " - " & GetVar(CharPath & Name & ".chr", "PENAS", "P" & Count), FontTypeNames.FONTTYPE_INFO)
-                            Count = Count - 1
+                        While count > 0
+                            Call WriteConsoleMsg(UserIndex, count & " - " & GetVar(CharPath & Name & ".chr", "PENAS", "P" & count), FontTypeNames.FONTTYPE_INFO)
+                            count = count - 1
                         Wend
                     End If
 #End If
@@ -9657,7 +9657,7 @@ On Error GoTo ErrHandler
   
     Dim I As Long
     Dim names() As String
-    Dim Count As Long
+    Dim count As Long
     
     With UserList(UserIndex)
         'Remove packet ID and GMCOmmand
@@ -9666,18 +9666,18 @@ On Error GoTo ErrHandler
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         
         ReDim names(1 To LastUser) As String
-        Count = 1
+        count = 1
         
         For I = 1 To LastUser
             If (LenB(UserList(I).Name) <> 0) Then
                 If UserList(I).flags.Privilegios And PlayerType.User Then
-                    names(Count) = UserList(I).Name
-                    Count = Count + 1
+                    names(count) = UserList(I).Name
+                    count = count + 1
                 End If
             End If
         Next I
         
-        If Count > 1 Then Call WriteUserNameList(UserIndex, names(), Count - 1)
+        If count > 1 Then Call WriteUserNameList(UserIndex, names(), count - 1)
     End With
   
   Exit Sub
@@ -9803,7 +9803,7 @@ On Error GoTo ErrHandler
         Dim Reason As String
         Dim AdminNotes As String
         Dim jailTime As Byte
-        Dim Count As Byte
+        Dim count As Byte
         Dim tUser As Integer
         Dim PunishmentTypeId As Integer
         
@@ -9989,7 +9989,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim Reason As String
         Dim Privs As PlayerType
-        Dim Count As Byte
+        Dim count As Byte
         
         UserName = buffer.ReadASCIIString()
         Reason = buffer.ReadASCIIString()
@@ -13452,7 +13452,7 @@ On Error GoTo ErrHandler
         
         Call LogGM(.Name, "/BANIPLIST")
         
-        For LoopC = 1 To BanIps.Count
+        For LoopC = 1 To BanIps.count
             Lista = Lista & BanIps.Item(LoopC) & ", "
         Next LoopC
         
@@ -13525,7 +13525,7 @@ On Error GoTo ErrHandler
         Dim cantMembers As Integer
         Dim LoopC As Long
         Dim member As String
-        Dim Count As Byte
+        Dim count As Byte
         Dim GuildIndex As Integer
         Dim tFile As String
         
@@ -18732,7 +18732,7 @@ On Error GoTo ErrHandler
     Dim a As Byte
     Dim Obj As ObjData
     Dim validIndexes() As Integer
-    Dim Count As Integer
+    Dim count As Integer
     Dim RecipeIndex As Integer
     
     ReDim validIndexes(1 To UBound(ArmasHerrero()))
@@ -18747,18 +18747,18 @@ On Error GoTo ErrHandler
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                     If ArmasHerrero(I).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
+                            count = count + 1
+                            validIndexes(count) = I
                     End If
                 End If
             End If
         Next I
         
         ' Write the number of objects in the list
-        Call .WriteInteger(Count)
+        Call .WriteInteger(count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
+        For I = 1 To count
             RecipeIndex = ArmasHerrero(validIndexes(I)).RecipeIndex
             Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
@@ -18796,7 +18796,7 @@ On Error GoTo ErrHandler
     Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
-    Dim Count As Integer
+    Dim count As Integer
     Dim RecipeIndex As Integer
     
     ReDim validIndexes(1 To UBound(ArmadurasHerrero()))
@@ -18811,18 +18811,18 @@ On Error GoTo ErrHandler
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                     If ArmadurasHerrero(I).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
+                            count = count + 1
+                            validIndexes(count) = I
                     End If
                 End If
             End If
         Next I
         
         ' Write the number of objects in the list
-        Call .WriteInteger(Count)
+        Call .WriteInteger(count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
+        For I = 1 To count
             RecipeIndex = ArmadurasHerrero(validIndexes(I)).RecipeIndex
             Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
@@ -18860,7 +18860,7 @@ On Error GoTo ErrHandler
     Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
-    Dim Count As Integer
+    Dim count As Integer
     Dim RecipeIndex As Integer
     
     ReDim validIndexes(1 To UBound(ObjCarpintero()))
@@ -18875,18 +18875,18 @@ On Error GoTo ErrHandler
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                     If ObjCarpintero(I).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
+                            count = count + 1
+                            validIndexes(count) = I
                     End If
                 End If
             End If
         Next I
         
         ' Write the number of objects in the list
-        Call .WriteInteger(Count)
+        Call .WriteInteger(count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
+        For I = 1 To count
             RecipeIndex = ObjCarpintero(validIndexes(I)).RecipeIndex
             Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
@@ -25582,7 +25582,7 @@ On Error GoTo ErrHandler
     Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
-    Dim Count As Integer
+    Dim count As Integer
     Dim RecipeIndex As Integer
     
     ReDim validIndexes(1 To UBound(UpgradeHerrero()))
@@ -25597,18 +25597,18 @@ On Error GoTo ErrHandler
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                     If UpgradeHerrero(I).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
+                            count = count + 1
+                            validIndexes(count) = I
                     End If
                 End If
             End If
         Next I
         
         ' Write the number of objects in the list
-        Call .WriteInteger(Count)
+        Call .WriteInteger(count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
+        For I = 1 To count
             RecipeIndex = UpgradeHerrero(validIndexes(I)).RecipeIndex
             Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
@@ -25639,7 +25639,7 @@ On Error GoTo ErrHandler
     Dim a As Integer
     Dim Obj As ObjData
     Dim validIndexes() As Integer
-    Dim Count As Integer
+    Dim count As Integer
     Dim RecipeIndex As Integer
     
     ReDim validIndexes(1 To UBound(UpgradeCarpintero()))
@@ -25654,18 +25654,18 @@ On Error GoTo ErrHandler
                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                     If UpgradeCarpintero(I).CarpenterSkillNeeded <= _
                         Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                            Count = Count + 1
-                            validIndexes(Count) = I
+                            count = count + 1
+                            validIndexes(count) = I
                     End If
                 End If
             End If
         Next I
         
         ' Write the number of objects in the list
-        Call .WriteInteger(Count)
+        Call .WriteInteger(count)
         
         ' Write the needed data of each object
-        For I = 1 To Count
+        For I = 1 To count
             RecipeIndex = UpgradeCarpintero(validIndexes(I)).RecipeIndex
             Call .WriteInteger(validIndexes(I)) ' The index of the crafting recipe in the station
             Call .WriteInteger(CraftingRecipes(RecipeIndex).ObjIndex)
@@ -25716,9 +25716,12 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If UserList(UserIndex).MascotasIndex(MascotaIndex) > 0 Then
-            UserList(UserIndex).SelectedPet = MascotaIndex
+        If UserList(UserIndex).MascotasType(MascotaIndex) = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota en ese slot.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
         End If
+        
+        UserList(UserIndex).SelectedPet = MascotaIndex
         
         Call WriteConsoleMsg(UserIndex, "Has seleccionado a tu " & NpcData(UserList(UserIndex).MascotasType(MascotaIndex)).Name & " como mascota predeterminada. Ahora podrás resucitarla e invocarla.", FONTTYPE_INFO, info)
     End With
