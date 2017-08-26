@@ -1880,6 +1880,7 @@ Public Type User
     MascotasType() As Integer
     MascotasLife() As Integer
     NroMascotas As Integer
+    PetAliveCount As Integer
     SelectedPet As Byte
     
     Stats As UserStats
@@ -2636,7 +2637,7 @@ Public Const PUNISHMENT_SUBTYPE_JAIL As Byte = 1
 Public Const PUNISHMENT_SUBTYPE_BAN As Byte = 2
 
 Public Type tPunishmentRule
-    Count As Integer
+    count As Integer
     severity As Integer
 End Type
 

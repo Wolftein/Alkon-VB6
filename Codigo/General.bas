@@ -184,7 +184,7 @@ On Error GoTo ErrHandler
     Dim d As cGarbage
     Set d = New cGarbage
     
-    For I = TrashCollector.Count To 1 Step -1
+    For I = TrashCollector.count To 1 Step -1
         Set d = TrashCollector(I)
         Call EraseObj(1, d.Map, d.X, d.Y)
         Call TrashCollector.Remove(I)
@@ -880,6 +880,7 @@ On Error GoTo ErrHandler:
             'Pets
             ReDim .MascotasIndex(1 To ConstantesBalance.MaxMascotas)
             ReDim .MascotasType(1 To ConstantesBalance.MaxMascotas)
+            ReDim .MascotasLife(1 To ConstantesBalance.MaxMascotas)
             
             'Private Messages
             ReDim .Mensajes(1 To Constantes.MaxPrivateMessages)

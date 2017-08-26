@@ -2000,7 +2000,8 @@ On Error GoTo ErrorHandler
             .MascotasLife(I) = 0
         Next I
         
-        .NroMascotas = 0
+        ' Nightw: Para el sistema de mascotas, no deberíamos resetear el counter de mascotas.
+        '.NroMascotas = 0
         
         '<< Actualizamos clientes >>
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
@@ -2454,7 +2455,7 @@ On Error GoTo ErrHandler
                 UserList(UserIndex).MascotasLife(I) = iMinHP
 
             End If
-        ElseIf UserList(UserIndex).MascotasType(I) > 0 Then
+        ElseIf UserList(UserIndex).MascotasType(I) > 0 And UserList(UserIndex).MascotasLife(I) > 0 Then
             'Store data and remove NPC to recreate it after warp
             PetRespawn = True
             petType = UserList(UserIndex).MascotasType(I)
@@ -2500,7 +2501,7 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
     End If
         
-    UserList(UserIndex).NroMascotas = NroPets
+    UserList(UserIndex).PetAliveCount = NroPets
   
   Exit Sub
   
@@ -2516,63 +2517,74 @@ On Error GoTo ErrHandler
     RevivePet = False
     
     With UserList(UserIndex)
-    
+        
         If .flags.TargetUser <> UserIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes revivir las mascotas de otros usuarios.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
+        ' Check for required items
         If (.Invent.AnilloEqpObjIndex <> FlautaElfica) Then
             Call WriteConsoleMsg(UserIndex, "Necesitas una flauta élfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
-
-        If .NroMascotas >= ConstantesBalance.MaxMascotas Then
-            Call WriteConsoleMsg(UserIndex, "Has alcanzado el máximo de mascotas disponibles", FontTypeNames.FONTTYPE_INFO)
-            Exit Function
-        End If
-
-        index = FreeMascotaIndex(UserIndex)
-        If index = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Has alcanzado el máximo de mascotas disponibles", FontTypeNames.FONTTYPE_INFO)
+        
+        ' Validate if its a safe zone or not. Pet's can't be invoked or revived in safe zones
+        Dim safeZone As Boolean
+        safeZone = (MapInfo(.Pos.Map).Pk = True)
+        If Not safeZone Then
+            Call WriteConsoleMsg(UserIndex, "No puedes resucitar mascotas en zona segura.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
-        If .NroMascotas > 0 Then
-            Dim PetIndex As Integer
-            If .SelectedPet = 0 Then
-                Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota seleccionada para revivir.", FontTypeNames.FONTTYPE_INFO)
-                Exit Function
-            End If
-            PetIndex = .MascotasIndex(.SelectedPet)
-            If PetIndex > 0 Then
-                If Npclist(PetIndex).Numero = .flags.LastTamedPet Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Function
-                End If
-            ElseIf .MascotasType(.SelectedPet) = .flags.LastTamedPet Then
-                Call WriteConsoleMsg(UserIndex, "No puedes revivir tu mascota si ya tienes otra del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
-                Exit Function
-            End If
+        ' If the user doesn't have any tamed pet, exit
+        If .NroMascotas = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota para revivir.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
         End If
         
+        ' If there's no selected slot, exit
+        If .SelectedPet = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota seleccionada para revivir.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        'If the selected slot doesn't have any tamed pet, exit
+        If .MascotasType(.SelectedPet) = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota en el slot seleccionado.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        Dim PetIndex As Integer
+        PetIndex = .MascotasIndex(.SelectedPet)
+        If PetIndex > 0 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota se encuentra viva.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        ' if the pet is already alive, exit
+        If .MascotasLife(.SelectedPet) <> 0 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota se encuentra viva.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+ 
         Dim NpcIndex As Integer
         Dim petPoss As WorldPos
         
-        Call ClosestLegalPos(.Pos, petPoss, NpcData(.flags.LastTamedPet).flags.AguaValida = 1, Npclist(.flags.LastTamedPet).flags.TierraInvalida = 0)
+        Call ClosestLegalPos(.Pos, petPoss, NpcData(.MascotasType(.SelectedPet)).flags.AguaValida = 1, Npclist(.MascotasType(.SelectedPet)).flags.TierraInvalida = 0)
         
         If petPoss.X = 0 Or petPoss.Y = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota no puede transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
-        NpcIndex = CrearNPC(.flags.LastTamedPet, .Pos.Map, petPoss, , True)
+        NpcIndex = CrearNPC(.MascotasType(.SelectedPet), .Pos.Map, petPoss, , True)
         
         If NpcIndex = 0 Then Exit Function
         
-        .NroMascotas = .NroMascotas + 1
-        .MascotasIndex(index) = NpcIndex
-        .MascotasType(index) = Npclist(NpcIndex).Numero
+        '.NroMascotas = .NroMascotas + 1
+        .MascotasIndex(.SelectedPet) = NpcIndex
+        .MascotasType(.SelectedPet) = Npclist(NpcIndex).Numero
         
         Npclist(NpcIndex).MaestroUser = UserIndex
         Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
@@ -2580,19 +2592,15 @@ On Error GoTo ErrHandler
         Call FollowAmo(NpcIndex)
         
         Call WriteConsoleMsg(UserIndex, "Has revivido a tu mascota.", FontTypeNames.FONTTYPE_INFO)
-        
-        ' Es zona segura?
-        Dim CanStay As Boolean
-        CanStay = (MapInfo(.Pos.Map).Pk = True)
-        
-        If Not CanStay Then
-            Call QuitarNPC(NpcIndex)
-            
-            .MascotasType(index) = Npclist(NpcIndex).Numero
-            .NroMascotas = .NroMascotas
-            
-            Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
-        End If
+                
+        'If Not CanStay Then
+        '    Call QuitarNPC(NpcIndex)
+        '
+        '    .MascotasType(.SelectedPet) = Npclist(NpcIndex).Numero
+        '    '.NroMascotas = .NroMascotas
+        '
+        '    Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+        'End If
         
         ' We need to add skill exp after reviving the pet.
         Call SubirSkill(UserIndex, eSkill.Domar, True)
@@ -2656,7 +2664,7 @@ On Error GoTo ErrHandler
         .MascotasType(PetIndex) = petType
         .MascotasLife(PetIndex) = iMinHP
         
-        .NroMascotas = .NroMascotas + 1
+        '.NroMascotas = .NroMascotas + 1
         NpcIndex = SpawnNpc(petType, TargetPos, False, False)
         
         .MascotasIndex(PetIndex) = NpcIndex

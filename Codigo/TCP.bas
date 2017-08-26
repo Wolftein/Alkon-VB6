@@ -1899,6 +1899,7 @@ On Error GoTo ErrHandler
     For LoopC = 1 To ConstantesBalance.MaxMascotas
         UserList(UserIndex).MascotasIndex(LoopC) = 0
         UserList(UserIndex).MascotasType(LoopC) = 0
+        UserList(UserIndex).MascotasLife(LoopC) = 0
     Next LoopC
   
   Exit Sub
