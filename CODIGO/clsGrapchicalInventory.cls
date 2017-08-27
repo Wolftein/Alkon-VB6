@@ -60,7 +60,7 @@ Private dragAndDropOn As Boolean
 
 Private Inventory() As Inventory    'User's inventory
 
-Public WithEvents InventoryWindow As PictureBox    'Placeholder where to render the inventory
+Public WithEvents InventoryWindow As pictureBox    'Placeholder where to render the inventory
 Attribute InventoryWindow.VB_VarHelpID = -1
 
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
@@ -301,13 +301,13 @@ Public Property Get MinDef(ByVal slot As Byte) As Integer
     MinDef = Inventory(slot).MinDef
 End Property
 
-Public Property Get GrhIndex(ByVal slot As Byte) As Integer
+Public Property Get grhIndex(ByVal slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the grh index of the selected item
 '***************************************************
-    GrhIndex = Inventory(slot).GrhIndex
+    grhIndex = Inventory(slot).grhIndex
 End Property
 
 Public Property Get Valor(ByVal slot As Byte) As Single
@@ -507,7 +507,7 @@ On Error GoTo ErrHandler
         .MaxDef = MaxDef
         .MinDef = MinDef
         .Equipped = eEquipped
-        .GrhIndex = eGrhIndex
+        .grhIndex = eGrhIndex
         .MaxHit = eMaxHit
         .MinHit = eMinHit
         .Name = eName
@@ -549,7 +549,7 @@ On Error GoTo ErrHandler
     'Make sure it's within limits
     If TempItem > 0 And TempItem <= UBound(Inventory) Then
         'Make sure slot isn't empty
-        If Inventory(TempItem).GrhIndex Then
+        If Inventory(TempItem).grhIndex Then
             ClickItem = TempItem
         Else
             ClickItem = 0
@@ -598,19 +598,15 @@ On Error GoTo ErrHandler
     End With
     
     'Clear the inventory window
-    
     Render.Clean
-    'Clear the slot area
-    'Call InvSurface.BltColorFill(TempRect, InventoryWindow.BackColor)
-    'Debug.Print InvSelectedItem
+
     For loopc = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1 To UBound(Inventory)
-    'For loopc = 1 To UBound(Inventory)
-    
-        If Inventory(loopc).GrhIndex Then
+
+        If Inventory(loopc).grhIndex Then
             'Get source rect
             With SrcRect
-                .Left = GrhData(Inventory(loopc).GrhIndex).sX
-                .Top = GrhData(Inventory(loopc).GrhIndex).sY
+                .Left = GrhData(Inventory(loopc).grhIndex).sX
+                .Top = GrhData(Inventory(loopc).grhIndex).sY
                 .Right = .Left + ownTilePixelWidth
                 .Bottom = .Top + ownTilePixelHeight
             End With
@@ -618,15 +614,14 @@ On Error GoTo ErrHandler
             If Not Inventory(loopc).canUse Then
                 Call Render.SetRenderEffect(SRRenderEffect.RedScale)
             End If
+            
             'Render the item grh and the amount
-            'InvSurface.SetForeColor vbWhite
-            'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
-            Render.DrawImage GrhData(Inventory(loopc).GrhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
+            Render.DrawImage GrhData(Inventory(loopc).grhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
             
             Call Render.SetRenderEffect(SRRenderEffect.None)
             
-            'InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, Inventory(loopc).Amount, False
             If Inventory(loopc).Amount > 0 Then Render.DrawText CStr(Inventory(loopc).Amount), destRect.Left + startdX / 2, destRect.Top + startdY / 2, vbWhite
+            
             'If equipped we render "E"
             If Inventory(loopc).Equipped Then
                 Render.DrawText "E", destRect.Left + 20, destRect.Top + 20, vbYellow
@@ -647,7 +642,7 @@ On Error GoTo ErrHandler
                 .Left = 0
                 .Right = ownTilePixelWidth
                 .Bottom = .Bottom + ownTilePixelHeight
-                .Top = .Top + ownTilePixelHeight + 1
+                .Top = .Top + ownTilePixelHeight
             Else
                 .Left = .Left + ownTilePixelWidth
                 .Right = .Right + ownTilePixelWidth
@@ -655,16 +650,8 @@ On Error GoTo ErrHandler
         End With
     Next loopc
 
-    'Call bufferInvSurface.BltFast(0, 0, InvSurface, TempRect, DDBLTFAST_WAIT)
-    'Call InvSurface.BltToDC(InventoryWindow.hdc, TempRect, TempRect)
     Render.Present
     
-    'If dragAndDropOn And Dragging Then
-    '    Call DrawFloatingItem(slotDragged, nInventoryX, nInventoryY)
-    'End If
-    
-    'Call InventoryWindow.Refresh
-  
   Exit Sub
   
 ErrHandler:
@@ -791,7 +778,7 @@ On Error GoTo ErrHandler
                 isDraging = True
                 Set LastDragDrop = Me
 
-                Set curIcon = UI.GetGrhIndexAsStdPicture(Inventory(slotDragged).GrhIndex)
+                Set curIcon = UI.GetGrhIndexAsStdPicture(Inventory(slotDragged).grhIndex)
                 Set InventoryWindow.DragIcon = curIcon
                 InventoryWindow.Drag
             End If
@@ -818,7 +805,7 @@ On Error GoTo ErrHandler
     If nSlot > (UBound(Inventory) - 1) Then
         DragAllowed = False
     Else
-        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
+        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).grhIndex, False)
     End If
     
   
@@ -923,7 +910,7 @@ On Error GoTo ErrHandler
     If Not DragAllowed(nSlot) Then Exit Sub
     
     ' Create item surface.
-    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).fileNum))
+    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).grhIndex).fileNum))
     hdcSurface = Surface.GetDC
     
     ' Load pixel data.
@@ -1000,11 +987,11 @@ Exit Sub
     'Clear the slot area
     'Call InvSurface.BltColorFill(destRect, InventoryWindow.BackColor)
     
-    If Inventory(slot).GrhIndex Then
+    If Inventory(slot).grhIndex Then
         'Get source rect
         With SrcRectSlot
-            .Left = GrhData(Inventory(slot).GrhIndex).sX
-            .Top = GrhData(Inventory(slot).GrhIndex).sY
+            .Left = GrhData(Inventory(slot).grhIndex).sX
+            .Top = GrhData(Inventory(slot).grhIndex).sY
             .Right = .Left + TilePixelWidth
             .Bottom = .Top + TilePixelHeight
         End With
@@ -1056,11 +1043,11 @@ ErrHandler:
 End Sub
 
 #If ConMenuesConextuales = 1 Then   'Argument list varies!!!
-    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
+    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As pictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
 On Error GoTo ErrHandler
 
 #Else   'Argument list varies!!!
-    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, _
+    Friend Sub Initialize(ByRef factory As Cls_SimpleRenderFactory, ByRef InvPic As pictureBox, ByVal MaxObjs As Byte, _
                           Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 32, _
                           Optional ByVal TileHeight As Integer = 32, Optional ByVal startX As Integer = 0, _
                           Optional ByVal startY As Integer = 0, Optional ByVal bImgContainer As Boolean = True, _
