@@ -533,10 +533,10 @@ On Error GoTo ErrHandler:
             For index = 1 To ConstantesBalance.MaxMascotas
                 
                 StorePet = False
-                If (.MascotasIndex(index) <> 0) Then
+                If (.TammedPets(index).NpcIndex <> 0) Then
                     ' Don't save summons
-                    StorePet = (Npclist(.MascotasIndex(index)).Contadores.TiempoExistencia = 0)
-                ElseIf (.MascotasType(index) <> 0) Then
+                    StorePet = (Npclist(.TammedPets(index).NpcIndex).Contadores.TiempoExistencia = 0)
+                ElseIf (.TammedPets(index).NpcNumber <> 0) Then
                     StorePet = True
                 End If
                 
@@ -547,8 +547,8 @@ On Error GoTo ErrHandler:
                             CStr(ID) & "','" & _
                             CStr(index) & "','" & _
                             "0','" & _
-                            CStr(.MascotasType(index)) & "','" & _
-                            CStr(.MascotasLife(index)) & "' " & _
+                            CStr(.TammedPets(index).NpcNumber) & "','" & _
+                            CStr(.TammedPets(index).RemainingLife) & "' " & _
                         ")"
                         
                     Call ExecuteSql(Sql)

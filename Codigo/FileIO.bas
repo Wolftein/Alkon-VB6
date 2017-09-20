@@ -1632,10 +1632,11 @@ On Error GoTo ErrHandler
             .Invent.MochilaEqpObjIndex = .Invent.Object(.Invent.MochilaEqpSlot).ObjIndex
         End If
         
-        .NroMascotas = CInt(UserFile.GetValue("MASCOTAS", "NroMascotas"))
+        .TammedPetsCount = CInt(UserFile.GetValue("MASCOTAS", "NroMascotas"))
         .SelectedPet = CInt(UserFile.GetValue("MASCOTAS", "SelectedPet"))
+        
         For LoopC = 1 To ConstantesBalance.MaxMascotas
-            .MascotasType(LoopC) = Val(UserFile.GetValue("MASCOTAS", "MAS" & LoopC))
+            .TammedPets(LoopC).NpcNumber = Val(UserFile.GetValue("MASCOTAS", "MAS" & LoopC))
         Next LoopC
         
         ln = UserFile.GetValue("Guild", "GUILDINDEX")

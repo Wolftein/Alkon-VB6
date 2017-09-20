@@ -184,7 +184,7 @@ On Error GoTo ErrHandler
     Dim d As cGarbage
     Set d = New cGarbage
     
-    For I = TrashCollector.count To 1 Step -1
+    For I = TrashCollector.Count To 1 Step -1
         Set d = TrashCollector(I)
         Call EraseObj(1, d.Map, d.X, d.Y)
         Call TrashCollector.Remove(I)
@@ -878,9 +878,14 @@ On Error GoTo ErrHandler:
     For LoopC = 1 To MaxUsers
         With UserList(LoopC)
             'Pets
-            ReDim .MascotasIndex(1 To ConstantesBalance.MaxMascotas)
-            ReDim .MascotasType(1 To ConstantesBalance.MaxMascotas)
-            ReDim .MascotasLife(1 To ConstantesBalance.MaxMascotas)
+            
+            
+            'ReDim .MascotasIndex(1 To ConstantesBalance.MaxMascotas)
+            'ReDim .MascotasType(1 To ConstantesBalance.MaxMascotas)
+            'ReDim .MascotasLife(1 To ConstantesBalance.MaxMascotas)
+            
+            ReDim .TammedPets(1 To ConstantesBalance.MaxMascotas)
+            ReDim .InvokedPets(1 To ConstantesBalance.MaxMascotas)
             
             'Private Messages
             ReDim .Mensajes(1 To Constantes.MaxPrivateMessages)
@@ -1632,11 +1637,11 @@ On Error GoTo ErrHandler
     Dim I As Integer
     For I = 1 To ConstantesBalance.MaxMascotas
         With UserList(UserIndex)
-            If .MascotasIndex(I) > 0 Then
-                If Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia > 0 Then
-                   Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia = _
-                   Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia - 1
-                   If Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.MascotasIndex(I), 0)
+            If .InvokedPets(I).NpcIndex > 0 Then
+                If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia > 0 Then
+                   Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = _
+                   Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia - 1
+                   If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.InvokedPets(I).NpcIndex, 0)
                 End If
             End If
         End With

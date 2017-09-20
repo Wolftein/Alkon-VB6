@@ -55,13 +55,16 @@ On Error GoTo ErrHandler
 
     Dim I As Integer
     
-    For I = 1 To ConstantesBalance.MaxMascotas
-      If UserList(UserIndex).MascotasIndex(I) = NpcIndex Then
-         UserList(UserIndex).MascotasIndex(I) = 0
-         UserList(UserIndex).MascotasLife(I) = 0
-         Exit For
-      End If
-    Next I
+    With UserList(UserIndex)
+        For I = 1 To ConstantesBalance.MaxMascotas
+            If .TammedPets(I).NpcIndex = NpcIndex Then
+                .TammedPets(I).NpcIndex = 0
+                .TammedPets(I).RemainingLife = 0
+                Exit For
+            End If
+        Next I
+    End With
+
   
   Exit Sub
   
@@ -70,19 +73,19 @@ ErrHandler:
 End Sub
 
 Public Function AlivePetCount(ByVal UserIndex As Integer) As Byte
-    Dim count As Byte
+    Dim Count As Byte
     Dim I As Integer
-    count = 0
+    Count = 0
     
     With UserList(UserIndex)
         For I = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasLife(I) > 0 Then
-                count = count + 1
+            If .TammedPets(I).RemainingLife > 0 Then
+                Count = Count + 1
             End If
         Next I
     End With
     
-    AlivePetCount = count
+    AlivePetCount = Count
     
 End Function
 
@@ -170,17 +173,25 @@ On Error GoTo ErrHandler
             .flags.TargetNpcTipo = eNPCType.Comun
             
             'El user que lo mato tiene mascotas?
-            If .NroMascotas > 0 Then
+            If .TammedPetsCount > 0 Or .InvokedPetsCount Then
                 Dim T As Integer
                 For T = 1 To ConstantesBalance.MaxMascotas
-                      ' La mascota está invocada? y viva?
-                      If .MascotasIndex(T) > 0 And .MascotasLife(T) Then
-                          If Npclist(.MascotasIndex(T)).TargetNPC = NpcIndex Then
-                                  Call FollowAmo(.MascotasIndex(T))
+                      ' La mascota domada está invocada? y viva?
+                      If .TammedPets(T).NpcIndex > 0 And .TammedPets(T).RemainingLife Then
+                          If Npclist(.TammedPets(T).NpcIndex).TargetNPC = NpcIndex Then
+                                  Call FollowAmo(.TammedPets(T).NpcIndex)
+                          End If
+                      End If
+                      
+                      ' La mascota invocada está invocada? y viva?
+                      If .InvokedPets(T).NpcIndex > 0 And .InvokedPets(T).RemainingLife Then
+                          If Npclist(.InvokedPets(T).NpcIndex).TargetNPC = NpcIndex Then
+                                  Call FollowAmo(.InvokedPets(T).NpcIndex)
                           End If
                       End If
                 Next T
             End If
+            
             
             '[KEVIN]
             If MiNPC.MaestroUser = 0 Then
@@ -607,7 +618,7 @@ On Error GoTo ErrHandler
         ' Poco probable que pase, pero por las dudas..
         If PetIndex = 0 Then Exit Sub
         
-        NpcNumber = .MascotasType(PetIndex)
+        NpcNumber = .TammedPets(PetIndex).NpcNumber
         
         ' Validate if the petIndex selected contains a tamed pet.
         If NpcNumber = 0 Then
@@ -615,17 +626,17 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        NpcIndex = .MascotasIndex(PetIndex)
+        NpcIndex = .TammedPets(PetIndex).NpcIndex
         If NpcIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota tiene que estar invocada para poder liberarla.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
             Exit Sub
         End If
         
         ' Limpio el slot de la mascota
-        .NroMascotas = .NroMascotas - 1
-        .MascotasIndex(PetIndex) = 0
-        .MascotasType(PetIndex) = 0
-        .MascotasLife(PetIndex) = 0
+        .TammedPetsCount = .TammedPetsCount - 1
+        .TammedPets(PetIndex).NpcIndex = 0
+        .TammedPets(PetIndex).NpcNumber = 0
+        .TammedPets(PetIndex).RemainingLife = 0
         
         ' Elimino la mascota
         Call QuitarNPC(NpcIndex)

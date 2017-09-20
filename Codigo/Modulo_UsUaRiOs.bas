@@ -1991,17 +1991,23 @@ On Error GoTo ErrorHandler
         End If
         
         For I = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasIndex(I) > 0 Then
-                Call MuereNpc(.MascotasIndex(I), 0)
+        
+            ' Remove invoked pets.
+            If .InvokedPets(I).NpcIndex > 0 Then
+                Call MuereNpc(.InvokedPets(I).NpcIndex, 0)
             ' Si estan en agua o zona segura
             Else
-                .MascotasType(I) = 0
+                .InvokedPets(I).NpcNumber = 0
             End If
-            .MascotasLife(I) = 0
+            .InvokedPets(I).RemainingLife = 0
+            
+            ' Remove tammed pets, but don't "release" the slot.
+            If .TammedPets(I).NpcIndex > 0 Then
+                Call MuereNpc(.TammedPets(I).NpcIndex, 0)
+            End If
+            .TammedPets(I).RemainingLife = 0
+            
         Next I
-        
-        ' Nightw: Para el sistema de mascotas, no deberíamos resetear el counter de mascotas.
-        '.NroMascotas = 0
         
         '<< Actualizamos clientes >>
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
@@ -2351,7 +2357,9 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxWarp, 0))
         End If
         
-        If .NroMascotas Then Call WarpMascotas(UserIndex)
+        If .TammedPetsCount > 0 Or .InvokedPetsCount Then
+            Call WarpMascotas(UserIndex)
+        End If
 
         If Forced = False Then 'Si fue forzado hacia esa posicion no tomo el intervalo
             ' No puede ser atacado cuando cambia de mapa, por cierto tiempo
@@ -2423,42 +2431,43 @@ On Error GoTo ErrHandler
     '    Exit Sub
     'End If
     
-    NroPets = UserList(UserIndex).NroMascotas
+    NroPets = UserList(UserIndex).TammedPetsCount
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
 
     For I = 1 To ConstantesBalance.MaxMascotas
-        index = UserList(UserIndex).MascotasIndex(I)
+        index = UserList(UserIndex).TammedPets(I).NpcIndex
                 
         If index > 0 Then
             ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
             If Npclist(index).Contadores.TiempoExistencia > 0 Then
                 Call QuitarNPC(index)
-                UserList(UserIndex).MascotasIndex(I) = 0
+                UserList(UserIndex).TammedPets(I).NpcIndex = 0
                 InvocadosMatados = InvocadosMatados + 1
                 NroPets = NroPets - 1
+                UserList(UserIndex).TammedPetsCount = NroPets
                 
                 petType = 0
             Else
                 'Store data and remove NPC to recreate it after warp
                 'PetRespawn = Npclist(index).flags.Respawn = 0
-                petType = UserList(UserIndex).MascotasType(I)
+                petType = UserList(UserIndex).TammedPets(I).NpcNumber
                 'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
                 
                 ' Guardamos el hp, para restaurarlo uando se cree el npc
                 iMinHP = Npclist(index).Stats.MinHp
-                UserList(UserIndex).MascotasLife(I) = iMinHP
+                UserList(UserIndex).TammedPets(I).RemainingLife = iMinHP
                 
                 Call QuitarNPC(index)
                 
                 ' Restauramos el valor de la variable
-                UserList(UserIndex).MascotasType(I) = petType
-                UserList(UserIndex).MascotasLife(I) = iMinHP
+                UserList(UserIndex).TammedPets(I).NpcNumber = petType
+                UserList(UserIndex).TammedPets(I).RemainingLife = iMinHP
 
             End If
-        ElseIf UserList(UserIndex).MascotasType(I) > 0 And UserList(UserIndex).MascotasLife(I) > 0 Then
+        ElseIf UserList(UserIndex).InvokedPets(I).NpcIndex > 0 And UserList(UserIndex).InvokedPets(I).RemainingLife > 0 Then
             'Store data and remove NPC to recreate it after warp
             PetRespawn = True
-            petType = UserList(UserIndex).MascotasType(I)
+            petType = UserList(UserIndex).InvokedPets(I).NpcNumber
             PetTiempoDeVida = 0
         Else
             petType = 0
@@ -2479,11 +2488,11 @@ On Error GoTo ErrHandler
         
             If canMarpIndividualPet Then
                 index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
-                UserList(UserIndex).MascotasIndex(I) = index
+                UserList(UserIndex).TammedPets(I).NpcIndex = index
     
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                If (UserList(UserIndex).MascotasLife(I) <> 0) Then
-                    Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(I)
+                If (UserList(UserIndex).TammedPets(I).RemainingLife <> 0) Then
+                    Npclist(index).Stats.MinHp = UserList(UserIndex).TammedPets(I).RemainingLife
                 End If
                 Npclist(index).MenuIndex = eMenues.ieMascota
                 Npclist(index).MaestroUser = UserIndex
@@ -2502,6 +2511,7 @@ On Error GoTo ErrHandler
     End If
         
     UserList(UserIndex).PetAliveCount = NroPets
+
   
   Exit Sub
   
@@ -2538,7 +2548,7 @@ On Error GoTo ErrHandler
         End If
         
         ' If the user doesn't have any tamed pet, exit
-        If .NroMascotas = 0 Then
+        If .TammedPetsCount = 0 Then
             Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota para revivir.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -2550,20 +2560,20 @@ On Error GoTo ErrHandler
         End If
         
         'If the selected slot doesn't have any tamed pet, exit
-        If .MascotasType(.SelectedPet) = 0 Then
+        If .TammedPets(.SelectedPet).NpcNumber = 0 Then
             Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota en el slot seleccionado.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
         Dim PetIndex As Integer
-        PetIndex = .MascotasIndex(.SelectedPet)
+        PetIndex = .TammedPets(.SelectedPet).NpcIndex
         If PetIndex > 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota se encuentra viva.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
         ' if the pet is already alive, exit
-        If .MascotasLife(.SelectedPet) <> 0 Then
+        If .TammedPets(.SelectedPet).RemainingLife <> 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota se encuentra viva.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -2571,20 +2581,19 @@ On Error GoTo ErrHandler
         Dim NpcIndex As Integer
         Dim petPoss As WorldPos
         
-        Call ClosestLegalPos(.Pos, petPoss, NpcData(.MascotasType(.SelectedPet)).flags.AguaValida = 1, Npclist(.MascotasType(.SelectedPet)).flags.TierraInvalida = 0)
+        Call ClosestLegalPos(.Pos, petPoss, NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.AguaValida = 1, Npclist(.TammedPets(.SelectedPet).NpcNumber).flags.TierraInvalida = 0)
         
         If petPoss.X = 0 Or petPoss.Y = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota no puede transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
-        NpcIndex = CrearNPC(.MascotasType(.SelectedPet), .Pos.Map, petPoss, , True)
+        NpcIndex = CrearNPC(.TammedPets(.SelectedPet).NpcNumber, .Pos.Map, petPoss, , True)
         
         If NpcIndex = 0 Then Exit Function
         
-        '.NroMascotas = .NroMascotas + 1
-        .MascotasIndex(.SelectedPet) = NpcIndex
-        .MascotasType(.SelectedPet) = Npclist(NpcIndex).Numero
+        .TammedPets(.SelectedPet).NpcIndex = NpcIndex
+        .TammedPets(.SelectedPet).NpcNumber = Npclist(NpcIndex).Numero
         
         Npclist(NpcIndex).MaestroUser = UserIndex
         Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
@@ -2638,7 +2647,7 @@ On Error GoTo ErrHandler
         TargetPos.X = .flags.TargetX
         TargetPos.Y = .flags.TargetY
                 
-        NpcIndex = .MascotasIndex(PetIndex)
+        NpcIndex = .TammedPets(PetIndex).NpcIndex
         
         isWaterTile = HayAgua(TargetPos.Map, TargetPos.X, TargetPos.Y)
         
@@ -2653,7 +2662,7 @@ On Error GoTo ErrHandler
         End If
             
         'Store data and remove NPC to recreate it after warp
-        petType = .MascotasType(PetIndex)
+        petType = .TammedPets(PetIndex).NpcNumber
         
         ' Guardamos el hp, para restaurarlo cuando se cree el npc
         iMinHP = Npclist(NpcIndex).Stats.MinHp
@@ -2661,18 +2670,17 @@ On Error GoTo ErrHandler
         Call QuitarNPC(NpcIndex)
         
         ' Restauramos el valor de la variable
-        .MascotasType(PetIndex) = petType
-        .MascotasLife(PetIndex) = iMinHP
+        .TammedPets(PetIndex).NpcNumber = petType
+        .TammedPets(PetIndex).RemainingLife = iMinHP
         
-        '.NroMascotas = .NroMascotas + 1
         NpcIndex = SpawnNpc(petType, TargetPos, False, False)
         
-        .MascotasIndex(PetIndex) = NpcIndex
+        .TammedPets(PetIndex).NpcIndex = NpcIndex
 
         With Npclist(NpcIndex)
             ' Nos aseguramos de que conserve el hp, si estaba dañado
-            If UserList(UserIndex).MascotasLife(PetIndex) <> 0 Then
-                .Stats.MinHp = UserList(UserIndex).MascotasLife(PetIndex)
+            If UserList(UserIndex).TammedPets(PetIndex).RemainingLife <> 0 Then
+                .Stats.MinHp = UserList(UserIndex).TammedPets(PetIndex).RemainingLife
             End If
             
             .MaestroUser = UserIndex
@@ -3068,10 +3076,21 @@ On Error GoTo ErrHandler
             
             If CheckPets Then
                 ' Dejan de atacar las mascotas
-                If .NroMascotas > 0 Then
+                If .InvokedPetsCount > 0 Or .TammedPetsCount > 0 Then
                     For PetCounter = 1 To ConstantesBalance.MaxMascotas
                     
-                        PetIndex = .MascotasIndex(PetCounter)
+                        ' Tammed pets
+                        PetIndex = .TammedPets(PetCounter).NpcIndex
+                        
+                        If PetIndex > 0 Then
+                            ' Si esta atacando al npc deja de hacerlo
+                            If Npclist(PetIndex).TargetNPC = NpcIndex Then
+                                Call FollowAmo(PetIndex)
+                            End If
+                        End If
+                        
+                        ' Invoked pets
+                        PetIndex = .InvokedPets(PetCounter).NpcIndex
                         
                         If PetIndex > 0 Then
                             ' Si esta atacando al npc deja de hacerlo
@@ -3214,22 +3233,22 @@ On Error GoTo ErrHandler
     Dim OtraDistancia As Integer
     
     With UserList(UserIndex)
-        If .NroMascotas = 0 Then Exit Function
+        If .TammedPetsCount = 0 Then Exit Function
     
         For PetIndex = 1 To ConstantesBalance.MaxMascotas
             ' Solo pos invocar criaturas que exitan!
-            If .MascotasIndex(PetIndex) > 0 Then
+            If .TammedPets(PetIndex).NpcIndex > 0 Then
                 ' Solo aplica a mascota, nada de elementales..
-                If Npclist(.MascotasIndex(PetIndex)).Contadores.TiempoExistencia = 0 Then
+                If Npclist(.TammedPets(PetIndex).NpcIndex).Contadores.TiempoExistencia = 0 Then
                     If FarthestPet = 0 Then
                         ' Por si tiene 1 sola mascota
                         FarthestPet = PetIndex
-                        Distancia = Abs(.Pos.X - Npclist(.MascotasIndex(PetIndex)).Pos.X) + _
-                                    Abs(.Pos.Y - Npclist(.MascotasIndex(PetIndex)).Pos.Y)
+                        Distancia = Abs(.Pos.X - Npclist(.TammedPets(PetIndex).NpcIndex).Pos.X) + _
+                                    Abs(.Pos.Y - Npclist(.TammedPets(PetIndex).NpcIndex).Pos.Y)
                     Else
                         ' La distancia de la proxima mascota
-                        OtraDistancia = Abs(.Pos.X - Npclist(.MascotasIndex(PetIndex)).Pos.X) + _
-                                        Abs(.Pos.Y - Npclist(.MascotasIndex(PetIndex)).Pos.Y)
+                        OtraDistancia = Abs(.Pos.X - Npclist(.TammedPets(PetIndex).NpcIndex).Pos.X) + _
+                                        Abs(.Pos.Y - Npclist(.TammedPets(PetIndex).NpcIndex).Pos.Y)
                         ' Esta mas lejos?
                         If OtraDistancia > Distancia Then
                             Distancia = OtraDistancia

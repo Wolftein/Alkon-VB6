@@ -944,7 +944,7 @@ On Error GoTo ErrHandler
             
             If Hechizos(HechizoIndex).Warp = 1 Then
                 ' Si no tiene mascotas, no tiene sentido que lo use
-                If .NroMascotas = 0 Then
+                If .TammedPetsCount = 0 Then
                     Call WriteConsoleMsg(UserIndex, "Debes poseer alguna mascota para poder lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                     Exit Function
                 ElseIf (.Invent.AnilloEqpObjIndex <> FlautaElfica) And (.Invent.AnilloEqpObjIndex <> ConstantesItems.AmuletoLigero) Then 'Verifica que tenga equipados los objetos necesarios.
@@ -1101,9 +1101,15 @@ With UserList(UserIndex)
     
     SpellIndex = .flags.Hechizo
     
+    If .TammedPets(.SelectedPet).NpcNumber = 0 Then
+        Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+        Exit Sub
+    End If
+    
     ' Warp de mascotas
     If Hechizos(SpellIndex).Warp = 1 Then
-        PetIndex = FarthestPet(UserIndex)
+        'PetIndex = FarthestPet(UserIndex)
+        PetIndex = .TammedPets(.SelectedPet).NpcIndex
         
         ' La invoco cerca mio
         If PetIndex > 0 Then
@@ -1112,7 +1118,10 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             Call SubirSkill(UserIndex, eSkill.Domar, True)
-        Else
+        Else ' Si la mascota no fue creada, entonces la creamos
+            
+            'Crear mascota
+            Call WarpMascota(UserIndex, .SelectedPet)
             Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota cerca para invocar. Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO)
             HechizoCasteado = False
             Exit Sub
@@ -1120,7 +1129,7 @@ With UserList(UserIndex)
         
     ' Invocacion normal
     Else
-        If .NroMascotas >= ConstantesBalance.MaxMascotas Then
+        If .InvokedPetsCount >= ConstantesBalance.MaxMascotas Then
             Call WriteConsoleMsg(UserIndex, "Ya has alcanzado la máxima cantidad de mascotas", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -1134,15 +1143,15 @@ With UserList(UserIndex)
         
         For NroNpcs = 1 To Hechizos(SpellIndex).cant
             
-            If .NroMascotas < ConstantesBalance.MaxMascotas Then
+            If .InvokedPetsCount < ConstantesBalance.MaxMascotas Then
                 NpcIndex = SpawnNpc(Hechizos(SpellIndex).NumNpc, TargetPos, True, False)
                 If NpcIndex > 0 Then
-                    .NroMascotas = .NroMascotas + 1
+                    .InvokedPetsCount = .InvokedPetsCount + 1
                     
-                    PetIndex = FreeMascotaIndex(UserIndex)
+                    PetIndex = FreeInvokedPetIndex(UserIndex)
                     
-                    .MascotasIndex(PetIndex) = NpcIndex
-                    .MascotasType(PetIndex) = Npclist(NpcIndex).Numero
+                    .InvokedPets(PetIndex).NpcIndex = NpcIndex
+                    .InvokedPets(PetIndex).NpcNumber = Npclist(NpcIndex).Numero
                     
                     With Npclist(NpcIndex)
                         .MaestroUser = UserIndex

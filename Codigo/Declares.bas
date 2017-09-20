@@ -1823,6 +1823,13 @@ Private Type tTrainningData
     trainningTime As Long
 End Type
 
+Public Type tPet
+    NpcIndex As Integer     ' The Index of the NPC in the server
+    NpcNumber As Integer    ' The NPC Number. Previously known as PetType
+    RemainingLife As Integer      ' The remaining life of the NPC.
+    IsInvoked As Boolean
+End Type
+
 'Tipo de los Usuarios
 Public Type User
     Name As String
@@ -1876,11 +1883,20 @@ Public Type User
     
     Construir As tCrafting
     
-    MascotasIndex() As Integer
-    MascotasType() As Integer
-    MascotasLife() As Integer
-    NroMascotas As Integer
+    TammedPets() As tPet
+    TammedPetsCount As Integer
+    
+    InvokedPets() As tPet
+    InvokedPetsCount As Integer
+    
+    
+    'MascotasIndex() As Integer
+    'MascotasType() As Integer
+    'MascotasLife() As Integer
+    
+    'NroMascotas As Integer
     PetAliveCount As Integer
+    
     SelectedPet As Byte
     
     Stats As UserStats
@@ -2637,7 +2653,7 @@ Public Const PUNISHMENT_SUBTYPE_JAIL As Byte = 1
 Public Const PUNISHMENT_SUBTYPE_BAN As Byte = 2
 
 Public Type tPunishmentRule
-    count As Integer
+    Count As Integer
     severity As Integer
 End Type
 
