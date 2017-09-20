@@ -1420,7 +1420,7 @@ On Error GoTo ErrHandler
                             'Updates user's hp:
                             Call WriteUpdateHP(UserIndex)
                             ' Also hit pets
-                            If .NroMascotas > 0 Then _
+                            If .TammedPetsCount > 0 Or .InvokedPetsCount Then _
                                 Call DealWandDamageToPets(NpcIndex, UserIndex, SpellIndex)
                             
                         End If
@@ -1463,25 +1463,12 @@ On Error GoTo ErrHandler
     
     For PetCounter = 1 To ConstantesBalance.MaxMascotas
                                     
-        PetIndex = UserList(UserIndex).MascotasIndex(PetCounter)
-        If PetIndex > 0 Then
-           With Npclist(PetIndex)
-           
-                Distancia = NpcDistance(PetIndex, NpcX, NpcY)
-                Danio = Abs(Int(880 / (Distancia ^ (3 / 7))))
-
-                .Stats.MinHp = .Stats.MinHp - Danio
-                
-                Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y))
-                Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-                
-                If .Stats.MinHp < 1 Then
-                    .Stats.MinHp = 0
-                    Call MuereNpc(PetIndex, 0)
-                End If
-                
-           End With
-        End If
+        PetIndex = UserList(UserIndex).TammedPets(PetCounter).NpcIndex
+        Call DealWandDamageToIndividualPet(PetIndex, SpellIndex)
+        
+        PetIndex = UserList(UserIndex).InvokedPets(PetCounter).NpcIndex
+        Call DealWandDamageToIndividualPet(PetIndex, SpellIndex)
+        
         
     Next PetCounter
     
@@ -1489,6 +1476,38 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     LogError ("Error en DealWandDamageToPets. Error: " & Err.Number & " - " & Err.Description)
+End Sub
+
+Private Sub DealWandDamageToIndividualPet(ByVal PetIndex As Integer, ByVal SpellIndex As Integer)
+    Dim Distancia As Integer
+    Dim Danio As Integer
+    
+    Dim NpcX As Integer
+    Dim NpcY As Integer
+    
+    If PetIndex > 0 Then
+       With Npclist(PetIndex)
+       
+            Distancia = NpcDistance(PetIndex, NpcX, NpcY)
+            Danio = Abs(Int(880 / (Distancia ^ (3 / 7))))
+    
+            .Stats.MinHp = .Stats.MinHp - Danio
+            
+            Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
+            
+            If .Stats.MinHp < 1 Then
+                .Stats.MinHp = 0
+                Call MuereNpc(PetIndex, 0)
+            End If
+            
+       End With
+    End If
+
+    Exit Sub
+    
+ErrHandler:
+    LogError ("Error en DealWandDamageToIndividualPet. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Public Sub AI_SwordMaster(ByVal NpcIndex As Integer)
@@ -2286,11 +2305,11 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         
-        If .NroMascotas = 0 Then Exit Function
+        If .InvokedPetsCount = 0 Then Exit Function
         
         For PetCounter = 1 To ConstantesBalance.MaxMascotas
         
-            PetIndex = .MascotasIndex(PetCounter)
+            PetIndex = .InvokedPets(PetCounter).NpcIndex
             If PetIndex > 0 Then
             
                With Npclist(PetIndex)

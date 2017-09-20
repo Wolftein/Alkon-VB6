@@ -917,9 +917,11 @@ With UserList(UserIndex)
     End If
     
     ReDim .Mensajes(1 To Constantes.MaxPrivateMessages) As tUserMensaje
-    ReDim .MascotasType(1 To ConstantesBalance.MaxMascotas) As Integer
-    ReDim .MascotasIndex(1 To ConstantesBalance.MaxMascotas) As Integer
-    ReDim .MascotasLife(1 To ConstantesBalance.MaxMascotas) As Integer
+
+    ReDim .TammedPets(1 To ConstantesBalance.MaxMascotas) As tPet
+    ReDim .InvokedPets(1 To ConstantesBalance.MaxMascotas) As tPet
+    .TammedPetsCount = 0
+    .InvokedPetsCount = 0
     
     '¿Existe el personaje?
     If Not IsNewChar Then
@@ -1328,7 +1330,7 @@ With UserList(UserIndex)
         Call EstadisticasWeb.Informar(RECORD_USUARIOS, RECORDusuarios)
     End If
     
-    If .NroMascotas > 0 And MapInfo(.Pos.Map).Pk Then
+    If .TammedPetsCount > 0 And MapInfo(.Pos.Map).Pk Then
         
         Call WarpMascotas(UserIndex)
         Dim MascotasIndex As Integer
@@ -1894,12 +1896,18 @@ On Error GoTo ErrHandler
 
     Dim LoopC As Long
     
-    UserList(UserIndex).NroMascotas = 0
+    UserList(UserIndex).TammedPetsCount = 0
+    UserList(UserIndex).InvokedPetsCount = 0
         
     For LoopC = 1 To ConstantesBalance.MaxMascotas
-        UserList(UserIndex).MascotasIndex(LoopC) = 0
-        UserList(UserIndex).MascotasType(LoopC) = 0
-        UserList(UserIndex).MascotasLife(LoopC) = 0
+        UserList(UserIndex).TammedPets(LoopC).NpcIndex = 0
+        UserList(UserIndex).TammedPets(LoopC).NpcNumber = 0
+        UserList(UserIndex).TammedPets(LoopC).RemainingLife = 0
+              
+        UserList(UserIndex).InvokedPets(LoopC).NpcIndex = 0
+        UserList(UserIndex).InvokedPets(LoopC).NpcNumber = 0
+        UserList(UserIndex).InvokedPets(LoopC).RemainingLife = 0
+        
     Next LoopC
   
   Exit Sub
@@ -2124,9 +2132,14 @@ With UserList(UserIndex)
     
     'Borrar mascotas
     For I = 1 To ConstantesBalance.MaxMascotas
-        If .MascotasIndex(I) > 0 Then
-            If Npclist(.MascotasIndex(I)).flags.NPCActive Then _
-                Call QuitarNPC(.MascotasIndex(I))
+        If .TammedPets(I).NpcIndex > 0 Then
+            If Npclist(.TammedPets(I).NpcIndex).flags.NPCActive Then _
+                Call QuitarNPC(.TammedPets(I).NpcIndex)
+        End If
+        
+        If .InvokedPets(I).NpcIndex > 0 Then
+            If Npclist(.InvokedPets(I).NpcIndex).flags.NPCActive Then _
+                Call QuitarNPC(.InvokedPets(I).NpcIndex)
         End If
     Next I
     
