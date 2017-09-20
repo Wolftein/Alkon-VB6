@@ -1110,7 +1110,7 @@ With UserList(UserIndex)
     If Hechizos(SpellIndex).Warp = 1 Then
         'PetIndex = FarthestPet(UserIndex)
         PetIndex = .TammedPets(.SelectedPet).NpcIndex
-        
+                
         ' La invoco cerca mio
         If PetIndex > 0 Then
             If Not WarpMascota(UserIndex, PetIndex) Then
@@ -1120,10 +1120,30 @@ With UserList(UserIndex)
             Call SubirSkill(UserIndex, eSkill.Domar, True)
         Else ' Si la mascota no fue creada, entonces la creamos
             
-            'Crear mascota
-            Call WarpMascota(UserIndex, .SelectedPet)
-            Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota cerca para invocar. Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO)
-            HechizoCasteado = False
+            'Validamos si la mascota está muerta
+            If .TammedPets(.SelectedPet).RemainingLife = 0 Then
+                Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO)
+                HechizoCasteado = True
+                Exit Sub
+            End If
+        
+            Dim MascotasIndex As Integer
+            MascotasIndex = SpawnNpc(.TammedPets(.SelectedPet).NpcNumber, .Pos, True, True)
+            .TammedPets(.SelectedPet).NpcIndex = MascotasIndex
+            
+            If MascotasIndex > 0 Then
+                Npclist(MascotasIndex).MaestroUser = UserIndex
+                Npclist(MascotasIndex).MenuIndex = eMenues.ieMascota
+                If (.TammedPets(.SelectedPet).RemainingLife <> 0) Then
+                    Npclist(MascotasIndex).Stats.MinHp = .TammedPets(.SelectedPet).RemainingLife
+                End If
+                
+                Call FollowAmo(MascotasIndex)
+            Else
+                .TammedPets(.SelectedPet).NpcIndex = 0
+            End If
+
+            HechizoCasteado = True
             Exit Sub
         End If
         
