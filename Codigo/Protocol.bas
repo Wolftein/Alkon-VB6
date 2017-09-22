@@ -25800,7 +25800,7 @@ On Error GoTo ErrHandler
         
         For I = 1 To ConstantesBalance.MaxMascotas
             If .TammedPets(I).NpcNumber > 0 Then
-                Call .outgoingData.WriteInteger(Npclist(.TammedPets(I).NpcNumber).Char.body)
+                Call .outgoingData.WriteInteger(NpcData(.TammedPets(I).NpcNumber).Char.body)
             Else
                 Call .outgoingData.WriteInteger(0)
             End If
