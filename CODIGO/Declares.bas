@@ -73,7 +73,7 @@ Public InvCraftSelItem As clsGraphicalInventory
 Public InvCraftMaterial(1 To 8) As clsGraphicalInventory
 
 'Inventario del sistema de mascotas
-Public InvPets(1 To 3) As clsGraphicalInventory
+Public InvPets(1 To 3) As Cls_NativeRenderPictureBox
 
 Public SurfaceDB As clsSurfaceManager   'No va new porque es una interfaz, el new se pone al decidir que clase de objeto es
 Public CustomKeys As clsCustomKeys
