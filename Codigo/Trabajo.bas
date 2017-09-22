@@ -937,7 +937,7 @@ On Error GoTo ErrHandler
   
     Dim j As Integer
     For j = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).TammedPets(j).NpcIndex = 0 Then
+        If UserList(UserIndex).TammedPets(j).NpcNumber = 0 Then
             FreeMascotaIndex = j
             Exit Function
         End If
@@ -1030,6 +1030,7 @@ On Error GoTo ErrHandler
                 index = FreeMascotaIndex(UserIndex)
                 .TammedPets(index).NpcIndex = NpcIndex
                 .TammedPets(index).NpcNumber = Npclist(NpcIndex).Numero
+                .TammedPets(index).RemainingLife = Npclist(NpcIndex).Stats.MinHp
                 
                 Npclist(NpcIndex).MaestroUser = UserIndex
                 Npclist(NpcIndex).MenuIndex = eMenues.ieMascota

@@ -1113,7 +1113,7 @@ With UserList(UserIndex)
                 
         ' La invoco cerca mio
         If PetIndex > 0 Then
-            If Not WarpMascota(UserIndex, PetIndex) Then
+            If Not WarpMascota(UserIndex, .SelectedPet) Then
                 HechizoCasteado = False
                 Exit Sub
             End If
@@ -1123,7 +1123,7 @@ With UserList(UserIndex)
             'Validamos si la mascota está muerta
             If .TammedPets(.SelectedPet).RemainingLife = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = True
+                HechizoCasteado = False
                 Exit Sub
             End If
         
@@ -1141,6 +1141,8 @@ With UserList(UserIndex)
                 Call FollowAmo(MascotasIndex)
             Else
                 .TammedPets(.SelectedPet).NpcIndex = 0
+                HechizoCasteado = False
+                Exit Sub
             End If
 
             HechizoCasteado = True
