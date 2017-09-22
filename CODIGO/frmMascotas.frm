@@ -28,8 +28,9 @@ Begin VB.Form frmMascotas
       ForeColor       =   &H00FFFFFF&
       Height          =   1190
       Left            =   625
-      ScaleHeight     =   1185
-      ScaleWidth      =   1185
+      ScaleHeight     =   79
+      ScaleMode       =   3  'Pixel
+      ScaleWidth      =   79
       TabIndex        =   2
       Top             =   628
       Width           =   1190
@@ -42,8 +43,9 @@ Begin VB.Form frmMascotas
       ForeColor       =   &H80000008&
       Height          =   1190
       Left            =   2310
-      ScaleHeight     =   1185
-      ScaleWidth      =   1185
+      ScaleHeight     =   79
+      ScaleMode       =   3  'Pixel
+      ScaleWidth      =   79
       TabIndex        =   1
       Top             =   628
       Width           =   1190
@@ -56,8 +58,9 @@ Begin VB.Form frmMascotas
       ForeColor       =   &H80000008&
       Height          =   1190
       Left            =   3995
-      ScaleHeight     =   1185
-      ScaleWidth      =   1185
+      ScaleHeight     =   79
+      ScaleMode       =   3  'Pixel
+      ScaleWidth      =   79
       TabIndex        =   0
       Top             =   628
       Width           =   1190
@@ -151,29 +154,57 @@ End Sub
 Public Sub LoadPetInformation()
 On Error GoTo ErrHandler
 
-    Set InvPets(1) = New clsGraphicalInventory
-    Call InvPets(1).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota1, 1, , , , , , False)
-    Set InvPets(2) = New clsGraphicalInventory
-    Call InvPets(2).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota2, 1, , , , , , False)
-    Set InvPets(3) = New clsGraphicalInventory
-    Call InvPets(3).Initialize(Mod_SimpleRender.simpleRenderFactory, picMascota3, 1, , , , , , False)
+    Set InvPets(1) = New Cls_NativeRenderPictureBox
+    Call InvPets(1).SetNativeRender(MainNativeRender)
+    Call InvPets(1).SetPictureBox(picMascota1)
+    
+    Set InvPets(2) = New Cls_NativeRenderPictureBox
+    Call InvPets(2).SetNativeRender(MainNativeRender)
+    Call InvPets(2).SetPictureBox(picMascota2)
+    
+    Set InvPets(3) = New Cls_NativeRenderPictureBox
+    Call InvPets(3).SetNativeRender(MainNativeRender)
+    Call InvPets(3).SetPictureBox(picMascota3)
 
-    If PetList(1) > 0 Then
-        Call InvPets(1).SetItem(1, 1, 0, 0, BodyData(PetList(1)).Walk(SOUTH).grhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
-    Else
-        Call InvPets(1).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
-    End If
+    Dim I As Integer
+    For I = 1 To 3
+        Call DrawPetImage(I)
+    Next I
+
+    Exit Sub
     
-    If PetList(2) > 0 Then
-        Call InvPets(2).SetItem(1, 1, 0, 0, BodyData(PetList(2)).Walk(SOUTH).grhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
-    Else
-        Call InvPets(2).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
-    End If
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMascotas.frm")
+End Sub
+
+Private Sub DrawPetImage(ByVal petIndex As Integer)
+    Dim petRect As RECT
+    Dim grh As GrhData
+    Dim grhIndexActual As Integer
+    Dim x As Integer
+    Dim y As Integer
     
-    If PetList(3) > 0 Then
-        Call InvPets(3).SetItem(1, 1, 0, 0, BodyData(PetList(3)).Walk(SOUTH).grhIndex, 0, 0, 0, 0, 0, 0, "", 0, True)
+    If PetList(petIndex) <> 0 Then
+        grhIndexActual = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).grhIndex).Frames(1)
+        grh = GrhData(grhIndexActual)
+        
+        x = (InvPets(petIndex).picBox.ScaleWidth / 2) - (grh.pixelWidth / 2)
+        y = (InvPets(petIndex).picBox.ScaleHeight / 2) - (grh.pixelHeight / 2)
+        
+        With petRect
+            .Left = grh.sX
+            .Top = grh.sY
+            .Right = .Left + grh.pixelWidth
+            .Bottom = .Top + grh.pixelHeight
+        End With
+        
+        If PetList(petIndex) > 0 Then
+            Call InvPets(petIndex).DrawImage(grh.fileNum, x, y, petRect)
+        Else
+            Call InvPets(petIndex).picBox.Cls
+        End If
     Else
-        Call InvPets(3).SetItem(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
+        Call InvPets(petIndex).picBox.Cls
     End If
     
     Exit Sub
@@ -204,12 +235,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmMascotas.frm")
 End Sub
-
-Public Sub InitializePetContainer(ByRef pBox As pictureBox)
-    Set InvPets(1) = New clsGraphicalInventory
-    Call InvPets(1).Initialize(Mod_SimpleRender.simpleRenderFactory, pBox, 1, , , , , , False)
-End Sub
-
 
 Private Sub imgCerrar_Click()
     CerrarVentana
@@ -269,7 +294,10 @@ Public Sub RefreshBoxes()
 End Sub
 
 Private Sub tmInv_Timer()
-    Call InvPets(1).DrawInventory
-    Call InvPets(2).DrawInventory
-    Call InvPets(3).DrawInventory
+
+    Dim I As Integer
+    For I = 1 To 3
+        Call DrawPetImage(I)
+    Next I
+    
 End Sub
