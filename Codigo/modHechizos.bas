@@ -1091,8 +1091,10 @@ With UserList(UserIndex)
     '    End If
     'End If
     
-    Dim SpellIndex As Integer, NroNpcs As Integer, NpcIndex As Integer, PetIndex As Integer
+    Dim SpellIndex As Integer, NroNpcs As Integer, NpcIndex As Integer, petIndex As Integer
     Dim TargetPos As WorldPos
+    Dim CantTammedPetInvoked As Integer
+    Dim I As Integer
     
     
     TargetPos.Map = .flags.TargetMap
@@ -1101,18 +1103,36 @@ With UserList(UserIndex)
     
     SpellIndex = .flags.Hechizo
     
-    If .TammedPets(.SelectedPet).NpcNumber = 0 Then
-        Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+    For I = 1 To ConstantesBalance.MaxMascotas
+        If .TammedPets(I).NpcIndex <> 0 Then
+            CantTammedPetInvoked = CantTammedPetInvoked + 1
+        End If
+    Next I
+    
+    
+    If CantTammedPetInvoked + .InvokedPetsCount >= ConstantesBalance.MaxMascotas Then
+        Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
         Exit Sub
     End If
-    
+
     ' Warp de mascotas
     If Hechizos(SpellIndex).Warp = 1 Then
+    
+        If .SelectedPet = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Sub
+        End If
+        
+        If .TammedPets(.SelectedPet).NpcNumber = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Sub
+        End If
+ 
         'PetIndex = FarthestPet(UserIndex)
-        PetIndex = .TammedPets(.SelectedPet).NpcIndex
+        petIndex = .TammedPets(.SelectedPet).NpcIndex
                 
         ' La invoco cerca mio
-        If PetIndex > 0 Then
+        If petIndex > 0 Then
             If Not WarpMascota(UserIndex, .SelectedPet) Then
                 HechizoCasteado = False
                 Exit Sub
@@ -1170,10 +1190,10 @@ With UserList(UserIndex)
                 If NpcIndex > 0 Then
                     .InvokedPetsCount = .InvokedPetsCount + 1
                     
-                    PetIndex = FreeInvokedPetIndex(UserIndex)
+                    petIndex = FreeInvokedPetIndex(UserIndex)
                     
-                    .InvokedPets(PetIndex).NpcIndex = NpcIndex
-                    .InvokedPets(PetIndex).NpcNumber = Npclist(NpcIndex).Numero
+                    .InvokedPets(petIndex).NpcIndex = NpcIndex
+                    .InvokedPets(petIndex).NpcNumber = Npclist(NpcIndex).Numero
                     
                     With Npclist(NpcIndex)
                         .MaestroUser = UserIndex
