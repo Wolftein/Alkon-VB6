@@ -2314,12 +2314,12 @@ On Error GoTo ErrHandler
         If MapInfo(OldMap).Zona <> MapInfo(Map).Zona Then
             Call SendCurrentLightToUser(CurrentLightTransition, UserIndex)
         End If
-        
+                
         If Not MakeUserChar(True, Map, UserIndex, Map, X, Y) Then _
             Exit Sub
-            
+                    
         Call WriteUserCharIndexInServer(UserIndex)
-        
+                
         Call DoTileEvents(UserIndex, Map, X, Y)
         
         ' Step on trigger?
@@ -2462,7 +2462,7 @@ On Error GoTo ErrHandler
                 ' Restauramos el valor de la variable
                 UserList(UserIndex).TammedPets(I).NpcNumber = petType
                 UserList(UserIndex).TammedPets(I).RemainingLife = iMinHP
-
+                
             End If
         ElseIf UserList(UserIndex).InvokedPets(I).NpcIndex > 0 And UserList(UserIndex).InvokedPets(I).RemainingLife > 0 Then
             'Store data and remove NPC to recreate it after warp

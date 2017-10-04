@@ -1639,9 +1639,22 @@ On Error GoTo ErrHandler
         With UserList(UserIndex)
             If .InvokedPets(I).NpcIndex > 0 Then
                 If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia > 0 Then
-                   Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = _
-                   Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia - 1
-                   If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.InvokedPets(I).NpcIndex, 0)
+                    Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = _
+                    Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia - 1
+                    
+                    If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = 0 Then
+                        Call MuereNpc(.InvokedPets(I).NpcIndex, 0)
+                        
+                        .InvokedPets(I).IsInvoked = False
+                        .InvokedPets(I).NpcIndex = 0
+                        .InvokedPets(I).NpcNumber = 0
+                        .InvokedPets(I).RemainingLife = 0
+                        
+                        .InvokedPetsCount = .InvokedPetsCount - 1
+                        
+                        
+                    End If
+                    
                 End If
             End If
         End With
