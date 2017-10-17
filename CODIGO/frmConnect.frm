@@ -559,11 +559,9 @@ On Error GoTo ErrHandler
     
 
     Dim I As Integer
-    
+    ' Clean the char slots before login in.
     For I = 1 To ACCPJS
-    
         modAccount.Acc_Data.Acc_Char(I) = EMPTY_CHAR_DATA
-        
     Next I
     
     If Not IntervalAllowConnection(Me, "imgConectarse_Click") Then Exit Sub
