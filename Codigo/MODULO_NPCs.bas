@@ -301,15 +301,14 @@ On Error GoTo ErrHandler
     End If ' Userindex > 0
    
     If MiNPC.MaestroUser = 0 Then
-        If Not ShouldApplyExpMod(UserIndex, NpcIndex) Then
-            'Tiramos el inventario
-            If UserIndex > 0 Then
-                Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano, UserList(UserIndex).GuildIndex <= 0)
-            Else
-                Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
-            End If
+    
+        'Tiramos el inventario
+        If UserIndex > 0 Then
+            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano, UserList(UserIndex).GuildIndex <= 0)
+        Else
+            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
         End If
-        
+            
         Call NPCDropArrows(MiNPC, UserIndex)
         
         'ReSpawn o no
