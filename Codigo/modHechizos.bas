@@ -1091,10 +1091,11 @@ With UserList(UserIndex)
     '    End If
     'End If
     
-    Dim SpellIndex As Integer, NroNpcs As Integer, NpcIndex As Integer, petIndex As Integer
+    Dim SpellIndex As Integer, NroNpcs As Integer, NpcIndex As Integer, PetIndex As Integer
     Dim TargetPos As WorldPos
     Dim CantTammedPetInvoked As Integer
     Dim I As Integer
+    Dim isWaterTile As Boolean
     
     
     TargetPos.Map = .flags.TargetMap
@@ -1127,12 +1128,28 @@ With UserList(UserIndex)
             Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
+        
+        isWaterTile = HayAgua(TargetPos.Map, TargetPos.X, TargetPos.Y)
+        
+        ' Check whether the Pet can be invoked or not based on his ability to walk over the water or ground.
+        If isWaterTile And NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.AguaValida = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(.TammedPets(.SelectedPet).NpcNumber).Name & " no puede transitar sobre el agua. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+            HechizoCasteado = False
+            Exit Sub
+        End If
+        If Not isWaterTile And NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.TierraInvalida = 1 Then
+            Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(.TammedPets(.SelectedPet).NpcNumber).Name & " no puede transitar sobre la tierra. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+            HechizoCasteado = False
+            Exit Sub
+        End If
  
         'PetIndex = FarthestPet(UserIndex)
-        petIndex = .TammedPets(.SelectedPet).NpcIndex
+        PetIndex = .TammedPets(.SelectedPet).NpcIndex
                 
         ' La invoco cerca mio
-        If petIndex > 0 Then
+        If PetIndex > 0 Then
+            
+                    
             If Not WarpMascota(UserIndex, .SelectedPet) Then
                 HechizoCasteado = False
                 Exit Sub
@@ -1190,10 +1207,10 @@ With UserList(UserIndex)
                 If NpcIndex > 0 Then
                     .InvokedPetsCount = .InvokedPetsCount + 1
                     
-                    petIndex = FreeInvokedPetIndex(UserIndex)
+                    PetIndex = FreeInvokedPetIndex(UserIndex)
                     
-                    .InvokedPets(petIndex).NpcIndex = NpcIndex
-                    .InvokedPets(petIndex).NpcNumber = Npclist(NpcIndex).Numero
+                    .InvokedPets(PetIndex).NpcIndex = NpcIndex
+                    .InvokedPets(PetIndex).NpcNumber = Npclist(NpcIndex).Numero
                     
                     With Npclist(NpcIndex)
                         .MaestroUser = UserIndex
