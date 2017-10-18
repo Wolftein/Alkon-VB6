@@ -40,6 +40,7 @@ Public Type tAccData
 End Type
  
 Public Acc_Data              As tAccData
+Public EMPTY_CHAR_DATA As tAccChars
 
 Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 '******************************************
@@ -368,15 +369,15 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
 '
 ' @ Dibuja un personaje.
 On Error GoTo ErrHandler
-    Dim xoffset As Integer
-    Dim yoffset As Integer
+    Dim xOffset As Integer
+    Dim yOffset As Integer
     
-    xoffset = 12
-    yoffset = 15
+    xOffset = 12
+    yOffset = 15
         
     With Acc_Data.Acc_Char(char_Slot)
         Dim s_Rect     As RECT
-        Dim t_Grh      As grh
+        Dim t_Grh      As Grh
         Dim t_Position As Integer
                 
         'Setea el tamaño.
@@ -393,16 +394,16 @@ On Error GoTo ErrHandler
         If (.Char_Muerto = True) Then
             t_Grh = BodyData(8).Walk(3)
             
-            xoffset = xoffset - 2
-            DrawGrh t_Grh, 18 + xoffset, 22 + yoffset, char_Slot
+            xOffset = xOffset - 2
+            DrawGrh t_Grh, 18 + xOffset, 22 + yOffset, char_Slot
            
             'prepara el offset de la cabeza.
-            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.grhIndex).pixelWidth + yoffset
+            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth + yOffset
            
             t_Grh = HeadData(CASPER_HEAD).Head(3)
            
             'Draw head.
-            DrawGrh t_Grh, 24 + xoffset, (t_Position - 25), char_Slot
+            DrawGrh t_Grh, 24 + xOffset, (t_Position - 25), char_Slot
            
         Else
             Dim bSailing As Boolean
@@ -416,10 +417,10 @@ On Error GoTo ErrHandler
                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
-                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.grhIndex).pixelWidth + yoffset
+                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth + yOffset
                     nHeadOffset = BodyData(.Body).HeadOffset.y
                     
-                    DrawGrh t_Grh, IIf(bSailing, 8, 19 + xoffset), IIf(bSailing, 0, 15 + yoffset), char_Slot
+                    DrawGrh t_Grh, IIf(bSailing, 8, 19 + xOffset), IIf(bSailing, 0, 15 + yOffset), char_Slot
                 End If
                  
                 ' Just body if sailing.
@@ -428,27 +429,27 @@ On Error GoTo ErrHandler
                     If (.Head <> 0) And (.Head <= UBound(HeadData())) Then
                         'Prepara la cabeza.
                         t_Grh = HeadData(.Head).Head(3)
-                        DrawGrh t_Grh, 23 + xoffset, t_Position - 15, char_Slot
+                        DrawGrh t_Grh, 23 + xOffset, t_Position - 15, char_Slot
                     End If
                   
                     'Arma.
                     If (.Arma <> 2) Then
                         t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
                         
-                        DrawGrh t_Grh, 19 + xoffset, yoffset + 15, char_Slot
+                        DrawGrh t_Grh, 19 + xOffset, yOffset + 15, char_Slot
                     End If
                 
                     'Casco
                     If (.Casco <> 2) Then
                         t_Grh = CascoAnimData(.Casco).Head(3)
                         
-                        DrawGrh t_Grh, 23 + xoffset, 41 - GrhData(t_Grh.grhIndex).pixelHeight + nHeadOffset, char_Slot
+                        DrawGrh t_Grh, 23 + xOffset, 41 - GrhData(t_Grh.GrhIndex).pixelHeight + nHeadOffset, char_Slot
                     End If
                     
                     'Escudo
                     If (.Escudo <> 2) Then
                         t_Grh = ShieldAnimData(.Escudo).ShieldWalk(3)
-                        DrawGrh t_Grh, 19 + xoffset, 30, char_Slot
+                        DrawGrh t_Grh, 19 + xOffset, 30, char_Slot
                     End If
                 End If
             End With
@@ -462,16 +463,16 @@ ErrHandler:
 End Sub
  
  
-Sub DrawGrh(grh As grh, ByVal x As Byte, ByVal y As Byte, ByVal char_Slot As Byte)
+Sub DrawGrh(Grh As Grh, ByVal x As Byte, ByVal y As Byte, ByVal char_Slot As Byte)
  
 On Error GoTo ErrHandler
   
 Dim N_Rect As RECT, AUX_Rect As RECT
 Dim iGrhIndex As Integer
  
-    If grh.grhIndex <= 0 Then Exit Sub
+    If Grh.GrhIndex <= 0 Then Exit Sub
    
-    iGrhIndex = GrhData(grh.grhIndex).Frames(grh.FrameCounter)
+    iGrhIndex = GrhData(Grh.GrhIndex).Frames(Grh.FrameCounter)
        
     With N_Rect
         .Left = GrhData(iGrhIndex).sX
