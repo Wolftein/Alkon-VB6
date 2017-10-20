@@ -138,20 +138,11 @@ On Error Resume Next
         Dim Random As Integer
         Dim ObjIndex As Integer
         
-        ' Tira todo el inventario
+        ' Si es pretoriano, dropea el oro configurado en GiveGLD
         If IsPretoriano Then
-            For I = 1 To MAX_INVENTORY_SLOTS
-                If .Invent.Object(I).ObjIndex > 0 Then
-                      MiObj.Amount = .Invent.Object(I).Amount
-                      MiObj.ObjIndex = .Invent.Object(I).ObjIndex
-                      Call TirarItemAlPiso(.Pos, MiObj)
-                End If
-            Next I
-            
             ' Dropea oro?
             If .GiveGLD > 0 Then _
                 Call TirarOroNpc(.GiveGLD, .Pos)
-            Exit Sub
         End If
         
         For I = 1 To .NroDrops
