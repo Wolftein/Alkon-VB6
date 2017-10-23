@@ -1110,14 +1110,13 @@ With UserList(UserIndex)
         End If
     Next I
     
-    
-    If CantTammedPetInvoked + .InvokedPetsCount >= ConstantesBalance.MaxMascotas Then
-        Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-        Exit Sub
-    End If
-
     ' Warp de mascotas
     If Hechizos(SpellIndex).Warp = 1 Then
+    
+        If (CantTammedPetInvoked + .InvokedPetsCount >= ConstantesBalance.MaxMascotas) And .TammedPets(.SelectedPet).NpcIndex = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Sub
+        End If
     
         If .SelectedPet = 0 Then
             Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
@@ -1188,8 +1187,9 @@ With UserList(UserIndex)
         
     ' Invocacion normal
     Else
-        If .InvokedPetsCount >= ConstantesBalance.MaxMascotas Then
-            Call WriteConsoleMsg(UserIndex, "Ya has alcanzado la máxima cantidad de mascotas", FontTypeNames.FONTTYPE_INFO)
+        
+        If CantTammedPetInvoked + .InvokedPetsCount >= ConstantesBalance.MaxMascotas Then
+            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
         
