@@ -156,15 +156,15 @@ On Error GoTo ErrHandler
         ' so we must reset the invoked pet element and decrease the counter
         ' Nightw
         If .Contadores.TiempoExistencia > 0 Then
-            Dim petIndex As Integer
+            Dim PetIndex As Integer
             
-            petIndex = GetInvokedPetIndexByNpcIndex(.MaestroUser, NpcIndex)
+            PetIndex = GetInvokedPetIndexByNpcIndex(.MaestroUser, NpcIndex)
             
-            If petIndex <> 0 Then
-                UserList(.MaestroUser).InvokedPets(petIndex).IsInvoked = False
-                UserList(.MaestroUser).InvokedPets(petIndex).NpcIndex = 0
-                UserList(.MaestroUser).InvokedPets(petIndex).NpcNumber = 0
-                UserList(.MaestroUser).InvokedPets(petIndex).RemainingLife = 0
+            If PetIndex <> 0 Then
+                UserList(.MaestroUser).InvokedPets(PetIndex).IsInvoked = False
+                UserList(.MaestroUser).InvokedPets(PetIndex).NpcIndex = 0
+                UserList(.MaestroUser).InvokedPets(PetIndex).NpcNumber = 0
+                UserList(.MaestroUser).InvokedPets(PetIndex).RemainingLife = 0
                 UserList(.MaestroUser).InvokedPetsCount = UserList(.MaestroUser).InvokedPetsCount - 1
             End If
         End If
@@ -301,14 +301,7 @@ On Error GoTo ErrHandler
     End If ' Userindex > 0
    
     If MiNPC.MaestroUser = 0 Then
-    
-        'Tiramos el inventario
-        If UserIndex > 0 Then
-            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano, UserList(UserIndex).GuildIndex <= 0)
-        Else
-            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
-        End If
-            
+
         Call NPCDropArrows(MiNPC, UserIndex)
         
         'ReSpawn o no
@@ -316,6 +309,11 @@ On Error GoTo ErrHandler
 
         'Check if the NPC counts for the user's quest.
         Call CheckQuestNPCKill(UserIndex, NpcIndex)
+
+        'Tiramos el inventario
+        If UserIndex > 0 Then
+            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano, UserIndex, NpcIndex)
+        End If
     End If
     
 Exit Sub
@@ -619,7 +617,7 @@ ErrHandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
-Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal petIndex As Byte)
+Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal PetIndex As Byte)
 '***************************************************
 'Autor: ZaMa
 'Last Modification: 18/11/2009
@@ -633,9 +631,9 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         
         ' Poco probable que pase, pero por las dudas..
-        If petIndex = 0 Then Exit Sub
+        If PetIndex = 0 Then Exit Sub
         
-        NpcNumber = .TammedPets(petIndex).NpcNumber
+        NpcNumber = .TammedPets(PetIndex).NpcNumber
         
         ' Validate if the petIndex selected contains a tamed pet.
         If NpcNumber = 0 Then
@@ -643,7 +641,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        NpcIndex = .TammedPets(petIndex).NpcIndex
+        NpcIndex = .TammedPets(PetIndex).NpcIndex
         If NpcIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota tiene que estar invocada para poder liberarla.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
             Exit Sub
@@ -651,9 +649,9 @@ On Error GoTo ErrHandler
         
         ' Limpio el slot de la mascota
         .TammedPetsCount = .TammedPetsCount - 1
-        .TammedPets(petIndex).NpcIndex = 0
-        .TammedPets(petIndex).NpcNumber = 0
-        .TammedPets(petIndex).RemainingLife = 0
+        .TammedPets(PetIndex).NpcIndex = 0
+        .TammedPets(PetIndex).NpcNumber = 0
+        .TammedPets(PetIndex).RemainingLife = 0
         
         ' Elimino la mascota
         Call QuitarNPC(NpcIndex)
@@ -667,7 +665,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & petIndex)
+    Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
 Private Function TestSpawnTrigger(Pos As WorldPos, Optional PuedeAgua As Boolean = False) As Boolean
@@ -1668,7 +1666,7 @@ End Sub
 
 
 Public Function GetInvokedPetIndexByNpcIndex(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Integer
-    Dim petIndex As Integer
+    Dim PetIndex As Integer
     Dim I As Integer
     
     With UserList(UserIndex)

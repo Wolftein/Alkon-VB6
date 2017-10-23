@@ -117,7 +117,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NPCDropArrows de Modulo_InventANDobj.bas")
 End Sub
 
-Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean, Optional ByVal canDropGuildItem As Boolean = True)
+Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean, ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 'Autor: Unknown (orginal version)
 'Last Modification: 28/11/2009
@@ -137,6 +137,13 @@ On Error Resume Next
         Dim NroDrop As Integer
         Dim Random As Integer
         Dim ObjIndex As Integer
+        Dim canDropGuildItem As Boolean
+        Dim canDropGold As Boolean
+        
+        canDropGuildItem = UserList(UserIndex).GuildIndex <= 0
+        ' This property will be set based on the difference between the user level
+        ' and the NPC level. This, momentarly, will apply only to the drop of gold.
+        canDropGold = Not ShouldApplyExpMod(UserIndex, NpcIndex)
         
         ' Si es pretoriano, dropea el oro configurado en GiveGLD
         If IsPretoriano Then
@@ -154,10 +161,12 @@ On Error Resume Next
                         If ObjIndex = ConstantesItems.RequiredGuildItem And Not canDropGuildItem Then
                             Exit For
                         End If
-
                     
                         If ObjIndex = ConstantesItems.Oro Then
-                            Call TirarOroNpc(DropData(.Drop(I).DropIndex).Item(a).Amount, npc.Pos)
+                            ' Only drop gold if the level difference allows it.
+                            If canDropGold Then
+                                Call TirarOroNpc(DropData(.Drop(I).DropIndex).Item(a).Amount, npc.Pos)
+                            End If
                         Else
                             MiObj.Amount = DropData(.Drop(I).DropIndex).Item(a).Amount
                             MiObj.ObjIndex = ObjIndex
