@@ -1198,7 +1198,7 @@ On Error GoTo ErrorHandler
     If Not haciendoBK And Not EnPausa Then
         'Update NPCs
         For NpcIndex = 1 To LastNPC
-            
+                    
             With Npclist(NpcIndex)
                 If .flags.NPCActive Then 'Nos aseguramos que sea INTELIGENTE!
                 

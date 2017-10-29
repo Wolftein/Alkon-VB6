@@ -567,6 +567,102 @@ ErrHandler:
     Call LogError("Error en RhombLegalTilePos. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
+Public Function RhombObjExists(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY As Long, _
+                                  ByVal Distance As Long, ByVal ObjIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: -
+' walks all the perimeter of a rhomb of side  "distance + 1",
+' which starts at Pos.x - Distance and Pos.y
+' and searchs for a valid position to drop items
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I As Long
+    
+    Dim X As Integer
+    Dim Y As Integer
+    
+    vX = Pos.X - Distance
+    vY = Pos.Y
+    
+    For I = 0 To Distance - 1
+        X = vX + I
+        Y = vY - I
+
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
+            vX = X
+            vY = Y
+            
+            RhombObjExists = True
+            Exit Function
+        End If
+    Next
+    
+    vX = Pos.X
+    vY = Pos.Y - Distance
+    
+    For I = 0 To Distance - 1
+        
+        X = vX + I
+        Y = vY + I
+        
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
+            vX = X
+            vY = Y
+            
+            RhombObjExists = True
+            Exit Function
+        End If
+    Next
+    
+    vX = Pos.X + Distance
+    vY = Pos.Y
+    
+    For I = 0 To Distance - 1
+        
+        X = vX - I
+        Y = vY + I
+    
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
+            vX = X
+            vY = Y
+            
+            RhombObjExists = True
+            Exit Function
+        End If
+    Next
+    
+    vX = Pos.X
+    vY = Pos.Y + Distance
+    
+    For I = 0 To Distance - 1
+        
+        X = vX - I
+        Y = vY - I
+    
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
+            vX = X
+            vY = Y
+            
+            RhombObjExists = True
+            Exit Function
+        End If
+    Next
+    
+    RhombObjExists = False
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error en RhombObjExists. Error: " & Err.Number & " - " & Err.Description)
+End Function
+
+
 Public Function HayObjeto(ByVal mapa As Integer, ByVal X As Long, ByVal Y As Long, _
                           ByVal ObjIndex As Integer, ByVal ObjAmount As Long) As Boolean
 '***************************************************
@@ -577,6 +673,7 @@ Public Function HayObjeto(ByVal mapa As Integer, ByVal X As Long, ByVal Y As Lon
 On Error GoTo ErrHandler
   
     Dim MapObjIndex As Integer
+    
     MapObjIndex = MapData(mapa, X, Y).ObjInfo.ObjIndex
             
     ' Hay un objeto tirado?
@@ -598,6 +695,37 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayObjeto de GameLogic.bas")
 End Function
+
+
+Public Function ObjectExistsInTile(ByVal mapa As Integer, ByVal X As Long, ByVal Y As Long, _
+                          ByVal ObjIndex As Integer) As Boolean
+'***************************************************
+'Author: Nightw
+'Last Modification: -
+'Checks if a given object exists in a given tile.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Dim MapObjIndex As Integer
+    Dim ObjExists As Boolean
+    ObjExists = False
+    
+    MapObjIndex = MapData(mapa, X, Y).ObjInfo.ObjIndex
+            
+    If MapObjIndex <> 0 Then
+        ' Es el mismo objeto?
+        If MapObjIndex = ObjIndex Then
+            ' La suma es menor a 10k?
+            ObjectExistsInTile = True
+        End If
+    End If
+
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ObjectExistsInTile de GameLogic.bas")
+End Function
+
 
 Sub ClosestLegalPos(Pos As WorldPos, ByRef nPos As WorldPos, Optional PuedeAgua As Boolean = False, _
                     Optional PuedeTierra As Boolean = True, Optional ByVal CheckExitTile As Boolean = False)
