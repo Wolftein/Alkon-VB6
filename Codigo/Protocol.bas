@@ -2506,7 +2506,7 @@ On Error GoTo ErrHandler
         End If
         
         'Admins can't attack.
-        If (.flags.Privilegios And PlayerType.User) = 0 Then Exit Sub
+        'If (.flags.Privilegios And PlayerType.User) = 0 Then Exit Sub
       
         'If equiped weapon is ranged, can't attack this way
         If .Invent.WeaponEqpObjIndex > 0 Then
@@ -3856,10 +3856,11 @@ On Error GoTo ErrHandler
                     If CanMelt(UserIndex, True) Then
                         Call FundirMineral(UserIndex)
                     End If
-                ElseIf ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
-                    If CanMelt(UserIndex, False) Then
-                        Call FundirArmas(UserIndex)
-                    End If
+                'Nightw: Fundición desactivada hasta nuevo aviso
+                'ElseIf ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
+                '    If CanMelt(UserIndex, False) Then
+                '        Call FundirArmas(UserIndex)
+                '    End If
                 End If
             
             Case eSkill.Herreria
