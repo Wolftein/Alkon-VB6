@@ -2636,11 +2636,11 @@ On Error GoTo ErrHandler
                 End If
                 
             Case eMenuAction.ieMeltDown
-                If CanMelt(UserIndex, False) Then
-                    If ObjData(.Invent.Object(.flags.TargetObjInvSlot).ObjIndex).SkHerreria > 0 Then
-                        Call FundirArmas(UserIndex)
-                    End If
-                End If
+                'If CanMelt(UserIndex, False) Then
+                '    If ObjData(.Invent.Object(.flags.TargetObjInvSlot).ObjIndex).SkHerreria > 0 Then
+                '        Call FundirArmas(UserIndex)
+                '    End If
+                'End If
                 
             Case eMenuAction.ieTameNpc
                 
