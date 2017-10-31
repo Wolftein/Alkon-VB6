@@ -138,12 +138,12 @@ On Error Resume Next
         Dim Random As Integer
         Dim ObjIndex As Integer
         Dim canDropGuildItem As Boolean
-        Dim canDropGold As Boolean
+        Dim shouldLevelExpMod As Boolean
         
         canDropGuildItem = UserList(UserIndex).GuildIndex <= 0
         ' This property will be set based on the difference between the user level
         ' and the NPC level. This, momentarly, will apply only to the drop of gold.
-        canDropGold = Not ShouldApplyExpMod(UserIndex, NpcIndex)
+        shouldLevelExpMod = ShouldApplyExpMod(UserIndex, NpcIndex)
         
         ' Si es pretoriano, dropea el oro configurado en GiveGLD
         If IsPretoriano Then
@@ -162,20 +162,24 @@ On Error Resume Next
                             Exit For
                         End If
                     
+                    
                         If ObjIndex = ConstantesItems.Oro Then
                             ' Only drop gold if the level difference allows it.
-                            If canDropGold Then
+                            If Not shouldLevelExpMod Then
                                 Call TirarOroNpc(DropData(.Drop(I).DropIndex).Item(a).Amount, npc.Pos)
                             End If
                         Else
-                            MiObj.Amount = DropData(.Drop(I).DropIndex).Item(a).Amount
-                            MiObj.ObjIndex = ObjIndex
-                            
-                            Call TirarItemAlPiso(.Pos, MiObj)
-                            
-                            If ObjData(ObjIndex).Log = 1 Then
-                                Call LogDesarrollo(npc.Name & " dropeó " & MiObj.Amount & " " & _
-                                    ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+                            ' Only drop items if the level mod don't apply, or if it apply and the item is a crafting material
+                            If Not shouldLevelExpMod Or (shouldLevelExpMod And ObjData(ObjIndex).OBJType = otCraftingMaterial) Then
+                                MiObj.Amount = DropData(.Drop(I).DropIndex).Item(a).Amount
+                                MiObj.ObjIndex = ObjIndex
+                                
+                                Call TirarItemAlPiso(.Pos, MiObj)
+                                
+                                If ObjData(ObjIndex).Log = 1 Then
+                                    Call LogDesarrollo(npc.Name & " dropeó " & MiObj.Amount & " " & _
+                                        ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+                                End If
                             End If
                         End If
                     End If
