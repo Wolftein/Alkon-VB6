@@ -2215,6 +2215,36 @@ ErrHandler:
     Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
+Function SearchObjectNearPlayer(ByVal ObjIndex As Long, ByRef UserPos As WorldPos, ByRef foundPoss As WorldPos) As Boolean
+    Dim LoopC As Integer
+    Dim tX As Long
+    Dim tY As Long
+    Dim tMap As Long
+    
+    tX = UserPos.X
+    tY = UserPos.Y
+    
+    While LoopC <= 2
+        If RhombObjExists(UserPos, tX, tY, LoopC, ObjIndex) Then
+            foundPoss.Map = UserPos.Map
+            foundPoss.X = tX
+            foundPoss.Y = tY
+            
+            SearchObjectNearPlayer = True
+            Exit Function
+        End If
+    
+        LoopC = LoopC + 1
+    Wend
+        
+    SearchObjectNearPlayer = False
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error en SearchObjectNearPlayer. Error: " & Err.Number & " - " & Err.Description)
+End Function
+
+
 Sub WarpUserChar(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, _
 ByVal FX As Boolean, Optional ByVal Teletransported As Boolean, Optional ByVal Forced As Boolean)
 '**************************************************************
