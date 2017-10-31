@@ -721,6 +721,7 @@ Public Enum eOBJType
     otTrigger = 39
     otSurpriseBox = 40
     otGuildBook = 42
+    otCraftingMaterial = 43
     otCualquiera = 1000
 End Enum
 
