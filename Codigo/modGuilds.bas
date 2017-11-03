@@ -169,7 +169,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadGuilds de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuilds de modGuilds.bas")
 End Sub
 
 #If USE_DB = 1 Then
@@ -412,7 +412,7 @@ Public Sub LoadGuildsDB()
         Guilds(GuildIndex).LoadingGuild = True
         Call Guilds(GuildIndex).AddVote("", _
             CStr(rs.Fields("NAME")), CLng(rs.Fields("ID_USER")), CStr(rs.Fields("ID_VOTED_USER")))
-        Guilds(GuildIndex).LoadingGuild = True
+        Guilds(GuildIndex).LoadingGuild = False
         
         rs.MoveNext
     Wend
@@ -451,7 +451,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadDefaultRelations de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadDefaultRelations de modGuilds.bas")
 End Sub
 
 Private Sub LoadAprovalPoints()
@@ -474,7 +474,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadAprovalPoints de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadAprovalPoints de modGuilds.bas")
 End Sub
 
 Public Function String2Alineacion(ByRef sAlineacion As String) As ALINEACION_GUILD
@@ -505,7 +505,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function String2Alineacion de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function String2Alineacion de modGuilds.bas")
 End Function
 
 Public Function Alineacion2String(ByVal Alineacion As ALINEACION_GUILD) As String
@@ -536,7 +536,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Alineacion2String de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Alineacion2String de modGuilds.bas")
 End Function
 
 Public Function String2Relacion(ByVal Relacion As String) As RELACIONES_GUILD
@@ -564,7 +564,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function String2Relacion de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function String2Relacion de modGuilds.bas")
 End Function
 
 Public Function Relacion2String(ByVal Relation As RELACIONES_GUILD) As String
@@ -589,7 +589,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Relacion2String de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Relacion2String de modGuilds.bas")
 End Function
 
 Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description As String, _
@@ -697,7 +697,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FundateNewGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FundateNewGuild de modGuilds.bas")
 End Function
 Private Sub SetInitialRelations(ByVal GuildIndex As Integer)
 '***************************************************
@@ -728,7 +728,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetInitialRelations de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetInitialRelations de modGuilds.bas")
 End Sub
 
 Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As ALINEACION_GUILD) As Boolean
@@ -815,7 +815,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanCreateGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanCreateGuild de modGuilds.bas")
 End Function
 
 Private Function ValidGuildName(ByVal GuildName As String) As Boolean
@@ -851,7 +851,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidGuildName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidGuildName de modGuilds.bas")
 End Function
 
 Private Function ExistsGuildName(ByVal GuildName As String) As Boolean
@@ -880,7 +880,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ExistsGuildName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ExistsGuildName de modGuilds.bas")
 End Function
 
 Public Sub ReplaceInvalidChars(ByRef Text As String)
@@ -899,7 +899,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReplaceInvalidChars de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReplaceInvalidChars de modGuilds.bas")
 End Sub
 
 Public Function ValidGuild(ByVal GuildIndex As Integer) As Boolean
@@ -915,7 +915,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidGuild de modGuilds.bas")
 End Function
 
 Public Function IsLeader(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As Boolean
@@ -931,7 +931,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsLeader de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsLeader de modGuilds.bas")
 End Function
 
 Public Function IsLeaderName(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
@@ -947,7 +947,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsLeaderName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsLeaderName de modGuilds.bas")
 End Function
 
 Public Function UserHasFoundedAlready(ByVal userID As Long) As Boolean
@@ -968,7 +968,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserHasFoundedAlready de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserHasFoundedAlready de modGuilds.bas")
 End Function
 
 Public Function IsFounderName(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
@@ -994,7 +994,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsFounderName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsFounderName de modGuilds.bas")
 End Function
 
 Public Sub PrepareGuildList()
@@ -1024,7 +1024,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PrepareGuildList de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PrepareGuildList de modGuilds.bas")
 End Sub
 
 Public Function PreviousGuildPetition(ByVal nUserIndex As Integer, ByVal nGuildID As Integer) As Boolean
@@ -1053,7 +1053,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PreviousGuildPetition de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PreviousGuildPetition de modGuilds.bas")
 End Function
 
 
@@ -1071,7 +1071,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddToGuildList de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddToGuildList de modGuilds.bas")
 End Sub
 
 Public Sub UpdateWebSite(ByVal UserIndex As Integer, ByRef Web As String)
@@ -1098,7 +1098,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateWebSite de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateWebSite de modGuilds.bas")
 End Sub
 
 Public Sub UpdateCodexAndDesc(ByVal UserIndex As Integer, ByRef Description As String, ByRef codex() As String, _
@@ -1134,7 +1134,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCodexAndDesc de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCodexAndDesc de modGuilds.bas")
 End Sub
 
 Public Sub UpdateGuildNews(ByVal UserIndex As Integer, ByRef News As String)
@@ -1164,7 +1164,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateGuildNews de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateGuildNews de modGuilds.bas")
 End Sub
 
 Public Sub SendGuildNews(ByVal UserIndex As Integer)
@@ -1240,7 +1240,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendGuildNews de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendGuildNews de modGuilds.bas")
 End Sub
 
 Public Function GetOnlineMembers(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As String
@@ -1270,7 +1270,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetOnlineMembers de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetOnlineMembers de modGuilds.bas")
 End Function
 
 Public Sub CheckGuildsElections()
@@ -1356,7 +1356,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendGuildLeaderInfo de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendGuildLeaderInfo de modGuilds.bas")
 End Sub
 
 Public Function GuildAlignmentString(ByVal GuildIndex As Integer) As String
@@ -1372,7 +1372,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GuildAlignmentString de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildAlignmentString de modGuilds.bas")
 End Function
 
 Public Function GuildIndexByName(ByVal GuildName As String) As Integer
@@ -1397,7 +1397,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GuildIndexByName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildIndexByName de modGuilds.bas")
 End Function
 
 Public Function GuildName(ByVal GuildIndex As Integer) As String
@@ -1413,7 +1413,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GuildName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildName de modGuilds.bas")
 End Function
 
 Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String)
@@ -1433,7 +1433,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToDiosesYclan de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToDiosesYclan de modGuilds.bas")
 End Sub
 
 Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As String)
@@ -1517,7 +1517,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetGuildIndex de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildIndex de modGuilds.bas")
 End Function
 
 Public Function AcceptAllianceProposal(ByVal UserIndex As Integer, _
@@ -1591,7 +1591,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AcceptAllianceProposal de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AcceptAllianceProposal de modGuilds.bas")
 End Function
 
 Public Function AcceptPeaceProposal(ByVal UserIndex As Integer, _
@@ -1665,7 +1665,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AcceptPeaceProposal de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AcceptPeaceProposal de modGuilds.bas")
 End Function
 
 Public Function DeclareWar(ByVal UserIndex As Integer, _
@@ -1801,7 +1801,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RejectAllianceProposal de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RejectAllianceProposal de modGuilds.bas")
 End Function
 
 Public Function RejectPeaceProposal(ByVal UserIndex As Integer, _
@@ -1863,7 +1863,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RejectPeaceProposal de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RejectPeaceProposal de modGuilds.bas")
 End Function
 
 Public Function MakeGuildProposal(ByVal UserIndex As Integer, ByRef OtherGuildName As String, _
@@ -1953,7 +1953,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MakeGuildProposal de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MakeGuildProposal de modGuilds.bas")
 End Function
 
 Public Function GetProposalDetail(ByVal UserIndex As Integer, ByRef OtherGuildName As String, _
@@ -1997,7 +1997,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetProposalDetail de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetProposalDetail de modGuilds.bas")
 End Function
 
 Public Function GetApplicantDetail(ByVal UserIndex As Integer, ByRef Name As String, _
@@ -2035,7 +2035,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetApplicantDetail de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetApplicantDetail de modGuilds.bas")
 End Function
 
 Public Function GetApplicantRejectDetail(ByRef ApplicantName As String) As String
@@ -2060,7 +2060,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetApplicantRejectDetail de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetApplicantRejectDetail de modGuilds.bas")
 End Function
 
 Public Function GetProposalsList(ByVal UserIndex As Integer, ByVal ProposalType As RELACIONES_GUILD) As String
@@ -2103,7 +2103,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetProposalsList de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetProposalsList de modGuilds.bas")
 End Function
 
 Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName As String, _
@@ -2227,7 +2227,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AcceptApplicant de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AcceptApplicant de modGuilds.bas")
 End Function
 
 Private Function CanStayInGuild(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As Boolean
@@ -2280,7 +2280,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanStayInGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanStayInGuild de modGuilds.bas")
 End Function
 
 Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
@@ -2365,7 +2365,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanStayInGuildChar de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanStayInGuildChar de modGuilds.bas")
 End Function
 
 Private Function GetGuildIndexFromChar(ByRef UserName As String) As Integer
@@ -2392,7 +2392,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetGuildIndexFromChar de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildIndexFromChar de modGuilds.bas")
 End Function
 
 Public Function GetGuildMembers(ByVal nGuildIndex As Integer) As Integer
@@ -2413,7 +2413,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetGuildMembers de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildMembers de modGuilds.bas")
 End Function
 
 Public Function GetGuildMembersNames(ByVal nGuildIndex As Integer) As String
@@ -2429,7 +2429,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetGuildMembersNames de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildMembersNames de modGuilds.bas")
 End Function
 
 Public Function ExpellGuildMember(ByVal Expulsador As Integer, ByVal ExpelldUser As String) As Integer
@@ -2485,7 +2485,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ExpellGuildMember de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ExpellGuildMember de modGuilds.bas")
 End Function
 
 Public Function CanLeaveGuild(ByRef ExpelledUser As String, ByVal GuildIndex As Integer, _
@@ -2525,7 +2525,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanLeaveGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanLeaveGuild de modGuilds.bas")
 End Function
 
 Public Function ConnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As Boolean
@@ -2560,7 +2560,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ConnectGuildMember de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ConnectGuildMember de modGuilds.bas")
 End Function
 
 Public Function CheckGuildAlignmentChange(ByVal UserIndex As Integer, _
@@ -2588,7 +2588,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckGuildAlignmentChange de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckGuildAlignmentChange de modGuilds.bas")
 End Function
 
 Public Sub DisconnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex As Integer)
@@ -2608,7 +2608,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisconnectGuildMember de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisconnectGuildMember de modGuilds.bas")
 End Sub
 
 Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction As Boolean, _
@@ -2749,7 +2749,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckMemberStat de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckMemberStat de modGuilds.bas")
 End Function
 
 Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmies As Boolean)
@@ -2871,7 +2871,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LowerRank de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LowerRank de modGuilds.bas")
 End Function
 
 Public Function RejectApplicant(ByVal UserIndex As Integer, ByRef ApplicantName As String, _
@@ -2909,7 +2909,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RejectApplicant de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RejectApplicant de modGuilds.bas")
 End Function
 
 Public Sub RejectApplicantChar(ByRef ApplicantName As String, ByVal GuildIndex As Integer, _
@@ -2935,7 +2935,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RejectApplicantChar de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RejectApplicantChar de modGuilds.bas")
 End Sub
 
 Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String)
@@ -3043,7 +3043,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function OpenElections de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function OpenElections de modGuilds.bas")
 End Function
 
 Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName As String, _
@@ -3118,7 +3118,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AddApplicantRequest de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddApplicantRequest de modGuilds.bas")
 End Function
 
 Public Sub SendGuildDetails(ByVal UserIndex As Integer, ByRef GuildName As String)
@@ -3147,7 +3147,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendGuildDetails de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendGuildDetails de modGuilds.bas")
 End Sub
 
 Public Function AddUserVote(ByVal UserIndex As Integer, _
@@ -3202,7 +3202,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AddUserVote de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddUserVote de modGuilds.bas")
 End Function
 
 Public Function AddAdminToGuild(ByVal UserIndex As Integer, ByVal GuildName As String) As Integer
@@ -3246,7 +3246,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AddAdminToGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddAdminToGuild de modGuilds.bas")
 End Function
 
 Public Sub RemoveAdminFromGuild(ByVal UserIndex As Integer, ByVal GuildIndex As Integer)
@@ -3265,7 +3265,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveAdminFromGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveAdminFromGuild de modGuilds.bas")
 End Sub
 
 Public Sub RemoveApplicantFromEverywhere(ByRef ApplicantName As String)
@@ -3304,7 +3304,7 @@ Dim I As Integer
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveApplicantFromEverywhere de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveApplicantFromEverywhere de modGuilds.bas")
 End Sub
 
 Private Function CanDeclareWar(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
@@ -3458,7 +3458,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanMakeAlliance de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMakeAlliance de modGuilds.bas")
 End Function
 
 Private Function CanMakePeace(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
@@ -3528,7 +3528,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanMakePeace de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMakePeace de modGuilds.bas")
 End Function
 
 Public Function GuildSpecialName(ByVal GuildIndex As Integer) As String
@@ -3545,7 +3545,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GuildSpecialName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildSpecialName de modGuilds.bas")
 End Function
 
 Public Sub SetNewGuildName(ByVal GuildIndex As Integer, ByRef newGuildName As String)
@@ -3561,7 +3561,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetNewGuildName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetNewGuildName de modGuilds.bas")
 End Sub
 
 Public Sub SetNewGuildSpecialName(ByVal GuildIndex As Integer, ByRef newGuildSpecialName As String)
@@ -3577,7 +3577,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetNewGuildSpecialName de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetNewGuildSpecialName de modGuilds.bas")
 End Sub
 
 Public Function NumOnlineGuild(ByVal GuildIndex As Integer) As Integer
@@ -3595,7 +3595,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NumOnlineGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NumOnlineGuild de modGuilds.bas")
 End Function
 
 Public Function OnlineMembersGuild(ByVal GuildIndex As Integer, ByVal index As Integer) As Integer
@@ -3613,7 +3613,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function OnlineMembersGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function OnlineMembersGuild de modGuilds.bas")
 End Function
 
 Public Sub AddGuildPointsDeath(ByVal KillerUserIndex As Integer, ByVal KilledUserIndex As Integer)
@@ -3673,7 +3673,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddGuildPointsDeath de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddGuildPointsDeath de modGuilds.bas")
 End Sub
 
 Public Sub AddGuildPointsHelp(ByVal HelperUserIndex As Integer, ByVal HelpedUserIndex As Integer, ByVal LowSupport As Boolean)
@@ -3721,7 +3721,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddGuildPointsHelp de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddGuildPointsHelp de modGuilds.bas")
 End Sub
 
 Private Function GetGuildPoints(ByVal GuildIndexWin As Integer, ByVal GuildIndexLose As Integer) As Integer
@@ -3750,7 +3750,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetGuildPoints de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildPoints de modGuilds.bas")
 End Function
 
 
@@ -3824,7 +3824,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BanGuild de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BanGuild de modGuilds.bas")
 End Sub
 
 Private Function GetAprovalPoints(ByVal UserLevel As Integer) As Integer
@@ -3848,7 +3848,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAprovalPoints de modGuilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAprovalPoints de modGuilds.bas")
 End Function
 
 
