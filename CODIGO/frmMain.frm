@@ -1,7 +1,7 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "Richtx32.ocx"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   9000
@@ -61,13 +61,21 @@ Begin VB.Form frmMain
       Type            =   1
       Urgent          =   0   'False
    End
-   Begin VB.CommandButton Command1 
-      Caption         =   "M"
-      Height          =   375
-      Left            =   11400
+   Begin VB.PictureBox picSM 
+      Appearance      =   0  'Flat
+      AutoRedraw      =   -1  'True
+      BackColor       =   &H80000005&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H80000008&
+      Height          =   450
+      Index           =   4
+      Left            =   11415
+      MousePointer    =   99  'Custom
+      ScaleHeight     =   450
+      ScaleWidth      =   420
       TabIndex        =   41
-      Top             =   6360
-      Width           =   375
+      Top             =   8445
+      Width           =   420
    End
    Begin VB.Timer CheckSavedPackets 
       Interval        =   1000
@@ -120,7 +128,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H80000008&
       Height          =   450
       Index           =   3
-      Left            =   11325
+      Left            =   10995
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
@@ -136,7 +144,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H80000008&
       Height          =   450
       Index           =   2
-      Left            =   10950
+      Left            =   10590
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
@@ -152,7 +160,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H80000008&
       Height          =   450
       Index           =   1
-      Left            =   10575
+      Left            =   10215
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
@@ -168,7 +176,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H80000008&
       Height          =   450
       Index           =   0
-      Left            =   10200
+      Left            =   9840
       MousePointer    =   99  'Custom
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
@@ -304,7 +312,7 @@ Begin VB.Form frmMain
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0388
+      TextRTF         =   $"frmMain.frx":0387
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -333,7 +341,7 @@ Begin VB.Form frmMain
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0406
+      TextRTF         =   $"frmMain.frx":0404
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -362,7 +370,7 @@ Begin VB.Form frmMain
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0484
+      TextRTF         =   $"frmMain.frx":0481
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -392,7 +400,7 @@ Begin VB.Form frmMain
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
       AutoVerbMenu    =   -1  'True
-      TextRTF         =   $"frmMain.frx":0502
+      TextRTF         =   $"frmMain.frx":04FE
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -1237,18 +1245,6 @@ Attribute UserMenu.VB_VarHelpID = -1
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
-Private Sub Command1_Click()
-On Error GoTo ErrHandler
-    
-    Unload frmMascotas
-    Call frmMascotas.Show(, Me)
-    
-    Exit Sub
-    
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Coord_DblClick de frmMain.frm")
-End Sub
-
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
 On Error GoTo ErrHandler
@@ -1410,12 +1406,12 @@ On Error GoTo ErrHandler
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdInfo.MouseIcon = picMouseIcon
+    cmdINFO.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
     
-    For I = 0 To 3
+    For I = 0 To 4
         picSM(I).MouseIcon = picMouseIcon
     Next I
   
@@ -1432,7 +1428,7 @@ On Error GoTo ErrHandler
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.last - 1)
+    ReDim MainTabs(eConsoleType.Last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1581,67 +1577,85 @@ End Sub
 Public Sub ControlSM(ByVal Index As Byte, ByVal Mostrar As Boolean)
 On Error GoTo ErrHandler
   
-Dim grhIndex As Long
-Dim SR As RECT
-Dim DR As RECT
-
-grhIndex = GRH_INI_SM + Index + SM_CANT * (CInt(Mostrar) + 1)
-
-With GrhData(grhIndex)
-    SR.Left = .sX
-    SR.Right = SR.Left + .pixelWidth
-    SR.Top = .sY
-    SR.Bottom = SR.Top + .pixelHeight
+    Dim GrhIndex As Long
+    Dim SR As RECT
+    Dim DR As RECT
     
-    DR.Left = 0
-    DR.Right = .pixelWidth
-    DR.Top = 0
-    DR.Bottom = .pixelHeight
-End With
-
-Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, grhIndex, SR, 242)
-picSM(Index).Refresh
-
-Select Case Index
-    Case eSMType.sResucitation
-        If Mostrar Then
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
-            picSM(Index).ToolTipText = "Seguro de resucitación activado."
-        Else
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
-            picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
-        End If
-        
-    Case eSMType.sSafemode
-        If Mostrar Then
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.Info)
-            picSM(Index).ToolTipText = "Seguro activado."
-        Else
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.Info)
-            picSM(Index).ToolTipText = "Seguro desactivado."
-            
-            If charlist(UserCharIndex).Criminal = 1 Then
-                Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ADVIERTE, _
-                                      65, 190, 156, False, False, True, eMessageType.Info)
+    
+    Select Case Index
+        Case eSMType.sResucitation
+                
+            If Mostrar Then
+                GrhIndex = 4978
+                
+                Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
+                picSM(Index).ToolTipText = "Seguro de resucitación activado."
+            Else
+                GrhIndex = 4982
+                Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
+                picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
             End If
-        End If
+            
+        Case eSMType.sSafemode
         
-    Case eSMType.mSpells
-        If Mostrar Then
-            picSM(Index).ToolTipText = "Macro de hechizos activado."
-        Else
-            picSM(Index).ToolTipText = "Macro de hechizos desactivado."
-        End If
         
-    Case eSMType.mWork
-        If Mostrar Then
-            picSM(Index).ToolTipText = "Macro de trabajo activado."
-        Else
-            picSM(Index).ToolTipText = "Macro de trabajo desactivado."
-        End If
-End Select
+        
+            If Mostrar Then
+                GrhIndex = 4979
+                Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.Info)
+                picSM(Index).ToolTipText = "Seguro activado."
+            Else
+                GrhIndex = 4983
+                Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.Info)
+                picSM(Index).ToolTipText = "Seguro desactivado."
+                
+                If charlist(UserCharIndex).Criminal = 1 Then
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ADVIERTE, _
+                                          65, 190, 156, False, False, True, eMessageType.Info)
+                End If
+            End If
+            
+        Case eSMType.mSpells
+            If Mostrar Then
+                GrhIndex = 4980
+                picSM(Index).ToolTipText = "Macro de hechizos activado."
+            Else
+                GrhIndex = 4984
+                picSM(Index).ToolTipText = "Macro de hechizos desactivado."
+            End If
+            
+        Case eSMType.mWork
+            If Mostrar Then
+                GrhIndex = 4981
+                picSM(Index).ToolTipText = "Macro de trabajo activado."
+            Else
+                GrhIndex = 4985
+                picSM(Index).ToolTipText = "Macro de trabajo desactivado."
+            End If
+        Case eSMType.mPets
+            GrhIndex = 26147
+            
+            picSM(Index).ToolTipText = "Abrir ventana de mascotas"
+    End Select
+    
+    'GrhIndex = GRH_INI_SM + Index + SM_CANT * (CInt(Mostrar) + 1)
 
-SMStatus(Index) = Mostrar
+    With GrhData(GrhIndex)
+        SR.Left = .sX
+        SR.Right = SR.Left + .pixelWidth
+        SR.Top = .sY
+        SR.Bottom = SR.Top + .pixelHeight
+        
+        DR.Left = 0
+        DR.Right = .pixelWidth
+        DR.Top = 0
+        DR.Bottom = .pixelHeight
+    End With
+    
+    Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, GrhIndex, SR, 242)
+    picSM(Index).Refresh
+    
+    SMStatus(Index) = Mostrar
   
   Exit Sub
   
@@ -1718,7 +1732,7 @@ On Error GoTo ErrHandler
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -1898,6 +1912,10 @@ On Error GoTo ErrHandler
         Case CustomKeys.BindedKey(eKeyType.mKeyExitGame)
             If frmMain.macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
             Call WriteQuit
+            
+        Case CustomKeys.BindedKey(eKeyType.mKeyPetPanel)
+            Unload frmMascotas
+            Call frmMascotas.Show(, Me)
             
         Case CustomKeys.BindedKey(eKeyType.mKeyAttack)
             If Shift <> 0 Then Exit Sub
@@ -2387,6 +2405,11 @@ Select Case Index
         Else
             Call ActivarMacroTrabajo
         End If
+    Case eSMType.mPets
+        Unload frmMascotas
+        Call frmMascotas.Show(, Me)
+        Exit Sub
+        
 End Select
   
   Exit Sub
@@ -2411,8 +2434,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If picInv.Visible Then
-        picInv.SetFocus
+    If PicInv.Visible Then
+        PicInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2427,10 +2450,10 @@ ErrHandler:
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If picInv.Visible Then
+If PicInv.Visible Then
 On Error GoTo ErrHandler
   
-    picInv.SetFocus
+    PicInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2526,8 +2549,8 @@ On Error GoTo ErrHandler
         KeyCode = 0
         SendTxt.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2915,7 +2938,7 @@ On Error GoTo ErrHandler
   
     Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
     If Not MirandoForo And Not Comerciando Then 'frmComerciar.Visible And Not frmBancoObj.Visible Then
-        If MapData(tx, tY).ObjGrh.grhIndex = 600 Then
+        If MapData(tx, tY).ObjGrh.GrhIndex = 600 Then
             Call WriteWorkLeftClick(tx, tY, eSkill.Herreria)
         Else
             Call WriteDoubleClick(tx, tY)
@@ -2967,7 +2990,7 @@ Private Sub RestoreTabs()
     ' Restore Tab
 On Error GoTo ErrHandler
   
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2976,7 +2999,7 @@ On Error GoTo ErrHandler
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
   
   Exit Sub
@@ -3024,13 +3047,13 @@ On Error GoTo ErrHandler
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    picInv.Visible = True
+    PicInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdInfo.Visible = False
+    cmdINFO.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -3056,14 +3079,14 @@ On Error GoTo ErrHandler
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdInfo.Visible = True
+    cmdINFO.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    picInv.Visible = False
+    PicInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -3162,8 +3185,8 @@ On Error GoTo ErrHandler
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -3699,7 +3722,7 @@ On Error GoTo ErrHandler
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
         
     Call Audio.PlayWave(SND_CLICK)
   
@@ -3717,7 +3740,7 @@ On Error GoTo ErrHandler
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3736,7 +3759,7 @@ On Error GoTo ErrHandler
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
   
   Exit Sub

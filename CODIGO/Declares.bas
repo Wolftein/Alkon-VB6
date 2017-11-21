@@ -1105,6 +1105,7 @@ Public Enum eSMType
     sSafemode
     mSpells
     mWork
+    mPets
 End Enum
 
 Public Const SM_CANT As Byte = 4

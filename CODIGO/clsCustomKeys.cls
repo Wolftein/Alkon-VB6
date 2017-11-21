@@ -50,7 +50,7 @@ Option Explicit
 
 ''
 'Number of Customizable Keys
-Private Const NUM_CUSTOM_KEYS As Byte = 27
+Private Const NUM_CUSTOM_KEYS As Byte = 28
 
 ''
 'Number of Key Configurations
@@ -102,6 +102,7 @@ Private ActiveConfig As Byte
 '@param mKeyCastSpellMacro Key for start/stop the Cast Spell Macro
 '@param mKeyWorkMacro Key for start/stop the Work Macro
 '@param mKeyExitGame Key for close the game
+'@param mKeyPetPanel Key for opening the pets panel
 Public Enum eKeyType
     mKeyUp = 1
     mKeyDown
@@ -130,6 +131,7 @@ Public Enum eKeyType
     mKeyCastSpellMacro
     mKeyWorkMacro
     mKeyExitGame
+    mKeyPetPanel
 End Enum
 
 ''
@@ -249,7 +251,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadableName de clsCustomKeys.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadableName de clsCustomKeys.cls")
 End Function
 
 ''
@@ -266,50 +268,50 @@ Public Sub LoadCustomKeys()
 '***************************************************
 On Error GoTo ErrHandler
   
-Dim i As Long
-Dim j As Long
-Dim FileNum As Integer
+Dim I As Long
+Dim J As Long
+Dim fileNum As Integer
 
      'Si no existe el archivo lo creamos con los bindings default:
     If Not FileExist(App.path & KEY_CONFIG_FILE, vbArchive) Then
-        For i = 0 To NUM_CUSTOM_CONFIGS
-            Call LoadDefaults(i)
-        Next i
+        For I = 0 To NUM_CUSTOM_CONFIGS
+            Call LoadDefaults(I)
+        Next I
         
         ActiveConfig = 1
         
         Call SaveCustomKeys
     Else 'Existe el archivo, verificamos qué formato tiene:
         
-        FileNum = FreeFile
+        fileNum = FreeFile
     
         If FileLen(App.path & KEY_CONFIG_FILE) < (NUM_CUSTOM_CONFIGS * NUM_CUSTOM_KEYS * 2) + 1 Then
             'Formato viejo
-            Open App.path & KEY_CONFIG_FILE For Binary Access Read Lock Read Write As FileNum
+            Open App.path & KEY_CONFIG_FILE For Binary Access Read Lock Read Write As fileNum
             
             ActiveConfig = 1
             
-            For i = 0 To NUM_CUSTOM_CONFIGS
-                Call LoadDefaults(i)
-            Next i
+            For I = 0 To NUM_CUSTOM_CONFIGS
+                Call LoadDefaults(I)
+            Next I
             
-            For j = 1 To NUM_CUSTOM_KEYS
-                Get FileNum, , mappedKeys(ActiveConfig, j)
-            Next j
+            For J = 1 To NUM_CUSTOM_KEYS
+                Get fileNum, , mappedKeys(ActiveConfig, J)
+            Next J
         Else
             'Formato nuevo
-            Open App.path & KEY_CONFIG_FILE For Binary Access Read Lock Read Write As FileNum
+            Open App.path & KEY_CONFIG_FILE For Binary Access Read Lock Read Write As fileNum
             
-            Get FileNum, , ActiveConfig
+            Get fileNum, , ActiveConfig
             
-            For i = 0 To NUM_CUSTOM_CONFIGS
-                For j = 1 To NUM_CUSTOM_KEYS
-                    Get FileNum, , mappedKeys(i, j)
-                Next j
-            Next i
+            For I = 0 To NUM_CUSTOM_CONFIGS
+                For J = 1 To NUM_CUSTOM_KEYS
+                    Get fileNum, , mappedKeys(I, J)
+                Next J
+            Next I
         End If
         
-        Close FileNum
+        Close fileNum
         
         Call SaveCustomKeys
     End If
@@ -317,7 +319,7 @@ Dim FileNum As Integer
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadCustomKeys de clsCustomKeys.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCustomKeys de clsCustomKeys.cls")
 End Sub
 
 ''
@@ -332,30 +334,30 @@ Public Sub SaveCustomKeys()
 '***************************************************
 On Error GoTo ErrHandler
   
-Dim i As Long
-Dim j As Long
-Dim FileNum As Integer
+Dim I As Long
+Dim J As Long
+Dim fileNum As Integer
 
-    FileNum = FreeFile()
+    fileNum = FreeFile()
     
-    Open App.path & KEY_CONFIG_FILE For Binary Access Write As FileNum
+    Open App.path & KEY_CONFIG_FILE For Binary Access Write As fileNum
     
     'Guardo la configuración activa:
-    Put FileNum, , ActiveConfig
+    Put fileNum, , ActiveConfig
     
     'Guardo las distintas configuraciones:
-    For i = 0 To NUM_CUSTOM_CONFIGS
-        For j = 1 To NUM_CUSTOM_KEYS
-            Put FileNum, , mappedKeys(i, j)
-        Next j
-    Next i
+    For I = 0 To NUM_CUSTOM_CONFIGS
+        For J = 1 To NUM_CUSTOM_KEYS
+            Put fileNum, , mappedKeys(I, J)
+        Next J
+    Next I
     
-    Close FileNum
+    Close fileNum
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveCustomKeys de clsCustomKeys.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveCustomKeys de clsCustomKeys.cls")
 End Sub
 
 ''
@@ -440,11 +442,13 @@ On Error GoTo ErrHandler
     mappedKeys(KeyConfig, eKeyType.mKeyCastSpellMacro) = KeyCodeConstants.vbKeyF7
     mappedKeys(KeyConfig, eKeyType.mKeyWorkMacro) = KeyCodeConstants.vbKeyF8
     mappedKeys(KeyConfig, eKeyType.mKeyExitGame) = KeyCodeConstants.vbKeyF12
+    mappedKeys(KeyConfig, eKeyType.mKeyPetPanel) = KeyCodeConstants.vbKeyP
+    
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadDefaults de clsCustomKeys.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadDefaults de clsCustomKeys.cls")
 End Sub
 
 ''
@@ -475,7 +479,7 @@ Dim Counter As Long
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function KeyAssigned de clsCustomKeys.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function KeyAssigned de clsCustomKeys.cls")
 End Function
 
 ''
@@ -554,7 +558,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsCustomKeys.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsCustomKeys.cls")
 End Sub
 
 ''
@@ -573,5 +577,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsCustomKeys.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsCustomKeys.cls")
 End Sub
