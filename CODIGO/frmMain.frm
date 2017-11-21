@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "Richtx32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
 Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
@@ -267,7 +267,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -308,11 +307,10 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0387
+      TextRTF         =   $"frmMain.frx":0388
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -337,11 +335,10 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0404
+      TextRTF         =   $"frmMain.frx":0406
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -366,11 +363,10 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0481
+      TextRTF         =   $"frmMain.frx":0484
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -395,12 +391,11 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
       AutoVerbMenu    =   -1  'True
-      TextRTF         =   $"frmMain.frx":04FE
+      TextRTF         =   $"frmMain.frx":0502
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -1428,7 +1423,7 @@ On Error GoTo ErrHandler
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.Last - 1)
+    ReDim MainTabs(eConsoleType.last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1577,7 +1572,7 @@ End Sub
 Public Sub ControlSM(ByVal Index As Byte, ByVal Mostrar As Boolean)
 On Error GoTo ErrHandler
   
-    Dim GrhIndex As Long
+    Dim grhIndex As Long
     Dim SR As RECT
     Dim DR As RECT
     
@@ -1586,12 +1581,12 @@ On Error GoTo ErrHandler
         Case eSMType.sResucitation
                 
             If Mostrar Then
-                GrhIndex = 4978
+                grhIndex = 4978
                 
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
                 picSM(Index).ToolTipText = "Seguro de resucitación activado."
             Else
-                GrhIndex = 4982
+                grhIndex = 4982
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
                 picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
             End If
@@ -1601,11 +1596,11 @@ On Error GoTo ErrHandler
         
         
             If Mostrar Then
-                GrhIndex = 4979
+                grhIndex = 4979
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.Info)
                 picSM(Index).ToolTipText = "Seguro activado."
             Else
-                GrhIndex = 4983
+                grhIndex = 4983
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.Info)
                 picSM(Index).ToolTipText = "Seguro desactivado."
                 
@@ -1617,30 +1612,30 @@ On Error GoTo ErrHandler
             
         Case eSMType.mSpells
             If Mostrar Then
-                GrhIndex = 4980
+                grhIndex = 4980
                 picSM(Index).ToolTipText = "Macro de hechizos activado."
             Else
-                GrhIndex = 4984
+                grhIndex = 4984
                 picSM(Index).ToolTipText = "Macro de hechizos desactivado."
             End If
             
         Case eSMType.mWork
             If Mostrar Then
-                GrhIndex = 4981
+                grhIndex = 4981
                 picSM(Index).ToolTipText = "Macro de trabajo activado."
             Else
-                GrhIndex = 4985
+                grhIndex = 4985
                 picSM(Index).ToolTipText = "Macro de trabajo desactivado."
             End If
         Case eSMType.mPets
-            GrhIndex = 26147
+            grhIndex = 26147
             
             picSM(Index).ToolTipText = "Abrir ventana de mascotas"
     End Select
     
     'GrhIndex = GRH_INI_SM + Index + SM_CANT * (CInt(Mostrar) + 1)
 
-    With GrhData(GrhIndex)
+    With GrhData(grhIndex)
         SR.Left = .sX
         SR.Right = SR.Left + .pixelWidth
         SR.Top = .sY
@@ -1652,7 +1647,7 @@ On Error GoTo ErrHandler
         DR.Bottom = .pixelHeight
     End With
     
-    Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, GrhIndex, SR, 242)
+    Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, grhIndex, SR, 242)
     picSM(Index).Refresh
     
     SMStatus(Index) = Mostrar
@@ -1732,7 +1727,7 @@ On Error GoTo ErrHandler
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -1913,9 +1908,9 @@ On Error GoTo ErrHandler
             If frmMain.macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
             Call WriteQuit
             
-        Case CustomKeys.BindedKey(eKeyType.mKeyPetPanel)
-            Unload frmMascotas
-            Call frmMascotas.Show(, Me)
+        'Case CustomKeys.BindedKey(eKeyType.mKeyPetPanel)
+        '    Unload frmMascotas
+        '    Call frmMascotas.Show(, Me)
             
         Case CustomKeys.BindedKey(eKeyType.mKeyAttack)
             If Shift <> 0 Then Exit Sub
@@ -2938,7 +2933,7 @@ On Error GoTo ErrHandler
   
     Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
     If Not MirandoForo And Not Comerciando Then 'frmComerciar.Visible And Not frmBancoObj.Visible Then
-        If MapData(tx, tY).ObjGrh.GrhIndex = 600 Then
+        If MapData(tx, tY).ObjGrh.grhIndex = 600 Then
             Call WriteWorkLeftClick(tx, tY, eSkill.Herreria)
         Else
             Call WriteDoubleClick(tx, tY)
@@ -2990,7 +2985,7 @@ Private Sub RestoreTabs()
     ' Restore Tab
 On Error GoTo ErrHandler
   
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2999,7 +2994,7 @@ On Error GoTo ErrHandler
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
   
   Exit Sub
@@ -3722,7 +3717,7 @@ On Error GoTo ErrHandler
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
         
     Call Audio.PlayWave(SND_CLICK)
   
@@ -3740,7 +3735,7 @@ On Error GoTo ErrHandler
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3759,7 +3754,7 @@ On Error GoTo ErrHandler
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
   
   Exit Sub

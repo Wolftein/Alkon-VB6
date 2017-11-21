@@ -50,7 +50,7 @@ Option Explicit
 
 ''
 'Number of Customizable Keys
-Private Const NUM_CUSTOM_KEYS As Byte = 28
+Private Const NUM_CUSTOM_KEYS As Byte = 27
 
 ''
 'Number of Key Configurations
@@ -131,7 +131,7 @@ Public Enum eKeyType
     mKeyCastSpellMacro
     mKeyWorkMacro
     mKeyExitGame
-    mKeyPetPanel
+    'mKeyPetPanel
 End Enum
 
 ''
@@ -442,7 +442,7 @@ On Error GoTo ErrHandler
     mappedKeys(KeyConfig, eKeyType.mKeyCastSpellMacro) = KeyCodeConstants.vbKeyF7
     mappedKeys(KeyConfig, eKeyType.mKeyWorkMacro) = KeyCodeConstants.vbKeyF8
     mappedKeys(KeyConfig, eKeyType.mKeyExitGame) = KeyCodeConstants.vbKeyF12
-    mappedKeys(KeyConfig, eKeyType.mKeyPetPanel) = KeyCodeConstants.vbKeyP
+    'mappedKeys(KeyConfig, eKeyType.mKeyPetPanel) = KeyCodeConstants.vbKeyP
     
   
   Exit Sub
