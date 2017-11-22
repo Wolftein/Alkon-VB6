@@ -655,6 +655,7 @@ On Error GoTo ErrHandler
     
     Call frmMain.ControlSM(eSMType.mSpells, False)
     Call frmMain.ControlSM(eSMType.mWork, False)
+    Call frmMain.ControlSM(eSMType.mPets, True)
     
     FPSFLAG = True
 #If SeguridadAlkon Then

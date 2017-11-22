@@ -8,6 +8,7 @@ Begin VB.Form frmMascotas
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   5760
+   ClipControls    =   0   'False
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -117,7 +118,7 @@ Private cBotonCerrar As clsGraphicalButton
 Private cBotonLiberar As clsGraphicalButton
 Private cBotonSeleccionar As clsGraphicalButton
 
-Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+Private Sub Form_KeyDown2(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub
 
@@ -130,6 +131,10 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_initialize de frmMascotas.frm")
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub
 
 Private Sub Form_Load()
@@ -179,27 +184,27 @@ End Sub
 
 Private Sub DrawPetImage(ByVal petIndex As Integer)
     Dim petRect As RECT
-    Dim grh As GrhData
+    Dim Grh As GrhData
     Dim grhIndexActual As Integer
     Dim x As Integer
     Dim y As Integer
     
     If PetList(petIndex) <> 0 Then
-        grhIndexActual = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).grhIndex).Frames(1)
-        grh = GrhData(grhIndexActual)
+        grhIndexActual = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).GrhIndex).Frames(1)
+        Grh = GrhData(grhIndexActual)
         
-        x = (InvPets(petIndex).picBox.ScaleWidth / 2) - (grh.pixelWidth / 2)
-        y = (InvPets(petIndex).picBox.ScaleHeight / 2) - (grh.pixelHeight / 2)
+        x = (InvPets(petIndex).picBox.ScaleWidth / 2) - (Grh.pixelWidth / 2)
+        y = (InvPets(petIndex).picBox.ScaleHeight / 2) - (Grh.pixelHeight / 2)
         
         With petRect
-            .Left = grh.sX
-            .Top = grh.sY
-            .Right = .Left + grh.pixelWidth
-            .Bottom = .Top + grh.pixelHeight
+            .Left = Grh.sX
+            .Top = Grh.sY
+            .Right = .Left + Grh.pixelWidth
+            .Bottom = .Top + Grh.pixelHeight
         End With
         
         If PetList(petIndex) > 0 Then
-            Call InvPets(petIndex).DrawImage(grh.fileNum, x, y, petRect)
+            Call InvPets(petIndex).DrawImage(Grh.fileNum, x, y, petRect)
         Else
             Call InvPets(petIndex).picBox.Cls
         End If
