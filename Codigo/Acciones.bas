@@ -82,7 +82,7 @@ On Error Resume Next
                     If Not CommerceAllowed(UserIndex) Then Exit Sub
                     
                     If Distancia(Npclist(tempIndex).Pos, .Pos) > 3 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
@@ -180,7 +180,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Accion de Acciones.bas")
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Accion de Acciones.bas")
 End Sub
 
 Public Sub AccionParaForo(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -213,7 +213,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaForo de Acciones.bas")
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaForo de Acciones.bas")
 End Sub
 
 Sub AccionParaPuerta(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -280,7 +280,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaPuerta de Acciones.bas")
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaPuerta de Acciones.bas")
 End Sub
 
 Sub AccionParaCartel(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -306,7 +306,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaCartel de Acciones.bas")
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaCartel de Acciones.bas")
 End Sub
 
 Sub AccionParaRamita(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -412,7 +412,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
 End Sub
 
 Public Sub UserRest(ByVal UserIndex As Integer)
@@ -445,7 +445,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaFogata de Acciones.bas")
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaFogata de Acciones.bas")
 End Sub
 
 Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
@@ -486,5 +486,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SumLastNpcInvocked de Acciones.bas")
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SumLastNpcInvocked de Acciones.bas")
 End Sub
