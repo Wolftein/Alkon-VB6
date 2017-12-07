@@ -6710,9 +6710,8 @@ End Sub
 Private Sub HandleBankStart(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 29/03/2017
+'Last Modification: 28/10/2014
 '28/10/2014: D'Artagnan - Can't commerce while sailing.
-'29/03/2017: G Toyz - Posicioné bien el chequeo de si es o no un banquero y corregí los mensajes en consola.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -6724,14 +6723,13 @@ On Error GoTo ErrHandler
         
         'Validate target NPC
         If .flags.TargetNPC > 0 Then
+            If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
+                Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
             'If it's the banker....
             If Npclist(.flags.TargetNPC).NPCtype = eNPCType.Banquero Then
-            
-                If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
-                    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Sub
-                End If
-                
                 Call IniciarDeposito(UserIndex)
             End If
         Else
