@@ -831,11 +831,20 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         For j = 1 To ConstantesBalance.MaxMascotas
             If .TammedPets(j).NpcIndex > 0 Then
-               If .TammedPets(j).NpcIndex <> NpcIndex Then
-                If CheckElementales Or (Npclist(.TammedPets(j).NpcIndex).Numero <> ConstantesNPCs.EleFuego And Npclist(.TammedPets(j).NpcIndex).Numero <> ConstantesNPCs.EleTierra) Then
-                    
+                If .TammedPets(j).NpcIndex <> NpcIndex Then
                     If Npclist(.TammedPets(j).NpcIndex).TargetNPC = 0 Then Npclist(.TammedPets(j).NpcIndex).TargetNPC = NpcIndex
                     Npclist(.TammedPets(j).NpcIndex).Movement = TipoAI.NpcAtacaNpc
+                End If
+            End If
+        Next j
+        
+        For j = 1 To 3
+            If .InvokedPets(j).NpcIndex > 0 Then
+               If .InvokedPets(j).NpcIndex <> NpcIndex Then
+                If CheckElementales Or (Npclist(.InvokedPets(j).NpcIndex).Numero <> ConstantesNPCs.EleFuego And Npclist(.InvokedPets(j).NpcIndex).Numero <> ConstantesNPCs.EleTierra) Then
+                    
+                    If Npclist(.InvokedPets(j).NpcIndex).TargetNPC = 0 Then Npclist(.InvokedPets(j).NpcIndex).TargetNPC = NpcIndex
+                    Npclist(.InvokedPets(j).NpcIndex).Movement = TipoAI.NpcAtacaNpc
                 End If
                End If
             End If
