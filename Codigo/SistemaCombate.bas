@@ -827,7 +827,7 @@ On Error GoTo ErrHandler
     ' and use these properties to prevent looping through both arrays.
     '
     ' Si no tengo mascotas, para que cheaquear lo demas?
-    If UserList(UserIndex).TammedPetsCount = 0 Then Exit Sub
+    'If UserList(UserIndex).TammedPetsCount = 0 Then Exit Sub
     
     If Not PuedeAtacarNPC(UserIndex, NpcIndex, , True) Then Exit Sub
     
