@@ -822,7 +822,10 @@ On Error GoTo ErrHandler
   
 
     Dim j As Integer
-    
+
+    ' TODO: Make sure TammedPetsCount and InvokedPetsCount holds the right values
+    ' and use these properties to prevent looping through both arrays.
+    '
     ' Si no tengo mascotas, para que cheaquear lo demas?
     If UserList(UserIndex).TammedPetsCount = 0 Then Exit Sub
     
