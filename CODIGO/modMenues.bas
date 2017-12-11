@@ -8,17 +8,17 @@ On Error GoTo ErrHandler
   
 On Error Resume Next
 
-    Dim FilePath As String
+    Dim filePath As String
     
-    FilePath = App.path & "\init\Menu.dat"
+    filePath = App.path & "\init\Menu.dat"
     
-    If Not FileExist(FilePath, vbArchive) Then
+    If Not FileExist(filePath, vbArchive) Then
         Call MsgBox("ERROR: no se ha podido cargar los menues. Falta el archivo menu.dat, reinstale el juego", vbCritical + vbOKOnly)
         Exit Sub
     End If
     
     Dim NumMenues As Long
-    NumMenues = Val(GetVar(FilePath, "INIT", "NumMenues"))
+    NumMenues = Val(GetVar(filePath, "INIT", "NumMenues"))
     
     If NumMenues > 0 Then ReDim MenuInfo(1 To NumMenues)
     
@@ -28,7 +28,7 @@ On Error Resume Next
     
     For Index = 1 To NumMenues
         
-        iTemp = Val(GetVar(FilePath, "MENU" & Index, "NumActions"))
+        iTemp = Val(GetVar(filePath, "MENU" & Index, "NumActions"))
         
         With MenuInfo(Index)
             .NumActions = CByte(iTemp)
@@ -37,9 +37,9 @@ On Error Resume Next
                 ReDim .Actions(1 To iTemp)
                 
                 For ActionIndex = 1 To iTemp
-                    .Actions(ActionIndex).ActionIndex = Val(GetVar(FilePath, "MENU" & Index, "Action" & ActionIndex))
-                    .Actions(ActionIndex).NormalGrh = Val(GetVar(FilePath, "MENU" & Index, "NormalGrh" & ActionIndex))
-                    .Actions(ActionIndex).FocusGrh = Val(GetVar(FilePath, "MENU" & Index, "FocusGrh" & ActionIndex))
+                    .Actions(ActionIndex).ActionIndex = Val(GetVar(filePath, "MENU" & Index, "Action" & ActionIndex))
+                    .Actions(ActionIndex).NormalGrh = Val(GetVar(filePath, "MENU" & Index, "NormalGrh" & ActionIndex))
+                    .Actions(ActionIndex).FocusGrh = Val(GetVar(filePath, "MENU" & Index, "FocusGrh" & ActionIndex))
                 Next ActionIndex
             End If
         End With
@@ -80,7 +80,7 @@ On Error GoTo ErrHandler
             Call WritePetFollow
             
         Case eMenuAction.ieReleasePet
-            Call WriteReleasePet(1)
+            Call WriteReleasePet(False)
             
         Case eMenuAction.ieTrain
             Call WriteTrainList

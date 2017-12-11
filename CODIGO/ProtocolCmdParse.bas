@@ -216,7 +216,7 @@ On Error GoTo ErrHandler
                     End With
                     Exit Sub
                 End If
-                Call WriteReleasePet(1)
+                Call WriteReleasePet(False)
                 
             Case "/ENTRENAR"
                 If UserEstado = 1 Then 'Muerto

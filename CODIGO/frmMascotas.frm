@@ -190,7 +190,7 @@ Private Sub DrawPetImage(ByVal petIndex As Integer)
     Dim y As Integer
     
     If PetList(petIndex) <> 0 Then
-        grhIndexActual = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).GrhIndex).Frames(1)
+        grhIndexActual = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).grhIndex).Frames(1)
         Grh = GrhData(grhIndexActual)
         
         x = (InvPets(petIndex).picBox.ScaleWidth / 2) - (Grh.pixelWidth / 2)
@@ -258,7 +258,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgLiberar_Click()
-    Call WriteReleasePet(PetSelectedIndex)
+    Call WriteReleasePet(True, PetSelectedIndex)
 End Sub
 
 Private Sub imgSeleccionar_Click()
