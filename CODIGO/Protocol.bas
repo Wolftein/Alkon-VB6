@@ -1724,7 +1724,7 @@ On Error GoTo ErrHandler
     Call InvBanco(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, InvBanco(1))
 
-    Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -8737,7 +8737,7 @@ End Sub
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteReleasePet(ByVal PetIndex As Byte)
+Public Sub WriteReleasePet(ByVal fromForm As Boolean, Optional ByVal petSlot As Byte = 0)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/11/2009
@@ -8746,7 +8746,28 @@ Public Sub WriteReleasePet(ByVal PetIndex As Byte)
 On Error GoTo ErrHandler
   
     Call outgoingData.WriteByte(ClientPacketID.ReleasePet)
-    Call outgoingData.WriteByte(PetIndex)
+    Call outgoingData.WriteBoolean(fromForm)
+    Call outgoingData.WriteByte(petSlot)
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteReleasePet de Protocol.bas")
+End Sub
+
+''
+' Writes the "ReleasePet" message to the outgoing data buffer.
+'
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WriteReleaseTammedPet(ByVal petIndex As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 18/11/2009
+'Writes the "ReleasePet" message to the outgoing data buffer
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Call outgoingData.WriteByte(ClientPacketID.ReleasePet)
     
   Exit Sub
   
@@ -15868,7 +15889,7 @@ On Error GoTo ErrHandler
     Call AccBank(0).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, AccBank(1))
 
-    Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(Mod_SimpleRender.simpleRenderFactory, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -16925,7 +16946,7 @@ On Error GoTo 0
         Err.Raise Error
 End Sub
 
-Public Sub WriteSelectPet(ByVal PetIndex As Byte)
+Public Sub WriteSelectPet(ByVal petIndex As Byte)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 12/08/2017
@@ -16934,7 +16955,7 @@ Public Sub WriteSelectPet(ByVal PetIndex As Byte)
 On Error GoTo ErrHandler
   
     Call outgoingData.WriteByte(ClientPacketID.SelectPet)
-    Call outgoingData.WriteByte(PetIndex)
+    Call outgoingData.WriteByte(petIndex)
     
   Exit Sub
   
