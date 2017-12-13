@@ -2387,8 +2387,16 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxWarp, 0))
         End If
         
-        If .TammedPetsCount > 0 Or .InvokedPetsCount Then
+        If .TammedPetsCount > 0 Then
             Call WarpMascotas(UserIndex)
+        End If
+        
+        If .InvokedPetsCount > 0 Then
+            Dim I As Integer
+            For I = 1 To ConstantesBalance.MaxMascotas
+                Call QuitarInvocacion(UserIndex, I)
+            Next I
+            
         End If
 
         If Forced = False Then 'Si fue forzado hacia esa posicion no tomo el intervalo

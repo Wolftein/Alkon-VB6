@@ -3058,7 +3058,7 @@ On Error GoTo ErrHandler
         
         If MapData(.Pos.Map, X, Y).Blocked Then Exit Sub
         If MapData(.Pos.Map, X, Y).TileExit.Map > 0 Then Exit Sub
-        If MapData(.Pos.Map, X, Y).npcindex > 0 Then Exit Sub
+        If MapData(.Pos.Map, X, Y).NpcIndex > 0 Then Exit Sub
 
         'low rank admins can't drop item. Neither can the dead nor those sailing.
         If .flags.Navegando = 1 Or _
@@ -4235,7 +4235,7 @@ On Error GoTo ErrHandler
         If Npclist(.flags.TargetNPC).Mascotas < MaxMascotasEntrenador Then
             If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
                 'Create the creature
-                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).npcindex, Npclist(.flags.TargetNPC).Pos, True, False)
+                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)
                 .flags.LastNpcInvocked = PetIndex
                 
                 If SpawnedNpc > 0 Then
@@ -6078,23 +6078,23 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        Dim npcindex As Integer
-        npcindex = .flags.TargetNPC
+        Dim NpcIndex As Integer
+        NpcIndex = .flags.TargetNPC
         
         'Make sure it's close enough
-        If Distancia(Npclist(npcindex).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(NpcIndex).Pos, .Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Make sure it's his pet
-        If Npclist(npcindex).MaestroUser <> UserIndex Then Exit Sub
+        If Npclist(NpcIndex).MaestroUser <> UserIndex Then Exit Sub
         
         'Do it!
-        Npclist(npcindex).Movement = TipoAI.ESTATICO
-        Npclist(npcindex).MenuIndex = eMenues.ieMascotaQuieta
+        Npclist(NpcIndex).Movement = TipoAI.ESTATICO
+        Npclist(NpcIndex).MenuIndex = eMenues.ieMascotaQuieta
         
-        Call Expresar(npcindex, UserIndex)
+        Call Expresar(NpcIndex, UserIndex)
     End With
   
   Exit Sub
@@ -6132,23 +6132,23 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        Dim npcindex As Integer
-        npcindex = .flags.TargetNPC
+        Dim NpcIndex As Integer
+        NpcIndex = .flags.TargetNPC
         
         'Make sure it's close enough
-        If Distancia(Npclist(npcindex).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(NpcIndex).Pos, .Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Make usre it's the user's pet
-        If Npclist(npcindex).MaestroUser <> UserIndex Then Exit Sub
+        If Npclist(NpcIndex).MaestroUser <> UserIndex Then Exit Sub
         
         'Do it
-        Call FollowAmo(npcindex)
-        Npclist(npcindex).MenuIndex = eMenues.ieMascota
+        Call FollowAmo(NpcIndex)
+        Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
         
-        Call Expresar(npcindex, UserIndex)
+        Call Expresar(NpcIndex, UserIndex)
     End With
   
   Exit Sub
@@ -6224,7 +6224,8 @@ On Error GoTo ErrHandler
             End If
             
             Call QuitarInvocacion(UserIndex, invokedPet)
-            
+            Call WriteConsoleMsg(UserIndex, "Has liberado a tu invocación.", FontTypeNames.FONTTYPE_INFOBOLD, eMessageType.info)
+
             ' Exit sub, because the NPC could be or an invocation or a tammed pet, not both.
             Exit Sub
         End If
@@ -8069,7 +8070,7 @@ On Error GoTo ErrHandler
 
     Dim TalkToKing As Boolean
     Dim TalkToDemon As Boolean
-    Dim npcindex As Integer
+    Dim NpcIndex As Integer
     
     With UserList(UserIndex)
         'Remove packet ID
@@ -8082,12 +8083,12 @@ On Error GoTo ErrHandler
         End If
         
         ' Chequea si habla con el rey o el demonio. Puede salir sin hacerlo, pero si lo hace le reponden los npcs
-        npcindex = .flags.TargetNPC
-        If npcindex <> 0 Then
+        NpcIndex = .flags.TargetNPC
+        If NpcIndex <> 0 Then
             ' Es rey o domonio?
-            If Npclist(npcindex).NPCtype = eNPCType.Noble Then
+            If Npclist(NpcIndex).NPCtype = eNPCType.Noble Then
                 'Rey?
-                If Npclist(npcindex).flags.Faccion = 0 Then
+                If Npclist(NpcIndex).flags.Faccion = 0 Then
                     TalkToKing = True
                 ' Demonio
                 Else
@@ -8101,13 +8102,13 @@ On Error GoTo ErrHandler
             ' Si le pidio al demonio salir de la armada, este le responde.
             If TalkToDemon Then
                 Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí bufón!!!", _
-                                       Npclist(npcindex).Char.CharIndex, vbWhite)
+                                       Npclist(NpcIndex).Char.CharIndex, vbWhite)
             
             Else
                 ' Si le pidio al rey salir de la armada, le responde.
                 If TalkToKing Then
                     Call WriteChatOverHead(UserIndex, "Serás bienvenido a las fuerzas imperiales si deseas regresar.", _
-                                           Npclist(npcindex).Char.CharIndex, vbWhite)
+                                           Npclist(NpcIndex).Char.CharIndex, vbWhite)
                 End If
                 
                 Call ExpulsarFaccionReal(UserIndex, False)
@@ -8119,12 +8120,12 @@ On Error GoTo ErrHandler
             ' Si le pidio al rey salir del caos, le responde.
             If TalkToKing Then
                 Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí maldito criminal!!!", _
-                                       Npclist(npcindex).Char.CharIndex, vbWhite)
+                                       Npclist(NpcIndex).Char.CharIndex, vbWhite)
             Else
                 ' Si le pidio al demonio salir del caos, este le responde.
                 If TalkToDemon Then
                     Call WriteChatOverHead(UserIndex, "Ya volverás arrastrandote.", _
-                                           Npclist(npcindex).Char.CharIndex, vbWhite)
+                                           Npclist(NpcIndex).Char.CharIndex, vbWhite)
                 End If
                 
                 Call ExpulsarFaccionCaos(UserIndex, False)
@@ -8137,11 +8138,11 @@ On Error GoTo ErrHandler
             'Corregido, solo si son en efecto el rey o el demonio, no cualquier NPC (C4b3z0n)
             If (TalkToDemon And criminal(UserIndex)) Or (TalkToKing And Not criminal(UserIndex)) Then 'Si se pueden unir a la facción (status), son invitados
                 Call WriteChatOverHead(UserIndex, "No perteneces a nuestra facción. Si deseas unirte, di /ENLISTAR", _
-                                       Npclist(npcindex).Char.CharIndex, vbWhite)
+                                       Npclist(NpcIndex).Char.CharIndex, vbWhite)
             ElseIf (TalkToDemon And Not criminal(UserIndex)) Then
-                Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí bufón!!!", Npclist(npcindex).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí bufón!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
             ElseIf (TalkToKing And criminal(UserIndex)) Then
-                Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí maldito criminal!!!", Npclist(npcindex).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí maldito criminal!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
             Else
                 Call WriteConsoleMsg(UserIndex, "¡No perteneces a ninguna facción!", FontTypeNames.FONTTYPE_FIGHT)
             End If
@@ -11819,7 +11820,7 @@ On Error GoTo ErrHandler
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
             If npc > 0 And npc <= UBound(Declaraciones.SpawnList()) Then _
-              Call SpawnNpc(Declaraciones.SpawnList(npc).npcindex, .Pos, True, False)
+              Call SpawnNpc(Declaraciones.SpawnList(npc).NpcIndex, .Pos, True, False)
             
             Call LogGM(.Name, "Sumoneo " & Declaraciones.SpawnList(npc).NpcName)
         End If
@@ -14339,7 +14340,7 @@ On Error GoTo ErrHandler
         For Y = .Pos.Y - MinYBorder + 1 To .Pos.Y + MinYBorder - 1
             For X = .Pos.X - MinXBorder + 1 To .Pos.X + MinXBorder - 1
                 If X > 0 And Y > 0 And X < 101 And Y < 101 Then
-                    If MapData(.Pos.Map, X, Y).npcindex > 0 Then Call QuitarNPC(MapData(.Pos.Map, X, Y).npcindex)
+                    If MapData(.Pos.Map, X, Y).NpcIndex > 0 Then Call QuitarNPC(MapData(.Pos.Map, X, Y).NpcIndex)
                 End If
             Next X
         Next Y
@@ -16022,21 +16023,21 @@ On Error GoTo ErrHandler
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
         
-        Dim npcindex As Integer
+        Dim NpcIndex As Integer
         
-        npcindex = .incomingData.ReadInteger()
+        NpcIndex = .incomingData.ReadInteger()
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
-        If npcindex >= 900 And npcindex <= 923 Then
+        If NpcIndex >= 900 And NpcIndex <= 923 Then
             Call WriteConsoleMsg(UserIndex, "No puedes sumonear miembros del clan pretoriano de esta forma, utiliza /CrearClanPretoriano.", FontTypeNames.FONTTYPE_WARNING)
             Exit Sub
         End If
         
-        npcindex = SpawnNpc(npcindex, .Pos, True, False)
+        NpcIndex = SpawnNpc(NpcIndex, .Pos, True, False)
         
-        If npcindex <> 0 Then
-            Call LogGM(.Name, "Sumoneó a " & Npclist(npcindex).Name & " en mapa " & .Pos.Map)
+        If NpcIndex <> 0 Then
+            Call LogGM(.Name, "Sumoneó a " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
         End If
     End With
   
@@ -16070,21 +16071,21 @@ On Error GoTo ErrHandler
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
         
-        Dim npcindex As Integer
+        Dim NpcIndex As Integer
         
-        npcindex = .incomingData.ReadInteger()
+        NpcIndex = .incomingData.ReadInteger()
         
-        If npcindex >= 900 Then
+        If NpcIndex >= 900 Then
             Call WriteConsoleMsg(UserIndex, "No puedes sumonear miembros del clan pretoriano de esta forma, utiliza /CrearClanPretoriano.", FontTypeNames.FONTTYPE_WARNING)
             Exit Sub
         End If
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
-        npcindex = SpawnNpc(npcindex, .Pos, True, True)
+        NpcIndex = SpawnNpc(NpcIndex, .Pos, True, True)
         
-        If npcindex <> 0 Then
-            Call LogGM(.Name, "Sumoneó con respawn " & Npclist(npcindex).Name & " en mapa " & .Pos.Map)
+        If NpcIndex <> 0 Then
+            Call LogGM(.Name, "Sumoneó con respawn " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
         End If
     End With
   
@@ -16958,7 +16959,7 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
     
 On Error GoTo ErrHandler
   
-    Dim npcindex As Integer
+    Dim NpcIndex As Integer
     Dim QuestSlot As Byte
     Dim QuestTimeLimit As Long
     Dim QuestIndex As Integer
@@ -16975,12 +16976,12 @@ On Error GoTo ErrHandler
         ' In this way we can reduce the amount of data stored in memory both in client and server
         SelectedQuest = .incomingData.ReadByte
         
-        npcindex = .flags.TargetNPC
+        NpcIndex = .flags.TargetNPC
         
-        If npcindex = 0 Then Exit Sub
+        If NpcIndex = 0 Then Exit Sub
         
         'Está el personaje en la distancia correcta?
-        If Distancia(.Pos, Npclist(npcindex).Pos) > 5 Then
+        If Distancia(.Pos, Npclist(NpcIndex).Pos) > 5 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -16996,7 +16997,7 @@ On Error GoTo ErrHandler
         ' Can take it?
         Dim sMotive As String
         If Not CanTakeQuest(UserIndex, QuestIndex, sMotive) Then
-            Call WriteChatOverHead(UserIndex, sMotive, Npclist(npcindex).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, sMotive, Npclist(NpcIndex).Char.CharIndex, vbWhite)
             Exit Sub
         End If
     
@@ -17042,7 +17043,7 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim npcindex As Integer
+    Dim NpcIndex As Integer
     Dim QuestNumber As Integer
     
     With UserList(UserIndex)
@@ -17050,16 +17051,16 @@ On Error GoTo ErrHandler
         'Leemos el paquete
         Call .incomingData.ReadByte
 
-        npcindex = .flags.TargetNPC
+        NpcIndex = .flags.TargetNPC
         
-        If npcindex = 0 Then
+        If NpcIndex = 0 Then
             If .QuestStats.Quest.CurrentStage > 0 Then
                 Call WriteShowQuestProgress(UserIndex)
             End If
             Exit Sub
         End If
         'Está el personaje en la distancia correcta?
-        If Distancia(.Pos, Npclist(npcindex).Pos) > 5 Then
+        If Distancia(.Pos, Npclist(NpcIndex).Pos) > 5 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -17072,10 +17073,10 @@ On Error GoTo ErrHandler
         ' Is talking to a destination npc
         
         'If QuestSlot <> 0 Then
-        If IsQuestNpcDestination(UserIndex, npcindex) Then
+        If IsQuestNpcDestination(UserIndex, NpcIndex) Then
             
             ' Checks if stage requirements are fullfiled
-            Call CheckStageProgress(UserIndex, QuestSlot, npcindex)
+            Call CheckStageProgress(UserIndex, QuestSlot, NpcIndex)
         
         ' Is talking to a quest or normal npc
         Else
@@ -17083,19 +17084,19 @@ On Error GoTo ErrHandler
             'QuestNumber = Npclist(NpcIndex).NumQuests
     
             'El NPC hace quests?
-            If NpcData(Npclist(npcindex).Numero).NumQuests <= 0 Then
+            If NpcData(Npclist(NpcIndex).Numero).NumQuests <= 0 Then
                 Dim TargetNpcType As eNPCType
                 TargetNpcType = Npclist(.flags.TargetNPC).NPCtype
                 
                 ' Normal npcs don't speak TargetNpcType <> eNPCType.Comun And
                 If TargetNpcType <> eNPCType.DRAGON And TargetNpcType <> eNPCType.Pretoriano Then
-                    Call WriteChatOverHead(UserIndex, "No tengo ninguna misión para tí.", Npclist(npcindex).Char.CharIndex, vbWhite)
+                    Call WriteChatOverHead(UserIndex, "No tengo ninguna misión para tí.", Npclist(NpcIndex).Char.CharIndex, vbWhite)
                 End If
                 Exit Sub
             End If
             
             ' Show window
-            Call WriteShowNpcQuestList(UserIndex, Npclist(npcindex).Numero)
+            Call WriteShowNpcQuestList(UserIndex, Npclist(NpcIndex).Numero)
         End If
     End With
 
@@ -19467,7 +19468,7 @@ End Sub
 ' @param    npcIndex The index of the requested trainer.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteTrainerCreatureList(ByVal UserIndex As Integer, ByVal npcindex As Integer)
+Public Sub WriteTrainerCreatureList(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -19480,8 +19481,8 @@ On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.TrainerCreatureList)
         
-        For I = 1 To Npclist(npcindex).NroCriaturas
-            str = str & Npclist(npcindex).Criaturas(I).NpcName & SEPARATOR
+        For I = 1 To Npclist(NpcIndex).NroCriaturas
+            str = str & Npclist(NpcIndex).Criaturas(I).NpcName & SEPARATOR
         Next I
         
         If LenB(str) > 0 Then _
@@ -21413,23 +21414,23 @@ On Error GoTo ErrHandler
            (.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.RoleMaster)) <> (PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
 
         
-        Dim npcindex As Integer
-        npcindex = .flags.TargetNPC
+        Dim NpcIndex As Integer
+        NpcIndex = .flags.TargetNPC
         
-        If npcindex = 0 Then Exit Sub
+        If NpcIndex = 0 Then Exit Sub
         
         ' Copy head, body and desc
-        Call ImitateNpc(UserIndex, npcindex)
+        Call ImitateNpc(UserIndex, NpcIndex)
         
         ' Teleports user to npc's coords
-        Call WarpUserChar(UserIndex, Npclist(npcindex).Pos.Map, Npclist(npcindex).Pos.X, _
-            Npclist(npcindex).Pos.Y, False, True)
+        Call WarpUserChar(UserIndex, Npclist(NpcIndex).Pos.Map, Npclist(NpcIndex).Pos.X, _
+            Npclist(NpcIndex).Pos.Y, False, True)
         
         ' Log gm
-        Call LogGM(.Name, "/IMPERSONAR con " & Npclist(npcindex).Name & " en mapa " & .Pos.Map)
+        Call LogGM(.Name, "/IMPERSONAR con " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
         
         ' Remove npc
-        Call QuitarNPC(npcindex)
+        Call QuitarNPC(NpcIndex)
         
     End With
     
@@ -21463,14 +21464,14 @@ On Error GoTo ErrHandler
            (.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.RoleMaster)) <> (PlayerType.SemiDios Or PlayerType.RoleMaster) And _
            (.flags.Privilegios And (PlayerType.Consejero Or PlayerType.RoleMaster)) <> (PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
         
-        Dim npcindex As Integer
-        npcindex = .flags.TargetNPC
+        Dim NpcIndex As Integer
+        NpcIndex = .flags.TargetNPC
         
-        If npcindex = 0 Then Exit Sub
+        If NpcIndex = 0 Then Exit Sub
         
         ' Copy head, body and desc
-        Call ImitateNpc(UserIndex, npcindex)
-        Call LogGM(.Name, "/MIMETIZAR con " & Npclist(npcindex).Name & " en mapa " & .Pos.Map)
+        Call ImitateNpc(UserIndex, NpcIndex)
+        Call LogGM(.Name, "/MIMETIZAR con " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
         
     End With
     
@@ -25551,7 +25552,7 @@ On Error GoTo ErrHandler
                 Call LogGM(.Name, "Invocó al boss número:" & BossID)
                 
                 BossData(BossID).Alive = True
-                BossNpcIndex = SpawnNpc(BossData(BossID).npcindex, BossData(BossID).SpawnPos, False, False)
+                BossNpcIndex = SpawnNpc(BossData(BossID).NpcIndex, BossData(BossID).SpawnPos, False, False)
                 
                 BossText = "El jefe " & Npclist(BossNpcIndex).Name & " ha sido invocado"
                 ' Send the Shake effect to the users located in the map where the boss should spawn.
@@ -25566,9 +25567,9 @@ On Error GoTo ErrHandler
     
                 Npclist(BossNpcIndex).flags.Boss = BossID
                 BossData(BossID).CurAmount = 0
-                Call WriteConsoleMsg(UserIndex, "El boss " & NpcData(BossData(BossID).npcindex).Name & " ha sido invocado.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "El boss " & NpcData(BossData(BossID).NpcIndex).Name & " ha sido invocado.", FontTypeNames.FONTTYPE_INFO)
             Else
-                Call WriteConsoleMsg(UserIndex, "El boss " & NpcData(BossData(BossID).npcindex).Name & " se encuentra vivo.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "El boss " & NpcData(BossData(BossID).NpcIndex).Name & " se encuentra vivo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
@@ -25810,10 +25811,10 @@ On Error GoTo ErrHandler
         Call .outgoingData.WriteByte(.SelectedPet)
         
         For I = 1 To ConstantesBalance.MaxMascotas
-            If .TammedPets(I).npcindex > 0 Then
-                Call .outgoingData.WriteASCIIString(NpcData(.TammedPets(I).npcindex).Name)
-                Call .outgoingData.WriteInteger(NpcData(.TammedPets(I).npcindex).Char.body)
-                Call .outgoingData.WriteInteger(NpcData(.TammedPets(I).npcindex).Char.head)
+            If .TammedPets(I).NpcIndex > 0 Then
+                Call .outgoingData.WriteASCIIString(NpcData(.TammedPets(I).NpcIndex).Name)
+                Call .outgoingData.WriteInteger(NpcData(.TammedPets(I).NpcIndex).Char.body)
+                Call .outgoingData.WriteInteger(NpcData(.TammedPets(I).NpcIndex).Char.head)
             Else
                 Call .outgoingData.WriteASCIIString("")
                 Call .outgoingData.WriteInteger(0)
