@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "mscomctl.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -146,16 +146,16 @@ Begin VB.Form frmOpciones
       Top             =   3330
       Width           =   210
    End
-   Begin VB.Image imgChkPantalla 
+   Begin VB.Image imgChkGuildMessagePantalla 
       Height          =   225
       Left            =   1950
       Top             =   2430
       Width           =   210
    End
-   Begin VB.Image imgChkConsola 
+   Begin VB.Image imgChkGuildMessageConsola 
       Height          =   225
       Left            =   435
-      Top             =   2430
+      Top             =   2400
       Width           =   210
    End
    Begin VB.Image imgChkEfectosSonido 
@@ -294,16 +294,16 @@ Private Sub Command2_Click()
     frmConfigMsg.Show
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
 Private Sub imgChkAlMorir_Click()
 On Error GoTo ErrHandler
+
+    GameConfig.FragShooter.bShootWhenDied = Not GameConfig.FragShooter.bShootWhenDied
   
-    ClientSetup.bDie = Not ClientSetup.bDie
-    
-    If ClientSetup.bDie Then
+    If GameConfig.FragShooter.bShootWhenDied Then
         imgChkAlMorir.Picture = picCheckBox
     Else
         Set imgChkAlMorir.Picture = Nothing
@@ -318,14 +318,14 @@ End Sub
 Private Sub imgChkDesactivarFragShooter_Click()
 On Error GoTo ErrHandler
   
-    ClientSetup.bActive = Not ClientSetup.bActive
-    
-    If ClientSetup.bActive Then
+    GameConfig.FragShooter.bEnabled = Not GameConfig.FragShooter.bEnabled
+  
+    If GameConfig.FragShooter.bEnabled Then
         Set imgChkDesactivarFragShooter.Picture = Nothing
     Else
         imgChkDesactivarFragShooter.Picture = picCheckBox
     End If
-  
+      
   Exit Sub
   
 ErrHandler:
@@ -335,9 +335,9 @@ End Sub
 Private Sub imgChkRequiredLvl_Click()
 On Error GoTo ErrHandler
   
-    ClientSetup.bKill = Not ClientSetup.bKill
+    GameConfig.FragShooter.bShootWhenKill = Not GameConfig.FragShooter.bShootWhenKill
     
-    If ClientSetup.bKill Then
+    If GameConfig.FragShooter.bShootWhenKill Then
         imgChkRequiredLvl.Picture = picCheckBox
     Else
         Set imgChkRequiredLvl.Picture = Nothing
@@ -371,7 +371,7 @@ On Error GoTo ErrHandler
   
     If Not IsNumeric(txtLevel) Then txtLevel = 0
     txtLevel = Trim$(txtLevel)
-    ClientSetup.byMurderedLevel = CByte(txtLevel)
+    GameConfig.FragShooter.EnemyLevelGreaterThan = CByte(txtLevel)
   
   Exit Sub
   
@@ -379,18 +379,19 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtLevel_Change de frmOpciones.frm")
 End Sub
 
-Private Sub imgChkConsola_Click()
+Private Sub imgChkGuildMessageConsola_Click()
 On Error GoTo ErrHandler
   
     DialogosClanes.Activo = False
+    GameConfig.Guilds.bShowDialogsInConsole = True
     
-    imgChkConsola.Picture = picCheckBox
-    Set imgChkPantalla.Picture = Nothing
+    imgChkGuildMessageConsola.Picture = picCheckBox
+    Set imgChkGuildMessagePantalla.Picture = Nothing
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkConsola_Click de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkGuildMessageConsola_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkEfectosSonido_Click()
@@ -401,15 +402,15 @@ On Error GoTo ErrHandler
     
     Call Audio.PlayWave(SND_CLICK)
         
-    bSoundEffectsActivated = Not bSoundEffectsActivated
+    Audio.SoundEffectsActivated = Not GameConfig.Sounds.bSoundEffectsEnabled
     
-    Audio.SoundEffectsActivated = bSoundEffectsActivated
-    
-    If bSoundEffectsActivated Then
+    If Audio.SoundEffectsActivated Then
         imgChkEfectosSonido.Picture = picCheckBox
     Else
         Set imgChkEfectosSonido.Picture = Nothing
     End If
+    
+    GameConfig.Sounds.bSoundEffectsEnabled = Audio.SoundEffectsActivated
             
   
   Exit Sub
@@ -421,7 +422,7 @@ End Sub
 Private Sub imgChkMostrarNews_Click()
 On Error GoTo ErrHandler
   
-    ClientSetup.bGuildNews = True
+    GameConfig.Guilds.bShowGuildNews = True
     
     imgChkMostrarNews.Picture = picCheckBox
     Set imgChkNoMostrarNews.Picture = Nothing
@@ -441,7 +442,7 @@ On Error GoTo ErrHandler
     Call Audio.PlayWave(SND_CLICK)
     
     bMusicActivated = Not bMusicActivated
-            
+                
     If Not bMusicActivated Then
         Audio.MusicActivated = False
         Slider1(0).Enabled = False
@@ -466,7 +467,7 @@ End Sub
 Private Sub imgChkNoMostrarNews_Click()
 On Error GoTo ErrHandler
   
-    ClientSetup.bGuildNews = False
+    GameConfig.Guilds.bShowGuildNews = False
     
     imgChkNoMostrarNews.Picture = picCheckBox
     Set imgChkMostrarNews.Picture = Nothing
@@ -477,18 +478,19 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkNoMostrarNews_Click de frmOpciones.frm")
 End Sub
 
-Private Sub imgChkPantalla_Click()
+Private Sub imgChkGuildMessagePantalla_Click()
 On Error GoTo ErrHandler
   
     DialogosClanes.Activo = True
+    GameConfig.Guilds.bShowDialogsInConsole = False
     
-    imgChkPantalla.Picture = picCheckBox
-    Set imgChkConsola.Picture = Nothing
+    imgChkGuildMessagePantalla.Picture = picCheckBox
+    Set imgChkGuildMessageConsola.Picture = Nothing
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkPantalla_Click de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkGuildMessagePantalla de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkSonidos_Click()
@@ -564,6 +566,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgSalir_Click()
+    Call mod_Configuration.SaveGameConfig
     Call CerrarVentana
 End Sub
 
@@ -613,7 +616,9 @@ On Error GoTo ErrHandler
     LoadButtons
     
     loading = True      'Prevent sounds when setting check's values
-    LoadUserConfig
+
+    Call LoadGameConfig
+    Call LoadUserConfig
     loading = False     'Enable sounds when setting check's values
   
   Exit Sub
@@ -711,6 +716,10 @@ On Error GoTo ErrHandler
         Slider1(1).value = Audio.SoundVolume
     End If
     
+    If GameConfig.Sounds.bSoundEffectsEnabled Then
+        imgChkEfectosSonido.Picture = picCheckBox
+    End If
+    
     
     ' Load Sound Effects config
     bSoundEffectsActivated = Audio.SoundEffectsActivated
@@ -719,22 +728,22 @@ On Error GoTo ErrHandler
     txtCantMensajes.text = CStr(DialogosClanes.CantidadDialogos)
     
     If DialogosClanes.Activo Then
-        imgChkPantalla.Picture = picCheckBox
+        imgChkGuildMessagePantalla.Picture = picCheckBox
     Else
-        imgChkConsola.Picture = picCheckBox
+        imgChkGuildMessageConsola.Picture = picCheckBox
     End If
     
-    If ClientSetup.bGuildNews Then
+    If GameConfig.Guilds.bShowGuildNews Then
         imgChkMostrarNews.Picture = picCheckBox
     Else
         imgChkNoMostrarNews.Picture = picCheckBox
     End If
         
-    If ClientSetup.bKill Then imgChkRequiredLvl.Picture = picCheckBox
-    If ClientSetup.bDie Then imgChkAlMorir.Picture = picCheckBox
-    If Not ClientSetup.bActive Then imgChkDesactivarFragShooter.Picture = picCheckBox
+    If GameConfig.FragShooter.bShootWhenKill Then imgChkRequiredLvl.Picture = picCheckBox
+    If GameConfig.FragShooter.bShootWhenDied Then imgChkAlMorir.Picture = picCheckBox
+    If Not GameConfig.FragShooter.bEnabled Then imgChkDesactivarFragShooter.Picture = picCheckBox
     
-    txtLevel = ClientSetup.byMurderedLevel
+    txtLevel = GameConfig.FragShooter.EnemyLevelGreaterThan
   
   Exit Sub
   

@@ -217,7 +217,7 @@ On Error GoTo ErrHandler
     Set PresenterEffects(PresenterEffectsEnum.BossAppears) = New BossAppearsPresenterEffect
     
     For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
-        PresenterEffects(I).Init
+        PresenterEffects(I).init
     Next I
   
   Exit Sub
@@ -288,7 +288,7 @@ On Error GoTo ErrHandler
     Set DeathEffect.animation = New Cls_DDEXColorAnimation
     DeathEffect.State = Inactive
     DeathEffect.Time = 1500
-    Call DeathEffect.animation.Init(DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False)
+    Call DeathEffect.animation.init(DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False)
   
   Exit Sub
   
@@ -463,7 +463,7 @@ End Sub
 Public Sub DDEXLoad(hwnd As Long)
 On Error GoTo ErrHandler
   
-  If Not MainDDEX.InitFromPlugin(ClientSetup.ddexSelectedPlugin, hwnd, "Graficos", ddexConfig) Then
+  If Not MainDDEX.InitFromPlugin(GameConfig.Graphics.ddexSelectedPlugin, hwnd, "Graficos", ddexConfig) Then
         MsgBox "Error al iniciar video"
         End
     End If
@@ -473,8 +473,8 @@ On Error GoTo ErrHandler
     Set colorAnimation = New Cls_DDEXColorAnimation
     Set DayLightAnimation = New Cls_DDEXColorAnimation
     
-    Call colorAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 255, 255, 255), 200, True)
-    Call DayLightAnimation.Init(DDEXRGBA(255, 160, 160, 160), DDEXRGBA(250, 160, 160, 160), 1000, False)
+    Call colorAnimation.init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 255, 255, 255), 200, True)
+    Call DayLightAnimation.init(DDEXRGBA(255, 160, 160, 160), DDEXRGBA(250, 160, 160, 160), 1000, False)
     
     Call colorAnimation.Start
     Call DayLightAnimation.Start
@@ -501,7 +501,7 @@ On Error GoTo ErrHandler
   
     MapBanner.font = FuentesJuego.MapBanner
     Set MapBanner.animation = New Cls_DDEXColorAnimation
-    Call MapBanner.animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
+    Call MapBanner.animation.init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
     MapBanner.State = Inactive
   
   Exit Sub
@@ -579,7 +579,7 @@ Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
 On Error GoTo ErrHandler
   
    Set ddex_ = New Cls_DDEx
-   Call ddex_.InitFromPlugin(ClientSetup.ddexSelectedPlugin, hwnd, "Graficos", ddexConfig)
+   Call ddex_.InitFromPlugin(GameConfig.Graphics.ddexSelectedPlugin, hwnd, "Graficos", ddexConfig)
    Set MakeDefaultDDEx = ddex_
   
   Exit Function

@@ -27,8 +27,8 @@ Public IntMapHeight As Byte
 Public Sub InicializarMapa(ByVal TIPO As Byte)
 On Error GoTo ErrHandler
   
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     Dim MapType As String
     
     If TIPO = 0 Then
@@ -42,19 +42,19 @@ On Error GoTo ErrHandler
     
     ReDim GraphicMap(1 To IntMapWidth, 1 To IntMapHeight) As Integer
     
-    For X = 1 To IntMapWidth
-        For Y = 1 To IntMapHeight
-            GraphicMap(X, Y) = Val(GetVar(IniPath & "MapOrg.dat", MapType, X & "-" & Y))
-        Next Y
-    Next X
+    For x = 1 To IntMapWidth
+        For y = 1 To IntMapHeight
+            GraphicMap(x, y) = Val(GetVar(IniPath & "MapOrg.dat", MapType, x & "-" & y))
+        Next y
+    Next x
     
-    Call MapaGrafico.Initialize(ClientSetup.ddexConfig, frmMapa.picMapa, IntMapWidth, IntMapHeight)
+    Call MapaGrafico.Initialize(GameConfig.Graphics.ddexConfig, frmMapa.picMapa, IntMapWidth, IntMapHeight)
     
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InicializarMapa de modInteractiveMap.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializarMapa de modInteractiveMap.bas")
 End Sub
 
 Public Sub LoadIntMapInfo()
@@ -81,7 +81,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadIntMapInfo de modInteractiveMap.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadIntMapInfo de modInteractiveMap.bas")
 End Sub
 
 Public Sub ShowIntMapInfo(ByVal Mapa As Integer)
@@ -100,5 +100,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowIntMapInfo de modInteractiveMap.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowIntMapInfo de modInteractiveMap.bas")
 End Sub
