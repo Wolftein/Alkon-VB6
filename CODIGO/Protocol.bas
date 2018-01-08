@@ -70,7 +70,7 @@ Public Enum eConsoleType
     Agrupaciones
     Custom
     Friends
-    last '4 (Used for redim)
+    Last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -1360,8 +1360,8 @@ With buffer
             Call AddtoRichTextBox(frmMain.RecTxt(0), charlist(KilledUser).Nombre & MENSAJE_ERA_NIVEL & ELV & ".", 255, 0, 0, True, False, True, eMessageType.combate)
  
             'Sacamos un screenshot si está activado el FragShooter:
-            If ClientSetup.bKill And ClientSetup.bActive Then
-                If ELV > ClientSetup.byMurderedLevel Then
+            If GameConfig.FragShooter.bShootWhenKill And GameConfig.FragShooter.bEnabled Then
+                If ELV > GameConfig.FragShooter.EnemyLevelGreaterThan Then
                     FragShooterNickname = charlist(KilledUser).Nombre
                     FragShooterKilledSomeone = True
                     
@@ -1377,7 +1377,7 @@ With buffer
             Call ShowConsoleMsg(charlist(KillerUser).Nombre & MENSAJE_TE_HA_MATADO, 255, 0, 0, True, False)
             
             'Sacamos un screenshot si está activado el FragShooter:
-            If ClientSetup.bDie And ClientSetup.bActive Then
+            If GameConfig.FragShooter.bShootWhenDied And GameConfig.FragShooter.bEnabled Then
                 FragShooterNickname = charlist(KillerUser).Nombre
                 FragShooterKilledSomeone = False
                 
@@ -5235,7 +5235,7 @@ On Error GoTo ErrHandler
         frmGuildNews.txtClanesAliados.text = sTemp & guildList(I) & vbCrLf
     Next I
     
-    If ClientSetup.bGuildNews Or bShowGuildNews Then frmGuildNews.Show vbModeless, frmMain
+    If GameConfig.Guilds.bShowGuildNews Or bShowGuildNews Then frmGuildNews.Show vbModeless, frmMain
     
     
 ErrHandler:

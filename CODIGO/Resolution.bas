@@ -84,8 +84,8 @@ Private oldFrequency As Long
 Private bNoResChange As Boolean
 
 
-Private Declare Function EnumDisplaySettings Lib "User32" Alias "EnumDisplaySettingsA" (ByVal lpszDeviceName As Long, ByVal iModeNum As Long, lptypDevMode As Any) As Boolean
-Private Declare Function ChangeDisplaySettings Lib "User32" Alias "ChangeDisplaySettingsA" (lptypDevMode As Any, ByVal dwFlags As Long) As Long
+Private Declare Function EnumDisplaySettings Lib "user32" Alias "EnumDisplaySettingsA" (ByVal lpszDeviceName As Long, ByVal iModeNum As Long, lptypDevMode As Any) As Boolean
+Private Declare Function ChangeDisplaySettings Lib "user32" Alias "ChangeDisplaySettingsA" (lptypDevMode As Any, ByVal dwFlags As Long) As Long
 
 
 'TODO : Change this to not depend on any external public variable using args instead!
@@ -117,11 +117,11 @@ On Error GoTo ErrHandler
     
     'If changeRes = 6 Then
     If changeResolution Then
-        ClientSetup.bNoRes = False
+        GameConfig.Graphics.bUseFullScreen = True
         NoRes = False
     'ElseIf changeRes = 7 Then
     Else
-        ClientSetup.bNoRes = True
+        GameConfig.Graphics.bUseFullScreen = False
         NoRes = True
     End If
     
@@ -152,7 +152,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetResolution de Resolution.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetResolution de Resolution.bas")
 End Sub
 
 Public Sub ResetResolution()
@@ -186,5 +186,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetResolution de Resolution.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetResolution de Resolution.bas")
 End Sub

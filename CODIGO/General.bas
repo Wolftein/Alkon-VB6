@@ -357,7 +357,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -391,7 +391,7 @@ On Error Resume Next
             End Select
             
             Dim Index As Long
-            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
+            For Index = 1 To eConsoleType.last - 1 ' Ignore general
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
@@ -894,31 +894,31 @@ On Error GoTo ErrHandler
             
             MapData(x, y).Blocked = (ByFlags And 1)
             
-            Get handle, , MapData(x, y).Graphic(1).GrhIndex
-            InitGrh MapData(x, y).Graphic(1), MapData(x, y).Graphic(1).GrhIndex
+            Get handle, , MapData(x, y).Graphic(1).grhIndex
+            InitGrh MapData(x, y).Graphic(1), MapData(x, y).Graphic(1).grhIndex
             
             'Layer 2 used?
             If ByFlags And 2 Then
-                Get handle, , MapData(x, y).Graphic(2).GrhIndex
-                InitGrh MapData(x, y).Graphic(2), MapData(x, y).Graphic(2).GrhIndex
+                Get handle, , MapData(x, y).Graphic(2).grhIndex
+                InitGrh MapData(x, y).Graphic(2), MapData(x, y).Graphic(2).grhIndex
             Else
-                MapData(x, y).Graphic(2).GrhIndex = 0
+                MapData(x, y).Graphic(2).grhIndex = 0
             End If
                 
             'Layer 3 used?
             If ByFlags And 4 Then
-                Get handle, , MapData(x, y).Graphic(3).GrhIndex
-                InitGrh MapData(x, y).Graphic(3), MapData(x, y).Graphic(3).GrhIndex
+                Get handle, , MapData(x, y).Graphic(3).grhIndex
+                InitGrh MapData(x, y).Graphic(3), MapData(x, y).Graphic(3).grhIndex
             Else
-                MapData(x, y).Graphic(3).GrhIndex = 0
+                MapData(x, y).Graphic(3).grhIndex = 0
             End If
                 
             'Layer 4 used?
             If ByFlags And 8 Then
-                Get handle, , MapData(x, y).Graphic(4).GrhIndex
-                InitGrh MapData(x, y).Graphic(4), MapData(x, y).Graphic(4).GrhIndex
+                Get handle, , MapData(x, y).Graphic(4).grhIndex
+                InitGrh MapData(x, y).Graphic(4), MapData(x, y).Graphic(4).grhIndex
             Else
-                MapData(x, y).Graphic(4).GrhIndex = 0
+                MapData(x, y).Graphic(4).grhIndex = 0
             End If
             
             'Trigger used?
@@ -934,7 +934,7 @@ On Error GoTo ErrHandler
             End If
             
             'Erase OBJs
-            MapData(x, y).ObjGrh.GrhIndex = 0
+            MapData(x, y).ObjGrh.grhIndex = 0
         Next x
     Next y
     
@@ -1198,9 +1198,18 @@ On Error GoTo ErrHandler
         Call LoadDefaultGamePaths
     End If
     
-    'Load ao.dat config file
+    ' Check if an old config file exists, and if it exists, then run the migration.
+     'Check if the old config file exists
+    If OldConfigExists() Then
+        ' Migrate the old config file to the new format
+        Call MigrateOldConfigFormat
+        'Remove the old file
+        Call RemoveOldConfigFile
+    End If
+    
+    ' Load the game configuration from the UserConfig.ini file
+    Call LoadGameConfig
     Call LoadClientSetup
-    Call GameIni.LoadUserConfig
     
     'Set the initial friends arrays to avoid errors.
     ReDim Amigos(1 To 1) As tAmigos
@@ -1464,9 +1473,9 @@ On Error GoTo ErrHandler
     'Inicializamos el sonido
     Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
     'Enable / Disable audio
-    Audio.MusicActivated = Not ClientSetup.bNoMusic
-    Audio.SoundActivated = Not ClientSetup.bNoSound
-    Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
+    Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
+    Audio.SoundActivated = GameConfig.Sounds.bSoundsEnabled
+    Audio.SoundEffectsActivated = Not GameConfig.Sounds.bSoundEffectsEnabled
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
     
     
@@ -1638,10 +1647,10 @@ End Function
 Function HayAgua(ByVal x As Integer, ByVal y As Integer) As Boolean
 On Error GoTo ErrHandler
   
-    HayAgua = ((MapData(x, y).Graphic(1).GrhIndex >= 1505 And MapData(x, y).Graphic(1).GrhIndex <= 1520) Or _
-            (MapData(x, y).Graphic(1).GrhIndex >= 5665 And MapData(x, y).Graphic(1).GrhIndex <= 5680) Or _
-            (MapData(x, y).Graphic(1).GrhIndex >= 13547 And MapData(x, y).Graphic(1).GrhIndex <= 13562)) And _
-                MapData(x, y).Graphic(2).GrhIndex = 0
+    HayAgua = ((MapData(x, y).Graphic(1).grhIndex >= 1505 And MapData(x, y).Graphic(1).grhIndex <= 1520) Or _
+            (MapData(x, y).Graphic(1).grhIndex >= 5665 And MapData(x, y).Graphic(1).grhIndex <= 5680) Or _
+            (MapData(x, y).Graphic(1).grhIndex >= 13547 And MapData(x, y).Graphic(1).grhIndex <= 13562)) And _
+                MapData(x, y).Graphic(2).grhIndex = 0
                 
   
   Exit Function
@@ -1786,83 +1795,25 @@ Private Sub LoadClientSetup()
 On Error GoTo ErrHandler
   
     Dim fHandle As Integer
+          
+    NoRes = Not GameConfig.Graphics.bUseFullScreen
     
-    If FileExist(App.path & "\init\ao.dat", vbArchive) Then
-        fHandle = FreeFile
-        
-        Open App.path & "\init\ao.dat" For Binary Access Read Lock Write As fHandle
-            Get fHandle, , ClientSetup
-        Close fHandle
-                
-    Else
-        'Use dynamic by default
-        ClientSetup.bDinamic = True
-
-    End If
-        
-    'If ClientSetup.ddexConfigured = False Then
-    '    ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
-    '    ClientSetup.ddexConfig.api = API_grafica.DX9
-    '    ClientSetup.ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_A
-    '    ClientSetup.ddexConfig.Modo = Modo.DX9_HARD
-    '    ClientSetup.ddexConfig.MODO2 = MODO2.DX9_VH
-    '    ClientSetup.ddexConfig.vsync = True
-    '    ClientSetup.ddexConfigured = True
-    'End If
-    
-    'If ClientSetup.ddexSelectedPlugin = "" Then
-    '    ClientSetup.ddexSelectedPlugin = "DDEX_DX9.dll"
-    'End If
-    
-    NoRes = ClientSetup.bNoRes
-    
-    If InStr(1, ClientSetup.sGraficos, "Graficos") Then
-        GraphicsFile = ClientSetup.sGraficos
+    If InStr(1, GameConfig.Graphics.GraphicsIndToUse, "Graficos") Then
+        GraphicsFile = GameConfig.Graphics.GraphicsIndToUse
     Else
         GraphicsFile = "Graficos3.ind"
     End If
     
-    ClientSetup.bGuildNews = Not ClientSetup.bGuildNews
     Set DialogosClanes = New clsGuildDlg
-    DialogosClanes.Activo = Not ClientSetup.bGldMsgConsole
-    DialogosClanes.CantidadDialogos = ClientSetup.bCantMsgs
+    DialogosClanes.Activo = GameConfig.Guilds.bShowDialogsInConsole
+    DialogosClanes.CantidadDialogos = GameConfig.Guilds.MaxMessageQuantity
     
-    rightClickActivated = Not ClientSetup.bRightClick
-    
+    rightClickActivated = GameConfig.Extras.bRightClickEnabled
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadClientSetup de General.bas")
-End Sub
-
-Private Sub SaveClientSetup()
-'**************************************************************
-'Author: Torres Patricio (Pato)
-'Last Modify Date: 03/11/10
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim fHandle As Integer
-    
-    fHandle = FreeFile
-    
-    ClientSetup.bNoMusic = Not Audio.MusicActivated
-    ClientSetup.bNoSound = Not Audio.SoundActivated
-    ClientSetup.bNoSoundEffects = Not Audio.SoundEffectsActivated
-    ClientSetup.bGuildNews = Not ClientSetup.bGuildNews
-    ClientSetup.bGldMsgConsole = Not DialogosClanes.Activo
-    ClientSetup.bCantMsgs = DialogosClanes.CantidadDialogos
-    
-    Open App.path & "\init\ao.dat" For Binary As fHandle
-        Put fHandle, , ClientSetup
-    Close fHandle
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveClientSetup de General.bas")
 End Sub
 
 Private Sub InicializarNombres()
@@ -1983,7 +1934,7 @@ Public Sub CleanDialogs()
 On Error GoTo ErrHandler
   
     Dim Index As Long
-    For Index = 0 To eConsoleType.Last - 1
+    For Index = 0 To eConsoleType.last - 1
         frmMain.RecTxt(Index).text = vbNullString
     Next Index
     
@@ -2017,7 +1968,7 @@ On Error GoTo ErrHandler
     'Stop tile engine
     Call DeinitTileEngine
     
-    Call SaveClientSetup
+    Call SaveGameConfig
     
     'Destruimos los objetos públicos creados
     Set CustomMessages = Nothing
@@ -2097,7 +2048,7 @@ On Error GoTo ErrHandler
     End If
     If EsperandoLevel Then
         If Right$(text, Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA)) = MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA Then
-            If CInt(mid(text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > ClientSetup.byMurderedLevel Then
+            If CInt(mid(text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > GameConfig.FragShooter.EnemyLevelGreaterThan Then
                 Call ScreenCapture(True)
             End If
         End If

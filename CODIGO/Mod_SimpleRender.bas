@@ -28,10 +28,10 @@ End Sub
 
 Public Sub InitSimpleRender()
     Set ddexSimpleRenderFactory = New Cls_DDEXSimpleRenderFactory
-    Call ddexSimpleRenderFactory.Init(ClientSetup.ddexSelectedPlugin, ddexConfig, "Graficos")
+    Call ddexSimpleRenderFactory.init(GameConfig.Graphics.ddexSelectedPlugin, ddexConfig, "Graficos")
     
     Set nativeSimpleRenderFactory = New Cls_NativeSimpleRenderFactory
-    Call nativeSimpleRenderFactory.Init(MainNativeRender)
+    Call nativeSimpleRenderFactory.init(MainNativeRender)
     
     Select Case factoryConfig
         Case "native"

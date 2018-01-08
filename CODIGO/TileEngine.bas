@@ -116,7 +116,7 @@ Public Type GrhData
 End Type
 
 'apunta a una estructura grhdata y mantiene la animacion
-Public Type grh
+Public Type Grh
     grhIndex As Integer
     FrameCounter As Single
     Speed As Single
@@ -126,28 +126,28 @@ End Type
 
 'Lista de cuerpos
 Public Type BodyData
-    Walk(E_Heading.NORTH To E_Heading.WEST) As grh
+    Walk(E_Heading.NORTH To E_Heading.WEST) As Grh
     HeadOffset As Position
 End Type
 
 'Lista de cabezas
 Public Type HeadData
-    Head(E_Heading.NORTH To E_Heading.WEST) As grh
+    Head(E_Heading.NORTH To E_Heading.WEST) As Grh
 End Type
 
 'Lista de las animaciones de las armas
 Type WeaponAnimData
-    WeaponWalk(E_Heading.NORTH To E_Heading.WEST) As grh
+    WeaponWalk(E_Heading.NORTH To E_Heading.WEST) As Grh
 End Type
 
 'Lista de las animaciones de los escudos
 Type ShieldAnimData
-    ShieldWalk(E_Heading.NORTH To E_Heading.WEST) As grh
+    ShieldWalk(E_Heading.NORTH To E_Heading.WEST) As Grh
 End Type
 
 'Fx
 Public Type CharFx
-    FxGrh As grh
+    FxGrh As Grh
     FxIndex As Integer
 End Type
 
@@ -169,7 +169,7 @@ Public Type Char
     fx(0 To 10) As CharFx
     LastFx As Byte
     
-    glowfX As grh
+    glowfX As Grh
     glowFxIndex As Integer
     glowEnabled As Boolean
     
@@ -210,9 +210,9 @@ End Type
 
 'Tipo de las celdas del mapa
 Public Type MapBlock
-    Graphic(1 To 4) As grh
+    Graphic(1 To 4) As Grh
     CharIndex As Integer
-    ObjGrh As grh
+    ObjGrh As Grh
     
     NpcIndex As Integer
     OBJInfo As Obj
@@ -767,36 +767,36 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EraseChar de TileEngine.bas")
 End Sub
 
-Public Sub InitGrh(ByRef grh As grh, ByVal grhIndex As Integer, Optional ByVal Started As Byte = 2)
+Public Sub InitGrh(ByRef Grh As Grh, ByVal grhIndex As Integer, Optional ByVal Started As Byte = 2)
 '*****************************************************************
 'Sets up a grh. MUST be done before rendering
 '*****************************************************************
 On Error GoTo ErrHandler
   
-    grh.grhIndex = grhIndex
+    Grh.grhIndex = grhIndex
     If grhIndex = 0 Then Exit Sub
     
     If Started = 2 Then
-        If GrhData(grh.grhIndex).NumFrames > 1 Then
-            grh.Started = 1
+        If GrhData(Grh.grhIndex).NumFrames > 1 Then
+            Grh.Started = 1
         Else
-            grh.Started = 0
+            Grh.Started = 0
         End If
     Else
         'Make sure the graphic can be started
-        If GrhData(grh.grhIndex).NumFrames = 1 Then Started = 0
-        grh.Started = Started
+        If GrhData(Grh.grhIndex).NumFrames = 1 Then Started = 0
+        Grh.Started = Started
     End If
     
     
-    If grh.Started Then
-        grh.Loops = INFINITE_LOOPS
+    If Grh.Started Then
+        Grh.Loops = INFINITE_LOOPS
     Else
-        grh.Loops = 0
+        Grh.Loops = 0
     End If
     
-    grh.FrameCounter = 1
-    grh.Speed = GrhData(grh.grhIndex).Speed
+    Grh.FrameCounter = 1
+    Grh.Speed = GrhData(Grh.grhIndex).Speed
   
   Exit Sub
   
@@ -1104,7 +1104,7 @@ End Function
 
 Private Function LoadGrhData() As Boolean
 On Error GoTo ErrorHandler
-    Dim grh As Long
+    Dim Grh As Long
     Dim Frame As Long
     Dim grhCount As Long
     Dim handle As Integer
@@ -1126,15 +1126,15 @@ On Error GoTo ErrorHandler
     ReDim GrhData(1 To grhCount) As GrhData
     
     While Not EOF(handle)
-        Get handle, , grh
+        Get handle, , Grh
         
-        If grh <> 0 Then
-            With GrhData(grh)
+        If Grh <> 0 Then
+            With GrhData(Grh)
                 'Get number of frames
                 Get handle, , .NumFrames
                 If .NumFrames <= 0 Then GoTo ErrorHandler
                 
-                ReDim .Frames(1 To GrhData(grh).NumFrames)
+                ReDim .Frames(1 To GrhData(Grh).NumFrames)
                 
                 If .NumFrames > 1 Then
                     'Read a animation GRH set
@@ -1166,7 +1166,7 @@ On Error GoTo ErrorHandler
                     Get handle, , .fileNum
                     If .fileNum <= 0 Then GoTo ErrorHandler
                     
-                    Get handle, , GrhData(grh).sX
+                    Get handle, , GrhData(Grh).sX
                     If .sX < 0 Then GoTo ErrorHandler
                     
                     Get handle, , .sY
@@ -1182,7 +1182,7 @@ On Error GoTo ErrorHandler
                     .TileWidth = .pixelWidth / TilePixelHeight
                     .TileHeight = .pixelHeight / TilePixelWidth
                     
-                    .Frames(1) = grh
+                    .Frames(1) = Grh
                 End If
             End With
         End If
@@ -1316,22 +1316,22 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InMapBounds de TileEngine.bas")
 End Function
 
-Private Sub DDrawGrhtoSurface(ByRef grh As grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte)
+Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim sourceRect As RECT
 On Error GoTo Error
         
     If Animate Then
-        If grh.Started = 1 Then
-            grh.FrameCounter = grh.FrameCounter + (timerElapsedTime * GrhData(grh.grhIndex).NumFrames / grh.Speed)
-            If grh.FrameCounter > GrhData(grh.grhIndex).NumFrames Then
-                grh.FrameCounter = (grh.FrameCounter Mod GrhData(grh.grhIndex).NumFrames) + 1
+        If Grh.Started = 1 Then
+            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
+            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
+                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
                 
-                If grh.Loops <> INFINITE_LOOPS Then
-                    If grh.Loops > 0 Then
-                        grh.Loops = grh.Loops - 1
+                If Grh.Loops <> INFINITE_LOOPS Then
+                    If Grh.Loops > 0 Then
+                        Grh.Loops = Grh.Loops - 1
                     Else
-                        grh.Started = 0
+                        Grh.Started = 0
                         Exit Sub
                     End If
                 End If
@@ -1340,7 +1340,7 @@ On Error GoTo Error
     End If
     
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(grh.grhIndex).Frames(grh.FrameCounter)
+    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
     
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
@@ -1366,8 +1366,8 @@ On Error GoTo Error
 Exit Sub
 
 Error:
-    If Err.Number = 9 And grh.FrameCounter < 1 Then
-        grh.FrameCounter = 1
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
+        Grh.FrameCounter = 1
         Resume
     Else
         MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
@@ -1408,7 +1408,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DDrawTransGrhIndextoSurface de TileEngine.bas")
 End Sub
 
-Sub DrawGrh(ByRef grh As grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, color As tDDEXRGBA, Optional ByVal killAtEnd As Byte = 1, Optional ByVal angle As Integer = 0)
+Sub DrawGrh(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, color As tDDEXRGBA, Optional ByVal killAtEnd As Byte = 1, Optional ByVal angle As Integer = 0)
 '*****************************************************************
 'Draws a GRH transparently to a X and Y position
 '*****************************************************************
@@ -1418,17 +1418,17 @@ Sub DrawGrh(ByRef grh As grh, ByVal x As Integer, ByVal y As Integer, ByVal cent
 On Error GoTo Error
     
     If Animate Then
-        If grh.Started = 1 Then
-            grh.FrameCounter = grh.FrameCounter + (timerElapsedTime * GrhData(grh.grhIndex).NumFrames / grh.Speed)
+        If Grh.Started = 1 Then
+            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
             
-            If grh.FrameCounter > GrhData(grh.grhIndex).NumFrames Then
-                grh.FrameCounter = (grh.FrameCounter Mod GrhData(grh.grhIndex).NumFrames) + 1
+            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
+                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
                 
-                If grh.Loops <> INFINITE_LOOPS Then
-                    If grh.Loops > 0 Then
-                        grh.Loops = grh.Loops - 1
+                If Grh.Loops <> INFINITE_LOOPS Then
+                    If Grh.Loops > 0 Then
+                        Grh.Loops = Grh.Loops - 1
                     Else
-                        grh.Started = 0
+                        Grh.Started = 0
                         If killAtEnd Then Exit Sub
                     End If
                 End If
@@ -1437,7 +1437,7 @@ On Error GoTo Error
     End If
     
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(grh.grhIndex).Frames(grh.FrameCounter)
+    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
     
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
@@ -1472,8 +1472,8 @@ On Error GoTo Error
 Exit Sub
 
 Error:
-    If Err.Number = 9 And grh.FrameCounter < 1 Then
-        grh.FrameCounter = 1
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
+        Grh.FrameCounter = 1
         Resume
     Else
         MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
@@ -1483,7 +1483,7 @@ Error:
 End Sub
 
 
-Sub DDrawTransGrhtoSurface(ByRef grh As grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
+Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
 '*****************************************************************
 'Draws a GRH transparently to a X and Y position
 '*****************************************************************
@@ -1493,17 +1493,17 @@ Sub DDrawTransGrhtoSurface(ByRef grh As grh, ByVal x As Integer, ByVal y As Inte
 On Error GoTo Error
     
     If Animate Then
-        If grh.Started = 1 Then
-            grh.FrameCounter = grh.FrameCounter + (timerElapsedTime * GrhData(grh.grhIndex).NumFrames / grh.Speed)
+        If Grh.Started = 1 Then
+            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
             
-            If grh.FrameCounter > GrhData(grh.grhIndex).NumFrames Then
-                grh.FrameCounter = (grh.FrameCounter Mod GrhData(grh.grhIndex).NumFrames) + 1
+            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
+                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
                 
-                If grh.Loops <> INFINITE_LOOPS Then
-                    If grh.Loops > 0 Then
-                        grh.Loops = grh.Loops - 1
+                If Grh.Loops <> INFINITE_LOOPS Then
+                    If Grh.Loops > 0 Then
+                        Grh.Loops = Grh.Loops - 1
                     Else
-                        grh.Started = 0
+                        Grh.Started = 0
                         If killAtEnd Then Exit Sub
                     End If
                 End If
@@ -1512,7 +1512,7 @@ On Error GoTo Error
     End If
     
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(grh.grhIndex).Frames(grh.FrameCounter)
+    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
     
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
@@ -1547,8 +1547,8 @@ On Error GoTo Error
 Exit Sub
 
 Error:
-    If Err.Number = 9 And grh.FrameCounter < 1 Then
-        grh.FrameCounter = 1
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
+        Grh.FrameCounter = 1
         Resume
     Else
         MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
@@ -1559,7 +1559,7 @@ End Sub
 
 #If ConAlfaB = 1 Then
 
-Sub DDrawTransGrhtoSurfaceAlpha(ByRef grh As grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
+Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
 '*****************************************************************
 'Draws a GRH transparently to a X and Y position
 '*****************************************************************
@@ -1569,17 +1569,17 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef grh As grh, ByVal x As Integer, ByVal y As
 On Error GoTo Error
     
     If Animate Then
-        If grh.Started = 1 Then
-            grh.FrameCounter = grh.FrameCounter + (timerElapsedTime * GrhData(grh.grhIndex).NumFrames / grh.Speed)
+        If Grh.Started = 1 Then
+            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
             
-            If grh.FrameCounter > GrhData(grh.grhIndex).NumFrames Then
-                grh.FrameCounter = (grh.FrameCounter Mod GrhData(grh.grhIndex).NumFrames) + 1
+            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
+                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
                 
-                If grh.Loops <> INFINITE_LOOPS Then
-                    If grh.Loops > 0 Then
-                        grh.Loops = grh.Loops - 1
+                If Grh.Loops <> INFINITE_LOOPS Then
+                    If Grh.Loops > 0 Then
+                        Grh.Loops = Grh.Loops - 1
                     Else
-                        grh.Started = 0
+                        Grh.Started = 0
                         If killAtEnd Then Exit Sub
                     End If
                 End If
@@ -1588,7 +1588,7 @@ On Error GoTo Error
     End If
     
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(grh.grhIndex).Frames(grh.FrameCounter)
+    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
     
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
@@ -1622,8 +1622,8 @@ On Error GoTo Error
 Exit Sub
 
 Error:
-    If Err.Number = 9 And grh.FrameCounter < 1 Then
-        grh.FrameCounter = 1
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
+        Grh.FrameCounter = 1
         Resume
     Else
         MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
@@ -1896,7 +1896,7 @@ On Error GoTo ErrHandler
     ld.image = 35554
     ld.type = 0 ' This specify that this effect is a light.
     
-    MainAuraManager.render screenminX, screenminY, PixelOffsetX, PixelOffsetY
+    MainAuraManager.Render screenminX, screenminY, PixelOffsetX, PixelOffsetY
     
     For y = minY To maxY
         For x = minX To maxX
@@ -2074,7 +2074,7 @@ ErrHandler:
 End Function
 
 
-Sub DrawNegativeLight(ByRef grh As grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
+Sub DrawNegativeLight(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
 '*****************************************************************
 'Draws a GRH transparently to a X and Y position
 '*****************************************************************
@@ -2084,17 +2084,17 @@ Sub DrawNegativeLight(ByRef grh As grh, ByVal x As Integer, ByVal y As Integer, 
 On Error GoTo Error
     
     If Animate Then
-        If grh.Started = 1 Then
-            grh.FrameCounter = grh.FrameCounter + (timerElapsedTime * GrhData(grh.grhIndex).NumFrames / grh.Speed)
+        If Grh.Started = 1 Then
+            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
             
-            If grh.FrameCounter > GrhData(grh.grhIndex).NumFrames Then
-                grh.FrameCounter = (grh.FrameCounter Mod GrhData(grh.grhIndex).NumFrames) + 1
+            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
+                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
                 
-                If grh.Loops <> INFINITE_LOOPS Then
-                    If grh.Loops > 0 Then
-                        grh.Loops = grh.Loops - 1
+                If Grh.Loops <> INFINITE_LOOPS Then
+                    If Grh.Loops > 0 Then
+                        Grh.Loops = Grh.Loops - 1
                     Else
-                        grh.Started = 0
+                        Grh.Started = 0
                         If killAtEnd Then Exit Sub
                     End If
                 End If
@@ -2103,7 +2103,7 @@ On Error GoTo Error
     End If
     
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(grh.grhIndex).Frames(grh.FrameCounter)
+    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
     
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
@@ -2141,8 +2141,8 @@ On Error GoTo Error
 Exit Sub
 
 Error:
-    If Err.Number = 9 And grh.FrameCounter < 1 Then
-        grh.FrameCounter = 1
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
+        Grh.FrameCounter = 1
         Resume
     Else
         MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
@@ -2177,7 +2177,7 @@ Sub LoadGraphics()
     'New surface manager :D
 On Error GoTo ErrHandler
   
-    Call SurfaceDB.Initialize(DirectDraw, ClientSetup.bUseVideo, DirGraficos, ClientSetup.byMemory)
+    Call SurfaceDB.Initialize(DirectDraw, GameConfig.Graphics.bUseVideoMemory, DirGraficos, GameConfig.Graphics.MaxVideoMemory)
     
     'Set up te rain rects
     RLluvia(0).Top = 0:      RLluvia(1).Top = 0:      RLluvia(2).Top = 0:      RLluvia(3).Top = 0
@@ -2310,7 +2310,7 @@ On Error GoTo 0
     
     With SurfaceDesc
         .lFlags = DDSD_CAPS Or DDSD_HEIGHT Or DDSD_WIDTH
-        If ClientSetup.bUseVideo Then
+        If GameConfig.Graphics.bUseVideoMemory Then
             .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_VIDEOMEMORY
         Else
             .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
@@ -2333,7 +2333,7 @@ On Error GoTo 0
     'Mini map
     With SurfaceDesc
         .lFlags = DDSD_CAPS Or DDSD_HEIGHT Or DDSD_WIDTH
-        If ClientSetup.bUseVideo Then
+        If GameConfig.Graphics.bUseVideoMemory Then
             .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_VIDEOMEMORY
         Else
             .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
@@ -2450,7 +2450,7 @@ On Error GoTo ErrHandler
             #End If
         End If
         
-        Call Dialogos.render
+        Call Dialogos.Render
             
         'Display front-buffer!
         'MainDDEX.MostrarPantalla
@@ -2472,7 +2472,7 @@ On Error GoTo ErrHandler
         Wend
         
         'Si está activado el FragShooter y está esperando para sacar una foto, lo hacemos:
-        If ClientSetup.bActive Then
+        If GameConfig.FragShooter.bEnabled Then
             If FragShooterCapturePending Then
                 DoEvents
                 Call ScreenCapture(True)
@@ -3035,7 +3035,7 @@ Public Sub DrawScreenIcons()
 On Error GoTo ErrHandler
   
     If UserBersekerEnabled Then
-        Dim a As grh
+        Dim a As Grh
         a.grhIndex = GrhFogata
         Call DDrawTransGrhtoSurface(a, 505, 375, 1, 1)
     End If
