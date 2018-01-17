@@ -566,6 +566,9 @@ ErrHandler:
 End Sub
 
 Private Sub imgSalir_Click()
+    GameConfig.Guilds.MaxMessageQuantity = CInt(txtCantMensajes.text)
+    GameConfig.FragShooter.EnemyLevelGreaterThan = CInt(txtLevel.text)
+    
     Call mod_Configuration.SaveGameConfig
     Call CerrarVentana
 End Sub
