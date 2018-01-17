@@ -1748,13 +1748,16 @@ On Error GoTo ErrHandler
             Select Case KeyCode
                 Case CustomKeys.BindedKey(eKeyType.mKeyToggleMusic)
                     Audio.MusicActivated = Not Audio.MusicActivated
+                    GameConfig.Sounds.bMusicEnabled = Audio.MusicActivated
                     
                 Case CustomKeys.BindedKey(eKeyType.mKeyToggleSound)
                     Audio.SoundActivated = Not Audio.SoundActivated
                     IsPlaying = PlayLoop.plNone
+                    GameConfig.Sounds.bSoundsEnabled = Audio.SoundActivated
                     
                 Case CustomKeys.BindedKey(eKeyType.mKeyToggleFxs)
                     Audio.SoundEffectsActivated = Not Audio.SoundEffectsActivated
+                    GameConfig.Sounds.bSoundEffectsEnabled = Audio.SoundEffectsActivated
                 
                 Case CustomKeys.BindedKey(eKeyType.mKeyGetObject)
                     Call AgarrarItem
