@@ -267,6 +267,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -307,6 +308,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -335,6 +337,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -363,6 +366,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -391,6 +395,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1324,7 +1329,7 @@ Private Sub LoadButtons()
 On Error GoTo ErrHandler
   
     Dim GrhPath As String
-    Dim I As Integer
+    Dim i As Integer
     
     GrhPath = DirInterfaces & SELECTED_UI
 
@@ -1406,9 +1411,9 @@ On Error GoTo ErrHandler
     Label4.MouseIcon = picMouseIcon
     
     
-    For I = 0 To 4
-        picSM(I).MouseIcon = picMouseIcon
-    Next I
+    For i = 0 To 4
+        picSM(i).MouseIcon = picMouseIcon
+    Next i
   
   Exit Sub
   
@@ -2190,23 +2195,43 @@ ErrHandler:
 End Sub
 
 Private Sub imgInvScrollDown_Click()
+On Error GoTo ErrHandler
+
     Call Inventario.ScrollInventory(True)
-  
+      Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgInvScrollDown_Click de frmMain.frm")
 End Sub
 
 Private Sub imgInvScrollUp_Click()
-    Call Inventario.ScrollInventory(False)
+On Error GoTo ErrHandler
 
+    Call Inventario.ScrollInventory(False)
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgInvScrollUp_Click de frmMain.frm")
 End Sub
 
 Private Sub imgMapa_Click()
-    Call frmMapa.Show(vbModeless, frmMain)
+On Error GoTo ErrHandler
 
+    Call frmMapa.Show(vbModeless, frmMain)
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgMapa_Click de frmMain.frm")
 End Sub
 
 Private Sub imgOpciones_Click()
-    Call frmOpciones.Show(vbModeless, frmMain)
+On Error GoTo ErrHandler
 
+    Call frmOpciones.Show(vbModeless, frmMain)
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgOpciones_Click de frmMain.frm")
 End Sub
 
 Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
@@ -3135,16 +3160,16 @@ On Error GoTo ErrHandler
         stxtbuffer = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim I As Long
+        Dim i As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendTxt.text)
-            CharAscii = Asc(mid$(SendTxt.text, I, 1))
+        For i = 1 To Len(SendTxt.text)
+            CharAscii = Asc(mid$(SendTxt.text, i, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next I
+        Next i
         
         If tempstr <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
@@ -3209,16 +3234,16 @@ On Error GoTo ErrHandler
         stxtbuffercmsg = "Soy un cheater, avisenle a un GM"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim I As Long
+        Dim i As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendCMSTXT.text)
-            CharAscii = Asc(mid$(SendCMSTXT.text, I, 1))
+        For i = 1 To Len(SendCMSTXT.text)
+            CharAscii = Asc(mid$(SendCMSTXT.text, i, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next I
+        Next i
         
         If tempstr <> SendCMSTXT.text Then
             'We only set it if it's different, otherwise the event will be raised
@@ -3459,7 +3484,7 @@ End Sub
 #If UsarWrench <> 1 Then
 
 Private Sub Winsock1_Close()
-    Dim I As Long
+    Dim i As Long
 On Error GoTo ErrHandler
   
     
@@ -3471,11 +3496,11 @@ On Error GoTo ErrHandler
     
     frmConnect.MousePointer = vbNormal
     
-    Do While I < Forms.Count - 1
-        I = I + 1
+    Do While i < Forms.Count - 1
+        i = i + 1
         
-        If Forms(I).Name <> Me.Name And Forms(I).Name <> frmConnect.Name And Forms(I).Name <> frmCrearPersonaje.Name Then
-            Unload Forms(I)
+        If Forms(i).Name <> Me.Name And Forms(i).Name <> frmConnect.Name And Forms(i).Name <> frmCrearPersonaje.Name Then
+            Unload Forms(i)
         End If
     Loop
     On Local Error GoTo 0
@@ -3495,13 +3520,13 @@ On Error GoTo ErrHandler
     UserHogar = 0
     UserEmail = ""
     
-    For I = 1 To NUMSKILLS
-        Call UserSkills(I).Reset
-    Next I
+    For i = 1 To NUMSKILLS
+        Call UserSkills(i).Reset
+    Next i
 
-    For I = 1 To NUMATRIBUTOS
-        UserAtributos(I) = 0
-    Next I
+    For i = 1 To NUMATRIBUTOS
+        UserAtributos(i) = 0
+    Next i
 
     SkillPoints = 0
     Alocados = 0
