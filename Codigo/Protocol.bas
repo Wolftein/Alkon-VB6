@@ -4821,6 +4821,8 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
                     Exit Sub
                 End If
             End If
+            
+            Call WriteCommerceChat(UserIndex, "¡Agregaste " & Amount & " " & ObjData(ObjIndex).Name & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
 
         End If
 
