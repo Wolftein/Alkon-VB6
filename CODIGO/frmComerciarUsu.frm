@@ -190,7 +190,6 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -381,7 +380,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragConfirmToUsrUsr_dragDone de frmComerciarUsu.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -464,9 +463,7 @@ On Error GoTo ErrHandler
                     Call PrintCommerceMsg("No puedes comerciar este ítem.", FontTypeNames.FONTTYPE_TALK)
                     Exit Sub
                 End If
-                
-                Call PrintCommerceMsg("¡Agregaste " & Val(txtAgregar.text) & " " & .ItemName(.SelectedItem) & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
-                
+  
                 ' Le aviso al otro de mi cambio de oferta
                 Call WriteUserCommerceOffer(.SelectedItem, Val(txtAgregar.text), OfferSlot)
                 
@@ -483,7 +480,7 @@ On Error GoTo ErrHandler
                     InvSlot = .SelectedItem
                     ' Si no agrego todo
                     Call InvOfferComUsu(0).SetItem(OfferSlot, .ObjIndex(InvSlot), _
-                                                    Amount, 0, .GrhIndex(InvSlot), .OBJType(InvSlot), _
+                                                    Amount, 0, .grhIndex(InvSlot), .OBJType(InvSlot), _
                                                     .MaxHit(InvSlot), .MinHit(InvSlot), .MaxDef(InvSlot), .MinDef(InvSlot), _
                                                     .Valor(InvSlot), .ItemName(InvSlot), 0, .canUse(InvSlot))
                 End If
@@ -690,11 +687,11 @@ Private Sub picInvComercio_Click()
     Call InvOroComUsu(0).DeselectItem
 End Sub
 
-Private Sub picInvComercio_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picInvComercio_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub picInvOfertaOtro_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picInvOfertaOtro_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -702,7 +699,7 @@ Private Sub picInvOfertaProp_Click()
     InvOroComUsu(1).DeselectItem
 End Sub
 
-Private Sub picInvOfertaProp_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picInvOfertaProp_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
