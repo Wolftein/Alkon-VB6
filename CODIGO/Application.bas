@@ -45,5 +45,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsAppActive de Application.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsAppActive de Application.bas")
 End Function
