@@ -1164,8 +1164,10 @@ With UserList(UserIndex)
             End If
         
             Dim MascotasIndex As Integer
-            MascotasIndex = SpawnNpc(.TammedPets(.SelectedPet).NpcNumber, .Pos, True, True)
+            MascotasIndex = SpawnNpc(.TammedPets(.SelectedPet).NpcNumber, .Pos, False, True)
             .TammedPets(.SelectedPet).NpcIndex = MascotasIndex
+            
+            .flags.LastNpcInvoked = MascotasIndex
             
             If MascotasIndex > 0 Then
                 Npclist(MascotasIndex).MaestroUser = UserIndex
@@ -1182,7 +1184,6 @@ With UserList(UserIndex)
             End If
 
             HechizoCasteado = True
-            Exit Sub
         End If
         
     ' Invocacion normal
@@ -1203,7 +1204,8 @@ With UserList(UserIndex)
         For NroNpcs = 1 To Hechizos(SpellIndex).cant
             
             If .InvokedPetsCount < ConstantesBalance.MaxMascotas Then
-                NpcIndex = SpawnNpc(Hechizos(SpellIndex).NumNpc, TargetPos, True, False)
+                NpcIndex = SpawnNpc(Hechizos(SpellIndex).NumNpc, TargetPos, False, False)
+                .flags.LastNpcInvoked = NpcIndex
                 If NpcIndex > 0 Then
                     .InvokedPetsCount = .InvokedPetsCount + 1
                     
@@ -2489,6 +2491,7 @@ On Error GoTo ErrHandler
     Dim tUser As Integer
     Dim tNPC As Integer
     Dim tObj As Integer
+    Dim lastInvokedNPC As Integer
     
     With UserList(UserIndex)
         SpellIndex = .flags.Hechizo
@@ -2497,6 +2500,11 @@ On Error GoTo ErrHandler
         tObj = .flags.TargetObjMap
         
         Call DecirPalabrasMagicas(Hechizos(SpellIndex).PalabrasMagicas, UserIndex)
+        
+        ' Si estamos clieckeando sobre el suelo, el hechizo es de invocación y el último npc invocado es > 0
+        If Hechizos(SpellIndex).Tipo = uInvocacion And UserList(UserIndex).flags.LastNpcInvoked > 0 Then
+            tNPC = UserList(UserIndex).flags.LastNpcInvoked
+        End If
         
         If tUser > 0 Then
             ' Los admins invisibles no producen sonidos ni fx's
