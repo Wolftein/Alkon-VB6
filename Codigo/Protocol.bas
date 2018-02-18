@@ -6510,23 +6510,36 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
+        ' If the current user is GM, then check if there's another player in HelpMode
+        If EsGm(UserIndex) Then
+            If .flags.HelpingUser > 0 And .flags.HelpingUser <> UserConsulta Then
+                ' If there's another player in HelpMode, then finish it.
+                Call WriteConsoleMsg(UserIndex, "Has terminado el modo consulta con " & UserList(.flags.HelpingUser).Name & ".", FontTypeNames.FONTTYPE_INFOBOLD)
+                Call WriteConsoleMsg(.flags.HelpingUser, "Has terminado el modo consulta.", FontTypeNames.FONTTYPE_INFOBOLD)
+                Call SetHelpModeToUser(UserIndex, .flags.HelpingUser, False)
+            End If
+        End If
+        
         Dim UserName As String
         UserName = UserList(UserConsulta).Name
         
         ' Si ya estaba en consulta, termina la consulta
         If UserList(UserConsulta).flags.HelpMode Then
+            
+            Call SetHelpModeToUser(UserIndex, UserConsulta, False)
+            
             Call WriteConsoleMsg(UserIndex, "Has terminado el modo consulta con " & UserName & ".", FontTypeNames.FONTTYPE_INFOBOLD)
             Call WriteConsoleMsg(UserConsulta, "Has terminado el modo consulta.", FontTypeNames.FONTTYPE_INFOBOLD)
             
-            Call SetHelpModeToUser(UserIndex, UserConsulta, False)
             Call LogGM(.Name, "Termino consulta con " & UserName)
         
         ' Sino la inicia
         Else
+            Call SetHelpModeToUser(UserIndex, UserConsulta, True)
+            
             Call WriteConsoleMsg(UserIndex, "Has iniciado el modo consulta con " & UserName & ".", FontTypeNames.FONTTYPE_INFOBOLD)
             Call WriteConsoleMsg(UserConsulta, "Has iniciado el modo consulta.", FontTypeNames.FONTTYPE_INFOBOLD)
             
-            Call SetHelpModeToUser(UserIndex, UserConsulta, True)
             Call LogGM(.Name, "Inicio consulta con " & UserName)
             
             With UserList(UserConsulta)
