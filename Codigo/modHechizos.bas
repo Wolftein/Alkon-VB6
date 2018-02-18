@@ -172,7 +172,7 @@ On Error GoTo ErrHandler
                     UI = MapData(.Pos.Map, X, Y).UserIndex
                     If UI > 0 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                             
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                             If .flags.Privilegios And PlayerType.User Then
@@ -255,7 +255,7 @@ On Error GoTo ErrHandler
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
                     If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                             Tmp = Tmp + 1
@@ -868,7 +868,7 @@ On Error GoTo ErrHandler
     Dim sRequirements As String
 
     With UserList(UserIndex)
-        If .flags.EnConsulta Then
+        If .flags.HelpMode Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar hechizos si estás en consulta.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -3048,7 +3048,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
         End If
         
          ' No podes ayudar si estas en consulta
-        If .flags.EnConsulta Then
+        If .flags.HelpMode Then
             Call WriteConsoleMsg(CasterIndex, "No puedes ayudar usuarios mientras estas en consulta.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -3199,7 +3199,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
         End If
         
          ' No podes ayudar si estas en consulta
-        If .flags.EnConsulta Then
+        If .flags.HelpMode Then
             Call WriteConsoleMsg(CasterIndex, "No puedes ayudar npcs mientras estas en consulta.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If

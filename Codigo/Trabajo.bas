@@ -1473,7 +1473,7 @@ On Error GoTo ErrHandler
 
     If Not MapInfo(UserList(VictimaIndex).Pos.Map).Pk Then Exit Sub
     
-    If UserList(VictimaIndex).flags.EnConsulta Then
+    If UserList(VictimaIndex).flags.HelpMode Then
         Call WriteConsoleMsg(LadrOnIndex, "¡¡¡No puedes robar a usuarios en consulta!!!", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If

@@ -1780,13 +1780,13 @@ On Error GoTo ErrHandler
     End If
     
     ' No podes atacar si estas en consulta
-    If UserList(AttackerIndex).flags.EnConsulta Then
+    If UserList(AttackerIndex).flags.HelpMode Then
         Call WriteConsoleMsg(AttackerIndex, "No puedes atacar usuarios mientras estas en consulta.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     
     ' No podes atacar si esta en consulta
-    If UserList(VictimIndex).flags.EnConsulta Then
+    If UserList(VictimIndex).flags.HelpMode Then
         Call WriteConsoleMsg(AttackerIndex, "No puedes atacar usuarios mientras estan en consulta.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
@@ -1972,7 +1972,7 @@ On Error GoTo ErrHandler
         End If
         
         ' No podes atacar si estas en consulta
-        If UserList(AttackerIndex).flags.EnConsulta Then
+        If UserList(AttackerIndex).flags.HelpMode Then
             Call WriteConsoleMsg(AttackerIndex, "No puedes atacar npcs mientras estas en consulta.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If

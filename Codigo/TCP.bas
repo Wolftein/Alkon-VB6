@@ -1838,7 +1838,11 @@ On Error GoTo ErrHandler
         .AtacadoPorUser = 0
         .NoPuedeSerAtacado = False
         .ShareNpcWith = 0
-        .EnConsulta = False
+        .HelpMode = False
+        .HelpingUser = 0
+        .HelpingUserName = vbNullString
+        .HelpedBy = 0
+        .HelpedByUserName = vbNullString
         .Ignorado = False
         .SendDenounces = False
         .ParalizedBy = vbNullString

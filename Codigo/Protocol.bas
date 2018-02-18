@@ -2233,7 +2233,7 @@ On Error GoTo ErrHandler
                 ' Consejeros, semis y usuarios no pueden susurrar a dioses (Salvo en consulta)
                 If (TargetPriv And (PlayerType.Dios Or PlayerType.Admin)) <> 0 And _
                    (UserPriv And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios)) <> 0 And _
-                   Not .flags.EnConsulta Then
+                   Not .flags.HelpMode Then
                     
                     ' No puede
                     Call WriteConsoleMsg(UserIndex, "No puedes susurrarle a los Administradores.", FontTypeNames.FONTTYPE_INFO)
@@ -2241,7 +2241,7 @@ On Error GoTo ErrHandler
                 ' Usuarios no pueden susurrar a semis o conses (Salvo en consulta)
                 ElseIf (UserPriv And PlayerType.User) <> 0 And _
                        (Not TargetPriv And PlayerType.User) <> 0 And _
-                        Not .flags.EnConsulta Then
+                        Not .flags.HelpMode Then
                     
                     ' No puede
                     Call WriteConsoleMsg(UserIndex, "No puedes susurrarle a los Administradores.", FontTypeNames.FONTTYPE_INFO)
@@ -3302,7 +3302,7 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                If .flags.EnConsulta Then
+                If .flags.HelpMode Then
                     Call WriteConsoleMsg(UserIndex, "No puedes ocultarte si estás en consulta.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
@@ -6510,25 +6510,40 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
+        ' If the current user is GM, then check if there's another player in HelpMode
+        If EsGm(UserIndex) Then
+            If .flags.HelpingUser > 0 And .flags.HelpingUser <> UserConsulta Then
+                ' If there's another player in HelpMode, then finish it.
+                Call WriteConsoleMsg(UserIndex, "Has terminado el modo consulta con " & UserList(.flags.HelpingUser).Name & ".", FontTypeNames.FONTTYPE_INFOBOLD)
+                Call WriteConsoleMsg(.flags.HelpingUser, "Has terminado el modo consulta.", FontTypeNames.FONTTYPE_INFOBOLD)
+                Call SetHelpModeToUser(UserIndex, .flags.HelpingUser, False)
+            End If
+        End If
+        
         Dim UserName As String
         UserName = UserList(UserConsulta).Name
         
         ' Si ya estaba en consulta, termina la consulta
-        If UserList(UserConsulta).flags.EnConsulta Then
+        If UserList(UserConsulta).flags.HelpMode Then
+            
+            Call SetHelpModeToUser(UserIndex, UserConsulta, False)
+            
             Call WriteConsoleMsg(UserIndex, "Has terminado el modo consulta con " & UserName & ".", FontTypeNames.FONTTYPE_INFOBOLD)
             Call WriteConsoleMsg(UserConsulta, "Has terminado el modo consulta.", FontTypeNames.FONTTYPE_INFOBOLD)
-            Call LogGM(.Name, "Termino consulta con " & UserName)
             
-            UserList(UserConsulta).flags.EnConsulta = False
+            Call LogGM(.Name, "Termino consulta con " & UserName)
         
         ' Sino la inicia
         Else
+            Call SetHelpModeToUser(UserIndex, UserConsulta, True)
+            
             Call WriteConsoleMsg(UserIndex, "Has iniciado el modo consulta con " & UserName & ".", FontTypeNames.FONTTYPE_INFOBOLD)
             Call WriteConsoleMsg(UserConsulta, "Has iniciado el modo consulta.", FontTypeNames.FONTTYPE_INFOBOLD)
+            
             Call LogGM(.Name, "Inicio consulta con " & UserName)
             
             With UserList(UserConsulta)
-                .flags.EnConsulta = True
+
                 
                 ' Pierde invi u ocu
                 If .flags.invisible = 1 Or .flags.Oculto = 1 Then
@@ -6544,7 +6559,6 @@ On Error GoTo ErrHandler
             End With
         End If
         
-        Call UsUaRiOs.SetConsulatMode(UserConsulta)
     End With
 
   
