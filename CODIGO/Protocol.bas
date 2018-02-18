@@ -70,7 +70,7 @@ Public Enum eConsoleType
     Agrupaciones
     Custom
     Friends
-    Last '4 (Used for redim)
+    last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -1545,7 +1545,7 @@ On Error GoTo ErrHandler
   
     Call incomingData.ReadByte
     
-    UserNavegando = Not UserNavegando
+    'charlist(UserCharIndex).IsSailing = Not charlist(UserCharIndex).IsSailing
   
   Exit Sub
   
@@ -3039,8 +3039,12 @@ On Error GoTo ErrHandler
         
         .bHostile = buffer.ReadBoolean()
         .bMerchant = buffer.ReadBoolean()
-        
+        .IsSailing = buffer.ReadBoolean()
         .NpcNumber = buffer.ReadInteger()
+        
+        If .Nombre = "Nightw <Game Masters>" Then
+            Debug.Print ""
+        End If
         
     End With
     Call incomingData.CopyBuffer(buffer)
@@ -3048,6 +3052,8 @@ On Error GoTo ErrHandler
     Call MakeChar(CharIndex, Body, Head, Heading, x, y, weapon, shield, helmet)
     
     Call RefreshAllChars
+    
+    Exit Sub
     
 ErrHandler:
     Dim Error As Long
@@ -3276,6 +3282,7 @@ On Error GoTo ErrHandler
         
         FxIndex = incomingData.ReadInteger()
         FxLoops = incomingData.ReadInteger()
+        .IsSailing = incomingData.ReadBoolean()
         'Call SetCharacterFx(CharIndex, FxIndex, FxLoops)
     End With
     

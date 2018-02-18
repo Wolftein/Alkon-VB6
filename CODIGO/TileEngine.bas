@@ -196,6 +196,7 @@ Public Type Char
     bHostile As Boolean
     bMerchant As Boolean
     NpcNumber As Integer
+    IsSailing As Boolean
 End Type
 
 'Info de un objeto
@@ -912,7 +913,7 @@ End Function
 Sub DoPasosFx(ByVal CharIndex As Integer)
 On Error GoTo ErrHandler
   
-    If Not UserNavegando Then
+    If Not charlist(CharIndex).IsSailing Then
         With charlist(CharIndex)
             If Not .muerto And EstaPCarea(CharIndex) And (.priv = 0 Or .priv > 5) Then
                 .pie = Not .pie
@@ -1219,7 +1220,7 @@ On Error GoTo ErrHandler
         Exit Function
     End If
    
-    If UserNavegando <> HayAgua(x, y) Then
+    If charlist(UserCharIndex).IsSailing <> HayAgua(x, y) Then
         Exit Function
     End If
     
@@ -1286,7 +1287,7 @@ On Error GoTo ErrHandler
         End With
     End If
    
-    If UserNavegando <> HayAgua(x, y) Then
+    If charlist(UserCharIndex).IsSailing <> HayAgua(x, y) Then
         Exit Function
     End If
     
