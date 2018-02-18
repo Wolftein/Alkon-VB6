@@ -113,7 +113,7 @@ On Error GoTo ErrHandler
                     NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
                     If UI > 0 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
                             If CurrentUser = 0 Then FirstHeading = headingloop
@@ -187,7 +187,7 @@ On Error GoTo ErrHandler
             If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
                 If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                    UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                    UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                     
                     If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                         If Distancia(.Pos, UserList(UI).Pos) > 1 Then
@@ -235,7 +235,7 @@ On Error GoTo ErrHandler
                     NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
                     If UI > 0 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) And _
                             AplastarTarget = 0 Then
@@ -263,7 +263,7 @@ On Error GoTo ErrHandler
                         
                         If UI > 0 Then
                             UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                            UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                            UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                         
                             If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
                                 Call NpcAtacaUser(NpcIndex, UI)
@@ -311,7 +311,7 @@ On Error GoTo ErrHandler
             If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
                 If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                    UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                    UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                     
                     If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                         If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
@@ -355,7 +355,7 @@ On Error GoTo ErrHandler
                     NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
                     If UI > 0 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
                             Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
@@ -402,7 +402,7 @@ On Error GoTo ErrHandler
             If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
                 If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
-                    UserProtected = UserProtected Or UserList(UserIndex).flags.EnConsulta
+                    UserProtected = UserProtected Or UserList(UserIndex).flags.HelpMode
                     
                     If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
                         
@@ -466,7 +466,7 @@ On Error GoTo ErrHandler
             If (UserList(.Target).flags.UserLogged = False) Or _
                 (UserList(.Target).flags.Muerto = 1) Or _
                 (.Pos.Map <> UserList(.Target).Pos.Map) Or _
-                (UserList(.Target).flags.EnConsulta = True) Or _
+                (UserList(.Target).flags.HelpMode = True) Or _
                 (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X + 2) Or _
                 (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y + 2) Then
                     .Target = 0
@@ -500,7 +500,7 @@ On Error GoTo ErrHandler
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
                     If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                             If (.Char.heading = eHeading.EAST And UserList(UI).Pos.X > .Pos.X) Or _
@@ -525,7 +525,7 @@ On Error GoTo ErrHandler
                     NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
                     If UI > 0 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
                             CurrentUser = CurrentUser + 1
@@ -582,7 +582,7 @@ On Error GoTo ErrHandler
             If (UserList(.Target).flags.UserLogged = False) Or _
                 (UserList(.Target).flags.Muerto = 1) Or _
                 (.Pos.Map <> UserList(.Target).Pos.Map) Or _
-                (UserList(.Target).flags.EnConsulta = True) Or _
+                (UserList(.Target).flags.HelpMode = True) Or _
                 (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X + 2) Or _
                 (Distancia(.Pos, UserList(.Target).Pos) > ConstantesBosses.BossDVDistance) Or _
                 (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y + 2) Then
@@ -597,7 +597,7 @@ On Error GoTo ErrHandler
                 If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
                     If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UserIndex).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UserIndex).flags.HelpMode
                         
                         If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
                             
@@ -671,7 +671,7 @@ On Error GoTo ErrHandler
             If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
                 If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                    UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                    UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                     
                     If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                         
@@ -711,7 +711,7 @@ On Error GoTo ErrHandler
                     NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
                     If UI > 0 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
                             If CurrentUser = 0 Then FirstHeading = headingloop
@@ -772,7 +772,7 @@ On Error GoTo ErrHandler
             If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
                 If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
-                    UserProtected = UserProtected Or UserList(UserIndex).flags.EnConsulta
+                    UserProtected = UserProtected Or UserList(UserIndex).flags.HelpMode
                     
                     If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
                         
@@ -1258,7 +1258,7 @@ On Error GoTo ErrHandler
                     UI = MapData(nPos.Map, nPos.X, nPos.Y).UserIndex
                     If UI > 0 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                             '�ES CRIMINAL?
@@ -1343,7 +1343,7 @@ On Error GoTo ErrHandler
                     NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
                     If UI > 0 And Not atacoPJ Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
                             
@@ -1428,7 +1428,7 @@ On Error GoTo ErrHandler
                         If UserList(UI).Name = .flags.AttackedBy Then
                         
                             UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                            UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                            UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                             
                             If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                                 If .flags.LanzaSpells > 0 Then
@@ -1505,7 +1505,7 @@ On Error GoTo ErrHandler
                     If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y And Sgn(UserList(UserIndex).Pos.Y - .Pos.Y) = SignoNS Then
                         
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.HelpMode
                         
                         If UserList(UserIndex).flags.Muerto = 0 Then
                             If Not UserProtected Then
@@ -1547,7 +1547,7 @@ On Error GoTo ErrHandler
                         If Abs(UserList(OwnerIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                             
                             ' va hacia el si o esta invi ni oculto
-                            If UserList(OwnerIndex).flags.invisible = 0 And UserList(OwnerIndex).flags.Oculto = 0 And Not UserList(OwnerIndex).flags.EnConsulta And Not UserList(OwnerIndex).flags.Ignorado Then
+                            If UserList(OwnerIndex).flags.invisible = 0 And UserList(OwnerIndex).flags.Oculto = 0 And Not UserList(OwnerIndex).flags.HelpMode And Not UserList(OwnerIndex).flags.Ignorado Then
                                 If .flags.LanzaSpells <> 0 Then
                                     If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
                                         Call NpcLanzaUnSpell(NpcIndex, OwnerIndex)
@@ -1587,7 +1587,7 @@ On Error GoTo ErrHandler
                         With UserList(UserIndex)
                             
                             UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And .flags.NoPuedeSerAtacado
-                            UserProtected = UserProtected Or .flags.Ignorado Or .flags.EnConsulta
+                            UserProtected = UserProtected Or .flags.Ignorado Or .flags.HelpMode
                             
                             If .flags.Muerto = 0 And .flags.invisible = 0 And .flags.Oculto = 0 And _
                                 .flags.AdminPerseguible And Not UserProtected Then
@@ -1682,7 +1682,7 @@ On Error GoTo ErrHandler
                     If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y And Sgn(UserList(UI).Pos.Y - .Pos.Y) = SignoNS Then
 
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
 
                         If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
@@ -1728,7 +1728,7 @@ On Error GoTo ErrHandler
                     If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
@@ -1827,7 +1827,7 @@ On Error GoTo ErrHandler
                     If Not criminal(UserIndex) Then
                     
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.EnConsulta
+                        UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.HelpMode
                         
                         If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.invisible = 0 And _
                             UserList(UserIndex).flags.Oculto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
@@ -1908,7 +1908,7 @@ On Error GoTo ErrHandler
                             With UserList(UserIndex)
                                  
                                  UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And .flags.NoPuedeSerAtacado
-                                 UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.EnConsulta
+                                 UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.HelpMode
                                  
                                  If .flags.Muerto = 0 And .flags.invisible = 0 And _
                                     .flags.Oculto = 0 And .flags.AdminPerseguible And Not UserProtected Then
@@ -1940,7 +1940,7 @@ On Error GoTo ErrHandler
                         If criminal(UserIndex) Then
                             
                             UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
-                            UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.EnConsulta
+                            UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.HelpMode
                             
                             If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.invisible = 0 And _
                                UserList(UserIndex).flags.Oculto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then

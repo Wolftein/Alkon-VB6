@@ -2732,7 +2732,7 @@ On Error GoTo ErrHandler
   
 
     With UserList(UserIndex).flags
-        UserAtacable = Not .EnConsulta And _
+        UserAtacable = Not .HelpMode And _
                        .AdminInvisible = 0 And _
                        .AdminPerseguible And _
                        .Muerto = 0

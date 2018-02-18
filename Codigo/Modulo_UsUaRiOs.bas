@@ -531,7 +531,7 @@ On Error GoTo ErrHandler
                 If .ShowName Then
                     UserName = .secName
                     
-                    If .flags.EnConsulta Then
+                    If .flags.HelpMode Then
                         UserName = UserName & " " & TAG_CONSULT_MODE
                     Else
                         If UserList(sndIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
@@ -2809,8 +2809,24 @@ On Error GoTo ErrHandler
             
             ' The sailing flag will cause no head the next time, so remove it
             ' if we have privileges.
-            If EsGm(UserIndex) And .flags.Navegando = 1 And Not BodyIsBoat(.Char.body) Then
-                .flags.Navegando = 0
+            If EsGm(UserIndex) Then
+                If .flags.Navegando = 1 And Not BodyIsBoat(.Char.body) Then
+                    .flags.Navegando = 0
+                End If
+                
+                ' If the GM was in HelpingMode with another user, then we set the flags back and end the HelpMode.
+                If .flags.HelpingUser > 0 Then
+                    If UserList(.flags.HelpingUser).Name = .flags.HelpingUserName And UserList(.flags.HelpingUser).flags.HelpMode Then
+                        Call SetHelpModeToUser(UserIndex, .flags.HelpingUser, False)
+                    End If
+                End If
+            Else
+                ' if the user was being helped by a Game Master, then we reset the flags
+                If .flags.HelpMode = True And .flags.HelpedBy > 0 Then
+                    If EsGm(.flags.HelpedBy) Then
+                        Call SetHelpModeToUser(.flags.HelpedBy, UserIndex, False)
+                    End If
+                End If
             End If
             
             If .flags.Traveling = 1 Then
@@ -3058,36 +3074,61 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetInvisible de Modulo_UsUaRiOs.bas")
 End Sub
 
-Public Sub SetConsulatMode(ByVal UserIndex As Integer)
+Public Sub SetHelpModeToUser(ByVal GMIndex As Integer, ByVal UserIndex As Integer, ByVal Enabled As Boolean)
 '***************************************************
-'Author: Torres Patricio (Pato)
-'Last Modification: 05/06/10
+'Author: Alejandro Masolini (Nightw)
+'Last Modification: 18/02/2018
 '
 '***************************************************
 On Error GoTo ErrHandler
-  
 
-Dim sndNick As String
-
-With UserList(UserIndex)
-    sndNick = .Name
+    Dim sndNick As String
     
-    If .flags.EnConsulta Then
-        sndNick = sndNick & " " & TAG_CONSULT_MODE
-    Else
-        If .GuildIndex > 0 Then
-            sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
+    With UserList(UserIndex)
+        .flags.HelpMode = Enabled
+        sndNick = .Name
+        
+        If Enabled Then
+        
+            ' Set the properties of the user
+            With UserList(UserIndex)
+                .flags.HelpedBy = GMIndex
+                .flags.HelpedByUserName = UserList(GMIndex).Name
+            End With
+            
+            ' Set the properties of the GM
+            UserList(GMIndex).flags.HelpingUser = UserIndex
+            UserList(GMIndex).flags.HelpingUserName = UserList(UserIndex).Name
+        
+            sndNick = sndNick & " " & TAG_CONSULT_MODE
+        Else
+            
+            ' Set the properties of the user
+            With UserList(UserIndex)
+                .flags.HelpMode = False
+                .flags.HelpedBy = 0
+                .flags.HelpedByUserName = vbNullString
+            End With
+            
+            ' Set the properties of the GM
+            UserList(GMIndex).flags.HelpingUser = 0
+            UserList(GMIndex).flags.HelpingUserName = vbNullString
+            
+            If .GuildIndex > 0 Then
+                sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
+            End If
         End If
-    End If
-    
-    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChangeNick(.Char.CharIndex, sndNick))
-End With
-  
-  Exit Sub
+        
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChangeNick(.Char.CharIndex, sndNick))
+    End With
+
+
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetConsulatMode de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetHelpModeToUser de Modulo_UsUaRiOs.bas")
 End Sub
+
 
 Public Function IsArena(ByVal UserIndex As Integer) As Boolean
 '**************************************************************

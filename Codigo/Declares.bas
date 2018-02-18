@@ -1671,7 +1671,13 @@ Public Type UserFlags
     NPCAtacado As Integer
     Ignorado As Boolean
     
-    EnConsulta As Boolean
+    HelpMode As Boolean
+    HelpingUser As Integer
+    HelpingUserName As String
+    HelpedBy As Integer
+    HelpedByUserName As String
+    'EnConsulta As Boolean
+    
     SendDenounces As Boolean
     
     StatsChanged As Byte
