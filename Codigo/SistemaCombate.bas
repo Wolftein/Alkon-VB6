@@ -610,7 +610,7 @@ On Error GoTo ErrHandler
                         .Char.body = .ExtraBody(.ActualBody)
                         Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(.ExtraBody(.ActualBody), _
                                         .Char.head, .Char.heading, .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, _
-                                        .Char.FX, .Char.Loops, .Char.CascoAnim))
+                                        .Char.FX, .Char.Loops, .Char.CascoAnim, CBool(.flags.TierraInvalida = 1)))
                     End If
                 End If
             End If
