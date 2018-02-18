@@ -180,7 +180,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Accion de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Accion de Acciones.bas")
 End Sub
 
 Public Sub AccionParaForo(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -213,7 +213,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaForo de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaForo de Acciones.bas")
 End Sub
 
 Sub AccionParaPuerta(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -280,7 +280,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaPuerta de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaPuerta de Acciones.bas")
 End Sub
 
 Sub AccionParaCartel(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -306,7 +306,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaCartel de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaCartel de Acciones.bas")
 End Sub
 
 Sub AccionParaRamita(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -412,7 +412,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
 End Sub
 
 Public Sub UserRest(ByVal UserIndex As Integer)
@@ -445,46 +445,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaFogata de Acciones.bas")
-End Sub
-
-Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Lex
-'Last Modification: 06/04/12
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex)
-        
-        Dim SpawnedNpc As Integer
-        Dim PetIndex As Byte
-        
-        PetIndex = .flags.LastNpcInvocked
-        
-        If PetIndex = 0 Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("Debes seleccionar una criatura de la lista, escribe /ENTRENAR.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
-            Exit Sub
-        End If
-               
-        If Npclist(.flags.TargetNPC).Mascotas < MaxMascotasEntrenador Then
-            If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
-                'Create the creature
-                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)
-                
-                If SpawnedNpc > 0 Then
-                    Npclist(SpawnedNpc).MaestroNpc = .flags.TargetNPC
-                    Npclist(.flags.TargetNPC).Mascotas = Npclist(.flags.TargetNPC).Mascotas + 1
-                End If
-            End If
-        Else
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SumLastNpcInvocked de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaFogata de Acciones.bas")
 End Sub

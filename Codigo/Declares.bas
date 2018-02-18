@@ -1719,7 +1719,7 @@ Public Type UserFlags
     ParalizedBy As String
     ParalizedByIndex As Integer
     ParalizedByNpcIndex As Integer
-    LastNpcInvocked As Byte
+    LastNpcInvoked As Integer
     
     TournamentState As Byte
     bStrDextRunningOutNotified As Boolean

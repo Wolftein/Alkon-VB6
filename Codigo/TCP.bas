@@ -1847,7 +1847,7 @@ On Error GoTo ErrHandler
         .CountQuestTime = False
         .Mimetizado = 0
         .MimetizadoType = 0
-        .LastNpcInvocked = 0
+        .LastNpcInvoked = 0
         .TournamentState = 0
         .nCommerceSourceUser = 0
         

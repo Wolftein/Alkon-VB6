@@ -2640,6 +2640,7 @@ On Error GoTo ErrHandler
         End If
                 
         NpcIndex = CrearNPC(.TammedPets(.SelectedPet).NpcNumber, .Pos.Map, petPoss, , True)
+        .flags.LastNpcInvoked = NpcIndex
         
         If NpcIndex = 0 Then Exit Function
         
