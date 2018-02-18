@@ -1157,7 +1157,7 @@ On Error GoTo ErrHandler
             
             ' Solo el admin sabe que se hace visible
             Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
-            .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim))
+            .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim, .flags.Navegando))
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
             'Le mandamos el mensaje para crear el personaje a los clientes que estén cerca

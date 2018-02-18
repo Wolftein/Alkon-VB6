@@ -285,7 +285,7 @@ On Error GoTo ErrHandler
         .ShieldAnim = Escudo
         .CascoAnim = casco
         
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, Arma, Escudo, .FX, .Loops, casco))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, Arma, Escudo, .FX, .Loops, casco, CBool(UserList(UserIndex).flags.Navegando)))
     End With
   
   Exit Sub
@@ -551,7 +551,7 @@ On Error GoTo ErrHandler
                 Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, _
                                           .Char.CharIndex, X, Y, .Char.WeaponAnim, .Char.ShieldAnim, _
                                           0, 999, .Char.CascoAnim, UserName, NickColor, Privileges, _
-                                          False, False)
+                                          False, False, CBool(.flags.Navegando))
                 
             Else
                 'Hide the name and clan - set privs as normal user
