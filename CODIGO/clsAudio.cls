@@ -90,8 +90,8 @@ Private Const DELTA_FQ As Integer = 75
 Private Type SoundBuffer
     FileName As String
     looping As Boolean
-    X As Byte
-    Y As Byte
+    x As Byte
+    y As Byte
     normalFq As Long
     buffer As DirectSoundBuffer
 End Type
@@ -265,7 +265,7 @@ On Error GoTo ErrHandler
     SoundPath = sound_path
     
     'Set default volume
-    SndVolume = 0
+    SndVolume = GameConfig.Sounds.SoundsVolume
     
     'Initialize DirectMusic
     Music = InitializedirectMusic(dX, hwnd)
@@ -280,7 +280,7 @@ On Error GoTo ErrHandler
     
     'Set tempo to 0 and volume of music
     MusicTempo = 0
-    Call Performance.SetMasterVolume(200)
+    Call Performance.SetMasterVolume(GameConfig.Sounds.MusicVolume)
     
     inited = True
     
@@ -308,7 +308,7 @@ On Error GoTo ErrHandler
     Set Loader = DirectX.DirectMusicLoaderCreate()
     
     Set Performance = dX.DirectMusicPerformanceCreate()
-    Call Performance.Init(DirectSound, hwnd)
+    Call Performance.init(DirectSound, hwnd)
     Call Performance.SetMasterAutoDownload(True)        'Enable auto download of instruments
     
     'Set to port default, 1 channel group is enough for MIDIs
@@ -357,8 +357,8 @@ On Error GoTo ErrHandler
         Call .buffer.SetVolume(SndVolume)
         
         'Store position
-        .X = srcX
-        .Y = srcY
+        .x = srcX
+        .y = srcY
         
         'Get standard frequency
         .normalFq = .buffer.GetFrequency()
@@ -423,8 +423,8 @@ On Error GoTo ErrHandler
     Dim perceivedFq As Long
     
     With DSBuffers(bufferIndex)
-        distanceXOld = .X - lastPosX
-        distanceYOld = .Y - lastPosY
+        distanceXOld = .x - lastPosX
+        distanceYOld = .y - lastPosY
         
         distanceXNew = distanceXOld + deltaX
         distanceYNew = distanceYOld + deltaY
@@ -468,7 +468,7 @@ End Sub
 '
 ' @return   The buffer index in which the sound is playing, or 0 in case of error.
 
-Public Sub MoveListener(ByVal X As Integer, ByVal Y As Integer)
+Public Sub MoveListener(ByVal x As Integer, ByVal y As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 28/07/08
@@ -483,21 +483,21 @@ On Error GoTo ErrHandler
     
     If Not sEffectsActivated Then Exit Sub
     
-    deltaX = X - lastPosX
-    deltaY = Y - lastPosY
+    deltaX = x - lastPosX
+    deltaY = y - lastPosY
     
     For I = 1 To NumSoundBuffers
         If Not DSBuffers(I).buffer Is Nothing Then
             If DSBuffers(I).buffer.GetStatus And DSBSTATUS_PLAYING Then
-                If DSBuffers(I).X <> 0 And DSBuffers(I).Y <> 0 Then
+                If DSBuffers(I).x <> 0 And DSBuffers(I).y <> 0 Then
                     Call Update3DSound(I, deltaX, deltaY)
                 End If
             End If
         End If
     Next I
     
-    lastPosX = X
-    lastPosY = Y
+    lastPosX = x
+    lastPosY = y
   
   Exit Sub
   
@@ -955,19 +955,19 @@ End Function
 ' @param    FilePath    The path to the file to be loaded.
 ' @return   True    If file was properly loaded and started playing, False otherwise.
 
-Public Function MusicMP3Load(ByVal FilePath As String, Optional ByVal Volume As Long = 0, Optional ByVal Balance As Long = 0) As Boolean '**** Loads a MP3 *****
+Public Function MusicMP3Load(ByVal filePath As String, Optional ByVal Volume As Long = 0, Optional ByVal Balance As Long = 0) As Boolean '**** Loads a MP3 *****
 '**************************************
 '* Created by: Fredrik Alexandersson  *
 '* Modify Date: 20/5/2003             *
 '**************************************
     On Error GoTo ErrorHandl
     
-    If Not FileExist(FilePath, vbArchive) Then Exit Function
+    If Not FileExist(filePath, vbArchive) Then Exit Function
     
     If Not MusicMP3Empty() = True Then GoTo ErrorHandl
     
     Set IMC = New FilgraphManager
-    Call IMC.RenderFile(FilePath)
+    Call IMC.RenderFile(filePath)
     
     Set IBA = IMC
 
@@ -985,7 +985,7 @@ Public Function MusicMP3Load(ByVal FilePath As String, Optional ByVal Volume As 
     
     Set IMPos = IMC
     If ObjPtr(IMPos) Then IMPos.Rate = 1#
-    IMPos.CurrentPosition = 0
+    IMPos.currentPosition = 0
     
     MusicMP3Load = True
     Exit Function
@@ -1001,7 +1001,7 @@ End Function
 '
 ' @return   True    If file was properly loaded and started playing, False otherwise.
 
-Public Function MusicMP3Play(Optional ByVal FilePath As String = "", Optional ByVal NoTimer As Byte = 0) As Boolean
+Public Function MusicMP3Play(Optional ByVal filePath As String = "", Optional ByVal NoTimer As Byte = 0) As Boolean
 '**************************************
 '* Created by: Fredrik Alexandersson  *
 '* Modify Date: 20/5/2003             *
@@ -1010,12 +1010,12 @@ Public Function MusicMP3Play(Optional ByVal FilePath As String = "", Optional By
 '**************************************
     On Error GoTo ErrorHandl
     
-    If LenB(FilePath) > 0 Then
-        If CurrentMusicFile = FilePath Then
+    If LenB(filePath) > 0 Then
+        If CurrentMusicFile = filePath Then
             MusicMP3Play = True
             If MyTimerId > 1 Then Exit Function
         Else
-            CurrentMusicFile = FilePath
+            CurrentMusicFile = filePath
         End If
     End If
     
@@ -1025,8 +1025,8 @@ Public Function MusicMP3Play(Optional ByVal FilePath As String = "", Optional By
     
     If Not Music Then Exit Function
     
-    If LenB(FilePath) > 0 Then
-        If Not MusicMP3Load(FilePath) Then Exit Function
+    If LenB(filePath) > 0 Then
+        If Not MusicMP3Load(filePath, Audio.MusicVolume) Then Exit Function
     Else
         If IMC Is Nothing Then Exit Function
     End If
@@ -1039,7 +1039,7 @@ Public Function MusicMP3Play(Optional ByVal FilePath As String = "", Optional By
     If MyTimerId > 1 Then Call KillTimer(0, MyTimerId)
     
     If NoTimer = 0 Then
-        MyTimerId = SetTimer(0, 0, GetMediaLength(FilePath), AddressOf RequestNewAudio)
+        MyTimerId = SetTimer(0, 0, GetMediaLength(filePath), AddressOf RequestNewAudio)
     End If
     
     Exit Function
@@ -1054,7 +1054,7 @@ End Function
 Public Sub MusicMP3GetLoop()
     On Error GoTo ErrorHandl
     
-    If IMPos.StopTime = IMPos.CurrentPosition Then
+    If IMPos.StopTime = IMPos.currentPosition Then
         MusicMP3Stop
         MusicMP3Play
     End If
@@ -1074,7 +1074,7 @@ Public Function MusicMP3Stop() As Boolean
     On Error GoTo ErrorHandl
     
     IMC.Stop
-    IMPos.CurrentPosition = 0
+    IMPos.currentPosition = 0
     
     MusicMP3Stop = True
     Exit Function

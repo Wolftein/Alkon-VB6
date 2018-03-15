@@ -401,17 +401,17 @@ On Error GoTo ErrHandler
     If loading Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)
+    
+    GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
         
-    Audio.SoundEffectsActivated = Not GameConfig.Sounds.bSoundEffectsEnabled
+    ' Set the new value
+    Audio.SoundEffectsActivated = GameConfig.Sounds.bSoundEffectsEnabled
     
     If Audio.SoundEffectsActivated Then
         imgChkEfectosSonido.Picture = picCheckBox
     Else
         Set imgChkEfectosSonido.Picture = Nothing
     End If
-    
-    GameConfig.Sounds.bSoundEffectsEnabled = Audio.SoundEffectsActivated
-            
   
   Exit Sub
   
@@ -441,23 +441,25 @@ On Error GoTo ErrHandler
     
     Call Audio.PlayWave(SND_CLICK)
     
-    bMusicActivated = Not bMusicActivated
-                
-    If Not bMusicActivated Then
-        Audio.MusicActivated = False
+    'bMusicActivated = Not bMusicActivated
+    
+    GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
+        
+    Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
+    
+    If Not GameConfig.Sounds.bMusicEnabled Then
         Slider1(0).Enabled = False
         Set imgChkMusica.Picture = Nothing
     Else
-        If Not Audio.MusicActivated Then  'Prevent the music from reloading
-            Audio.MusicActivated = True
+        'If Not Audio.MusicActivated Then  'Prevent the music from reloading
+            'Audio.MusicActivated = True
             Slider1(0).Enabled = True
-            Slider1(0).value = Audio.MusicVolume
-        End If
+            Slider1(0).value = GameConfig.Sounds.MusicVolume
+        'End If
         
         imgChkMusica.Picture = picCheckBox
     End If
 
-  
   Exit Sub
   
 ErrHandler:
@@ -501,23 +503,21 @@ On Error GoTo ErrHandler
     
     Call Audio.PlayWave(SND_CLICK)
     
-    bSoundActivated = Not bSoundActivated
+    GameConfig.Sounds.bSoundsEnabled = Not GameConfig.Sounds.bSoundsEnabled
+    Audio.SoundActivated = GameConfig.Sounds.bSoundsEnabled
+    Slider1(1).Enabled = GameConfig.Sounds.bSoundsEnabled
     
-    If Not bSoundActivated Then
-        Audio.SoundActivated = False
+    If Not GameConfig.Sounds.bSoundsEnabled Then
         RainBufferIndex = 0
         frmMain.IsPlaying = PlayLoop.plNone
-        Slider1(1).Enabled = False
         
         Set imgChkSonidos.Picture = Nothing
     Else
-        Audio.SoundActivated = True
-        Slider1(1).Enabled = True
-        Slider1(1).value = Audio.SoundVolume
+        Slider1(1).value = GameConfig.Sounds.SoundsVolume
         
         imgChkSonidos.Picture = picCheckBox
     End If
-  
+      
   Exit Sub
   
 ErrHandler:
@@ -699,34 +699,29 @@ On Error GoTo ErrHandler
   
 
     ' Load music config
-    bMusicActivated = Audio.MusicActivated
-    Slider1(0).Enabled = bMusicActivated
+    Slider1(0).Enabled = GameConfig.Sounds.bMusicEnabled
+    Slider1(0).value = GameConfig.Sounds.MusicVolume
     
-    If bMusicActivated Then
+    If GameConfig.Sounds.bMusicEnabled Then
         imgChkMusica.Picture = picCheckBox
-        
-        Slider1(0).value = Audio.MusicVolume
     End If
     
     
     ' Load Sound config
-    bSoundActivated = Audio.SoundActivated
-    Slider1(1).Enabled = bSoundActivated
     
-    If bSoundActivated Then
+    Slider1(1).Enabled = GameConfig.Sounds.SoundsVolume
+    Slider1(1).value = GameConfig.Sounds.SoundsVolume
+    
+    If GameConfig.Sounds.bSoundsEnabled Then
         imgChkSonidos.Picture = picCheckBox
-        
-        Slider1(1).value = Audio.SoundVolume
     End If
     
     If GameConfig.Sounds.bSoundEffectsEnabled Then
         imgChkEfectosSonido.Picture = picCheckBox
     End If
     
-    
     ' Load Sound Effects config
     bSoundEffectsActivated = Audio.SoundEffectsActivated
-    If bSoundEffectsActivated Then imgChkEfectosSonido.Picture = picCheckBox
     
     txtCantMensajes.text = CStr(DialogosClanes.CantidadDialogos)
     
@@ -759,9 +754,12 @@ On Error GoTo ErrHandler
   
     Select Case Index
         Case 0
-            Audio.MusicVolume = Slider1(0).value
+            GameConfig.Sounds.MusicVolume = Slider1(0).value
+            Audio.MusicVolume = GameConfig.Sounds.MusicVolume
         Case 1
-            Audio.SoundVolume = Slider1(1).value
+            GameConfig.Sounds.SoundsVolume = Slider1(1).value
+            Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
+
     End Select
   
   Exit Sub
@@ -775,9 +773,11 @@ On Error GoTo ErrHandler
   
     Select Case Index
         Case 0
-            Audio.MusicVolume = Slider1(0).value
+            GameConfig.Sounds.MusicVolume = Slider1(0).value
+            Audio.MusicVolume = GameConfig.Sounds.MusicVolume
         Case 1
-            Audio.SoundVolume = Slider1(1).value
+            GameConfig.Sounds.SoundsVolume = Slider1(1).value
+            Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
     End Select
   
   Exit Sub
