@@ -1831,7 +1831,7 @@ On Error GoTo ErrHandler
     End If
     
     Set DialogosClanes = New clsGuildDlg
-    DialogosClanes.Activo = GameConfig.Guilds.bShowDialogsInConsole
+    DialogosClanes.Activo = Not GameConfig.Guilds.bShowDialogsInConsole
     DialogosClanes.CantidadDialogos = GameConfig.Guilds.MaxMessageQuantity
     
     rightClickActivated = GameConfig.Extras.bRightClickEnabled
