@@ -1113,13 +1113,13 @@ With UserList(UserIndex)
     ' Warp de mascotas
     If Hechizos(SpellIndex).Warp = 1 Then
     
-        If (CantTammedPetInvoked + .InvokedPetsCount >= ConstantesBalance.MaxMascotas) And .TammedPets(.SelectedPet).NpcIndex = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+        If .SelectedPet = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
     
-        If .SelectedPet = 0 Then
-            Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+        If (CantTammedPetInvoked + .InvokedPetsCount >= ConstantesBalance.MaxMascotas) And .TammedPets(.SelectedPet).NpcIndex = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
         
@@ -2505,11 +2505,10 @@ On Error GoTo ErrHandler
         
         ' Si estamos clieckeando sobre el suelo, el hechizo es de invocación y el último npc invocado es > 0
         If Hechizos(SpellIndex).Tipo = uInvocacion And UserList(UserIndex).flags.LastNpcInvoked > 0 Then
-            tUser = 0
             tNPC = UserList(UserIndex).flags.LastNpcInvoked
         End If
 
-        If tUser > 0 Then
+        If tUser > 0 And tNPC = 0 Then
        
             ' Los admins invisibles no producen sonidos ni fx's
             If .flags.AdminInvisible = 1 And UserIndex = tUser Then
@@ -2538,7 +2537,7 @@ On Error GoTo ErrHandler
                 Else
                     Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " alguien.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End If
-                Call WriteConsoleMsg(tUser, .Name & " " & Hechizos(SpellIndex).TargetMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                'Call WriteConsoleMsg(tUser, Hechizos(SpellIndex).TargetMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Else
                 Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).PropioMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             End If
