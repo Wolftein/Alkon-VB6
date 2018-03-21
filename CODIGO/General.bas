@@ -1493,12 +1493,15 @@ On Error GoTo ErrHandler
     '#############
     ' DIRECT SOUND
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, False, "Sonido")
-    'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
     'Enable / Disable audio
     Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
     Audio.SoundActivated = GameConfig.Sounds.bSoundsEnabled
     Audio.SoundEffectsActivated = Not GameConfig.Sounds.bSoundEffectsEnabled
+    Audio.MusicVolume = GameConfig.Sounds.MusicVolume
+    Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
+        'Inicializamos el sonido
+    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
+    
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
     
     
@@ -1828,7 +1831,7 @@ On Error GoTo ErrHandler
     End If
     
     Set DialogosClanes = New clsGuildDlg
-    DialogosClanes.Activo = GameConfig.Guilds.bShowDialogsInConsole
+    DialogosClanes.Activo = Not GameConfig.Guilds.bShowDialogsInConsole
     DialogosClanes.CantidadDialogos = GameConfig.Guilds.MaxMessageQuantity
     
     rightClickActivated = GameConfig.Extras.bRightClickEnabled
