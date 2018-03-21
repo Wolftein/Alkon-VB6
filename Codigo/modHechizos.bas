@@ -234,7 +234,7 @@ On Error GoTo ErrHandler
         
         'Salta de user a user
         If Hechizos(Spell).Salta > 0 Then
-            Dim i As Integer
+            Dim I As Integer
             Dim c As Integer
             Dim Saltos As Byte
             Dim SaltoActual As Integer
@@ -250,8 +250,8 @@ On Error GoTo ErrHandler
 
             Saltando = 1
             
-            For i = 1 To ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys
+                UI = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).UserEntrys(I)
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
                     If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
@@ -263,7 +263,7 @@ On Error GoTo ErrHandler
                             tmpTarget(Tmp) = UI
 
                             If RandomNumber(1, ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys) = 1 Or _
-                                (i = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys And SaltoActual = 0) Or SaltoActual = 0 Then
+                                (I = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys And SaltoActual = 0) Or SaltoActual = 0 Then
                                 
                                 SaltoActual = Tmp
                                 UserTarget(1) = UI
@@ -272,14 +272,14 @@ On Error GoTo ErrHandler
                         End If
                     End If
                 End If
-            Next i
+            Next I
                 
             If tmpTarget(1) = 0 Then Exit Sub
             
             Do While Saltando = 1
                 tmpSalto = SaltoActual
-                For i = 1 To UBound(tmpTarget)
-                    UI = tmpTarget(i)
+                For I = 1 To UBound(tmpTarget)
+                    UI = tmpTarget(I)
                     FoundSalto = 0
                     For c = 1 To Saltos
                         If UI = UserTarget(c) Then
@@ -290,7 +290,7 @@ On Error GoTo ErrHandler
                     If FoundSalto = 0 Then
                         If Distancia(UserList(UI).Pos, UserList(tmpTarget(SaltoActual)).Pos) <= Hechizos(Spell).DistanciaSalto Then
                             Saltos = Saltos + 1
-                            SaltoActual = i
+                            SaltoActual = I
                             ReDim Preserve UserTarget(1 To Saltos) As Integer
                             UserTarget(UBound(UserTarget)) = UI
                         End If
@@ -299,7 +299,7 @@ On Error GoTo ErrHandler
                         Saltando = 0
                         Exit For
                     End If
-                Next i
+                Next I
                 If tmpSalto = SaltoActual Then Saltando = 0
             Loop
             
@@ -307,38 +307,38 @@ On Error GoTo ErrHandler
                 daño = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
                 daño = daño / Saltos
                 
-                For i = 1 To Saltos
+                For I = 1 To Saltos
                     If .flags.Privilegios And PlayerType.User Then
-                        Call SendSpellEffects(UserTarget(i), NpcIndex, Spell, DecirPalabras)
+                        Call SendSpellEffects(UserTarget(I), NpcIndex, Spell, DecirPalabras)
                         
-                        If UserList(UserTarget(i)).Invent.CascoEqpObjIndex > 0 Then
-                            daño = daño - RandomNumber(ObjData(UserList(UserTarget(i)).Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(i)).Invent.CascoEqpObjIndex).DefensaMagicaMax)
+                        If UserList(UserTarget(I)).Invent.CascoEqpObjIndex > 0 Then
+                            daño = daño - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.CascoEqpObjIndex).DefensaMagicaMax)
                         End If
                         
-                        If UserList(UserTarget(i)).Invent.AnilloEqpObjIndex > 0 Then
-                            daño = daño - RandomNumber(ObjData(UserList(UserTarget(i)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(i)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                        If UserList(UserTarget(I)).Invent.AnilloEqpObjIndex > 0 Then
+                            daño = daño - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                         End If
                         
                         If daño < 0 Then daño = 0
                     
-                        UserList(UserTarget(i)).Stats.MinHp = UserList(UserTarget(i)).Stats.MinHp - daño
+                        UserList(UserTarget(I)).Stats.MinHp = UserList(UserTarget(I)).Stats.MinHp - daño
                         
-                        If UserList(UserTarget(i)).Stats.MinHp < 0 Then UserList(UserTarget(i)).Stats.MinHp = 0
+                        If UserList(UserTarget(I)).Stats.MinHp < 0 Then UserList(UserTarget(I)).Stats.MinHp = 0
                         
-                        Call WriteConsoleMsg(UserTarget(i), Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                        Call WriteUpdateUserStats(UserTarget(i))
+                        Call WriteConsoleMsg(UserTarget(I), Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Call WriteUpdateUserStats(UserTarget(I))
                         
                         'Muere
-                        If UserList(UserTarget(i)).Stats.MinHp < 1 Then
-                            UserList(UserTarget(i)).Stats.MinHp = 0
+                        If UserList(UserTarget(I)).Stats.MinHp < 1 Then
+                            UserList(UserTarget(I)).Stats.MinHp = 0
                             If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
-                                RestarCriminalidad (UserTarget(i))
+                                RestarCriminalidad (UserTarget(I))
                             End If
             
-                            Call UserDie(UserTarget(i))
+                            Call UserDie(UserTarget(I))
                         End If
                     End If
-                Next i
+                Next I
             End If
         End If
         
@@ -708,7 +708,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaSpellSobreNpc de modHechizos.bas")
 End Sub
 
-Function TieneHechizo(ByVal i As Integer, ByVal UserIndex As Integer) As Boolean
+Function TieneHechizo(ByVal I As Integer, ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -719,7 +719,7 @@ On Error GoTo ErrHandler
     
     Dim j As Integer
     For j = 1 To MAXUSERHECHIZOS
-        If UserList(UserIndex).Stats.UserHechizos(j) = i Then
+        If UserList(UserIndex).Stats.UserHechizos(j) = I Then
             TieneHechizo = True
             Exit Function
         End If
@@ -1094,7 +1094,7 @@ With UserList(UserIndex)
     Dim SpellIndex As Integer, NroNpcs As Integer, NpcIndex As Integer, PetIndex As Integer
     Dim TargetPos As WorldPos
     Dim CantTammedPetInvoked As Integer
-    Dim i As Integer
+    Dim I As Integer
     Dim isWaterTile As Boolean
     
     
@@ -1104,11 +1104,11 @@ With UserList(UserIndex)
     
     SpellIndex = .flags.Hechizo
     
-    For i = 1 To ConstantesBalance.MaxMascotas
-        If .TammedPets(i).NpcIndex <> 0 Then
+    For I = 1 To ConstantesBalance.MaxMascotas
+        If .TammedPets(I).NpcIndex <> 0 Then
             CantTammedPetInvoked = CantTammedPetInvoked + 1
         End If
-    Next i
+    Next I
     
     ' Warp de mascotas
     If Hechizos(SpellIndex).Warp = 1 Then
@@ -1125,6 +1125,11 @@ With UserList(UserIndex)
         
         If .TammedPets(.SelectedPet).NpcNumber = 0 Then
             Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Sub
+        End If
+        
+        If .TammedPets(.SelectedPet).RemainingLife = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
         
@@ -1582,36 +1587,36 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 On Error GoTo ErrHandler
 
 With UserList(UserIndex)
-    Dim i As Integer
+    Dim I As Integer
     
-    i = 0
+    I = 0
     If PuedeLanzar(UserIndex, SpellIndex) Then
-        i = 1
+        I = 1
         Select Case Hechizos(SpellIndex).Target
             Case TargetType.uUsuarios
                 If .flags.TargetUser > 0 Then
-                    i = 2
+                    I = 2
                     ' Pet-revival spell only applicable to myself.
                     
                     If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
-                        i = 3
+                        I = 3
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-                        i = 5
+                        I = 5
                     End If
-                    i = 4
+                    I = 4
                 Else
                     Call WriteConsoleMsg(UserIndex, "Este hechizo actúa sólo sobre usuarios.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 End If
             
             Case TargetType.uNPC
-                i = 10
+                I = 10
                 If .flags.TargetNPC > 0 Then
                     If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        i = 11
+                        I = 11
                         Call HandleHechizoNPC(UserIndex, SpellIndex)
-                        i = 12
+                        I = 12
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
@@ -1620,33 +1625,33 @@ With UserList(UserIndex)
                 End If
             
             Case TargetType.uUsuariosYnpc
-                i = 20
+                I = 20
                 If .flags.TargetUser > 0 Then
-                    i = 21
+                    I = 21
                     If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        i = 22
+                        I = 22
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
-                        i = 23
+                        I = 23
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
                 ElseIf .flags.TargetNPC > 0 Then
-                    i = 30
+                    I = 30
                     If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        i = 31
+                        I = 31
                         Call HandleHechizoNPC(UserIndex, SpellIndex)
-                        i = 32
+                        I = 32
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
                 ElseIf .flags.TargetObj > 0 Then
-                    i = 40
+                    I = 40
                     If (ObjData(.flags.TargetObj).OBJType = otArboles) Or (ObjData(.flags.TargetObj).OBJType = otArbolElfico) Then
-                        i = 41
+                        I = 41
                         If Abs(Y - .Pos.Y) <= RANGO_VISION_Y Then
-                            i = 42
+                            I = 42
                             Call HandleHechizoObj(UserIndex, SpellIndex)
-                            i = 43
+                            I = 43
                         Else
                             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                         End If
@@ -1656,9 +1661,9 @@ With UserList(UserIndex)
                 End If
             
             Case TargetType.uTerreno
-                i = 50
+                I = 50
                 Call HandleHechizoTerreno(UserIndex, SpellIndex)
-                i = 51
+                I = 51
         End Select
         
     End If
@@ -1676,7 +1681,7 @@ Exit Sub
 ErrHandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
-        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & i & ".")
+        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & I & ".")
     
 End Sub
 
