@@ -1151,21 +1151,21 @@ End Sub
 'End Sub
 
 Private Sub PacketSaving_Timer()
-    Dim UserIndex As Integer
+    Dim userindex As Integer
 On Error GoTo ErrHandler
   
     
-    For UserIndex = 1 To LastUser
-        With UserList(UserIndex)
+    For userindex = 1 To LastUser
+        With UserList(userindex)
             If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
                 If .SavedPackets(1).data <> vbNullString Then
                     If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
-                        Call RemoveSavedPacket(UserIndex, 1)
+                        Call RemoveSavedPacket(userindex, 1)
                     End If
                 End If
             End If
         End With
-    Next UserIndex
+    Next userindex
   
   Exit Sub
   
@@ -1280,6 +1280,15 @@ On Error GoTo ErrHandler
                         Call CancelarDuelo(I, False)
                     End If
                 End If
+            End If
+            If DuelData.Duelo(I).estado = eDuelState.Iniciado Then
+                DuelData.Duelo(I).Counter = DuelData.Duelo(I).Counter - 1
+                If DuelData.Duelo(I).Counter = 0 Then
+                    
+                    Call TerminarDueloTimeout(I)
+                End If
+                
+                
             End If
         End If
     Next I
