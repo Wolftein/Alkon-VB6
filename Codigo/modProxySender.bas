@@ -64,8 +64,33 @@ End Function
 
 Public Sub RemoveCampfire(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 On Error GoTo ErrHandler:
-    If MapData(Map, X, Y).ObjInfo.ObjIndex = ConstantesItems.FogataElfica Then
+    If MapData(Map, X, Y).ObjInfo.ObjIndex = ConstantesItems.FogataElfica Or MapData(Map, X, Y).ObjInfo.ObjIndex = ConstantesItems.Fogata Then
         Call EraseObj(ConstantesItems.FogataElfica, Map, X, Y)
+        
+        Dim campfirePoss As WorldPos
+        Dim I As Integer
+        
+        With campfirePoss
+            .Map = Map
+            .X = X
+            .Y = Y
+        End With
+        
+        For I = 1 To LastUser
+            With UserList(I)
+                If .RestObjectCoords.Map = campfirePoss.Map And .RestObjectCoords.X = campfirePoss.X And .RestObjectCoords.Y = campfirePoss.Y Then
+                    If .flags.Descansar Then
+                        Call UserRest(I)
+                    Else
+                        .RestObjectCoords.Map = 0
+                        .RestObjectCoords.X = 0
+                        .RestObjectCoords.Y = 0
+                    End If
+                End If
+            End With
+        Next I
+        
+        
     End If
     
     Exit Sub

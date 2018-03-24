@@ -550,6 +550,8 @@ On Error Resume Next
         .MinGuildMembers = Val(Leer.GetValue("Misc", "MinGuildMembers"))
         .MaxGuildMembers = Val(Leer.GetValue("Misc", "MaxGuildMembers"))
         .MaxFriends = Val(Leer.GetValue("Misc", "MaxFriends"))
+        .ElfCampfireDuration = Val(Leer.GetValue("Misc", "ElfCampfireDuration"))
+        .NormalCampfireDuration = Val(Leer.GetValue("Misc", "NormalCampfireDuration"))
     End With
     
     With ConstantesFX
