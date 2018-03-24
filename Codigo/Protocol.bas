@@ -6318,14 +6318,8 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call .incomingData.ReadByte
 
-        Dim foundPoss As WorldPos
-        ' Search for a given object based on a given distance range.
-        If SearchObjectNearPlayer(ConstantesItems.Fogata, .Pos, foundPoss) = True Then
-            Call UserRest(UserIndex)
-        Else
-            Call WriteConsoleMsg(UserIndex, "No hay ninguna fogata junto a la cual descansar.", FontTypeNames.FONTTYPE_INFO)
-        End If
-
+        Call UserRest(UserIndex)
+        
     End With
   
   Exit Sub

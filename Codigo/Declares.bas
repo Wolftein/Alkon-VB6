@@ -1848,6 +1848,8 @@ Public Type User
     LastCompletedPacket As Integer
     StringPacketBuffer As String
     
+    RestObjectCoords As WorldPos
+    
     Amigo() As tFriend
     ProfileName As String
     
@@ -2707,6 +2709,8 @@ Public Type tConstantes
     MinGuildMembers As Integer
     MaxGuildMembers As Integer
     MaxFriends As Byte
+    ElfCampfireDuration As Long
+    NormalCampfireDuration As Long
 End Type
 
 Public Constantes As tConstantes

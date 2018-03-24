@@ -371,7 +371,7 @@ With UserList(UserIndex)
                 ' TODO: Nightw - Make this campfire to dissapear after N seconds from creation depending on the survival skills of the user.
                 ' Control this in a separate process to prevent
                 If IsStateServerOnline Then
-                    Call SendCampfireState(Map, X, Y, 15)
+                    Call SendCampfireState(Map, X, Y, Constantes.ElfCampfireDuration)
                 End If
                 
                 Call WriteConsoleMsg(UserIndex, "Has encendido la fogata élfica. Sus propiedades divinas ayudarán otros usuarios", FontTypeNames.FONTTYPE_INFO)
@@ -380,12 +380,15 @@ With UserList(UserIndex)
                 Obj.ObjIndex = ConstantesItems.Fogata
                 
                 ' Normal campfires should dissapear
-                Dim Fogatita As cGarbage
-                Set Fogatita = New cGarbage
-                Fogatita.Map = Map
-                Fogatita.X = X
-                Fogatita.Y = Y
-                Call TrashCollector.Add(Fogatita)
+                
+                Call SendCampfireState(Map, X, Y, Constantes.NormalCampfireDuration)
+                
+                'Dim Fogatita As cGarbage
+                'Set Fogatita = New cGarbage
+                'Fogatita.Map = Map
+                'Fogatita.X = X
+                'Fogatita.Y = Y
+                'Call TrashCollector.Add(Fogatita)
                 
                 Call WriteConsoleMsg(UserIndex, "Has encendido la fogata.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -422,7 +425,7 @@ Public Sub UserRest(ByVal UserIndex As Integer)
 '
 '***************************************************
 On Error GoTo ErrHandler
-  
+
     With UserList(UserIndex)
         
         'Dead users can't use pets
@@ -430,15 +433,27 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Solo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-        
-        Call WriteRestOK(UserIndex)
-            
+                    
         If Not .flags.Descansar Then
+            Dim foundPoss As WorldPos
+            ' Search for a given object based on a given distance range.
+            If Not SearchObjectNearPlayer(ConstantesItems.Fogata, .Pos, foundPoss) = True Then
+                Call WriteConsoleMsg(UserIndex, "No hay ninguna fogata junto a la cual descansar.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            .RestObjectCoords = foundPoss
+            
             Call WriteConsoleMsg(UserIndex, "Te acomodás junto a la fogata y comienzas a descansar.", FontTypeNames.FONTTYPE_INFO)
         Else
+        
             Call WriteConsoleMsg(UserIndex, "Te levantas.", FontTypeNames.FONTTYPE_INFO)
+            .RestObjectCoords.Map = 0
+            .RestObjectCoords.X = 0
+            .RestObjectCoords.Y = 0
         End If
             
+        Call WriteRestOK(UserIndex)
         .flags.Descansar = Not .flags.Descansar
     End With
   
