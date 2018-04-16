@@ -282,6 +282,10 @@ On Error Resume Next
     Call LoadSini
     Call CargaApuestas
     
+    ' Hechizos.dat
+    frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
+    Call CargarHechizos
+    
         ' Obj.dat
     frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
     Call LoadOBJData
@@ -298,9 +302,6 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
     Call modQuestSystem2.LoadQuestData
     
-    ' Hechizos.dat
-    frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
-    Call CargarHechizos
     
     ' LightTransitions.dat
     frmCargando.Label1(2).Caption = "Cargando efectos ambientales"
