@@ -530,6 +530,7 @@ Sub UserDepositaAccBankItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integ
 ' Author    : Anagrama
 ' Date      : 21/08/2016
 ' Purpose   : Deposita un item en la boveda.
+' 2018-04-12: - IglorioN: Avoid newbie items from being deposited
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
 
@@ -543,6 +544,11 @@ On Error GoTo ErrHandler
             
             ObjIndex = .Invent.Object(SlotIndex).ObjIndex
             
+            If ItemNewbie(ObjIndex) Then
+                Call WriteConsoleMsg(UserIndex, "Los items newbie no pueden ser depositados en la bóveda de cuenta.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
             'Agregamos el obj que deposita al banco
             Call UserDejaAccBankObj(UserIndex, CInt(SlotIndex), Cantidad)
             
@@ -554,6 +560,7 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDepositaAccBankItem de modAccountBank.bas")
 End Sub
 
 Sub UserDejaAccBankObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Cantidad As Integer)
