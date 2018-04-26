@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -446,14 +446,15 @@ On Error GoTo ErrHandler
     GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
         
     Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
+    Slider1(0).Enabled = GameConfig.Sounds.bMusicEnabled
     
     If Not GameConfig.Sounds.bMusicEnabled Then
-        Slider1(0).Enabled = False
+        'Slider1(0).Enabled = False
         Set imgChkMusica.Picture = Nothing
     Else
         'If Not Audio.MusicActivated Then  'Prevent the music from reloading
             'Audio.MusicActivated = True
-            Slider1(0).Enabled = True
+         '   Slider1(0).Enabled = True
             Slider1(0).value = GameConfig.Sounds.MusicVolume
         'End If
         
@@ -709,7 +710,7 @@ On Error GoTo ErrHandler
     
     ' Load Sound config
     
-    Slider1(1).Enabled = GameConfig.Sounds.SoundsVolume
+    Slider1(1).Enabled = GameConfig.Sounds.bSoundsEnabled
     Slider1(1).value = GameConfig.Sounds.SoundsVolume
     
     If GameConfig.Sounds.bSoundsEnabled Then

@@ -308,7 +308,7 @@ On Error GoTo ErrHandler
     Set Loader = DirectX.DirectMusicLoaderCreate()
     
     Set Performance = dX.DirectMusicPerformanceCreate()
-    Call Performance.init(DirectSound, hwnd)
+    Call Performance.Init(DirectSound, hwnd)
     Call Performance.SetMasterAutoDownload(True)        'Enable auto download of instruments
     
     'Set to port default, 1 channel group is enough for MIDIs
@@ -1013,7 +1013,7 @@ Public Function MusicMP3Play(Optional ByVal filePath As String = "", Optional By
     If LenB(filePath) > 0 Then
         If CurrentMusicFile = filePath Then
             MusicMP3Play = True
-            If MyTimerId > 1 Then Exit Function
+            'If MyTimerId > 1 Then Exit Function
         Else
             CurrentMusicFile = filePath
         End If
