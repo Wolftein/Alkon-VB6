@@ -208,26 +208,26 @@ Private Sub Class_Terminate()
 '12/31/09 - Pato: Use StopWave method to prevent errors.
 '***************************************************
 On Error GoTo ErrHandler
-  
+
 On Local Error Resume Next
     'Stop every channel being used and destroy the buffer
     Call StopWave
-    
+
     'Stop music
     Call Performance.Stop(Segment, SegState, 0, 0)
-    
+
     Call Performance.CloseDown
-    
+
     Set DirectSound = Nothing
-    
+
     Set Segment = Nothing
     Set Performance = Nothing
     Set Loader = Nothing
-    
+
     inited = False
-  
+
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsAudio.cls")
 End Sub
@@ -249,41 +249,41 @@ Public Function Initialize(ByRef dX As DirectX7, ByVal hwnd As Long, ByVal sound
 'Creates all DS and DM objects
 '***************************************************
 On Error GoTo ErrHandler
-    
+
     ' Prevent multiple creations
     If inited Then Exit Function
-    
+
     'Validate DX object
     If dX Is Nothing Then GoTo ErrHandler
-    
+
     'Initialize DirectSound
     Set DirectSound = dX.DirectSoundCreate("")
-    
+
     Call DirectSound.SetCooperativeLevel(hwnd, DSSCL_PRIORITY)
-    
+
     'Set sound path
     SoundPath = sound_path
-    
+
     'Set default volume
     SndVolume = GameConfig.Sounds.SoundsVolume
-    
+
     'Initialize DirectMusic
     Music = InitializedirectMusic(dX, hwnd)
-    
+
     'Set music path
     MusicPath = music_path
-    
+
     mActivated = True
     sActivated = True
-    
+
     CurrentMusicFile = vbNullString
-    
+
     'Set tempo to 0 and volume of music
     MusicTempo = 0
     Call Performance.SetMasterVolume(GameConfig.Sounds.MusicVolume)
-    
+
     inited = True
-    
+
     Initialize = True
 Exit Function
 
@@ -306,14 +306,14 @@ Private Function InitializedirectMusic(ByRef dX As DirectX7, ByVal hwnd As Long)
 '***************************************************
 On Error GoTo ErrHandler
     Set Loader = DirectX.DirectMusicLoaderCreate()
-    
+
     Set Performance = dX.DirectMusicPerformanceCreate()
     Call Performance.Init(DirectSound, hwnd)
     Call Performance.SetMasterAutoDownload(True)        'Enable auto download of instruments
-    
+
     'Set to port default, 1 channel group is enough for MIDIs
     Call Performance.SetPort(-1, 1)
-    
+
     InitializedirectMusic = True
 Exit Function
 
@@ -339,33 +339,33 @@ Public Function PlayWave(ByVal FileName As String, Optional ByVal srcX As Byte =
 '***************************************************
 On Error GoTo ErrHandler
     Dim bufferIndex As Long
-    
+
     If Not SoundActivated Then Exit Function
-    
+
     'Get the buffer index were wave was loaded
     bufferIndex = LoadWave(FileName, LoopSound)
     If bufferIndex = 0 Then Exit Function   'If an error ocurred abort
-    
+
     With DSBuffers(bufferIndex)
         If .looping Then
             .buffer.Play DSBPLAY_LOOPING
         Else
             .buffer.Play DSBPLAY_DEFAULT
         End If
-        
+
         'Apply volume
         Call .buffer.SetVolume(SndVolume)
-        
+
         'Store position
         .x = srcX
         .y = srcY
-        
+
         'Get standard frequency
         .normalFq = .buffer.GetFrequency()
     End With
-    
+
     PlayWave = bufferIndex
-    
+
     If sEffectsActivated Then
         If srcX <> 0 And srcY <> 0 Then
             Call Update3DSound(bufferIndex, 0, 0)
@@ -383,9 +383,9 @@ Private Sub ResetSoundValues()
 'Reset the frequency, volume and pan.
 '***************************************************
 On Error GoTo ErrHandler
-  
+
     Dim I As Long
-    
+
     For I = 1 To NumSoundBuffers
         If Not DSBuffers(I).buffer Is Nothing Then
             With DSBuffers(I)
@@ -395,9 +395,9 @@ On Error GoTo ErrHandler
             End With
         End If
     Next I
-  
+
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetSoundValues de clsAudio.cls")
 End Sub
@@ -412,7 +412,7 @@ Private Sub Update3DSound(ByVal bufferIndex As Long, ByVal deltaX As Integer, By
 'Fixed the sndVolume formula
 '***************************************************
 On Error GoTo ErrHandler
-  
+
     Dim linearDistanceOld As Single
     Dim linearDistanceNew As Single
     Dim deltaDistance As Single
@@ -421,41 +421,41 @@ On Error GoTo ErrHandler
     Dim distanceXNew As Long
     Dim distanceYNew As Long
     Dim perceivedFq As Long
-    
+
     With DSBuffers(bufferIndex)
         distanceXOld = .x - lastPosX
         distanceYOld = .y - lastPosY
-        
+
         distanceXNew = distanceXOld + deltaX
         distanceYNew = distanceYOld + deltaY
-        
+
         linearDistanceOld = Sqr(distanceXOld * distanceXOld + distanceYOld * distanceYOld)
         linearDistanceNew = Sqr(distanceXNew * distanceXNew + distanceYNew * distanceYNew)
-        
+
         deltaDistance = linearDistanceNew - linearDistanceOld
-        
+
         'Update frequency emulating Doppler effect
         perceivedFq = .normalFq * (1 - deltaDistance / DELTA_FQ)
         If perceivedFq < DSBFREQUENCY_MIN Then perceivedFq = DSBFREQUENCY_MIN
-        
+
         Call .buffer.SetFrequency(perceivedFq)
-        
+
         'Set volumen amortiguation according to distance
         If linearDistanceNew > MAX_DISTANCE_TO_SOURCE Then
             Call .buffer.SetVolume(SndVolume + (DSBVOLUME_MIN - SndVolume))
         Else
             Call .buffer.SetVolume(SndVolume + (linearDistanceNew / MAX_DISTANCE_TO_SOURCE) * (DSBVOLUME_MIN - SndVolume))
         End If
-        
+
         'Prevent division by zero
         If linearDistanceNew = 0 Then linearDistanceNew = 1
-        
+
         'Set panning according to relative position of the source to the listener
         Call .buffer.SetPan((distanceXNew / linearDistanceNew) * DSBPAN_RIGHT)
     End With
-  
+
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Update3DSound de clsAudio.cls")
 End Sub
@@ -476,16 +476,16 @@ Public Sub MoveListener(ByVal x As Integer, ByVal y As Integer)
 'Moves the position of the listener updating all 3D sounds.
 '***************************************************
 On Error GoTo ErrHandler
-  
+
     Dim I As Long
     Dim deltaX As Integer
     Dim deltaY As Integer
-    
+
     If Not sEffectsActivated Then Exit Sub
-    
+
     deltaX = x - lastPosX
     deltaY = y - lastPosY
-    
+
     For I = 1 To NumSoundBuffers
         If Not DSBuffers(I).buffer Is Nothing Then
             If DSBuffers(I).buffer.GetStatus And DSBSTATUS_PLAYING Then
@@ -495,12 +495,12 @@ On Error GoTo ErrHandler
             End If
         End If
     Next I
-    
+
     lastPosX = x
     lastPosY = y
-  
+
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveListener de clsAudio.cls")
 End Sub
@@ -525,37 +525,37 @@ On Error GoTo ErrHandler
     Dim bufferDesc As DSBUFFERDESC
     Dim waveFormat As WAVEFORMATEX
     Dim I As Long
-    
+
     FileName = UCase$(FileName)
-    
+
     If Not FileExist(SoundPath & FileName, vbArchive) Then _
         Exit Function
-    
+
     'Check if the buffer is in memory and not playing
     For I = 1 To NumSoundBuffers
         If DSBuffers(I).FileName = FileName Then
             If DSBuffers(I).buffer.GetStatus = 0 Or DSBuffers(I).buffer.GetStatus() = DSBSTATUS_BUFFERLOST Then
                 'Found it!!! We just play this one :)
                 LoadWave = I
-                
+
                 'Set looping if needed
                 If looping <> LoopStyle.Default Then DSBuffers(I).looping = (looping = LoopStyle.Enabled)
-                
+
                 'Reset default sound frecuency to avoid issues.
                 Call DSBuffers(I).buffer.SetFrequency(DSBuffers(I).normalFq)
-                
+
                 Exit Function
             End If
         End If
     Next I
-    
+
     'Not in memory, search for an empty buffer
     For I = 1 To NumSoundBuffers
         If DSBuffers(I).buffer Is Nothing Then
             Exit For
         End If
     Next I
-    
+
     'No empty buffers?? Search for one not being played and use that slot
     If I > NumSoundBuffers Then
         For I = 1 To NumSoundBuffers
@@ -564,7 +564,7 @@ On Error GoTo ErrHandler
             End If
         Next I
     End If
-    
+
     'Still no free buffers?? Get the first non-looping sound
     If I > NumSoundBuffers Then
         For I = 1 To NumSoundBuffers
@@ -574,32 +574,32 @@ On Error GoTo ErrHandler
             End If
         Next I
     End If
-    
+
     'If every sound is looping, just ignore new sound unless it's looping too (in which case we set it at the first slot by default)
     If I > NumSoundBuffers Then
         If Not looping Then Exit Function
         I = 1
     End If
-    
+
     'Create new sound
     bufferDesc.lFlags = DSBCAPS_CTRLFREQUENCY Or DSBCAPS_CTRLPAN Or DSBCAPS_CTRLVOLUME Or DSBCAPS_STATIC
-    
+
     waveFormat.nFormatTag = WAVE_FORMAT_PCM
     waveFormat.nChannels = 2
     waveFormat.lSamplesPerSec = 22050
     waveFormat.nBitsPerSample = 16
     waveFormat.nBlockAlign = waveFormat.nBitsPerSample / 8 * waveFormat.nChannels
     waveFormat.lAvgBytesPerSec = waveFormat.lSamplesPerSec * waveFormat.nBlockAlign
-    
+
     With DSBuffers(I)
         Set .buffer = Nothing   'Get rid of any previous data
-        
+
         .FileName = FileName
         .looping = (looping = LoopStyle.Enabled)
-        
+
         Set .buffer = DirectSound.CreateSoundBufferFromFile(SoundPath & FileName, bufferDesc, waveFormat)
     End With
-    
+
     LoadWave = I
 Exit Function
 
@@ -619,7 +619,7 @@ Public Sub StopWave(Optional ByVal bufferIndex As Long = 0)
 'index is 0
 '***************************************************
 On Error GoTo ErrHandler
-  
+
     If bufferIndex > 0 And bufferIndex <= NumSoundBuffers Then
         If DSBuffers(bufferIndex).buffer.GetStatus() And DSBSTATUS_PLAYING Then
             Call DSBuffers(bufferIndex).buffer.Stop
@@ -634,9 +634,9 @@ On Error GoTo ErrHandler
             End If
         Next I
     End If
-  
+
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub StopWave de clsAudio.cls")
 End Sub
@@ -653,7 +653,7 @@ Public Property Get PlayingSound() As Boolean
 'Returns true if there is at least one sound playing
 '***************************************************
     Dim I As Long
-    
+
     For I = 1 To NumSoundBuffers
         If Not DSBuffers(I).buffer Is Nothing Then
             If DSBuffers(I).buffer.GetStatus() And DSBSTATUS_PLAYING Then
@@ -676,12 +676,12 @@ Public Property Let SoundVolume(ByVal Volume As Byte)
 'Sets the sound's volume as a percentage
 '***************************************************
     Dim I As Long
-    
+
     If Volume > 100 Then Exit Property
-    
+
     'Take percentage to actual value
-    SndVolume = Volume * (DSBVOLUME_MAX - DSBVOLUME_MIN) / 100 + DSBVOLUME_MIN
-    
+    SndVolume = (Volume * (DSBVOLUME_MAX - DSBVOLUME_MIN) / 300) + DSBVOLUME_MIN / 3
+
     For I = 1 To NumSoundBuffers
         If Not DSBuffers(I).buffer Is Nothing Then
             If DSBuffers(I).buffer.GetStatus And DSBSTATUS_PLAYING Then
@@ -730,37 +730,37 @@ On Error GoTo ErrHandler
             CurrentMusicFile = File
         End If
     End If
-    
+
     LastPlayMP3 = False
-    
+
     If Not MusicActivated Then Exit Function
-    
+
     If Not Music Then Exit Function
-    
+
     If PlayingMusic Then StopMidi
-    
+
     If LenB(File) > 0 Then
         If Not LoadMidi(File) Then Exit Function
     Else
         'Make sure we have a loaded segment
         If Segment Is Nothing Then Exit Function
     End If
-    
+
     MusicMP3Stop
 
     'Play it
     Call Segment.SetRepeats(Loops)
-    
+
     Set SegState = Performance.PlaySegment(Segment, 0, 0)
-    
+
     PlayMIDI = True
-    
+
     If MyTimerId > 1 Then Call KillTimer(0, MyTimerId)
-    
+
     If NoTimer = 0 Then
         MyTimerId = SetTimer(0, 0, Segment.GetLength, AddressOf RequestNewAudio)
     End If
-    
+
 Exit Function
 
 ErrHandler:
@@ -781,20 +781,20 @@ Private Function LoadMidi(ByVal File As String) As Boolean
 '***************************************************
 On Error GoTo ErrHandler
     If Not FileExist(MusicPath & File, vbArchive) Then Exit Function
-    
+
     Call StopMidi
-    
+
     'Destroy old object
     Set Segment = Nothing
-    
+
     Set Segment = Loader.LoadSegment(MusicPath & File)
-    
+
     If Segment Is Nothing Then
         Exit Function
     End If
-    
+
     Call Segment.SetStandardMidiFile
-    
+
     LoadMidi = True
 Exit Function
 
@@ -831,9 +831,9 @@ Public Property Let MusicTempo(ByVal Tempo As Single)
 'Sets the music's tempo
 '***************************************************
     If Not Music Then Exit Property
-    
+
     If Tempo < 0.25 Or Tempo > 2# Then Exit Property
-    
+
     Call Performance.SetMasterTempo(Tempo)
 End Property
 
@@ -849,9 +849,9 @@ Public Property Let MusicVolume(ByVal Volume As Long)
 'Sets the music's volume as a percentage
 '***************************************************
     If Not Music Then Exit Property
-    
+
     If Volume < 0 Or Volume > 100 Then Exit Property
-    
+
     ' Volume ranges from -10000 to 10000
     Call Performance.SetMasterVolume(Volume * 200 - 10000)
 End Property
@@ -868,7 +868,7 @@ Public Property Get MusicTempo() As Single
 'Returns the music's tempo
 '***************************************************
     If Not Music Then Exit Property
-    
+
     MusicTempo = Performance.GetMasterTempo()
 End Property
 
@@ -884,7 +884,7 @@ Public Property Get MusicVolume() As Long
 'Returns the music's volume as a percentage
 '***************************************************
     If Not Music Then Exit Property
-    
+
     MusicVolume = (Performance.GetMasterVolume() + 10000) / 200
 End Property
 
@@ -900,7 +900,7 @@ Public Property Get PlayingMusic() As Boolean
 'Returns True if a midi is being played
 '***************************************************
     If Not Music Or Segment Is Nothing Then Exit Property
-    
+
     PlayingMusic = Performance.IsPlaying(Segment, SegState)
 End Property
 
@@ -916,7 +916,7 @@ Public Property Get MusicLenght() As Long
 'Returns the lenght of the current midi
 '***************************************************
     If Not Music Then Exit Property
-    
+
     MusicLenght = Segment.GetLength()
 End Property
 
@@ -931,16 +931,16 @@ Public Function MusicMP3Empty() As Boolean
 '* Modify Date: 20/5/2003             *
 '**************************************
     On Error GoTo ErrorHandl
-    
+
     If ObjPtr(IMC) > 0 Then
         Call MusicMP3Stop
     End If
-    
+
     Set IBA = Nothing
     Set IME = Nothing
     Set IMPos = Nothing
     Set IMC = Nothing
-    
+
     MusicMP3Empty = True
     Exit Function
 
@@ -961,32 +961,32 @@ Public Function MusicMP3Load(ByVal filePath As String, Optional ByVal Volume As 
 '* Modify Date: 20/5/2003             *
 '**************************************
     On Error GoTo ErrorHandl
-    
+
     If Not FileExist(filePath, vbArchive) Then Exit Function
-    
+
     If Not MusicMP3Empty() = True Then GoTo ErrorHandl
-    
+
     Set IMC = New FilgraphManager
     Call IMC.RenderFile(filePath)
-    
+
     Set IBA = IMC
 
     If Volume > 0 Then Volume = 0
     If Volume < -4000 Then Volume = -4000
 
     IBA.Volume = Volume
-    
+
     If Balance > 5000 Then Balance = 5000
     If Balance < -5000 Then Balance = -5000
-    
+
     IBA.Balance = Balance
-    
+
     Set IME = IMC
-    
+
     Set IMPos = IMC
     If ObjPtr(IMPos) Then IMPos.Rate = 1#
     IMPos.currentPosition = 0
-    
+
     MusicMP3Load = True
     Exit Function
 
@@ -1009,7 +1009,7 @@ Public Function MusicMP3Play(Optional ByVal filePath As String = "", Optional By
 '14/07/2016: Anagrama - Ahora si asi se lo indica crea un timer para solicitar nueva musica al finalizar la actual.
 '**************************************
     On Error GoTo ErrorHandl
-    
+
     If LenB(filePath) > 0 Then
         If CurrentMusicFile = filePath Then
             MusicMP3Play = True
@@ -1018,30 +1018,30 @@ Public Function MusicMP3Play(Optional ByVal filePath As String = "", Optional By
             CurrentMusicFile = filePath
         End If
     End If
-    
+
     LastPlayMP3 = True
-    
+
     If Not MusicActivated Then Exit Function
-    
+
     If Not Music Then Exit Function
-    
+
     If LenB(filePath) > 0 Then
         If Not MusicMP3Load(filePath, Audio.MusicVolume) Then Exit Function
     Else
         If IMC Is Nothing Then Exit Function
     End If
-    
+
     StopMidi
     Call IMC.Run
-    
+
     MusicMP3Play = True
 
     If MyTimerId > 1 Then Call KillTimer(0, MyTimerId)
-    
+
     If NoTimer = 0 Then
         MyTimerId = SetTimer(0, 0, GetMediaLength(filePath), AddressOf RequestNewAudio)
     End If
-    
+
     Exit Function
 
 ErrorHandl:
@@ -1053,7 +1053,7 @@ End Function
 
 Public Sub MusicMP3GetLoop()
     On Error GoTo ErrorHandl
-    
+
     If IMPos.StopTime = IMPos.currentPosition Then
         MusicMP3Stop
         MusicMP3Play
@@ -1072,10 +1072,10 @@ Public Function MusicMP3Stop() As Boolean
 '* Modify Date: 20/5/2003             *
 '**************************************
     On Error GoTo ErrorHandl
-    
+
     IMC.Stop
     IMPos.currentPosition = 0
-    
+
     MusicMP3Stop = True
     Exit Function
 
@@ -1094,9 +1094,9 @@ Public Function MusicMP3Pause() As Boolean
 ' Modify Date: 25/6/2004
 '***************************************************
     On Error GoTo ErrorHandl
-    
+
     Call IMC.Pause
-    
+
     MusicMP3Pause = True
     Exit Function
 
@@ -1116,10 +1116,10 @@ Public Function MusicMP3VolumeSet(ByVal Volume As Long) As Boolean
 '* Modify Date: 20/5/2003             *
 '**************************************
     On Error GoTo ErrorHandl
-    
+
     If Volume > 0 Then Volume = 0
     If Volume < -4000 Then Volume = -4000
-    
+
     IBA.Volume = Volume
 
     MusicMP3VolumeSet = True
@@ -1155,9 +1155,9 @@ Public Property Let MusicActivated(ByVal nValue As Boolean)
 'Sets wether the music is activated or not
 '***************************************************
     If mActivated = nValue Then Exit Property
-    
+
     mActivated = nValue
-    
+
     If nValue Then
         If LastPlayMP3 Then
             Call MusicMP3Play(CurrentMusicFile)
@@ -1199,9 +1199,9 @@ Public Property Let SoundActivated(ByVal nValue As Boolean)
 'Sets wether the sound is activated or not
 '***************************************************
     If sActivated = nValue Then Exit Property
-    
+
     sActivated = nValue
-    
+
     If Not nValue Then
         Call StopWave
     End If
@@ -1220,7 +1220,7 @@ Public Property Let SoundEffectsActivated(ByVal nValue As Boolean)
 '03/04/10 - Pato: If sound effects are disable, then reset the frequency, volume and pan.
 '***************************************************
     sEffectsActivated = nValue
-    
+
     If Not nValue Then
         Call ResetSoundValues
     End If
@@ -1283,7 +1283,7 @@ Private Function GetMediaLength(ByVal FileName As String) As Long
 'Devuelve la duracion en milesimas del archivo de audio.
 '***************************************************
 On Error GoTo ErrHandler
-  
+
 
 Dim MediaLength As Long
 Dim RetString As String * 256
@@ -1304,20 +1304,20 @@ GetMediaLength = Val(RetString)
 CommandString = "Close MediaFile"
 mciSendString CommandString, vbNullString, 0, 0&
 
-  
+
   Exit Function
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMediaLength de clsAudio.cls")
 End Function
 
 Public Sub ShowLength()
 On Error GoTo ErrHandler
-  
+
     Debug.Print Segment.GetLength
-  
+
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowLength de clsAudio.cls")
 End Sub
