@@ -273,9 +273,6 @@ On Error GoTo ErrHandler
     'Set music path
     MusicPath = music_path
 
-    mActivated = True
-    sActivated = True
-
     CurrentMusicFile = vbNullString
 
     'Set tempo to 0 and volume of music
