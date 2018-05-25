@@ -644,8 +644,7 @@ On Error GoTo ErrHandler
     LoadButtons
     
     loading = True      'Prevent sounds when setting check's values
-
-    Call LoadGameConfig
+    
     Call LoadUserConfig
     
     'para que ponga los check de audio que figura en la configuracion al momento de cargar
