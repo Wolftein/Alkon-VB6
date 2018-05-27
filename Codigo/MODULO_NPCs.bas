@@ -644,12 +644,6 @@ On Error GoTo ErrHandler
         
         NpcIndex = .TammedPets(PetIndex).NpcIndex
         
-        'Validate if pet not invoked and alive
-        If NpcIndex = 0 And .TammedPets(PetIndex).RemainingLife > 0 Then
-            Call WriteConsoleMsg(UserIndex, "Tu mascota tiene que estar invocada para poder liberarla.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
-            Exit Sub
-        End If
-        
         ' Limpio el slot de la mascota
         .TammedPetsCount = .TammedPetsCount - 1
         .TammedPets(PetIndex).NpcIndex = 0
