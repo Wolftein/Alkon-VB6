@@ -622,6 +622,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal PetIndex As Byte)
 'Autor: ZaMa
 'Last Modification: 18/11/2009
 'Kills a pet
+' 2018-04-19: - IglorioN: Allow release of dead pets
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -642,10 +643,6 @@ On Error GoTo ErrHandler
         End If
         
         NpcIndex = .TammedPets(PetIndex).NpcIndex
-        If NpcIndex = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Tu mascota tiene que estar invocada para poder liberarla.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
-            Exit Sub
-        End If
         
         ' Limpio el slot de la mascota
         .TammedPetsCount = .TammedPetsCount - 1
