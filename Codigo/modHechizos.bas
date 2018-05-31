@@ -2491,6 +2491,7 @@ Sub InfoHechizo(ByVal UserIndex As Integer)
 'Last Modification: 25/07/2009
 '25/07/2009: ZaMa - Code improvements.
 '25/07/2009: ZaMa - Now invisible admins magic sounds are not sent to anyone but themselves
+'06/05/2018: IglorioN - Don't show UserName when summoning clicking on an user
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -2535,7 +2536,7 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
         End If
 
-        If tUser > 0 Then
+        If tUser > 0 And Hechizos(SpellIndex).Tipo <> uInvocacion Then
             If UserIndex <> tUser Then
                 If .ShowName Then
                     Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & UserList(tUser).Name, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
