@@ -2646,6 +2646,7 @@ On Error GoTo ErrHandler
         
         .TammedPets(.SelectedPet).NpcIndex = NpcIndex
         .TammedPets(.SelectedPet).NpcNumber = Npclist(NpcIndex).Numero
+        .TammedPets(.SelectedPet).RemainingLife = Npclist(NpcIndex).Stats.MaxHp
         
         Npclist(NpcIndex).MaestroUser = UserIndex
         Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
