@@ -1171,7 +1171,7 @@ With UserList(UserIndex)
             End If
         
             Dim MascotasIndex As Integer
-            MascotasIndex = SpawnNpc(.TammedPets(.SelectedPet).NpcNumber, .Pos, False, True)
+            MascotasIndex = SpawnNpc(.TammedPets(.SelectedPet).NpcNumber, TargetPos, False, True)
             .TammedPets(.SelectedPet).NpcIndex = MascotasIndex
             
             .flags.LastNpcInvoked = MascotasIndex
