@@ -2452,6 +2452,7 @@ On Error GoTo ErrHandler
     Dim NroPets As Integer
     Dim InvocadosMatados As Integer
     Dim canWarp As Boolean
+    Dim canSummon As Boolean
     Dim index As Integer
     Dim iMinHP As Integer
     Dim SpawnPos As WorldPos
@@ -2471,6 +2472,8 @@ On Error GoTo ErrHandler
     
     NroPets = UserList(UserIndex).TammedPetsCount
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
+    'recupero el valor de InvocarSinEfecto (Aclaracion: si el mapa no posee la propiedad devuelve False)
+    canSummon = Not (MapInfo(UserList(UserIndex).Pos.Map).InvocarSinEfecto = 1)
 
     For I = 1 To ConstantesBalance.MaxMascotas
         index = UserList(UserIndex).TammedPets(I).NpcIndex
@@ -2511,7 +2514,7 @@ On Error GoTo ErrHandler
             petType = 0
         End If
                 
-        If petType > 0 And canWarp Then
+        If petType > 0 And (canWarp And canSummon) Then
             canMarpIndividualPet = True
             
              ' Check whether the Pet can be invoked or not based on his ability to walk over the water or ground.
@@ -2547,7 +2550,10 @@ On Error GoTo ErrHandler
     If Not canWarp Then
         Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
     End If
-        
+                        'evito que escriba 2 mensajes
+    If Not canSummon And canWarp Then
+        Call WriteConsoleMsg(UserIndex, "No se permiten invocar mascotas en esta zona. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+    End If
     UserList(UserIndex).PetAliveCount = NroPets
 
   
