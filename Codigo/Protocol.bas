@@ -25404,6 +25404,7 @@ Public Sub HandleChangeProfileName(ByVal UserIndex As Integer)
 'Author: Anagrama
 'Last Modification: 17/09/2016
 'Solicita un cambio de nombre de perfil.
+'2018-06-09: IglorioN - Merged token validation with already used name and changed message to avoid security breach.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -25435,14 +25436,9 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
-        
-        If Name = GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes el token como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-            Exit Sub
-        End If
-        
-        If UsedProfileName(Name) Then
-            Call WriteConsoleMsg(UserIndex, "El nombre de perfil ya está en uso.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+
+        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) Then
+            Call WriteConsoleMsg(UserIndex, "El nombre de perfil ingresado es inválido o ya está siendo utilizado por otro usuario.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
 
