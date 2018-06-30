@@ -90,6 +90,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 'Remove the character at the specified slot.
 'Reorder remaining characters to fill the free slot.
 'Allways check last slot data and flush char name(Luke)
+'23/06/2018: IglorioN - Clear slot while moving backwards after removing char
 '******************************************
 On Error GoTo ErrHandler
   
@@ -108,8 +109,8 @@ On Error GoTo ErrHandler
             If tempCharacter.Char_Name <> vbNullString Then
                 ' Store it in the previous slot.
                 Acc_Data.Acc_Char(I - 1) = tempCharacter
-                
-                
+                ' Clear the slot that is moving
+                Acc_Data.Acc_Char(I) = emptyCharacter
                 Call AccountCleanGUISlot(I)
             End If
         Next I
@@ -398,7 +399,7 @@ On Error GoTo ErrHandler
             DrawGrh t_Grh, 18 + xOffset, 22 + yOffset, char_Slot
            
             'prepara el offset de la cabeza.
-            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth + yOffset
+            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.grhIndex).pixelWidth + yOffset
            
             t_Grh = HeadData(CASPER_HEAD).Head(3)
            
@@ -417,7 +418,7 @@ On Error GoTo ErrHandler
                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
-                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth + yOffset
+                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.grhIndex).pixelWidth + yOffset
                     nHeadOffset = BodyData(.Body).HeadOffset.y
                     
                     DrawGrh t_Grh, IIf(bSailing, 8, 19 + xOffset), IIf(bSailing, 0, 15 + yOffset), char_Slot
@@ -443,7 +444,7 @@ On Error GoTo ErrHandler
                     If (.Casco <> 2) Then
                         t_Grh = CascoAnimData(.Casco).Head(3)
                         
-                        DrawGrh t_Grh, 23 + xOffset, 41 - GrhData(t_Grh.GrhIndex).pixelHeight + nHeadOffset, char_Slot
+                        DrawGrh t_Grh, 23 + xOffset, 41 - GrhData(t_Grh.grhIndex).pixelHeight + nHeadOffset, char_Slot
                     End If
                     
                     'Escudo
@@ -470,9 +471,9 @@ On Error GoTo ErrHandler
 Dim N_Rect As RECT, AUX_Rect As RECT
 Dim iGrhIndex As Integer
  
-    If Grh.GrhIndex <= 0 Then Exit Sub
+    If Grh.grhIndex <= 0 Then Exit Sub
    
-    iGrhIndex = GrhData(Grh.GrhIndex).Frames(Grh.FrameCounter)
+    iGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
        
     With N_Rect
         .Left = GrhData(iGrhIndex).sX
