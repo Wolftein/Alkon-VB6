@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -209,7 +209,7 @@ Begin VB.Form frmOpciones
    Begin VB.Image imgMsgPersonalizado 
       Height          =   375
       Left            =   2610
-      Top             =   5190
+      Top             =   5160
       Width           =   1935
    End
    Begin VB.Image imgConfigTeclas 
@@ -301,6 +301,8 @@ End Sub
 Private Sub imgChkAlMorir_Click()
 On Error GoTo ErrHandler
 
+    Call Audio.PlayWave(SND_CLICK)
+
     GameConfig.FragShooter.bShootWhenDied = Not GameConfig.FragShooter.bShootWhenDied
   
     If GameConfig.FragShooter.bShootWhenDied Then
@@ -318,6 +320,8 @@ End Sub
 Private Sub imgChkDesactivarFragShooter_Click()
 On Error GoTo ErrHandler
   
+    Call Audio.PlayWave(SND_CLICK)
+  
     GameConfig.FragShooter.bEnabled = Not GameConfig.FragShooter.bEnabled
   
     If GameConfig.FragShooter.bEnabled Then
@@ -334,6 +338,8 @@ End Sub
 
 Private Sub imgChkRequiredLvl_Click()
 On Error GoTo ErrHandler
+  
+    Call Audio.PlayWave(SND_CLICK)
   
     GameConfig.FragShooter.bShootWhenKill = Not GameConfig.FragShooter.bShootWhenKill
     
@@ -382,6 +388,8 @@ End Sub
 Private Sub imgChkGuildMessageConsola_Click()
 On Error GoTo ErrHandler
   
+    Call Audio.PlayWave(SND_CLICK)
+  
     DialogosClanes.Activo = False
     GameConfig.Guilds.bShowDialogsInConsole = True
     
@@ -407,12 +415,8 @@ On Error GoTo ErrHandler
     ' Set the new value
     Audio.SoundEffectsActivated = GameConfig.Sounds.bSoundEffectsEnabled
     
-    If Audio.SoundEffectsActivated Then
-        imgChkEfectosSonido.Picture = picCheckBox
-    Else
-        Set imgChkEfectosSonido.Picture = Nothing
-    End If
-  
+    Call Draw_Check_SoundEffect
+    
   Exit Sub
   
 ErrHandler:
@@ -421,6 +425,8 @@ End Sub
 
 Private Sub imgChkMostrarNews_Click()
 On Error GoTo ErrHandler
+  
+    Call Audio.PlayWave(SND_CLICK)
   
     GameConfig.Guilds.bShowGuildNews = True
     
@@ -446,19 +452,10 @@ On Error GoTo ErrHandler
     GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
         
     Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
-    
-    If Not GameConfig.Sounds.bMusicEnabled Then
-        Slider1(0).Enabled = False
-        Set imgChkMusica.Picture = Nothing
-    Else
-        'If Not Audio.MusicActivated Then  'Prevent the music from reloading
-            'Audio.MusicActivated = True
-            Slider1(0).Enabled = True
-            Slider1(0).value = GameConfig.Sounds.MusicVolume
-        'End If
-        
-        imgChkMusica.Picture = picCheckBox
-    End If
+    Slider1(0).Enabled = GameConfig.Sounds.bMusicEnabled
+    Slider1(0).value = GameConfig.Sounds.MusicVolume
+     
+    Call Draw_Check_Music
 
   Exit Sub
   
@@ -468,6 +465,8 @@ End Sub
 
 Private Sub imgChkNoMostrarNews_Click()
 On Error GoTo ErrHandler
+  
+    Call Audio.PlayWave(SND_CLICK)
   
     GameConfig.Guilds.bShowGuildNews = False
     
@@ -482,6 +481,8 @@ End Sub
 
 Private Sub imgChkGuildMessagePantalla_Click()
 On Error GoTo ErrHandler
+  
+    Call Audio.PlayWave(SND_CLICK)
   
     DialogosClanes.Activo = True
     GameConfig.Guilds.bShowDialogsInConsole = False
@@ -504,20 +505,19 @@ On Error GoTo ErrHandler
     Call Audio.PlayWave(SND_CLICK)
     
     GameConfig.Sounds.bSoundsEnabled = Not GameConfig.Sounds.bSoundsEnabled
+    
     Audio.SoundActivated = GameConfig.Sounds.bSoundsEnabled
     Slider1(1).Enabled = GameConfig.Sounds.bSoundsEnabled
     
     If Not GameConfig.Sounds.bSoundsEnabled Then
         RainBufferIndex = 0
         frmMain.IsPlaying = PlayLoop.plNone
-        
-        Set imgChkSonidos.Picture = Nothing
     Else
         Slider1(1).value = GameConfig.Sounds.SoundsVolume
-        
-        imgChkSonidos.Picture = picCheckBox
     End If
-      
+   
+    Call Draw_Check_Sound
+    
   Exit Sub
   
 ErrHandler:
@@ -544,6 +544,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgMapa_Click()
+    Call Audio.PlayWave(SND_CLICK)
     Call frmMapa.Show(vbModal, Me)
 End Sub
 
@@ -607,6 +608,30 @@ End Sub
 Private Sub imgTutorial_Click()
     frmTutorial.Show vbModeless
 End Sub
+Private Sub Draw_Check_Music()
+    ' check music
+    If GameConfig.Sounds.bMusicEnabled Then
+        imgChkMusica.Picture = picCheckBox
+    Else
+        Set imgChkMusica.Picture = Nothing
+    End If
+End Sub
+Private Sub Draw_Check_Sound()
+    'check sounds
+    If GameConfig.Sounds.bSoundsEnabled Then
+            imgChkSonidos.Picture = picCheckBox
+        Else
+            Set imgChkSonidos.Picture = Nothing
+    End If
+End Sub
+Private Sub Draw_Check_SoundEffect()
+    'check sounds effect
+    If GameConfig.Sounds.bSoundEffectsEnabled Then
+            imgChkEfectosSonido.Picture = picCheckBox
+    Else
+            Set imgChkEfectosSonido.Picture = Nothing
+    End If
+End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
@@ -619,9 +644,14 @@ On Error GoTo ErrHandler
     LoadButtons
     
     loading = True      'Prevent sounds when setting check's values
-
-    Call LoadGameConfig
+    
     Call LoadUserConfig
+    
+    'para que ponga los check de audio que figura en la configuracion al momento de cargar
+    Call Draw_Check_SoundEffect
+    Call Draw_Check_Music
+    Call Draw_Check_Sound
+    
     loading = False     'Enable sounds when setting check's values
   
   Exit Sub
@@ -709,7 +739,7 @@ On Error GoTo ErrHandler
     
     ' Load Sound config
     
-    Slider1(1).Enabled = GameConfig.Sounds.SoundsVolume
+    Slider1(1).Enabled = GameConfig.Sounds.bSoundsEnabled
     Slider1(1).value = GameConfig.Sounds.SoundsVolume
     
     If GameConfig.Sounds.bSoundsEnabled Then

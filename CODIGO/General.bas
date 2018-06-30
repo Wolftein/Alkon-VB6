@@ -1502,14 +1502,14 @@ On Error GoTo ErrHandler
         'Inicializamos el sonido
     Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
     
-    Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
+    Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
     
+    Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
     
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
     
-    Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
     Call InitializeMenues
