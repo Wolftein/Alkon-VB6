@@ -308,7 +308,7 @@ On Error GoTo ErrHandler
     Set Loader = DirectX.DirectMusicLoaderCreate()
     
     Set Performance = dX.DirectMusicPerformanceCreate()
-    Call Performance.init(DirectSound, hwnd)
+    Call Performance.Init(DirectSound, hwnd)
     Call Performance.SetMasterAutoDownload(True)        'Enable auto download of instruments
     
     'Set to port default, 1 channel group is enough for MIDIs
@@ -853,7 +853,9 @@ Public Property Let MusicVolume(ByVal Volume As Long)
     If Volume < 0 Or Volume > 100 Then Exit Property
     
     ' Volume ranges from -10000 to 10000
-    Call Performance.SetMasterVolume(Volume * 200 - 10000)
+    ' Call Performance.SetMasterVolume(Volume * 200 - 10000)
+    Call MusicMP3VolumeSet(Volume * 40 - 4000)
+    
 End Property
 
 ''
