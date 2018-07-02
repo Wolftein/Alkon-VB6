@@ -88,7 +88,7 @@ Private Const DELTA_FQ As Integer = 75
 ' @param    normalFq    The frequency of the sound when not affected by Doppler effect.
 ' @param    Buffer      The DirectSoundBuffer object to wich the file is loaded
 Private Type SoundBuffer
-    FileName As String
+    fileName As String
     looping As Boolean
     x As Byte
     y As Byte
@@ -265,7 +265,7 @@ On Error GoTo ErrHandler
     SoundPath = sound_path
 
     'Set default volume
-    SndVolume = GameConfig.Sounds.SoundsVolume
+    SndVolume = NormalizeSoundVolumeValue(GameConfig.Sounds.SoundsVolume)
 
     'Initialize DirectMusic
     Music = InitializedirectMusic(dX, hwnd)
@@ -327,7 +327,7 @@ End Function
 '
 ' @return   The buffer index in which the sound is playing, or 0 in case of error.
 
-Public Function PlayWave(ByVal FileName As String, Optional ByVal srcX As Byte = 0, Optional ByVal srcY As Byte = 0, Optional ByVal LoopSound As LoopStyle = LoopStyle.Default) As Long
+Public Function PlayWave(ByVal fileName As String, Optional ByVal srcX As Byte = 0, Optional ByVal srcY As Byte = 0, Optional ByVal LoopSound As LoopStyle = LoopStyle.Default) As Long
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 28/07/08
@@ -340,25 +340,28 @@ On Error GoTo ErrHandler
     If Not SoundActivated Then Exit Function
 
     'Get the buffer index were wave was loaded
-    bufferIndex = LoadWave(FileName, LoopSound)
+    bufferIndex = LoadWave(fileName, LoopSound)
     If bufferIndex = 0 Then Exit Function   'If an error ocurred abort
 
     With DSBuffers(bufferIndex)
+    
+        'Apply volume
+        Call .buffer.SetVolume(SndVolume)
+        
+        'Get standard frequency
+        .normalFq = .buffer.GetFrequency()
+    
         If .looping Then
             .buffer.Play DSBPLAY_LOOPING
         Else
             .buffer.Play DSBPLAY_DEFAULT
         End If
 
-        'Apply volume
-        Call .buffer.SetVolume(SndVolume)
-
         'Store position
         .x = srcX
         .y = srcY
 
-        'Get standard frequency
-        .normalFq = .buffer.GetFrequency()
+
     End With
 
     PlayWave = bufferIndex
@@ -510,7 +513,7 @@ End Sub
 '
 ' @return   The buffer index in which the sound is playing, or 0 in case of error.
 
-Private Function LoadWave(ByVal FileName As String, ByVal looping As LoopStyle) As Long
+Private Function LoadWave(ByVal fileName As String, ByVal looping As LoopStyle) As Long
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/28/09
@@ -523,14 +526,14 @@ On Error GoTo ErrHandler
     Dim waveFormat As WAVEFORMATEX
     Dim I As Long
 
-    FileName = UCase$(FileName)
+    fileName = UCase$(fileName)
 
-    If Not FileExist(SoundPath & FileName, vbArchive) Then _
+    If Not FileExist(SoundPath & fileName, vbArchive) Then _
         Exit Function
 
     'Check if the buffer is in memory and not playing
     For I = 1 To NumSoundBuffers
-        If DSBuffers(I).FileName = FileName Then
+        If DSBuffers(I).fileName = fileName Then
             If DSBuffers(I).buffer.GetStatus = 0 Or DSBuffers(I).buffer.GetStatus() = DSBSTATUS_BUFFERLOST Then
                 'Found it!!! We just play this one :)
                 LoadWave = I
@@ -591,10 +594,10 @@ On Error GoTo ErrHandler
     With DSBuffers(I)
         Set .buffer = Nothing   'Get rid of any previous data
 
-        .FileName = FileName
+        .fileName = fileName
         .looping = (looping = LoopStyle.Enabled)
 
-        Set .buffer = DirectSound.CreateSoundBufferFromFile(SoundPath & FileName, bufferDesc, waveFormat)
+        Set .buffer = DirectSound.CreateSoundBufferFromFile(SoundPath & fileName, bufferDesc, waveFormat)
     End With
 
     LoadWave = I
@@ -666,7 +669,7 @@ End Property
 '
 ' @param    Volume  New value to be set, in percentage (0 to 100).
 
-Public Property Let SoundVolume(ByVal Volume As Byte)
+Public Property Let SoundVolume(ByVal volume As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 16/03/04
@@ -674,10 +677,10 @@ Public Property Let SoundVolume(ByVal Volume As Byte)
 '***************************************************
     Dim I As Long
 
-    If Volume > 100 Then Exit Property
+    If volume > 100 Then Exit Property
 
     'Take percentage to actual value
-    SndVolume = (Volume * (DSBVOLUME_MAX - DSBVOLUME_MIN) / 300) + DSBVOLUME_MIN / 3
+    SndVolume = NormalizeSoundVolumeValue(volume)
 
     For I = 1 To NumSoundBuffers
         If Not DSBuffers(I).buffer Is Nothing Then
@@ -841,7 +844,7 @@ End Property
 '
 ' @param    Volume  Percentage to wich to set the music volume.
 
-Public Property Let MusicVolume(ByVal Volume As Long)
+Public Property Let MusicVolume(ByVal volume As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 16/03/04
@@ -849,11 +852,11 @@ Public Property Let MusicVolume(ByVal Volume As Long)
 '***************************************************
     If Not Music Then Exit Property
 
-    If Volume < 0 Or Volume > 100 Then Exit Property
+    If volume < 0 Or volume > 100 Then Exit Property
 
     ' Volume ranges from -10000 to 10000
     ' Call Performance.SetMasterVolume(Volume * 200 - 10000)
-    Call MusicMP3VolumeSet(Volume * 40 - 4000)
+    Call MusicMP3VolumeSet(volume * 40 - 4000)
     
 End Property
 
@@ -956,7 +959,7 @@ End Function
 ' @param    FilePath    The path to the file to be loaded.
 ' @return   True    If file was properly loaded and started playing, False otherwise.
 
-Public Function MusicMP3Load(ByVal filePath As String, Optional ByVal Volume As Long = 0, Optional ByVal Balance As Long = 0) As Boolean '**** Loads a MP3 *****
+Public Function MusicMP3Load(ByVal filePath As String, Optional ByVal volume As Long = 0, Optional ByVal Balance As Long = 0) As Boolean '**** Loads a MP3 *****
 '**************************************
 '* Created by: Fredrik Alexandersson  *
 '* Modify Date: 20/5/2003             *
@@ -972,7 +975,7 @@ Public Function MusicMP3Load(ByVal filePath As String, Optional ByVal Volume As 
 
     Set IBA = IMC
 
-    MusicMP3VolumeSet (Volume * 40 - 4000)
+    MusicMP3VolumeSet (volume * 40 - 4000)
 
     If Balance > 5000 Then Balance = 5000
     If Balance < -5000 Then Balance = -5000
@@ -1108,17 +1111,17 @@ End Function
 ' @param    Volume The new volume to the current MP3.
 ' @return   True    If the volume was properly change, False otherwise.
 
-Public Function MusicMP3VolumeSet(ByVal Volume As Long) As Boolean
+Public Function MusicMP3VolumeSet(ByVal volume As Long) As Boolean
 '**************************************
 '* Created by: Fredrik Alexandersson  *
 '* Modify Date: 20/5/2003             *
 '**************************************
     On Error GoTo ErrorHandl
 
-    If Volume > 0 Then Volume = 0
-    If Volume < -4000 Then Volume = -4000
+    If volume > 0 Then volume = 0
+    If volume < -4000 Then volume = -4000
 
-    IBA.Volume = Volume
+    IBA.volume = volume
 
     MusicMP3VolumeSet = True
     Exit Function
@@ -1274,7 +1277,7 @@ Public Property Get MusicFile() As String
     MusicFile = CurrentMusicFile
 End Property
 
-Private Function GetMediaLength(ByVal FileName As String) As Long
+Private Function GetMediaLength(ByVal fileName As String) As Long
 '***************************************************
 'Author: Anagrama
 'Last Modification: 13/07/2016
@@ -1288,7 +1291,7 @@ Dim RetString As String * 256
 Dim CommandString As String
 
 'open the media file
-CommandString = "Open """ & FileName & """ alias MediaFile"
+CommandString = "Open """ & fileName & """ alias MediaFile"
 mciSendString CommandString, vbNullString, 0, 0&
 
 'get the media file length
@@ -1319,3 +1322,8 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowLength de clsAudio.cls")
 End Sub
+
+Private Function NormalizeSoundVolumeValue(ByVal volume As Byte) As Long
+    NormalizeSoundVolumeValue = (volume * (DSBVOLUME_MAX - DSBVOLUME_MIN) / 300) + DSBVOLUME_MIN / 3
+    Debug.Print ("Normalizing Volume Value: " & volume & " => " & NormalizeSoundVolumeValue)
+End Function
