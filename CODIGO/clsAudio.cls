@@ -748,6 +748,8 @@ On Error GoTo ErrHandler
     'Play it
     Call Segment.SetRepeats(Loops)
 
+    Performance.SetMasterVolume (GameConfig.Sounds.MusicVolume * 40 - 4000)
+
     Set SegState = Performance.PlaySegment(Segment, 0, 0)
 
     PlayMIDI = True
@@ -970,10 +972,7 @@ Public Function MusicMP3Load(ByVal filePath As String, Optional ByVal Volume As 
 
     Set IBA = IMC
 
-    If Volume > 0 Then Volume = 0
-    If Volume < -4000 Then Volume = -4000
-
-    IBA.Volume = Volume
+    MusicMP3VolumeSet (Volume * 40 - 4000)
 
     If Balance > 5000 Then Balance = 5000
     If Balance < -5000 Then Balance = -5000
