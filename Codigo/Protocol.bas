@@ -15829,21 +15829,28 @@ Public Sub HandleAlterPassword(ByVal UserIndex As Integer)
     
 On Error GoTo ErrHandler
     With UserList(UserIndex)
+    
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
-        
-        'Remove packet ID and GMCommand
-        Call buffer.ReadInteger
-        
-        Dim UserName As String
-        Dim newPassword As String
-        Dim Password As String
-        
-        UserName = Replace(buffer.ReadASCIIString(), "+", " ")
-        newPassword = Replace(buffer.ReadASCIIString(), "+", " ")
-        
+      
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
+            
+            Call buffer.CopyBuffer(.incomingData)
+            
+            'Remove packet ID and GMCommand
+            Call buffer.ReadInteger
+            
+            Dim UserName As String
+            Dim newPassword As String
+            Dim Password As String
+        
+            UserName = Replace(buffer.ReadASCIIString(), "+", " ")
+    
+            #If SeguridadAlkon Then
+                    newPassword = Replace(buffer.ReadASCIIStringFixed(32), "+", " ")
+            #Else
+                    newPassword = Replace(buffer.ReadASCIIString, "+", " ")
+            #End If
             
             If LenB(UserName) = 0 Or LenB(newPassword) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Alguno de los parámetros está vacío. Use /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
