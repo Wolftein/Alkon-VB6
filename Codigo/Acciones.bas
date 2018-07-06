@@ -418,7 +418,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
 End Sub
 
-Public Sub UserRest(ByVal UserIndex As Integer)
+Public Sub UserRest(ByVal UserIndex As Integer, Optional ByVal FromClick As Boolean = False)
 '***************************************************
 'Author: Lex
 'Last Modification: 05/04/12
@@ -436,11 +436,28 @@ On Error GoTo ErrHandler
                     
         If Not .flags.Descansar Then
             Dim foundPoss As WorldPos
-            ' Search for a given object based on a given distance range.
-            If Not SearchObjectNearPlayer(ConstantesItems.Fogata, .Pos, foundPoss) = True Then
-                Call WriteConsoleMsg(UserIndex, "No hay ninguna fogata junto a la cual descansar.", FontTypeNames.FONTTYPE_INFO)
-                Exit Sub
+                        
+            If FromClick Then
+                'if Distancia(.Pos, .selected
+                Dim clickedPos As WorldPos
+                clickedPos.Map = .flags.TargetMap
+                clickedPos.X = .flags.TargetX
+                clickedPos.Y = .flags.TargetY
+                
+                If Distancia(.Pos, clickedPos) > 3 Then
+                    Call WriteConsoleMsg(UserIndex, "La fogata se encuentra muy lejos.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+            Else
+                ' Search for a given object based on a given distance range.
+                If Not SearchObjectNearPlayer(ConstantesItems.Fogata, .Pos, foundPoss) = True Then
+                    Call WriteConsoleMsg(UserIndex, "No hay ninguna fogata junto a la cual descansar.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
             End If
+            
+
             
             .RestObjectCoords = foundPoss
             
