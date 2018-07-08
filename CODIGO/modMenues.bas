@@ -89,7 +89,8 @@ On Error GoTo ErrHandler
             If LastNpcSummoned <> 0 Then Call WriteTrain(LastNpcSummoned)
         
         Case eMenuAction.ieRestToggle
-            Call WriteRest
+            'Call WriteRest
+            Call WriteDoubleClick(frmMain.tx, frmMain.tY)
         
         Case eMenuAction.ieBank
             Call WriteBankStart
