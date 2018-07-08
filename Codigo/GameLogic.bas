@@ -586,9 +586,31 @@ On Error GoTo ErrHandler
     vX = Pos.X - Distance
     vY = Pos.Y
     
-    For I = 0 To Distance - 1
+    
+    X = vX
+    Y = vY
+        
+    For I = 0 To Distance
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
+            vX = X
+            vY = Y
+            
+            RhombObjExists = True
+            Exit Function
+        End If
+        
         X = vX + I
         Y = vY - I
+    Next
+    
+    vX = Pos.X
+    vY = Pos.Y - Distance
+    
+    X = vX
+    Y = vY
+    
+    For I = 0 To Distance
 
         ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
         If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
@@ -598,34 +620,18 @@ On Error GoTo ErrHandler
             RhombObjExists = True
             Exit Function
         End If
-    Next
-    
-    vX = Pos.X
-    vY = Pos.Y - Distance
-    
-    For I = 0 To Distance - 1
         
         X = vX + I
         Y = vY + I
-        
-        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
-        If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
-            vX = X
-            vY = Y
-            
-            RhombObjExists = True
-            Exit Function
-        End If
     Next
     
     vX = Pos.X + Distance
     vY = Pos.Y
     
-    For I = 0 To Distance - 1
-        
-        X = vX - I
-        Y = vY + I
+    X = vX
+    Y = vY
     
+    For I = 0 To Distance
         ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
         If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
             vX = X
@@ -634,16 +640,19 @@ On Error GoTo ErrHandler
             RhombObjExists = True
             Exit Function
         End If
+        
+        X = vX - I
+        Y = vY + I
     Next
     
     vX = Pos.X
     vY = Pos.Y + Distance
     
-    For I = 0 To Distance - 1
-        
-        X = vX - I
-        Y = vY - I
+    X = vX
+    Y = vY
     
+    For I = 0 To Distance - 1
+            
         ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
         If ObjectExistsInTile(Pos.Map, X, Y, ObjIndex) Then
             vX = X
@@ -652,6 +661,9 @@ On Error GoTo ErrHandler
             RhombObjExists = True
             Exit Function
         End If
+        
+        X = vX - I
+        Y = vY - I
     Next
     
     RhombObjExists = False
