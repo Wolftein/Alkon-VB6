@@ -168,8 +168,8 @@ ErrHandler:
         GameConfig.Graphics.ddexConfigured = True
         
         GameConfig.Graphics.bUseDynamicLoad = iniMan.GetValueBoolean("GraphicsEngine", "UseDynamicLoad", True)
-        GameConfig.Graphics.bUseVideoMemory = iniMan.GetValueBoolean("GraphicsEngine", "UseVideoMemory", True)
         GameConfig.Graphics.MaxVideoMemory = iniMan.GetValueByte("GraphicsEngine", "MaxVideoMemory", 40)
+        GameConfig.Graphics.bUseVideoMemory = False 'iniMan.GetValueBoolean("GraphicsEngine", "UseVideoMemory", True) // SET THIS TO FALSE BECAUSE IT WONT BE USED ANYMORE
         
         GameConfig.Graphics.bUseFullScreen = iniMan.GetValueBoolean("GraphicsEngine", "UseFullScreen", False)
         GameConfig.Graphics.GraphicsIndToUse = iniMan.GetValueString("GraphicsEngine", "GraphicsIndToUse", "Graficos1.ind")
@@ -193,7 +193,6 @@ ErrHandler:
         Call iniMan.ChangeValue("GraphicsEngine", "VertexMode", GameConfig.Graphics.ddexConfig.MODO2)
         Call iniMan.ChangeValue("GraphicsEngine", "SelectedPlugin", GameConfig.Graphics.ddexSelectedPlugin)
         Call iniMan.ChangeValue("GraphicsEngine", "UseDynamicLoad", BooleanToNumber(GameConfig.Graphics.bUseDynamicLoad))
-        Call iniMan.ChangeValue("GraphicsEngine", "UseVideoMemory", BooleanToNumber(GameConfig.Graphics.bUseVideoMemory))
         Call iniMan.ChangeValue("GraphicsEngine", "MaxVideoMemory", GameConfig.Graphics.MaxVideoMemory)
         
         Call iniMan.ChangeValue("GraphicsEngine", "UseFullScreen", BooleanToNumber(GameConfig.Graphics.bUseFullScreen))
@@ -358,7 +357,7 @@ Public Sub MigrateOldConfigFormat()
     
     ' Graphics
     GameConfig.Graphics.bUseDynamicLoad = oldConfig.bDinamic
-    GameConfig.Graphics.bUseVideoMemory = oldConfig.bUseVideo
+    GameConfig.Graphics.bUseVideoMemory = False
     GameConfig.Graphics.MaxVideoMemory = oldConfig.byMemory
     GameConfig.Graphics.ddexSelectedPlugin = oldConfig.ddexSelectedPlugin
     GameConfig.Graphics.GraphicsIndToUse = oldConfig.sGraficos
