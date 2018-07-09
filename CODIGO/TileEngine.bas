@@ -2697,7 +2697,7 @@ On Error GoTo ErrHandler
     Dim LastIndex As Byte
     
     With charlist(CharIndex)
-        If .Moving Then
+        If .Moving And Not Traveling Then
             'If needed, move left and right
             If .scrollDirectionX <> 0 Then
                 .MoveOffsetX = .MoveOffsetX + ScrollPixelsPerFrameX * Sgn(.scrollDirectionX) * timerTicksPerFrame
@@ -2776,7 +2776,9 @@ On Error GoTo ErrHandler
             'Draw Body
             If .Body.Walk(.Heading).grhIndex Then _
                 Call DDrawTransGrhtoSurface(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
-        
+                
+            If Not Traveling Then
+            
             'Draw Head
             If .Head.Head(.Heading).grhIndex Or .NpcNumber > 0 Then
                 If .Head.Head(.Heading).grhIndex Then _
@@ -2841,7 +2843,7 @@ On Error GoTo ErrHandler
 
         End If
         
-        
+   End If
                 
         'Update dialogs
         Call Dialogos.UpdateDialogPos(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + .Body.HeadOffset.y + OFFSET_HEAD, CharIndex) '34 son los pixeles del grh de la cabeza que quedan superpuestos al cuerpo
