@@ -2671,7 +2671,7 @@ Public Sub MakeOverHeadCharAnimation(ByVal CharIndex As Integer)
     Dim animation As Cls_TranslationAnimation
     Set animation = New Cls_TranslationAnimation
     
-    animation.init 609, makePos(0, -44), makePos(0, -70), 800, DDEXColors.voidAlpha, DDEXColors.fullAlpha, True
+    animation.Init 609, makePos(0, -44), makePos(0, -70), 800, DDEXColors.voidAlpha, DDEXColors.fullAlpha, True
     
     Set charlist(CharIndex).overHeadAnimation = animation
     charlist(CharIndex).overHeadAnimation.Start GetTickCount
@@ -2697,7 +2697,7 @@ On Error GoTo ErrHandler
     Dim LastIndex As Byte
     
     With charlist(CharIndex)
-        If .Moving And Not Traveling Then
+        If .Moving Then
             'If needed, move left and right
             If .scrollDirectionX <> 0 Then
                 .MoveOffsetX = .MoveOffsetX + ScrollPixelsPerFrameX * Sgn(.scrollDirectionX) * timerTicksPerFrame
@@ -2776,8 +2776,6 @@ On Error GoTo ErrHandler
             'Draw Body
             If .Body.Walk(.Heading).grhIndex Then _
                 Call DDrawTransGrhtoSurface(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
-                
-            If Not Traveling Then
             
             'Draw Head
             If .Head.Head(.Heading).grhIndex Or .NpcNumber > 0 Then
@@ -2843,8 +2841,6 @@ On Error GoTo ErrHandler
 
         End If
         
-   End If
-                
         'Update dialogs
         Call Dialogos.UpdateDialogPos(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + .Body.HeadOffset.y + OFFSET_HEAD, CharIndex) '34 son los pixeles del grh de la cabeza que quedan superpuestos al cuerpo
         If Not (.overHeadAnimation Is Nothing) Then
