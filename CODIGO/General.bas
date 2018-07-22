@@ -1220,16 +1220,7 @@ On Error GoTo ErrHandler
     Else
         Call LoadDefaultGamePaths
     End If
-    
-    ' Check if an old config file exists, and if it exists, then run the migration.
-     'Check if the old config file exists
-    If OldConfigExists() Then
-        ' Migrate the old config file to the new format
-        Call MigrateOldConfigFormat
-        'Remove the old file
-        Call RemoveOldConfigFile
-    End If
-    
+
     ' Load the game configuration from the UserConfig.ini file
     Call LoadGameConfig
     Call LoadClientSetup
@@ -1509,7 +1500,7 @@ On Error GoTo ErrHandler
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
     
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
     Call InitializeMenues
