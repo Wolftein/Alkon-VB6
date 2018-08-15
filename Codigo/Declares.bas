@@ -722,6 +722,7 @@ Public Enum eOBJType
     otSurpriseBox = 40
     otGuildBook = 42
     otCraftingMaterial = 43
+    otTronco = 44 'Arbol agotado
     otCualquiera = 1000
 End Enum
 
@@ -1144,11 +1145,21 @@ Public Type ObjData
     Trigger As tTriggerData ' Trigger info
     
     SurpriseDrops As tSurpriseDrops
+    
+    ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
+    RecursoAgotado As Integer 'ObjIndex to use when the resource is emptied
+    CantidadRecurso As Long 'Max resource qty to gather
+    TiempoRespawn As Long 'Time to respawn after emptied. Used by State Server
+    
 End Type
 
 Public Type Obj
     ObjIndex As Integer
     Amount As Integer
+    
+    ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
+    TotalQty As Long 'Total resource qty when full
+    PendingQty As Long 'Pending qty, decreased when workers use the resource
 End Type
 
 '''''''
@@ -2234,6 +2245,11 @@ Type MapInfo
     Zona As Byte
     Restringir As Byte
     BackUp As Byte
+    
+    ' 2018-08-14: - IglorioN - New properties for the resource gather system.
+    Resources() As WorldPos 'Resources array to know every location on every map where they can be spawned
+    EmptyTreesQty As Integer 'Current qty of empty tree slots available for the map
+    MaxEmptyTreesQty As Integer 'Max empty tree slots
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********

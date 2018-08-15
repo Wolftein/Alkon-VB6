@@ -37,6 +37,8 @@ On Error GoTo ErrHandler
             Call CloseConnection(socketIndex)
         Case "RC" ' Remove Campfire
             Call RemoveCampfire(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)))
+        Case "RR" 'Resource respawn
+            Call ResourceRespawn(CInt(msgSpltd(1)), CInt(msgSpltd(2)))
     End Select
     Exit Sub
     
@@ -56,7 +58,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CloseConnection de modMQ.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseConnection de modMQ.bas")
 End Sub
 
 Private Sub HandleKick(ByVal charId As Long)
@@ -106,7 +108,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKick de modMQ.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKick de modMQ.bas")
 End Sub
 
 Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
@@ -150,7 +152,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHead de modMQ.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHead de modMQ.bas")
 End Sub
 
 Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String)
@@ -203,5 +205,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeGender de modMQ.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeGender de modMQ.bas")
 End Sub

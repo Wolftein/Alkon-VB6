@@ -3776,11 +3776,16 @@ On Error GoTo ErrHandler
                         Exit Sub
                     End If
                     
+                    Dim Pos As WorldPos
+                    Pos.X = X
+                    Pos.Y = Y
+                    Pos.Map = .Pos.Map
+
                     '¿Hay un arbol normal donde clickeo?
                     If ObjData(DummyInt).OBJType = eOBJType.otArboles Then
                         If WeaponIndex = ConstantesItems.HachaLeñador Or WeaponIndex = ConstantesItems.HachaLeñadorNW Then
                             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
-                            Call DoTalar(UserIndex)
+                            Call DoTalar(UserIndex, Pos)
                         Else
                             Call WriteConsoleMsg(UserIndex, "No puedes extraer leña de éste árbol con éste hacha.", FontTypeNames.FONTTYPE_INFO)
                         End If
@@ -3790,7 +3795,7 @@ On Error GoTo ErrHandler
                     
                         If WeaponIndex = ConstantesItems.HachaLeñaElfica Then
                             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
-                            Call DoTalar(UserIndex, True)
+                            Call DoTalar(UserIndex, Pos, True)
                         Else
                             Call WriteConsoleMsg(UserIndex, "El hacha utilizado no es suficientemente poderosa.", FontTypeNames.FONTTYPE_INFO)
                         End If

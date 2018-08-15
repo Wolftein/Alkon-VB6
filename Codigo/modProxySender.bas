@@ -98,3 +98,85 @@ On Error GoTo ErrHandler:
 ErrHandler:
     Call LogError("Error en RemoveCampfire. MAP-X-Y:( " & Map & "-" & X & "-" & Y & "). Error: : " & Err.Number & ": " & Err.Description)
 End Sub
+Public Sub SendResourceToSpawn(Pos As WorldPos)
+'***************************************************
+'Author: IglorioN
+'Last Modification: 2018-08-14
+'Sends state server a resource to be respawned after determined time
+'***************************************************
+
+On Error GoTo ErrHandler:
+    
+    Dim strMessage As String
+    strMessage = "resource||"
+    strMessage = strMessage + CStr(Pos.Map) + "|"
+    strMessage = strMessage + CStr(Pos.X) + "|"
+    strMessage = strMessage + CStr(Pos.Y) + "|"
+    strMessage = strMessage + CStr(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex) + "|"
+    
+    Dim duration As Long
+    duration = ObjData(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex).TiempoRespawn
+    
+    strMessage = strMessage + CStr(duration) + "<EOF>"
+       
+    Call SendStateServerData(strMessage)
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en SendResourceToSpawn. MAP-X-Y:( " & Pos.Map & "-" & Pos.X & "-" & Pos.Y & "). Error: : " & Err.Number & ": " & Err.Description)
+End Sub
+
+Public Sub ResourceRespawn(ByVal Map As Integer, ByVal ObjIndex As Integer)
+'***************************************************
+'Author: IglorioN
+'Last Modification: 2018-08-14
+'Spawn a resource in the map after elapsed time in state server
+'***************************************************
+On Error GoTo ErrHandler:
+
+    'Check the resource type to respawn
+    If ObjData(ObjIndex).OBJType = otArboles Then
+
+        Dim TreeToReplace As Integer
+        Dim X As Integer
+        Dim Y As Integer
+        Dim ind As Integer
+        
+        TreeToReplace = -1
+        
+        'Loop every resource in map till find one empty and chance to respawn on it
+        While TreeToReplace = -1
+            For ind = 0 To UBound(MapInfo(Map).Resources)
+                X = MapInfo(Map).Resources(ind).X
+                Y = MapInfo(Map).Resources(ind).Y
+                If MapData(Map, X, Y).ObjInfo.PendingQty = 0 And RandomNumber(1, 10) > 5 Then
+                    TreeToReplace = ind
+                    Exit For
+                End If
+            Next ind
+        Wend
+    
+        With MapData(Map, X, Y)
+            'Replace the empty slot with the original tree
+            .ObjInfo.ObjIndex = ObjIndex
+            .ObjInfo.PendingQty = ObjData(ObjIndex).CantidadRecurso
+            .ObjInfo.TotalQty = ObjData(ObjIndex).CantidadRecurso
+            
+            'Refresh
+            If MapData(Map, X, Y).Trigger <> eTrigger.zonaOscura Then
+                Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+            Else
+                Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+            End If
+                    
+        End With
+    
+        MapInfo(Map).EmptyTreesQty = MapInfo(Map).EmptyTreesQty - 1
+        
+    End If
+    
+    Exit Sub
+            
+ErrHandler:
+    Call LogError("Error en ResourceRespawn. MAP-X-Y:( " & Map & "-" & X & "-" & Y & "). Error: : " & Err.Number & ": " & Err.Description)
+End Sub

@@ -1244,6 +1244,12 @@ On Error GoTo ErrHandler
                     End With
                 Case eOBJType.otGuildBook
                     .Cupos = CLng(Val(Leer.GetValue("OBJ" & Object, "Cupos")))
+                    
+                ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
+                Case eOBJType.otArboles, eOBJType.otArbolElfico
+                    .RecursoAgotado = CInt(Val(Leer.GetValue("OBJ" & Object, "RecursoAgotado")))
+                    .CantidadRecurso = CLng(Val(Leer.GetValue("OBJ" & Object, "CantidadRecurso")))
+                    .TiempoRespawn = CLng(Val(Leer.GetValue("OBJ" & Object, "TiempoRespawn")))
             End Select
             
             ' Menues desplegables p/objeto
@@ -1854,6 +1860,11 @@ On Error GoTo errh
     Call InfReader.getDouble
     Call InfReader.getInteger
 
+    'IglorioN: Counter to know how many trees are there in the map
+    Dim TreesQty As Integer
+    TreesQty = 0
+    Dim TreesPos() As WorldPos
+
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
             With MapData(Map, X, Y)
@@ -1908,6 +1919,21 @@ On Error GoTo errh
                     'Get and make Object
                     .ObjInfo.ObjIndex = InfReader.getInteger
                     .ObjInfo.Amount = InfReader.getInteger
+                    
+                    '2018-08-14 - IglorioN -  If the obj is a tree, set the max resource qty's and save it in the resource list
+                    If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otArboles Then
+                        TreesQty = TreesQty + 1
+                        
+                        'Max resource qty
+                        .ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).CantidadRecurso
+                        .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).CantidadRecurso
+                        
+                        'Add to trees positions
+                        ReDim Preserve MapInfo(Map).Resources(TreesQty)
+                        MapInfo(Map).Resources(TreesQty - 1).X = X
+                        MapInfo(Map).Resources(TreesQty - 1).Y = Y
+                    End If
+                    
                 End If
                 
                 'Se fija si la posicion es valida para un npc de agua o tierra y la guarda por separado.
@@ -1968,6 +1994,41 @@ On Error GoTo errh
         .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & Map, "Restringir"))
         .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
     End With
+    
+    '2018-04-14 - IglorioN - Now we know trees qty in the map and can replace certain qty to an empty slot
+    Dim EmptyTreesQty As Integer
+    Dim TreeToRemove As Integer
+    Dim EmptyTreeObj As Integer
+    
+    'Hardcoded. Map flag maybe?
+    EmptyTreesQty = RandomNumber(2, 4)
+    
+    'MapInfo(Map).MaxEmptyTreesQty = EmptyTreesQty
+    MapInfo(Map).EmptyTreesQty = EmptyTreesQty
+    
+    'Till' we replaced all
+    While EmptyTreesQty > 0
+    
+        TreeToRemove = RandomNumber(0, TreesQty)
+        X = MapInfo(Map).Resources(TreeToRemove).X
+        Y = MapInfo(Map).Resources(TreeToRemove).Y
+        
+        With MapData(Map, X, Y)
+        
+            'To avoid trying to replace the same tree twice
+            If .ObjInfo.PendingQty > 0 Then
+            
+                'Replace with the empty resource objIndex and emptied qty
+                EmptyTreeObj = .ObjInfo.ObjIndex
+                .ObjInfo.ObjIndex = ObjData(EmptyTreeObj).RecursoAgotado
+                .ObjInfo.PendingQty = 0
+                .ObjInfo.TotalQty = 0
+                
+                EmptyTreesQty = EmptyTreesQty - 1
+            End If
+        End With
+    Wend
+    
     
     Set MapReader = Nothing
     Set InfReader = Nothing

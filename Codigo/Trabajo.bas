@@ -1983,7 +1983,7 @@ ErrHandler:
     
 End Sub
 
-Public Sub DoTalar(ByVal UserIndex As Integer, Optional ByVal DarMaderaElfica As Boolean = False)
+Public Sub DoTalar(ByVal UserIndex As Integer, ByRef Pos As WorldPos, Optional ByVal DarMaderaElfica As Boolean = False)
 '***************************************************
 'Autor: Unknown
 'Last Modification: 28/05/2010
@@ -1994,6 +1994,7 @@ Public Sub DoTalar(ByVal UserIndex As Integer, Optional ByVal DarMaderaElfica As
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
+'2018-08-14: IglorioN - Changes in the resource gather system. Now trees have limited qty and "disappear" when empty.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -2024,6 +2025,43 @@ With UserList(UserIndex)
         Else
             MiObj.Amount = 1
         End If
+        
+        'IglorioN - Check if the resource is emptied after extraction
+        With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+            If MiObj.Amount > .PendingQty Then
+                MiObj.Amount = .PendingQty
+            End If
+            
+            .PendingQty = .PendingQty - MiObj.Amount
+            
+            'Replace tree with empty slot
+            If .PendingQty = 0 Then
+            
+                'Sends state server message to respawn this tree after the respawn time
+                Call SendResourceToSpawn(Pos)
+                
+                .ObjIndex = ObjData(.ObjIndex).RecursoAgotado
+                .PendingQty = 0
+                .TotalQty = 0
+                
+                MapInfo(Pos.Map).EmptyTreesQty = MapInfo(Pos.Map).EmptyTreesQty + 1
+                
+                ReDim Preserve MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty)
+                MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).X = Pos.X
+                MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).Y = Pos.Y
+                
+                'Refresh
+                If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                    Call modSendData.SendToAreaByPos(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+                Else
+                    Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+                End If
+                
+ 
+            End If
+            
+        End With
+        
         
         MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
         
