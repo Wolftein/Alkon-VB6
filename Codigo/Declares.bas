@@ -722,7 +722,6 @@ Public Enum eOBJType
     otSurpriseBox = 40
     otGuildBook = 42
     otCraftingMaterial = 43
-    otTronco = 44 'Arbol agotado
     otCualquiera = 1000
 End Enum
 
@@ -2249,7 +2248,6 @@ Type MapInfo
     ' 2018-08-14: - IglorioN - New properties for the resource gather system.
     Resources() As WorldPos 'Resources array to know every location on every map where they can be spawned
     EmptyTreesQty As Integer 'Current qty of empty tree slots available for the map
-    MaxEmptyTreesQty As Integer 'Max empty tree slots
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********

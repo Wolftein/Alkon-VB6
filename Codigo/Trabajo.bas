@@ -2046,10 +2046,6 @@ With UserList(UserIndex)
                 
                 MapInfo(Pos.Map).EmptyTreesQty = MapInfo(Pos.Map).EmptyTreesQty + 1
                 
-                ReDim Preserve MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty)
-                MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).X = Pos.X
-                MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).Y = Pos.Y
-                
                 'Refresh
                 If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
                     Call modSendData.SendToAreaByPos(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))

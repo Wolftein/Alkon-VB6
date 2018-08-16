@@ -38,7 +38,7 @@ On Error GoTo ErrHandler
         Case "RC" ' Remove Campfire
             Call RemoveCampfire(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)))
         Case "RR" 'Resource respawn
-            Call ResourceRespawn(CInt(msgSpltd(1)), CInt(msgSpltd(2)))
+            Call ResourceRespawn(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)), CInt(msgSpltd(4)))
     End Select
     Exit Sub
     

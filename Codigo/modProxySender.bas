@@ -126,7 +126,7 @@ ErrHandler:
     Call LogError("Error en SendResourceToSpawn. MAP-X-Y:( " & Pos.Map & "-" & Pos.X & "-" & Pos.Y & "). Error: : " & Err.Number & ": " & Err.Description)
 End Sub
 
-Public Sub ResourceRespawn(ByVal Map As Integer, ByVal ObjIndex As Integer)
+Public Sub ResourceRespawn(ByVal Map As Integer, ByVal tX As Integer, ByVal tY As Integer, ByVal ObjIndex As Integer)
 '***************************************************
 'Author: IglorioN
 'Last Modification: 2018-08-14
@@ -142,16 +142,19 @@ On Error GoTo ErrHandler:
         Dim Y As Integer
         Dim ind As Integer
         
-        TreeToReplace = -1
+        TreeToReplace = 0
         
         'Loop every resource in map till find one empty and chance to respawn on it
-        While TreeToReplace = -1
-            For ind = 0 To UBound(MapInfo(Map).Resources)
+        While TreeToReplace = 0
+            For ind = 1 To UBound(MapInfo(Map).Resources)
                 X = MapInfo(Map).Resources(ind).X
                 Y = MapInfo(Map).Resources(ind).Y
+                
                 If MapData(Map, X, Y).ObjInfo.PendingQty = 0 And RandomNumber(1, 10) > 5 Then
-                    TreeToReplace = ind
-                    Exit For
+                    If X <> tX Or Y <> tY Or MapInfo(Map).EmptyTreesQty = 1 Then
+                        TreeToReplace = ind
+                        Exit For
+                    End If
                 End If
             Next ind
         Wend
