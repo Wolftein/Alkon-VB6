@@ -1863,6 +1863,8 @@ On Error GoTo errh
     'IglorioN: Counter to know how many trees are there in the map
     Dim TreesQty As Integer
     TreesQty = 0
+    
+    Dim TreesPos() As WorldPos
 
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
@@ -1928,9 +1930,9 @@ On Error GoTo errh
                         .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).CantidadRecurso
                         
                         'Add to trees positions
-                        ReDim Preserve MapInfo(Map).Resources(1 To TreesQty)
-                        MapInfo(Map).Resources(TreesQty).X = X
-                        MapInfo(Map).Resources(TreesQty).Y = Y
+                        ReDim Preserve TreesPos(1 To TreesQty)
+                        TreesPos(TreesQty).X = X
+                        TreesPos(TreesQty).Y = Y
                     End If
                     
                 End If
@@ -2008,17 +2010,20 @@ On Error GoTo errh
         Else
             EmptyTreesQty = RandomNumber(2, 4)
         End If
+        
+        ReDim Preserve MapInfo(Map).Resources(1 To EmptyTreesQty)
     End If
     
 
     MapInfo(Map).EmptyTreesQty = EmptyTreesQty
     
+    
     'Till' we replaced all
     While EmptyTreesQty > 0
     
         TreeToRemove = RandomNumber(1, TreesQty)
-        X = MapInfo(Map).Resources(TreeToRemove).X
-        Y = MapInfo(Map).Resources(TreeToRemove).Y
+        X = TreesPos(TreeToRemove).X
+        Y = TreesPos(TreeToRemove).Y
         
         With MapData(Map, X, Y)
         
@@ -2030,6 +2035,9 @@ On Error GoTo errh
                 .ObjInfo.ObjIndex = ObjData(EmptyTreeObj).RecursoAgotado
                 .ObjInfo.PendingQty = 0
                 .ObjInfo.TotalQty = 0
+                
+                MapInfo(Map).Resources(EmptyTreesQty).X = X
+                MapInfo(Map).Resources(EmptyTreesQty).Y = Y
                 
                 EmptyTreesQty = EmptyTreesQty - 1
             End If

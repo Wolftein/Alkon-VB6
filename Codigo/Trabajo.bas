@@ -2044,7 +2044,11 @@ With UserList(UserIndex)
                 .PendingQty = 0
                 .TotalQty = 0
                 
+                'Add the empty slot to map empty resources array
                 MapInfo(Pos.Map).EmptyTreesQty = MapInfo(Pos.Map).EmptyTreesQty + 1
+                ReDim Preserve MapInfo(Pos.Map).Resources(1 To MapInfo(Pos.Map).EmptyTreesQty)
+                MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).X = Pos.X
+                MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).Y = Pos.Y
                 
                 'Refresh
                 If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then

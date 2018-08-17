@@ -141,22 +141,27 @@ On Error GoTo ErrHandler:
         Dim X As Integer
         Dim Y As Integer
         Dim ind As Integer
+        Dim tempArray() As WorldPos
+        Dim tempIndex As Integer
         
         TreeToReplace = 0
         
-        'Loop every resource in map till find one empty and chance to respawn on it
-        While TreeToReplace = 0
-            For ind = 1 To UBound(MapInfo(Map).Resources)
-                X = MapInfo(Map).Resources(ind).X
-                Y = MapInfo(Map).Resources(ind).Y
-                
-                If MapData(Map, X, Y).ObjInfo.PendingQty = 0 And RandomNumber(1, 10) > 5 Then
-                    If X <> tX Or Y <> tY Or MapInfo(Map).EmptyTreesQty = 1 Then
-                        TreeToReplace = ind
-                        Exit For
-                    End If
-                End If
-            Next ind
+        'Check if there are any empty slots
+        If MapInfo(Map).EmptyTreesQty = 0 Then
+            Exit Sub
+        End If
+        
+        'Try to respawn in a random empty slot, avoiding to respawn in the same original position but checking if its the only one
+        Dim ValidSlotFound As Boolean
+        ValidSlotFound = False
+
+        While (ValidSlotFound = False)
+            TreeToReplace = RandomNumber(1, UBound(MapInfo(Map).Resources))
+            X = MapInfo(Map).Resources(TreeToReplace).X
+            Y = MapInfo(Map).Resources(TreeToReplace).Y
+            If X <> tX Or Y <> tY Or MapInfo(Map).EmptyTreesQty = 1 Then
+                ValidSlotFound = True
+            End If
         Wend
     
         With MapData(Map, X, Y)
@@ -166,7 +171,7 @@ On Error GoTo ErrHandler:
             .ObjInfo.TotalQty = ObjData(ObjIndex).CantidadRecurso
             
             'Refresh
-            If MapData(Map, X, Y).Trigger <> eTrigger.zonaOscura Then
+            If .Trigger <> eTrigger.zonaOscura Then
                 Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
             Else
                 Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
@@ -174,8 +179,31 @@ On Error GoTo ErrHandler:
                     
         End With
     
-        MapInfo(Map).EmptyTreesQty = MapInfo(Map).EmptyTreesQty - 1
+        With MapInfo(Map)
+            .EmptyTreesQty = .EmptyTreesQty - 1
         
+            If .EmptyTreesQty = 0 Then
+                MapInfo(Map).Resources = Array()
+            Else
+                ReDim tempArray(1 To .EmptyTreesQty) As WorldPos
+                
+                tempIndex = 1
+                For ind = 1 To UBound(.Resources)
+                    If .Resources(ind).X <> X Or .Resources(ind).Y <> Y Then
+                        tempArray(tempIndex).X = .Resources(ind).X
+                        tempArray(tempIndex).Y = .Resources(ind).Y
+                        tempIndex = tempIndex + 1
+                    End If
+                Next ind
+                
+                ReDim .Resources(1 To .EmptyTreesQty) As WorldPos
+                For ind = 1 To UBound(tempArray)
+                    .Resources(ind).X = tempArray(ind).X
+                    .Resources(ind).Y = tempArray(ind).Y
+                Next ind
+                
+            End If
+        End With
     End If
     
     Exit Sub
