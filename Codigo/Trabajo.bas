@@ -2029,7 +2029,7 @@ With UserList(UserIndex)
         'IglorioN - Check if the resource is emptied after extraction
         
         If MiObj.Amount > MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty Then
-            MiObj.Amount = .PendingQty
+            MiObj.Amount = MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty
         End If
         
         Call ResourceExtract(Pos, MiObj.Amount)
@@ -2917,7 +2917,7 @@ Public Sub ResourceExtract(Pos As WorldPos, ByVal Amount As Integer)
 On Error GoTo ErrHandler
 
     With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
-        .PendingQty = .PendingQty - MiObj.Amount
+        .PendingQty = .PendingQty - Amount
         
         'Replace tree with empty slot
         If .PendingQty = 0 Then
