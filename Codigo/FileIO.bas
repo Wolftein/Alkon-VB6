@@ -1250,6 +1250,17 @@ On Error GoTo ErrHandler
                     .RecursoAgotado = CInt(Val(Leer.GetValue("OBJ" & Object, "RecursoAgotado")))
                     .CantidadRecurso = CLng(Val(Leer.GetValue("OBJ" & Object, "CantidadRecurso")))
                     .TiempoRespawn = CLng(Val(Leer.GetValue("OBJ" & Object, "TiempoRespawn")))
+                    
+                    'Default values
+                    If .CantidadRecurso = 0 Then
+                        .CantidadRecurso = 10000
+                    End If
+                    
+                    '30 seconds
+                    If .TiempoRespawn = 0 Then
+                        .TiempoRespawn = 30
+                    End If
+                    
             End Select
             
             ' Menues desplegables p/objeto

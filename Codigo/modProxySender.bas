@@ -171,10 +171,12 @@ On Error GoTo ErrHandler:
             .ObjInfo.TotalQty = ObjData(ObjIndex).CantidadRecurso
             
             'Refresh
-            If .Trigger <> eTrigger.zonaOscura Then
-                Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
-            Else
-                Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+            If .ObjInfo.ObjIndex > 0 Then
+                If .Trigger <> eTrigger.zonaOscura Then
+                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+                Else
+                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+                End If
             End If
                     
         End With
@@ -183,7 +185,7 @@ On Error GoTo ErrHandler:
             .EmptyTreesQty = .EmptyTreesQty - 1
         
             If .EmptyTreesQty = 0 Then
-                MapInfo(Map).Resources = Array()
+                Erase MapInfo(Map).Resources
             Else
                 ReDim tempArray(1 To .EmptyTreesQty) As WorldPos
                 

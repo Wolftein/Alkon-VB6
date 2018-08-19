@@ -2027,41 +2027,12 @@ With UserList(UserIndex)
         End If
         
         'IglorioN - Check if the resource is emptied after extraction
-        With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
-            If MiObj.Amount > .PendingQty Then
-                MiObj.Amount = .PendingQty
-            End If
-            
-            .PendingQty = .PendingQty - MiObj.Amount
-            
-            'Replace tree with empty slot
-            If .PendingQty = 0 Then
-            
-                'Sends state server message to respawn this tree after the respawn time
-                Call SendResourceToSpawn(Pos)
-                
-                .ObjIndex = ObjData(.ObjIndex).RecursoAgotado
-                .PendingQty = 0
-                .TotalQty = 0
-                
-                'Add the empty slot to map empty resources array
-                MapInfo(Pos.Map).EmptyTreesQty = MapInfo(Pos.Map).EmptyTreesQty + 1
-                ReDim Preserve MapInfo(Pos.Map).Resources(1 To MapInfo(Pos.Map).EmptyTreesQty)
-                MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).X = Pos.X
-                MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).Y = Pos.Y
-                
-                'Refresh
-                If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                    Call modSendData.SendToAreaByPos(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
-                Else
-                    Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
-                End If
-                
- 
-            End If
-            
-        End With
         
+        If MiObj.Amount > MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty Then
+            MiObj.Amount = .PendingQty
+        End If
+        
+        Call ResourceExtract(Pos, MiObj.Amount)
         
         MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
         
@@ -2936,3 +2907,50 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMakeFireWood de Trabajo.bas")
 End Function
+
+Public Sub ResourceExtract(Pos As WorldPos, ByVal Amount As Integer)
+'***************************************************
+'Author: IglorioN
+'Last Modification: 2018-08-19
+'Exctract resource and check if the slot is emptied to call state server
+'***************************************************
+On Error GoTo ErrHandler
+
+    With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+        .PendingQty = .PendingQty - MiObj.Amount
+        
+        'Replace tree with empty slot
+        If .PendingQty = 0 Then
+        
+            'Sends state server message to respawn this tree after the respawn time
+            Call SendResourceToSpawn(Pos)
+            
+            'Empty slot
+            .ObjIndex = ObjData(.ObjIndex).RecursoAgotado
+            .PendingQty = 0
+            .TotalQty = 0
+            
+            'Add the empty slot to map empty resources array
+            MapInfo(Pos.Map).EmptyTreesQty = MapInfo(Pos.Map).EmptyTreesQty + 1
+            
+            ReDim Preserve MapInfo(Pos.Map).Resources(1 To MapInfo(Pos.Map).EmptyTreesQty)
+            MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).X = Pos.X
+            MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).Y = Pos.Y
+            
+            'Refresh
+            If .ObjIndex > 0 Then
+                If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                    Call modSendData.SendToAreaByPos(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+                Else
+                    Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+                End If
+            End If
+    
+        End If
+        
+    End With
+        
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ResourceExtract de Trabajo.bas")
+  
+End Sub
