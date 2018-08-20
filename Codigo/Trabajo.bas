@@ -2949,6 +2949,8 @@ On Error GoTo ErrHandler
         End If
         
     End With
+    
+    Exit Sub
         
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ResourceExtract de Trabajo.bas")
