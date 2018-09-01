@@ -27,126 +27,22 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim Sql As String
-                     
-    Sql = _
-        "SELECT " & _
-            "UINF.ID_USER, " & _
-            "UINF.NAME, " & _
-            "UINF.GENDER, " & _
-            "UINF.EMAIL, " & _
-            "UINF.RACE, " & _
-            "UINF.CLASS, " & _
-            "UINF.HOME, " & _
-            "UINF.DESCRIP, " & _
-            "UINF.PUNISHMENT, " & _
-            "UINF.HEADING, " & _
-            "UINF.HEAD, " & _
-            "UINF.BODY, " & _
-            "UINF.WEAPON_ANIM, " & _
-            "UINF.SHIELD_ANIM, " & _
-            "UINF.HELMET_ANIM, " & _
-            "UINF.UP_TIME, " & _
-            "UINF.LAST_POS, " & _
-            "UINF.WEAPON_SLOT, " & _
-            "UINF.ARMOUR_SLOT, " & _
-            "UINF.HELMET_SLOT, "
-    Sql = Sql & _
-            "UINF.SHIELD_SLOT, " & _
-            "UINF.BOAT_SLOT, " & _
-            "UINF.MUNITION_SLOT, " & _
-            "UINF.SACKPACK_SLOT, " & _
-            "UINF.RING_SLOT, " & _
-            "UINF.TRAINNING_TIME, " & _
-            "USTAT.ORO," & _
-            "USTAT.ORO_BANCO," & _
-            "USTAT.HP_MAX," & _
-            "USTAT.HP_MIN," & _
-            "USTAT.STAMINA_MAX," & _
-            "USTAT.STAMINA_MIN," & _
-            "USTAT.MANA_MAX," & _
-            "USTAT.MANA_MIN," & _
-            "USTAT.HIT_MAX," & _
-            "USTAT.HIT_MIN,"
-    Sql = Sql & _
-            "USTAT.AGUA_MAX," & _
-            "USTAT.AGUA_MIN," & _
-            "USTAT.HAMBRE_MAX," & _
-            "USTAT.HAMBRE_MIN," & _
-            "USTAT.SKILLS," & _
-            "USTAT.EXP," & _
-            "USTAT.NIVEL," & _
-            "USTAT.EXP_NEXT," & _
-            "USTAT.USERS_KILLED, " & _
-            "USTAT.NPCS_KILLED, " & _
-            "USTAT.MASTERY_POINTS, " & _
-            "USTAT.DUELOS_GANADOS, " & _
-            "USTAT.DUELOS_PERDIDOS, " & _
-            "USTAT.ORO_DUELOS, " & _
-            "UINF.GUILD_INDEX, " & _
-            "UINF.REQUESTING_GUILD, " & _
-            "UINF.GUILD_REJECT_DETAIL, "
-    Sql = Sql & _
-            "UFLAG.MUERTO, " & _
-            "UFLAG.ESCONDIDO, " & _
-            "UFLAG.HAMBRE, " & _
-            "UFLAG.SED, " & _
-            "UFLAG.DESNUDO, " & _
-            "UFLAG.BAN, " & _
-            "UFLAG.NAVEGANDO, " & _
-            "UFLAG.ENVENENADO, " & _
-            "UFLAG.PARALIZADO, " & _
-            "UFLAG.LAST_MAP, " & _
-            "UFLAG.LAST_TAMED_PET, "
-    Sql = Sql & _
-            "UATTR.STRENGHT, " & _
-            "UATTR.DEXERITY, " & _
-            "UATTR.INTELLIGENCE, " & _
-            "UATTR.CHARISM, " & _
-            "UATTR.HEALTH, "
-    Sql = Sql & _
-            "UREP.ASSASIN, " & _
-            "UREP.BANDIT, " & _
-            "UREP.BOURGEOIS, " & _
-            "UREP.THIEF, " & _
-            "UREP.NOBLE, " & _
-            "UREP.RABBLE, "
-    Sql = Sql & _
-            "UFACT.ARMY, " & _
-            "UFACT.CHAOS, " & _
-            "UFACT.CITY_KILLED, " & _
-            "UFACT.CRI_KILLED, " & _
-            "UFACT.CHAOS_ARMOUR_GIVEN, " & _
-            "UFACT.ARMY_ARMOUR_GIVEN, " & _
-            "UFACT.CHAOS_EXP_GIVEN, " & _
-            "UFACT.ARMY_EXP_GIVEN, " & _
-            "UFACT.CHAOS_REWARD_GIVEN, " & _
-            "UFACT.ARMY_REWARD_GIVEN, " & _
-            "UFACT.NUM_SIGNS, " & _
-            "UFACT.SIGNING_LEVEL, " & _
-            "UFACT.SIGNING_DATE, " & _
-            "UFACT.SIGNING_KILLED, " & _
-            "UFACT.NEXT_REWARD, " & _
-            "UFACT.ROYAL_COUNCIL, " & _
-            "UFACT.CHAOS_COUNCIL "
-    Sql = Sql & _
-            "FROM USER_INFO UINF " & _
-            "INNER JOIN USER_STATS USTAT " & _
-                "ON UINF.ID_USER = USTAT.ID_USER " & _
-            "INNER JOIN USER_FLAGS UFLAG " & _
-                "ON UINF.ID_USER = UFLAG.ID_USER " & _
-            "INNER JOIN USER_ATTRIBUTES UATTR " & _
-                "ON UINF.ID_USER = UATTR.ID_USER " & _
-            "INNER JOIN USER_REPUTATION UREP " & _
-                "ON UINF.ID_USER = UREP.ID_USER " & _
-            "INNER JOIN USER_FACTION UFACT " & _
-                "ON UINF.ID_USER = UFACT.ID_USER " & _
-            "WHERE UINF.NAME = '" & Name & "'"
-
-
+       
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Dim Cmd As ADODB.Command
+    Set Cmd = New ADODB.Command
     
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_loadchar"
+    
+    Cmd.Parameters.Append Cmd.CreateParameter("userName", adVarChar, adParamInput, 30, Name)
+
+    
+    Set rs = ExecuteSqlCommand(Cmd)
+
+
+   
+   
     With UserList(UserIndex)
         If Not rs.EOF Then
         
