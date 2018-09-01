@@ -938,11 +938,7 @@ With UserList(UserIndex)
         End If
         
         ' Esta baneado?
-#If USE_DB = 1 Then
         If BannedDB Then
-#Else
-        If BANCheck(Name) Then
-#End If
             Dim sAdminName As String
             Dim sDesc As String
             Dim dEndDate As Date
