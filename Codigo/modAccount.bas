@@ -746,14 +746,14 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    If bCheckPassword Then
-        If Not AccountIsPremium(accountId) Then
-            If GetUsersCount(False) >= MaxUsers Then
-                sError = "El servidor ha alcanzado el límite de jugadores. Por favor intente más tarde."
-                Exit Function
-            End If
-        End If
-    End If
+    'If bCheckPassword Then
+    '    If Not AccountIsPremium(accountId) Then
+    '        If GetUsersCount(False) >= MaxUsers Then
+    '            sError = "El servidor ha alcanzado el límite de jugadores. Por favor intente más tarde."
+    '            Exit Function
+    '        End If
+    '    End If
+    'End If
     
     AccountLogin_Validate = True
                

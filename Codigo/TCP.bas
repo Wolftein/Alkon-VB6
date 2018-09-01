@@ -1390,7 +1390,7 @@ With UserList(UserIndex)
     End If
 #End If
     
-    .bIsPremium = AccountIsPremium(.accountId)
+    '.bIsPremium = AccountIsPremium(.accountId)
     
     Call MostrarNumUsers
     
@@ -1475,7 +1475,7 @@ On Error GoTo ErrHandler
     Call LoadUserSpellsDB(UserIndex, userID)
     Call LoadUserSkillsDB(UserIndex, userID)
     Call LoadUserPetsDB(UserIndex, userID)
-    Call LoadUserMessagesDB(UserIndex, userID)
+    'Call LoadUserMessagesDB(UserIndex, userID)
     Call LoadUserPassivesDB(UserIndex, userID)
     
     ' Quests

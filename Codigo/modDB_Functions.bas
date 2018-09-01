@@ -1063,7 +1063,7 @@ On Error GoTo ErrHandler
             "ID_USER " & _
         "FROM " & _
             "USER_INFO " & _
-        "WHERE UPPER(NAME) ='" & UCase$(Left$(sUserName, 30)) & "' "
+        "WHERE NAME ='" & Left$(sUserName, 30) & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1190,7 +1190,7 @@ On Error GoTo ErrHandler
             sField & " " & _
         "FROM " & _
             sTable & " " & _
-        "WHERE UPPER(NAME) ='" & UCase$(UserName) & "' "
+        "WHERE NAME = '" & UserName & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1222,11 +1222,10 @@ On Error GoTo ErrHandler
     Sql = _
         "SELECT " & _
             sTable & "." & sField & " " & _
-        "FROM " & _
-            sTable & ", " & _
-            "USER_INFO " & _
-        "WHERE USER_INFO.ID_USER = " & sTable & ".ID_USER " & _
-            "AND UPPER(USER_INFO.NAME) = '" & UCase$(UserName) & "' "
+        "FROM " & sTable & _
+        "INNER JOIN USER_INFO UI " & _
+            " ON UI.ID_USER = " & sTable & ".ID_USER" & _
+        "WHERE USER_INFO.NAME = '" & UserName & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1288,7 +1287,7 @@ On Error GoTo ErrHandler
     Sql = _
         "UPDATE USER_INFO SET " & _
             sField & " = '" & sNewValue & "' " & _
-        "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
+        "WHERE NAME = '" & sUserName & "' "
         
     Call ExecuteSql(Sql)
   
@@ -3128,7 +3127,7 @@ On Error GoTo ErrHandler
             "BAN_DETAIL " & _
         "FROM " & _
             "ACCOUNT_INFO " & _
-        "WHERE UPPER(NAME) ='" & UCase$(Left$(sAccountName, 30)) & "' "
+        "WHERE NAME ='" & Left$(sAccountName, 30) & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -3202,7 +3201,7 @@ On Error GoTo ErrHandler
             "ID_ACCOUNT " & _
         "FROM " & _
             "ACCOUNT_INFO " & _
-        "WHERE UPPER(EMAIL) ='" & UCase$(sEmail) & "' "
+        "WHERE EMAIL ='" & sEmail & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
