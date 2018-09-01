@@ -28,122 +28,122 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
 On Error GoTo ErrHandler
   
     Dim Sql As String
+                     
     Sql = _
         "SELECT " & _
-            "USER_INFO.ID_USER, " & _
-            "USER_INFO.NAME, " & _
-            "USER_INFO.GENDER, " & _
-            "USER_INFO.EMAIL, " & _
-            "USER_INFO.RACE, " & _
-            "USER_INFO.CLASS, " & _
-            "USER_INFO.HOME, " & _
-            "USER_INFO.DESCRIP, " & _
-            "USER_INFO.PUNISHMENT, " & _
-            "USER_INFO.HEADING, " & _
-            "USER_INFO.HEAD, " & _
-            "USER_INFO.BODY, " & _
-            "USER_INFO.WEAPON_ANIM, " & _
-            "USER_INFO.SHIELD_ANIM, " & _
-            "USER_INFO.HELMET_ANIM, " & _
-            "USER_INFO.UP_TIME, " & _
-            "USER_INFO.LAST_POS, " & _
-            "USER_INFO.WEAPON_SLOT, " & _
-            "USER_INFO.ARMOUR_SLOT, " & _
-            "USER_INFO.HELMET_SLOT, "
+            "UINF.ID_USER, " & _
+            "UINF.NAME, " & _
+            "UINF.GENDER, " & _
+            "UINF.EMAIL, " & _
+            "UINF.RACE, " & _
+            "UINF.CLASS, " & _
+            "UINF.HOME, " & _
+            "UINF.DESCRIP, " & _
+            "UINF.PUNISHMENT, " & _
+            "UINF.HEADING, " & _
+            "UINF.HEAD, " & _
+            "UINF.BODY, " & _
+            "UINF.WEAPON_ANIM, " & _
+            "UINF.SHIELD_ANIM, " & _
+            "UINF.HELMET_ANIM, " & _
+            "UINF.UP_TIME, " & _
+            "UINF.LAST_POS, " & _
+            "UINF.WEAPON_SLOT, " & _
+            "UINF.ARMOUR_SLOT, " & _
+            "UINF.HELMET_SLOT, "
     Sql = Sql & _
-            "USER_INFO.SHIELD_SLOT, " & _
-            "USER_INFO.BOAT_SLOT, " & _
-            "USER_INFO.MUNITION_SLOT, " & _
-            "USER_INFO.SACKPACK_SLOT, " & _
-            "USER_INFO.RING_SLOT, " & _
-            "USER_INFO.TRAINNING_TIME, " & _
-            "" & _
-            "USER_STATS.ORO," & _
-            "USER_STATS.ORO_BANCO," & _
-            "USER_STATS.HP_MAX," & _
-            "USER_STATS.HP_MIN," & _
-            "USER_STATS.STAMINA_MAX," & _
-            "USER_STATS.STAMINA_MIN," & _
-            "USER_STATS.MANA_MAX," & _
-            "USER_STATS.MANA_MIN," & _
-            "USER_STATS.HIT_MAX," & _
-            "USER_STATS.HIT_MIN,"
+            "UINF.SHIELD_SLOT, " & _
+            "UINF.BOAT_SLOT, " & _
+            "UINF.MUNITION_SLOT, " & _
+            "UINF.SACKPACK_SLOT, " & _
+            "UINF.RING_SLOT, " & _
+            "UINF.TRAINNING_TIME, " & _
+            "USTAT.ORO," & _
+            "USTAT.ORO_BANCO," & _
+            "USTAT.HP_MAX," & _
+            "USTAT.HP_MIN," & _
+            "USTAT.STAMINA_MAX," & _
+            "USTAT.STAMINA_MIN," & _
+            "USTAT.MANA_MAX," & _
+            "USTAT.MANA_MIN," & _
+            "USTAT.HIT_MAX," & _
+            "USTAT.HIT_MIN,"
     Sql = Sql & _
-            "USER_STATS.AGUA_MAX," & _
-            "USER_STATS.AGUA_MIN," & _
-            "USER_STATS.HAMBRE_MAX," & _
-            "USER_STATS.HAMBRE_MIN," & _
-            "USER_STATS.SKILLS," & _
-            "USER_STATS.EXP," & _
-            "USER_STATS.NIVEL," & _
-            "USER_STATS.EXP_NEXT," & _
-            "USER_STATS.USERS_KILLED, " & _
-            "USER_STATS.NPCS_KILLED, " & _
-            "USER_STATS.MASTERY_POINTS, " & _
-            "USER_STATS.DUELOS_GANADOS, " & _
-            "USER_STATS.DUELOS_PERDIDOS, " & _
-            "USER_STATS.ORO_DUELOS, " & _
-            "USER_INFO.GUILD_INDEX, " & _
-            "USER_INFO.REQUESTING_GUILD, " & _
-            "USER_INFO.GUILD_REJECT_DETAIL, "
+            "USTAT.AGUA_MAX," & _
+            "USTAT.AGUA_MIN," & _
+            "USTAT.HAMBRE_MAX," & _
+            "USTAT.HAMBRE_MIN," & _
+            "USTAT.SKILLS," & _
+            "USTAT.EXP," & _
+            "USTAT.NIVEL," & _
+            "USTAT.EXP_NEXT," & _
+            "USTAT.USERS_KILLED, " & _
+            "USTAT.NPCS_KILLED, " & _
+            "USTAT.MASTERY_POINTS, " & _
+            "USTAT.DUELOS_GANADOS, " & _
+            "USTAT.DUELOS_PERDIDOS, " & _
+            "USTAT.ORO_DUELOS, " & _
+            "UINF.GUILD_INDEX, " & _
+            "UINF.REQUESTING_GUILD, " & _
+            "UINF.GUILD_REJECT_DETAIL, "
     Sql = Sql & _
-            "USER_FLAGS.MUERTO, " & _
-            "USER_FLAGS.ESCONDIDO, " & _
-            "USER_FLAGS.HAMBRE, " & _
-            "USER_FLAGS.SED, " & _
-            "USER_FLAGS.DESNUDO, " & _
-            "USER_FLAGS.BAN, " & _
-            "USER_FLAGS.NAVEGANDO, " & _
-            "USER_FLAGS.ENVENENADO, " & _
-            "USER_FLAGS.PARALIZADO, " & _
-            "USER_FLAGS.LAST_MAP, " & _
-            "USER_FLAGS.LAST_TAMED_PET, "
+            "UFLAG.MUERTO, " & _
+            "UFLAG.ESCONDIDO, " & _
+            "UFLAG.HAMBRE, " & _
+            "UFLAG.SED, " & _
+            "UFLAG.DESNUDO, " & _
+            "UFLAG.BAN, " & _
+            "UFLAG.NAVEGANDO, " & _
+            "UFLAG.ENVENENADO, " & _
+            "UFLAG.PARALIZADO, " & _
+            "UFLAG.LAST_MAP, " & _
+            "UFLAG.LAST_TAMED_PET, "
     Sql = Sql & _
-            "USER_ATTRIBUTES.STRENGHT, " & _
-            "USER_ATTRIBUTES.DEXERITY, " & _
-            "USER_ATTRIBUTES.INTELLIGENCE, " & _
-            "USER_ATTRIBUTES.CHARISM, " & _
-            "USER_ATTRIBUTES.HEALTH, "
+            "UATTR.STRENGHT, " & _
+            "UATTR.DEXERITY, " & _
+            "UATTR.INTELLIGENCE, " & _
+            "UATTR.CHARISM, " & _
+            "UATTR.HEALTH, "
     Sql = Sql & _
-            "USER_REPUTATION.ASSASIN, " & _
-            "USER_REPUTATION.BANDIT, " & _
-            "USER_REPUTATION.BOURGEOIS, " & _
-            "USER_REPUTATION.THIEF, " & _
-            "USER_REPUTATION.NOBLE, " & _
-            "USER_REPUTATION.RABBLE, "
+            "UREP.ASSASIN, " & _
+            "UREP.BANDIT, " & _
+            "UREP.BOURGEOIS, " & _
+            "UREP.THIEF, " & _
+            "UREP.NOBLE, " & _
+            "UREP.RABBLE, "
     Sql = Sql & _
-            "USER_FACTION.ARMY, " & _
-            "USER_FACTION.CHAOS, " & _
-            "USER_FACTION.CITY_KILLED, " & _
-            "USER_FACTION.CRI_KILLED, " & _
-            "USER_FACTION.CHAOS_ARMOUR_GIVEN, " & _
-            "USER_FACTION.ARMY_ARMOUR_GIVEN, " & _
-            "USER_FACTION.CHAOS_EXP_GIVEN, " & _
-            "USER_FACTION.ARMY_EXP_GIVEN, " & _
-            "USER_FACTION.CHAOS_REWARD_GIVEN, " & _
-            "USER_FACTION.ARMY_REWARD_GIVEN, " & _
-            "USER_FACTION.NUM_SIGNS, " & _
-            "USER_FACTION.SIGNING_LEVEL, " & _
-            "USER_FACTION.SIGNING_DATE, " & _
-            "USER_FACTION.SIGNING_KILLED, " & _
-            "USER_FACTION.NEXT_REWARD, " & _
-            "USER_FACTION.ROYAL_COUNCIL, " & _
-            "USER_FACTION.CHAOS_COUNCIL "
+            "UFACT.ARMY, " & _
+            "UFACT.CHAOS, " & _
+            "UFACT.CITY_KILLED, " & _
+            "UFACT.CRI_KILLED, " & _
+            "UFACT.CHAOS_ARMOUR_GIVEN, " & _
+            "UFACT.ARMY_ARMOUR_GIVEN, " & _
+            "UFACT.CHAOS_EXP_GIVEN, " & _
+            "UFACT.ARMY_EXP_GIVEN, " & _
+            "UFACT.CHAOS_REWARD_GIVEN, " & _
+            "UFACT.ARMY_REWARD_GIVEN, " & _
+            "UFACT.NUM_SIGNS, " & _
+            "UFACT.SIGNING_LEVEL, " & _
+            "UFACT.SIGNING_DATE, " & _
+            "UFACT.SIGNING_KILLED, " & _
+            "UFACT.NEXT_REWARD, " & _
+            "UFACT.ROYAL_COUNCIL, " & _
+            "UFACT.CHAOS_COUNCIL "
     Sql = Sql & _
-        "FROM " & _
-            "USER_INFO, " & _
-            "USER_STATS, " & _
-            "USER_FLAGS, " & _
-            "USER_ATTRIBUTES, " & _
-            "USER_REPUTATION, " & _
-            "USER_FACTION " & _
-        "WHERE UPPER(USER_INFO.NAME) = '" & UCase$(Name) & "' " & _
-            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_FLAGS.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_ATTRIBUTES.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_FACTION.ID_USER = USER_INFO.ID_USER "
-        
+            "FROM USER_INFO UINF " & _
+            "INNER JOIN USER_STATS USTAT " & _
+                "ON UINF.ID_USER = USTAT.ID_USER " & _
+            "INNER JOIN USER_FLAGS UFLAG " & _
+                "ON UINF.ID_USER = UFLAG.ID_USER " & _
+            "INNER JOIN USER_ATTRIBUTES UATTR " & _
+                "ON UINF.ID_USER = UATTR.ID_USER " & _
+            "INNER JOIN USER_REPUTATION UREP " & _
+                "ON UINF.ID_USER = UREP.ID_USER " & _
+            "INNER JOIN USER_FACTION UFACT " & _
+                "ON UINF.ID_USER = UFACT.ID_USER " & _
+            "WHERE UINF.NAME = '" & Name & "'"
+
+
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
     

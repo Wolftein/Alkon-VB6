@@ -974,7 +974,7 @@ On Error GoTo ErrHandler
             Password = CStr(.Fields("PASSWORD"))
             Banned = (CByte(.Fields("BANNED")) = 1)
             
-            GetCharInfo = True
+            GetCharInfoByCharId = True
         End If
     End With
   
