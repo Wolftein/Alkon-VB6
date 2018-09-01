@@ -946,6 +946,44 @@ ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
+Public Function GetCharInfoByCharId(ByRef userID As Long, _
+    ByRef Password As String, ByRef Banned As Boolean) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 29/08/2012
+'Last Modification: -
+'Get main user info from DB. Returns false if no user name matches.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_USER, " & _
+            "BANNED, " & _
+            "PASSWORD " & _
+        "FROM " & _
+            "USER_INFO " & _
+        "WHERE ID_USER = '" & userID & "' "
+        
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
+    
+    With rs
+        If Not .EOF Then
+            Password = CStr(.Fields("PASSWORD"))
+            Banned = (CByte(.Fields("BANNED")) = 1)
+            
+            GetCharInfo = True
+        End If
+    End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
+End Function
+
 Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
     ByRef Password As String, ByRef Banned As Boolean) As Boolean
 '***************************************************
@@ -964,7 +1002,7 @@ On Error GoTo ErrHandler
             "PASSWORD " & _
         "FROM " & _
             "USER_INFO " & _
-        "WHERE UPPER(NAME) = '" & UCase$(UserName) & "' "
+        "WHERE NAME = '" & UserName & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)

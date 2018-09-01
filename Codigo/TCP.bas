@@ -926,15 +926,11 @@ With UserList(UserIndex)
     '¿Existe el personaje?
     If Not IsNewChar Then
         
-#If USE_DB = 1 Then
         Dim PassDB As String
         Dim BannedDB As Boolean
         Dim userID As Long
         
         If Not GetCharInfo(Name, userID, PassDB, BannedDB) Then
-#Else
-        If Not PersonajeExiste(Name) Then
-#End If
             Call WriteErrorMsg(UserIndex, "El personaje no existe.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
