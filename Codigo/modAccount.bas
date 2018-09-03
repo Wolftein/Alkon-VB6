@@ -162,6 +162,8 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Agrega el personaje a la cuenta.
         If Account_AddChar(UserIndex, .AccountName, sName, nGender, nRace, nClass, nHead, nHome) Then
+            ' Now we are passing the .ID to the ConnectUser because that property is already filled with the right
+            ' id after the creation of the character.
             Call ConnectUser(UserIndex, sName, .ID, sName, False)
         End If
     End With
