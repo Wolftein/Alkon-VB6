@@ -294,8 +294,8 @@ With UserList(UserIndex)
     
     '¿Existe el personaje?
 #If USE_DB = 1 Then
-    Dim userID As Long
-    If GetCharInfo(Name, userID, "", False) Then
+    Dim UserId As Long
+    If GetCharInfo(Name, UserId, "", False) Then
 #Else
     If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
 #End If
@@ -860,7 +860,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, _
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserId As Long, _
                             ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
@@ -928,9 +928,8 @@ With UserList(UserIndex)
         
         Dim PassDB As String
         Dim BannedDB As Boolean
-        Dim userID As Long
         
-        If Not GetCharInfo(Name, userID, PassDB, BannedDB) Then
+        If Not GetCharInfoByCharId(UserId, PassDB, BannedDB) Then
             Call WriteErrorMsg(UserIndex, "El personaje no existe.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
@@ -943,11 +942,11 @@ With UserList(UserIndex)
             Dim sDesc As String
             Dim dEndDate As Date
             
-            Call GetBanDetails(userID, sAdminName, sDesc, dEndDate)
+            Call GetBanDetails(UserId, sAdminName, sDesc, dEndDate)
             
             If dEndDate <= Now And dEndDate > "0:00:00" Then
                 Call UnBan(Name, .Name)
-                Call AddPunishmentDB(userID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
+                Call AddPunishmentDB(UserId, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
             Else
                 Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
@@ -960,22 +959,7 @@ With UserList(UserIndex)
             
             
         End If
-        
-' Password checking is done when logging the account.
-#If ACCOUNTS = 0 Then
-        '¿Es el passwd valido?
-    #If USE_DB = 1 Then
-        If UCase$(Password) <> UCase$(PassDB) Then
-    #Else
-        If UCase$(Password) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
-    #End If
-            Call WriteErrorMsg(UserIndex, "Password incorrecto.")
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
-            Exit Function
-        End If
-#End If
-        
+                
         '¿Ya esta conectado el personaje?
         If CheckForSameName(Name) Then
             If UserList(NameIndex(Name)).Counters.Saliendo Then
@@ -1469,19 +1453,19 @@ On Error GoTo ErrHandler
   
 
 
-    Dim userID As Long
-    Call LoadUserInfoDB(UserIndex, Name, userID)
-    Call LoadUserBankDB(UserIndex, userID)
-    Call LoadUserSpellsDB(UserIndex, userID)
-    Call LoadUserSkillsDB(UserIndex, userID)
-    Call LoadUserPetsDB(UserIndex, userID)
+    Dim UserId As Long
+    Call LoadUserInfoDB(UserIndex, Name, UserId)
+    Call LoadUserBankDB(UserIndex, UserId)
+    Call LoadUserSpellsDB(UserIndex, UserId)
+    Call LoadUserSkillsDB(UserIndex, UserId)
+    Call LoadUserPetsDB(UserIndex, UserId)
     'Call LoadUserMessagesDB(UserIndex, userID)
-    Call LoadUserPassivesDB(UserIndex, userID)
+    Call LoadUserPassivesDB(UserIndex, UserId)
     
     ' Quests
-    Call LoadUserQuestInfoDB(UserIndex, userID)
-    Call LoadUserQuestInventoryDB(UserIndex, userID)
-    Call LoadUserQuestRecordDB(UserIndex, userID)
+    Call LoadUserQuestInfoDB(UserIndex, UserId)
+    Call LoadUserQuestInventoryDB(UserIndex, UserId)
+    Call LoadUserQuestRecordDB(UserIndex, UserId)
 
   
   Exit Sub

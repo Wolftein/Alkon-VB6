@@ -37,6 +37,9 @@ On Error GoTo ErrHandler
         "Password=" & GetVar(IniPath & "Server.ini", "DATABASE", "Password") & ";"
         
     Set conn = New ADODB.Connection
+    
+    conn.CursorLocation = adUseClient
+    
     conn.Open ConectionString
     
     ConnectDB = True
@@ -76,7 +79,7 @@ ErrHandler:
 End Function
 
 
-Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
+Public Function ExecuteSql(ByRef Sql As String, Optional ByRef affectedRecords As Long = 0) As ADODB.Recordset
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/06/2012
@@ -90,8 +93,8 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
     'Close #nfile
 On Error GoTo ErrHandler
   
-
-    Set ExecuteSql = conn.Execute(Sql)
+    'conn.CursorLocation = adUseClient
+    Set ExecuteSql = conn.Execute(Sql, affectedRecords)
   
   Exit Function
   

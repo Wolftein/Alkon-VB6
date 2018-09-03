@@ -103,7 +103,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionAppend de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionAppend de modSession.bas")
 End Function
 
 Private Function SessionExpired(ByVal nSessionId As Integer) As Boolean
@@ -120,7 +120,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionExpired de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionExpired de modSession.bas")
 End Function
 
 Private Function RandomString(cb As Integer) As String
@@ -145,7 +145,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RandomString de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomString de modSession.bas")
 End Function
 
 
@@ -169,7 +169,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGenerateRandomCode de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionGenerateRandomCode de modSession.bas")
 End Function
 
 Public Function SessionGetAccountCharName(ByVal nSessionId As Integer, ByVal nCharSlot As Integer) As String
@@ -185,7 +185,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountCharName de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountCharName de modSession.bas")
 End Function
 
 Public Function SessionGetAccountName(ByVal nSessionId As Integer) As String
@@ -201,7 +201,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountName de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountName de modSession.bas")
 End Function
 
 Public Function SessionGetAccountId(ByVal nSessionId) As Integer
@@ -212,7 +212,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountId de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountId de modSession.bas")
 End Function
 
 Private Function SessionGetAvailableSlot() As Integer
@@ -238,7 +238,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetAvailableSlot de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionGetAvailableSlot de modSession.bas")
 End Function
 
 Private Function SessionGetIDByToken(ByRef sToken As String) As Integer
@@ -269,7 +269,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetToken de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionGetToken de modSession.bas")
 End Function
 
 Public Function SessionIsValidToken(ByRef sToken As String, ByRef pnSessionID As Integer, ByRef sIp As String, ByRef sClientTempCode) As Boolean
@@ -300,7 +300,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionIsValidToken de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionIsValidToken de modSession.bas")
 End Function
 
 Private Function SessionPreviousID(ByRef sToken As String) As Integer
@@ -330,7 +330,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionPreviousID de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionPreviousID de modSession.bas")
 End Function
 
 Public Sub SessionRemove(ByVal nSessionId As Integer, Optional ByVal bExpired As Boolean = False)
@@ -365,7 +365,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SessionRemove de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SessionRemove de modSession.bas")
 End Sub
 
 Public Sub SessionRemoveAccountCharName(ByVal nSessionId, ByVal nCharSlot As Integer)
@@ -403,7 +403,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SessionRemoveAccountCharName de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SessionRemoveAccountCharName de modSession.bas")
 End Sub
 
 Public Sub SessionRemoveExpiredSessions()
@@ -428,7 +428,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SessionRemoveExpiredSessions de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SessionRemoveExpiredSessions de modSession.bas")
 End Sub
 
 Public Sub SessionSetAccountCharName(ByVal nSessionId As Integer, ByVal nCharSlot As Integer, _
@@ -450,5 +450,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SessionSetAccountCharName de modSession.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SessionSetAccountCharName de modSession.bas")
 End Sub

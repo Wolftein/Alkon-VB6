@@ -191,7 +191,7 @@ On Error GoTo ErrHandler
 
     Dim charList(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
     Call GetAccountCharacters(UserIndex, SessionGetAccountName(UserList(UserIndex).nSessionId), charList)
-    
+        
     'sUserName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
     If UBound(charList) < CharSlot Then
         ConnectChar = False
@@ -210,7 +210,7 @@ On Error GoTo ErrHandler
     'No hay personaje.
     If (LenB(sUserName) = 0) Then Exit Function
     
-    ConnectChar = ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
+    ConnectChar = ConnectUser(UserIndex, sUserName, charList(CharSlot).ID, sSpecialName, False)
   
   Exit Function
   
@@ -503,11 +503,11 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    Dim userID As Long
+    Dim UserId As Long
     Dim sPassword As String
     Dim isBanned As Boolean
     
-    Call GetCharInfo(charName, userID, sPassword, isBanned)
+    Call GetCharInfo(charName, UserId, sPassword, isBanned)
     
     
     ' Valid account answer?
@@ -525,7 +525,7 @@ On Error GoTo ErrHandler
     
     ' Exists?
 #If USE_DB = 1 Then
-    If userID = 0 Then
+    If UserId = 0 Then
 #Else
     If Not PersonajeExiste(charName) Then
 #End If
@@ -550,7 +550,7 @@ On Error GoTo ErrHandler
     ' Has guild?
     Dim GuildIndex As Integer
 #If USE_DB = 1 Then
-    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", userID))
+    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", UserId))
 #Else
     GuildIndex = Val(GetVar(CharPath & charName & ".chr", "GUILD", "GUILDINDEX"))
 #End If
@@ -562,7 +562,7 @@ On Error GoTo ErrHandler
                    
     ' Is Level 30 or more
     Dim CharLevel As Integer
-    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", userID))
+    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", UserId))
     If CharLevel > 30 Then
         sError = "No puedes borrar personajes nivel 30 a superiores."
         Exit Function
