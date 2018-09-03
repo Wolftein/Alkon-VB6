@@ -162,7 +162,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Agrega el personaje a la cuenta.
         If Account_AddChar(UserIndex, .AccountName, sName, nGender, nRace, nClass, nHead, nHome) Then
-            Call ConnectUser(UserIndex, sName, vbNullString, sName, False)
+            Call ConnectUser(UserIndex, sName, .ID, sName, False)
         End If
     End With
  
