@@ -189,16 +189,10 @@ On Error GoTo ErrHandler
     Dim sUserName As String
     Dim sSpecialName As String
 
-    Dim charList(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
-    Call GetAccountCharacters(UserIndex, SessionGetAccountName(UserList(UserIndex).nSessionId), charList)
-        
-    'sUserName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
-    If UBound(charList) < CharSlot Then
-        ConnectChar = False
-        Exit Function
-    End If
+    Dim SessionCharacter As SessionCharacter
+    SessionCharacter = SessionGetAccountCharacter(UserList(UserIndex).nSessionId, CharSlot)
     
-    sUserName = charList(CharSlot).Nick_Name
+    sUserName = SessionCharacter.charName
 
     If InStr(1, sUserName, vbNullChar) > 0 Then
         sSpecialName = ReadField(1, sUserName, Asc(vbNullChar))
@@ -210,7 +204,7 @@ On Error GoTo ErrHandler
     'No hay personaje.
     If (LenB(sUserName) = 0) Then Exit Function
     
-    ConnectChar = ConnectUser(UserIndex, sUserName, charList(CharSlot).ID, sSpecialName, False)
+    ConnectChar = ConnectUser(UserIndex, sUserName, SessionCharacter.charId, sSpecialName, False)
   
   Exit Function
   
@@ -449,8 +443,8 @@ On Error GoTo ErrHandler
         ' Make sure it's not an empty item.
         If (aCharactersData(Slot).Nick_Name <> vbNullString) Then
             ' Store character in session.
-            Call SessionSetAccountCharName(UserList(UserIndex).nSessionId, Slot, _
-                                           aCharactersData(Slot).Nick_Name)
+            Call SessionSetAccountCharacterData(UserList(UserIndex).nSessionId, Slot, _
+                                           aCharactersData(Slot).Nick_Name, aCharactersData(Slot).ID)
                                            
             ' Send character to client.
             Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), aCharactersData(Slot))
@@ -503,11 +497,11 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    Dim UserId As Long
+    Dim userID As Long
     Dim sPassword As String
     Dim isBanned As Boolean
     
-    Call GetCharInfo(charName, UserId, sPassword, isBanned)
+    Call GetCharInfo(charName, userID, sPassword, isBanned)
     
     
     ' Valid account answer?
@@ -525,7 +519,7 @@ On Error GoTo ErrHandler
     
     ' Exists?
 #If USE_DB = 1 Then
-    If UserId = 0 Then
+    If userID = 0 Then
 #Else
     If Not PersonajeExiste(charName) Then
 #End If
@@ -550,7 +544,7 @@ On Error GoTo ErrHandler
     ' Has guild?
     Dim GuildIndex As Integer
 #If USE_DB = 1 Then
-    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", UserId))
+    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", userID))
 #Else
     GuildIndex = Val(GetVar(CharPath & charName & ".chr", "GUILD", "GUILDINDEX"))
 #End If
@@ -562,7 +556,7 @@ On Error GoTo ErrHandler
                    
     ' Is Level 30 or more
     Dim CharLevel As Integer
-    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", UserId))
+    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", userID))
     If CharLevel > 30 Then
         sError = "No puedes borrar personajes nivel 30 a superiores."
         Exit Function
@@ -1087,8 +1081,8 @@ On Error GoTo ErrHandler
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
     
             If .Nick_Name <> vbNullString Then
-                Call SessionSetAccountCharName(UserList(nUserIndex).nSessionId, _
-                                               nSlot, .Nick_Name)
+                Call SessionSetAccountCharacterData(UserList(nUserIndex).nSessionId, _
+                                               nSlot, .Nick_Name, .ID)
             End If
         End With
     
