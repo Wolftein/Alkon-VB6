@@ -1,6 +1,6 @@
 Attribute VB_Name = "Declaraciones"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 Mï¿½rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "Declaraciones"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nï¿½mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'Cï¿½digo Postal 1900
+'Pablo Ignacio Mï¿½rquez
 
 Option Explicit
 
@@ -224,14 +224,14 @@ End Enum
 
 Public Enum eClass
     Mage = 1       'Mago
-    Cleric      'Clérigo
+    Cleric      'Clï¿½rigo
     Warrior     'Guerrero
     Assasin     'Asesino
-    Thief       'Ladrón
+    Thief       'Ladrï¿½n
     Bard        'Bardo
     Druid       'Druida
     Bandit      'Bandido
-    Paladin     'Paladín
+    Paladin     'Paladï¿½n
     Worker      'Trabajador
 End Enum
 
@@ -311,7 +311,7 @@ Public Const EARTH_ELEMENTAL_SPELL_INDEX As Integer = 28
 Public Const SLOTS_POR_FILA As Byte = 5
 
 Public Const PROB_ACUCHILLAR As Byte = 20
-Public Const DAÑO_ACUCHILLAR As Single = 0.2
+Public Const DAï¿½O_ACUCHILLAR As Single = 0.2
 
 Public Const MaxMascotasEntrenador As Byte = 7
 
@@ -336,7 +336,7 @@ Public Const TIEMPO_CARCEL_PIQUETE As Long = 10
 ' @param ZONASEGURA no se puede robar o pelear desde este trigger
 ' @param ANTIPIQUETE
 ' @param ZONAPELEA al pelear en este trigger no se caen las cosas y no cambia el estado de ciuda o crimi
-' @param ZONAOSCURA lo que haya en este trigger no será visible
+' @param ZONAOSCURA lo que haya en este trigger no serï¿½ visible
 ' @param CASA todo lo que tenga este trigger forma parte de una casa
 '
 Public Enum eTrigger
@@ -407,7 +407,7 @@ Public Const MAXUSERPASSIVES As Byte = 6
 
 ' TODO: Y ESTO ? LO CONOCE GD ?
 Public Const EsfuerzoTalarGeneral As Byte = 4
-Public Const EsfuerzoTalarLeñador As Byte = 2
+Public Const EsfuerzoTalarLeï¿½ador As Byte = 2
 
 Public Const EsfuerzoPescarPescador As Byte = 1
 Public Const EsfuerzoPescarGeneral As Byte = 3
@@ -419,7 +419,7 @@ Public Const FX_TELEPORT_INDEX As Integer = 1
 
 Public Const PORCENTAJE_MATERIALES_UPGRADE As Single = 0.85
 
-' La utilidad de esto es casi nula, sólo se revisa si fue a la cabeza...
+' La utilidad de esto es casi nula, sï¿½lo se revisa si fue a la cabeza...
 Public Enum PartesCuerpo
     bCabeza = 1
     bPiernaIzquierda = 2
@@ -437,7 +437,7 @@ Public Const MAX_VIDA_EDIT As Long = 30000
 Public Const MAX_PP_EDIT As Long = 100000
 Public Const MIN_PP_EDIT As Long = -100000
 
-Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo está disponible en tu bóveda."
+Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo estï¿½ disponible en tu bï¿½veda."
 Public Const TAG_USER_INVISIBLE As String = "[INVISIBLE]"
 Public Const TAG_CONSULT_MODE As String = "[CONSULTA]"
 
@@ -453,19 +453,19 @@ Public Const MinAtributos As Byte = 6
 Public Const LingoteHierro As Integer = 386
 Public Const LingotePlata As Integer = 387
 Public Const LingoteOro As Integer = 388
-Public Const Leña As Integer = 58
-Public Const LeñaElfica As Integer = 1006
+Public Const Leï¿½a As Integer = 58
+Public Const Leï¿½aElfica As Integer = 1006
 
 Public Const MAXNPCS As Integer = 10000
 Public Const MAXCHARS As Integer = 10000
 
-Public Const HACHA_LEÑADOR As Integer = 127
-Public Const HACHA_LEÑA_ELFICA As Integer = 1005
+Public Const HACHA_LEï¿½ADOR As Integer = 127
+Public Const HACHA_LEï¿½A_ELFICA As Integer = 1005
 Public Const PIQUETE_MINERO As Integer = 187
 
-Public Const HACHA_LEÑADOR_NEWBIE As Integer = 561
+Public Const HACHA_LEï¿½ADOR_NEWBIE As Integer = 561
 Public Const PIQUETE_MINERO_NEWBIE As Integer = 562
-Public Const CAÑA_PESCA_NEWBIE As Integer = 563
+Public Const CAï¿½A_PESCA_NEWBIE As Integer = 563
 Public Const SERRUCHO_CARPINTERO_NEWBIE As Integer = 564
 Public Const MARTILLO_HERRERO_NEWBIE As Integer = 565
 
@@ -481,7 +481,7 @@ Public Const MARTILLO_HERRERO As Integer = 389
 Public Const SERRUCHO_CARPINTERO As Integer = 198
 Public Const ObjArboles As Integer = 4
 Public Const RED_PESCA As Integer = 543
-Public Const CAÑA_PESCA As Integer = 138
+Public Const CAï¿½A_PESCA As Integer = 138
 
 Public Const NUM_FLECHA As Integer = 480
 Public Const NUM_FLECHA_UNO As Integer = 551
@@ -530,7 +530,7 @@ Public Const MAXSKILLPOINTS As Byte = 100
 ' Cantidad de Ciudades
 Public Const NUMCIUDADES As Byte = 6
 
-'Número de pjs por cuenta.
+'Nï¿½mero de pjs por cuenta.
 Public Const MAX_ACCOUNT_CHARS As Byte = 8
 
 ''
@@ -586,7 +586,7 @@ Public Enum eSkill
     Tacticas = 3
     Armas = 4
     Meditar = 5
-    Apuñalar = 6
+    Apuï¿½alar = 6
     Ocultarse = 7
     Supervivencia = 8
     Talar = 9
@@ -624,17 +624,17 @@ Public Const AumentoSTLadron As Byte = AumentoSTDef + 3
 Public Const AumentoSTMago As Byte = AumentoSTDef - 1
 Public Const AumentoSTTrabajador As Byte = AumentoSTDef + 25
 
-'Tamaño del mapa
+'Tamaï¿½o del mapa
 Public Const XMaxMapSize As Byte = 100
 Public Const XMinMapSize As Byte = 1
 Public Const YMaxMapSize As Byte = 100
 Public Const YMinMapSize As Byte = 1
 
-'Tamaño del tileset
+'Tamaï¿½o del tileset
 Public Const TileSizeX As Byte = 32
 Public Const TileSizeY As Byte = 32
 
-'Tamaño en Tiles de la pantalla de visualizacion
+'Tamaï¿½o en Tiles de la pantalla de visualizacion
 Public Const XWindow As Byte = 17
 Public Const YWindow As Byte = 13
 
@@ -650,7 +650,7 @@ Public Const SND_NIVEL As Byte = 6
 Public Const SND_USERMUERTE As Byte = 11
 Public Const SND_IMPACTO As Byte = 10
 Public Const SND_IMPACTO2 As Byte = 12
-Public Const SND_LEÑADOR As Byte = 13
+Public Const SND_LEï¿½ADOR As Byte = 13
 Public Const SND_FOGATA As Byte = 14
 Public Const SND_AVE As Byte = 21
 Public Const SND_AVE2 As Byte = 22
@@ -698,7 +698,7 @@ Public Enum eOBJType
     otForos = 10
     otPociones = 11
     otBebidas = 13
-    otLeña = 14
+    otLeï¿½a = 14
     otFogata = 15
     otESCUDO = 16
     otCASCO = 17
@@ -1006,7 +1006,7 @@ Public Type ObjData
     'Solo contenedores
     MaxItems As Integer
     Conte As Inventario
-    Apuñala As Byte
+    Apuï¿½ala As Byte
     Acuchilla As Byte
     
     Cupos As Byte 'Cupos que le da al clan al usarlo
@@ -1366,9 +1366,9 @@ Public Type ModClase
     AtaqueArmas As Double
     AtaqueProyectiles As Double
     AtaqueWrestling As Double
-    DañoArmas As Double
-    DañoProyectiles As Double
-    DañoWrestling As Double
+    Daï¿½oArmas As Double
+    Daï¿½oProyectiles As Double
+    Daï¿½oWrestling As Double
     Escudo As Double
 End Type
 
@@ -1598,10 +1598,10 @@ End Type
 'Flags
 Public Type UserFlags
     ForeverAlone As Byte 'Si ya hay un perosnaje de la cuenta conectado, no puede hablar con amigos :(.
-    Muerto As Byte '¿Esta muerto?
-    Escondido As Byte '¿Esta escondido?
+    Muerto As Byte 'ï¿½Esta muerto?
+    Escondido As Byte 'ï¿½Esta escondido?
     Comerciando As Integer   ' 4 Ops. 1) MAXNPCS +1 = Bank, 1) > 0 trading with npc, 3) < 0 trading with user, 4) = 0 no trading.
-    UserLogged As Boolean '¿Esta online?
+    UserLogged As Boolean 'ï¿½Esta online?
     Meditando As Boolean
     Descuento As String
     Hambre As Byte
@@ -1642,8 +1642,8 @@ Public Type UserFlags
     SeguroResu As Boolean
     
     DuracionEfecto As Long
-    TargetNPC As Integer ' Npc señalado por el usuario
-    TargetNpcTipo As eNPCType ' Tipo del npc señalado
+    TargetNPC As Integer ' Npc seï¿½alado por el usuario
+    TargetNpcTipo As eNPCType ' Tipo del npc seï¿½alado
     OwnedNpc As Integer ' Npc que le pertenece (no puede ser atacado)
     NpcInv As Integer
     
@@ -1652,9 +1652,9 @@ Public Type UserFlags
     Ban As Byte
     AdministrativeBan As Byte
     
-    TargetUser As Integer ' Usuario señalado
+    TargetUser As Integer ' Usuario seï¿½alado
     
-    TargetObj As Integer ' Obj señalado
+    TargetObj As Integer ' Obj seï¿½alado
     TargetObjMap As Integer
     TargetObjX As Integer
     TargetObjY As Integer
@@ -1719,7 +1719,7 @@ Public Type UserFlags
     CentinelaOK As Boolean
     
     lastMap As Integer
-    Traveling As Byte 'Travelin Band ¿?
+    Traveling As Byte 'Travelin Band ï¿½?
     
     CountQuestTime As Boolean
     ParalizedBy As String
@@ -2009,7 +2009,7 @@ Public Type NPCFlags
     Domable As Integer
     ItemToTame As Integer
     Respawn As Byte
-    NPCActive As Boolean '¿Esta vivo?
+    NPCActive As Boolean 'ï¿½Esta vivo?
     Follow As Boolean
     Faccion As Byte
     AtacaDoble As Byte
@@ -2637,13 +2637,13 @@ Public ClanPretoriano() As clsClanPretoriano
 Public Const MAX_DENOUNCES As Integer = 20
 
 'Mensajes de los NPCs enlistadores (Nobles):
-Public Const MENSAJE_REY_CAOS As String = "¿Esperabas pasar desapercibido, intruso? Los servidores del Demonio no son bienvenidos, ¡Guardias, a él!"
-Public Const MENSAJE_REY_CRIMINAL_NOENLISTABLE As String = "Tus pecados son grandes, pero aún así puedes redimirte. El pasado deja huellas, pero aún puedes limpiar tu alma."
-Public Const MENSAJE_REY_CRIMINAL_ENLISTABLE As String = "Limpia tu reputación y paga por los delitos cometidos. Un miembro de la Armada Real debe tener un comportamiento ejemplar."
+Public Const MENSAJE_REY_CAOS As String = "ï¿½Esperabas pasar desapercibido, intruso? Los servidores del Demonio no son bienvenidos, ï¿½Guardias, a ï¿½l!"
+Public Const MENSAJE_REY_CRIMINAL_NOENLISTABLE As String = "Tus pecados son grandes, pero aï¿½n asï¿½ puedes redimirte. El pasado deja huellas, pero aï¿½n puedes limpiar tu alma."
+Public Const MENSAJE_REY_CRIMINAL_ENLISTABLE As String = "Limpia tu reputaciï¿½n y paga por los delitos cometidos. Un miembro de la Armada Real debe tener un comportamiento ejemplar."
 
-Public Const MENSAJE_DEMONIO_REAL As String = "Lacayo de Tancredo, ve y dile a tu gente que nadie pisará estas tierras si no se arrodilla ante mi."
-Public Const MENSAJE_DEMONIO_CIUDADANO_NOENLISTABLE As String = "Tu indecisión te ha condenado a una vida sin sentido, aún tienes elección... Pero ten mucho cuidado, mis hordas nunca descansan."
-Public Const MENSAJE_DEMONIO_CIUDADANO_ENLISTABLE As String = "Siento el miedo por tus venas. Deja de ser escoria y únete a mis filas, sabrás que es el mejor camino."
+Public Const MENSAJE_DEMONIO_REAL As String = "Lacayo de Tancredo, ve y dile a tu gente que nadie pisarï¿½ estas tierras si no se arrodilla ante mi."
+Public Const MENSAJE_DEMONIO_CIUDADANO_NOENLISTABLE As String = "Tu indecisiï¿½n te ha condenado a una vida sin sentido, aï¿½n tienes elecciï¿½n... Pero ten mucho cuidado, mis hordas nunca descansan."
+Public Const MENSAJE_DEMONIO_CIUDADANO_ENLISTABLE As String = "Siento el miedo por tus venas. Deja de ser escoria y ï¿½nete a mis filas, sabrï¿½s que es el mejor camino."
 
 Public Administradores As clsIniManager
 
@@ -2651,7 +2651,7 @@ Public Const MIN_AMOUNT_LOG As Integer = 1000
 Public Const MIN_VALUE_LOG As Long = 50000
 Public Const MIN_GOLD_AMOUNT_LOG As Long = 10000
 
-'Modificador de defensa para armaduras de segunda jerarquía.
+'Modificador de defensa para armaduras de segunda jerarquï¿½a.
 Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
 
 Public AnimHogar(1 To 4) As Integer
@@ -2659,7 +2659,7 @@ Public AnimHogarNavegando(1 To 4) As Integer
 
 'Caracteres
 Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN            "
-Public Const CAR_ESPECIALES = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,:;()¡!¿?-_"
+Public Const CAR_ESPECIALES = "ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½.,:;()ï¿½!ï¿½?-_"
 Public Const CAR_ESPECIALES_CLANES = ".;,'"
 Public Const CAR_COMUNES_CLANES = "    "
 
@@ -2835,14 +2835,14 @@ Public Type tConstantesItems
     LingoteHierro As Integer
     LingotePlata As Integer
     LingoteOro As Integer
-    Leña As Integer
-    LeñaElfica As Integer
-    HachaLeñador As Integer
-    HachaLeñaElfica As Integer
+    Leï¿½a As Integer
+    Leï¿½aElfica As Integer
+    HachaLeï¿½ador As Integer
+    HachaLeï¿½aElfica As Integer
     PiqueteMinero As Integer
-    HachaLeñadorNW As Integer
+    HachaLeï¿½adorNW As Integer
     PiqueteMineroNW As Integer
-    CañaPescaNW As Integer
+    Caï¿½aPescaNW As Integer
     SerruchoCarpinteroNW As Integer
     MartilloHerreroNW As Integer
     Daga As Integer
@@ -2853,7 +2853,7 @@ Public Type tConstantesItems
     MartilloHerrero As Integer
     SerruchoCarpintero As Integer
     RedPesca As Integer
-    CañaPesca As Integer
+    Caï¿½aPesca As Integer
     Flecha As Integer
     Flecha1 As Integer
     Flecha2 As Integer
@@ -2886,7 +2886,7 @@ Public ConstantesHechizos As tConstantesHechizos
 
 Public Type tConstantesCombate
     ProbAcuchillar As Byte
-    DañoAcuchillar As Single
+    Daï¿½oAcuchillar As Single
     AssassinNpcStabChance As Byte
 End Type
 
@@ -2894,7 +2894,7 @@ Public ConstantesCombate As tConstantesCombate
 
 Public Type tConstantesTrabajo
     EsfuerzoTalarGeneral As Byte
-    EsfuerzoTalarLeñador As Byte
+    EsfuerzoTalarLeï¿½ador As Byte
     EsfuerzoPescarGeneral As Byte
     EsfuerzoPescarPescador As Byte
     EsfuerzoExcavarGeneral As Byte
@@ -2949,7 +2949,7 @@ Public Type tConstantesSonidos
     UserMuere As Integer
     Impacto As Integer
     Impacto2 As Integer
-    Leñador As Integer
+    Leï¿½ador As Integer
     Fogata As Integer
     Ave As Integer
     Ave2 As Integer

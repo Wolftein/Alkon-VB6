@@ -5,8 +5,12 @@ DELIMITER $$
 USE `aoserver_dev`$$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_loadchar`(in userName varchar(30))
 BEGIN
+   
+    -- Esto no debería ser necesario enviando el ID por param
+	SELECT `ID_USER` FROM USER_INFO WHERE NAME = userName LIMIT 1 INTO @userID;
+
 -- LoadUserInfoDB
-SELECT 
+	SELECT 
     UINF.ID_USER,
     UINF.NAME,
     UINF.GENDER,
@@ -112,7 +116,52 @@ FROM
         INNER JOIN
     USER_FACTION UFACT ON UINF.ID_USER = UFACT.ID_USER
 WHERE
-    UINF.NAME = userName; 
+    UINF.ID_USER = @userID;
+        
+    -- LoadUserBankDB    
+SELECT 
+    SLOT, OBJ_INDEX, AMOUNT
+FROM
+    USER_BANK
+WHERE
+    ID_USER = @userID;
+    
+    -- LoadUserSpellsDB
+SELECT 
+    SLOT, SPELL_INDEX
+FROM
+    USER_SPELLS
+WHERE
+    ID_USER = @userID;
+    
+  -- LoadUserSkillsDB  
+SELECT 
+    SKILL,
+    NATURAL_AMOUNT,
+    ASSIGNED_AMOUNT,
+    SKILL_EXP_NEXT_LEVEL,
+    SKILL_EXP
+FROM
+    USER_SKILLS
+WHERE
+    ID_USER = @userID;
+	
+    -- LoadUserPetsDB
+SELECT 
+    NUM_PET, NPC_INDEX, NPC_TYPE, NPC_LIFE
+FROM
+    USER_PETS
+WHERE
+    ID_USER = @userID;
+    
+   -- LoadUserPassivesDB 
+SELECT 
+    ID_PASSIVE, SLOT
+FROM
+    USER_PASSIVE_SPELLS
+WHERE
+    ID_USER = @userID;  
+    
 END$$
 
 DELIMITER ;
