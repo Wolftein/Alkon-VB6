@@ -297,8 +297,8 @@ With UserList(UserIndex)
     If GetCharInfo(Name, userID, "", False) Then
 
 #If USE_DB = 1 Then
-    Dim userID As Long
-    If GetCharInfo(Name, userID, "", False) Then
+    Dim UserID As Long
+    If GetCharInfo(Name, UserID, "", False) Then
 #Else
     If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
 #End If
@@ -857,7 +857,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal userID As Long, _
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserID As Long, _
                             ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
@@ -926,7 +926,7 @@ With UserList(UserIndex)
         Dim PassDB As String
         Dim BannedDB As Boolean
         
-        If Not GetCharInfoByCharId(userID, PassDB, BannedDB) Then
+        If Not GetCharInfoByCharId(UserID, PassDB, BannedDB) Then
             Call WriteErrorMsg(UserIndex, "El personaje no existe.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
@@ -939,11 +939,11 @@ With UserList(UserIndex)
             Dim sDesc As String
             Dim dEndDate As Date
             
-            Call GetBanDetails(userID, sAdminName, sDesc, dEndDate)
+            Call GetBanDetails(UserID, sAdminName, sDesc, dEndDate)
             
             If dEndDate <= Now And dEndDate > "0:00:00" Then
                 Call UnBan(Name, .Name)
-                Call AddPunishmentDB(userID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
+                Call AddPunishmentDB(UserID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
             Else
                 Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
@@ -1009,7 +1009,8 @@ With UserList(UserIndex)
         End If
     End If
     
-    Call LoadCharFromDB(UserIndex, Name)
+    'Now we have userId
+    Call LoadCharFromDB(UserIndex, UserID)
     
     'Carga la boveda de cuenta
     .flags.AccountBank = GetAccBankIndex(.accountId)
@@ -1440,51 +1441,34 @@ ErrHandler:
 End Sub
 
 #If USE_DB = 1 Then
-Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
+Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads char info from DB
+'
+'Author: IglorioN
+'Last Modification: 09/09/2018
+'Replaced multiple functions and query's with an stored procedure containing all of them.
 '***************************************************
 On Error GoTo ErrHandler
-  
-
-
-    Dim userID As Long
-    
-    Dim freq As Currency
-    Dim ret As Long
-    Dim started As Currency
-    Dim ended As Currency
             
-
-    ret = QueryPerformanceFrequency(freq)
-
-    ret = QueryPerformanceCounter(started)
-            
-
-'    Call LoadUserInfoDB(UserIndex, Name, userID)
-
+    Call LoadUserInfoDB(UserIndex, UserID)
+    '---REPLACED BY STORED PROCEDURE AND LoadUserInfoDB--
+    'Call LoadUserInfoDBOld(UserIndex, Name, userID)
+    'Call LoadUserBankDB(UserIndex, userID)
+    'Call LoadUserSpellsDB(UserIndex, userID)
+    'Call LoadUserSkillsDB(UserIndex, userID)
+    'Call LoadUserPetsDB(UserIndex, userID)
     
+    'Call LoadUserPassivesDB(UserIndex, userID)
     
-    
-    Call LoadUserInfoDBOld(UserIndex, Name, userID)
-    Call LoadUserBankDB(UserIndex, userID)
-    Call LoadUserSpellsDB(UserIndex, userID)
-    Call LoadUserSkillsDB(UserIndex, userID)
-    Call LoadUserPetsDB(UserIndex, userID)
     ' Call LoadUserMessagesDB(UserIndex, userID)
-    Call LoadUserPassivesDB(UserIndex, userID)
-    
-    ret = QueryPerformanceCounter(ended)
-    Call LogError("LoadUserInfoDB execution time: " & CalculateExecutionTime(started, ended, freq) & "ms")
-
     
     ' Quests
-    Call LoadUserQuestInfoDB(UserIndex, userID)
-    Call LoadUserQuestInventoryDB(UserIndex, userID)
-    Call LoadUserQuestRecordDB(UserIndex, userID)
-
+    Call LoadUserQuestInfoDB(UserIndex, UserID)
+    Call LoadUserQuestInventoryDB(UserIndex, UserID)
+    Call LoadUserQuestRecordDB(UserIndex, UserID)
   
   Exit Sub
   

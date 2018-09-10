@@ -3,12 +3,12 @@ DROP procedure IF EXISTS `sp_loadchar`;
 
 DELIMITER $$
 USE `aoserver_dev`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_loadchar`(in userName varchar(30))
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_loadchar`(in userID int)
 BEGIN
-   
-    -- Esto no debería ser necesario enviando el ID por param
-	SELECT `ID_USER` FROM USER_INFO WHERE NAME = userName LIMIT 1 INTO @userID;
 
+-- IglorioN - 09/09/2018
+-- Selects all user data from DB and return in different recordsets
+   
 -- LoadUserInfoDB
 	SELECT 
     UINF.ID_USER,
@@ -116,7 +116,7 @@ FROM
         INNER JOIN
     USER_FACTION UFACT ON UINF.ID_USER = UFACT.ID_USER
 WHERE
-    UINF.ID_USER = @userID;
+    UINF.ID_USER = userID;
         
     -- LoadUserBankDB    
 SELECT 
@@ -124,7 +124,7 @@ SELECT
 FROM
     USER_BANK
 WHERE
-    ID_USER = @userID;
+    ID_USER = userID;
     
     -- LoadUserSpellsDB
 SELECT 
@@ -132,7 +132,7 @@ SELECT
 FROM
     USER_SPELLS
 WHERE
-    ID_USER = @userID;
+    ID_USER = userID;
     
   -- LoadUserSkillsDB  
 SELECT 
@@ -144,7 +144,7 @@ SELECT
 FROM
     USER_SKILLS
 WHERE
-    ID_USER = @userID;
+    ID_USER = userID;
 	
     -- LoadUserPetsDB
 SELECT 
@@ -152,7 +152,7 @@ SELECT
 FROM
     USER_PETS
 WHERE
-    ID_USER = @userID;
+    ID_USER = userID;
     
    -- LoadUserPassivesDB 
 SELECT 
@@ -160,7 +160,7 @@ SELECT
 FROM
     USER_PASSIVE_SPELLS
 WHERE
-    ID_USER = @userID;  
+    ID_USER = userID;  
     
 END$$
 
