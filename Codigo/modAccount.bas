@@ -690,7 +690,9 @@ Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName
 '18/06/2014: D'Artagnan - Optional password checking.
 '***************************************************
 On Error GoTo ErrHandler
-  
+
+    Dim CurrentPassword As String
+    Dim AccountData As tAccountData
 
     ' Valid name?
     AccountName = Trim$(AccountName)
@@ -706,51 +708,20 @@ On Error GoTo ErrHandler
     End If
 
     ' Exists?
-    Dim CurrentPassword As String
-    Dim Banned As Byte
+    AccountData = GetAccount(AccountName)
     
-#If USE_DB = 1 Then
-    Dim iStatus As Integer
-    accountId = GetAccountID(AccountName, CurrentPassword, , , , iStatus)
-    If accountId <> 0 Then
-        Banned = CByte(IIf(iStatus = eAccountStatus.Banned, 1, 0))
-    Else
-#Else
-    If FileExist(AccountName) Then
-        CurrentPassword = GetAccountPassword(AccountName, accountId)
-        Banned = GetAccountBanned(AccountName)
-    Else
-#End If
+    If AccountData.ID <= 0 Or AccountData.Password <> sPassword Then
         sError = "Los datos ingresados son incorrectos. Por favor, verifique el nombre de cuenta y " & _
                  "su clave de acceso e intente nuevamente."
         Exit Function
     End If
-    
-    ' Valid Password?
-    If bCheckPassword Then
-        sPassword = Trim$(sPassword)
-        If (sPassword = vbNullString) Or CurrentPassword <> sPassword Then
-            sError = "Los datos ingresados son incorrectos. Por favor, verifique el nombre de cuenta y " & _
-                     "su clave de acceso e intente nuevamente."
-            Exit Function
-        End If
-    End If
-    
+        
     ' Banned?
-    If Banned = 1 Then
+    If AccountData.Status = eAccountStatus.Banned Then
         sError = "La cuenta está baneada."
         Exit Function
     End If
-    
-    'If bCheckPassword Then
-    '    If Not AccountIsPremium(accountId) Then
-    '        If GetUsersCount(False) >= MaxUsers Then
-    '            sError = "El servidor ha alcanzado el límite de jugadores. Por favor intente más tarde."
-    '            Exit Function
-    '        End If
-    '    End If
-    'End If
-    
+
     AccountLogin_Validate = True
                
   
@@ -937,6 +908,76 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountBanned de modAccount.bas")
 End Function
+
+Public Function GetAccount(ByRef AccountName As String) As tAccountData
+On Error GoTo ErrHandler:
+    
+    Dim strQuery As String
+    Dim rsQuery As Recordset
+    Dim AccountData As tAccountData
+    
+    strQuery = "SELECT " & _
+        "ID_ACCOUNT, " & _
+        "NAME, " & _
+        "EMAIL, " & _
+        "PASSWORD, " & _
+        "ANSWER AS TOKEN, " & _
+        "ACTIVATION_CODE, " & _
+        "STATUS, " & _
+        "BAN_DETAIL, " & _
+        "CREATION_DATE, " & _
+        "CREATION_TIME, " & _
+        "PROFILE_NAME, " & _
+        "BANK_GOLD, " & _
+        "BANK_PASSWORD " & _
+    "FROM account_info " & _
+    "WHERE NAME = '" & AccountName & "'"
+    
+    
+    Set rsQuery = ExecuteSql(strQuery)
+    
+    If rsQuery.RecordCount <= 0 Then
+        Exit Function
+    End If
+        
+    With AccountData
+        .ID = rsQuery.Fields("ID_ACCOUNT")
+        .Name = rsQuery.Fields("NAME")
+        .Email = rsQuery.Fields("EMAIL")
+        .Password = rsQuery.Fields("PASSWORD")
+        .Token = rsQuery.Fields("TOKEN")
+        .ActivationCode = rsQuery.Fields("ACTIVATION_CODE")
+        .Status = CByte(rsQuery.Fields("STATUS"))
+        .BanDetail = rsQuery.Fields("BAN_DETAIL")
+        .CreationDate = GetNormalizedDate(rsQuery.Fields("CREATION_DATE"), rsQuery.Fields("CREATION_TIME"))
+        
+        If Not IsNull(rsQuery.Fields("PROFILE_NAME")) Then
+            .ProfileName = rsQuery.Fields("PROFILE_NAME")
+        End If
+        
+        .BankGold = CLng(rsQuery.Fields("BANK_GOLD"))
+        .BankPassword = rsQuery.Fields("BANK_PASSWORD")
+    End With
+    
+    GetAccount = AccountData
+        
+    Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccount de modAccount.bas")
+    
+End Function
+
+Private Function GetNormalizedDate(ByRef datePart As String, ByRef timePart As String) As String
+    
+    timePart = Replace$(timePart, "a.m.", "AM")
+    timePart = Replace$(timePart, "p.m.", "PM")
+    
+    GetNormalizedDate = datePart & " " & timePart
+    
+End Function
+
+
 
 Public Function GetAccountIDByUserID(ByVal nUserID As Long) As Long
 '***************************************************

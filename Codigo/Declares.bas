@@ -1837,6 +1837,21 @@ Public Type tPet
     IsInvoked As Boolean
 End Type
 
+Public Type tAccountData
+    ID As Long
+    Name As String
+    Email As String
+    Password As String
+    Token As String
+    ActivationCode As String
+    Status As Byte
+    BanDetail As String
+    CreationDate As String
+    ProfileName As String
+    BankGold As Long
+    BankPassword As String
+End Type
+
 'Tipo de los Usuarios
 Public Type User
     Name As String
@@ -1853,8 +1868,8 @@ Public Type User
     Amigo() As tFriend
     ProfileName As String
     
-    AccountName As String
-    accountId As Long
+    accountName As String
+    AccountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String
@@ -2982,3 +2997,22 @@ Public Enum ClientPresentEffects
     BossAppears = 0
     ENUMSIZE
 End Enum
+
+
+
+'''' QPT
+
+Public Declare Function QueryPerformanceFrequency Lib "kernel32" (lpFrequency As Currency) As Long
+            
+Public Declare Function QueryPerformanceCounter Lib "kernel32" (lpPerformanceCount As Currency) As Long
+
+
+Public Function CalculateExecutionTime(ByVal started As Currency, ByVal ended As Currency, ByVal frequency As Currency) As Long
+    CalculateExecutionTime = (ended - started) * 1000 / frequency
+End Function
+
+
+'''' END QPT
+
+
+
