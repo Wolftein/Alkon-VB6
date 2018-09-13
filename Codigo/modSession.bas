@@ -100,7 +100,6 @@ On Error GoTo ErrHandler
         .ClientTempCode = ClientTempCode
         .nAccountID = nAccountID
         .sAccountName = sAccountName
-        
     End With
     
     psToken = sToken

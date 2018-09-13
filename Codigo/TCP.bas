@@ -293,12 +293,9 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
-#If USE_DB = 1 Then
-    Dim UserId As Long
-    If GetCharInfo(Name, UserId, "", False) Then
-#Else
-    If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
-#End If
+    Dim userID As Long
+    If GetCharInfo(Name, userID, "", False) Then
+
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
         Exit Function
     End If
@@ -546,13 +543,7 @@ End With
     'Valores Default de facciones al Activar nuevo usuario
     Call ResetFacciones(UserIndex)
 
-#If USE_DB = 1 Then
     Call SaveUserDB(UserIndex, True, True, Password)
-#Else
-    Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", Password) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
-    Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
-#End If
-
   
   Exit Sub
   
@@ -860,7 +851,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserId As Long, _
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal userID As Long, _
                             ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
@@ -929,7 +920,7 @@ With UserList(UserIndex)
         Dim PassDB As String
         Dim BannedDB As Boolean
         
-        If Not GetCharInfoByCharId(UserId, PassDB, BannedDB) Then
+        If Not GetCharInfoByCharId(userID, PassDB, BannedDB) Then
             Call WriteErrorMsg(UserIndex, "El personaje no existe.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
@@ -942,11 +933,11 @@ With UserList(UserIndex)
             Dim sDesc As String
             Dim dEndDate As Date
             
-            Call GetBanDetails(UserId, sAdminName, sDesc, dEndDate)
+            Call GetBanDetails(userID, sAdminName, sDesc, dEndDate)
             
             If dEndDate <= Now And dEndDate > "0:00:00" Then
                 Call UnBan(Name, .Name)
-                Call AddPunishmentDB(UserId, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
+                Call AddPunishmentDB(userID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
             Else
                 Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
@@ -1453,19 +1444,19 @@ On Error GoTo ErrHandler
   
 
 
-    Dim UserId As Long
-    Call LoadUserInfoDB(UserIndex, Name, UserId)
-    Call LoadUserBankDB(UserIndex, UserId)
-    Call LoadUserSpellsDB(UserIndex, UserId)
-    Call LoadUserSkillsDB(UserIndex, UserId)
-    Call LoadUserPetsDB(UserIndex, UserId)
+    Dim userID As Long
+    Call LoadUserInfoDB(UserIndex, Name, userID)
+    Call LoadUserBankDB(UserIndex, userID)
+    Call LoadUserSpellsDB(UserIndex, userID)
+    Call LoadUserSkillsDB(UserIndex, userID)
+    Call LoadUserPetsDB(UserIndex, userID)
     'Call LoadUserMessagesDB(UserIndex, userID)
-    Call LoadUserPassivesDB(UserIndex, UserId)
+    Call LoadUserPassivesDB(UserIndex, userID)
     
     ' Quests
-    Call LoadUserQuestInfoDB(UserIndex, UserId)
-    Call LoadUserQuestInventoryDB(UserIndex, UserId)
-    Call LoadUserQuestRecordDB(UserIndex, UserId)
+    Call LoadUserQuestInfoDB(UserIndex, userID)
+    Call LoadUserQuestInventoryDB(UserIndex, userID)
+    Call LoadUserQuestRecordDB(UserIndex, userID)
 
   
   Exit Sub

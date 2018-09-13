@@ -10557,7 +10557,7 @@ On Error GoTo ErrHandler
                         
                     Case eEditOptions.eo_addGold
                     
-                        Dim bankGold As Long
+                        Dim BankGold As Long
                         
                         If Abs(Arg1) > MAX_ORO_EDIT Then
                             Call WriteConsoleMsg(UserIndex, "No está permitido utilizar valores mayores a " & MAX_ORO_EDIT & ".", FontTypeNames.FONTTYPE_INFO)
@@ -10569,8 +10569,8 @@ On Error GoTo ErrHandler
                                 
                                 Call UpdateCharData("USER_STATS", "ORO_BANCO", userID, sConditionValue, False)
 #Else
-                                bankGold = GetVar(CharPath & UserName & ".chr", "STATS", "BANCO")
-                                Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(bankGold + Val(Arg1) <= 0, 0, bankGold + Val(Arg1)))
+                                BankGold = GetVar(CharPath & UserName & ".chr", "STATS", "BANCO")
+                                Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(BankGold + Val(Arg1) <= 0, 0, BankGold + Val(Arg1)))
 #End If
                                 Call WriteConsoleMsg(UserIndex, "Se le ha agregado " & Arg1 & " monedas de oro a " & UserName & ".", FONTTYPE_TALK)
                             Else
@@ -23333,7 +23333,7 @@ On Error GoTo ErrHandler
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
         If AccountUpdateFromSession(UserIndex, sessionToken) Then
-            Call modAccount.AccountChar_Delete(UserIndex, .AccountName, CharSlot, accToken)
+            Call modAccount.AccountChar_Delete(UserIndex, .AccountId, CharSlot, accToken)
         End If
     End With
  
@@ -23396,11 +23396,11 @@ On Error GoTo ErrHandler
     ' Account exists?
     Dim sSecretQuestion As String
     Dim sSecretAnswer As String
-    Dim accountId As Long
+    Dim AccountId As Long
     
-    accountId = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
-    If accountId <> 0 Then
-        UserList(UserIndex).accountId = accountId
+    AccountId = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
+    If AccountId <> 0 Then
+        UserList(UserIndex).AccountId = AccountId
     
         'Call WriteAccountQuestion(UserIndex, sSecretQuestion)
         UserList(UserIndex).AccountName = AccountName
@@ -23421,7 +23421,7 @@ On Error GoTo ErrHandler
         
         ' Update Password
     '#If USE_DB = 1 Then
-        Call UpdateAccountPassword(UserList(UserIndex).accountId, CStr(NewPass), False)
+        Call UpdateAccountPassword(UserList(UserIndex).AccountId, CStr(NewPass), False)
     '#Else
     '            WriteVar GetAccountPath & UserList(UserIndex).AccountName & ".cuenta", "INIT", "Password", CStr(s_Code)
     '#End If
@@ -23507,7 +23507,7 @@ On Error GoTo ErrHandler
             
             ' Must match.
             If sCurrentPassword = sCurrentPasswordInput Then
-                Call UpdateAccountPassword(.accountId, sNewPassword, True)
+                Call UpdateAccountPassword(.AccountId, sNewPassword, True)
                 Call WriteErrorMsg(UserIndex, "La contraseña ha sido cambiada con éxito.")
                 Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
             Else
@@ -24753,7 +24753,7 @@ Private Sub HandleAccBankChangePass(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     Dim Pass As String
-    Dim Token As String
+    Dim token As String
     
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
@@ -24763,13 +24763,13 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call .ReadByte
         
-        Token = .ReadASCIIString()
+        token = .ReadASCIIString()
         Pass = .ReadASCIIString()
         
         ' Copy buffer back to its original queue
         Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
                     
-        Call ChangeAccBankPass(UserIndex, Token, Pass)
+        Call ChangeAccBankPass(UserIndex, token, Pass)
     End With
   
   Exit Sub
@@ -25458,7 +25458,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
 
-        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) Then
+        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).AccountId) Then
             Call WriteConsoleMsg(UserIndex, "El nombre de perfil ingresado es inválido o ya está siendo utilizado por otro usuario.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
