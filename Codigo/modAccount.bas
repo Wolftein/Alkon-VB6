@@ -242,22 +242,48 @@ On Error GoTo ErrHandler
         Call TCP.CloseSocket(UserIndex)
     End If
     
+    
+     Dim freq As Currency
+            Dim ret As Long
+            Dim started As Currency
+            Dim ended As Currency
+            
+            ret = QueryPerformanceFrequency(freq)
+            ret = QueryPerformanceCounter(started)
+            
+      
+
+    'IglorioN 2018-09-15: Replaced the delete iteration with a stored procedure for better performance and single DB connection.
     ' Tables which contain user information.
-    sUserInfoTables = "account_char_share, guild_member, guild_request, guild_votation, statictics, " & _
+    'sUserInfoTables = "account_char_share, guild_member, guild_request, guild_votation, statictics, " & _
                       "user_attributes, user_bank, user_ban_detail, user_faction, USER_FLAGS, " & _
                       "user_guild_petitions_record, user_guild_record, user_info, " & _
                       "user_inventory, user_messages, user_pets, user_polls, user_punishment, " & _
                       "user_quest_info, user_quest_inventory, user_quest_record, user_reputation, " & _
                       "user_skills, user_spells, user_stats"
+                      
+                      
     
     ' Store them in a new array.
-    asUserInfoTables = Split(UCase$(sUserInfoTables), ", ")
+    'asUserInfoTables = Split(UCase$(sUserInfoTables), ", ")
     
 
 
-    For I = 0 To UBound(asUserInfoTables)
-        Call ExecuteSql("DELETE FROM " & asUserInfoTables(I) & " WHERE ID_USER=" & nUserID)
-    Next I
+    'For I = 0 To UBound(asUserInfoTables)
+        'Call ExecuteSql("DELETE FROM " & asUserInfoTables(I) & " WHERE ID_USER=" & nUserID)
+    'Next I
+    
+    Dim Cmd As ADODB.Command
+    Set Cmd = New ADODB.Command
+    
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_deletechar"
+    
+    Cmd.Parameters.Append Cmd.CreateParameter("userID", adInteger, adParamInput, 1, nUserID)
+    
+    Call ExecuteSqlCommand(Cmd)
+    
+    Set Cmd = Nothing
     
     ' Remove character from session.
     Call SessionRemoveAccountCharName(UserList(UserIndex).nSessionId, CharSlot)

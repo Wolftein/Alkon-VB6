@@ -734,6 +734,11 @@ On Error GoTo ErrHandler
             rs.MoveNext
         Wend
     End With
+    
+    rs.Close
+    Set rs = Nothing
+    Set Cmd = Nothing
+    
   
   Exit Sub
   
@@ -741,7 +746,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserInfoDB de modDB_CharLoad.bas")
 End Sub
 
-Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012

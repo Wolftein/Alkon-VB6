@@ -586,7 +586,7 @@ Public Enum eSkill
     Tacticas = 3
     Armas = 4
     Meditar = 5
-    Apuï¿½alar = 6
+    Apuñalar = 6
     Ocultarse = 7
     Supervivencia = 8
     Talar = 9
@@ -698,7 +698,7 @@ Public Enum eOBJType
     otForos = 10
     otPociones = 11
     otBebidas = 13
-    otLeï¿½a = 14
+    otLeña = 14
     otFogata = 15
     otESCUDO = 16
     otCASCO = 17
@@ -1006,7 +1006,7 @@ Public Type ObjData
     'Solo contenedores
     MaxItems As Integer
     Conte As Inventario
-    Apuï¿½ala As Byte
+    Apuñala As Byte
     Acuchilla As Byte
     
     Cupos As Byte 'Cupos que le da al clan al usarlo
@@ -1366,9 +1366,9 @@ Public Type ModClase
     AtaqueArmas As Double
     AtaqueProyectiles As Double
     AtaqueWrestling As Double
-    Daï¿½oArmas As Double
-    Daï¿½oProyectiles As Double
-    Daï¿½oWrestling As Double
+    DañoArmas As Double
+    DañoProyectiles As Double
+    DañoWrestling As Double
     Escudo As Double
 End Type
 
@@ -1868,8 +1868,8 @@ Public Type User
     Amigo() As tFriend
     ProfileName As String
     
-    accountName As String
-    AccountId As Long
+    AccountName As String
+    accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String
@@ -2835,14 +2835,14 @@ Public Type tConstantesItems
     LingoteHierro As Integer
     LingotePlata As Integer
     LingoteOro As Integer
-    Leï¿½a As Integer
-    Leï¿½aElfica As Integer
-    HachaLeï¿½ador As Integer
-    HachaLeï¿½aElfica As Integer
+    Leña As Integer
+    LeñaElfica As Integer
+    HachaLeñador As Integer
+    HachaLeñaElfica As Integer
     PiqueteMinero As Integer
-    HachaLeï¿½adorNW As Integer
+    HachaLeñadorNW As Integer
     PiqueteMineroNW As Integer
-    Caï¿½aPescaNW As Integer
+    CañaPescaNW As Integer
     SerruchoCarpinteroNW As Integer
     MartilloHerreroNW As Integer
     Daga As Integer
@@ -2853,7 +2853,7 @@ Public Type tConstantesItems
     MartilloHerrero As Integer
     SerruchoCarpintero As Integer
     RedPesca As Integer
-    Caï¿½aPesca As Integer
+    CañaPesca As Integer
     Flecha As Integer
     Flecha1 As Integer
     Flecha2 As Integer
@@ -2886,7 +2886,7 @@ Public ConstantesHechizos As tConstantesHechizos
 
 Public Type tConstantesCombate
     ProbAcuchillar As Byte
-    Daï¿½oAcuchillar As Single
+    DañoAcuchillar As Single
     AssassinNpcStabChance As Byte
 End Type
 
@@ -2894,7 +2894,7 @@ Public ConstantesCombate As tConstantesCombate
 
 Public Type tConstantesTrabajo
     EsfuerzoTalarGeneral As Byte
-    EsfuerzoTalarLeï¿½ador As Byte
+    EsfuerzoTalarLeñador As Byte
     EsfuerzoPescarGeneral As Byte
     EsfuerzoPescarPescador As Byte
     EsfuerzoExcavarGeneral As Byte
@@ -2949,7 +2949,7 @@ Public Type tConstantesSonidos
     UserMuere As Integer
     Impacto As Integer
     Impacto2 As Integer
-    Leï¿½ador As Integer
+    Leñador As Integer
     Fogata As Integer
     Ave As Integer
     Ave2 As Integer
