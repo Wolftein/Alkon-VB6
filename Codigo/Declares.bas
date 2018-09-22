@@ -1,6 +1,6 @@
 Attribute VB_Name = "Declaraciones"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 M�rquez Pablo Ignacio
+'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "Declaraciones"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n�mero 983 piso 7 dto A
+'Calle 3 número 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'C�digo Postal 1900
-'Pablo Ignacio M�rquez
+'Código Postal 1900
+'Pablo Ignacio Márquez
 
 Option Explicit
 
@@ -224,14 +224,14 @@ End Enum
 
 Public Enum eClass
     Mage = 1       'Mago
-    Cleric      'Cl�rigo
+    Cleric      'Clérigo
     Warrior     'Guerrero
     Assasin     'Asesino
     Thief       'Ladr�n
     Bard        'Bardo
     Druid       'Druida
     Bandit      'Bandido
-    Paladin     'Palad�n
+    Paladin     'Paladín
     Worker      'Trabajador
 End Enum
 
@@ -311,7 +311,7 @@ Public Const EARTH_ELEMENTAL_SPELL_INDEX As Integer = 28
 Public Const SLOTS_POR_FILA As Byte = 5
 
 Public Const PROB_ACUCHILLAR As Byte = 20
-Public Const DA�O_ACUCHILLAR As Single = 0.2
+Public Const DAÑO_ACUCHILLAR As Single = 0.2
 
 Public Const MaxMascotasEntrenador As Byte = 7
 
@@ -407,7 +407,7 @@ Public Const MAXUSERPASSIVES As Byte = 6
 
 ' TODO: Y ESTO ? LO CONOCE GD ?
 Public Const EsfuerzoTalarGeneral As Byte = 4
-Public Const EsfuerzoTalarLe�ador As Byte = 2
+Public Const EsfuerzoTalarLeñador As Byte = 2
 
 Public Const EsfuerzoPescarPescador As Byte = 1
 Public Const EsfuerzoPescarGeneral As Byte = 3
@@ -419,7 +419,7 @@ Public Const FX_TELEPORT_INDEX As Integer = 1
 
 Public Const PORCENTAJE_MATERIALES_UPGRADE As Single = 0.85
 
-' La utilidad de esto es casi nula, s�lo se revisa si fue a la cabeza...
+' La utilidad de esto es casi nula, sólo se revisa si fue a la cabeza...
 Public Enum PartesCuerpo
     bCabeza = 1
     bPiernaIzquierda = 2
@@ -437,7 +437,7 @@ Public Const MAX_VIDA_EDIT As Long = 30000
 Public Const MAX_PP_EDIT As Long = 100000
 Public Const MIN_PP_EDIT As Long = -100000
 
-Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo est� disponible en tu b�veda."
+Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo está disponible en tu bóveda."
 Public Const TAG_USER_INVISIBLE As String = "[INVISIBLE]"
 Public Const TAG_CONSULT_MODE As String = "[CONSULTA]"
 
@@ -453,19 +453,19 @@ Public Const MinAtributos As Byte = 6
 Public Const LingoteHierro As Integer = 386
 Public Const LingotePlata As Integer = 387
 Public Const LingoteOro As Integer = 388
-Public Const Le�a As Integer = 58
-Public Const Le�aElfica As Integer = 1006
+Public Const Leña As Integer = 58
+Public Const LeñaElfica As Integer = 1006
 
 Public Const MAXNPCS As Integer = 10000
 Public Const MAXCHARS As Integer = 10000
 
-Public Const HACHA_LE�ADOR As Integer = 127
-Public Const HACHA_LE�A_ELFICA As Integer = 1005
+Public Const HACHA_LEÑADOR As Integer = 127
+Public Const HACHA_LEÑA_ELFICA As Integer = 1005
 Public Const PIQUETE_MINERO As Integer = 187
 
-Public Const HACHA_LE�ADOR_NEWBIE As Integer = 561
+Public Const HACHA_LEÑADOR_NEWBIE As Integer = 561
 Public Const PIQUETE_MINERO_NEWBIE As Integer = 562
-Public Const CA�A_PESCA_NEWBIE As Integer = 563
+Public Const CAÑA_PESCA_NEWBIE As Integer = 563
 Public Const SERRUCHO_CARPINTERO_NEWBIE As Integer = 564
 Public Const MARTILLO_HERRERO_NEWBIE As Integer = 565
 
@@ -481,7 +481,7 @@ Public Const MARTILLO_HERRERO As Integer = 389
 Public Const SERRUCHO_CARPINTERO As Integer = 198
 Public Const ObjArboles As Integer = 4
 Public Const RED_PESCA As Integer = 543
-Public Const CA�A_PESCA As Integer = 138
+Public Const CAÑA_PESCA As Integer = 138
 
 Public Const NUM_FLECHA As Integer = 480
 Public Const NUM_FLECHA_UNO As Integer = 551
@@ -530,7 +530,7 @@ Public Const MAXSKILLPOINTS As Byte = 100
 ' Cantidad de Ciudades
 Public Const NUMCIUDADES As Byte = 6
 
-'N�mero de pjs por cuenta.
+'número de pjs por cuenta.
 Public Const MAX_ACCOUNT_CHARS As Byte = 8
 
 ''
@@ -624,17 +624,17 @@ Public Const AumentoSTLadron As Byte = AumentoSTDef + 3
 Public Const AumentoSTMago As Byte = AumentoSTDef - 1
 Public Const AumentoSTTrabajador As Byte = AumentoSTDef + 25
 
-'Tama�o del mapa
+'Tamaño del mapa
 Public Const XMaxMapSize As Byte = 100
 Public Const XMinMapSize As Byte = 1
 Public Const YMaxMapSize As Byte = 100
 Public Const YMinMapSize As Byte = 1
 
-'Tama�o del tileset
+'Tamaño del tileset
 Public Const TileSizeX As Byte = 32
 Public Const TileSizeY As Byte = 32
 
-'Tama�o en Tiles de la pantalla de visualizacion
+'Tamaño en Tiles de la pantalla de visualizacion
 Public Const XWindow As Byte = 17
 Public Const YWindow As Byte = 13
 
@@ -650,7 +650,7 @@ Public Const SND_NIVEL As Byte = 6
 Public Const SND_USERMUERTE As Byte = 11
 Public Const SND_IMPACTO As Byte = 10
 Public Const SND_IMPACTO2 As Byte = 12
-Public Const SND_LE�ADOR As Byte = 13
+Public Const SND_LeñaDOR As Byte = 13
 Public Const SND_FOGATA As Byte = 14
 Public Const SND_AVE As Byte = 21
 Public Const SND_AVE2 As Byte = 22
