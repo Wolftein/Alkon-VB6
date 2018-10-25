@@ -23508,6 +23508,7 @@ On Error GoTo ErrHandler
             ' Must match.
             If sCurrentPassword = sCurrentPasswordInput Then
                 Call UpdateAccountPassword(.accountId, sNewPassword, True)
+                
                 Call WriteErrorMsg(UserIndex, "La contraseña ha sido cambiada con éxito.")
                 Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
             Else
