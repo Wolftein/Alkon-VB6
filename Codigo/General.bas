@@ -383,7 +383,6 @@ On Error Resume Next
 #If USE_MQ = 1 Then
     ' Start listening to the MQ
     Call frmMain.ListenMQ
-    Call frmMain.ConnectToWebOutboundSocket
 #End If
 
     
