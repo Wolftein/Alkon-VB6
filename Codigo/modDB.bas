@@ -101,6 +101,17 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") Query: " & Sql & " en Function ExecuteSql de modDB.bas")
 End Function
+Public Function ExecuteSqlCommand(ByRef Cmd As ADODB.Command) As ADODB.Recordset
+On Error GoTo ErrHandler
+  
+    Cmd.ActiveConnection = conn
+    Set ExecuteSqlCommand = Cmd.Execute
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ExecuteSqlCommand de modDB.bas")
+End Function
 
 Public Sub ExecuteSQLScript(ByRef sFileName As String)
 '***************************************************
