@@ -981,7 +981,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfoByCharId de modDB_Functions.bas")
 End Function
 
 Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
