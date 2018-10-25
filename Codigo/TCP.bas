@@ -1250,7 +1250,7 @@ With UserList(UserIndex)
     
     If haciendoBK Then
         Call WritePauseToggle(UserIndex)
-        Call WriteConsoleMsg(UserIndex, "Servidor> Por favor espera algunos segundos, el WorldSave está ejecutñndose.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
+        Call WriteConsoleMsg(UserIndex, "Servidor> Por favor espera algunos segundos, el WorldSave está ejecutándose.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
     End If
     
     If EnPausa Then
