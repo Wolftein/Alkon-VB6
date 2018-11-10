@@ -981,7 +981,21 @@ On Error Resume Next
             Call HandleAccountLogin(UserIndex)
              
         Case ClientPacketID.AccountLoginChar
+            Dim freq As Currency
+            Dim ret As Long
+            Dim started As Currency
+            Dim ended As Currency
+            
+            ret = QueryPerformanceFrequency(freq)
+            ret = QueryPerformanceCounter(started)
+            
             Call HandleAccountLoginChar(UserIndex)
+            
+            ret = QueryPerformanceCounter(ended)
+            
+           Call LogError("Login execution time: " & CalculateExecutionTime(started, ended, freq) & "ms")
+            
+            
            
         Case ClientPacketID.AccountCreateChar
             Call HandleAccountCreateChar(UserIndex)
@@ -10543,7 +10557,7 @@ On Error GoTo ErrHandler
                         
                     Case eEditOptions.eo_addGold
                     
-                        Dim bankGold As Long
+                        Dim BankGold As Long
                         
                         If Abs(Arg1) > MAX_ORO_EDIT Then
                             Call WriteConsoleMsg(UserIndex, "No está permitido utilizar valores mayores a " & MAX_ORO_EDIT & ".", FontTypeNames.FONTTYPE_INFO)
@@ -10555,8 +10569,8 @@ On Error GoTo ErrHandler
                                 
                                 Call UpdateCharData("USER_STATS", "ORO_BANCO", userID, sConditionValue, False)
 #Else
-                                bankGold = GetVar(CharPath & UserName & ".chr", "STATS", "BANCO")
-                                Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(bankGold + Val(Arg1) <= 0, 0, bankGold + Val(Arg1)))
+                                BankGold = GetVar(CharPath & UserName & ".chr", "STATS", "BANCO")
+                                Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(BankGold + Val(Arg1) <= 0, 0, BankGold + Val(Arg1)))
 #End If
                                 Call WriteConsoleMsg(UserIndex, "Se le ha agregado " & Arg1 & " monedas de oro a " & UserName & ".", FONTTYPE_TALK)
                             Else
@@ -23319,7 +23333,7 @@ On Error GoTo ErrHandler
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
         If AccountUpdateFromSession(UserIndex, sessionToken) Then
-            Call modAccount.AccountChar_Delete(UserIndex, .AccountName, CharSlot, accToken)
+            Call modAccount.AccountChar_Delete(UserIndex, .accountId, CharSlot, accToken)
         End If
     End With
  
@@ -23494,6 +23508,7 @@ On Error GoTo ErrHandler
             ' Must match.
             If sCurrentPassword = sCurrentPasswordInput Then
                 Call UpdateAccountPassword(.accountId, sNewPassword, True)
+                
                 Call WriteErrorMsg(UserIndex, "La contraseña ha sido cambiada con éxito.")
                 Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
             Else

@@ -24,7 +24,7 @@ Attribute VB_Name = "TCP"
 'www.geocities.com/gmorgolock
 'Calle 3 número 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
+'Cñdigo Postal 1900
 'Pablo Ignacio Márquez
 
 Option Explicit
@@ -293,12 +293,8 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
-#If USE_DB = 1 Then
     Dim userID As Long
     If GetCharInfo(Name, userID, "", False) Then
-#Else
-    If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
-#End If
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
         Exit Function
     End If
@@ -435,7 +431,7 @@ With UserList(UserIndex)
     .Stats.ELU = TablaExperiencia(1)
     .Stats.ELV = 1
     
-    '???????????????? INVENTARIO ¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿
+    '============ INVENTARIO ============
     Dim Slot As Byte
     Dim IsPaladin As Boolean
     
@@ -546,13 +542,7 @@ End With
     'Valores Default de facciones al Activar nuevo usuario
     Call ResetFacciones(UserIndex)
 
-#If USE_DB = 1 Then
     Call SaveUserDB(UserIndex, True, True, Password)
-#Else
-    Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", Password) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
-    Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
-#End If
-
   
   Exit Sub
   
@@ -566,12 +556,12 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
 'Author: Unknown
 'Last modified: 3/12/2009
 'Conecta un nuevo Usuario
-'23/01/2007 Pablo (ToxicWaste) - Agregué ResetFaccion al crear usuario
-'24/01/2007 Pablo (ToxicWaste) - Agregué el nuevo mana inicial de los magos.
+'23/01/2007 Pablo (ToxicWaste) - Agregue ResetFaccion al crear usuario
+'24/01/2007 Pablo (ToxicWaste) - Agregue el nuevo mana inicial de los magos.
 '12/02/2007 Pablo (ToxicWaste) - Puse + 1 de const al Elfo normal.
 '20/04/2007 Pablo (ToxicWaste) - Puse -1 de fuerza al Elfo.
 '09/01/2008 Pablo (ToxicWaste) - Ahora los modificadores de Raza se controlan desde Balance.dat
-'11/19/2009: Pato - Modifico la maná inicial del bandido.
+'11/19/2009: Pato - Modifico la mana inicial del bandido.
 '11/19/2009: Pato - Asigno los valores iniciales de ExpSkills y EluSkills.
 '03/12/2009: Budi - Optimización del código.
 '02/06/2014: D'Artagnan - Code splitted in many functions.
@@ -860,7 +850,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, _
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal userID As Long, _
                             ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
@@ -900,13 +890,13 @@ With UserList(UserIndex)
     
     'Controlamos no pasar el maximo de usuarios
     If NumUsers >= MaxUsers Then
-        Call WriteErrorMsg(UserIndex, "El servidor ha alcanzado el máximo de usuarios soportado, por favor vuelva a intertarlo más tarde.")
+        Call WriteErrorMsg(UserIndex, "El servidor ha alcanzado el mñximo de usuarios soportado, por favor vuelva a intertarlo mñs tarde.")
         Call FlushBuffer(UserIndex)
         Call CloseSocket(UserIndex)
         Exit Function
     End If
     
-    '¿Este IP ya esta conectado?
+    'ñEste IP ya esta conectado?
     If AllowMultiLogins = 0 Then
         If CheckForSameIP(UserIndex, .ip) = True Then
             Call WriteErrorMsg(UserIndex, "No es posible usar más de un personaje al mismo tiempo.")
@@ -926,15 +916,10 @@ With UserList(UserIndex)
     '¿Existe el personaje?
     If Not IsNewChar Then
         
-#If USE_DB = 1 Then
         Dim PassDB As String
         Dim BannedDB As Boolean
-        Dim userID As Long
         
-        If Not GetCharInfo(Name, userID, PassDB, BannedDB) Then
-#Else
-        If Not PersonajeExiste(Name) Then
-#End If
+        If Not GetCharInfoByCharId(userID, PassDB, BannedDB) Then
             Call WriteErrorMsg(UserIndex, "El personaje no existe.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
@@ -942,11 +927,7 @@ With UserList(UserIndex)
         End If
         
         ' Esta baneado?
-#If USE_DB = 1 Then
         If BannedDB Then
-#Else
-        If BANCheck(Name) Then
-#End If
             Dim sAdminName As String
             Dim sDesc As String
             Dim dEndDate As Date
@@ -968,22 +949,7 @@ With UserList(UserIndex)
             
             
         End If
-        
-' Password checking is done when logging the account.
-#If ACCOUNTS = 0 Then
-        '¿Es el passwd valido?
-    #If USE_DB = 1 Then
-        If UCase$(Password) <> UCase$(PassDB) Then
-    #Else
-        If UCase$(Password) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
-    #End If
-            Call WriteErrorMsg(UserIndex, "Password incorrecto.")
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
-            Exit Function
-        End If
-#End If
-        
+                
         '¿Ya esta conectado el personaje?
         If CheckForSameName(Name) Then
             If UserList(NameIndex(Name)).Counters.Saliendo Then
@@ -1036,7 +1002,8 @@ With UserList(UserIndex)
         End If
     End If
     
-    Call LoadCharFromDB(UserIndex, Name)
+    'Now we have userId
+    Call LoadCharFromDB(UserIndex, userID)
     
     'Carga la boveda de cuenta
     .flags.AccountBank = GetAccBankIndex(.accountId)
@@ -1131,7 +1098,7 @@ With UserList(UserIndex)
     End If
     
     'Tratamos de evitar en lo posible el "Telefrag". Solo 1 intento de loguear en pos adjacentes.
-    'Codigo por Pablo (ToxicWaste) y revisado por Nacho (Integer), corregido para que realmetne ande y no tire el server por Juan Martín Sotuyo Dodero (Maraxus)
+    'Codigo por Pablo (ToxicWaste) y revisado por Nacho (Integer), corregido para que realmente ande y no tire el server por Juan Martín Sotuyo Dodero (Maraxus)
     If MapData(mapa, .Pos.X, .Pos.Y).UserIndex <> 0 Or MapData(mapa, .Pos.X, .Pos.Y).NpcIndex <> 0 Then
         Dim FoundPlace As Boolean
         Dim esAgua As Boolean
@@ -1398,7 +1365,7 @@ With UserList(UserIndex)
     End If
 #End If
     
-    .bIsPremium = AccountIsPremium(.accountId)
+    '.bIsPremium = AccountIsPremium(.accountId)
     
     Call MostrarNumUsers
     
@@ -1467,30 +1434,34 @@ ErrHandler:
 End Sub
 
 #If USE_DB = 1 Then
-Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
+Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads char info from DB
+'
+'Author: IglorioN
+'Last Modification: 09/09/2018
+'Replaced multiple functions and query's with an stored procedure containing all of them.
 '***************************************************
 On Error GoTo ErrHandler
-  
-
-
-    Dim userID As Long
-    Call LoadUserInfoDB(UserIndex, Name, userID)
-    Call LoadUserBankDB(UserIndex, userID)
-    Call LoadUserSpellsDB(UserIndex, userID)
-    Call LoadUserSkillsDB(UserIndex, userID)
-    Call LoadUserPetsDB(UserIndex, userID)
-    Call LoadUserMessagesDB(UserIndex, userID)
-    Call LoadUserPassivesDB(UserIndex, userID)
+            
+    Call LoadUserInfoDB(UserIndex, userID)
+    '---REPLACED BY STORED PROCEDURE AND LoadUserInfoDB--
+    'Call LoadUserInfoDBOld(UserIndex, Name, userID)
+    'Call LoadUserBankDB(UserIndex, userID)
+    'Call LoadUserSpellsDB(UserIndex, userID)
+    'Call LoadUserSkillsDB(UserIndex, userID)
+    'Call LoadUserPetsDB(UserIndex, userID)
+    
+    'Call LoadUserPassivesDB(UserIndex, userID)
+    
+    ' Call LoadUserMessagesDB(UserIndex, userID)
     
     ' Quests
     Call LoadUserQuestInfoDB(UserIndex, userID)
     Call LoadUserQuestInventoryDB(UserIndex, userID)
     Call LoadUserQuestRecordDB(UserIndex, userID)
-
   
   Exit Sub
   

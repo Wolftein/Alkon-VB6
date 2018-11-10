@@ -946,6 +946,44 @@ ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
+Public Function GetCharInfoByCharId(ByRef userID As Long, _
+    ByRef Password As String, ByRef Banned As Boolean) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 29/08/2012
+'Last Modification: -
+'Get main user info from DB. Returns false if no user name matches.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_USER, " & _
+            "BANNED, " & _
+            "PASSWORD " & _
+        "FROM " & _
+            "USER_INFO " & _
+        "WHERE ID_USER = '" & userID & "' "
+        
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
+    
+    With rs
+        If Not .EOF Then
+            Password = CStr(.Fields("PASSWORD"))
+            Banned = (CByte(.Fields("BANNED")) = 1)
+            
+            GetCharInfoByCharId = True
+        End If
+    End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfoByCharId de modDB_Functions.bas")
+End Function
+
 Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
     ByRef Password As String, ByRef Banned As Boolean) As Boolean
 '***************************************************
@@ -964,7 +1002,7 @@ On Error GoTo ErrHandler
             "PASSWORD " & _
         "FROM " & _
             "USER_INFO " & _
-        "WHERE UPPER(NAME) = '" & UCase$(UserName) & "' "
+        "WHERE NAME = '" & UserName & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1025,7 +1063,7 @@ On Error GoTo ErrHandler
             "ID_USER " & _
         "FROM " & _
             "USER_INFO " & _
-        "WHERE UPPER(NAME) ='" & UCase$(Left$(sUserName, 30)) & "' "
+        "WHERE NAME ='" & Left$(sUserName, 30) & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1152,7 +1190,7 @@ On Error GoTo ErrHandler
             sField & " " & _
         "FROM " & _
             sTable & " " & _
-        "WHERE UPPER(NAME) ='" & UCase$(UserName) & "' "
+        "WHERE NAME = '" & UserName & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1184,11 +1222,10 @@ On Error GoTo ErrHandler
     Sql = _
         "SELECT " & _
             sTable & "." & sField & " " & _
-        "FROM " & _
-            sTable & ", " & _
-            "USER_INFO " & _
-        "WHERE USER_INFO.ID_USER = " & sTable & ".ID_USER " & _
-            "AND UPPER(USER_INFO.NAME) = '" & UCase$(UserName) & "' "
+        "FROM " & sTable & _
+        "INNER JOIN USER_INFO UI " & _
+            " ON UI.ID_USER = " & sTable & ".ID_USER" & _
+        "WHERE USER_INFO.NAME = '" & UserName & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1250,7 +1287,7 @@ On Error GoTo ErrHandler
     Sql = _
         "UPDATE USER_INFO SET " & _
             sField & " = '" & sNewValue & "' " & _
-        "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
+        "WHERE NAME = '" & sUserName & "' "
         
     Call ExecuteSql(Sql)
   
@@ -3090,7 +3127,7 @@ On Error GoTo ErrHandler
             "BAN_DETAIL " & _
         "FROM " & _
             "ACCOUNT_INFO " & _
-        "WHERE UPPER(NAME) ='" & UCase$(Left$(sAccountName, 30)) & "' "
+        "WHERE NAME ='" & Left$(sAccountName, 30) & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -3164,7 +3201,7 @@ On Error GoTo ErrHandler
             "ID_ACCOUNT " & _
         "FROM " & _
             "ACCOUNT_INFO " & _
-        "WHERE UPPER(EMAIL) ='" & UCase$(sEmail) & "' "
+        "WHERE EMAIL ='" & sEmail & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)

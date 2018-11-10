@@ -383,7 +383,6 @@ On Error Resume Next
 #If USE_MQ = 1 Then
     ' Start listening to the MQ
     Call frmMain.ListenMQ
-    Call frmMain.ConnectToWebOutboundSocket
 #End If
 
     
@@ -3084,8 +3083,8 @@ On Error GoTo ErrHandler
     Dim second As Byte
     
     Dim ms As Long
-    minute = DatePart("n", Now)
-    second = DatePart("s", Now)
+    minute = datePart("n", Now)
+    second = datePart("s", Now)
     
     GetMillisecondsFromCurrentHour = CLng((CLng((minute * 60)) + second) * 1000)
 
