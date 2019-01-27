@@ -1319,6 +1319,8 @@ With UserList(UserIndex)
         '        End If
         '    End If
         'Next I
+    ElseIf .TammedPetsCount > 0 And MapInfo(.Pos.Map).Pk = False Then
+        Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
     End If
     
     ' Send the pet list to the user.
