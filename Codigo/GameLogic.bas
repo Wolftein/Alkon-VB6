@@ -1141,7 +1141,7 @@ Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
 '09/23/2009: Pato - If UserIndex is a AdminInvisible, then is a legal pos.
 '***************************************************
 On Error GoTo ErrHandler
-  
+
     Dim IsDeadChar As Boolean
     Dim UserIndex As Integer
     Dim IsAdminInvisible As Boolean
@@ -1161,6 +1161,14 @@ On Error GoTo ErrHandler
         Else
             IsDeadChar = False
             IsAdminInvisible = False
+        End If
+        
+        ' if it's a pet, check if is going to walk on a tp
+        If IsPet And .ObjInfo.ObjIndex <> 0 Then
+            If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otTeleport Then
+                LegalPosNPC = False
+                Exit Function
+            End If
         End If
     
         If AguaValida = 0 Then
