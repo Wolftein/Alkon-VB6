@@ -1151,26 +1151,68 @@ End Sub
 'End Sub
 
 Private Sub PacketSaving_Timer()
-    Dim userindex As Integer
+    Dim UserIndex As Integer
 On Error GoTo ErrHandler
   
     
-    For userindex = 1 To LastUser
-        With UserList(userindex)
+    For UserIndex = 1 To LastUser
+        With UserList(UserIndex)
             If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
                 If .SavedPackets(1).data <> vbNullString Then
                     If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
-                        Call RemoveSavedPacket(userindex, 1)
+                        Call RemoveSavedPacket(UserIndex, 1)
                     End If
                 End If
             End If
         End With
-    Next userindex
+    Next UserIndex
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PacketSaving_Timer de frmMain.frm")
+End Sub
+
+Private Sub sckProxySender_ConnectionRequest(ByVal requestID As Long)
+On Error GoTo ErrHandler
+
+    sckProxySender.Close
+
+    Call sckProxySender.accept(requestID)
+    Debug.Print "Connection accepted: " & requestID
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckProxySender_ConnectionRequest de frmMain.frm")
+End Sub
+
+Private Sub sckProxySender_DataArrival(ByVal bytesTotal As Long)
+On Error GoTo ErrHandler
+
+    Dim strData As String
+    
+    sckProxySender.GetData strData
+    
+    Dim msgSpltd() As String
+    msgSpltd = Split(strData, "<EOF>")
+    
+    Dim I As Integer
+    For I = 0 To UBound(msgSpltd) - 1
+        'Call modMQ.HandleMQMessage(msgSpltd(I), 0)
+    Next I
+
+    Exit Sub
+    
+    Exit Sub
+    
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckProxySender_ConnectionRequest de frmMain.frm")
+End Sub
+
+Private Sub sckProxySender_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+sckProxySender.Close
+sckProxySender.listen
 End Sub
 
 Private Sub securityTimer_Timer()

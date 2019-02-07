@@ -1,21 +1,30 @@
 VERSION 5.00
 Begin VB.Form frmSocketStatus 
-   ClientHeight    =   1800
+   ClientHeight    =   2880
    ClientLeft      =   60
    ClientTop       =   405
    ClientWidth     =   3630
    Icon            =   "frmSocketStatus.frx":0000
    LinkTopic       =   "Form1"
-   ScaleHeight     =   1800
+   ScaleHeight     =   2880
    ScaleWidth      =   3630
    StartUpPosition =   3  'Windows Default
    Begin VB.Frame Frame1 
       Caption         =   "Estado de los sockets"
-      Height          =   1575
+      Height          =   2415
       Left            =   120
       TabIndex        =   0
       Top             =   120
       Width           =   3375
+      Begin VB.CommandButton cmdReconectarProxySever 
+         Caption         =   "Reconectar"
+         Enabled         =   0   'False
+         Height          =   375
+         Left            =   2040
+         TabIndex        =   8
+         Top             =   1440
+         Width           =   975
+      End
       Begin VB.Timer tmrSocketStatus 
          Enabled         =   0   'False
          Interval        =   1000
@@ -37,6 +46,22 @@ Begin VB.Form frmSocketStatus
          TabIndex        =   2
          Top             =   360
          Width           =   975
+      End
+      Begin VB.Label Label5 
+         Caption         =   "Proxy Server:"
+         Height          =   255
+         Left            =   120
+         TabIndex        =   10
+         Top             =   1560
+         Width           =   975
+      End
+      Begin VB.Label lblProxy 
+         BackColor       =   &H0000C000&
+         Height          =   255
+         Left            =   1320
+         TabIndex        =   9
+         Top             =   1560
+         Width           =   495
       End
       Begin VB.Label lblMQ 
          BackColor       =   &H000000FF&
@@ -113,7 +138,12 @@ On Error GoTo ErrHandler
     Else
         lblStateServer.BackColor = &HFF&
     End If
-  
+    
+    If frmMain.sckProxySender.State = sckConnected Then
+        lblProxy.BackColor = &HC000&
+    Else
+        lblProxy.BackColor = &HFF&
+    End If
   Exit Sub
   
 ErrHandler:

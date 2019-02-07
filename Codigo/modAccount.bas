@@ -117,12 +117,10 @@ On Error GoTo ErrHandler
         UserList(UserIndex).accountId = accountId
         UserList(UserIndex).nSessionId = SessionAppend(vbNullString, accountId, sName, "", "", "")
         
-        #If USE_MQ Then
-            'Send the confirmation email
-            Dim randomCode As String
-            randomCode = GenerateRandomCode(32)
-            Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, randomCode, accountId))
-        #End If
+    #If USE_MQ Then
+        'Send the confirmation email
+        Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, accountId))
+    #End If
 
     Else
         Exit Function
@@ -136,7 +134,28 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CreateAccount de modAccount.bas")
 End Function
- 
+ Public Function RecoverAccount(ByVal UserIndex As Integer, ByVal accountId As Integer, ByVal sName As String, _
+     ByVal sEmail As String) As Boolean
+
+On Error GoTo ErrHandler
+
+#If USE_MQ Then
+    ' Validate if the ProxySender is connected
+    If frmMain.sckProxySender.State <> sckConnected Then
+        Call Protocol.WriteErrorMsg(UserIndex, "No se puede crear una cuenta en este momento, intentelo nuevamente más tarde.", False)
+        Exit Function
+    End If
+
+   'Send the confirmation email
+    Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountRecover(accountId, sName, sEmail))
+    
+#End If
+    RecoverAccount = True
+    Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RecoverAccount de modAccount.bas")
+End Function
 Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As String, ByVal nGender As eGenero, _
                                   ByVal nRace As eRaza, ByVal nClass As eClass, ByVal nHead As Integer, ByVal nHome As Byte)
 '***************************************************
@@ -240,49 +259,20 @@ On Error GoTo ErrHandler
         Call Protocol.WriteErrorMsg(UserIndex, "Error al eliminar el personaje. Contacte a un administrador.")
         Call Protocol.FlushBuffer(UserIndex)
         Call TCP.CloseSocket(UserIndex)
+        Exit Sub
     End If
     
-    
-     Dim freq As Currency
-            Dim ret As Long
-            Dim started As Currency
-            Dim ended As Currency
-            
-            ret = QueryPerformanceFrequency(freq)
-            ret = QueryPerformanceCounter(started)
-            
-      
-
-    'IglorioN 2018-09-15: Replaced the delete iteration with a stored procedure for better performance and single DB connection.
-    ' Tables which contain user information.
-    'sUserInfoTables = "account_char_share, guild_member, guild_request, guild_votation, statictics, " & _
-                      "user_attributes, user_bank, user_ban_detail, user_faction, USER_FLAGS, " & _
-                      "user_guild_petitions_record, user_guild_record, user_info, " & _
-                      "user_inventory, user_messages, user_pets, user_polls, user_punishment, " & _
-                      "user_quest_info, user_quest_inventory, user_quest_record, user_reputation, " & _
-                      "user_skills, user_spells, user_stats"
-                      
-                      
-    
-    ' Store them in a new array.
-    'asUserInfoTables = Split(UCase$(sUserInfoTables), ", ")
-    
-
-
-    'For I = 0 To UBound(asUserInfoTables)
-        'Call ExecuteSql("DELETE FROM " & asUserInfoTables(I) & " WHERE ID_USER=" & nUserID)
-    'Next I
-    
+    ' Call the stored procedure to remove the character info from all the tables
     Dim Cmd As ADODB.Command
     Set Cmd = New ADODB.Command
+                      
     
     Cmd.CommandType = adCmdStoredProc
-    Cmd.CommandText = "sp_deletechar"
+    Cmd.CommandText = "sp_DeleteChar"
     
     Cmd.Parameters.Append Cmd.CreateParameter("userID", adInteger, adParamInput, 1, nUserID)
     
     Call ExecuteSqlCommand(Cmd)
-    
     Set Cmd = Nothing
     
     ' Remove character from session.
@@ -291,7 +281,6 @@ On Error GoTo ErrHandler
     Call WriteAccountRemoveChar(UserIndex, CharSlot)
     Call Protocol.FlushBuffer(UserIndex)
 
-  
   Exit Sub
   
 ErrHandler:
@@ -515,11 +504,11 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    Dim userID As Long
+    Dim UserID As Long
     Dim sPassword As String
     Dim isBanned As Boolean
     
-    Call GetCharInfo(charName, userID, sPassword, isBanned)
+    Call GetCharInfo(charName, UserID, sPassword, isBanned)
     
     
     ' Valid account answer?
@@ -537,7 +526,7 @@ On Error GoTo ErrHandler
     
     ' Exists?
 #If USE_DB = 1 Then
-    If userID = 0 Then
+    If UserID = 0 Then
 #Else
     If Not PersonajeExiste(charName) Then
 #End If
@@ -562,7 +551,7 @@ On Error GoTo ErrHandler
     ' Has guild?
     Dim GuildIndex As Integer
 #If USE_DB = 1 Then
-    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", userID))
+    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", UserID))
 #Else
     GuildIndex = Val(GetVar(CharPath & charName & ".chr", "GUILD", "GUILDINDEX"))
 #End If
@@ -574,7 +563,7 @@ On Error GoTo ErrHandler
                    
     ' Is Level 30 or more
     Dim CharLevel As Integer
-    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", userID))
+    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", UserID))
     If CharLevel > 30 Then
         sError = "No puedes borrar personajes nivel 30 a superiores."
         Exit Function

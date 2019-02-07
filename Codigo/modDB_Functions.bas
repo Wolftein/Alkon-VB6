@@ -3104,7 +3104,7 @@ ErrHandler:
 End Sub
 
 Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassword As String, _
-    Optional ByRef sSecretQuestion As String, Optional ByRef sAnswer As String, _
+    Optional ByRef sEmail As String, Optional ByRef sSecretQuestion As String, Optional ByRef sAnswer As String, _
     Optional ByRef dActivationCode As Double, Optional ByRef iStatus As Integer, Optional ByRef sBanDetail As String) As Long
 '***************************************************
 'Author: ZaMa
@@ -3124,7 +3124,8 @@ On Error GoTo ErrHandler
             "ANSWER, " & _
             "ACTIVATION_CODE, " & _
             "STATUS, " & _
-            "BAN_DETAIL " & _
+            "BAN_DETAIL, " & _
+            "EMAIL " & _
         "FROM " & _
             "ACCOUNT_INFO " & _
         "WHERE NAME ='" & Left$(sAccountName, 30) & "' "
@@ -3142,6 +3143,7 @@ On Error GoTo ErrHandler
             End If
             iStatus = CInt(.Fields("STATUS"))
             sBanDetail = CStr(.Fields("BAN_DETAIL"))
+            sEmail = CStr(.Fields("EMAIL"))
             
             GetAccountID = CLng(.Fields("ID_ACCOUNT"))
         End If

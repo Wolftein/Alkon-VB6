@@ -277,7 +277,7 @@ Public Sub ChangeAccBankPass(ByVal UserIndex As Integer, ByVal Token As String, 
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    If GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) <> Token Then
+    If GetAccountAnswer(UserList(UserIndex).accountName, UserList(UserIndex).accountId) <> Token Then
         Call WriteConsoleMsg(UserIndex, "El Token es inválido.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -559,6 +559,7 @@ On Error GoTo ErrHandler
         End If
     End With
     
+    Exit Sub
 ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDepositaAccBankItem de modAccountBank.bas")
 End Sub

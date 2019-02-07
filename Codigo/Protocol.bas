@@ -23378,13 +23378,16 @@ On Error GoTo ErrHandler
     Dim sVersion As String
        
     Dim AccountName As String
+    Dim Email As String
     Dim UserToken As String
     AccountName = buffer.ReadASCIIString()
-    
+#If USE_MQ Then
+    Email = buffer.ReadASCIIString()
+#Else
     UserToken = UCase$(buffer.ReadASCIIString())
+#End If
     sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
     UserList(UserIndex).ClientTempCode = buffer.ReadASCIIString()
-    
     ' Copy back the buffer into its original queue.
     Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
     
@@ -23393,12 +23396,14 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
-    ' Account exists?
+        ' Account exists?
     Dim sSecretQuestion As String
     Dim sSecretAnswer As String
     Dim accountId As Long
+    Dim accountEmail As String
     
-    accountId = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
+
+    accountId = GetAccountID(AccountName, , accountEmail, sSecretQuestion, sSecretAnswer)
     If accountId <> 0 Then
         UserList(UserIndex).accountId = accountId
     
@@ -23412,7 +23417,27 @@ On Error GoTo ErrHandler
         Call TCP.CloseSocket(UserIndex)
         Exit Sub
     End If
+#If USE_MQ Then
     
+    If Email = accountEmail Then
+    'enviar a proxysender
+        If modAccount.RecoverAccount(UserIndex, accountId, AccountName, Email) Then
+            Call WriteCloseForm(UserIndex, "frmAccountRecoverMQ")
+            Call WriteErrorMsg(UserIndex, "Se ha enviado un mail a su casilla de correo, con los pasos para recuperar su contraseña.")
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
+        End If
+        'Ya procesamos los datos, cierra el sub.
+        Exit Sub
+    Else
+            ' Invalid
+        Call WriteErrorMsg(UserIndex, "Alguno de los datos es incorrecto.")
+        Call FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        
+        Exit Sub
+    End If
+#Else
     ' valid answer?. We are using the "ANSWER" field to store the token.
     If UCase$(UserToken) = UCase$(sSecretAnswer) Then
        
@@ -23441,6 +23466,7 @@ On Error GoTo ErrHandler
         
         Exit Sub
     End If
+#End If
        
 ErrHandler:
     Dim error As Long

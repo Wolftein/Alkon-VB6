@@ -1,7 +1,7 @@
 Attribute VB_Name = "modProxySender"
 Option Explicit
 
-Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef AccountName As String, ByRef verifyCode As String, ByVal accountId As Integer) As String
+Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef AccountName As String, ByVal accountId As Integer) As String
     
     On Error GoTo ErrHandler:
     
@@ -10,7 +10,6 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef Ac
     strMessage = "sendmail|account-create|"
     strMessage = strMessage + Email + "|"
     strMessage = strMessage + AccountName + "|"
-    strMessage = strMessage + verifyCode + "|"
     strMessage = strMessage + CStr(accountId)
 
     PrepareEmailMessageAccountCreate = strMessage + "<EOF>"
@@ -19,6 +18,24 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef Ac
     
 ErrHandler:
     Call LogError("Error en PrepareEmailMessageAccountCreate. Error: : " & Err.Number & ": " & Err.Description)
+End Function
+Public Function PrepareEmailMessageAccountRecover(ByVal accountId As Integer, ByRef AccountName As String, ByRef Email As String) As String
+    
+    On Error GoTo ErrHandler:
+    
+    Dim strMessage As String
+    
+    strMessage = "sendmail|account-recover|"
+    strMessage = strMessage + Email + "|"
+    strMessage = strMessage + AccountName + "|"
+    strMessage = strMessage + CStr(accountId)
+
+    PrepareEmailMessageAccountRecover = strMessage + "<EOF>"
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error en PrepareEmailMessageAccountRecover. Error: : " & Err.Number & ": " & Err.Description)
 End Function
 
 Public Sub SendStateServerData(ByRef strMessage As String)
