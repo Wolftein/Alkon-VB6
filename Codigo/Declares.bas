@@ -233,6 +233,7 @@ Public Enum eClass
     Bandit      'Bandido
     Paladin     'Paladín
     Worker      'Trabajador
+    Hunter      'Cazador
 End Enum
 
 Public Enum eCiudad
@@ -515,7 +516,7 @@ Public Const NUMATRIBUTOS As Byte = 5
 
 ''
 ' Cantidad de Clases
-Public Const NUMCLASES As Byte = 10
+Public Const NUMCLASES As Byte = 11
 
 ''
 ' Cantidad de Razas
@@ -722,6 +723,7 @@ Public Enum eOBJType
     otSurpriseBox = 40
     otGuildBook = 42
     otCraftingMaterial = 43
+    otTrampa = 44
     otCualquiera = 1000
 End Enum
 
@@ -777,6 +779,13 @@ Public Type tRecord
     
     NumObs As Byte
     Obs() As tObservacion
+End Type
+
+Private Type tDamagerOverTimeData
+    IsDot As Boolean
+    WaitForFirstTick As Boolean
+    TickCount As Integer
+    TickInterval As Long
 End Type
 
 Public Type tHechizo
@@ -875,6 +884,8 @@ Public Type tHechizo
     StaffAffected As Boolean
     
     MinLevel As Byte
+    
+    DamageOverTime As tDamagerOverTimeData
 End Type
 
 Public Type LevelSkill
@@ -960,6 +971,9 @@ Private Type tTriggerSpell
     MaxHit As Integer   ' Overrides spell-MaxHit
     
     InvokeNpcIndex As Integer ' Invokes npc
+    
+    DamageOverTime As tDamagerOverTimeData
+    
 End Type
 
 ' Trigger Data
@@ -978,6 +992,8 @@ Private Type tTriggerData
     
     NumSpells As Byte
     Spells() As tTriggerSpell
+    
+    ' Damage over time triggers
 End Type
 
 Public Const PROB_MULTIPLIER As Long = 10000000
@@ -1010,6 +1026,9 @@ Public Type ObjData
     Acuchilla As Byte
     
     Cupos As Byte 'Cupos que le da al clan al usarlo
+    
+    TrapActivatedObject As Integer
+    TrapActivable As Byte
     
     ReduccionApu As Byte
     

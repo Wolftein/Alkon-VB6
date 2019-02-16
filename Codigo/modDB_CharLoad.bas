@@ -19,7 +19,7 @@ Option Explicit
 
 #If USE_DB = 1 Then
 
-Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef UserID As Long)
+Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012

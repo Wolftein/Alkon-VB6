@@ -285,8 +285,8 @@ On Error Resume Next
     ' Hechizos.dat
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
     Call CargarHechizos
-    
-        ' Obj.dat
+
+    ' Obj.dat
     frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
     Call LoadOBJData
     
@@ -301,8 +301,7 @@ On Error Resume Next
     ' Quests
     frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
     Call modQuestSystem2.LoadQuestData
-    
-    
+       
     ' LightTransitions.dat
     frmCargando.Label1(2).Caption = "Cargando efectos ambientales"
     Call LoadLightTransitions
@@ -509,6 +508,7 @@ On Error Resume Next
     ListaClases(eClass.Bandit) = "Bandido"
     ListaClases(eClass.Paladin) = "Paladin"
     ListaClases(eClass.Worker) = "Trabajador"
+    ListaClases(eClass.Hunter) = "Cazador"
     
     ' Skills
     SkillsNames(eSkill.Magia) = "Magia"

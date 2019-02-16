@@ -1453,43 +1453,62 @@ Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long
 
     On Error GoTo ErrHandler:
     
-    Dim strData As String
+    Call ProcessMQSocketData(bytesTotal, index)
     
-    sckMQReceiver(index).GetData strData
-    
-    ' If the socket sent more than one message at the same time
-    ' then read the list of received messages.
-    Dim msgSpltd() As String
-    msgSpltd = Split(strData, "<EOF>")
-    
-    Dim I As Integer
-    For I = 0 To UBound(msgSpltd) - 1
-        Call modMQ.HandleMQMessage(msgSpltd(I), index)
-    Next I
-    
-    Debug.Print "Received data:" & strData
     Exit Sub
     
 ErrHandler:
     Call LogError("Error en sckMQReceiver_DataArrival. Err: " & Err.Number & " - " & Err.Description)
 End Sub
 
+Private Function ProcessMQSocketData(ByVal bytesTotal, ByVal socketIndex As Integer) As Boolean
+    
+    Dim strData As String
+    Dim receivedData() As Byte
+    
+    ReDim receivedData(0 To bytesTotal - 1)
+    ' Get the received data as a byte array
+    sckStateServer.GetData receivedData
+    
+    ' Insert the received data into the MQ Received buffer
+    Call modMQ.MQReceivedDataBuffer.WriteBlock(receivedData)
+
+    ' If the socket sent more than one message at the same time
+    ' then read the list of received messages.
+    'Dim msgSpltd() As String
+    'msgSpltd = Split(strData, "<EOF>")
+    
+    Dim keepProcessing As Boolean: keepProcessing = False
+        
+    Do
+    
+        keepProcessing = modMQ.HandleMQMessage(modMQ.MQReceivedDataBuffer, socketIndex)
+    
+    Loop Until keepProcessing = False
+    
+    
+    
+
+End Function
+
 Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
     Dim strData As String
 On Error GoTo ErrHandler
   
+  
+    Call ProcessMQSocketData(bytesTotal, 0)
     
-    sckStateServer.GetData strData
-    
-    Dim msgSpltd() As String
-    msgSpltd = Split(strData, "<EOF>")
-    
-    Dim I As Integer
-    For I = 0 To UBound(msgSpltd) - 1
-        Call modMQ.HandleMQMessage(msgSpltd(I), 0)
-    Next I
-    
-    'Call modMQ.HandleMQMessage(strData, 0)
+    'sckStateServer.GetData strData
+   '
+   ' Dim msgSpltd() As String
+   ' msgSpltd = Split(strData, "<EOF>")
+   '
+   ' Dim I As Integer
+   ' For I = 0 To UBound(msgSpltd) - 1
+   '     Call modMQ.HandleMQMessage(msgSpltd(I), 0)
+   ' Next I
+   '
+   ' 'Call modMQ.HandleMQMessage(strData, 0)
   
   Exit Sub
   

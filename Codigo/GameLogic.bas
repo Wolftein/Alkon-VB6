@@ -1311,7 +1311,7 @@ With UserList(UserIndex)
                 .TargetObj = MapData(Map, .TargetObjX, .TargetObjY).ObjInfo.ObjIndex
                 
                 Dim IgnoreMessage As Boolean
-                If ObjData(.TargetObj).OBJType = eOBJType.otTrigger Then
+                If ObjData(.TargetObj).OBJType = eOBJType.otTrigger Or ObjData(.TargetObj).OBJType = eOBJType.otTrampa Then
                     IgnoreMessage = (ObjData(.TargetObj).Trigger.CanDetect = 0)
                 End If
                 
@@ -1893,7 +1893,8 @@ On Error GoTo ErrHandler
                     .OBJType <> eOBJType.otArboles And _
                     .OBJType <> eOBJType.otYacimiento And _
                     .OBJType <> eOBJType.otTeleport And _
-                    .OBJType <> eOBJType.otTrigger
+                    .OBJType <> eOBJType.otTrigger And _
+                    .OBJType <> eOBJType.otTrampa
     End With
 
   

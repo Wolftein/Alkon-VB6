@@ -1002,6 +1002,7 @@ With UserList(UserIndex)
         End If
     End If
     
+    'Now we have userId
     Call LoadCharFromDB(UserIndex, UserID)
     
     'Carga la boveda de cuenta
@@ -1443,13 +1444,11 @@ Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 'IglorioN: Replaced multiple functions and query's with an stored procedure containing all of them.
 '***************************************************
 On Error GoTo ErrHandler
-  
-
-
+            
     Call LoadUserInfoDB(UserIndex, UserID)
-    
-    'Dim userID As Long
-    'Call LoadUserInfoDB(UserIndex, Name, userID)
+
+    '---REPLACED BY STORED PROCEDURE AND LoadUserInfoDB--
+    'Call LoadUserInfoDBOld(UserIndex, Name, userID)
     'Call LoadUserBankDB(UserIndex, userID)
     'Call LoadUserSpellsDB(UserIndex, userID)
     'Call LoadUserSkillsDB(UserIndex, userID)
@@ -2024,6 +2023,9 @@ With UserList(UserIndex)
             Call ApresurarFinalDuelo(UserList(UserIndex).flags.DueloIndex)
         End If
     End If
+    
+    ' Remove the DamageOverTime effect from the state server.
+    Call SendDamageOverTimeRemoveMessage(UserList(UserIndex).ID)
     
     .StringPacketBuffer = vbNullString
     

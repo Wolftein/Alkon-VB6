@@ -143,6 +143,11 @@ On Error Resume Next
                         End If
                     Case eOBJType.otFogata
                         Call UserRest(UserIndex, True)
+                    Case eOBJType.otTrampa
+                        If UserList(UserIndex).clase = Hunter Then
+                            Call AccionParaTrampa(Map, X, Y, UserIndex)
+                            
+                        End If
                 End Select
             '>>>>>>>>>>>OBJETOS QUE OCUPAM MAS DE UN TILE<<<<<<<<<<<<<
             ElseIf MapData(Map, X + 1, Y).ObjInfo.ObjIndex > 0 Then
@@ -369,9 +374,9 @@ With UserList(UserIndex)
                 Obj.ObjIndex = ConstantesItems.FogataElfica
                 
                 ' TODO: Nightw - Make this campfire to dissapear after N seconds from creation depending on the survival skills of the user.
-                ' Control this in a separate process to prevent
+                ' We control this in a separate process to prevent having multiple timers checking for second-by-second actions
                 If IsStateServerOnline Then
-                    Call SendCampfireState(Map, X, Y, Constantes.ElfCampfireDuration)
+                    Call SendAddCampfire(Map, X, Y, Constantes.ElfCampfireDuration)
                 End If
                 
                 Call WriteConsoleMsg(UserIndex, "Has encendido la fogata élfica. Sus propiedades divinas ayudarán otros usuarios", FontTypeNames.FONTTYPE_INFO)
@@ -381,7 +386,7 @@ With UserList(UserIndex)
                 
                 ' Normal campfires should dissapear
                 
-                Call SendCampfireState(Map, X, Y, Constantes.NormalCampfireDuration)
+                Call SendAddCampfire(Map, X, Y, Constantes.NormalCampfireDuration)
                 
                 'Dim Fogatita As cGarbage
                 'Set Fogatita = New cGarbage
@@ -413,6 +418,73 @@ End With
 
   
   Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
+End Sub
+
+Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
+
+    Dim TrapPos As WorldPos
+    Dim ObjIndex As Integer
+    
+On Error GoTo ErrHandler
+
+    TrapPos.Map = Map
+    TrapPos.X = X
+    TrapPos.Y = Y
+    
+    If Distancia(TrapPos, UserList(UserIndex).Pos) > 2 Then
+        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_ciudad Or MapData(Map, X, Y).Trigger = eTrigger.ZONASEGURA Or MapInfo(Map).Pk = False Then
+        Call WriteConsoleMsg(UserIndex, "No se pueden activar trampas en ciudades o zonas seguras.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If HayAgua(Map, X, Y) Then
+        Call WriteConsoleMsg(UserIndex, "No puedes activar una trampa en el agua.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If MapData(Map, X, Y).ObjInfo.Amount <> 1 Then
+        Call WriteConsoleMsg(UserIndex, "Solo puedes activar 1 trampa a la vez.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+        
+    ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
+    
+    ' If the object is not defined then do nothing
+    If ObjIndex <= 0 Then
+        Exit Sub
+    End If
+    
+    ' If the object is not defined then do nothing
+    If ObjData(ObjIndex).TrapActivatedObject <= 0 Then
+        Exit Sub
+    End If
+    
+    If ObjData(ObjIndex).OBJType = eOBJType.otTrampa Then
+        Dim Obj As Obj
+        
+        Obj.ObjIndex = ObjData(ObjIndex).TrapActivatedObject
+        Obj.Amount = 1
+        
+        ' Create the trigger item in the same position
+        Call MakeObj(Obj, Map, X, Y)
+        
+        If ObjData(ObjIndex).TrapActivable Then
+            Call WriteConsoleMsg(UserIndex, "Activaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)
+        Else
+            Call WriteConsoleMsg(UserIndex, "Desactivaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)
+        End If
+        
+    End If
+    
+
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
