@@ -1862,7 +1862,6 @@ Public Type tAccountData
     Email As String
     Password As String
     Token As String
-    ActivationCode As String
     Status As Byte
     BanDetail As String
     CreationDate As String
@@ -1887,8 +1886,8 @@ Public Type User
     Amigo() As tFriend
     ProfileName As String
     
-    accountName As String
-    AccountId As Long
+    AccountName As String
+    accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String

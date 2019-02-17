@@ -3022,7 +3022,7 @@ End Sub
 
 Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String, ByRef sEmail As String, _
     ByRef sPassword As String, ByRef sSecretQuestion As String, ByRef sAnswer As String, _
-    ByVal dActivationCode As Double) As Boolean
+    ByVal activationStatus As eAccountStatus) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 24/01/2014
@@ -3040,16 +3040,29 @@ On Error GoTo ErrHandler
     sAnswer = Left(sAnswer, 50)
     
     Sql = _
-        "INSERT INTO ACCOUNT_INFO VALUES ('" & _
-            "0" & "','" & _
+        "INSERT INTO ACCOUNT_INFO " & _
+        "(NAME," & _
+        "EMAIL," & _
+        "PASSWORD," & _
+        "SECRET_QUESTION," & _
+        "ANSWER," & _
+        "STATUS," & _
+        "BAN_DETAIL," & _
+        "CREATION_DATE," & _
+        "CREATION_TIME," & _
+        "PROFILE_NAME," & _
+        "BANK_GOLD," & _
+        "BANK_PASSWORD) "
+
+Sql = Sql & _
+        "VALUES ('" & _
             sName & "','" & _
             sEmail & "','" & _
             sPassword & "','" & _
             sSecretQuestion & "','" & _
             EscapeString(sAnswer) & "','" & _
-            CStr(dActivationCode) & "','" & _
-            CStr(eAccountStatus.ActivationPending) & "','" & _
-            CStr(dActivationCode) & "','" & _
+            CStr(activationStatus) & "','" & _
+            vbNullString & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
             vbNullString & "', " & _
@@ -3060,8 +3073,7 @@ On Error GoTo ErrHandler
     Call ExecuteSql(Sql)
     
     ' Retrieve ID_ACCOUNT
-    Sql = _
-        "SELECT MAX(ID_ACCOUNT) FROM ACCOUNT_INFO LIMIT 1 "
+    Sql = "SELECT LAST_INSERT_ID()"
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -3105,7 +3117,7 @@ End Sub
 
 Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassword As String, _
     Optional ByRef sEmail As String, Optional ByRef sSecretQuestion As String, Optional ByRef sAnswer As String, _
-    Optional ByRef dActivationCode As Double, Optional ByRef iStatus As Integer, Optional ByRef sBanDetail As String) As Long
+    Optional ByRef iStatus As Integer, Optional ByRef sBanDetail As String) As Long
 '***************************************************
 'Author: ZaMa
 'Creation Date: 24/01/2014
@@ -3122,7 +3134,6 @@ On Error GoTo ErrHandler
             "PASSWORD, " & _
             "SECRET_QUESTION, " & _
             "ANSWER, " & _
-            "ACTIVATION_CODE, " & _
             "STATUS, " & _
             "BAN_DETAIL, " & _
             "EMAIL " & _
@@ -3138,9 +3149,6 @@ On Error GoTo ErrHandler
             sPassword = CStr(.Fields("PASSWORD"))
             sSecretQuestion = CStr(.Fields("SECRET_QUESTION"))
             sAnswer = CStr(.Fields("ANSWER"))
-            If Not IsNull(.Fields("ACTIVATION_CODE")) Then
-                dActivationCode = CStr(.Fields("ACTIVATION_CODE"))
-            End If
             iStatus = CInt(.Fields("STATUS"))
             sBanDetail = CStr(.Fields("BAN_DETAIL"))
             sEmail = CStr(.Fields("EMAIL"))

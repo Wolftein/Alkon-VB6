@@ -101,19 +101,24 @@ On Error GoTo ErrHandler
         Exit Function
     End If
 #End If
-    
-    
+        
     If Not AccountInfo_Validate(sName, sPassword, sPregunta, sRespuesta, sEmail, sError) Then
         Call Protocol.WriteErrorMsg(UserIndex, sError, False)
         Exit Function
     End If
     
     Dim accountId As Long
-
-    If SaveAccountInfoDB(accountId, sName, sEmail, sPassword, sPregunta, sRespuesta, 0) Then
-        
+    Dim defaultActivationStatus As eAccountStatus
+    
+    ' Set the default activation status: if we're not using the Proxy Server, then set to Active. Otherwhise use ActivationPending
+    #If USE_MQ Then
+        defaultActivationStatus = eAccountStatus.ActivationPending
+    #Else
+        defaultActivationStatus = eAccountStatus.Activated
+    #End If
+    
+    If SaveAccountInfoDB(accountId, sName, sEmail, sPassword, sPregunta, sRespuesta, defaultActivationStatus) Then
         ' Get an active session and set the accountid and sessionid.
-        Dim Token As Integer
         UserList(UserIndex).accountId = accountId
         UserList(UserIndex).nSessionId = SessionAppend(vbNullString, accountId, sName, "", "", "")
         
@@ -930,7 +935,6 @@ On Error GoTo ErrHandler:
         "EMAIL, " & _
         "PASSWORD, " & _
         "ANSWER AS TOKEN, " & _
-        "ACTIVATION_CODE, " & _
         "STATUS, " & _
         "BAN_DETAIL, " & _
         "CREATION_DATE, " & _
@@ -954,7 +958,6 @@ On Error GoTo ErrHandler:
         .Email = rsQuery.Fields("EMAIL")
         .Password = rsQuery.Fields("PASSWORD")
         .Token = rsQuery.Fields("TOKEN")
-        .ActivationCode = rsQuery.Fields("ACTIVATION_CODE")
         .Status = CByte(rsQuery.Fields("STATUS"))
         .BanDetail = rsQuery.Fields("BAN_DETAIL")
         .CreationDate = GetNormalizedDate(rsQuery.Fields("CREATION_DATE"), rsQuery.Fields("CREATION_TIME"))
