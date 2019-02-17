@@ -5,7 +5,7 @@ Public inboundByteQueue As New clsByteQueue
 Public outboundByteQueue As New clsByteQueue
 
 
-Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByRef verifyCode As String, ByVal AccountId As Integer) As String
+Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByVal AccountId As Integer) As String
     
     On Error GoTo ErrHandler:
     
