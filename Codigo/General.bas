@@ -170,6 +170,17 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayLava de General.bas")
 End Function
 
+Public Function IsPortal(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
+    Dim ObjIndex As Integer
+    
+    ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
+    
+    If ObjIndex <> 0 Then
+        IsPortal = ObjData(ObjIndex).OBJType = eOBJType.otTeleport
+    End If
+    
+End Function
+
 
 Sub LimpiarMundo()
 '***************************************************

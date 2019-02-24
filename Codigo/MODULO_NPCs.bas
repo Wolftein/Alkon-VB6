@@ -1228,7 +1228,7 @@ End If
 PuedeAgua = Npclist(nIndex).flags.AguaValida
 PuedeTierra = Not Npclist(nIndex).flags.TierraInvalida = 1
         
-Call ClosestLegalPos(Pos, newpos, PuedeAgua, PuedeTierra)  'Nos devuelve la posicion valida mas cercana
+Call ClosestLegalPos(Pos, newpos, PuedeAgua, PuedeTierra, , True) 'Nos devuelve la posicion valida mas cercana
 Call ClosestLegalPos(Pos, altpos, PuedeAgua)
 
 'fixme: here we should check if spawn tile has teleport or not (only for pets or any other npc?)
