@@ -981,7 +981,21 @@ On Error Resume Next
             Call HandleAccountLogin(UserIndex)
              
         Case ClientPacketID.AccountLoginChar
+            Dim freq As Currency
+            Dim ret As Long
+            Dim started As Currency
+            Dim ended As Currency
+            
+            ret = QueryPerformanceFrequency(freq)
+            ret = QueryPerformanceCounter(started)
+            
             Call HandleAccountLoginChar(UserIndex)
+            
+            ret = QueryPerformanceCounter(ended)
+            
+           Call LogError("Login execution time: " & CalculateExecutionTime(started, ended, freq) & "ms")
+            
+            
            
         Case ClientPacketID.AccountCreateChar
             Call HandleAccountCreateChar(UserIndex)
@@ -10548,7 +10562,7 @@ On Error GoTo ErrHandler
                         
                     Case eEditOptions.eo_addGold
                     
-                        Dim bankGold As Long
+                        Dim BankGold As Long
                         
                         If Abs(Arg1) > MAX_ORO_EDIT Then
                             Call WriteConsoleMsg(UserIndex, "No está permitido utilizar valores mayores a " & MAX_ORO_EDIT & ".", FontTypeNames.FONTTYPE_INFO)
@@ -10560,8 +10574,8 @@ On Error GoTo ErrHandler
                                 
                                 Call UpdateCharData("USER_STATS", "ORO_BANCO", userID, sConditionValue, False)
 #Else
-                                bankGold = GetVar(CharPath & UserName & ".chr", "STATS", "BANCO")
-                                Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(bankGold + Val(Arg1) <= 0, 0, bankGold + Val(Arg1)))
+                                BankGold = GetVar(CharPath & UserName & ".chr", "STATS", "BANCO")
+                                Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(BankGold + Val(Arg1) <= 0, 0, BankGold + Val(Arg1)))
 #End If
                                 Call WriteConsoleMsg(UserIndex, "Se le ha agregado " & Arg1 & " monedas de oro a " & UserName & ".", FONTTYPE_TALK)
                             Else
@@ -23324,7 +23338,7 @@ On Error GoTo ErrHandler
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
         If AccountUpdateFromSession(UserIndex, sessionToken) Then
-            Call modAccount.AccountChar_Delete(UserIndex, .AccountName, CharSlot, accToken)
+            Call modAccount.AccountChar_Delete(UserIndex, .accountId, CharSlot, accToken)
         End If
     End With
  
@@ -23369,13 +23383,16 @@ On Error GoTo ErrHandler
     Dim sVersion As String
        
     Dim AccountName As String
+    Dim Email As String
     Dim UserToken As String
     AccountName = buffer.ReadASCIIString()
-    
+#If USE_MQ Then
+    Email = buffer.ReadASCIIString()
+#Else
     UserToken = UCase$(buffer.ReadASCIIString())
+#End If
     sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
     UserList(UserIndex).ClientTempCode = buffer.ReadASCIIString()
-    
     ' Copy back the buffer into its original queue.
     Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
     
@@ -23384,12 +23401,14 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
-    ' Account exists?
+        ' Account exists?
     Dim sSecretQuestion As String
     Dim sSecretAnswer As String
     Dim accountId As Long
+    Dim accountEmail As String
     
-    accountId = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
+
+    accountId = GetAccountID(AccountName, , accountEmail, sSecretQuestion, sSecretAnswer)
     If accountId <> 0 Then
         UserList(UserIndex).accountId = accountId
     
@@ -23403,7 +23422,27 @@ On Error GoTo ErrHandler
         Call TCP.CloseSocket(UserIndex)
         Exit Sub
     End If
+#If USE_MQ Then
     
+    If Email = accountEmail Then
+    'enviar a proxysender
+        If modAccount.RecoverAccount(UserIndex, accountId, AccountName, Email) Then
+            Call WriteCloseForm(UserIndex, "frmAccountRecoverMQ")
+            Call WriteErrorMsg(UserIndex, "Se ha enviado un mail a su casilla de correo, con los pasos para recuperar su contraseña.")
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
+        End If
+        'Ya procesamos los datos, cierra el sub.
+        Exit Sub
+    Else
+            ' Invalid
+        Call WriteErrorMsg(UserIndex, "Alguno de los datos es incorrecto.")
+        Call FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        
+        Exit Sub
+    End If
+#Else
     ' valid answer?. We are using the "ANSWER" field to store the token.
     If UCase$(UserToken) = UCase$(sSecretAnswer) Then
        
@@ -23432,6 +23471,7 @@ On Error GoTo ErrHandler
         
         Exit Sub
     End If
+#End If
        
 ErrHandler:
     Dim error As Long
@@ -23499,6 +23539,7 @@ On Error GoTo ErrHandler
             ' Must match.
             If sCurrentPassword = sCurrentPasswordInput Then
                 Call UpdateAccountPassword(.accountId, sNewPassword, True)
+                
                 Call WriteErrorMsg(UserIndex, "La contraseña ha sido cambiada con éxito.")
                 Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
             Else

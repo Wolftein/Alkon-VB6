@@ -108,26 +108,23 @@ On Error GoTo ErrHandler
     Dim rs As Recordset
     Dim Sql As String
     Dim I As Byte
-    
+    Set rs = New Recordset
     With UserList(UserIndex)
         If .flags.ForeverAlone = 1 Then Exit Sub
         
-        Sql = "SELECT FRIEND_AMOUNT FROM ACCOUNT_FRIENDS " & _
-                "WHERE ID_ACCOUNT = '" & .accountId & "'"
-        Set rs = ExecuteSql(Sql)
-            
-        If Not rs.EOF Then
-            ReDim .Amigo(1 To Val(rs.Fields("FRIEND_AMOUNT"))) As tFriend
-            rs.MoveNext
-
-            Set rs = Nothing
-            Sql = "SELECT FRIEND_ID , " & _
+        
+        Sql = "SELECT FRIEND_ID , " & _
                     "FRIEND_NAME , " & _
                     "FRIEND_STATE " & _
                     "FROM ACCOUNT_FRIENDS " & _
                     "WHERE ID_ACCOUNT = '" & .accountId & "'"
-            Set rs = ExecuteSql(Sql)
+                    
+        Set rs = ExecuteSql(Sql)
             
+        If Not rs.EOF Then
+                        
+            ReDim .Amigo(1 To Val(rs.RecordCount)) As tFriend
+               
             I = 1
             
             Do While Not rs.EOF

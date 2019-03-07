@@ -16,35 +16,77 @@ Attribute VB_Name = "modMQ"
 'for more information about ORE please visit http://www.baronsoft.com/
 Option Explicit
 
+Public MQReceivedDataBuffer As New clsByteQueue
+
+Public Enum eStateServerRequestCodes
+    ADD_CAMPFIRE = 0
+    DOT_ADD = 1
+    DOT_REMOVE = 2
+End Enum
+
+Public Enum eStateServerResponseCodes
+    REMOVE_CAMPFIRE = 0
+    DOT_TICK = 1
+    KICK_CHAR = 2
+    CHANGE_HEAD = 3
+    CHANGE_GENDER = 4
+End Enum
+
+
 
 '***************************************************
 'Author: Sergio Alejandro Masolini (Nightw)
 'Last Modification: -
 'Handles all the messages from RabbitMQ.
 '***************************************************
-Public Sub HandleMQMessage(ByRef message As String, ByVal socketIndex As Integer)
+Public Function HandleMQMessage(ByRef buffer As clsByteQueue, ByVal socketIndex As Integer) As Boolean
 On Error GoTo ErrHandler
     Dim msgSpltd() As String
-    msgSpltd = Split(message, "@")
-    Select Case msgSpltd(0)
-        Case "KU" ' Kick a char
-            Call HandleKick(CInt(msgSpltd(1)))
-        Case "CH" ' Change Head
-            Call HandleChangeHead(msgSpltd(1), msgSpltd(2))
-        Case "CG" ' Change Gender
-            Call HandleChangeGender(msgSpltd(1), msgSpltd(2))
-        Case "CS" ' Closes the socket connection by request
-            Call CloseConnection(socketIndex)
-        Case "RC" ' Remove Campfire
-            Call RemoveCampfire(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)))
+    
+    Dim msgType As Byte
+    msgType = buffer.PeekByte
+    'msgSpltd = Split(message, "@")
+    
+    Select Case msgType
+        Case eStateServerResponseCodes.REMOVE_CAMPFIRE ' Remove Campfire
+            If buffer.length < 5 Then
+                HandleMQMessage = False
+                Exit Function
+            End If
+                
+            Call buffer.ReadByte
+            
+            Call RemoveCampfire(buffer.ReadInteger(), buffer.ReadByte(), buffer.ReadByte())
+       Case eStateServerResponseCodes.DOT_TICK  ' Damage over time tick
+            If buffer.length < 9 Then
+                Exit Function
+            End If
+       
+            Call buffer.ReadByte
+            
+            Call DamageOverTimeTick(buffer.ReadLong(), buffer.ReadInteger(), buffer.ReadInteger())
         Case "RR" 'Resource respawn
-            Call ResourceRespawn(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)), CInt(msgSpltd(4)))
+            Call ResourceRespawn(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)), CInt(msgSpltd(4)))            
+        
+        'Case "KU" ' Kick a char
+        '    Call HandleKick(CInt(msgSpltd(1)))
+        'Case "CH" ' Change Head
+        '    Call HandleChangeHead(msgSpltd(1), msgSpltd(2))
+        'Case "CG" ' Change Gender
+        '    Call HandleChangeGender(msgSpltd(1), msgSpltd(2))
+        'Case "CS" ' Closes the socket connection by request
+        '    Call CloseConnection(socketIndex)
+        
     End Select
-    Exit Sub
+    
+    HandleMQMessage = buffer.length <> 0
+    
+    Exit Function
     
 ErrHandler:
-    Call LogError("Error en HandleMQMessage. Message: " & message & " -> Error: " & Err.Number & " - " & Err.Description)
-End Sub
+    Debug.Print ("")
+    'Call LogError("Error en HandleMQMessage. Message: " & message & " -> Error: " & Err.Number & " - " & Err.Description)
+End Function
 
 Private Sub CloseConnection(ByVal socketIndex As Integer)
 '***************************************************
@@ -88,7 +130,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         
-        Call WriteConsoleMsg(UserIndex, "Estás siendo expulsado por una solicitud desde la web.", FontTypeNames.FONTTYPE_WARNING)
+        Call WriteConsoleMsg(UserIndex, "Estï¿½s siendo expulsado por una solicitud desde la web.", FontTypeNames.FONTTYPE_WARNING)
         
         If .flags.Paralizado <> 1 Then
             ' Do shit here.

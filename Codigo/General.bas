@@ -170,6 +170,17 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayLava de General.bas")
 End Function
 
+Public Function IsPortal(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
+    Dim ObjIndex As Integer
+    
+    ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
+    
+    If ObjIndex <> 0 Then
+        IsPortal = ObjData(ObjIndex).OBJType = eOBJType.otTeleport
+    End If
+    
+End Function
+
 
 Sub LimpiarMundo()
 '***************************************************
@@ -285,8 +296,8 @@ On Error Resume Next
     ' Hechizos.dat
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
     Call CargarHechizos
-    
-        ' Obj.dat
+
+    ' Obj.dat
     frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
     Call LoadOBJData
     
@@ -301,8 +312,7 @@ On Error Resume Next
     ' Quests
     frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
     Call modQuestSystem2.LoadQuestData
-    
-    
+       
     ' LightTransitions.dat
     frmCargando.Label1(2).Caption = "Cargando efectos ambientales"
     Call LoadLightTransitions
@@ -383,7 +393,8 @@ On Error Resume Next
 #If USE_MQ = 1 Then
     ' Start listening to the MQ
     Call frmMain.ListenMQ
-    Call frmMain.ConnectToWebOutboundSocket
+    Call frmMain.ListenProxySender
+    'Call frmMain.ConnectToWebOutboundSocket
 #End If
 
     
@@ -508,6 +519,7 @@ On Error Resume Next
     ListaClases(eClass.Bandit) = "Bandido"
     ListaClases(eClass.Paladin) = "Paladin"
     ListaClases(eClass.Worker) = "Trabajador"
+    ListaClases(eClass.Hunter) = "Cazador"
     
     ' Skills
     SkillsNames(eSkill.Magia) = "Magia"
@@ -3084,8 +3096,8 @@ On Error GoTo ErrHandler
     Dim second As Byte
     
     Dim ms As Long
-    minute = DatePart("n", Now)
-    second = DatePart("s", Now)
+    minute = datePart("n", Now)
+    second = datePart("s", Now)
     
     GetMillisecondsFromCurrentHour = CLng((CLng((minute * 60)) + second) * 1000)
 

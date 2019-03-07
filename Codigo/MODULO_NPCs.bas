@@ -1228,10 +1228,12 @@ End If
 PuedeAgua = Npclist(nIndex).flags.AguaValida
 PuedeTierra = Not Npclist(nIndex).flags.TierraInvalida = 1
         
-Call ClosestLegalPos(Pos, newpos, PuedeAgua, PuedeTierra)  'Nos devuelve la posicion valida mas cercana
+Call ClosestLegalPos(Pos, newpos, PuedeAgua, PuedeTierra, , True) 'Nos devuelve la posicion valida mas cercana
 Call ClosestLegalPos(Pos, altpos, PuedeAgua)
-'Si X e Y son iguales a 0 significa que no se encontro posicion valida
 
+'fixme: here we should check if spawn tile has teleport or not (only for pets or any other npc?)
+
+'Si X e Y son iguales a 0 significa que no se encontro posicion valida
 If newpos.X <> 0 And newpos.Y <> 0 Then
     'Asignamos las nuevas coordenas solo si son validas
     Npclist(nIndex).Pos.Map = newpos.Map

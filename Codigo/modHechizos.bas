@@ -1082,6 +1082,16 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
+    ' not allowed to invoke pets on TPs
+    Dim ObjIndex As Integer
+    ObjIndex = MapData(mapa, .flags.TargetX, .flags.TargetY).ObjInfo.ObjIndex
+    If ObjIndex <> 0 Then
+        If ObjData(ObjIndex).OBJType = eOBJType.otTeleport Then
+            Call WriteConsoleMsg(UserIndex, "No puedes invocar una mascota sobre un teleport", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Sub
+        End If
+    End If
+    
     'No usar elementales en desafios si no lo permite
     'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
     '    If SandsChallenge(.Challenge.InSand).Elementary > 0 Then

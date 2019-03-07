@@ -740,7 +740,7 @@ End Function
 
 
 Sub ClosestLegalPos(Pos As WorldPos, ByRef nPos As WorldPos, Optional PuedeAgua As Boolean = False, _
-                    Optional PuedeTierra As Boolean = True, Optional ByVal CheckExitTile As Boolean = False)
+                    Optional PuedeTierra As Boolean = True, Optional ByVal CheckExitTile As Boolean = False, Optional ByVal CheckPortals As Boolean = True)
 '*****************************************************************
 'Author: Unknown (original version)
 'Last Modification: 09/14/2010 (Marco)
@@ -763,7 +763,7 @@ On Error GoTo ErrHandler
     LoopC = 1
     
     ' La primera posicion es valida?
-    If LegalPos(Pos.Map, nPos.X, nPos.Y, PuedeAgua, PuedeTierra, CheckExitTile) Then
+    If LegalPos(Pos.Map, nPos.X, nPos.Y, PuedeAgua, PuedeTierra, CheckExitTile, CheckPortals) Then
         Found = True
     
     ' Busca en las demas posiciones, en forma de "rombo"
@@ -943,7 +943,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HeadtoPos de GameLogic.bas")
 End Sub
 
-Function LegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal PuedeAgua As Boolean = False, Optional ByVal PuedeTierra As Boolean = True, Optional ByVal CheckExitTile As Boolean = False) As Boolean
+Function LegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal PuedeAgua As Boolean = False, Optional ByVal PuedeTierra As Boolean = True, Optional ByVal CheckExitTile As Boolean = False, Optional ByVal CheckPortals As Boolean = True) As Boolean
 '***************************************************
 'Autor: Pablo (ToxicWaste) & Unknown (orginal version)
 'Last Modification: 23/01/2007
@@ -981,6 +981,10 @@ On Error GoTo ErrHandler
             LegalPos = LegalPos And (MapData(Map, X, Y).TileExit.Map = 0)
         End If
         
+        If CheckPortals Then
+            LegalPos = LegalPos And Not IsPortal(Map, X, Y)
+        End If
+        
     End If
 
   
@@ -989,6 +993,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalPos de GameLogic.bas")
 End Function
+
 
 Function MoveToLegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal PuedeAgua As Boolean = False, Optional ByVal PuedeTierra As Boolean = True) As Boolean
 '***************************************************
@@ -1141,7 +1146,7 @@ Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
 '09/23/2009: Pato - If UserIndex is a AdminInvisible, then is a legal pos.
 '***************************************************
 On Error GoTo ErrHandler
-  
+
     Dim IsDeadChar As Boolean
     Dim UserIndex As Integer
     Dim IsAdminInvisible As Boolean
@@ -1161,6 +1166,14 @@ On Error GoTo ErrHandler
         Else
             IsDeadChar = False
             IsAdminInvisible = False
+        End If
+        
+        ' if it's a pet, check if is going to walk on a tp
+        If IsPet And .ObjInfo.ObjIndex <> 0 Then
+            If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otTeleport Then
+                LegalPosNPC = False
+                Exit Function
+            End If
         End If
     
         If AguaValida = 0 Then
@@ -1303,7 +1316,7 @@ With UserList(UserIndex)
                 .TargetObj = MapData(Map, .TargetObjX, .TargetObjY).ObjInfo.ObjIndex
                 
                 Dim IgnoreMessage As Boolean
-                If ObjData(.TargetObj).OBJType = eOBJType.otTrigger Then
+                If ObjData(.TargetObj).OBJType = eOBJType.otTrigger Or ObjData(.TargetObj).OBJType = eOBJType.otTrampa Then
                     IgnoreMessage = (ObjData(.TargetObj).Trigger.CanDetect = 0)
                 End If
                 
@@ -1885,7 +1898,8 @@ On Error GoTo ErrHandler
                     .OBJType <> eOBJType.otArboles And _
                     .OBJType <> eOBJType.otYacimiento And _
                     .OBJType <> eOBJType.otTeleport And _
-                    .OBJType <> eOBJType.otTrigger
+                    .OBJType <> eOBJType.otTrigger And _
+                    .OBJType <> eOBJType.otTrampa
     End With
 
   

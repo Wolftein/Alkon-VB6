@@ -1151,26 +1151,68 @@ End Sub
 'End Sub
 
 Private Sub PacketSaving_Timer()
-    Dim userindex As Integer
+    Dim UserIndex As Integer
 On Error GoTo ErrHandler
   
     
-    For userindex = 1 To LastUser
-        With UserList(userindex)
+    For UserIndex = 1 To LastUser
+        With UserList(UserIndex)
             If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
                 If .SavedPackets(1).data <> vbNullString Then
                     If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
-                        Call RemoveSavedPacket(userindex, 1)
+                        Call RemoveSavedPacket(UserIndex, 1)
                     End If
                 End If
             End If
         End With
-    Next userindex
+    Next UserIndex
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PacketSaving_Timer de frmMain.frm")
+End Sub
+
+Private Sub sckProxySender_ConnectionRequest(ByVal requestID As Long)
+On Error GoTo ErrHandler
+
+    sckProxySender.Close
+
+    Call sckProxySender.accept(requestID)
+    Debug.Print "Connection accepted: " & requestID
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckProxySender_ConnectionRequest de frmMain.frm")
+End Sub
+
+Private Sub sckProxySender_DataArrival(ByVal bytesTotal As Long)
+On Error GoTo ErrHandler
+
+    Dim strData As String
+    
+    sckProxySender.GetData strData
+    
+    Dim msgSpltd() As String
+    msgSpltd = Split(strData, "<EOF>")
+    
+    Dim I As Integer
+    For I = 0 To UBound(msgSpltd) - 1
+        'Call modMQ.HandleMQMessage(msgSpltd(I), 0)
+    Next I
+
+    Exit Sub
+    
+    Exit Sub
+    
+ErrHandler:
+Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckProxySender_ConnectionRequest de frmMain.frm")
+End Sub
+
+Private Sub sckProxySender_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+sckProxySender.Close
+sckProxySender.listen
 End Sub
 
 Private Sub securityTimer_Timer()
@@ -1411,43 +1453,62 @@ Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long
 
     On Error GoTo ErrHandler:
     
-    Dim strData As String
+    Call ProcessMQSocketData(bytesTotal, index)
     
-    sckMQReceiver(index).GetData strData
-    
-    ' If the socket sent more than one message at the same time
-    ' then read the list of received messages.
-    Dim msgSpltd() As String
-    msgSpltd = Split(strData, "<EOF>")
-    
-    Dim I As Integer
-    For I = 0 To UBound(msgSpltd) - 1
-        Call modMQ.HandleMQMessage(msgSpltd(I), index)
-    Next I
-    
-    Debug.Print "Received data:" & strData
     Exit Sub
     
 ErrHandler:
     Call LogError("Error en sckMQReceiver_DataArrival. Err: " & Err.Number & " - " & Err.Description)
 End Sub
 
+Private Function ProcessMQSocketData(ByVal bytesTotal, ByVal socketIndex As Integer) As Boolean
+    
+    Dim strData As String
+    Dim receivedData() As Byte
+    
+    ReDim receivedData(0 To bytesTotal - 1)
+    ' Get the received data as a byte array
+    sckStateServer.GetData receivedData
+    
+    ' Insert the received data into the MQ Received buffer
+    Call modMQ.MQReceivedDataBuffer.WriteBlock(receivedData)
+
+    ' If the socket sent more than one message at the same time
+    ' then read the list of received messages.
+    'Dim msgSpltd() As String
+    'msgSpltd = Split(strData, "<EOF>")
+    
+    Dim keepProcessing As Boolean: keepProcessing = False
+        
+    Do
+    
+        keepProcessing = modMQ.HandleMQMessage(modMQ.MQReceivedDataBuffer, socketIndex)
+    
+    Loop Until keepProcessing = False
+    
+    
+    
+
+End Function
+
 Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
     Dim strData As String
 On Error GoTo ErrHandler
   
+  
+    Call ProcessMQSocketData(bytesTotal, 0)
     
-    sckStateServer.GetData strData
-    
-    Dim msgSpltd() As String
-    msgSpltd = Split(strData, "<EOF>")
-    
-    Dim I As Integer
-    For I = 0 To UBound(msgSpltd) - 1
-        Call modMQ.HandleMQMessage(msgSpltd(I), 0)
-    Next I
-    
-    'Call modMQ.HandleMQMessage(strData, 0)
+    'sckStateServer.GetData strData
+   '
+   ' Dim msgSpltd() As String
+   ' msgSpltd = Split(strData, "<EOF>")
+   '
+   ' Dim I As Integer
+   ' For I = 0 To UBound(msgSpltd) - 1
+   '     Call modMQ.HandleMQMessage(msgSpltd(I), 0)
+   ' Next I
+   '
+   ' 'Call modMQ.HandleMQMessage(strData, 0)
   
   Exit Sub
   

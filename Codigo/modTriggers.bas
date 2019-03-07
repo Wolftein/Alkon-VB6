@@ -43,17 +43,19 @@ On Error GoTo ErrHandler
         If UserList(UserIndex).flags.Muerto = 1 Then Exit Sub
         
         ' Doesn't affect Admins
-        If EsGm(UserIndex) Then Exit Sub
+        'If EsGm(UserIndex) Then Exit Sub
     End If
     
     ' Pos has trigger Item?
     Dim ObjIndex As Integer
     ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
     
+    ' Check if the object configured is a valid obj index
     If ObjIndex < 1 Or ObjIndex > NumObjDatas Then Exit Sub
     
-    If ObjData(ObjIndex).OBJType <> eOBJType.otTrigger Then Exit Sub
-    
+    ' Check if the object type is a trigger or a trap ('cause both can be activated as traps).
+    If ObjData(ObjIndex).OBJType <> eOBJType.otTrigger And ObjData(ObjIndex).OBJType <> eOBJType.otTrampa Then Exit Sub
+         
     With ObjData(ObjIndex).Trigger
         
         ' Affects npc?
@@ -78,18 +80,24 @@ On Error GoTo ErrHandler
                 
             With .Spells(SpellIndex)
                 If .index <> 0 Then
+                
+                    ' Si el hechizo es de un solo uso, o si es de Damage Over Time
+                    ' pero no hay que esperar al primer tick, entonces casteamos el hechizo
+                    If Not Hechizos(.index).DamageOverTime.IsDot Or (Hechizos(.index).DamageOverTime.IsDot And Not Hechizos(.index).DamageOverTime.WaitForFirstTick) Then
+                        ' Sound & fx
+                        Call SendSpellEffects(UserIndex, NpcIndex, .WAV, .FXgrh, .Loops, X, Y)
                     
-                    ' Sound & fx
-                    Call SendSpellEffects(UserIndex, NpcIndex, .WAV, .FXgrh, .Loops, X, Y)
-                    
-                    ' Chars effects
-                    If UserIndex <> 0 Then
-                        Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died)
-                    Else
-                        Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died)
+                        ' Chars effects
+                        If UserIndex <> 0 Then
+                            Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died)
+                        Else
+                            Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died)
+                        End If
                     End If
+                    
                 End If
                 
+                ' Invoke Npcs
                 If .InvokeNpcIndex <> 0 Then
                     Dim tmpPos As WorldPos
                     tmpPos.Map = Map
@@ -97,17 +105,29 @@ On Error GoTo ErrHandler
                     tmpPos.Y = Y
                     Call SpawnNpc(.InvokeNpcIndex, tmpPos, True, False)
                 End If
+                
+                ' Damage over time
+                If Not UserList(UserIndex).flags.Muerto And .DamageOverTime.IsDot Then
+                
+                    ' If the tick count or tick interval is 0 or less, exit
+                    If Hechizos(.index).DamageOverTime.TickCount <= 0 Or Hechizos(.index).DamageOverTime.TickInterval <= 0 Then Exit Sub
+                    
+                    ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
+                    Call SendDamageOverTimeMessage(UserList(UserIndex).ID, UserIndex, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
+                End If
+                
             End With
                 
             ' No need to keep casting..
             If Died Then Exit For
-            
+
         Next SpellIndex
         
         ' Dissapears after activating?
         If .Dissapears = 1 Then
             Call EraseObj(MapData(Map, X, Y).ObjInfo.Amount, Map, X, Y)
         End If
+
     End With
     
     ' Flush user buffer
@@ -118,7 +138,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckTriggerActivation de modTriggers.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckTriggerActivation de modTriggers.bas")
 End Sub
 
 Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
@@ -214,7 +234,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CastSpellNpc de modTriggers.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CastSpellNpc de modTriggers.bas")
 End Sub
 
 Public Sub CastSpellUser(ByVal UserIndex As Integer, _
@@ -596,10 +616,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CastSpellUser de modTriggers.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CastSpellUser de modTriggers.bas")
 End Sub
 
-Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, _
+Public Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, _
     ByVal iWav As Integer, ByVal iFX As Integer, ByVal Loops As Byte, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
@@ -638,5 +658,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendSpellEffects de modTriggers.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendSpellEffects de modTriggers.bas")
 End Sub

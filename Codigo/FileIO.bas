@@ -521,6 +521,13 @@ On Error GoTo ErrHandler
             .StaffAffected = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "StaffAffected")))
             
             .MinLevel = CByte(Val(Leer.GetValue("Hechizo" & Hechizo, "MinLevel")))
+            
+            
+            .DamageOverTime.IsDot = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "IsDamageOverTime")))
+            .DamageOverTime.TickCount = CInt(Val(Leer.GetValue("Hechizo" & Hechizo, "DotTickCount")))
+            .DamageOverTime.TickInterval = CLng(Val(Leer.GetValue("Hechizo" & Hechizo, "DotTickInterval")))
+            .DamageOverTime.WaitForFirstTick = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "DotWaitForFirstTick")))
+            
         End With
     Next Hechizo
     
@@ -1038,6 +1045,7 @@ On Error GoTo ErrHandler
     
     'Llena la lista
     For Object = 1 To NumObjDatas
+
         With ObjData(Object)
             .Name = Leer.GetValue("OBJ" & Object, "Name")
             
@@ -1171,8 +1179,8 @@ On Error GoTo ErrHandler
                     .MenuIndex = eMenues.ieFragua
                     
                 ' Triggers
-                Case eOBJType.otTrigger
-                    
+                Case eOBJType.otTrigger, eOBJType.otTrampa
+
                     With .Trigger
                         .Visible = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerVisible")))
                         .Dissapears = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDissapears")))
@@ -1213,13 +1221,24 @@ On Error GoTo ErrHandler
                                     If .MaxHit = 0 Then .MaxHit = Hechizos(.index).MaxHp
                                     
                                     .InvokeNpcIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInvokeNpc" & Counter)))
+                                    
+                                    .DamageOverTime.IsDot = Hechizos(.index).DamageOverTime.IsDot
+                                    .DamageOverTime.TickCount = Hechizos(.index).DamageOverTime.TickCount
+                                    .DamageOverTime.TickInterval = Hechizos(.index).DamageOverTime.TickInterval
+                                    '. = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIsDot" & Counter)))
+                                    
                                 End With
                             Next Counter
                         End If
                     End With
                     
-                    ' Can't pick up
-                    .Agarrable = 1
+                    .TrapActivatedObject = CInt(Val(Leer.GetValue("OBJ" & Object, "ActivateObject")))
+                    .TrapActivable = CByte(Val(Leer.GetValue("OBJ" & Object, "TrapActivable")))
+                    
+                    If .OBJType = eOBJType.otTrigger Then
+                        ' Can't pick up
+                        .Agarrable = 1
+                    End If
                     
                 Case eOBJType.otSurpriseBox
                     With .SurpriseDrops
@@ -1373,7 +1392,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
+    MsgBox "error cargando objeto " & Object & ": " & Err.Number & ": " & Err.Description
 
 End Sub
 
