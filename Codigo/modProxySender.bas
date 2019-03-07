@@ -191,28 +191,26 @@ Public Sub SendResourceToSpawn(Pos As WorldPos)
 'Sends state server a resource to be respawned after determined time
 '***************************************************
 
-On Error GoTo ErrHandler:
-    
-    Dim strMessage As String
-    strMessage = "resource||"
-    strMessage = strMessage + CStr(Pos.Map) + "|"
-    strMessage = strMessage + CStr(Pos.X) + "|"
-    strMessage = strMessage + CStr(Pos.Y) + "|"
-    strMessage = strMessage + CStr(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex) + "|"
-    
+On Error GoTo ErrHandler:  
+
+
+    Call outboundByteQueue.WriteByte(eStateServerRequestCodes.RESOURCE) ' Packet ID: RESOURCE
+    Call outboundByteQueue.WriteInteger(Pos.Map)
+    Call outboundByteQueue.WriteByte(Pos.X)
+    Call outboundByteQueue.WriteByte(Pos.Y)
+    Call outboundByteQueue.WriteInteger(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex)        
     Dim duration As Long
     duration = ObjData(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex).TiempoRespawn
+    Call outboundByteQueue.WriteLong(duration)
     
-    strMessage = strMessage + CStr(duration) + "<EOF>"
-       
-    Call SendStateServerData(strMessage)
+    Call SendStateServerData(outboundByteQueue)
     Exit Sub
     
 ErrHandler:
     Call LogError("Error en SendResourceToSpawn. MAP-X-Y:( " & Pos.Map & "-" & Pos.X & "-" & Pos.Y & "). Error: : " & Err.Number & ": " & Err.Description)
 End Sub
 
-Public Sub ResourceRespawn(ByVal Map As Integer, ByVal tX As Integer, ByVal tY As Integer, ByVal ObjIndex As Integer)
+Public Sub ResourceRespawn(ByVal Map As Integer, ByVal tX As Byte, ByVal tY As Byte, ByVal ObjIndex As Integer)
 '***************************************************
 'Author: IglorioN
 'Last Modification: 2018-08-14
@@ -224,8 +222,8 @@ On Error GoTo ErrHandler:
     If ObjData(ObjIndex).OBJType = otArboles Then
 
         Dim TreeToReplace As Integer
-        Dim X As Integer
-        Dim Y As Integer
+        Dim X As Byte
+        Dim Y As Byte
         Dim ind As Integer
         Dim tempArray() As WorldPos
         Dim tempIndex As Integer
