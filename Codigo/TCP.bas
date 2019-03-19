@@ -1041,7 +1041,8 @@ With UserList(UserIndex)
     End If
 
     If Not Validatechr(UserIndex) Then
-        Call WriteErrorMsg(UserIndex, "Error en el personaje.")
+        Call WriteErrorMsg(UserIndex, "El personaje no pudo ser cargado. Contacte a los administradores para solucionar este inconveniente.")
+        Call FlushBuffer(UserIndex)
         Call CloseSocket(UserIndex)
         Exit Function
     End If
@@ -1294,7 +1295,7 @@ With UserList(UserIndex)
         RECORDusuarios = NumUsers
         Call WriteVar(IniPath & "Server.ini", "INIT", "RECORD", str(RECORDusuarios))
         
-        Call EstadisticasWeb.Informar(RECORD_USUARIOS, RECORDusuarios)
+        'Call EstadisticasWeb.Informar(RECORD_USUARIOS, RECORDusuarios)
     End If
     
     If .TammedPetsCount > 0 And MapInfo(.Pos.Map).Pk Then
