@@ -2622,6 +2622,14 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Tu mascota se encuentra viva.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
+        
+        ' validate if maps allows to invoke pets
+        Dim invokeAllowed As Boolean
+        invokeAllowed = MapInfo(.Pos.Map).InvocarSinEfecto
+        If invokeAllowed Then
+            Call WriteConsoleMsg(UserIndex, "¡Revivir mascotas no está permitido aquí! Retirate del mapa si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
  
         Dim NpcIndex As Integer
         Dim petPoss As WorldPos
