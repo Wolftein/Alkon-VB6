@@ -1,4 +1,6 @@
 Attribute VB_Name = "mod_Configuration"
+
+
 Option Explicit
 
 Private Const INIT_PATH As String = "\INIT\"
@@ -12,18 +14,11 @@ Private Const INIT_PATH As String = "\INIT\"
     End Type
     
     Public Type tGraphicsConfig
-        ddexConfig As DDEXCFG
-        ddexConfigured As Boolean
-        ddexSelectedPlugin As String
         Ambience As tGraphicsAmbienceConfig
         
         GraphicsIndToUse As String * 13 'sGraficos
         bUseFullScreen As Boolean '!bNoRes
-        
-        ' Not used anymore
-        bUseDynamicLoad As Boolean      'bDinamic
-        bUseVideoMemory As Boolean      'bUseVideo
-        MaxVideoMemory As Byte          'byMemory
+        bUseVerticalSync As Boolean
         
     End Type
     
@@ -157,21 +152,8 @@ ErrHandler:
     Private Sub LoadGraphicsConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
             
-        GameConfig.Graphics.ddexConfig.api = API_grafica.DX9 ' This is not used anymore, but needed.
-        GameConfig.Graphics.ddexConfig.isDefferal = iniMan.GetValueByte("GraphicsEngine", "UseDeferral", 0)
-        GameConfig.Graphics.ddexConfig.memoria = iniMan.GetValueByte("GraphicsEngine", "MemoryMode", 0)
-        GameConfig.Graphics.ddexConfig.Modo = iniMan.GetValueByte("GraphicsEngine", "VideoMode", 0)
-        GameConfig.Graphics.ddexConfig.MODO2 = iniMan.GetValueByte("GraphicsEngine", "VertexMode", 0)
-        GameConfig.Graphics.ddexConfig.vsync = 0 ' Not used anymore, but needed.
-        GameConfig.Graphics.ddexSelectedPlugin = iniMan.GetValueString("GraphicsEngine", "SelectedPlugin", "DDEX_DX9.dll")
-        
-        GameConfig.Graphics.ddexConfigured = True
-        
-        GameConfig.Graphics.bUseDynamicLoad = iniMan.GetValueBoolean("GraphicsEngine", "UseDynamicLoad", True)
-        GameConfig.Graphics.MaxVideoMemory = iniMan.GetValueByte("GraphicsEngine", "MaxVideoMemory", 40)
-        GameConfig.Graphics.bUseVideoMemory = False 'iniMan.GetValueBoolean("GraphicsEngine", "UseVideoMemory", True) // SET THIS TO FALSE BECAUSE IT WONT BE USED ANYMORE
-        
         GameConfig.Graphics.bUseFullScreen = iniMan.GetValueBoolean("GraphicsEngine", "UseFullScreen", False)
+        GameConfig.Graphics.bUseVerticalSync = iniMan.GetValueBoolean("GraphicsEngine", "UseVerticalSync", False)
         GameConfig.Graphics.GraphicsIndToUse = iniMan.GetValueString("GraphicsEngine", "GraphicsIndToUse", "Graficos1.ind")
         
         GameConfig.Graphics.Ambience.bAmbientLightsEnabled = iniMan.GetValueBoolean("GraphicsEngine", "EnableAmbientLights", True)
@@ -187,15 +169,8 @@ ErrHandler:
     Private Sub SaveGraphicsConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
         
-        Call iniMan.ChangeValue("GraphicsEngine", "UseDeferral", GameConfig.Graphics.ddexConfig.isDefferal)
-        Call iniMan.ChangeValue("GraphicsEngine", "MemoryMode", GameConfig.Graphics.ddexConfig.memoria)
-        Call iniMan.ChangeValue("GraphicsEngine", "VideoMode", GameConfig.Graphics.ddexConfig.Modo)
-        Call iniMan.ChangeValue("GraphicsEngine", "VertexMode", GameConfig.Graphics.ddexConfig.MODO2)
-        Call iniMan.ChangeValue("GraphicsEngine", "SelectedPlugin", GameConfig.Graphics.ddexSelectedPlugin)
-        Call iniMan.ChangeValue("GraphicsEngine", "UseDynamicLoad", BooleanToNumber(GameConfig.Graphics.bUseDynamicLoad))
-        Call iniMan.ChangeValue("GraphicsEngine", "MaxVideoMemory", GameConfig.Graphics.MaxVideoMemory)
-        
         Call iniMan.ChangeValue("GraphicsEngine", "UseFullScreen", BooleanToNumber(GameConfig.Graphics.bUseFullScreen))
+        Call iniMan.ChangeValue("GraphicsEngine", "UseVerticalSync", BooleanToNumber(GameConfig.Graphics.bUseVerticalSync))
         Call iniMan.ChangeValue("GraphicsEngine", "GraphicsIndToUse", GameConfig.Graphics.GraphicsIndToUse)
         
         Call iniMan.ChangeValue("GraphicsEngine", "EnableAmbientLights", BooleanToNumber(GameConfig.Graphics.Ambience.bAmbientLightsEnabled))

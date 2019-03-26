@@ -986,7 +986,7 @@ Public Function MusicMP3Load(ByVal filePath As String, Optional ByVal volume As 
 
     Set IMPos = IMC
     If ObjPtr(IMPos) Then IMPos.Rate = 1#
-    IMPos.currentPosition = 0
+    IMPos.CurrentPosition = 0
 
     MusicMP3Load = True
     Exit Function
@@ -1055,7 +1055,7 @@ End Function
 Public Sub MusicMP3GetLoop()
     On Error GoTo ErrorHandl
 
-    If IMPos.StopTime = IMPos.currentPosition Then
+    If IMPos.StopTime = IMPos.CurrentPosition Then
         MusicMP3Stop
         MusicMP3Play
     End If
@@ -1075,7 +1075,7 @@ Public Function MusicMP3Stop() As Boolean
     On Error GoTo ErrorHandl
 
     IMC.Stop
-    IMPos.currentPosition = 0
+    IMPos.CurrentPosition = 0
 
     MusicMP3Stop = True
     Exit Function
@@ -1312,18 +1312,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMediaLength de clsAudio.cls")
 End Function
 
-Public Sub ShowLength()
-On Error GoTo ErrHandler
-
-    Debug.Print Segment.GetLength
-
-  Exit Sub
-
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowLength de clsAudio.cls")
-End Sub
-
 Private Function NormalizeSoundVolumeValue(ByVal volume As Byte) As Long
     NormalizeSoundVolumeValue = (volume * (DSBVOLUME_MAX - DSBVOLUME_MIN) / 300) + DSBVOLUME_MIN / 3
-    Debug.Print ("Normalizing Volume Value: " & volume & " => " & NormalizeSoundVolumeValue)
 End Function

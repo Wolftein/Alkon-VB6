@@ -15,13 +15,8 @@ Begin VB.Form frmComerciarUsu
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   665
    ShowInTaskbar   =   0   'False
-   Begin VB.Timer tmInv 
-      Enabled         =   0   'False
-      Interval        =   120
-      Left            =   3360
-      Top             =   4140
-   End
-   Begin VB.PictureBox picInvOroProp 
+   StartUpPosition =   1  'CenterOwner
+   Begin ArgentumOCX.MyPicture picInvOroProp 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       Height          =   510
@@ -53,7 +48,7 @@ Begin VB.Form frmComerciarUsu
       Top             =   2295
       Width           =   1035
    End
-   Begin VB.PictureBox picInvOroOfertaOtro 
+   Begin ArgentumOCX.MyPicture picInvOroOfertaOtro 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       Height          =   480
@@ -65,7 +60,7 @@ Begin VB.Form frmComerciarUsu
       Top             =   5040
       Width           =   960
    End
-   Begin VB.PictureBox picInvOfertaOtro 
+   Begin ArgentumOCX.MyPicture picInvOfertaOtro 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
@@ -91,7 +86,7 @@ Begin VB.Form frmComerciarUsu
       Top             =   5040
       Width           =   2400
    End
-   Begin VB.PictureBox picInvOfertaProp 
+   Begin ArgentumOCX.MyPicture picInvOfertaProp 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
@@ -140,7 +135,7 @@ Begin VB.Form frmComerciarUsu
       Top             =   7965
       Width           =   6060
    End
-   Begin VB.PictureBox picInvComercio 
+   Begin ArgentumOCX.MyPicture picInvComercio 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
@@ -166,7 +161,7 @@ Begin VB.Form frmComerciarUsu
       Top             =   945
       Width           =   2430
    End
-   Begin VB.PictureBox picInvOroOfertaProp 
+   Begin ArgentumOCX.MyPicture picInvOroOfertaProp 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       Height          =   510
@@ -297,11 +292,11 @@ Attribute dragConfirmToUsrGold.VB_VarHelpID = -1
 Private Sub CancelAllDrags()
 On Error GoTo ErrHandler
   
-    InvComUsu.DragFinish
-    InvOfferComUsu(0).DragFinish
-    InvOfferComUsu(1).DragFinish
-    InvOroComUsu(0).DragFinish
-    InvOroComUsu(1).DragFinish
+    'InvComUsu.DragFinish
+    'InvOfferComUsu(0).DragFinish
+    'InvOfferComUsu(1).DragFinish
+    'InvOroComUsu(0).DragFinish
+    'InvOroComUsu(1).DragFinish
     
   
   Exit Sub
@@ -380,7 +375,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragConfirmToUsrUsr_dragDone de frmComerciarUsu.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -630,8 +625,7 @@ On Error GoTo ErrHandler
     Call PrintCommerceMsg("> Luego que el otro usuario confirme su oferta, podrás aceptarla o rechazarla. Si la rechazas, se terminará el comercio.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Cuando ambos acepten la oferta del otro, se realizará el intercambio.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Si se intercambian más ítems de los que pueden entrar en tu inventario, es probable que caigan al suelo, así que presta mucha atención a esto.", FontTypeNames.FONTTYPE_GUILDMSG)
-    tmInv.Enabled = True
-  
+
   Exit Sub
   
 ErrHandler:
@@ -687,11 +681,11 @@ Private Sub picInvComercio_Click()
     Call InvOroComUsu(0).DeselectItem
 End Sub
 
-Private Sub picInvComercio_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picInvComercio_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub picInvOfertaOtro_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picInvOfertaOtro_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -699,7 +693,7 @@ Private Sub picInvOfertaProp_Click()
     InvOroComUsu(1).DeselectItem
 End Sub
 
-Private Sub picInvOfertaProp_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picInvOfertaProp_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -782,22 +776,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_KeyUp de frmComerciarUsu.frm")
-End Sub
-
-Private Sub tmInv_Timer()
-On Error GoTo ErrHandler
-  
-    InvComUsu.DrawInventory
-    InvOfferComUsu(0).DrawInventory
-    InvOfferComUsu(1).DrawInventory
-    InvOroComUsu(0).DrawInventory
-    InvOroComUsu(1).DrawInventory
-    InvOroComUsu(2).DrawInventory
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmInv_Timer de frmComerciarUsu.frm")
 End Sub
 
 Private Sub txtAgregar_Change()

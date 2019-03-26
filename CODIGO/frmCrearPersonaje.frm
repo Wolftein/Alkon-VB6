@@ -16,6 +16,11 @@ Begin VB.Form frmCrearPersonaje
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   799
    StartUpPosition =   2  'CenterScreen
+   Begin VB.Timer tAnimacion 
+      Interval        =   1000
+      Left            =   5160
+      Top             =   720
+   End
    Begin VB.ComboBox lstAlienacion 
       BackColor       =   &H00000000&
       Enabled         =   0   'False
@@ -38,10 +43,6 @@ Begin VB.Form frmCrearPersonaje
       Top             =   1920
       Visible         =   0   'False
       Width           =   2625
-   End
-   Begin VB.Timer tAnimacion 
-      Left            =   840
-      Top             =   1080
    End
    Begin VB.ComboBox lstProfesion 
       BackColor       =   &H00000000&
@@ -150,9 +151,9 @@ Begin VB.Form frmCrearPersonaje
    End
    Begin VB.PictureBox picPJ 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       ForeColor       =   &H80000008&
       Height          =   975
       Left            =   7050
@@ -165,9 +166,9 @@ Begin VB.Form frmCrearPersonaje
    End
    Begin VB.PictureBox picHead 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       ForeColor       =   &H80000008&
       Height          =   360
       Index           =   2
@@ -182,9 +183,9 @@ Begin VB.Form frmCrearPersonaje
    End
    Begin VB.PictureBox picHead 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       ForeColor       =   &H80000008&
       Height          =   360
       Index           =   1
@@ -199,9 +200,9 @@ Begin VB.Form frmCrearPersonaje
    End
    Begin VB.PictureBox picHead 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       ForeColor       =   &H80000008&
       Height          =   360
       Index           =   0
@@ -929,6 +930,9 @@ Private Cargando As Boolean
 Private currentGrh As Long
 Private Dir As E_Heading
 
+Private mDevice(0 To 3) As Integer ' WGL
+
+
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCrearPersonaje.jpg")
     
@@ -942,8 +946,7 @@ On Error GoTo ErrHandler
     Call CargarCombos
     
     Call LoadHelp
-    
-    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
+
     Dir = SOUTH
     
     Cargando = False
@@ -955,11 +958,13 @@ On Error GoTo ErrHandler
     UserEmail = ""
     UserHead = 0
     
-#If SeguridadAlkon Then
-    Call ProtectForm(Me)
-#End If
+    Dim I As Integer
+        
+    For I = LBound(mDevice) To UBound(mDevice) - 1
+        mDevice(I) = wGL_Graphic.Create_Device_From_Display(picHead(I).hwnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
+    Next I
+     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPj.hwnd, picPj.ScaleWidth, picPj.ScaleHeight)
 
-  
   Exit Sub
   
 ErrHandler:
@@ -1049,25 +1054,25 @@ End Sub
 Private Sub CargarCombos()
 On Error GoTo ErrHandler
   
-    Dim i As Integer
+    Dim I As Integer
     
     lstProfesion.Clear
     
-    For i = LBound(ListaClases) To NroClases
-        lstProfesion.AddItem ListaClases(i)
-    Next i
+    For I = LBound(ListaClases) To NroClases
+        lstProfesion.AddItem ListaClases(I)
+    Next I
     
     lstHogar.Clear
     
-    For i = LBound(Ciudades()) To UBound(Ciudades())
-        lstHogar.AddItem Ciudades(i)
-    Next i
+    For I = LBound(Ciudades()) To UBound(Ciudades())
+        lstHogar.AddItem Ciudades(I)
+    Next I
     
     lstRaza.Clear
     
-    For i = LBound(ListaRazas()) To NroRazas
-        lstRaza.AddItem ListaRazas(i)
-    Next i
+    For I = LBound(ListaRazas()) To NroRazas
+        lstRaza.AddItem ListaRazas(I)
+    Next I
     
   
   Exit Sub
@@ -1134,17 +1139,24 @@ On Error GoTo ErrHandler
         Case 1
             Dir = CheckDir(Dir - 1)
     End Select
-    
-    Call UpdateHeadSelection
-  
+
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DirPJ_Click de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     ClearLabel
+End Sub
+
+Private Sub Form_Unload(Cancel As Integer)
+    Dim I As Long
+    
+    For I = LBound(mDevice) To UBound(mDevice)
+        Call wGL_Graphic.Destroy_Device(mDevice(I))
+    Next I
+    
 End Sub
 
 Private Sub HeadPJ_Click(Index As Integer)
@@ -1156,49 +1168,18 @@ On Error GoTo ErrHandler
         Case 1
             UserHead = CheckCabeza(UserHead - 1)
     End Select
-    
-    Call UpdateHeadSelection
-    
-  
+
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HeadPJ_Click de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub UpdateHeadSelection()
-On Error GoTo ErrHandler
-  
-    Dim Head As Integer
-    
-    Head = UserHead
-    Call DrawHead(Head, 1)
-    
-    'Head = Head + 1
-    'Call DrawHead(CheckCabeza(Head), 3)
-    
-    Head = Head + 1
-    Call DrawHead(CheckCabeza(Head), 2)
-    
-    Head = UserHead
-    
-    Head = Head - 1
-    Call DrawHead(CheckCabeza(Head), 0)
-    
-    'Head = Head - 1
-    'Call DrawHead(CheckCabeza(Head), 0)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateHeadSelection de frmCrearPersonaje.frm")
-End Sub
-
 Private Sub imgCrear_Click()
 
 On Error GoTo ErrHandler
   
-    Dim i As Integer
+    Dim I As Integer
     Dim CharAscii As Byte
     
     UserName = complexNameToSimple(txtNombre.text, True)
@@ -1215,20 +1196,14 @@ On Error GoTo ErrHandler
     UserHogar = lstHogar.ListIndex + 1
     
     If Not CheckData Then Exit Sub
-    
-#If UsarWrench = 1 Then
+
     frmMain.Socket1.HostName = CurServerIp
     frmMain.Socket1.RemotePort = CurServerPort
-#End If
-    
+
     EstadoLogin = E_MODO.CrearNuevoPj
     bShowTutorial = True
     
-#If UsarWrench = 1 Then
     If Not frmMain.Socket1.Connected Then
-#Else
-    If frmMain.Winsock1.State <> sckConnected Then
-#End If
         MsgBox "Error: Se ha perdido la conexion con el server."
         Call CerrarVentana
     Else
@@ -1241,91 +1216,91 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrear_Click de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub imgEspecialidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgEspecialidad_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEspecialidad)
 End Sub
 
-Private Sub imgNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgNombre_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
 End Sub
 
-Private Sub imgAtributos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgAtributos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAtributos)
 End Sub
 
-Private Sub imgD_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgD_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieD)
 End Sub
 
-Private Sub imgM_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgM_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieM)
 End Sub
 
-Private Sub imgF_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgF_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieF)
 End Sub
 
-Private Sub imgFuerza_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgFuerza_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieFuerza)
 End Sub
 
-Private Sub imgAgilidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgAgilidad_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAgilidad)
 End Sub
 
-Private Sub imgInteligencia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgInteligencia_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieInteligencia)
 End Sub
 
-Private Sub imgCarisma_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgCarisma_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieCarisma)
 End Sub
 
-Private Sub imgConstitucion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgConstitucion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieConstitucion)
 End Sub
 
-Private Sub imgArcos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgArcos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieArcos)
 End Sub
 
-Private Sub imgArmas_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgArmas_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieArmas)
 End Sub
 
-Private Sub imgEscudos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgEscudos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEscudos)
 End Sub
 
-Private Sub imgEvasion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgEvasion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEvasion)
 End Sub
 
-Private Sub imgMagia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgMagia_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieMagia)
 End Sub
 
-Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieVida)
 End Sub
 
-Private Sub imgPuebloOrigen_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPuebloOrigen_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.iePuebloOrigen)
 End Sub
 
-Private Sub imgRaza_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgRaza_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieRaza)
 End Sub
 
-Private Sub imgClase_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgClase_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieClase)
 End Sub
 
-Private Sub imgGenero_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgGenero_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieGenero)
 End Sub
 
-Private Sub imgalineacion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgalineacion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAlineacion)
 End Sub
 
@@ -1451,146 +1426,75 @@ On Error GoTo ErrHandler
     End If
     
     UserHead = Head
-    
-    Call UpdateHeadSelection
-    
-  
+
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picHead_Click de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub tAnimacion_Timer()
-    Dim SR As RECT
-On Error GoTo ErrHandler
-  
-    Dim Grh As Long
-    Dim X As Long
-    Dim Y As Long
-    Static Frame As Byte
-    
-    If currentGrh = 0 Then Exit Sub
-    Dim i   As Long
-    MainDDEX.MasterLight 150, 150, 150
-    MainDDEX.ResetLights
-    MainDDEX.RemoveScreenEffect -1
-    MainDDEX.LimpiarPantalla
-    UpdateHeadSelection
-    
-    UserHead = CheckCabeza(UserHead)
-    
-    Frame = Frame + 1
-    If Frame >= GrhData(currentGrh).NumFrames Then Frame = 1
-    'Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
-    
-    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 200, 200, 0)
-    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 232, 200, 0)
-    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 200, 232, 0)
-    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 232, 232, 0)
-    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 200, 264, 0)
-    Call Mod_TileEngine.DDrawTransGrhIndextoSurface(1078, 232, 264, 0)
-    
-    Grh = GrhData(currentGrh).Frames(Frame)
-    
-    With GrhData(Grh)
-        SR.Left = .sX
-        SR.Top = .sY
-        SR.Right = SR.Left + .pixelWidth
-        SR.Bottom = SR.Top + .pixelHeight
-        
-        X = picPJ.Width / 2 - .pixelWidth / 2
-        Y = (picPJ.Height - .pixelHeight) - 5
-        
-        'Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
-        Call MainDDEX.DBGrafico(.FileNum, 200 + X, 200 + Y, SR)
-        Y = Y + .pixelHeight
-    End With
-    
-    Grh = HeadData(UserHead).Head(Dir).GrhIndex
-    
-    With GrhData(Grh)
-        SR.Left = .sX
-        SR.Top = .sY
-        SR.Right = SR.Left + .pixelWidth
-        SR.Bottom = SR.Top + .pixelHeight
-        
-        X = picPJ.Width / 2 - .pixelWidth / 2
-        Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
-        
-        'Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
-        Call MainDDEX.DBGrafico(.FileNum, 200 + X, 200 + Y, SR)
-    End With
-    
-    Dim source As RECT
-    Dim dest As RECT
-    
-    source.Left = 200
-    source.Top = 200
-    source.Bottom = 200 + picPJ.Height
-    source.Right = 200 + picPJ.Width
-      
-    dest.Left = 0
-    dest.Top = 0
-    dest.Bottom = picPJ.Height
-    dest.Right = picPJ.Width
-        
-      
-    MainDDEX.DibujarScreen
-    MainDDEX.MostrarPantalla
-    MainDDEX.MostrarPantallaEx source, dest, picPJ.hwnd
-       
-    For i = 0 To picHead.Count - 1
-        dest.Left = 0
-        dest.Top = 0
-        dest.Bottom = picHead(i).Height
-        dest.Right = picHead(i).Width
-        
-        source.Left = 30 * i
-        source.Top = 0
-        source.Bottom = picHead(i).Height
-        source.Right = source.Left + picHead(i).Width
-        
-        MainDDEX.MostrarPantallaEx source, dest, picHead(i).hwnd
-    Next
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tAnimacion_Timer de frmCrearPersonaje.frm")
-End Sub
 
 Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
 On Error GoTo ErrHandler
   
+    Dim Grh As Integer
+    Grh = HeadData(Head).Head(Dir).grhIndex
 
-    Dim SR As RECT
-    Dim Grh As Long
-    Dim X As Long
-    Dim Y As Long
-    
-    'Call DrawImageInPicture(picHead(PicIndex), Me.Picture, 0, 0, , , picHead(PicIndex).Left, picHead(PicIndex).Top)
-    
-    Grh = HeadData(Head).Head(Dir).GrhIndex
-
-    With GrhData(Grh)
-        SR.Left = .sX
-        SR.Top = .sY
-        SR.Right = SR.Left + .pixelWidth
-        SR.Bottom = SR.Top + .pixelHeight
+    Call wGL_Graphic.Use_Device(mDevice(PicIndex))
+    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, frmCrearPersonaje.picHead(PicIndex).ScaleWidth, frmCrearPersonaje.picHead(PicIndex).ScaleHeight)
+      
+        Call Mod_TileEngine.DrawGrhIndex(Grh, picHead(PicIndex).ScaleWidth / 2 - GrhData(Grh).pixelWidth / 2, 1, 0, 0)
         
-        X = picHead(PicIndex).Width / 2 - .pixelWidth / 2
-        Y = 1
-        
-        'Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, X, Y, Grh, SR, vbBlack)
-        Call MainDDEX.DBGrafico(.FileNum, (PicIndex * 30) + X, 1, SR)
-    End With
+    Call wGL_Graphic_Renderer.Flush
     
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawHead de frmCrearPersonaje.frm")
+End Sub
+
+Private Sub tAnimacion_Timer()
+
+    Dim Grh As Long
+    Dim x As Long
+    Dim y As Long
+    Static Frame As Byte
+    
+    If currentGrh = 0 Or UserHead = 0 Then Exit Sub
+    Dim I   As Long
+
+    UserHead = CheckCabeza(UserHead)
+    
+    Frame = Frame + 1
+    If Frame >= GrhData(currentGrh).NumFrames Then Frame = 1
+
+    Call DrawHead(CheckCabeza(UserHead + 1), 2)
+    Call DrawHead(UserHead, 1)
+    Call DrawHead(CheckCabeza(UserHead - 1), 0)
+        
+    Call wGL_Graphic.Use_Device(mDevice(3))
+    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, picPj.ScaleWidth, picPj.ScaleHeight)
+
+
+    Grh = GrhData(currentGrh).Frames(Frame)
+                
+    x = picPj.Width / 2 - GrhData(Grh).pixelWidth / 2
+    y = (picPj.Height - GrhData(Grh).pixelHeight)
+        
+    Call Mod_TileEngine.DrawGrhIndex(Grh, x, y, 0#, 0)
+                    
+    Grh = HeadData(UserHead).Head(Dir).grhIndex
+            
+    x = picPj.Width / 2 - GrhData(Grh).pixelWidth / 2
+    y = y + BodyData(UserBody).HeadOffset.y - 5
+        
+    Call Mod_TileEngine.DrawGrhIndex(Grh, x, y, 0#, 0)
+        
+    Call wGL_Graphic_Renderer.Flush
+
 End Sub
 
 Private Sub txtNombre_Change()
@@ -1679,10 +1583,8 @@ On Error GoTo ErrHandler
     For LineIndex = 0 To 3
         Line1(LineIndex).Visible = bVisible
     Next LineIndex
-    
-    If bVisible Then Call UpdateHeadSelection
-    
-    currentGrh = BodyData(UserBody).Walk(Dir).GrhIndex
+
+    currentGrh = BodyData(UserBody).Walk(Dir).grhIndex
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
   
@@ -1820,7 +1722,7 @@ On Error GoTo ErrHandler
     
     CheckDir = Dir
     
-    currentGrh = BodyData(UserBody).Walk(Dir).GrhIndex
+    currentGrh = BodyData(UserBody).Walk(Dir).grhIndex
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
 
@@ -1878,7 +1780,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearLabel de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub txtNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub txtNombre_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
   
 End Sub
@@ -1899,7 +1801,7 @@ Private Sub UpdateRazaMod()
 On Error GoTo ErrHandler
   
     Dim SelRaza As Integer
-    Dim i As Integer
+    Dim I As Integer
        
    SelRaza = lstRaza.ListIndex + 1
    
@@ -2025,7 +1927,7 @@ Private Sub LoadCharInfo()
 On Error GoTo ErrHandler
   
     Dim SearchVar As String
-    Dim i As Integer
+    Dim I As Integer
     
     NroRazas = UBound(ListaRazas())
     NroClases = UBound(ListaClases())
@@ -2034,9 +1936,9 @@ On Error GoTo ErrHandler
     ReDim ModClase(1 To NroClases)
     
     'Modificadores de Clase
-    For i = 1 To NroClases
-        With ModClase(i)
-            SearchVar = ListaClases(i)
+    For I = 1 To NroClases
+        With ModClase(I)
+            SearchVar = ListaClases(I)
             
             .Evasion = Val(GetVar(IniPath & "CharInfo.dat", "MODEVASION", SearchVar))
             .AtaqueArmas = Val(GetVar(IniPath & "CharInfo.dat", "MODATAQUEARMAS", SearchVar))
@@ -2048,12 +1950,12 @@ On Error GoTo ErrHandler
             .Magia = Val(GetVar(IniPath & "CharInfo.dat", "MODMAGIA", SearchVar))
             .Vida = Val(GetVar(IniPath & "CharInfo.dat", "MODVIDA", SearchVar))
         End With
-    Next i
+    Next I
     
     'Modificadores de Raza
-    For i = 1 To NroRazas
-        With ModRaza(i)
-            SearchVar = Replace(ListaRazas(i), " ", "")
+    For I = 1 To NroRazas
+        With ModRaza(I)
+            SearchVar = Replace(ListaRazas(I), " ", "")
         
             .Fuerza = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Fuerza"))
             .Agilidad = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Agilidad"))
@@ -2061,7 +1963,7 @@ On Error GoTo ErrHandler
             .Carisma = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Carisma"))
             .Constitucion = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Constitucion"))
         End With
-    Next i
+    Next I
 
   
   Exit Sub

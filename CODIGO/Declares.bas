@@ -72,10 +72,6 @@ Public InvCraftItem(1 To MAX_LIST_ITEMS) As clsGraphicalInventory
 Public InvCraftSelItem As clsGraphicalInventory
 Public InvCraftMaterial(1 To 8) As clsGraphicalInventory
 
-'Inventario del sistema de mascotas
-Public InvPets(1 To 3) As Cls_NativeRenderPictureBox
-
-Public SurfaceDB As clsSurfaceManager   'No va new porque es una interfaz, el new se pone al decidir que clase de objeto es
 Public CustomKeys As clsCustomKeys
 Public CustomMessages As clsCustomMessages
 
@@ -89,20 +85,10 @@ Public MainTimer As clsTimer
 'Random client token. This will be generated when the client starts
 Public RandomClientToken As String
 
-#If SeguridadAlkon Then
-Public MD5 As clsMD5
-#End If
-
 'Error code
 Public Const TOO_FAST As Long = 24036
 Public Const REFUSED As Long = 24061
 Public Const TIME_OUT As Long = 24060
-
-
-Public MLightR As Long
-Public MLightG As Long
-Public MLightB As Long
-
 
 'Sonidos
 Public Const SND_CLICK As String = "click.Wav"
@@ -243,10 +229,6 @@ Public Const bBrazoDerecho = 4
 Public Const bBrazoIzquierdo = 5
 Public Const bTorso = 6
 
-'Timers de GetTickCount
-Public Const tAt = 2000
-Public Const tUs = 600
-
 Public Const PrimerBodyBarco = 84
 Public Const UltimoBodyBarco = 87
 
@@ -273,7 +255,6 @@ Public UserQuestInventory(1 To MAX_QUESTINVENTORY_SLOTS) As Inventory
 Public TradingUserName As String
 
 Public Tips() As String * 255
-Public Const LoopAdEternum As Integer = 999
 
 Public LastNpcSummoned As Byte
 Public iLastBet As Integer
@@ -303,7 +284,7 @@ Public Const MAXATRIBUTOS As Byte = 40
 Public Const FLAGORO As Integer = MAX_INVENTORY_SLOTS + 1
 Public Const GOLD_OFFER_SLOT As Integer = INV_OFFER_SLOTS + 1
 
-Public Const FOgata As Integer = 1521
+Public Const FOGATA As Integer = 1521
 
 
 Public Enum eClass
@@ -711,7 +692,7 @@ End Enum
 Type Inventory
     ObjIndex As Integer
     Name As String
-    GrhIndex As Integer
+    grhIndex As Integer
     '[Alejo]: tipo de datos ahora es Long
     Amount As Long
     '[/Alejo]
@@ -729,7 +710,7 @@ End Type
 Type NpCinV
     ObjIndex As Integer
     Name As String
-    GrhIndex As Integer
+    grhIndex As Integer
     Amount As Integer
     Valor As Single
     OBJType As Integer
@@ -776,7 +757,7 @@ Type tItemsConstruibles
     Name As String
     ObjIndex As Integer
     StationRecipeIndex As Integer
-    GrhIndex As Integer
+    grhIndex As Integer
     CraftItem() As tCraftItem
 End Type
 
@@ -789,7 +770,6 @@ End Enum
 Public Nombres As eNombresView
 
 'User status vars
-Global OtroInventario(1 To MAX_INVENTORY_SLOTS) As Inventory
 
 Public UserHechizos(1 To MAXHECHI) As Integer
 
@@ -822,10 +802,9 @@ Public UserDescansar As Boolean
 Public tipf As String
 Public PrimeraVez As Boolean
 Public bShowTutorial As Boolean
-Public FPSFLAG As Boolean
+
 Public pausa As Boolean
 Public UserParalizado As Boolean
-Public UserBersekerEnabled As Boolean
 Public UserNavegando As Boolean
 Public UserHogar As eCiudad
 
@@ -881,9 +860,8 @@ Public ListaClases(1 To NumClases) As String
 
 Public SkillPoints As Integer
 Public Alocados As Integer
-Public flags() As Integer
-Public Oscuridad As Integer
-Public logged As Boolean
+Public Flags() As Integer
+Public Logged As Boolean
 
 Public UsingSkill As Integer
 
@@ -971,12 +949,9 @@ Public Enum eTrigger
 End Enum
 
 'Server stuff
-Public RequestPosTimer As Integer 'Used in main loop
 Public stxtbuffer As String 'Holds temp raw data from server
 Public stxtbuffercmsg As String 'Holds temp raw data from server
-Public SendNewChar As Boolean 'Used during login
 Public Connected As Boolean 'True when connected to server
-Public DownloadingMap As Boolean 'Currently downloading a map from server
 Public UserMap As Integer
 
 'Control
@@ -997,8 +972,8 @@ Public Declare Function mciSendString Lib "winmm" Alias "mciSendStringA" (ByVal 
 Public Declare Function GetTickCount Lib "kernel32" () As Long
 
 'para escribir y leer variables
-Public Declare Function writeprivateprofilestring Lib "kernel32" Alias "WritePrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpString As String, ByVal lpFileName As String) As Long
-Public Declare Function getprivateprofilestring Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
+Public Declare Function WritePrivateProfileString Lib "kernel32" Alias "WritePrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpString As String, ByVal lpFileName As String) As Long
+Public Declare Function GetPrivateProfileString Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
 Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
@@ -1008,13 +983,13 @@ Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
 'Para ejecutar el browser y programas externos
 Public Const SW_SHOWNORMAL As Long = 1
-Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hwnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
+Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hWnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
 
 'Cambio de resolución
-Public Declare Function SHMessageBoxCheck Lib "shlwapi" Alias "#185" (ByVal hwnd As Long, ByVal lpszText As String, ByVal lpszTitle As String, ByVal dwType As VbMsgBoxStyle, ByVal iDefault As Long, ByVal lpszId As String) As Long
+Public Declare Function SHMessageBoxCheck Lib "shlwapi" Alias "#185" (ByVal hWnd As Long, ByVal lpszText As String, ByVal lpszTitle As String, ByVal dwType As VbMsgBoxStyle, ByVal iDefault As Long, ByVal lpszId As String) As Long
 
-' Debug
-Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
+Public Declare Function SetTimer Lib "user32" (ByVal hWnd As Long, ByVal nIDEvent As Long, ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
+Public Declare Function KillTimer Lib "user32" (ByVal hWnd As Long, ByVal nIDEvent As Long) As Long
 
 'Lista de cabezas
 Public Type tIndiceCabeza
@@ -1087,6 +1062,7 @@ Public clsQuests As clsIniManager
 
 
 'FragShooter variables
+Public FragShooterCapture As Boolean
 Public FragShooterCapturePending As Boolean
 Public FragShooterNickname As String
 Public FragShooterKilledSomeone As Boolean
@@ -1132,54 +1108,13 @@ Public picMouseIcon As Picture
 
 Public Enum eMoveType
     Inventory = 1
-    target
+    Target
     InventoryToTarget
     TargetToInventory
     None
 End Enum
 
 Public Const MP3_INITIAL_INDEX As Integer = 1000
-
-'#######
-' MENUES
-Public Type tMenuAction
-    NormalGrh As Integer
-    FocusGrh As Integer
-    ActionIndex As Byte
-End Type
-
-Public Type tMenu
-    NumActions As Byte
-    Actions() As tMenuAction
-End Type
-
-Public MenuInfo() As tMenu
-
-Public Enum eMenuAction
-    ieCommerce = 1
-    iePriestHeal
-    ieHogar
-    iePetStand
-    iePetFollow
-    ieReleasePet
-    ieTrain
-    ieSummonLastNpc
-    ieRestToggle
-    ieBank
-    ieFactionEnlist
-    ieFactionReward
-    ieFactionWithdraw
-    ieFactionInfo
-    ieGamble
-    ieBlacksmith
-    ieMakeLingot
-    ieMeltDown
-    ieShareNpc
-    ieStopSharingNpc
-    ieTameNpc
-    ieMakeFireWood
-    ieLightFire
-End Enum
 
 Public Enum eAutorun
     arActivado '1
@@ -1188,13 +1123,6 @@ Public Enum eAutorun
     arOeste '4
     arSur '5
     arEste '6
-End Enum
-
-Public Enum eMapBannerState
-    Inactive
-    Showing
-    FadeIn
-    FadeOut
 End Enum
 
 Public Autorun As eAutorun
@@ -1214,23 +1142,19 @@ Public Const REDUCTOR_PRECIOVENTA As Single = 1.5
 'Modificador de defensa para armaduras de segunda jerarquía.
 Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
 
-'Mini map
-Public miniMapOpened As Boolean
-
 'Right click
 Public rightClickActivated As Boolean
 
-'Current light schema
-Public currentLight As tDDEXRGBA
 
-Public Type tMapBanner
-    animation As Cls_DDEXColorAnimation
-    font As tFuente
-    y As Integer
-    x As Integer
-    text As String
-    Opacity As Byte
-    State As eMapBannerState
+'GDI->WGL
+Public Type RECT
+    Left As Long
+    Top As Long
+    Right As Long
+    Bottom As Long
 End Type
 
-Public MapBanner As tMapBanner
+Public Declare Function InvalidateRect Lib "user32" (ByVal hWnd As Long, lpRect As RECT, ByVal bErase As Long) As Long
+Public Declare Function GetClientRect Lib "user32" (ByVal hWnd As Long, lpRect As RECT) As Long
+
+

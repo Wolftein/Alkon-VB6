@@ -76,10 +76,11 @@ Private Type dialog
     textLine()  As String
     X           As Integer
     Y           As Integer
+    Z           As Single
     startTime   As Long
     lifeTime    As Long
     CharIndex   As Integer
-    color       As tDDEXRGBA
+    color       As Long
     renderable  As Boolean
     Sube        As Byte
 End Type
@@ -94,7 +95,6 @@ Private dialogCount As Byte
 
 ''
 ' the size of the font being used to render
-Private usedFont As StdFont
 Private userFont As tFuente
 
 ''
@@ -140,20 +140,20 @@ Private Function BinarySearch(ByVal CharIndex As Integer) As Integer
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim min As Long
-    Dim max As Long
+    Dim Min As Long
+    Dim Max As Long
     Dim mid As Long
     
-    min = 0
-    max = dialogCount - 1
+    Min = 0
+    Max = dialogCount - 1
     
-    Do While min <= max
-        mid = (min + max) \ 2
+    Do While Min <= Max
+        mid = (Min + Max) \ 2
         
         If dialogs(mid).CharIndex < CharIndex Then
-            min = mid + 1
+            Min = mid + 1
         ElseIf dialogs(mid).CharIndex > CharIndex Then
-            max = mid - 1
+            Max = mid - 1
         Else
             'We found it
             BinarySearch = mid
@@ -163,7 +163,7 @@ On Error GoTo ErrHandler
     
     'Not found, return the negation of the position where it should be
     '(all higher values are to the right of the list and lower values are to the left)
-    BinarySearch = Not min
+    BinarySearch = Not Min
   
   Exit Function
   
@@ -183,7 +183,7 @@ End Function
 '           the chat is ignored.
 
 
-Friend Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByRef color As tDDEXRGBA)
+Friend Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByVal color As Long)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modification: 08/29/07 by Rapsodius
@@ -194,7 +194,7 @@ On Error GoTo ErrHandler
   
     Dim slot As Integer
     Dim I As Long
-    
+
     slot = BinarySearch(CharIndex)
     
     If slot < 0 Then
@@ -243,7 +243,7 @@ Private Function FormatChat(ByRef chat As String) As String()
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim word As String
+    Dim Word As String
     Dim curPos As Long
     Dim length As Long
     Dim acumLength As Long
@@ -262,13 +262,13 @@ On Error GoTo ErrHandler
     
     'Start formating
     Do While acumLength < length
-        word = ReadField(curPos, chat, 32)
+        Word = ReadField(curPos, chat, 32)
         
-        wordLength = Len(word)
+        wordLength = Len(Word)
         
         ' Is the first word of the first line? (it's the only that can start at -1)
         If lineLength = -1 Then
-            chatLines(curLine) = word
+            chatLines(curLine) = Word
             
             lineLength = wordLength
             acumLength = wordLength
@@ -277,12 +277,12 @@ On Error GoTo ErrHandler
             If lineLength + wordLength + 1 > MAX_LENGTH Then
                 'Put it in the next line
                 curLine = curLine + 1
-                chatLines(curLine) = word
+                chatLines(curLine) = Word
                 
                 lineLength = wordLength
             Else
                 'Add it to this line
-                chatLines(curLine) = chatLines(curLine) & " " & word
+                chatLines(curLine) = chatLines(curLine) & " " & Word
                 
                 lineLength = lineLength + wordLength + 1
             End If
@@ -293,11 +293,7 @@ On Error GoTo ErrHandler
         'Increase to search for next word
         curPos = curPos + 1
     Loop
-    
-    ' If it's only one line, center text
-    'If curLine = 0 And length < MAX_LENGTH Then
-        'chatLines(curLine) = String((MAX_LENGTH - length) \ 2 + 1, " ") & chatLines(curLine)
-    'End If
+
     
     'Resize array to fit
     ReDim Preserve chatLines(curLine) As String
@@ -317,7 +313,7 @@ End Function
 ' @param    y           The Y coord where to start rendering.
 ' @param    charIndex   The character whose dialog's position is being updated.
 
-Public Sub UpdateDialogPos(ByVal X As Integer, ByVal Y As Integer, ByVal CharIndex As Integer)
+Public Sub UpdateDialogPos(ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal CharIndex As Integer)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 07/28/07
@@ -332,7 +328,8 @@ On Error GoTo ErrHandler
     If slot >= 0 Then
         With dialogs(slot)
             .X = X
-            .Y = Y - (UBound(.textLine()) * 3)
+            .Y = Y - (UBound(.textLine()) * userFont.Tamanio)
+            .Z = Z
             .renderable = True
         End With
     End If
@@ -360,6 +357,7 @@ On Error GoTo ErrHandler
     Dim removedDialogs As Long
     
     For I = 0 To dialogCount - 1
+
         'Decrease index to prevent jumping over a dialog
         'Crappy VB will cache the limit of the For loop, so even if it changed, it won't matter
         With dialogs(I - removedDialogs)
@@ -368,8 +366,8 @@ On Error GoTo ErrHandler
                 
                 removedDialogs = removedDialogs + 1
             ElseIf .renderable Then
-                offset = -(userFont.Tamanio + 2) * UBound(.textLine())
-                
+                offset = .Y
+        
                 If .lifeTime >= 292 Then
                     If .Sube > 0 Then .Sube = .Sube - 1
                     If .Sube > 0 Then .Y = .Y + .Sube
@@ -378,8 +376,8 @@ On Error GoTo ErrHandler
                 
                 'Render it
                 For J = 0 To UBound(.textLine())
-                    Call RenderTextCenteredDDex(.X, .Y + offset, .textLine(J), .color, FuentesJuego.FuenteBase)
-                    offset = offset + userFont.Tamanio + 5
+                    Call DrawText(.X, offset, .Z, .textLine(J), .color, FONT_ALIGNMENT_BOTTOM Or FONT_ALIGNMENT_CENTER, FuentesJuego.FuenteBase, True)
+                    offset = offset + userFont.Tamanio
                 Next J
                 
                 'Won't render it unless it's updated in next frmae
@@ -450,13 +448,13 @@ End Sub
 '
 ' @return   The font being used to render dialogs.
 
-Friend Property Get font() As tFuente
+Friend Property Get Font() As tFuente
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Retrieves the font being used to render dialogs.
 '**************************************************************
-    font = userFont
+    Font = userFont
 End Property
 
 ''
@@ -464,7 +462,7 @@ End Property
 '
 ' @param    nValue  The new font to be used to render dialogs.
 
-Friend Property Let font(ByRef nValue As tFuente)
+Friend Property Let Font(ByRef nValue As tFuente)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 07/28/07

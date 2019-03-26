@@ -21,10 +21,6 @@ Attribute VB_Name = "modIntPerConn"
 
 Option Explicit
 
-Public Declare Function SetTimer Lib "user32" (ByVal hwnd As Long, ByVal nIDEvent As Long, _
-                                               ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
-Public Declare Function KillTimer Lib "user32" (ByVal hwnd As Long, ByVal nIDEvent As Long) As Long
-
 ' Current timer state
 Private bWaitingForInterval As Boolean
 
@@ -59,7 +55,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Callback de modIntPerConn.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Callback de modIntPerConn.bas")
 End Sub
 
 Public Function IntervalAllowConnection(ByVal objObject As Object, _
@@ -83,7 +79,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervalAllowConnection de modIntPerConn.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervalAllowConnection de modIntPerConn.bas")
 End Function
 
 Private Function IsTimerRunning() As Boolean
@@ -99,7 +95,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsTimerRunning de modIntPerConn.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsTimerRunning de modIntPerConn.bas")
 End Function
 
 Private Function RemainingTimeElapsed() As Boolean
@@ -120,7 +116,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RemainingTimeElapsed de modIntPerConn.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RemainingTimeElapsed de modIntPerConn.bas")
 End Function
 
 Public Sub SetFirstAttempt()
@@ -136,7 +132,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetFirstAttempt de modIntPerConn.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetFirstAttempt de modIntPerConn.bas")
 End Sub
 
 Private Sub WaitForInterval(ByVal objObject As Object, ByVal sCallbackFunction As String)
@@ -158,5 +154,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WaitForInterval de modIntPerConn.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WaitForInterval de modIntPerConn.bas")
 End Sub

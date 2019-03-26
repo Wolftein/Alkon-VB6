@@ -972,7 +972,7 @@ For I = 1 To NUMSKILLS
     
     Ancho = IIf(PorcentajeSkills(I) = 0, ANCHO_BARRA, (100 - PorcentajeSkills(I)) / 100 * ANCHO_BARRA)
     shpSkillsBar(I).Width = Ancho
-    shpSkillsBar(I).Left = BAR_LEFT_POS + ANCHO_BARRA - Ancho
+    shpSkillsBar(I).left = BAR_LEFT_POS + ANCHO_BARRA - Ancho
 Next
 
 

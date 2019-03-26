@@ -1,7 +1,7 @@
 VERSION 5.00
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
-Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "cswsk32.ocx"
+Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   9000
@@ -30,8 +30,8 @@ Begin VB.Form frmMain
    StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
    Begin SocketWrenchCtrl.Socket Socket1 
-      Left            =   8070
-      Top             =   1920
+      Left            =   8520
+      Top             =   120
       _Version        =   65536
       _ExtentX        =   741
       _ExtentY        =   741
@@ -63,7 +63,6 @@ Begin VB.Form frmMain
    End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000008&
@@ -71,58 +70,36 @@ Begin VB.Form frmMain
       Index           =   4
       Left            =   11415
       MousePointer    =   99  'Custom
-      ScaleHeight     =   450
-      ScaleWidth      =   420
-      TabIndex        =   41
+      ScaleHeight     =   30
+      ScaleMode       =   3  'Pixel
+      ScaleWidth      =   28
+      TabIndex        =   40
       Top             =   8445
       Width           =   420
    End
    Begin VB.Timer CheckSavedPackets 
       Interval        =   1000
-      Left            =   10080
-      Top             =   6720
+      Left            =   840
+      Top             =   240
    End
-   Begin VB.Timer tmInv 
-      Enabled         =   0   'False
-      Interval        =   120
-      Left            =   8580
-      Top             =   6240
-   End
-   Begin VB.PictureBox picMain 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
+   Begin ArgentumOCX.MyPicture picMain 
       CausesValidation=   0   'False
-      ForeColor       =   &H80000008&
-      Height          =   6255
+      Height          =   6240
       Left            =   150
-      ScaleHeight     =   415
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   543
       TabIndex        =   36
-      Top             =   2057
-      Width           =   8175
-      Begin VB.PictureBox picMenu 
-         BackColor       =   &H00000000&
-         BorderStyle     =   0  'None
-         Height          =   1500
-         Left            =   0
-         ScaleHeight     =   100
-         ScaleMode       =   3  'Pixel
-         ScaleWidth      =   100
-         TabIndex        =   37
-         Top             =   0
-         Width           =   1500
-      End
+      Top             =   2070
+      Width           =   8160
+      _ExtentX        =   14393
+      _ExtentY        =   11007
    End
    Begin VB.Timer tmrBlink 
       Enabled         =   0   'False
       Interval        =   300
-      Left            =   7560
-      Top             =   2520
+      Left            =   2760
+      Top             =   240
    End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000008&
@@ -130,15 +107,15 @@ Begin VB.Form frmMain
       Index           =   3
       Left            =   10995
       MousePointer    =   99  'Custom
-      ScaleHeight     =   450
-      ScaleWidth      =   420
+      ScaleHeight     =   30
+      ScaleMode       =   3  'Pixel
+      ScaleWidth      =   28
       TabIndex        =   28
       Top             =   8445
       Width           =   420
    End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000008&
@@ -146,15 +123,15 @@ Begin VB.Form frmMain
       Index           =   2
       Left            =   10590
       MousePointer    =   99  'Custom
-      ScaleHeight     =   450
-      ScaleWidth      =   420
+      ScaleHeight     =   30
+      ScaleMode       =   3  'Pixel
+      ScaleWidth      =   28
       TabIndex        =   27
       Top             =   8445
       Width           =   420
    End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000008&
@@ -162,15 +139,15 @@ Begin VB.Form frmMain
       Index           =   1
       Left            =   10215
       MousePointer    =   99  'Custom
-      ScaleHeight     =   450
-      ScaleWidth      =   420
+      ScaleHeight     =   30
+      ScaleMode       =   3  'Pixel
+      ScaleWidth      =   28
       TabIndex        =   26
       Top             =   8445
       Width           =   420
    End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H80000005&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000008&
@@ -185,74 +162,36 @@ Begin VB.Form frmMain
       Top             =   8445
       Width           =   420
    End
-   Begin VB.PictureBox picInv 
-      Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
+   Begin ArgentumOCX.MyPicture picInv 
       CausesValidation=   0   'False
-      ClipControls    =   0   'False
-      FillColor       =   &H0000FFFF&
-      BeginProperty Font 
-         Name            =   "Verdana"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H000000FF&
       Height          =   1995
       Left            =   8940
-      ScaleHeight     =   133
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   162
       TabIndex        =   16
       Top             =   2580
       Width           =   2430
-   End
-   Begin MSWinsockLib.Winsock Winsock2 
-      Left            =   7080
-      Top             =   1920
-      _ExtentX        =   741
-      _ExtentY        =   741
-      _Version        =   393216
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin VB.Timer macrotrabajo 
       Enabled         =   0   'False
-      Left            =   7080
-      Top             =   2520
+      Left            =   2280
+      Top             =   240
    End
    Begin VB.Timer TrainingMacro 
       Enabled         =   0   'False
       Interval        =   3121
-      Left            =   8520
-      Top             =   2040
+      Left            =   360
+      Top             =   240
    End
    Begin VB.Timer Macro 
       Interval        =   750
-      Left            =   5760
-      Top             =   2520
-   End
-   Begin MSWinsockLib.Winsock Winsock1 
-      Left            =   7560
-      Top             =   1920
-      _ExtentX        =   741
-      _ExtentY        =   741
-      _Version        =   393216
+      Left            =   1800
+      Top             =   240
    End
    Begin VB.Timer Second 
-      Enabled         =   0   'False
       Interval        =   1050
-      Left            =   4920
-      Top             =   2520
-   End
-   Begin VB.Timer SpoofCheck 
-      Enabled         =   0   'False
-      Interval        =   60000
-      Left            =   4200
-      Top             =   2520
+      Left            =   1320
+      Top             =   240
    End
    Begin RichTextLib.RichTextBox RecTxt 
       Height          =   1476
@@ -267,6 +206,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -307,10 +247,11 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0388
+      TextRTF         =   $"frmMain.frx":0387
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -335,10 +276,11 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0406
+      TextRTF         =   $"frmMain.frx":0404
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -363,10 +305,11 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":0484
+      TextRTF         =   $"frmMain.frx":0481
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -381,7 +324,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   4
       Left            =   135
-      TabIndex        =   40
+      TabIndex        =   39
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -391,11 +334,12 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
       AutoVerbMenu    =   -1  'True
-      TextRTF         =   $"frmMain.frx":0502
+      TextRTF         =   $"frmMain.frx":04FE
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -477,7 +421,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFF00&
       Height          =   225
       Left            =   9960
-      TabIndex        =   39
+      TabIndex        =   38
       Top             =   1440
       Width           =   555
    End
@@ -515,7 +459,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFFFF&
       Height          =   180
       Left            =   9720
-      TabIndex        =   38
+      TabIndex        =   37
       Top             =   120
       Width           =   555
    End
@@ -634,20 +578,6 @@ Begin VB.Form frmMain
       TabIndex        =   19
       Top             =   1920
       Width           =   1125
-   End
-   Begin VB.Image imgInvScrollDown 
-      Height          =   795
-      Left            =   10020
-      Top             =   5595
-      Visible         =   0   'False
-      Width           =   420
-   End
-   Begin VB.Image imgInvScrollUp 
-      Height          =   1065
-      Left            =   10005
-      Top             =   4545
-      Visible         =   0   'False
-      Width           =   420
    End
    Begin VB.Image cmdInfo 
       Height          =   615
@@ -1092,6 +1022,7 @@ Begin VB.Form frmMain
       Width           =   1320
    End
    Begin VB.Shape shpSed 
+      BorderColor     =   &H00000000&
       FillStyle       =   0  'Solid
       Height          =   120
       Left            =   8580
@@ -1178,7 +1109,7 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Public tx As Byte
+Public tX As Byte
 Public tY As Byte
 Public MouseX As Long
 Public MouseY As Long
@@ -1234,29 +1165,12 @@ Private bLastBrightBlink As Boolean
 
 Private WithEvents dragInventory As clsGraphicalInventory
 Attribute dragInventory.VB_VarHelpID = -1
-Public WithEvents UserMenu As clsMenuManager
-Attribute UserMenu.VB_VarHelpID = -1
 
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
-Private Sub Coord_DblClick()
-    miniMapOpened = Not miniMapOpened
-On Error GoTo ErrHandler
-  
-    
-    If miniMapOpened Then
-        frmMiniMap.Show vbModeless, Me
-        Call frmMiniMap.Load
-    Else
-        Unload frmMiniMap
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Coord_DblClick de frmMain.frm")
-End Sub
+Private Devices(0 To 4) As Integer ' WGL
+Private Images(0 To 4) As Integer
 
 Private Sub dragInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                    ByVal moveType As eMoveType)
@@ -1298,22 +1212,20 @@ On Error GoTo ErrHandler
     For cs = 0 To 3
         EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
     Next cs
-    
-    ' Sets music hook
-#If Testeo = 0 Then
-    modMusicHook.SetMusicHook
-#End If
+
+    Call Inventario.Initialize(frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
 
     CtrlMaskOn = False
-    DDEXLoad picMain.hwnd
-    tmInv.Enabled = True
-    
-    Dialogos.font = FuentesJuego.FuenteBase
+
+    Dialogos.Font = FuentesJuego.FuenteBase
     
     Me.ScaleWidth = 800
     Me.ScaleHeight = 600
     
-  
+    For cs = 0 To 4
+        Devices(cs) = wGL_Graphic.Create_Device_From_Display(picSM(cs).hwnd, picSM(cs).ScaleWidth, picSM(cs).ScaleHeight)
+    Next cs
+    
   Exit Sub
   
 ErrHandler:
@@ -1385,7 +1297,7 @@ On Error GoTo ErrHandler
                                     GrhPath & "BotonMoverHechiAbajoClick.jpg", Me)
                                     
                                     
-    Call cBotonMoverHechiAbajo.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+    Call cBotonCerrarJuego.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
                                     
@@ -1423,7 +1335,7 @@ On Error GoTo ErrHandler
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.last - 1)
+    ReDim MainTabs(eConsoleType.Last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1549,7 +1461,8 @@ On Error GoTo ErrHandler
     TrainingMacro.Enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos activado", 0, 200, 200, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, True)
-  
+
+      
   Exit Sub
   
 ErrHandler:
@@ -1562,7 +1475,7 @@ On Error GoTo ErrHandler
     TrainingMacro.Enabled = False
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos desactivado", 0, 150, 150, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, False)
-  
+
   Exit Sub
   
 ErrHandler:
@@ -1571,36 +1484,29 @@ End Sub
 
 Public Sub ControlSM(ByVal Index As Byte, ByVal Mostrar As Boolean)
 On Error GoTo ErrHandler
-  
-    Dim grhIndex As Long
-    Dim SR As RECT
-    Dim DR As RECT
-    
     
     Select Case Index
         Case eSMType.sResucitation
                 
             If Mostrar Then
-                grhIndex = 4978
+                Images(Index) = 4978
                 
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
                 picSM(Index).ToolTipText = "Seguro de resucitación activado."
             Else
-                grhIndex = 4982
+                Images(Index) = 4982
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
                 picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
             End If
             
         Case eSMType.sSafemode
         
-        
-        
             If Mostrar Then
-                grhIndex = 4979
+                Images(Index) = 4979
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.Info)
                 picSM(Index).ToolTipText = "Seguro activado."
             Else
-                grhIndex = 4983
+                Images(Index) = 4983
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.Info)
                 picSM(Index).ToolTipText = "Seguro desactivado."
                 
@@ -1612,46 +1518,31 @@ On Error GoTo ErrHandler
             
         Case eSMType.mSpells
             If Mostrar Then
-                grhIndex = 4980
+                Images(Index) = 4980
                 picSM(Index).ToolTipText = "Macro de hechizos activado."
             Else
-                grhIndex = 4984
+                Images(Index) = 4984
                 picSM(Index).ToolTipText = "Macro de hechizos desactivado."
             End If
             
         Case eSMType.mWork
             If Mostrar Then
-                grhIndex = 4981
+                Images(Index) = 4981
                 picSM(Index).ToolTipText = "Macro de trabajo activado."
             Else
-                grhIndex = 4985
+                Images(Index) = 4985
                 picSM(Index).ToolTipText = "Macro de trabajo desactivado."
             End If
         Case eSMType.mPets
-            grhIndex = 26147
+            Images(Index) = 26147
             
             picSM(Index).ToolTipText = "Abrir ventana de mascotas"
     End Select
-    
-    'GrhIndex = GRH_INI_SM + Index + SM_CANT * (CInt(Mostrar) + 1)
 
-    With GrhData(grhIndex)
-        SR.Left = .sX
-        SR.Right = SR.Left + .pixelWidth
-        SR.Top = .sY
-        SR.Bottom = SR.Top + .pixelHeight
-        
-        DR.Left = 0
-        DR.Right = .pixelWidth
-        DR.Top = 0
-        DR.Bottom = .pixelHeight
-    End With
-    
-    Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, grhIndex, SR, 242)
-    picSM(Index).Refresh
-    
     SMStatus(Index) = Mostrar
-  
+    
+    Call Invalidate(picSM(Index).hwnd)
+    
   Exit Sub
   
 ErrHandler:
@@ -1685,7 +1576,8 @@ On Error GoTo ErrHandler
 #If SeguridadAlkon Then
     If LOGGING Then Call CheatingDeath.StoreKey(KeyCode, False)
 #End If
-    
+
+    'Cambio de pestañas (D'Artagnan)
     If (Not SendTxt.Visible) And (Not SendCMSTXT.Visible) Then
     
         'Verificamos si se está presionando la tecla CTRL.
@@ -1693,7 +1585,7 @@ On Error GoTo ErrHandler
             If KeyCode >= vbKey0 And KeyCode <= vbKey9 Then
                 If KeyCode = vbKey0 Then
                     'Si es CTRL+0 muestro la ventana de configuración de teclas.
-                    Call frmCustomKeys.Show(vbModal, Me)
+                    Call frmCustomKeys.Show(, Me)
                     
                 ElseIf KeyCode >= vbKey1 And KeyCode <= vbKey9 Then
                     'Si es CTRL+1..9 cambio la configuración.
@@ -1727,7 +1619,7 @@ On Error GoTo ErrHandler
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -1857,7 +1749,7 @@ On Error GoTo ErrHandler
             End If
         
         Case CustomKeys.BindedKey(eKeyType.mKeyTakeScreenShot)
-            Call ScreenCapture
+            FragShooterCapture = True
                 
         Case CustomKeys.BindedKey(eKeyType.mKeyShowOptions)
             Call frmOpciones.Show(vbModeless, frmMain)
@@ -1957,7 +1849,7 @@ Private Sub Form_Load()
 On Error GoTo ErrHandler
   
     Me.Height = 602 * Screen.TwipsPerPixelY
-  
+
   Exit Sub
   
 ErrHandler:
@@ -1980,6 +1872,8 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCerrar_Click de frmMain.frm")
 End Sub
+
+
 
 Private Sub imgMoveMagicDown_Click()
     Call MoveSpell(0)
@@ -2004,28 +1898,26 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lblLvl_Click de frmMain.frm")
 End Sub
 
-Private Sub picMain_DragDrop(Source As Control, x As Single, y As Single)
-    Inventario.DragFinish
+Private Sub picMain_DragEnd(ByVal source As ArgentumOCX.MyPicture, ByVal Shift As Boolean, ByVal X As Single, ByVal Y As Single)
+
 On Error GoTo ErrHandler
   
-    Dim tx As Byte
-    Dim tY As Byte
-    Call ConvertCPtoTP(x, y, tx, tY)
-
-    If ShiftKey Then
-        Debug.Print "Drop con shift"
+    If (source.hwnd = picMain.hwnd Or Comerciando) Then Exit Sub
+  
+    If Shift Then
         Call TirarItem
-        ShiftKey = False
     Else
-        Protocol.WriteDropXY Inventario.SelectedItem, 1, tx, tY
-    End If
+        Dim tX As Byte
+        Dim tY As Byte
+        Call ConvertCPtoTP(X, Y, tX, tY)
     
-
+        Protocol.WriteDropXY Inventario.slotDragged, 1, tX, tY
+    End If
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_DragDrop de frmMain.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_DragFinish de frmMain.frm")
 End Sub
 
 Private Sub picMain_GotFocus()
@@ -2072,7 +1964,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_KeyUp de frmMain.frm")
 End Sub
 
-Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
 If SendCMSTXT.Visible Then
 On Error GoTo ErrHandler
   
@@ -2091,7 +1983,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_MouseDown de frmMain.frm")
 End Sub
 
-Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
 If SendCMSTXT.Visible Then
 On Error GoTo ErrHandler
   
@@ -2100,11 +1992,11 @@ End If
 If SendTxt.Visible Then
     SendTxt.SetFocus
 End If
-    clicX = x
-    clicY = y
+    clicX = X
+    clicY = Y
   
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_MouseUp de frmMain.frm")
 End Sub
@@ -2130,7 +2022,12 @@ On Error GoTo ErrHandler
 #If Testeo = 0 Then
     modMusicHook.DelMusicHook
 #End If
-  
+      
+    Dim cs As Integer
+    For cs = 0 To 4
+        Call wGL_Graphic.Destroy_Device(Devices(cs))
+    Next cs
+    
   Exit Sub
   
 ErrHandler:
@@ -2148,6 +2045,10 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAsignarSkill_Click de frmMain.frm")
+End Sub
+
+Private Sub imgGrupo_Click()
+    Call frmSelectGrupo.Show(False, Me)
 End Sub
 
 Private Sub imgClanes_Click()
@@ -2175,40 +2076,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEstadisticas_Click de frmMain.frm")
 End Sub
 
-Private Sub imgGrupo_Click()
-    frmMenue.Left = imgGrupo.Left * Screen.TwipsPerPixelX + frmMain.Left
-On Error GoTo ErrHandler
-  
-    frmMenue.Top = imgGrupo.Top * Screen.TwipsPerPixelY + imgGrupo.Height * Screen.TwipsPerPixelY + frmMain.Top
-    Call frmMenue.Show(, frmMain)
-    Call frmMenue.SetMenue(eMenueList.Groups)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgGrupo_Click de frmMain.frm")
-End Sub
-
-Private Sub imgInvScrollDown_Click()
-On Error GoTo ErrHandler
-
-    Call Inventario.ScrollInventory(True)
-      Exit Sub
-    
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgInvScrollDown_Click de frmMain.frm")
-End Sub
-
-Private Sub imgInvScrollUp_Click()
-On Error GoTo ErrHandler
-
-    Call Inventario.ScrollInventory(False)
-    Exit Sub
-    
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgInvScrollUp_Click de frmMain.frm")
-End Sub
-
 Private Sub imgMapa_Click()
 On Error GoTo ErrHandler
 
@@ -2229,7 +2096,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgOpciones_Click de frmMain.frm")
 End Sub
 
-Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 
 End Sub
@@ -2277,7 +2144,7 @@ On Error GoTo ErrHandler
     
     If UsingSkill = eSkill.Pesca Or UsingSkill = eSkill.Talar Or UsingSkill = eSkill.Mineria Or _
                 UsingSkill = FundirMetal Or (UsingSkill = eSkill.Herreria And Not MirandoHerreria) Then
-        Call WriteWorkLeftClick(tx, tY, UsingSkill)
+        Call WriteWorkLeftClick(tX, tY, UsingSkill)
         UsingSkill = 0
     End If
     
@@ -2297,7 +2164,7 @@ On Error GoTo ErrHandler
     macrotrabajo.Enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo ACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)
     Call ControlSM(eSMType.mWork, True)
-  
+
   Exit Sub
   
 ErrHandler:
@@ -2314,7 +2181,7 @@ On Error GoTo ErrHandler
     MousePointer = vbDefault
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo DESACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)
     Call ControlSM(eSMType.mWork, False)
-  
+
   Exit Sub
   
 ErrHandler:
@@ -2356,7 +2223,7 @@ End Sub
 Private Sub mnuNPCComerciar_Click()
 On Error GoTo ErrHandler
   
-    Call WriteLeftClick(tx, tY)
+    Call WriteLeftClick(tX, tY)
     Call WriteCommerceStart
   
   Exit Sub
@@ -2366,7 +2233,7 @@ ErrHandler:
 End Sub
 
 Private Sub mnuNpcDesc_Click()
-    Call WriteLeftClick(tx, tY)
+    Call WriteLeftClick(tX, tY)
   
 End Sub
 
@@ -2425,15 +2292,28 @@ Select Case Index
         End If
     Case eSMType.mPets
         Unload frmMascotas
-        Call frmMascotas.Show(, Me)
+        Call frmMascotas.Show
         Exit Sub
         
 End Select
-  
+
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picSM_DblClick de frmMain.frm")
+End Sub
+
+
+Private Sub picSM_Paint(Index As Integer)
+    
+    Call wGL_Graphic.Use_Device(Devices(Index))
+    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, picSM(Index).ScaleWidth, picSM(Index).ScaleHeight)
+    
+    Call DrawGrhIndex(Images(Index), 0, 0, 0, 0)
+                
+    Call wGL_Graphic_Renderer.Flush
+
 End Sub
 
 Private Sub RecTxt_Change(Index As Integer)
@@ -2482,7 +2362,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecTxt_KeyDown de frmMain.frm")
 End Sub
 
-Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     StartCheckingLinks
 On Error GoTo ErrHandler
   
@@ -2580,37 +2460,8 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendTxt_KeyUp de frmMain.frm")
 End Sub
 
-Private Sub Slider1_Click()
-  
-End Sub
-
-Private Sub SpoofCheck_Timer()
-
-On Error GoTo ErrHandler
-  
-Dim IPMMSB As Byte
-Dim IPMSB As Byte
-Dim IPLSB As Byte
-Dim IPLLSB As Byte
-
-IPLSB = 3 + 15
-IPMSB = 32 + 15
-IPMMSB = 200 + 15
-IPLLSB = 74 + 15
-
-If IPdelServidor <> ((IPMMSB - 15) & "." & (IPMSB - 15) & "." & (IPLSB - 15) _
-& "." & (IPLLSB - 15)) Then End
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SpoofCheck_Timer de frmMain.frm")
-End Sub
-
 Private Sub Second_Timer()
     If Not DialogosClanes Is Nothing Then DialogosClanes.PassTimer
-
 End Sub
 
 '[END]'
@@ -2621,7 +2472,9 @@ End Sub
 
 Private Sub TirarItem()
 On Error GoTo ErrHandler
-  
+    
+    If Comerciando Then Exit Sub
+    
     If UserEstado = 1 Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
             Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
@@ -2699,10 +2552,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EquiparItem de frmMain.frm")
 End Sub
 
-Private Sub tmInv_Timer()
-    Inventario.DrawInventory
-
-End Sub
 
 Private Sub tmrBlink_Timer()
 On Error GoTo ErrHandler
@@ -2748,13 +2597,13 @@ On Error GoTo ErrHandler
         Call WriteWork(eSkill.Magia)
     End If
     
-    Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
+    Call ConvertCPtoTP(MouseX, MouseY, tX, tY)
     
     If UsingSkill = Magia And Not MainTimer.Check(TimersIndex.CastSpell) Then Exit Sub
     
     If UsingSkill = Proyectiles And Not MainTimer.Check(TimersIndex.Attack) Then Exit Sub
     
-    Call WriteWorkLeftClick(tx, tY, UsingSkill)
+    Call WriteWorkLeftClick(tX, tY, UsingSkill)
     UsingSkill = 0
   
   Exit Sub
@@ -2785,7 +2634,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdLanzar_Click de frmMain.frm")
 End Sub
 
-Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     UsaMacro = False
 On Error GoTo ErrHandler
   
@@ -2822,14 +2671,9 @@ If SendTxt.Visible Then
 End If
     If Cartel Then Cartel = False
 
-#If SeguridadAlkon Then
-    If LOGGING Then Call CheatingDeath.StoreKey(MouseBoton, True)
-#End If
-
     If Not Comerciando Then
-        If Not InGameArea() Then Exit Sub
-        
-        Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
+
+        Call ConvertCPtoTP(MouseX, MouseY, tX, tY)
         
         If MouseShift = 0 Then
             If MouseBoton <> vbRightButton Then
@@ -2846,11 +2690,11 @@ End If
                 If UsingSkill = 0 Then
                     If Autorun_Activado Then
                         Dim destino As eAutorun
-                        destino = ObtenerDireccion(tx, tY, UserPos.x, UserPos.y)
+                        destino = ObtenerDireccion(tX, tY, UserPos.X, UserPos.Y)
                         SetAutorun (destino)
                     End If
                     
-                    Call WriteLeftClick(tx, tY)
+                    Call WriteLeftClick(tX, tY)
                 Else
                 
                     If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
@@ -2912,12 +2756,11 @@ End If
                     If frmMain.MousePointer <> 2 Then Exit Sub 'Parcheo porque a veces tira el hechizo sin tener el cursor (NicoNZ)
                     
                     frmMain.MousePointer = vbDefault
-                    Call WriteWorkLeftClick(tx, tY, UsingSkill)
+                    Call WriteWorkLeftClick(tX, tY, UsingSkill)
                     UsingSkill = 0
                 End If
             Else
-                DisplayingMenu = 0
-            
+
                 ' Descastea
                 If UsingSkill = Magia Or UsingSkill = Proyectiles Then
                     frmMain.MousePointer = vbDefault
@@ -2927,14 +2770,14 @@ End If
                     LeftClicX = clicX
                     LeftClicY = clicY
                     
-                    Call WriteRightClick(tx, tY)
+                    Call WriteRightClick(tX, tY)
                 End If
                 'Call AbrirMenuViewPort
             End If
         ElseIf (MouseShift And 1) = 1 Then
             If Not CustomKeys.KeyAssigned(KeyCodeConstants.vbKeyShift) Then
                 If MouseBoton = vbLeftButton Then
-                    Call WriteWarpChar("YO", UserMap, tx, tY)
+                    Call WriteWarpChar("YO", UserMap, tX, tY)
                 End If
             End If
         End If
@@ -2954,12 +2797,12 @@ Private Sub picMain_DblClick()
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
+    Call ConvertCPtoTP(MouseX, MouseY, tX, tY)
     If Not MirandoForo And Not Comerciando Then 'frmComerciar.Visible And Not frmBancoObj.Visible Then
-        If MapData(tx, tY).ObjGrh.grhIndex = 600 Then
-            Call WriteWorkLeftClick(tx, tY, eSkill.Herreria)
+        If MapData(tX, tY).ObjGrh.grhIndex = 600 Then
+            Call WriteWorkLeftClick(tX, tY, eSkill.Herreria)
         Else
-            Call WriteDoubleClick(tx, tY)
+            Call WriteDoubleClick(tX, tY)
         End If
     End If
   
@@ -2969,12 +2812,12 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picMain_DblClick de frmMain.frm")
 End Sub
 
-Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 
 On Error GoTo ErrHandler
   
-    MouseX = x
-    MouseY = y
+    MouseX = X
+    MouseY = Y
     
     'Trim to fit screen
     If MouseX < 0 Then
@@ -2996,8 +2839,7 @@ On Error GoTo ErrHandler
     
     ' Disable links checking (not over consola)
     StopCheckingLinks
-    
-  
+
   Exit Sub
   
 ErrHandler:
@@ -3008,7 +2850,7 @@ Private Sub RestoreTabs()
     ' Restore Tab
 On Error GoTo ErrHandler
   
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3017,7 +2859,7 @@ On Error GoTo ErrHandler
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
   
   Exit Sub
@@ -3062,12 +2904,20 @@ Private Sub Label4_Click()
 
 On Error GoTo ErrHandler
   
+    Call ShowInventory
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Label4_Click de frmMain.frm")
+End Sub
+
+Public Sub ShowInventory()
+
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
     PicInv.Visible = True
-    imgInvScrollUp.Visible = True
-    imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
@@ -3077,11 +2927,6 @@ On Error GoTo ErrHandler
     imgMoveMagicUp.Visible = False
     imgMoveMagicDown.Visible = False
     
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Label4_Click de frmMain.frm")
 End Sub
 
 Private Sub Label7_Click()
@@ -3105,8 +2950,6 @@ On Error GoTo ErrHandler
     
     ' Desactivo controles de inventario
     PicInv.Visible = False
-    imgInvScrollUp.Visible = False
-    imgInvScrollDown.Visible = False
 
   
   Exit Sub
@@ -3133,7 +2976,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picInv_DblClick de frmMain.frm")
 End Sub
   
-Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error GoTo ErrHandler
     Call Audio.PlayWave(SND_CLICK)
   
@@ -3156,20 +2999,20 @@ On Error GoTo ErrHandler
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
         Dim I As Long
-        Dim tempstr As String
+        Dim temp As String
         Dim CharAscii As Integer
         
         For I = 1 To Len(SendTxt.text)
             CharAscii = Asc(mid$(SendTxt.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
-                tempstr = tempstr & Chr$(CharAscii)
+                temp = temp & Chr$(CharAscii)
             End If
         Next I
-        
-        If tempstr <> SendTxt.text Then
+
+        If temp <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.text = tempstr
+            SendTxt.text = temp
         End If
         
         stxtbuffer = SendTxt.text
@@ -3230,20 +3073,20 @@ On Error GoTo ErrHandler
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
         Dim I As Long
-        Dim tempstr As String
+        Dim temp As String
         Dim CharAscii As Integer
         
         For I = 1 To Len(SendCMSTXT.text)
             CharAscii = Asc(mid$(SendCMSTXT.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
-                tempstr = tempstr & Chr$(CharAscii)
+                temp = temp & Chr$(CharAscii)
             End If
         Next I
-        
-        If tempstr <> SendCMSTXT.text Then
+
+        If temp <> SendCMSTXT.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendCMSTXT.text = tempstr
+            SendCMSTXT.text = temp
         End If
         
         stxtbuffercmsg = SendCMSTXT.text
@@ -3259,33 +3102,28 @@ End Sub
 ''''''''''''''''''''''''''''''''''''''
 '     SOCKET1                        '
 ''''''''''''''''''''''''''''''''''''''
-#If UsarWrench = 1 Then
 
 Private Sub Socket1_Connect()
     'Clean input and output buffers
 On Error GoTo ErrHandler
   
-    Call incomingData.ReadASCIIStringFixed(incomingData.Length)
-    Call outgoingData.ReadASCIIStringFixed(outgoingData.Length)
+    Call incomingData.ReadASCIIStringFixed(incomingData.length)
+    Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
     
-#If SeguridadAlkon Then
-    Call ConnectionStablished(Socket1.PeerAddress)
-#End If
-    
-    Second.Enabled = True
 
     Call SetFirstAttempt
 
+    Call ResetAllInfo
+    
+    Second.Enabled = True
+    
     Select Case EstadoLogin
 
 #If Account = 1 Then
         Case E_MODO.AccountCreate
-        
-#If SeguridadAlkon Then
-            Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
-#End If
+
             Call Audio.PlayMIDI("7.mid", -1, 1)
-            Call frmAccountCreate.Show(vbModal, frmConnect)
+            Call frmAccountCreate.Show(, frmConnect)
             
         Case E_MODO.AccountLogin, E_MODO.AccountLoginChar, E_MODO.AccountDeleteChar
             Call Login
@@ -3299,22 +3137,17 @@ On Error GoTo ErrHandler
         Case E_MODO.CrearNuevoPj, E_MODO.Normal
 #End If
 
-#If SeguridadAlkon Then
-            Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
-#End If
             Call Login
         
         Case E_MODO.Dados
-#If SeguridadAlkon Then
-            Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
-#End If
+
             Call Audio.PlayMIDI("7.mid", -1, 1)
             
             If frmAccount.Visible Then
                 frmAccount.Visible = False
             End If
             
-            frmCrearPersonaje.Show vbModal
+            frmCrearPersonaje.Show
     End Select
   
   Exit Sub
@@ -3324,11 +3157,13 @@ ErrHandler:
 End Sub
 
 Private Sub Socket1_Disconnect()
-    ResetAllInfo
+
 On Error GoTo ErrHandler
-  
-    Socket1.Cleanup
-  
+    
+    Call Socket1.Cleanup
+    
+    Call ResetAllInfo
+    
   Exit Sub
   
 ErrHandler:
@@ -3342,10 +3177,10 @@ Private Sub Socket1_LastError(ErrorCode As Integer, ErrorString As String, Respo
 On Error GoTo ErrHandler
   
     Select Case ErrorCode
-        Case TOO_FAST 'jajasAJ CUALQUEIRA AJJAJA
+        Case TOO_FAST
             Call MsgBox("Por favor espere, intentando completar conexion.", vbApplicationModal + vbInformation + vbOKOnly + vbDefaultButton1, "Error")
             Exit Sub
-        Case REFUSED 'Vivan las negradas
+        Case REFUSED
             Call MsgBox("El servidor se encuentra cerrado o no te has podido conectar correctamente.", vbApplicationModal + vbInformation + vbOKOnly + vbDefaultButton1, "Error")
         Case TIME_OUT
             Call MsgBox("El tiempo de espera se ha agotado, intenta nuevamente.", vbApplicationModal + vbInformation + vbOKOnly + vbDefaultButton1, "Error")
@@ -3382,27 +3217,24 @@ On Error GoTo ErrHandler
     'Put data in the buffer
     Call incomingData.WriteBlock(data)
     
-    'Send buffer to Handle data
-    Call HandleIncomingData
-  
+    'Done with this packet, move on to next one
+    While (HandleIncomingData()): Wend
+
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Socket1_Read de frmMain.frm")
 End Sub
 
-
-#End If
-
 Private Sub AbrirMenuViewPort()
 On Error GoTo ErrHandler
   
 #If (ConMenuseConextuales = 1) Then
 
-If tx >= MinXBorder And tY >= MinYBorder And _
-    tY <= MaxYBorder And tx <= MaxXBorder Then
-    If MapData(tx, tY).CharIndex > 0 Then
-        If charlist(MapData(tx, tY).CharIndex).invisible = False Then
+If tX >= MinXBorder And tY >= MinYBorder And _
+    tY <= MaxYBorder And tX <= MaxXBorder Then
+    If MapData(tX, tY).CharIndex > 0 Then
+        If charlist(MapData(tX, tY).CharIndex).invisible = False Then
         
             Dim m As frmMenuseFashion
             Set m = New frmMenuseFashion
@@ -3412,8 +3244,8 @@ If tx >= MinXBorder And tY >= MinYBorder And _
             m.SetMenuId 1
             m.ListaInit 2, False
             
-            If charlist(MapData(tx, tY).CharIndex).Nombre <> "" Then
-                m.ListaSetItem 0, charlist(MapData(tx, tY).CharIndex).Nombre, True
+            If charlist(MapData(tX, tY).CharIndex).Nombre <> "" Then
+                m.ListaSetItem 0, charlist(MapData(tX, tY).CharIndex).Nombre, True
             Else
                 m.ListaSetItem 0, "<NPC>", True
             End If
@@ -3432,269 +3264,6 @@ End If
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AbrirMenuViewPort de frmMain.frm")
-End Sub
-
-Public Sub CallbackMenuFashion(ByVal MenuId As Long, ByVal Sel As Long)
-On Error GoTo ErrHandler
-  
-Select Case MenuId
-
-Case 0 'Inventario
-    Select Case Sel
-    Case 0
-    Case 1
-    Case 2 'Tirar
-        Call TirarItem
-    Case 3 'Usar
-        If MainTimer.Check(TimersIndex.UseItemWithDblClick) Then
-            Call UsarItem
-        End If
-    Case 3 'equipar
-        Call EquiparItem
-    End Select
-    
-Case 1 'Menu del ViewPort del engine
-    Select Case Sel
-    Case 0 'Nombre
-        Call WriteLeftClick(tx, tY)
-        
-    Case 1 'Comerciar
-        Call WriteLeftClick(tx, tY)
-        Call WriteCommerceStart
-    End Select
-End Select
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CallbackMenuFashion de frmMain.frm")
-End Sub
-
-'
-' -------------------
-'    W I N S O C K
-' -------------------
-'
-
-#If UsarWrench <> 1 Then
-
-Private Sub Winsock1_Close()
-    Dim I As Long
-On Error GoTo ErrHandler
-  
-    
-    Second.Enabled = False
-    Connected = False
-    
-    If Winsock1.State <> sckClosed Then _
-        Winsock1.Close
-    
-    frmConnect.MousePointer = vbNormal
-    
-    Do While I < Forms.Count - 1
-        I = I + 1
-        
-        If Forms(I).Name <> Me.Name And Forms(I).Name <> frmConnect.Name And Forms(I).Name <> frmCrearPersonaje.Name Then
-            Unload Forms(I)
-        End If
-    Loop
-    On Local Error GoTo 0
-    
-    If Not frmCrearPersonaje.Visible Then
-        frmConnect.Visible = True
-    End If
-    
-    frmMain.Visible = False
-
-    pausa = False
-    UserMeditar = False
-
-    UserClase = 0
-    UserSexo = 0
-    UserRaza = 0
-    UserHogar = 0
-    UserEmail = ""
-    
-    For I = 1 To NUMSKILLS
-        Call UserSkills(I).Reset
-    Next I
-
-    For I = 1 To NUMATRIBUTOS
-        UserAtributos(I) = 0
-    Next I
-
-    SkillPoints = 0
-    Alocados = 0
-
-    Dialogos.CantidadDialogos = 0
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Winsock1_Close de frmMain.frm")
-End Sub
-
-Private Sub Winsock1_Connect()
-
-    'Clean input and output buffers
-On Error GoTo ErrHandler
-  
-    Call incomingData.ReadASCIIStringFixed(incomingData.Length)
-    Call outgoingData.ReadASCIIStringFixed(outgoingData.Length)
-    
-#If SeguridadAlkon Then
-    Call ConnectionStablished(Winsock1.RemoteHostIP)
-#End If
-    
-    Second.Enabled = True
-    
-    Select Case EstadoLogin
-        Case E_MODO.CrearNuevoPj
-#If SeguridadAlkon Then
-            Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
-#End If
-            Call Login
-
-
-        Case E_MODO.Normal
-#If SeguridadAlkon Then
-            Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
-#End If
-            Call Login
-
-        Case E_MODO.Dados
-#If SeguridadAlkon Then
-            Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
-#End If
-            Call Audio.PlayMIDI("7.mid", -1, 1)
-            frmCrearPersonaje.Show vbModal
-            
-#If SeguridadAlkon Then
-            Call ProtectForm(frmCrearPersonaje)
-#End If
-    End Select
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Winsock1_Connect de frmMain.frm")
-End Sub
-
-Private Sub Winsock1_DataArrival(ByVal bytesTotal As Long)
-    Dim RD As String
-On Error GoTo ErrHandler
-  
-    Dim data() As Byte
-    
-    'Socket1.Read RD, DataLength
-    Winsock1.GetData RD
-    
-    data = StrConv(RD, vbFromUnicode)
-    
-#If SeguridadAlkon Then
-    Call DataReceived(data)
-#End If
-    
-    'Set data in the buffer
-    Call incomingData.WriteBlock(data)
-    
-    'Send buffer to Handle data
-    Call HandleIncomingData
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Winsock1_DataArrival de frmMain.frm")
-End Sub
-
-Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
-    '*********************************************
-    'Handle socket errors
-    '*********************************************
-On Error GoTo ErrHandler
-  
-    
-    Call MsgBox(Description, vbApplicationModal + vbInformation + vbOKOnly + vbDefaultButton1, "Error")
-    frmConnect.MousePointer = 1
-    Second.Enabled = False
-
-    If Winsock1.State <> sckClosed Then _
-        Winsock1.Close
-
-    If Not frmCrearPersonaje.Visible Then
-        frmConnect.Show
-    Else
-        frmCrearPersonaje.MousePointer = 0
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Winsock1_Error de frmMain.frm")
-End Sub
-#End If
-
-Private Function InGameArea() As Boolean
-'***************************************************
-'Author: NicoNZ
-'Last Modification: 04/07/08
-'Checks if last click was performed within or outside the game area.
-'***************************************************
-   ' If clicX < picMain.Left Or clicX > picMain.Left + picMain.Width Then Exit Function
-'    If clicY < picMain.Top Or clicY > picMain.Top + picMain.Height Then Exit Function
-On Error GoTo ErrHandler
-  
-    
-    InGameArea = True
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InGameArea de frmMain.frm")
-End Function
-
-Private Sub Winsock2_Connect()
-#If SeguridadAlkon = 1 Then
-On Error GoTo ErrHandler
-  
-    Call modURL.ProcessRequest
-#End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Winsock2_Connect de frmMain.frm")
-End Sub
-
-Private Sub UserMenu_OptionClicked(ByVal SelOption As Byte)
-    Call PerformMenuAction(SelOption)
-  
-End Sub
-
-Public Sub ShowMenu()
-On Error GoTo ErrHandler
-  
-    Call UserMenu.Show(MenuInfo(DisplayingMenu), LeftClicX, LeftClicY)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowMenu de frmMain.frm")
-End Sub
-
-Public Sub HideMenu()
-On Error GoTo ErrHandler
-  
-    Call UserMenu.Hide
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HideMenu de frmMain.frm")
-End Sub
-
-Private Sub UserMenu_MenuHide()
-    DisplayingMenu = 0
 End Sub
 
 Public Sub NewMessageMainTab(ByVal eePestania As eConsoleType)
@@ -3740,7 +3309,7 @@ On Error GoTo ErrHandler
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
         
     Call Audio.PlayWave(SND_CLICK)
   
@@ -3750,7 +3319,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgPestania_Click de frmMain.frm")
 End Sub
 
-Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     
     ' No updates
 On Error GoTo ErrHandler
@@ -3758,7 +3327,7 @@ On Error GoTo ErrHandler
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3777,7 +3346,7 @@ On Error GoTo ErrHandler
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
   
   Exit Sub
@@ -3796,8 +3365,9 @@ On Error GoTo ErrHandler
         If GuardandoPaquetes = False Then SavingPackets = 0
     End If
     If frmMain.Socket1.Connected Then
-        frmMain.Socket1.Disconnect
-        Call Socket1_Disconnect
+        Call Socket1.Disconnect
+        Call Socket1.Cleanup
+  
     End If
   
   Exit Sub
@@ -3817,7 +3387,8 @@ On Error GoTo ErrHandler
     
     shpEnergia.Width = 88 - bWidth
     shpEnergia.Left = 573 + (88 - shpEnergia.Width)
-  
+    shpEnergia.Visible = (bWidth <> 88)
+      
   Exit Sub
   
 ErrHandler:
@@ -3835,7 +3406,8 @@ On Error GoTo ErrHandler
         
     shpMana.Width = 88 - bWidth
     shpMana.Left = 573 + (88 - shpMana.Width)
-  
+    shpMana.Visible = (bWidth <> 88)
+      
   Exit Sub
   
 ErrHandler:
@@ -3853,7 +3425,8 @@ On Error GoTo ErrHandler
     
     shpVida.Width = 88 - bWidth
     shpVida.Left = 573 + (88 - shpVida.Width)
-  
+    shpVida.Visible = (bWidth <> 88)
+      
   Exit Sub
   
 ErrHandler:

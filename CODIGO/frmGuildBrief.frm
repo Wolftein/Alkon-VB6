@@ -598,7 +598,7 @@ Private Sub imgOfrecerAlianza_Click()
 On Error GoTo ErrHandler
   
     frmCommet.T = TIPO.ALIANZA
-    Call frmCommet.Show(vbModal, frmGuildBrief)
+    Call frmCommet.Show(, frmGuildBrief)
   
   Exit Sub
   
@@ -611,7 +611,7 @@ Private Sub imgOfrecerPaz_Click()
 On Error GoTo ErrHandler
   
     frmCommet.T = TIPO.PAZ
-    Call frmCommet.Show(vbModal, frmGuildBrief)
+    Call frmCommet.Show(, frmGuildBrief)
   
   Exit Sub
   
@@ -623,7 +623,7 @@ Private Sub imgSolicitarIngreso_Click()
     Call frmGuildSol.RecieveSolicitud(Nombre.Caption)
 On Error GoTo ErrHandler
   
-    Call frmGuildSol.Show(vbModal, frmGuildBrief)
+    Call frmGuildSol.Show(, frmGuildBrief)
   
   Exit Sub
   

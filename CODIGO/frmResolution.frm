@@ -115,7 +115,7 @@ End Sub
 
 Private Sub SetOption(ByVal bFullScreen As Boolean)
     'Set resolution before the loading form is displayed, therefore it will be centered.
-On Error GoTo ErrHandler
+'On Error GoTo ErrHandler
   
     If checked Then
         Config_Inicio.CheckedResolution = True ' Next time client will not check resolution.

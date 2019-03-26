@@ -42,6 +42,10 @@ End Type
 Public Acc_Data              As tAccData
 Public EMPTY_CHAR_DATA As tAccChars
 
+Public mDevice(0 To 7)       As Integer ' WGL :(
+
+
+
 Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 '******************************************
 'Author: D'Artagnan
@@ -185,9 +189,6 @@ With Acc_Data
         End If
     End If
     
-    If Acc_Data.Acc_Char_Selected = char_Slot Then
-        Call frmAccount.DrawPictureBorder(char_Slot - 1, False)
-    End If
 End With
  
   
@@ -230,10 +231,7 @@ With Acc_Data
  
     .Acc_Name = frmAccountCreate.txtName.text
     .Acc_Password = frmAccountCreate.txtPassword.text
-#If SeguridadAlkon Then
-    .Acc_Password = MD5.GetMD5String(.Acc_Password)
-    Call MD5.MD5Reset
-#End If
+
     .Acc_Email = frmAccountCreate.txtEmail.text
     .Acc_Pregunta = "0000000000"
     .Acc_Respuesta = frmAccountCreate.txtSecurityCode.text
@@ -256,10 +254,6 @@ On Error GoTo ErrHandler
 With Acc_Data
      .Acc_Name = frmConnect.txtNombre.text
      .Acc_Password = frmConnect.txtPasswd.text
-#If SeguridadAlkon Then
-    .Acc_Password = MD5.GetMD5String(.Acc_Password)
-    Call MD5.MD5Reset
-#End If
 End With
  
   
@@ -301,71 +295,8 @@ End With
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Set_Acc_Data_To_Delete de modAccount.bas")
 End Sub
- 
-Public Sub Draw_All_Chars()
- 
-'
-' @ Dibuja todos los personajes
-On Error GoTo ErrHandler
-  
-    Dim gridX As Integer
-    Dim gridY As Integer
-    
-    Dim OffsetX As Integer
-    Dim OffsetY As Integer
-    
-    
-    Dim Source As RECT
-    Dim dest As RECT
-    
-    dest.Left = 0
-    dest.Top = 0
-    dest.Bottom = 100
-    dest.Right = 100
 
-    Dim I   As Long
-    MainDDEX.MasterLight 120, 120, 120
-    MainDDEX.ResetLights
-    MainDDEX.RemoveScreenEffect -1
-    MainDDEX.LimpiarPantalla
-    
-    For I = 1 To UBound(Acc_Data.Acc_Char())
-        With Acc_Data.Acc_Char(I)
-             If .Char_Name <> vbNullString Then
-                Call Draw_Char_Slot(CByte(I))
-             End If
-        End With
-    Next I
-
-    Dim ld As DDEXLIGHTDRAW
-    ld.r = Mod_TileEngine.GetAccountDrawRect(Acc_Data.Acc_Char_Selected)
-    ld.image = 35554
-    ld.type = 0
-    
-    ld.color.a = 255
-    ld.color.r = 210
-    ld.color.g = 210
-    ld.color.b = 210
-    
-    MainDDEX.AddLight ld
-    MainDDEX.DibujarScreen
-    MainDDEX.MostrarPantalla
-
-    For I = 1 To UBound(Acc_Data.Acc_Char())
-        With Acc_Data.Acc_Char(I)
-             If .Char_Name <> vbNullString Then
-                MainDDEX.MostrarPantallaEx Mod_TileEngine.GetAccountDrawRect(I), dest, frmAccount.picPj(I - 1).hwnd
-             End If
-        End With
-    Next I
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw_All_Chars de modAccount.bas")
-End Sub
- 
-Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
+Public Sub Draw_Char_Slot(ByVal char_Slot As Byte, ByVal color As Long)
  
 '
 ' @ Dibuja un personaje.
@@ -373,40 +304,27 @@ On Error GoTo ErrHandler
     Dim xOffset As Integer
     Dim yOffset As Integer
     
-    xOffset = 12
-    yOffset = 15
+    xOffset = 24
+    yOffset = 40
         
     With Acc_Data.Acc_Char(char_Slot)
-        Dim s_Rect     As RECT
         Dim t_Grh      As Grh
         Dim t_Position As Integer
                 
-        'Setea el tamaño.
-        With s_Rect
-             .Left = 0
-             .Top = 0
-             .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
-             .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
-        End With
-        
         frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine
-        
+
         'Char muerto?
         If (.Char_Muerto = True) Then
             t_Grh = BodyData(8).Walk(3)
-            
-            xOffset = xOffset - 2
-            DrawGrh t_Grh, 18 + xOffset, 22 + yOffset, char_Slot
-           
-            'prepara el offset de la cabeza.
-            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.grhIndex).pixelWidth + yOffset
-           
+                    
+            Call DrawGrh(t_Grh, xOffset, yOffset, GetDepth(3, , , 2), 1, 0, color)
+         
             t_Grh = HeadData(CASPER_HEAD).Head(3)
-           
-            'Draw head.
-            DrawGrh t_Grh, 24 + xOffset, (t_Position - 25), char_Slot
-           
+                        
+            Call DrawGrh(t_Grh, xOffset + BodyData(8).HeadOffset.X, yOffset + BodyData(8).HeadOffset.Y, GetDepth(3, , , 1), 1, 0, color)
+
         Else
+        
             Dim bSailing As Boolean
             Dim nHeadOffset As Integer
             
@@ -416,45 +334,49 @@ On Error GoTo ErrHandler
             With .Char_Character
                 'Cuerpo
                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
-                    'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
-                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.grhIndex).pixelWidth + yOffset
-                    nHeadOffset = BodyData(.Body).HeadOffset.y
                     
-                    DrawGrh t_Grh, IIf(bSailing, 8, 19 + xOffset), IIf(bSailing, 0, 15 + yOffset), char_Slot
+                    'DrawGrh t_Grh, IIf(bSailing, 8, 19 + xOffset), IIf(bSailing, 0, 15 + yOffset), char_Slot
+                    
+                    Call DrawGrh(t_Grh, IIf(bSailing, 8, xOffset), IIf(bSailing, -8, yOffset), GetDepth(3, , , 2), Not bSailing, 0, color)
+                    
                 End If
-                 
-                ' Just body if sailing.
+                
+                '   Just body if sailing.
                 If Not bSailing Then
+                
                     'Cabeza
                     If (.Head <> 0) And (.Head <= UBound(HeadData())) Then
-                        'Prepara la cabeza.
                         t_Grh = HeadData(.Head).Head(3)
-                        DrawGrh t_Grh, 23 + xOffset, t_Position - 15, char_Slot
+                        
+                        Call DrawGrh(t_Grh, xOffset + BodyData(.Body).HeadOffset.X, yOffset + BodyData(.Body).HeadOffset.Y, GetDepth(3, , , 1), 1, 0, color)
                     End If
                   
                     'Arma.
-                    If (.Arma <> 2) Then
+                    If (.Arma > 0 And .Arma <> 2) Then
                         t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
                         
-                        DrawGrh t_Grh, 19 + xOffset, yOffset + 15, char_Slot
+                        Call DrawGrh(t_Grh, xOffset, yOffset, GetDepth(3, , , 6), 1, 0, color)
                     End If
                 
                     'Casco
-                    If (.Casco <> 2) Then
+                    If (.Casco > 0 And .Casco <> 2) Then
                         t_Grh = CascoAnimData(.Casco).Head(3)
                         
-                        DrawGrh t_Grh, 23 + xOffset, 41 - GrhData(t_Grh.grhIndex).pixelHeight + nHeadOffset, char_Slot
+                        Call DrawGrh(t_Grh, xOffset + BodyData(.Body).HeadOffset.X, yOffset + BodyData(.Body).HeadOffset.Y + OFFSET_HEAD, GetDepth(3, , , 4), 1, 0, color)
                     End If
                     
                     'Escudo
-                    If (.Escudo <> 2) Then
+                    If (.Escudo > 0 And .Escudo <> 2) Then
                         t_Grh = ShieldAnimData(.Escudo).ShieldWalk(3)
-                        DrawGrh t_Grh, 19 + xOffset, 30, char_Slot
+                        
+                       Call DrawGrh(t_Grh, xOffset, yOffset, GetDepth(3, , , 5), 1, 0, color)
                     End If
                 End If
             End With
+            
         End If
+        
     End With
   
   Exit Sub
@@ -462,39 +384,5 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw_Char_Slot de modAccount.bas")
 End Sub
- 
- 
-Sub DrawGrh(Grh As Grh, ByVal x As Byte, ByVal y As Byte, ByVal char_Slot As Byte)
- 
-On Error GoTo ErrHandler
-  
-Dim N_Rect As RECT, AUX_Rect As RECT
-Dim iGrhIndex As Integer
- 
-    If Grh.grhIndex <= 0 Then Exit Sub
-   
-    iGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
-       
-    With N_Rect
-        .Left = GrhData(iGrhIndex).sX
-        .Top = GrhData(iGrhIndex).sY
-        .Right = .Left + GrhData(iGrhIndex).pixelWidth
-        .Bottom = .Top + GrhData(iGrhIndex).pixelHeight
-    End With
-   
-    With AUX_Rect
-        .Left = 0
-        .Top = 0
-        .Right = 84
-        .Bottom = 84
-    End With
-   
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, x, y, GrhData(iGrhIndex).fileNum, N_Rect, AUX_Rect)
-   
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawGrh de modAccount.bas")
-End Sub
+
 

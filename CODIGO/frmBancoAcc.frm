@@ -13,7 +13,7 @@ Begin VB.Form frmBancoAcc
    ScaleWidth      =   6915
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.PictureBox PicInv 
+   Begin ArgentumOCX.MyPicture PicInv 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       ForeColor       =   &H80000008&
@@ -26,7 +26,7 @@ Begin VB.Form frmBancoAcc
       Top             =   2400
       Width           =   2460
    End
-   Begin VB.PictureBox PicBancoInv 
+   Begin ArgentumOCX.MyPicture PicBancoInv 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       ForeColor       =   &H80000008&
@@ -81,12 +81,6 @@ Begin VB.Form frmBancoAcc
       Text            =   "1"
       Top             =   1410
       Width           =   1035
-   End
-   Begin VB.Timer tmInv 
-      Enabled         =   0   'False
-      Interval        =   12
-      Left            =   6420
-      Top             =   7440
    End
    Begin VB.Image imgCambiar 
       Height          =   255
@@ -397,8 +391,7 @@ On Error GoTo ErrHandler
     Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
     
     Call LoadButtons
-    tmInv.Enabled = True
-  
+
   Exit Sub
   
 ErrHandler:
@@ -625,17 +618,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmBancoAcc.frm")
 End Sub
-
-Private Sub tmInv_Timer()
-    If Not AccBank(0) Is Nothing Then AccBank(0).DrawInventory
-On Error GoTo ErrHandler
-  
-    If Not AccBank(1) Is Nothing Then AccBank(1).DrawInventory
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmInv_Timer de frmBancoAcc.frm")
-End Sub
-
-

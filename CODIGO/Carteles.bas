@@ -33,9 +33,9 @@ Attribute VB_Name = "Carteles"
 
 Option Explicit
 
-Const XPosCartel = 100
-Const YPosCartel = 100
-Const MAXLONG = 40
+Private Const XPosCartel As Integer = 100
+Private Const YPosCartel As Integer = 100
+Private Const MAXLONG As Integer = 36
 
 'Carteles
 Public Cartel As Boolean
@@ -53,17 +53,17 @@ If Not Cartel Then
     Cartel = True
     ReDim LeyendaFormateada(0 To (Len(Ley) \ (MAXLONG \ 2)))
                 
-    Dim i As Integer, k As Integer, anti As Integer
+    Dim I As Integer, k As Integer, anti As Integer
     anti = 1
     k = 0
-    i = 0
-    Call DarFormato(Leyenda, i, k, anti)
-    i = 0
-    Do While LeyendaFormateada(i) <> "" And i < UBound(LeyendaFormateada)
+    I = 0
+    Call DarFormato(Leyenda, I, k, anti)
+    I = 0
+    Do While LeyendaFormateada(I) <> "" And I < UBound(LeyendaFormateada)
         
-       i = i + 1
+       I = I + 1
     Loop
-    ReDim Preserve LeyendaFormateada(0 To i)
+    ReDim Preserve LeyendaFormateada(0 To I - 1)
 Else
     Exit Sub
 End If
@@ -71,45 +71,45 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitCartel de Carteles.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitCartel de Carteles.bas")
 End Sub
 
 
-Private Function DarFormato(s As String, i As Integer, k As Integer, anti As Integer)
+Private Function DarFormato(s As String, I As Integer, k As Integer, anti As Integer)
 On Error GoTo ErrHandler
   
-If anti + i <= Len(s) + 1 Then
-    If ((i >= MAXLONG) And mid$(s, anti + i, 1) = " ") Or (anti + i = Len(s)) Then
-        LeyendaFormateada(k) = mid(s, anti, i + 1)
+If anti + I <= Len(s) + 1 Then
+    If ((I >= MAXLONG) And mid$(s, anti + I, 1) = " ") Or (anti + I = Len(s)) Then
+        LeyendaFormateada(k) = mid(s, anti, I + 1)
         k = k + 1
-        anti = anti + i + 1
-        i = 0
+        anti = anti + I + 1
+        I = 0
     Else
-        i = i + 1
+        I = I + 1
     End If
-    Call DarFormato(s, i, k, anti)
+    Call DarFormato(s, I, k, anti)
 End If
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DarFormato de Carteles.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DarFormato de Carteles.bas")
 End Function
 
 Private Function XOffSetFromTexture(ID As Integer) As Integer
 On Error GoTo ErrHandler
   
     If ID = 4987 Then
-        XOffSetFromTexture = 20
+        XOffSetFromTexture = 10
     End If
     If ID = 514 Then
-        XOffSetFromTexture = 30
+        XOffSetFromTexture = 20
     End If
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function XOffSetFromTexture de Carteles.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function XOffSetFromTexture de Carteles.bas")
 End Function
 
 Private Function YOffSetFromTexture(ID As Integer) As Integer
@@ -119,13 +119,13 @@ On Error GoTo ErrHandler
         YOffSetFromTexture = 20
     End If
     If ID = 514 Then
-        YOffSetFromTexture = 66
+        YOffSetFromTexture = 55
     End If
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function YOffSetFromTexture de Carteles.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function YOffSetFromTexture de Carteles.bas")
 End Function
 
 Sub DibujarCartel()
@@ -135,17 +135,20 @@ If Not Cartel Then Exit Sub
 Dim X As Integer, Y As Integer
 X = XPosCartel + XOffSetFromTexture(textura)
 Y = YPosCartel + YOffSetFromTexture(textura)
-Call DDrawTransGrhIndextoSurface(textura, XPosCartel, YPosCartel, 0)
-Dim j As Integer, desp As Integer
+Call Mod_TileEngine.DrawGrhIndex(textura, XPosCartel, YPosCartel, 0#, 0)
+Dim J As Integer, OffsetX As Integer, OffsetY As Integer
 
-For j = 0 To UBound(LeyendaFormateada)
-    RenderText X, Y + desp, LeyendaFormateada(j), Color_to_RGBA(vbWhite), FuentesJuego.FuenteBase
-    desp = desp + (frmMain.font.size) + 5
+OffsetX = X + FuentesJuego.FuenteBase.Tamanio
+OffsetY = Y + FuentesJuego.FuenteBase.Tamanio
+
+For J = 0 To UBound(LeyendaFormateada)
+    DrawText OffsetX, OffsetY, 0#, LeyendaFormateada(J), &HFFFFFFFF, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_LEFT, FuentesJuego.FuenteBase
+    OffsetY = OffsetY + FuentesJuego.FuenteBase.Tamanio
 Next
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DibujarCartel de Carteles.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DibujarCartel de Carteles.bas")
 End Sub
 

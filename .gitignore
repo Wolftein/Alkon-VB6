@@ -13,13 +13,6 @@ Screenshots/
 *.url
 *.dat
 *.vbw
-!utilex.dll
-!freetype6.dll
-!ijl11.dll
-!vbabdx.dll
-!zlib.dll
-!zlib1.dll
-/*.dll
 /*.vbw
 *.log
 [dD]odigo/*.log

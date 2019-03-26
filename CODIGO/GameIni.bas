@@ -49,7 +49,7 @@ End Type
 Public Type tGameIni
     Puerto As Long
     Musica As Byte
-    fx As Byte
+    fX As Byte
     tip As Byte
     Password As String
     Name As String
@@ -80,9 +80,6 @@ Public Type tSetupMods
     bGldMsgConsole As Boolean
     bCantMsgs   As Byte
     bRightClick As Boolean
-    ddexConfig As DDEXCFG
-    ddexConfigured As Boolean
-    ddexSelectedPlugin As String
 End Type
 
 Public ClientSetup2 As tSetupMods

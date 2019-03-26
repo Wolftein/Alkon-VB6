@@ -467,7 +467,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgEditarCodex_Click()
-    Call frmGuildDetails.Show(vbModal, frmGuildLeader)
+    Call frmGuildDetails.Show(, frmGuildLeader)
 End Sub
 
 Private Sub imgEditarURL_Click()
@@ -509,7 +509,7 @@ Private Sub txtguildnews_Change()
 On Error GoTo ErrHandler
   
     If Len(txtguildnews.text) > MAX_NEWS_LENGTH Then _
-        txtguildnews.text = Left$(txtguildnews.text, MAX_NEWS_LENGTH)
+        txtguildnews.text = left$(txtguildnews.text, MAX_NEWS_LENGTH)
   
   Exit Sub
   

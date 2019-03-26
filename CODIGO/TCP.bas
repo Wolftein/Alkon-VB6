@@ -39,31 +39,8 @@ Public Enum eOrigenSkills
     ieEstadisticas = 2
 End Enum
 
-Public Warping As Boolean
 Public OrigenSkills As eOrigenSkills
 
-Public Function PuedoQuitarFoco() As Boolean
-On Error GoTo ErrHandler
-  
-PuedoQuitarFoco = True
-'PuedoQuitarFoco = Not frmEstadisticas.Visible And _
-'                 Not frmGuildAdm.Visible And _
-'                 Not frmGuildDetails.Visible And _
-'                 Not frmGuildBrief.Visible And _
-'                 Not frmGuildFoundation.Visible And _
-'                 Not frmGuildLeader.Visible And _
-'                 Not frmCharInfo.Visible And _
-'                 Not frmGuildNews.Visible And _
-'                 Not frmGuildSol.Visible And _
-'                 Not frmCommet.Visible And _
-'                 Not frmPeaceProp.Visible
-'
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedoQuitarFoco de TCP.bas")
-End Function
 
 Sub Login()
 On Error GoTo ErrHandler
@@ -94,19 +71,9 @@ On Error GoTo ErrHandler
         Call WriteAccountRecover
 #End If
     End If
-    
-    Dim QuestSlot As Long
-    
-    'For QuestSlot = 1 To MAX_USER_QUESTS
-    '    Call modQuest.ClearQuestSlot(QuestSlot)
-    'Next QuestSlot
-    
-    DoEvents
-    
-    Call FlushBuffer
-  
+
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Login de TCP.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Login de TCP.bas")
 End Sub

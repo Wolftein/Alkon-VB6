@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -271,7 +271,6 @@ Private cBotonMsgPersonalizado As clsGraphicalButton
 Private cBotonMapa As clsGraphicalButton
 Private cBotonCambiarPasswd As clsGraphicalButton
 Private cBotonManual As clsGraphicalButton
-Private cBotonRadio As clsGraphicalButton
 Private cBotonSoporte As clsGraphicalButton
 Private cBotonTutorial As clsGraphicalButton
 Private cBotonSalir As clsGraphicalButton
@@ -294,7 +293,7 @@ Private Sub Command2_Click()
     frmConfigMsg.Show
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -527,7 +526,7 @@ End Sub
 Private Sub imgConfigTeclas_Click()
     If Not loading Then _
         Call Audio.PlayWave(SND_CLICK)
-    Call frmCustomKeys.Show(vbModal, Me)
+    Call frmCustomKeys.Show(, Me)
 End Sub
 
 Private Sub imgManual_Click()
@@ -545,25 +544,11 @@ End Sub
 
 Private Sub imgMapa_Click()
     Call Audio.PlayWave(SND_CLICK)
-    Call frmMapa.Show(vbModal, Me)
+    Call frmMapa.Show
 End Sub
 
 Private Sub imgMsgPersonalizado_Click()
     Call frmMessageTxt.Show(vbModeless, Me)
-End Sub
-
-Private Sub imgRadio_Click()
-On Error GoTo ErrHandler
-  
-    If Not loading Then _
-        Call Audio.PlayWave(SND_CLICK)
-
-    Call ShellExecute(0, "Open", "http://www.radioargentum.com/repro.html", "", App.path, SW_SHOWNORMAL)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgRadio_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgSalir_Click()
@@ -672,7 +657,6 @@ On Error GoTo ErrHandler
     Set cBotonMapa = New clsGraphicalButton
     Set cBotonCambiarPasswd = New clsGraphicalButton
     Set cBotonManual = New clsGraphicalButton
-    Set cBotonRadio = New clsGraphicalButton
     Set cBotonSoporte = New clsGraphicalButton
     Set cBotonTutorial = New clsGraphicalButton
     Set cBotonSalir = New clsGraphicalButton
@@ -694,12 +678,7 @@ On Error GoTo ErrHandler
     Call cBotonManual.Initialize(imgManual, GrhPath & "BotonOpcionesManual.jpg", _
                                     GrhPath & "BotonOpcionesManualRollover.jpg", _
                                     GrhPath & "BotonOpcionesManualClick.jpg", Me)
-                                    
-    Call cBotonRadio.Initialize(imgRadio, GrhPath & "BotonOpcionesRadio.jpg", _
-                                    GrhPath & "BotonOpcionesRadioRollover.jpg", _
-                                    GrhPath & "BotonOpcionesRadioClick.jpg", Me, _
-                                    GrhPath & "BotonOpcionesRadioDisabled.jpg")
-                                    
+                                                      
     Call cBotonSoporte.Initialize(imgSoporte, GrhPath & "BotonOpcionesSoporte.jpg", _
                                     GrhPath & "BotonOpcionesSoporteRollover.jpg", _
                                     GrhPath & "BotonOpcionesSoporteClick.jpg", Me)
@@ -711,10 +690,7 @@ On Error GoTo ErrHandler
     Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonOpcionesSalir.jpg", _
                                     GrhPath & "BotonOpcionesSalirRollover.jpg", _
                                     GrhPath & "BotonOpcionesSalirClick.jpg", Me)
-                                    
-    ' Let's disable the Radio
-    Call cBotonRadio.EnableButton(False)
-                                        
+                                                            
     Set picCheckBox = LoadPicture(GrhPath & "BotonOpcionesSalir.jpg")
   
   Exit Sub

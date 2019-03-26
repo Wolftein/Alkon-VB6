@@ -17,12 +17,6 @@ Begin VB.Form frmComerciar
    ScaleWidth      =   462
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.Timer tmInv 
-      Enabled         =   0   'False
-      Interval        =   120
-      Left            =   6480
-      Top             =   6870
-   End
    Begin VB.TextBox cantidad 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -44,7 +38,7 @@ Begin VB.Form frmComerciar
       Top             =   6540
       Width           =   570
    End
-   Begin VB.PictureBox picInvUser 
+   Begin ArgentumOCX.MyPicture picInvUser 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
@@ -69,7 +63,7 @@ Begin VB.Form frmComerciar
       Top             =   1965
       Width           =   2430
    End
-   Begin VB.PictureBox picInvNpc 
+   Begin ArgentumOCX.MyPicture picInvNpc 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
@@ -267,9 +261,6 @@ Public LastButtonPressed As clsGraphicalButton
 Private Sub dragNPCInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                       ByVal moveType As eMoveType)
 On Error GoTo ErrHandler
-  
-    InvComUsu.DragFinish
-InvComNpc.DragFinish
 
     If moveType = eMoveType.InventoryToTarget Then
         Call imgVender_Click
@@ -286,11 +277,9 @@ End Sub
 Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
 On Error GoTo ErrHandler
-  
-    InvComUsu.DragFinish
-InvComNpc.DragFinish
+
     Select Case moveType
-      '  Case eMoveType.Inventory
+        '  Case eMoveType.Inventory
         '    Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Inventory)
         
         Case eMoveType.InventoryToTarget
@@ -378,9 +367,7 @@ On Error GoTo ErrHandler
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaComercio.jpg")
     
     Call LoadButtons
-    tmInv.Enabled = True
 
-  
   Exit Sub
   
 ErrHandler:
@@ -651,15 +638,4 @@ End Sub
 
 Private Sub picInvUser_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
-End Sub
-
-Private Sub tmInv_Timer()
-On Error GoTo ErrHandler
-    InvComUsu.DrawInventory
-    InvComNpc.DrawInventory
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmInv_Timer de frmComerciar.frm")
 End Sub

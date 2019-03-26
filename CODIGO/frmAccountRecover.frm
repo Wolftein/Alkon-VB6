@@ -93,7 +93,7 @@ On Error GoTo ErrHandler
   
 If Not IntervalAllowConnection(Me, "cmdRecover_Click") Then Exit Sub
 
-If Trim(frmAccountRecover.txtName.Text) = "" Or Trim(frmAccountRecover.txtToken.Text) = "" Then
+If Trim(frmAccountRecover.txtName.text) = "" Or Trim(frmAccountRecover.txtToken.text) = "" Then
     Call MsgBox("Los campos Cuenta y Token no pueden estar vacíos")
     Exit Sub
 End If
@@ -106,6 +106,6 @@ Call modAccount.Prepare_And_Connect(E_MODO.AccountRecover)
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub cmdRecover_Click de frmAccountRecover.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRecover_Click de frmAccountRecover.frm")
 End Sub
 

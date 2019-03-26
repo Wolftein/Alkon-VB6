@@ -176,7 +176,7 @@ Set clsFormulario = New clsFormMovementManager
     Call LoadButtons
     
     Call BotonGeneral.EnableButton(False)
-  
+
   Exit Sub
   
 ErrHandler:
@@ -214,7 +214,7 @@ On Error GoTo ErrHandler
     
     Me.Picture = LoadPicture(GrhPath & "VentanaMapa.jpg")
     imgMostrar.Picture = BotonTac
-    Me.icon = frmMain.icon
+    Me.Icon = frmMain.Icon
   
   Exit Sub
   
@@ -313,7 +313,7 @@ On Error GoTo ErrHandler
     timerDrawMap.Enabled = False
     Set MapaGrafico = Nothing
     OnFocus = 0
-  
+    
   Exit Sub
   
 ErrHandler:

@@ -35,15 +35,7 @@ Attribute VB_Name = "Mod_TileEngine"
 
 Option Explicit
 
-'''
-''' DDEX
-'''
-
-Public colorAnimation As Cls_DDEXColorAnimation
-Public DayLightAnimation As Cls_DDEXColorAnimation
-Public MainDDEX As Cls_DDEx
-Public MainDDEXUI As Cls_DDExUI
-Public MainNativeRender As Cls_NativeRender
+Public Const ENGINE_SPEED As Single = 0.018
 
 ''''''''''''''''''''''''''''''''''''''''''
 'Map sizes in tiles
@@ -58,42 +50,17 @@ Private Const GrhFogata As Integer = 1521
 'Sets a Grh animation to loop indefinitely.
 Private Const INFINITE_LOOPS As Integer = -1
 
-
-'Encabezado bmp
-Type BITMAPFILEHEADER
-    bfType As Integer
-    bfSize As Long
-    bfReserved1 As Integer
-    bfReserved2 As Integer
-    bfOffBits As Long
-End Type
-
-'Info del encabezado del bmp
-Type BITMAPINFOHEADER
-    biSize As Long
-    biWidth As Long
-    biHeight As Long
-    biPlanes As Integer
-    biBitCount As Integer
-    biCompression As Long
-    biSizeImage As Long
-    biXPelsPerMeter As Long
-    biYPelsPerMeter As Long
-    biClrUsed As Long
-    biClrImportant As Long
-End Type
-
 'Posicion en un mapa
 Public Type Position
-    x As Long
-    y As Long
+    X As Long
+    Y As Long
 End Type
 
 'Posicion en el Mundo
 Public Type WorldPos
     Map As Integer
-    x As Integer
-    y As Integer
+    X As Integer
+    Y As Integer
 End Type
 
 'Contiene info acerca de donde se puede encontrar un grh tamaño y animacion
@@ -111,6 +78,11 @@ Public Type GrhData
     
     NumFrames As Integer
     Frames() As Long
+    
+    S0 As Single
+    T0 As Single
+    S1 As Single
+    T1 As Single
     
     Speed As Single
 End Type
@@ -166,7 +138,7 @@ Public Type Char
     Escudo As ShieldAnimData
     UsandoArma As Boolean
     
-    fx(0 To 10) As CharFx
+    fX(0 To 10) As CharFx
     LastFx As Byte
     
     glowfX As Grh
@@ -189,7 +161,7 @@ Public Type Char
     muerto As Boolean
     invisible As Boolean
     priv As Byte
-    overHeadAnimation As IAnimation
+    'overHeadAnimation As IAnimation
 
     auraIndex As Integer
     ' NPC attributes
@@ -197,6 +169,7 @@ Public Type Char
     bMerchant As Boolean
     NpcNumber As Integer
     IsSailing As Boolean
+    
 End Type
 
 'Info de un objeto
@@ -231,17 +204,55 @@ Public Type MapInfo
     MapVersion As Integer
 End Type
 
+
+Public Type tFuente
+    ID As Integer
+    Tamanio As Long
+    color As Long
+End Type
+
+Public Type tFuentesJuego
+    FuenteBase As tFuente
+    
+    'Nicks
+    NickCriminal As tFuente
+    NickCiudadano As tFuente
+    NickAtacable As tFuente
+    NickConcilio As tFuente
+    NickConsejo As tFuente
+    NickDios As tFuente
+    NickSemidios As tFuente
+    NickConsejero As tFuente
+    NickAdmins As tFuente
+    NickRolemasters As tFuente
+    NickNpcs As tFuente
+    
+    'General
+    Talk As tFuente
+    Fight As tFuente
+    Warning As tFuente
+    Info As tFuente
+    InfoBold As tFuente
+    Execution As tFuente
+    Party As tFuente
+    Poison As tFuente
+    Guild As tFuente
+    Server As tFuente
+    GuildMsg As tFuente
+    Centinela As tFuente
+    GMSG As tFuente
+    
+    ConsejoVesA As tFuente
+    ConcilioVesA As tFuente
+    
+    Inventarios As tFuente
+
+End Type
+
+Public FuentesJuego As tFuentesJuego
+
 'DX7 Objects
 Public DirectX As DirectX7
-Public DirectDraw As DirectDraw7
-Private PrimarySurface As DirectDrawSurface7
-Private PrimaryClipper As DirectDrawClipper
-Private BackBufferSurface As DirectDrawSurface7
-
-'Mini map
-Public SupBMiniMap As DirectDrawSurface7
-Public SupMiniMap As DirectDrawSurface7
-Public fMiniMapMod As Single  ' Size modifier
 
 Public IniPath As String
 Public MapPath As String
@@ -269,24 +280,9 @@ Public FPS As Long
 Public FramesPerSecCounter As Long
 Private fpsLastCheck As Long
 
-'Tamaño del la vista en Tiles
-Private WindowTileWidth As Integer
-Private WindowTileHeight As Integer
 
 Private HalfWindowTileWidth As Integer
 Private HalfWindowTileHeight As Integer
-
-'Offset del desde 0,0 del main view
-Private MainViewTop As Integer
-Private MainViewLeft As Integer
-
-'Cuantos tiles el engine mete en el BUFFER cuando
-'dibuja el mapa. Ojo un tamaño muy grande puede
-'volver el engine muy lento
-Public TileBufferSize As Integer
-
-Private TileBufferPixelOffsetX As Integer
-Private TileBufferPixelOffsetY As Integer
 
 'Tamaño de los tiles en pixels
 Public TilePixelHeight As Integer
@@ -296,9 +292,9 @@ Public TilePixelWidth As Integer
 Public ScrollPixelsPerFrameX As Integer
 Public ScrollPixelsPerFrameY As Integer
 
-Dim timerElapsedTime As Single
-Public timerTicksPerFrame As Single
-Dim engineBaseSpeed As Single
+Dim timerEngine        As Single
+Dim timerElapsedTime   As Single
+Dim timerTicksPerFrame As Single
 
 
 Public NumBodies As Integer
@@ -309,14 +305,6 @@ Public NumChars As Integer
 Public LastChar As Integer
 Public NumWeaponAnims As Integer
 Public NumShieldAnims As Integer
-
-
-Private MainDestRect   As RECT
-Private MainViewRect   As RECT
-Private BackBufferRect As RECT
-
-Public MainViewWidth As Integer
-Public MainViewHeight As Integer
 
 Private MouseTileX As Byte
 Private MouseTileY As Byte
@@ -341,27 +329,9 @@ Public MapInfo As MapInfo ' Info acerca del mapa en uso
 
 Public bRain        As Boolean 'está raineando?
 Public bTecho       As Boolean 'hay techo?
-Public brstTick     As Long
 
-Private RLluvia(7)  As RECT  'RECT de la lluvia
-Private iFrameIndex As Byte  'Frame actual de la LL
-Private llTick      As Long  'Contador
-Private LTLluvia(4) As Integer
 
 Public charlist(1 To 10000) As Char
-
-#If SeguridadAlkon Then
-
-Public MI(1 To 1233) As clsManagerInvisibles
-Public CualMI As Integer
-
-#End If
-
-' Used by GetTextExtentPoint32
-Private Type size
-    cx As Long
-    cy As Long
-End Type
 
 '[CODE 001]:MatuX
 Public Enum PlayLoop
@@ -374,33 +344,34 @@ End Enum
 '       [END]
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?
 
-#If ConAlfaB Then
-
-Private Declare Function BltAlphaFast Lib "vbabdx" (ByRef lpDDSDest As Any, ByRef lpDDSSource As Any, ByVal iWidth As Long, ByVal iHeight As Long, _
-        ByVal pitchSrc As Long, ByVal pitchDst As Long, ByVal dwMode As Long) As Long
-Private Declare Function BltEfectoNoche Lib "vbabdx" (ByRef lpDDSDest As Any, ByVal iWidth As Long, ByVal iHeight As Long, _
-        ByVal pitchDst As Long, ByVal dwMode As Long) As Long
-
-#End If
-
-Public Const SRCCOPY = &HCC0020        ' (DWORD) dest = origen
-Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal x As Long, ByVal y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, ByVal ySrc As Long, ByVal dwRop As Long) As Long
-
-Private Declare Function GetObjectGDI Lib "gdi32" Alias "GetObjectA" (ByVal hObject As Long, ByVal nCount As Long, ByRef lpObject As Any) As Long
-
 'Very percise counter 64bit system counter
 Private Declare Function QueryPerformanceFrequency Lib "kernel32" (lpFrequency As Currency) As Long
 Private Declare Function QueryPerformanceCounter Lib "kernel32" (lpPerformanceCount As Currency) As Long
 
-'Text width computation. Needed to center text.
-Private Declare Function GetTextExtentPoint32 Lib "gdi32" Alias "GetTextExtentPoint32A" (ByVal hdc As Long, ByVal lpsz As String, ByVal cbString As Long, lpSize As size) As Long
+Public MinLimiteX As Integer
+Public MaxLimiteX As Integer
+Public MinLimiteY As Integer
+Public MaxLimiteY As Integer
 
-Private Declare Function SetPixel Lib "gdi32" (ByVal hdc As Long, ByVal x As Long, ByVal y As Long, ByVal crColor As Long) As Long
-Public Declare Function GetPixel Lib "gdi32" (ByVal hdc As Long, ByVal x As Long, ByVal y As Long) As Long
-Private midX As Integer
-Private midY As Integer
-Public MainAuraManager As Cls_AuraManager
+''''''''''''''''''''''''''''''''''''''''''''''''
+''' WGL (TEMPORALLY)
+'''''''''''''''''''''''''''''''''''''''''''''''
 
+Private g_Material(0 To 65535) As Integer
+Private g_Technique_1 As Integer
+Private g_Technique_2 As Integer
+Public g_Swarm As New wGL_Temp_Swarm
+
+
+Private Type PostEffectUniform
+    Effect  As wGL_Uniform
+End Type
+
+Private g_Post_Effect_Device    As Integer
+Private g_Post_Effect_Material  As Integer
+Private g_Post_Effect_Technique As Integer
+Private g_Post_Effect_Uniform   As PostEffectUniform
+Private g_Rain_Material         As Integer
 
 Sub CargarCabezas()
 On Error GoTo ErrHandler
@@ -513,8 +484,8 @@ On Error GoTo ErrHandler
             InitGrh BodyData(I).Walk(3), MisCuerpos(I).Body(3), 0
             InitGrh BodyData(I).Walk(4), MisCuerpos(I).Body(4), 0
             
-            BodyData(I).HeadOffset.x = MisCuerpos(I).HeadOffsetX
-            BodyData(I).HeadOffset.y = MisCuerpos(I).HeadOffsetY
+            BodyData(I).HeadOffset.X = MisCuerpos(I).HeadOffsetX
+            BodyData(I).HeadOffset.Y = MisCuerpos(I).HeadOffsetY
         End If
     Next I
     
@@ -590,62 +561,52 @@ End Sub
 
 Sub CargarArrayLluvia()
 On Error GoTo ErrHandler
-  
+
     Dim N As Integer
     Dim I As Long
     Dim Nu As Integer
-    
+
     N = FreeFile()
     Open App.path & "\init\fk.ind" For Binary Access Read As #N
-    
+
     'cabecera
     Get #N, , MiCabecera
-    
+
     'num de cabezas
     Get #N, , Nu
-    
+
     'Resize array
     ReDim bLluvia(1 To Nu) As Byte
-    
+
     For I = 1 To Nu
         Get #N, , bLluvia(I)
     Next I
-    
+
     Close #N
-  
+
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarArrayLluvia de TileEngine.bas")
 End Sub
 
-Sub ConvertCPtoTP(ByVal viewPortX As Integer, ByVal viewPortY As Integer, ByRef tx As Byte, ByRef tY As Byte)
-'******************************************
-'Converts where the mouse is in the main window to a tile position. MUST be called eveytime the mouse moves.
-'******************************************
-On Error GoTo ErrHandler
-  
-midX = (WindowTileWidth / 2)
-midY = (WindowTileHeight / 2)
+Sub ConvertCPtoTP(ByVal viewPortX As Integer, ByVal viewPortY As Integer, ByRef tX As Byte, ByRef tY As Byte)
+On Error Resume Next
 
-    tx = (UserPos.x - midX) + viewPortX \ TilePixelWidth
-    tY = (UserPos.y - midY) + viewPortY \ TilePixelHeight
-   If tx <= 0 Then tx = 1
-   If tY <= 0 Then tY = 1
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConvertCPtoTP de TileEngine.bas")
+    tX = (UserPos.X - HalfWindowTileWidth) + viewPortX \ TilePixelWidth
+    tY = (UserPos.Y - HalfWindowTileHeight) + viewPortY \ TilePixelHeight
+    
+    If tX <= 0 Then tX = 1
+    If tY <= 0 Then tY = 1
+
 End Sub
 
-Sub MakeChar(ByVal CharIndex As Integer, ByVal Body As Integer, ByVal Head As Integer, ByVal Heading As Byte, ByVal x As Integer, ByVal y As Integer, ByVal Arma As Integer, ByVal Escudo As Integer, ByVal Casco As Integer)
+Sub MakeChar(ByVal CharIndex As Integer, ByVal Body As Integer, ByVal Head As Integer, ByVal Heading As Byte, ByVal X As Integer, ByVal Y As Integer, ByVal Arma As Integer, ByVal Escudo As Integer, ByVal Casco As Integer)
 On Error GoTo ErrHandler
   
-On Error Resume Next
     'Apuntamos al ultimo Char
     If CharIndex > LastChar Then LastChar = CharIndex
-    
+        
     With charlist(CharIndex)
         'If the char wasn't allready active (we are rewritting it) don't increase char count
         If .active = 0 Then _
@@ -680,17 +641,21 @@ On Error Resume Next
         .MoveOffsetY = 0
         
         'Update position
-        .Pos.x = x
-        .Pos.y = y
+        .Pos.X = X
+        .Pos.Y = Y
         
         'Make active
         .active = 1
         .auraIndex = -1
-    End With
-    
-    'Plot on map
-    MapData(x, y).CharIndex = CharIndex
-  
+        
+        MapData(X, Y).CharIndex = CharIndex
+   
+        Dim RangeX As Single, RangeY As Single
+        Call GetCharacterDimension(CharIndex, RangeX, RangeY)
+        Call g_Swarm.Insert(5, CharIndex, X, Y, RangeX, RangeY)
+
+      End With
+      
   Exit Sub
   
 ErrHandler:
@@ -708,24 +673,21 @@ On Error GoTo ErrHandler
         .Atacable = False
         .auraIndex = -1
         For I = 0 To .LastFx
-            .fx(I).FxIndex = 0
+            .fX(I).FxIndex = 0
         Next I
         
         .glowFxIndex = 0
         .invisible = False
         
-#If SeguridadAlkon Then
-        Call MI(CualMI).ResetInvisible(CharIndex)
-#Else
+
         .invisible = False
-#End If
-        
+
         .Moving = 0
         .muerto = False
         .Nombre = ""
         .pie = False
-        .Pos.x = 0
-        .Pos.y = 0
+        .Pos.X = 0
+        .Pos.Y = 0
         .UsandoArma = False
     End With
   
@@ -734,6 +696,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetCharInfo de TileEngine.bas")
 End Sub
+
 
 Sub EraseChar(ByVal CharIndex As Integer)
 '*****************************************************************
@@ -751,8 +714,10 @@ On Error Resume Next
             If LastChar = 0 Then Exit Do
         Loop
     End If
-    
-    MapData(charlist(CharIndex).Pos.x, charlist(CharIndex).Pos.y).CharIndex = 0
+
+   Call g_Swarm.Remove(5, CharIndex, 0, 0, 0, 0)
+
+    MapData(charlist(CharIndex).Pos.X, charlist(CharIndex).Pos.Y).CharIndex = 0
     
     'Remove char's dialog
     Call Dialogos.RemoveDialog(CharIndex)
@@ -768,7 +733,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EraseChar de TileEngine.bas")
 End Sub
 
-Public Sub InitGrh(ByRef Grh As Grh, ByVal grhIndex As Integer, Optional ByVal Started As Byte = 2)
+Public Sub InitGrh(ByRef Grh As Grh, ByVal grhIndex As Integer, Optional ByVal Started As Byte = 2, Optional ByVal Manual As Boolean = True)
 '*****************************************************************
 'Sets up a grh. MUST be done before rendering
 '*****************************************************************
@@ -790,13 +755,13 @@ On Error GoTo ErrHandler
     End If
     
     
-    If Grh.Started Then
+    If Grh.Started And Manual Then
         Grh.Loops = INFINITE_LOOPS
     Else
         Grh.Loops = 0
     End If
     
-    Grh.FrameCounter = 1
+    Grh.FrameCounter = timerEngine
     Grh.Speed = GrhData(Grh.grhIndex).Speed
   
   Exit Sub
@@ -813,14 +778,14 @@ On Error GoTo ErrHandler
   
     Dim addX As Integer
     Dim addY As Integer
-    Dim x As Integer
-    Dim y As Integer
+    Dim X As Integer
+    Dim Y As Integer
     Dim nX As Integer
     Dim nY As Integer
     
     With charlist(CharIndex)
-        x = .Pos.x
-        y = .Pos.y
+        X = .Pos.X
+        Y = .Pos.Y
         
         'Figure out which way to move
         Select Case nHeading
@@ -836,21 +801,30 @@ On Error GoTo ErrHandler
             Case E_Heading.WEST
                 addX = -1
         End Select
-        
-        nX = x + addX
-        nY = y + addY
-        
+
+        nX = X + addX
+        nY = Y + addY
+
         MapData(nX, nY).CharIndex = CharIndex
-        .Pos.x = nX
-        .Pos.y = nY
-        MapData(x, y).CharIndex = 0
-        
+        .Pos.X = nX
+        .Pos.Y = nY
+                
+        If (MapData(X, Y).CharIndex = CharIndex) Then
+            MapData(X, Y).CharIndex = 0
+        End If
+          
+        Call g_Swarm.Move(CharIndex, nX, nY)
+
         .MoveOffsetX = -1 * (TilePixelWidth * addX)
         .MoveOffsetY = -1 * (TilePixelHeight * addY)
         
         .Moving = 1
         .Heading = nHeading
         
+        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).grhIndex, 1)
+        Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, 1)
+        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).grhIndex, 1)
+
         .scrollDirectionX = addX
         .scrollDirectionY = addY
     End With
@@ -863,7 +837,7 @@ On Error GoTo ErrHandler
             Call EraseChar(CharIndex)
         End If
     End If
-  
+    
   Exit Sub
   
 ErrHandler:
@@ -883,7 +857,7 @@ On Error GoTo ErrHandler
         End If
     Else
         bFogata = HayFogata(location)
-        If bFogata And FogataBufferIndex = 0 Then FogataBufferIndex = Audio.PlayWave("fuego.wav", location.x, location.y, LoopStyle.Enabled)
+        If bFogata And FogataBufferIndex = 0 Then FogataBufferIndex = Audio.PlayWave("fuego.wav", location.X, location.Y, LoopStyle.Enabled)
     End If
   
   Exit Sub
@@ -892,42 +866,24 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoFogataFx de TileEngine.bas")
 End Sub
 
-Public Function EstaPCarea(ByVal CharIndex As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: 09/21/2010
-' 09/21/2010: C4b3z0n - Changed from Private Funtion tu Public Function.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    With charlist(CharIndex).Pos
-        EstaPCarea = .x > UserPos.x - MinXBorder And .x < UserPos.x + MinXBorder And .y > UserPos.y - MinYBorder And .y < UserPos.y + MinYBorder
-    End With
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EstaPCarea de TileEngine.bas")
-End Function
-
 Sub DoPasosFx(ByVal CharIndex As Integer)
 On Error GoTo ErrHandler
   
     If Not charlist(CharIndex).IsSailing Then
         With charlist(CharIndex)
-            If Not .muerto And EstaPCarea(CharIndex) And (.priv = 0 Or .priv > 5) Then
+            If Not .muerto And (.priv = 0 Or .priv > 5) Then
                 .pie = Not .pie
                 
                 If .pie Then
-                    Call Audio.PlayWave(SND_PASOS1, .Pos.x, .Pos.y)
+                    Call Audio.PlayWave(SND_PASOS1, .Pos.X, .Pos.Y)
                 Else
-                    Call Audio.PlayWave(SND_PASOS2, .Pos.x, .Pos.y)
+                    Call Audio.PlayWave(SND_PASOS2, .Pos.X, .Pos.Y)
                 End If
             End If
         End With
     Else
 ' TODO : Actually we would have to check if the CharIndex char is in the water or not....
-        Call Audio.PlayWave(SND_NAVEGANDO, charlist(CharIndex).Pos.x, charlist(CharIndex).Pos.y)
+        Call Audio.PlayWave(SND_NAVEGANDO, charlist(CharIndex).Pos.X, charlist(CharIndex).Pos.Y)
     End If
   
   Exit Sub
@@ -940,20 +896,22 @@ Sub MoveCharbyPos(ByVal CharIndex As Integer, ByVal nX As Integer, ByVal nY As I
 On Error GoTo ErrHandler
   
 On Error Resume Next
-    Dim x As Integer
-    Dim y As Integer
+    Dim X As Integer
+    Dim Y As Integer
     Dim addX As Integer
     Dim addY As Integer
     Dim nHeading As E_Heading
     
     With charlist(CharIndex)
-        x = .Pos.x
-        y = .Pos.y
+        X = .Pos.X
+        Y = .Pos.Y
         
-        MapData(x, y).CharIndex = 0
+        If (MapData(X, Y).CharIndex = CharIndex) Then
+            MapData(X, Y).CharIndex = 0
+        End If
         
-        addX = nX - x
-        addY = nY - y
+        addX = nX - X
+        addY = nY - Y
         
         If Sgn(addX) = 1 Then
             nHeading = E_Heading.EAST
@@ -964,33 +922,37 @@ On Error Resume Next
         ElseIf Sgn(addY) = 1 Then
             nHeading = E_Heading.SOUTH
         End If
-        
+
         MapData(nX, nY).CharIndex = CharIndex
         
-        .Pos.x = nX
-        .Pos.y = nY
-        
+        .Pos.X = nX
+        .Pos.Y = nY
+    
+        Call g_Swarm.Move(CharIndex, nX, nY)
+
         .MoveOffsetX = -1 * (TilePixelWidth * addX)
         .MoveOffsetY = -1 * (TilePixelHeight * addY)
         
         .Moving = 1
         .Heading = nHeading
         
+        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).grhIndex, 1)
+        Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, 1)
+        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).grhIndex, 1)
+        
         .scrollDirectionX = Sgn(addX)
         .scrollDirectionY = Sgn(addY)
         
         'parche para que no medite cuando camina
-        If .fx(0).FxIndex = FxMeditar.CHICO Or .fx(0).FxIndex = FxMeditar.GRANDE Or .fx(0).FxIndex = FxMeditar.MEDIANO Or .fx(0).FxIndex = FxMeditar.XGRANDE Or .fx(0).FxIndex = FxMeditar.XXGRANDE Then
-            .fx(0).FxIndex = 0
+        If .fX(0).FxIndex = FxMeditar.CHICO Or .fX(0).FxIndex = FxMeditar.GRANDE Or .fX(0).FxIndex = FxMeditar.MEDIANO Or .fX(0).FxIndex = FxMeditar.XGRANDE Or .fX(0).FxIndex = FxMeditar.XXGRANDE Then
+            .fX(0).FxIndex = 0
         End If
     End With
-    
-    If Not EstaPCarea(CharIndex) Then Call Dialogos.RemoveDialog(CharIndex)
     
     If (nY < MinLimiteY) Or (nY > MaxLimiteY) Or (nX < MinLimiteX) Or (nX > MaxLimiteX) Then
         Call EraseChar(CharIndex)
     End If
-  
+    
   Exit Sub
   
 ErrHandler:
@@ -1003,44 +965,44 @@ Sub MoveScreen(ByVal nHeading As E_Heading)
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim x As Integer
-    Dim y As Integer
-    Dim tx As Integer
+    Dim X As Integer
+    Dim Y As Integer
+    Dim tX As Integer
     Dim tY As Integer
     
     'Figure out which way to move
     Select Case nHeading
         Case E_Heading.NORTH
-            y = -1
+            Y = -1
         
         Case E_Heading.EAST
-            x = 1
+            X = 1
         
         Case E_Heading.SOUTH
-            y = 1
+            Y = 1
         
         Case E_Heading.WEST
-            x = -1
+            X = -1
     End Select
     
     'Fill temp pos
-    tx = UserPos.x + x
-    tY = UserPos.y + y
+    tX = UserPos.X + X
+    tY = UserPos.Y + Y
     
     'Check to see if its out of bounds
-    If tx < MinXBorder Or tx > MaxXBorder Or tY < MinYBorder Or tY > MaxYBorder Then
+    If tX < MinXBorder Or tX > MaxXBorder Or tY < MinYBorder Or tY > MaxYBorder Then
         Exit Sub
     Else
         'Start moving... MainLoop does the rest
-        AddtoUserPos.x = x
-        UserPos.x = tx
-        AddtoUserPos.y = y
-        UserPos.y = tY
+        AddtoUserPos.X = X
+        UserPos.X = tX
+        AddtoUserPos.Y = Y
+        UserPos.Y = tY
         UserMoving = 1
         
-        bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-                MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-                MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
+        bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+                MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+                MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
     End If
   
   Exit Sub
@@ -1055,12 +1017,12 @@ On Error GoTo ErrHandler
     Dim J As Long
     Dim k As Long
     
-    For J = UserPos.x - 8 To UserPos.x + 8
-        For k = UserPos.y - 6 To UserPos.y + 6
+    For J = UserPos.X - 8 To UserPos.X + 8
+        For k = UserPos.Y - 6 To UserPos.Y + 6
             If InMapBounds(J, k) Then
                 If MapData(J, k).ObjGrh.grhIndex = GrhFogata Then
-                    location.x = J
-                    location.y = k
+                    location.X = J
+                    location.Y = k
                     
                     HayFogata = True
                     Exit Function
@@ -1073,29 +1035,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayFogata de TileEngine.bas")
-End Function
-
-Function NextOpenChar() As Integer
-'*****************************************************************
-'Finds next open char slot in CharList
-'*****************************************************************
-On Error GoTo ErrHandler
-  
-    Dim loopc As Long
-    Dim Dale As Boolean
-    
-    loopc = 1
-    Do While charlist(loopc).active And Dale
-        loopc = loopc + 1
-        Dale = (loopc <= UBound(charlist))
-    Loop
-    
-    NextOpenChar = loopc
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NextOpenChar de TileEngine.bas")
 End Function
 
 ''
@@ -1179,9 +1118,17 @@ On Error GoTo ErrorHandler
                     Get handle, , .pixelHeight
                     If .pixelHeight <= 0 Then GoTo ErrorHandler
                     
+                    Get handle, , .S0
+                    Get handle, , .T0
+                    Get handle, , .S1
+                    Get handle, , .T1
+                    
+                    .S1 = .S0 + .S1
+                    .T1 = .T0 + .T1
+                
                     'Compute width and height
-                    .TileWidth = .pixelWidth / TilePixelHeight
-                    .TileHeight = .pixelHeight / TilePixelWidth
+                    .TileWidth = .pixelWidth / TilePixelWidth
+                    .TileHeight = .pixelHeight / TilePixelHeight
                     
                     .Frames(1) = Grh
                 End If
@@ -1190,7 +1137,7 @@ On Error GoTo ErrorHandler
     Wend
     
     Close handle
-    
+
     LoadGrhData = True
 Exit Function
 
@@ -1199,28 +1146,28 @@ ErrorHandler:
     LoadGrhData = False
 End Function
 
-Function LegalPos(ByVal x As Integer, ByVal y As Integer) As Boolean
+Function LegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
 '*****************************************************************
 'Checks to see if a tile position is legal
 '*****************************************************************
     'Limites del mapa
 On Error GoTo ErrHandler
   
-    If x < MinXBorder Or x > MaxXBorder Or y < MinYBorder Or y > MaxYBorder Then
+    If X < MinXBorder Or X > MaxXBorder Or Y < MinYBorder Or Y > MaxYBorder Then
         Exit Function
     End If
     
     'Tile Bloqueado?
-    If MapData(x, y).Blocked = 1 Then
+    If MapData(X, Y).Blocked = 1 Then
         Exit Function
     End If
     
     '¿Hay un personaje?
-    If MapData(x, y).CharIndex > 0 Then
+    If MapData(X, Y).CharIndex > 0 Then
         Exit Function
     End If
    
-    If charlist(UserCharIndex).IsSailing <> HayAgua(x, y) Then
+    If charlist(UserCharIndex).IsSailing <> HayAgua(X, Y) Then
         Exit Function
     End If
     
@@ -1232,7 +1179,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalPos de TileEngine.bas")
 End Function
 
-Function MoveToLegalPos(ByVal x As Integer, ByVal y As Integer) As Boolean
+Function MoveToLegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
 '*****************************************************************
 'Author: ZaMa
 'Last Modify Date: 01/08/2009
@@ -1245,20 +1192,20 @@ On Error GoTo ErrHandler
     Dim CharIndex As Integer
     
     'Limites del mapa
-    If x < MinXBorder Or x > MaxXBorder Or y < MinYBorder Or y > MaxYBorder Then
+    If X < MinXBorder Or X > MaxXBorder Or Y < MinYBorder Or Y > MaxYBorder Then
         Exit Function
     End If
     
     'Tile Bloqueado?
-    If MapData(x, y).Blocked = 1 Then
+    If MapData(X, Y).Blocked = 1 Then
         Exit Function
     End If
     
-    CharIndex = MapData(x, y).CharIndex
+    CharIndex = MapData(X, Y).CharIndex
     '¿Hay un personaje?
     If CharIndex > 0 Then
     
-        If MapData(UserPos.x, UserPos.y).Blocked = 1 Then
+        If MapData(UserPos.X, UserPos.Y).Blocked = 1 Then
             Exit Function
         End If
         
@@ -1268,26 +1215,22 @@ On Error GoTo ErrHandler
                 Exit Function
             Else
                 ' No puedo intercambiar con un casper que este en la orilla (Lado tierra)
-                If HayAgua(UserPos.x, UserPos.y) Then
-                    If Not HayAgua(x, y) Then Exit Function
+                If HayAgua(UserPos.X, UserPos.Y) Then
+                    If Not HayAgua(X, Y) Then Exit Function
                 Else
                     ' No puedo intercambiar con un casper que este en la orilla (Lado agua)
-                    If HayAgua(x, y) Then Exit Function
+                    If HayAgua(X, Y) Then Exit Function
                 End If
                 
                 ' Los admins no pueden intercambiar pos con caspers cuando estan invisibles
                 If charlist(UserCharIndex).priv > 0 And charlist(UserCharIndex).priv < 6 Then
-#If SeguridadAlkon Then
-                    If MI(CualMI).IsInvisible(UserCharIndex) Then Exit Function
-#Else
                     If charlist(UserCharIndex).invisible Then Exit Function
-#End If
                 End If
             End If
         End With
     End If
    
-    If charlist(UserCharIndex).IsSailing <> HayAgua(x, y) Then
+    If charlist(UserCharIndex).IsSailing <> HayAgua(X, Y) Then
         Exit Function
     End If
     
@@ -1299,741 +1242,185 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MoveToLegalPos de TileEngine.bas")
 End Function
 
-Function InMapBounds(ByVal x As Integer, ByVal y As Integer) As Boolean
-'*****************************************************************
-'Checks to see if a tile position is in the maps bounds
-'*****************************************************************
-On Error GoTo ErrHandler
-  
-    If x < XMinMapSize Or x > XMaxMapSize Or y < YMinMapSize Or y > YMaxMapSize Then
-        Exit Function
-    End If
-    
-    InMapBounds = True
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InMapBounds de TileEngine.bas")
+Function InMapBounds(ByVal X As Integer, ByVal Y As Integer) As Boolean
+
+    InMapBounds = (X >= XMinMapSize And X <= XMaxMapSize And Y >= YMinMapSize And Y <= YMaxMapSize)
+
 End Function
 
-Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte)
+Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal Center As Byte, ByVal Animate As Byte, Optional ByVal color As Long = -1, Optional ByVal killAtEnd As Byte = 1, Optional ByVal Angle As Integer = 0, Optional ByVal Alpha As Boolean = False)
+'*****************************************************************
+'Draws a GRH transparently to a X and Y position
+'*****************************************************************
     Dim CurrentGrhIndex As Integer
-    Dim sourceRect As RECT
-On Error GoTo Error
-        
+    Dim CurrentFrame    As Integer
+
     If Animate Then
         If Grh.Started = 1 Then
-            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
-            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
-                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
+            CurrentFrame = ((timerEngine - Grh.FrameCounter) * 1000 * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
+            
+            If CurrentFrame > GrhData(Grh.grhIndex).NumFrames Then
+                CurrentFrame = (CurrentFrame Mod GrhData(Grh.grhIndex).NumFrames) + 1
                 
                 If Grh.Loops <> INFINITE_LOOPS Then
                     If Grh.Loops > 0 Then
                         Grh.Loops = Grh.Loops - 1
                     Else
                         Grh.Started = 0
-                        Exit Sub
+                        If killAtEnd Then Exit Sub
                     End If
+                Else
+                    Grh.FrameCounter = timerEngine
                 End If
             End If
         End If
     End If
+    If (CurrentFrame = 0) Then CurrentFrame = 1
     
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
-    
+    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(CurrentFrame)
+
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
-        If center Then
+        If Center Then
             If .TileWidth <> 1 Then
-                x = x - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
+                X = X - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
             End If
             
             If .TileHeight <> 1 Then
-                y = y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+                Y = Y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
             End If
         End If
+                    
+        Dim source As wGL_Rectangle, destination As wGL_Rectangle
+    
+        source.X1 = .S0
+        source.Y1 = .T0
+        source.X2 = .S1
+        source.Y2 = .T1
+        destination.X1 = X
+        destination.Y1 = Y
+        destination.X2 = X + .pixelWidth
+        destination.Y2 = Y + .pixelHeight
         
-        sourceRect.Left = .sX
-        sourceRect.Top = .sY
-        sourceRect.Right = sourceRect.Left + .pixelWidth
-        sourceRect.Bottom = sourceRect.Top + .pixelHeight
-        
-        'Draw
-        'Call BackBufferSurface.BltFast(X, Y, SurfaceDB.Surface(.fileNum), SourceRect, DDBLTFAST_WAIT)
-        Call MainDDEX.DBGrafico(.fileNum, x, y, sourceRect)
+        Call Draw(destination, source, Z, Angle, color, .fileNum, Alpha)
+ 
     End With
-Exit Sub
 
-Error:
-    If Err.Number = 9 And Grh.FrameCounter < 1 Then
-        Grh.FrameCounter = 1
-        Resume
-    Else
-        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
-        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
-        End
-    End If
 End Sub
 
-Sub DDrawTransGrhIndextoSurface(ByVal grhIndex As Integer, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte)
-On Error GoTo ErrHandler
-  
-    Dim sourceRect As RECT
-    
+Sub DrawGrhIndex(ByVal grhIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal Center As Byte, Optional ByVal color As Long = -1, Optional ByVal Angle As Integer = 0)
+
     With GrhData(grhIndex)
         'Center Grh over X,Y pos
-        If center Then
+        If Center Then
             If .TileWidth <> 1 Then
-                x = x - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
+                X = X - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
             End If
             
             If .TileHeight <> 1 Then
-                y = y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+                Y = Y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
             End If
         End If
+                    
+        Dim source As wGL_Rectangle, destination As wGL_Rectangle
+    
+        source.X1 = .S0
+        source.Y1 = .T0
+        source.X2 = .S1
+        source.Y2 = .T1
+        destination.X1 = X
+        destination.Y1 = Y
+        destination.X2 = X + .pixelWidth
+        destination.Y2 = Y + .pixelHeight
         
-        sourceRect.Left = .sX
-        sourceRect.Top = .sY
-        sourceRect.Right = sourceRect.Left + .pixelWidth
-        sourceRect.Bottom = sourceRect.Top + .pixelHeight
-        
-        'Draw
-        Call MainDDEX.DBGrafico(.fileNum, x, y, sourceRect)
+        Call Draw(destination, source, Z, Angle, color, .fileNum, False)
+ 
     End With
   
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DDrawTransGrhIndextoSurface de TileEngine.bas")
 End Sub
 
-Sub DrawGrh(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, color As tDDEXRGBA, Optional ByVal killAtEnd As Byte = 1, Optional ByVal angle As Integer = 0)
-'*****************************************************************
-'Draws a GRH transparently to a X and Y position
-'*****************************************************************
-    Dim CurrentGrhIndex As Integer
-    Dim sourceRect As RECT
+Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX As Integer, ByVal OffsetY As Integer)
+    Dim ScreenMinY  As Integer  'Start Y pos on current screen
+    Dim ScreenMaxY  As Integer  'End Y pos on current screen
+    Dim ScreenMinX  As Integer  'Start X pos on current screen
+    Dim ScreenMaxX  As Integer  'End X pos on current screen
+    Dim MinY        As Integer  'Start Y pos on current map
+    Dim MaxY        As Integer  'End Y pos on current map
+    Dim MinX        As Integer  'Start X pos on current map
+    Dim MaxX        As Integer  'End X pos on current map
+    Dim X           As Integer
+    Dim Y           As Integer
+    Dim Drawable    As Integer
+    Dim DrawableX   As Integer
+    Dim DrawableY   As Integer
     
-On Error GoTo Error
-    
-    If Animate Then
-        If Grh.Started = 1 Then
-            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
-            
-            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
-                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
-                
-                If Grh.Loops <> INFINITE_LOOPS Then
-                    If Grh.Loops > 0 Then
-                        Grh.Loops = Grh.Loops - 1
-                    Else
-                        Grh.Started = 0
-                        If killAtEnd Then Exit Sub
-                    End If
-                End If
-            End If
-        End If
-    End If
-    
-    'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
-    
-    With GrhData(CurrentGrhIndex)
-        'Center Grh over X,Y pos
-        If center Then
-            If .TileWidth <> 1 Then
-                x = x - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
-            End If
-            
-            If .TileHeight <> 1 Then
-                y = y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-            End If
-        End If
-                
-        sourceRect.Left = .sX
-        sourceRect.Top = .sY
-        sourceRect.Right = sourceRect.Left + .pixelWidth
-        sourceRect.Bottom = sourceRect.Top + .pixelHeight
-        
-        If x < BackBufferRect.Left Then
-            sourceRect.Left = sourceRect.Left - x
-            x = 0
-        End If
-        
-        If y < BackBufferRect.Top Then
-            sourceRect.Top = sourceRect.Top - y
-            y = 0
-        End If
-        
-        'Draw
-        Call MainDDEX.DBAlfaEx(.fileNum, sourceRect, x, y, color, angle)
-    End With
-Exit Sub
-
-Error:
-    If Err.Number = 9 And Grh.FrameCounter < 1 Then
-        Grh.FrameCounter = 1
-        Resume
-    Else
-        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
-        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
-        End
-    End If
-End Sub
-
-
-Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
-'*****************************************************************
-'Draws a GRH transparently to a X and Y position
-'*****************************************************************
-    Dim CurrentGrhIndex As Integer
-    Dim sourceRect As RECT
-    
-On Error GoTo Error
-    
-    If Animate Then
-        If Grh.Started = 1 Then
-            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
-            
-            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
-                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
-                
-                If Grh.Loops <> INFINITE_LOOPS Then
-                    If Grh.Loops > 0 Then
-                        Grh.Loops = Grh.Loops - 1
-                    Else
-                        Grh.Started = 0
-                        If killAtEnd Then Exit Sub
-                    End If
-                End If
-            End If
-        End If
-    End If
-    
-    'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
-    
-    With GrhData(CurrentGrhIndex)
-        'Center Grh over X,Y pos
-        If center Then
-            If .TileWidth <> 1 Then
-                x = x - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
-            End If
-            
-            If .TileHeight <> 1 Then
-                y = y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-            End If
-        End If
-                
-        sourceRect.Left = .sX
-        sourceRect.Top = .sY
-        sourceRect.Right = sourceRect.Left + .pixelWidth
-        sourceRect.Bottom = sourceRect.Top + .pixelHeight
-        
-        If x < BackBufferRect.Left Then
-            sourceRect.Left = sourceRect.Left - x
-            x = 0
-        End If
-        
-        If y < BackBufferRect.Top Then
-            sourceRect.Top = sourceRect.Top - y
-            y = 0
-        End If
-        
-        'Draw
-        Call MainDDEX.DBGrafico(.fileNum, x, y, sourceRect)
-    End With
-Exit Sub
-
-Error:
-    If Err.Number = 9 And Grh.FrameCounter < 1 Then
-        Grh.FrameCounter = 1
-        Resume
-    Else
-        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
-        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
-        End
-    End If
-End Sub
-
-#If ConAlfaB = 1 Then
-
-Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
-'*****************************************************************
-'Draws a GRH transparently to a X and Y position
-'*****************************************************************
-    Dim CurrentGrhIndex As Integer
-    Dim sourceRect As RECT
-    
-On Error GoTo Error
-    
-    If Animate Then
-        If Grh.Started = 1 Then
-            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
-            
-            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
-                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
-                
-                If Grh.Loops <> INFINITE_LOOPS Then
-                    If Grh.Loops > 0 Then
-                        Grh.Loops = Grh.Loops - 1
-                    Else
-                        Grh.Started = 0
-                        If killAtEnd Then Exit Sub
-                    End If
-                End If
-            End If
-        End If
-    End If
-    
-    'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
-    
-    With GrhData(CurrentGrhIndex)
-        'Center Grh over X,Y pos
-        If center Then
-            If .TileWidth <> 1 Then
-                x = x - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
-            End If
-            If .TileHeight <> 1 Then
-                y = y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-            End If
-        End If
-        
-        sourceRect.Left = .sX
-        sourceRect.Top = .sY
-        sourceRect.Right = sourceRect.Left + .pixelWidth
-        sourceRect.Bottom = sourceRect.Top + .pixelHeight
-        
-        If x < BackBufferRect.Left Then
-            sourceRect.Left = sourceRect.Left - x
-            x = 0
-        End If
-        
-        If y < BackBufferRect.Top Then
-            sourceRect.Top = sourceRect.Top - y
-            y = 0
-        End If
-        
-        'Draw
-        Call MainDDEX.DBAlfa(.fileNum, sourceRect, x, y, DDEXRGBA(125, 255, 255, 255))
-    End With
-Exit Sub
-
-Error:
-    If Err.Number = 9 And Grh.FrameCounter < 1 Then
-        Grh.FrameCounter = 1
-        Resume
-    Else
-        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
-        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
-        End
-    End If
-
-End Sub
-
-#End If 'ConAlfaB = 1
-
-Function GetBitmapDimensions(ByVal BmpFile As String, ByRef bmWidth As Long, ByRef bmHeight As Long)
-'*****************************************************************
-'Gets the dimensions of a bmp
-'*****************************************************************
-On Error GoTo ErrHandler
-  
-    Dim BMHeader As BITMAPFILEHEADER
-    Dim BINFOHeader As BITMAPINFOHEADER
-    
-    Open BmpFile For Binary Access Read As #1
-    
-    Get #1, , BMHeader
-    Get #1, , BINFOHeader
-    
-    Close #1
-    
-    bmWidth = BINFOHeader.biWidth
-    bmHeight = BINFOHeader.biHeight
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetBitmapDimensions de TileEngine.bas")
-End Function
-
-Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal grhIndex As Integer, ByRef sourceRect As RECT, ByRef destRect As RECT)
-'*****************************************************************
-'Draws a Grh's portion to the given area of any Device Context
-'*****************************************************************
-On Error GoTo ErrHandler
-  
-MainDDEX.DBGrafico GrhData(grhIndex).fileNum, destRect.Left, destRect.Top, sourceRect, False
-MainDDEX.MostrarPantallaEx destRect, destRect, hdc
-'    Call SurfaceDB.Surface(GrhData(GrhIndex).FileNum).BltToDC(hdc, SourceRect, destRect)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawGrhtoHdc de TileEngine.bas")
-End Sub
-Public Sub DrawTransparentGrhtoPictureBox(ByRef picBox As pictureBox, ByVal x As Long, ByVal y As Long, ByVal grhIndex As Integer)
-On Error GoTo ErrHandler
-  
-    Dim sourceRect As RECT
-    
-    With GrhData(grhIndex)
-        sourceRect.Left = .sX
-        sourceRect.Top = .sY
-        sourceRect.Right = sourceRect.Left + .pixelWidth
-        sourceRect.Bottom = sourceRect.Top + .pixelHeight
-        
-        Call MainNativeRender.DrawToHdc(.fileNum, picBox.hdc, x, y, sourceRect)
-        
-    End With
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawTransparentGrhtoPictureBox de TileEngine.bas")
-End Sub
-
-
-
-Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByVal dstY As Long, ByVal grhIndex As Integer, ByRef sourceRect As RECT, ByVal TransparentColor As Long)
-'**************************************************************
-'Author: Torres Patricio (Pato)
-'Last Modify Date: 12/22/2009
-'This method is SLOW... Don't use in a loop if you care about
-'speed!
-'*************************************************************
-On Error GoTo ErrHandler
-  
-    Dim color As Long
-    Dim x As Long
-    Dim y As Long
-    Dim srchdc As Long
-    Dim Surface As DirectDrawSurface7
-    
-    Set Surface = SurfaceDB.Surface(GrhData(grhIndex).fileNum)
-    
-    srchdc = Surface.GetDC
-    
-    For x = sourceRect.Left To sourceRect.Right - 1
-        For y = sourceRect.Top To sourceRect.Bottom - 1
-            color = GetPixel(srchdc, x, y)
-            
-            If color <> TransparentColor Then
-                Call SetPixel(dsthdc, dstX + (x - sourceRect.Left), dstY + (y - sourceRect.Top), color)
-            End If
-        Next y
-    Next x
-    
-    Call Surface.ReleaseDC(srchdc)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawTransparentGrhtoHdc de TileEngine.bas")
-End Sub
-
-Public Sub DrawImageInPicture(ByRef pictureBox As pictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional X2, Optional Y2, Optional Width2, Optional Height2)
-'**************************************************************
-'Author: Torres Patricio (Pato)
-'Last Modify Date: 12/28/2009
-'Draw Picture in the PictureBox
-'*************************************************************
-On Error GoTo ErrHandler
-  
-
-Call pictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, X2, Y2, Width2, Height2)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawImageInPicture de TileEngine.bas")
-End Sub
-
-
-Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffsetX As Integer, ByVal PixelOffsetY As Integer)
-'**************************************************************
-'Author: Aaron Perkins
-'Last Modify Date: 8/14/2007
-'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
-'Renders everything to the viewport
-'**************************************************************
-    Dim y           As Long     'Keeps track of where on map we are
-    Dim x           As Long     'Keeps track of where on map we are
-    Dim screenminY  As Integer  'Start Y pos on current screen
-    Dim screenmaxY  As Integer  'End Y pos on current screen
-    Dim screenminX  As Integer  'Start X pos on current screen
-    Dim screenmaxX  As Integer  'End X pos on current screen
-    Dim minY        As Integer  'Start Y pos on current map
-    Dim maxY        As Integer  'End Y pos on current map
-    Dim minX        As Integer  'Start X pos on current map
-    Dim maxX        As Integer  'End X pos on current map
-    Dim ScreenX     As Integer  'Keeps track of where to place tile on screen
-    Dim ScreenY     As Integer  'Keeps track of where to place tile on screen
-On Error GoTo ErrHandler
-  
-    Dim minXOffset  As Integer
-    Dim minYOffset  As Integer
-    Dim PixelOffsetXTemp As Integer 'For centering grhs
-    Dim PixelOffsetYTemp As Integer 'For centering grhs
-    
-    Dim lights(100) As RECT
-    Dim lightsCount As Integer
-    Dim objTypeWithLight As Integer
-        
-    lightsCount = 0
-    
-    objTypeWithLight = 15
-    
-    Dim startX  As Integer
-    Dim startY  As Integer
+    'Calculate ceiling alpha
+    Dim Alpha As Long
+    Alpha = IIf(bTecho, &H60FFFFFF, -1)
     
     'Figure out Ends and Starts of screen
-    screenminY = tiley - HalfWindowTileHeight
-    screenmaxY = tiley + HalfWindowTileHeight
-    screenminX = tilex - HalfWindowTileWidth
-    screenmaxX = tilex + HalfWindowTileWidth
+    ScreenMinY = TileY - HalfWindowTileHeight
+    ScreenMaxY = TileY + HalfWindowTileHeight
+    ScreenMinX = TileX - HalfWindowTileWidth
+    ScreenMaxX = TileX + HalfWindowTileWidth
     
-    minY = screenminY - TileBufferSize
-    maxY = screenmaxY + TileBufferSize
-    minX = screenminX - TileBufferSize
-    maxX = screenmaxX + TileBufferSize
+    'Figure out Ends and Starts of map
+    MinY = ScreenMinY
+    MaxY = ScreenMaxY
+    MinX = ScreenMinX
+    MaxX = ScreenMaxX
     
-    'Make sure mins and maxs are allways in map bounds
-    If minY < YMinMapSize Then
-        minYOffset = YMinMapSize - minY
-        minY = YMinMapSize
+    If OffsetY < 0 Then
+        MaxY = MaxY + 1
+    ElseIf OffsetY > 0 Then
+        MinY = MinY - 1
+    End If
+    If OffsetX < 0 Then
+        MaxX = MaxX + 1
+    ElseIf OffsetX > 0 Then
+        MinX = MinX - 1
     End If
     
-    If maxY > YMaxMapSize Then maxY = YMaxMapSize
+    If MinY < YMinMapSize Then MinY = YMinMapSize
+    If MaxY > YMaxMapSize Then MaxY = YMaxMapSize
+    If MinX < XMinMapSize Then MinX = XMinMapSize
+    If MaxX > XMaxMapSize Then MaxX = XMaxMapSize
+
+    For Y = MinY To MaxY
+        DrawableY = (Y - ScreenMinY) * TilePixelHeight + OffsetY
     
-    If minX < XMinMapSize Then
-        minXOffset = XMinMapSize - minX
-        minX = XMinMapSize
-    End If
-    
-    If maxX > XMaxMapSize Then maxX = XMaxMapSize
-    
-    
-    startY = minY - screenminY
-    startX = minX - screenminX
-    ScreenX = startX
-    ScreenY = startY
-    'Draw floor layer
-    For y = minY To maxY
-        For x = minX To maxX
-            
-            'Layer 1 **********************************
-            Call DDrawGrhtoSurface(MapData(x, y).Graphic(1), _
-                (ScreenX) * TilePixelWidth + PixelOffsetX, _
-                (ScreenY) * TilePixelHeight + PixelOffsetY, _
-                0, 1)
-            '******************************************
-            
-            ScreenX = ScreenX + 1
-        Next x
+        For X = MinX To MaxX
+            DrawableX = (X - ScreenMinX) * TilePixelWidth + OffsetX
         
-        'Reset ScreenX to original value and increment ScreenY
-        ScreenX = startX
-        ScreenY = ScreenY + 1
-    Next y
-    ScreenX = startX
-    ScreenY = startY
+            Call DrawGrh(MapData(X, Y).Graphic(1), DrawableX, DrawableY, GetDepth(1, X, Y), 0, 1)
+        Next X
+    Next Y
     
-        For y = minY To maxY
-        For x = minX To maxX
-            
-            With MapData(x, y)
-              If .Graphic(2).grhIndex <> 0 Then
-                Call DDrawTransGrhtoSurface(.Graphic(2), _
-                        (ScreenX) * TilePixelWidth + PixelOffsetX, _
-                        (ScreenY) * TilePixelHeight + PixelOffsetY, _
-                        1, 1)
+    For Drawable = 0 To (g_Swarm.Query(MinX, MinY, MaxX, MaxY) - 1)
+        X = g_Swarm.Query_X(Drawable)
+        Y = g_Swarm.Query_Y(Drawable)
+
+        DrawableX = (X - ScreenMinX) * TilePixelWidth + OffsetX
+        DrawableY = (Y - ScreenMinY) * TilePixelHeight + OffsetY
+
+        Select Case (g_Swarm.Query_Layer(Drawable))
+            Case 1
+                Call DrawGrh(MapData(X, Y).Graphic(2), DrawableX, DrawableY, GetDepth(2, X, Y), 1, 1)
+            Case 2
+                Call DrawGrh(MapData(X, Y).Graphic(3), DrawableX, DrawableY, GetDepth(3, X, Y, 2), 1, 1, , , , True)
+            Case 3
+                If Not bTecho Then
+                    Call DrawGrh(MapData(X, Y).Graphic(4), DrawableX, DrawableY, GetDepth(4, X, Y), 1, 1)
                 End If
-
-                If miniMapOpened Then
-                     If .CharIndex > 0 Then
-                        If charlist(.CharIndex).bHostile Then
-                            Call MiniMapDrawPoint(x, y, 255, 0, 0)
-                        ElseIf charlist(.CharIndex).bMerchant Then
-                            Call MiniMapDrawPoint(x, y, 255, 255, 0)
-                        ElseIf .CharIndex = UserCharIndex Then
-                             Call MiniMapDrawPoint(x, y, 0, 255, 255)
-                        End If
-                    End If
-                End If
-
-            End With
-            ScreenX = ScreenX + 1
-        Next x
-        
-        'Reset ScreenX to original value and increment ScreenY
-        ScreenX = startX
-        ScreenY = ScreenY + 1
-    Next y
-    
-    ScreenX = startX
-    ScreenY = startY
-    
-    Call MainDDEX.ResetLights
-    
-    Dim rr2 As RECT
-    Dim ld As DDEXLIGHTDRAW
-    Dim masterLightColor As tDDEXRGBA
-    
-    Dim ncolor As tDDEXRGBA
-    
-    ncolor.a = 255
-    ncolor.r = 255
-    ncolor.g = 255
-    ncolor.b = 255
-    
-    ld.color = colorAnimation.GetColor()
-    masterLightColor = DayLightAnimation.GetColor()
-
-    ld.r = rr2
-    ld.image = 35554
-    ld.type = 0 ' This specify that this effect is a light.
-    
-    MainAuraManager.Render screenminX, screenminY, PixelOffsetX, PixelOffsetY
-    
-    For y = minY To maxY
-        For x = minX To maxX
-            
-            
-            ' Second loop
-            PixelOffsetXTemp = (ScreenX) * TilePixelWidth + PixelOffsetX
-            PixelOffsetYTemp = (ScreenY) * TilePixelHeight + PixelOffsetY
-              With MapData(x, y)
-                'Object Layer **********************************
-                If .ObjGrh.grhIndex <> 0 Then
-                    Call DDrawTransGrhtoSurface(.ObjGrh, _
-                        PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
-                        ' Draw luminous objects
-                        If .OBJInfo.Luminous Then
-                            'lights(lightsCount).Left = PixelOffsetXTemp
-                            'lights(lightsCount).Top = PixelOffsetYTemp
-                            'lights(lightsCount).Right = PixelOffsetXTemp + 100
-                            'lights(lightsCount).Bottom = PixelOffsetYTemp + 100
-                            
-                            'lightsCount = lightsCount + 1
-                            ld.r.Left = (PixelOffsetXTemp - 115) - .OBJInfo.LightOffsetX  '150
-                            ld.r.Top = (PixelOffsetYTemp - 115) - .OBJInfo.LightOffsetY '150
-                            ld.r.Right = (PixelOffsetXTemp + 115) + .OBJInfo.LightSize
-                            ld.r.Bottom = (PixelOffsetYTemp + 115) + .OBJInfo.LightSize
-                            
-                            Call MainDDEX.AddLight(ld)
-
-                        End If
-                End If
-                '***********************************************
-                
-                
-                'Char layer ************************************
-                If .CharIndex <> 0 Then
-                    ' I will leave this here for future references
-                    'If UserParalizado And .CharIndex = UserCharIndex Then
-                    '    Dim T As tDDEXEFFECTVALUES
-                    '    T.r = 0
-                    '    T.g = 1
-                    '    Call MainDDEX.SetDrawEffectWithValues(RENDER_EFFECTS.GREYSCALE, T)
-                    'End If
-
-                    Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
-                    
-                    'If UserParalizado And .CharIndex = UserCharIndex Then
-                    '    Call MainDDEX.SetDrawEffect(RENDER_EFFECTS.None)
-                    'End If
-                
-                    If frmMiniMap.Visible Then
-                        If charlist(.CharIndex).bHostile Then
-                             Call MiniMapDrawPoint(x, y, 255, 0, 0)
-                        ElseIf charlist(.CharIndex).bMerchant Then
-                            Call MiniMapDrawPoint(x, y, 255, 255, 0)
-                         ElseIf .CharIndex = UserCharIndex Then
-                            Call MiniMapDrawPoint(x, y, 100, 100, 255)
-                         End If
-                    End If
-                      
-                 End If
-                '*************************************************
-                
-                
-                'Layer 3 *****************************************
-                If .Graphic(3).grhIndex <> 0 Then
-                    'Draw
-                    Call DDrawTransGrhtoSurface(.Graphic(3), _
-                            PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
-                End If
-                
-                If .Graphic(4).grhIndex And Not bTecho Then
-                  Call DrawNegativeLight(.Graphic(4), _
-                                        PixelOffsetXTemp, _
-                                        PixelOffsetYTemp, _
-                                        1, 1)
-
-                End If
-                
-
-                '************************************************
-            End With
-                        
-            ScreenX = ScreenX + 1
-        Next x
-        
-        'Reset ScreenX to original value and increment ScreenY
-        ScreenX = startX
-        ScreenY = ScreenY + 1
-    Next y
-    
-    
-    'Anochecer
-    'MainDDEX.MasterLight MLightR, MLightG, MLightB
-    MainDDEX.MasterLight CLng(masterLightColor.r), CLng(masterLightColor.g), CLng(masterLightColor.b)
-    
-    'Amanecer
-    'MainDDEX.MasterLight 100, 100, -10
-
-    ' Draw screen icons that represents the different habilities loaded
-    Call DrawScreenIcons
-
-    Call colorAnimation.Tick
-    Call DayLightAnimation.Tick
-   
-   ' Drawing if not techo
-    If Not bTecho Then
-        ScreenX = startX
-        ScreenY = startY
-    
-        For y = minY To maxY
-            For x = minX To maxX
-    
-                ' Draw transparent surface
-                If MapData(x, y).Graphic(4).grhIndex Then
-                     Call DDrawTransGrhtoSurface(MapData(x, y).Graphic(4), _
-                             (ScreenX) * TilePixelWidth + PixelOffsetX, _
-                             (ScreenY) * TilePixelHeight + PixelOffsetY, _
-                             1, 1)
-                 End If
-    
-                ScreenX = ScreenX + 1
-            Next x
-            ScreenX = startX
-            ScreenY = ScreenY + 1
-        Next y
-    End If
-    
-    Call Mod_Weather.currentWeather.Tick
-    Call Mod_Weather.currentWeather.Draw(MainDDEX, bTecho)
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderScreen de TileEngine.bas")
+            Case 4
+                Call DrawGrh(MapData(X, Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, X, Y, 1), 1, 1, , , , True)
+            Case 5
+                Call CharRender(MapData(X, Y).CharIndex, DrawableX, DrawableY)
+        End Select
+    Next Drawable
 End Sub
+
 
 Public Function RenderSounds()
 '**************************************************************
@@ -2075,198 +1462,45 @@ ErrHandler:
 End Function
 
 
-Sub DrawNegativeLight(ByRef Grh As Grh, ByVal x As Integer, ByVal y As Integer, ByVal center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
-'*****************************************************************
-'Draws a GRH transparently to a X and Y position
-'*****************************************************************
-    Dim CurrentGrhIndex As Integer
-    Dim sourceRect As RECT
-    
-On Error GoTo Error
-    
-    If Animate Then
-        If Grh.Started = 1 Then
-            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
-            
-            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
-                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
-                
-                If Grh.Loops <> INFINITE_LOOPS Then
-                    If Grh.Loops > 0 Then
-                        Grh.Loops = Grh.Loops - 1
-                    Else
-                        Grh.Started = 0
-                        If killAtEnd Then Exit Sub
-                    End If
-                End If
-            End If
-        End If
-    End If
-    
-    'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
-    
-    With GrhData(CurrentGrhIndex)
-        'Center Grh over X,Y pos
-        If center Then
-            If .TileWidth <> 1 Then
-                x = x - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
-            End If
-            
-            If .TileHeight <> 1 Then
-                y = y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-            End If
-        End If
-                
-        sourceRect.Left = .sX
-        sourceRect.Top = .sY
-        sourceRect.Right = sourceRect.Left + .pixelWidth
-        sourceRect.Bottom = sourceRect.Top + .pixelHeight
-        
-        
-          Dim light As DDEXLIGHTDRAW
-          light.type = 1
-          light.color.a = 255
-          light.color.r = 255
-          light.color.g = 255
-          light.color.b = 255
-          light.image = .fileNum
-          
-          light.r.Left = x
-          light.r.Top = y
-                  light.r.Right = light.r.Left + .pixelWidth
-        light.r.Bottom = light.r.Top + .pixelHeight
-        'Draw
-                Call MainDDEX.AddLight(light)
-    End With
-Exit Sub
-
-Error:
-    If Err.Number = 9 And Grh.FrameCounter < 1 Then
-        Grh.FrameCounter = 1
-        Resume
-    Else
-        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
-        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
-        End
-    End If
-End Sub
-
-Function HayUserAbajo(ByVal x As Integer, ByVal y As Integer, ByVal grhIndex As Integer) As Boolean
-On Error GoTo ErrHandler
-  
-    If grhIndex > 0 Then
-        HayUserAbajo = _
-            charlist(UserCharIndex).Pos.x >= x - (GrhData(grhIndex).TileWidth \ 2) _
-                And charlist(UserCharIndex).Pos.x <= x + (GrhData(grhIndex).TileWidth \ 2) _
-                And charlist(UserCharIndex).Pos.y >= y - (GrhData(grhIndex).TileHeight - 1) _
-                And charlist(UserCharIndex).Pos.y <= y
-    End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayUserAbajo de TileEngine.bas")
-End Function
-
-Sub LoadGraphics()
-'**************************************************************
-'Author: Juan Martín Sotuyo Dodero - complete rewrite
-'Last Modify Date: 11/03/2006
-'Initializes the SurfaceDB and sets up the rain rects
-'**************************************************************
-    'New surface manager :D
-On Error GoTo ErrHandler
-  
-    Call SurfaceDB.Initialize(DirectDraw, GameConfig.Graphics.bUseVideoMemory, DirGraficos, GameConfig.Graphics.MaxVideoMemory)
-    
-    'Set up te rain rects
-    RLluvia(0).Top = 0:      RLluvia(1).Top = 0:      RLluvia(2).Top = 0:      RLluvia(3).Top = 0
-    RLluvia(0).Left = 0:     RLluvia(1).Left = 128:   RLluvia(2).Left = 256:   RLluvia(3).Left = 384
-    RLluvia(0).Right = 128:  RLluvia(1).Right = 256:  RLluvia(2).Right = 384:  RLluvia(3).Right = 512
-    RLluvia(0).Bottom = 128: RLluvia(1).Bottom = 128: RLluvia(2).Bottom = 128: RLluvia(3).Bottom = 128
-    
-    RLluvia(4).Top = 128:    RLluvia(5).Top = 128:    RLluvia(6).Top = 128:    RLluvia(7).Top = 128
-    RLluvia(4).Left = 0:     RLluvia(5).Left = 128:   RLluvia(6).Left = 256:   RLluvia(7).Left = 384
-    RLluvia(4).Right = 128:  RLluvia(5).Right = 256:  RLluvia(6).Right = 384:  RLluvia(7).Right = 512
-    RLluvia(4).Bottom = 256: RLluvia(5).Bottom = 256: RLluvia(6).Bottom = 256: RLluvia(7).Bottom = 256
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGraphics de TileEngine.bas")
-End Sub
-
-Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setMainViewTop As Integer, ByVal setMainViewLeft As Integer, ByVal setTilePixelHeight As Integer, ByVal setTilePixelWidth As Integer, ByVal setWindowTileHeight As Integer, ByVal setWindowTileWidth As Integer, ByVal setTileBufferSize As Integer, ByVal pixelsToScrollPerFrameX As Integer, pixelsToScrollPerFrameY As Integer, ByVal engineSpeed As Single) As Boolean
+Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePixelHeight As Integer, ByVal setTilePixelWidth As Integer, ByVal setTileHeight As Integer, ByVal setTileWidth As Integer, ByVal pixelsToScrollPerFrameX As Integer, pixelsToScrollPerFrameY As Integer) As Boolean
 '***************************************************
 'Author: Aaron Perkins
 'Last Modification: 08/14/07
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Creates all DX objects and configures the engine to start running.
 '***************************************************
-    Dim SurfaceDesc As DDSURFACEDESC2
-    Dim ddck As DDCOLORKEY
-    
+
     IniPath = App.path & "\Init\"
     
     'Fill startup variables
-    MainViewTop = setMainViewTop
-    MainViewLeft = setMainViewLeft
+
     TilePixelWidth = setTilePixelWidth
     TilePixelHeight = setTilePixelHeight
-    WindowTileHeight = setWindowTileHeight
-    WindowTileWidth = setWindowTileWidth
-    TileBufferSize = setTileBufferSize
-    
-    HalfWindowTileHeight = setWindowTileHeight \ 2
-    HalfWindowTileWidth = setWindowTileWidth \ 2
-    
-    'Compute offset in pixels when rendering tile buffer.
-    'We diminish by one to get the top-left corner of the tile for rendering.
-    TileBufferPixelOffsetX = ((TileBufferSize - 1) * TilePixelWidth)
-    TileBufferPixelOffsetY = ((TileBufferSize - 1) * TilePixelHeight)
-    
-    engineBaseSpeed = engineSpeed
-    
+
+
+    HalfWindowTileHeight = setTileHeight \ 2
+    HalfWindowTileWidth = setTileWidth \ 2
+
     'Set FPS value to 60 for startup
     FPS = 60
     FramesPerSecCounter = 60
     
-    MinXBorder = XMinMapSize + (WindowTileWidth \ 2)
-    MaxXBorder = XMaxMapSize - (WindowTileWidth \ 2)
-    MinYBorder = YMinMapSize + (WindowTileHeight \ 2)
-    MaxYBorder = YMaxMapSize - (WindowTileHeight \ 2)
-    
-    MainViewWidth = TilePixelWidth * WindowTileWidth
-    MainViewHeight = TilePixelHeight * WindowTileHeight
+    MinXBorder = XMinMapSize + HalfWindowTileWidth
+    MaxXBorder = XMaxMapSize - HalfWindowTileWidth
+    MinYBorder = YMinMapSize + HalfWindowTileHeight
+    MaxYBorder = YMaxMapSize - HalfWindowTileHeight
     
     'Resize mapdata array
     ReDim MapData(XMinMapSize To XMaxMapSize, YMinMapSize To YMaxMapSize) As MapBlock
     
     'Set intial user position
-    UserPos.x = MinXBorder
-    UserPos.y = MinYBorder
+    UserPos.X = MinXBorder
+    UserPos.Y = MinYBorder
     
     'Set scroll pixels per frame
     ScrollPixelsPerFrameX = pixelsToScrollPerFrameX
     ScrollPixelsPerFrameY = pixelsToScrollPerFrameY
-    
-    'Set the view rect
-    With MainViewRect
-        .Left = MainViewLeft
-        .Top = MainViewTop
-        .Right = .Left + MainViewWidth
-        .Bottom = .Top + MainViewHeight
-    End With
-    
-    'Set the dest rect
-    With MainDestRect
-        .Left = TilePixelWidth * TileBufferSize - TilePixelWidth
-        .Top = TilePixelHeight * TileBufferSize - TilePixelHeight
-        .Right = .Left + MainViewWidth
-        .Bottom = .Top + MainViewHeight
-    End With
-    
+
 On Error Resume Next
     Set DirectX = New DirectX7
     
@@ -2275,94 +1509,55 @@ On Error Resume Next
         Exit Function
     End If
 
+    Call wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, IIf(GameConfig.Graphics.bUseVerticalSync, MODE_SYNCHRONISED, 0), frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
     
-    '****** INIT DirectDraw ******
-    ' Create the root DirectDraw object
-    Set DirectDraw = DirectX.DirectDrawCreate("")
+    ' TEMPORALLY (New lib's version will remove all of this)
     
-    If Err Then
-        MsgBox "No se puede iniciar DirectDraw. Por favor asegurese de tener la ultima version correctamente instalada."
-        Exit Function
-    End If
+    g_Technique_1 = wGL_Graphic_Renderer.Create_Technique
+    Call wGL_Graphic_Renderer.Update_Technique_Program(g_Technique_1, wGL_Graphic.Create_Program(LoadBytes("Shader\Basic.vs"), LoadBytes("Shader\Basic-1.fs")))
+
+    Dim Descriptor As wGL_Graphic_Descriptor
+    Descriptor.Depth = COMPARISON_LESS_EQUAL
+    Descriptor.Depth_Mask = True
+    Descriptor.Mask_Red = True: Descriptor.Mask_Green = True: Descriptor.Mask_Blue = True: Descriptor.Mask_Alpha = True
+    Descriptor.Stencil_Mask = &HFF
+    Call wGL_Graphic_Renderer.Update_Technique_Descriptor(g_Technique_1, Descriptor)
     
-On Error GoTo 0
-    Call DirectDraw.SetCooperativeLevel(setDisplayFormhWnd, DDSCL_NORMAL)
+    Dim Sampler As wGL_Graphic_Sampler
+    Sampler.Address_X = SAMPLER_ADDRESS_WRAP
+    Sampler.Address_Y = SAMPLER_ADDRESS_WRAP
+    Call wGL_Graphic_Renderer.Update_Technique_Sampler(g_Technique_1, 0, Sampler)
     
-    'Primary Surface
-    ' Fill the surface description structure
-    With SurfaceDesc
-        .lFlags = DDSD_CAPS
-        .ddsCaps.lCaps = DDSCAPS_PRIMARYSURFACE
-    End With
-    ' Create the surface
-    Set PrimarySurface = DirectDraw.CreateSurface(SurfaceDesc)
+    g_Technique_2 = wGL_Graphic_Renderer.Create_Technique
+    Call wGL_Graphic_Renderer.Update_Technique_Program(g_Technique_2, wGL_Graphic.Create_Program(LoadBytes("Shader\Basic.vs"), LoadBytes("Shader\Basic-2.fs")))
+        Call wGL_Graphic_Renderer.Update_Technique_Sampler(g_Technique_2, 0, Sampler)
     
-    'Create Primary Clipper
-    Set PrimaryClipper = DirectDraw.CreateClipper(0)
-    Call PrimaryClipper.SetHWnd(frmMain.hwnd)
-    Call PrimarySurface.SetClipper(PrimaryClipper)
+    Descriptor.Blend_Color_Source = BLEND_FACTOR_SRC_ALPHA
+    Descriptor.Blend_Color_Destination = BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
+    Descriptor.Depth_Mask = False
+    Call wGL_Graphic_Renderer.Update_Technique_Descriptor(g_Technique_2, Descriptor)
     
-    With BackBufferRect
-        .Left = 0
-        .Top = 0
-        .Right = TilePixelWidth * (WindowTileWidth + 2 * TileBufferSize)
-        .Bottom = TilePixelHeight * (WindowTileHeight + 2 * TileBufferSize)
-    End With
+    Dim Texture As Integer
+    Texture = wGL_Graphic.Create_Texture(FORMAT_BGRA8, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight, &H0, True, True)
+    g_Post_Effect_Material = wGL_Graphic_Renderer.Create_Material
+    Call wGL_Graphic_Renderer.Update_Material_Texture(g_Post_Effect_Material, 0, Texture)
+
+    g_Post_Effect_Device = wGL_Graphic.Create_Device(Texture, 0, 0, 0, wGL_Graphic.Create_Texture(FORMAT_D24S8, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight, 0, False, True))
     
-    With SurfaceDesc
-        .lFlags = DDSD_CAPS Or DDSD_HEIGHT Or DDSD_WIDTH
-        If GameConfig.Graphics.bUseVideoMemory Then
-            .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_VIDEOMEMORY
-        Else
-            .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
-        End If
-        .lHeight = BackBufferRect.Bottom
-        .lWidth = BackBufferRect.Right
-    End With
+    g_Post_Effect_Technique = wGL_Graphic_Renderer.Create_Technique
+    Call wGL_Graphic_Renderer.Update_Technique_Program(g_Post_Effect_Technique, wGL_Graphic.Create_Program(LoadBytes("Shader\Effect.vs"), LoadBytes("Shader\Effect.fs")))
     
-    ' Create surface
-    Set BackBufferSurface = DirectDraw.CreateSurface(SurfaceDesc)
+    g_Rain_Material = wGL_Graphic_Renderer.Create_Material
+    Call wGL_Graphic_Renderer.Update_Material_Texture(g_Rain_Material, 0, wGL_Graphic.Create_Texture_From_Image(GetImageFromNum(15168)))
     
-    'Set color key
-    ddck.low = 0
-    ddck.high = 0
-    Call BackBufferSurface.SetColorKey(DDCKEY_SRCBLT, ddck)
-    
-    'Set font transparency
-    Call BackBufferSurface.SetFontTransparency(D_TRUE)
-    
-    'Mini map
-    With SurfaceDesc
-        .lFlags = DDSD_CAPS Or DDSD_HEIGHT Or DDSD_WIDTH
-        If GameConfig.Graphics.bUseVideoMemory Then
-            .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_VIDEOMEMORY
-        Else
-            .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
-        End If
-        .lHeight = 400
-        .lWidth = 400
-    End With
-    
-    fMiniMapMod = 1
-    
-    Set SupMiniMap = DirectDraw.CreateSurface(SurfaceDesc)
-    Set SupBMiniMap = DirectDraw.CreateSurface(SurfaceDesc)
-    
+    Call LoadFontDescription
+
     Call LoadGrhData
     Call CargarCuerpos
     Call CargarCabezas
     Call CargarCascos
     Call CargarFxs
     
-    LTLluvia(0) = 224
-    LTLluvia(1) = 352
-    LTLluvia(2) = 480
-    LTLluvia(3) = 608
-    LTLluvia(4) = 736
-    
-    Call LoadGraphics
-    
-    Set MainAuraManager = New Cls_AuraManager
     InitTileEngine = True
 End Function
 
@@ -2375,60 +1570,44 @@ Public Sub DeinitTileEngine()
 On Error GoTo ErrHandler
   
 On Error Resume Next
-    'Mini map
-    Set SupMiniMap = Nothing
-    Set SupBMiniMap = Nothing
-    
-    Set PrimarySurface = Nothing
-    Set PrimaryClipper = Nothing
-    Set BackBufferSurface = Nothing
-    
-    Set DirectDraw = Nothing
-    
+
     Set DirectX = Nothing
-  
+    
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeinitTileEngine de TileEngine.bas")
 End Sub
 
-Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Integer, ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
+Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
 '***************************************************
 'Author: Arron Perkins
 'Last Modification: 08/14/07
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Updates the game's model and renders everything.
 '***************************************************
-On Error GoTo ErrHandler
-  
+
     Static OffsetCounterX As Single
     Static OffsetCounterY As Single
-    
-    '****** Set main view rectangle ******
-    MainViewRect.Left = (DisplayFormLeft / Screen.TwipsPerPixelX) + MainViewLeft
-    MainViewRect.Top = (DisplayFormTop / Screen.TwipsPerPixelY) + MainViewTop
-    MainViewRect.Right = MainViewRect.Left + MainViewWidth
-    MainViewRect.Bottom = MainViewRect.Top + MainViewHeight
-    
+
     If EngineRun Then
         If UserMoving Then
             '****** Move screen Left and Right if needed ******
-            If AddtoUserPos.x <> 0 Then
-                OffsetCounterX = OffsetCounterX - ScrollPixelsPerFrameX * AddtoUserPos.x * timerTicksPerFrame
-                If Abs(OffsetCounterX) >= Abs(TilePixelWidth * AddtoUserPos.x) Then
+            If AddtoUserPos.X <> 0 Then
+                OffsetCounterX = OffsetCounterX - ScrollPixelsPerFrameX * AddtoUserPos.X * timerTicksPerFrame
+                If Abs(OffsetCounterX) >= Abs(TilePixelWidth * AddtoUserPos.X) Then
                     OffsetCounterX = 0
-                    AddtoUserPos.x = 0
+                    AddtoUserPos.X = 0
                     UserMoving = False
                 End If
             End If
             
             '****** Move screen Up and Down if needed ******
-            If AddtoUserPos.y <> 0 Then
-                OffsetCounterY = OffsetCounterY - ScrollPixelsPerFrameY * AddtoUserPos.y * timerTicksPerFrame
-                If Abs(OffsetCounterY) >= Abs(TilePixelHeight * AddtoUserPos.y) Then
+            If AddtoUserPos.Y <> 0 Then
+                OffsetCounterY = OffsetCounterY - ScrollPixelsPerFrameY * AddtoUserPos.Y * timerTicksPerFrame
+                If Abs(OffsetCounterY) >= Abs(TilePixelHeight * AddtoUserPos.Y) Then
                     OffsetCounterY = 0
-                    AddtoUserPos.y = 0
+                    AddtoUserPos.Y = 0
                     UserMoving = False
                 End If
             End If
@@ -2436,200 +1615,68 @@ On Error GoTo ErrHandler
         
         'Update mouse position within view area
         Call ConvertCPtoTP(MouseViewX, MouseViewY, MouseTileX, MouseTileY)
-        MainDDEX.LimpiarPantalla
-        '****** Update screen ******
-        If UserCiego Then
-            Call CleanViewPort
-        Else
-            Call RenderScreen(UserPos.x - AddtoUserPos.x, UserPos.y - AddtoUserPos.y, OffsetCounterX, OffsetCounterY)
-           
-            #If minimapa = 1 Then
-            If miniMapOpened Then
-                RenderMiniMap
-                ResetMiniMap
-            End If
-            #End If
-        End If
+
+                        '****** Update screen ******
         
-        Call Dialogos.Render
-            
-        'Display front-buffer!
-        'MainDDEX.MostrarPantalla
-        
-        Call MainDDEX.DibujarScreen
-        
-        Call DialogosClanes.Draw(FuentesJuego.Guild)
-        Call DibujarCartel
-                
-        Call MapBannerDraw
-                
-        Call ShowDeathEffect
-        Call DrawPresenterEffects
-        Call MainDDEX.MostrarScreen
-        
-        'Limit FPS to 100 (an easy number higher than monitor's vertical refresh rates)
-        While (DirectX.TickCount - fpsLastCheck) \ 10 < FramesPerSecCounter
-            Sleep 5
-        Wend
-        
-        'Si está activado el FragShooter y está esperando para sacar una foto, lo hacemos:
-        If GameConfig.FragShooter.bEnabled Then
-            If FragShooterCapturePending Then
-                DoEvents
-                Call ScreenCapture(True)
-                FragShooterCapturePending = False
-            End If
-        End If
-        
-        'FPS update
-        If fpsLastCheck + 1000 < DirectX.TickCount Then
-            FPS = FramesPerSecCounter
-            FramesPerSecCounter = 1
-            fpsLastCheck = DirectX.TickCount
-        Else
-            FramesPerSecCounter = FramesPerSecCounter + 1
-        End If
+                    Call wGL_Graphic.Use_Device(&H0)
+                    Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
+
+                    If (UserEstado = 1) Then
+                        g_Post_Effect_Uniform.Effect.X = 1
+                    Else
+                        g_Post_Effect_Uniform.Effect.X = 0
+                    End If
+                    g_Post_Effect_Uniform.Effect.Y = timerEngine
+                    
+                    Call wGL_Graphic.Use_Uniform(&H0, False, g_Post_Effect_Uniform, 1)
     
+                    Dim destination As wGL_Rectangle, source As wGL_Rectangle
+                    destination.X1 = 0#: destination.X2 = frmMain.picMain.ScaleWidth: destination.Y1 = 0#: destination.Y2 = frmMain.picMain.ScaleHeight
+                    source.X1 = 0#: source.X2 = 1#: source.Y1 = 0#: source.Y2 = 1#
+                    Call wGL_Graphic_Renderer.Draw(destination, source, 0#, 0#, -1, g_Post_Effect_Material, g_Post_Effect_Technique)
+                        
+                    Call wGL_Graphic_Renderer.Flush
+
+                        '****** Update screen ******
+                    Call wGL_Graphic.Use_Device(g_Post_Effect_Device)
+                    
+                    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+                    Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
+       
+                    If (Not UserCiego) Then
+                        Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
+                    End If
+    
+                    Call Dialogos.Render
+            
+                    Call DialogosClanes.Draw(FuentesJuego.Guild)
+                    Call DibujarCartel
+                    
+                    If (bRain And bLluvia(UserMap)) Then
+                        Call DrawRain
+                    End If
+ 
+                    Call wGL_Graphic_Renderer.Flush
+   
         'Get timing info
         timerElapsedTime = GetElapsedTime()
-        timerTicksPerFrame = timerElapsedTime * engineBaseSpeed
+        timerEngine = timerEngine + (timerElapsedTime / 1000#)
+
+        timerTicksPerFrame = timerElapsedTime * ENGINE_SPEED
     End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowNextFrame de TileEngine.bas")
+
 End Sub
 
-#If ConAlfaB Then
-
-Public Sub EfectoNoche(ByRef Surface As DirectDrawSurface7)
-On Error GoTo ErrHandler
-  
-    Dim dArray() As Byte
-    Dim ddsdDest As DDSURFACEDESC2
-    Dim Modo As Long
-    Dim RRect As RECT
-    
-    Surface.GetSurfaceDesc ddsdDest
-    
-    With RRect
-        .Left = 0
-        .Top = 0
-        .Right = ddsdDest.lWidth
-        .Bottom = ddsdDest.lHeight
-    End With
-    
-    If ddsdDest.ddpfPixelFormat.lGBitMask = &H3E0 Then
-        Modo = 0
-    ElseIf ddsdDest.ddpfPixelFormat.lGBitMask = &H7E0 Then
-        Modo = 1
-    Else
-        Modo = 2
+Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal color As Long, ByVal Alignment As wGL_Graphic_Font_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
+    If (Outline) Then
+        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X - 1, Y, Z - 0.0000001, &HFF000000, 0#, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X + 1, Y, Z - 0.0000001, &HFF000000, 0#, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y - 1, Z - 0.0000001, &HFF000000, 0#, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y + 1, Z - 0.0000001, &HFF000000, 0#, Alignment, Word)
     End If
     
-    Dim DstLock As Boolean
-    DstLock = False
-    
-    On Local Error GoTo HayErrorAlpha
-    
-    Surface.Lock RRect, ddsdDest, DDLOCK_WAIT, 0
-    DstLock = True
-    
-    Surface.GetLockedArray dArray()
-    Call BltEfectoNoche(ByVal VarPtr(dArray(0, 0)), _
-        ddsdDest.lWidth, ddsdDest.lHeight, ddsdDest.lPitch, _
-        Modo)
-    
-HayErrorAlpha:
-    If DstLock = True Then
-        Surface.Unlock RRect
-        DstLock = False
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoNoche de TileEngine.bas")
+    Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y, Z, color, 0#, Alignment, Word)
 End Sub
-
-#End If
-
-Public Sub RenderText(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef color As tDDEXRGBA, ByRef ddexfont As tFuente)
-On Error GoTo ErrHandler
-  
-    If strText <> "" Then
-        'MainDDEX.DBTexto strText, lngXPos, lngYPos, DDEXBlack, DDEXDefFont
-        MainDDEX.DBTextoSombreado strText, lngXPos, lngYPos, color, ddexfont.IDFuente, -1, -1, DDEXColors.Black
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderText de TileEngine.bas")
-End Sub
-Public Function GetTextSize(ByRef ddexfont As tFuente, text As String) As Long
-On Error GoTo ErrHandler
-  
-    Dim ret As size
-    If text <> "" Then
-        Call GetTextExtentPoint32(ddexfont.hdc, text, Len(text), ret)
-    End If
-    
-    GetTextSize = ret.cx
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetTextSize de TileEngine.bas")
-End Function
-
-Public Sub RenderTextCenteredDDex(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef color As tDDEXRGBA, ByRef ddexfont As tFuente)
-On Error GoTo ErrHandler
-  
-    Dim hdc As Long
-    Dim ret As size
-    
-    If strText <> "" Then
-      '  Call BackBufferSurface.SetFont(font)
-        
-        'Get width of text once rendered
-        'frmMain.PicInv.font = font
-        
-        Call GetTextExtentPoint32(ddexfont.hdc, strText, Len(strText), ret)
-        'Call BackBufferSurface.ReleaseDC(hdc)
-                
-        lngXPos = lngXPos - ret.cx \ 2
-        
-       MainDDEX.DBTextoSombreado strText, lngXPos, lngYPos, color, ddexfont.IDFuente, -1, -1, DDEXColors.Black
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderTextCenteredDDex de TileEngine.bas")
-End Sub
-
-'Public Sub RenderTextCentered(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByVal lngColor As Long, ByRef font As tFuente)
-'    Dim HDC As Long
-'    Dim ret As size
-'
-'    If strText <> "" Then
-'      '  Call BackBufferSurface.SetFont(font)
-'
-'        'Get width of text once rendered
-'        'frmMain.PicInv.font = font
-'
-'
-'        HDC = frmMain.PicInv.HDC
-'        Call GetTextExtentPoint32(HDC, strText, Len(strText), ret)
-'        'Call BackBufferSurface.ReleaseDC(hdc)
-'
-'        lngXPos = lngXPos - ret.cx \ 2
-'
-'       MainDDEX.DBTexto strText, lngXPos, lngYPos, DDEXBlack, FuentesJuego.FuenteBase.IDFuente
-'    End If
-'End Sub
 
 Private Function GetElapsedTime() As Single
 '**************************************************************
@@ -2645,7 +1692,10 @@ On Error GoTo ErrHandler
 
     'Get the timer frequency
     If timer_freq = 0 Then
-        QueryPerformanceFrequency timer_freq
+        Call QueryPerformanceFrequency(timer_freq)
+    End If
+    If end_time = 0 Then
+        Call QueryPerformanceCounter(end_time)
     End If
     
     'Get current time
@@ -2655,30 +1705,17 @@ On Error GoTo ErrHandler
     GetElapsedTime = (start_time - end_time) / timer_freq * 1000
     
     'Get next end time
-    Call QueryPerformanceCounter(end_time)
+    end_time = start_time
+    
+    'Call QueryPerformanceCounter(end_time)
   
   Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetElapsedTime de TileEngine.bas")
 End Function
-Private Function makePos(ByVal x As Integer, ByVal y As Integer) As Position
-makePos.x = x
-makePos.y = y
-End Function
 
-Public Sub MakeOverHeadCharAnimation(ByVal CharIndex As Integer)
-    Dim animation As Cls_TranslationAnimation
-    Set animation = New Cls_TranslationAnimation
-    
-    animation.Init 609, makePos(0, -44), makePos(0, -70), 800, DDEXColors.voidAlpha, DDEXColors.fullAlpha, True
-    
-    Set charlist(CharIndex).overHeadAnimation = animation
-    charlist(CharIndex).overHeadAnimation.Start GetTickCount
-End Sub
-
-
-Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, ByVal PixelOffsetY As Integer)
+Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Single, ByVal PixelOffsetY As Single)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 25/05/2011 (Amraphen)
@@ -2695,26 +1732,19 @@ On Error GoTo ErrHandler
     Dim color As Long
     Dim I As Byte
     Dim LastIndex As Byte
+    Dim TextOffsetY As Integer
     
     With charlist(CharIndex)
         If .Moving Then
             'If needed, move left and right
             If .scrollDirectionX <> 0 Then
                 .MoveOffsetX = .MoveOffsetX + ScrollPixelsPerFrameX * Sgn(.scrollDirectionX) * timerTicksPerFrame
-                
-                'Start animations
-'TODO : Este parche es para evita los uncornos exploten al moverse!! REVER!!!
-                If .Body.Walk(.Heading).Speed > 0 Then _
-                    .Body.Walk(.Heading).Started = 1
-                .Arma.WeaponWalk(.Heading).Started = 1
-                .Escudo.ShieldWalk(.Heading).Started = 1
-                
+
                 'Char moved
                 moved = True
                 
                 'Check if we already got there
-                If (Sgn(.scrollDirectionX) = 1 And .MoveOffsetX >= 0) Or _
-                        (Sgn(.scrollDirectionX) = -1 And .MoveOffsetX <= 0) Then
+                If (Sgn(.scrollDirectionX) = 1 And .MoveOffsetX >= 0) Or (Sgn(.scrollDirectionX) = -1 And .MoveOffsetX <= 0) Then
                     .MoveOffsetX = 0
                     .scrollDirectionX = 0
                 End If
@@ -2724,19 +1754,11 @@ On Error GoTo ErrHandler
             If .scrollDirectionY <> 0 Then
                 .MoveOffsetY = .MoveOffsetY + ScrollPixelsPerFrameY * Sgn(.scrollDirectionY) * timerTicksPerFrame
                 
-                'Start animations
-'TODO : Este parche es para evita los uncornos exploten al moverse!! REVER!!!
-                If .Body.Walk(.Heading).Speed > 0 Then _
-                    .Body.Walk(.Heading).Started = 1
-                .Arma.WeaponWalk(.Heading).Started = 1
-                .Escudo.ShieldWalk(.Heading).Started = 1
-                
                 'Char moved
                 moved = True
                 
                 'Check if we already got there
-                If (Sgn(.scrollDirectionY) = 1 And .MoveOffsetY >= 0) Or _
-                        (Sgn(.scrollDirectionY) = -1 And .MoveOffsetY <= 0) Then
+                If (Sgn(.scrollDirectionY) = 1 And .MoveOffsetY >= 0) Or (Sgn(.scrollDirectionY) = -1 And .MoveOffsetY <= 0) Then
                     .MoveOffsetY = 0
                     .scrollDirectionY = 0
                 End If
@@ -2746,53 +1768,47 @@ On Error GoTo ErrHandler
         If .UsandoArma And .Arma.WeaponWalk(.Heading).Started Then _
             attacked = True
             
-            
-        
         'If done moving stop animation
         If Not moved Then
-            'Stop animations
             .Body.Walk(.Heading).Started = 0
-            .Body.Walk(.Heading).FrameCounter = 1
             
             If Not attacked Then
                 .Arma.WeaponWalk(.Heading).Started = 0
-                .Arma.WeaponWalk(.Heading).FrameCounter = 1
+                
                 .UsandoArma = False
             End If
             
             .Escudo.ShieldWalk(.Heading).Started = 0
-            .Escudo.ShieldWalk(.Heading).FrameCounter = 1
             
             .Moving = False
         End If
         
         PixelOffsetX = PixelOffsetX + .MoveOffsetX
         PixelOffsetY = PixelOffsetY + .MoveOffsetY
-#If SeguridadAlkon Then
-        If Not MI(CualMI).IsInvisible(CharIndex) Then
-#Else
+        
         If Not .invisible Then
-#End If
             'Draw Body
             If .Body.Walk(.Heading).grhIndex Then _
-                Call DDrawTransGrhtoSurface(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
+                Call DrawGrh(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 2), 1, 1, , 0, , True)
             
             'Draw Head
             If .Head.Head(.Heading).grhIndex Or .NpcNumber > 0 Then
-                If .Head.Head(.Heading).grhIndex Then _
-                    Call DDrawTransGrhtoSurface(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.x, PixelOffsetY + .Body.HeadOffset.y, 1, 0)
+                If .Head.Head(.Heading).grhIndex Then
+                    Call DrawGrh(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, GetDepth(3, .Pos.X, .Pos.Y, 3), 1, 0, , , , True)
+                End If
                 
                 'Draw Helmet
-                If .Casco.Head(.Heading).grhIndex Then _
-                    Call DDrawTransGrhtoSurface(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.x, PixelOffsetY + .Body.HeadOffset.y + OFFSET_HEAD, 1, 0)
+                If .Casco.Head(.Heading).grhIndex Then
+                    Call DrawGrh(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, GetDepth(3, .Pos.X, .Pos.Y, 4), 1, 0, , , , True)
+                End If
                 
                 'Draw Weapon
                 If .Arma.WeaponWalk(.Heading).grhIndex Then _
-                    Call DDrawTransGrhtoSurface(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
+                    Call DrawGrh(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 6), 1, 1, , 0, , True)
                 
                 'Draw Shield
                 If .Escudo.ShieldWalk(.Heading).grhIndex Then _
-                    Call DDrawTransGrhtoSurface(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
+                    Call DrawGrh(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 5), 1, 1, , 0, , True)
                 
                 Dim fuente As tFuente
                 ' Set a default font.
@@ -2801,9 +1817,9 @@ On Error GoTo ErrHandler
                 'Draw name over head
                 If LenB(.Nombre) > 0 Then
                     If (Nombres = eNombresView.Rollover _
-                        And (Abs(MouseTileX - .Pos.x) < 2 And (Abs(MouseTileY - .Pos.y)) < 2)) _
+                        And (Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2)) _
                         Or (Nombres = eNombresView.Fixed And (esGM(UserCharIndex) Or _
-                        (.NpcNumber = 0 Or Abs(MouseTileX - .Pos.x) < 2 And (Abs(MouseTileY - .Pos.y)) < 2))) Then
+                        (.NpcNumber = 0 Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2))) Then
                         Pos = getTagPosition(.Nombre)
                         
                         If .NpcNumber = 0 Then
@@ -2826,44 +1842,38 @@ On Error GoTo ErrHandler
                         End If
                         
                         line = Left$(.Nombre, Pos - 2)
-                        Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, line, fuente.color, fuente)
+                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
     
                         'Clan
                         line = mid$(.Nombre, Pos)
-                        Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, line, fuente.color, fuente)
+                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
                     End If
                 End If
             End If
-        Else
-            'Draw berzerker glow
-            'Dim fuente As tFuente
-
-
         End If
         
+        ' Set chat text offsets
+        TextOffsetY = GetChatOverheadTextOffset(CharIndex, PixelOffsetY, TilePixelHeight)
+        
         'Update dialogs
-        Call Dialogos.UpdateDialogPos(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + .Body.HeadOffset.y + OFFSET_HEAD, CharIndex) '34 son los pixeles del grh de la cabeza que quedan superpuestos al cuerpo
-        If Not (.overHeadAnimation Is Nothing) Then
+        Call Dialogos.UpdateDialogPos(PixelOffsetX + TilePixelWidth \ 2, TextOffsetY, 0#, CharIndex)
+        'If Not (.overHeadAnimation Is Nothing) Then
             'TODO use global var for tickcounts
-            .overHeadAnimation.Tick GetTickCount()
-            .overHeadAnimation.Draw PixelOffsetX, PixelOffsetY
-            If .overHeadAnimation.IsComplete Then
-                Set .overHeadAnimation = Nothing
-            End If
-        End If
+       '     .overHeadAnimation.Tick GetTickCount()
+       '     .overHeadAnimation.Draw PixelOffsetX, PixelOffsetY
+       '     If .overHeadAnimation.IsComplete Then
+       '         Set .overHeadAnimation = Nothing
+       '     End If
+       ' End If
         'Draw FX
         For I = 0 To .LastFx
-            If .fx(I).FxIndex <> 0 Then
+            If .fX(I).FxIndex <> 0 Then
                 LastIndex = I
-#If (ConAlfaB = 1) Then
-                Call DDrawTransGrhtoSurfaceAlpha(.fx(I).FxGrh, PixelOffsetX + FxData(.fx(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fx(I).FxIndex).OffsetY, 1, 1)
-#Else
-                Call DDrawTransGrhtoSurface(.fx(I).FxGrh, PixelOffsetX + FxData(.fx(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fx(I).FxIndex).OffsetY, 1, 1)
-#End If
-                
+                Call DrawGrh(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, GetDepth(3, .Pos.X, .Pos.Y, 7), 1, 1, , , , True)
+
                 'Check if animation is over
-                If .fx(I).FxGrh.Started = 0 Then _
-                    .fx(I).FxIndex = 0
+                If .fX(I).FxGrh.Started = 0 Then _
+                    .fX(I).FxIndex = 0
             End If
         Next I
         
@@ -2872,11 +1882,7 @@ On Error GoTo ErrHandler
         End If
                 'Draw FX
         If .glowFxIndex <> 0 Then
-#If (ConAlfaB = 1) Then
-            Call DDrawTransGrhtoSurfaceAlpha(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, 1, 1)
-#Else
-            Call DDrawTransGrhtoSurface(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, 1, 1)
-#End If
+            Call DrawGrh(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, GetDepth(3, .Pos.X, .Pos.Y, 7), 1, 1, , , , True)
             
             'Check if animation is over
             If .glowfX.Started = 0 Then _
@@ -2891,7 +1897,37 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fx As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
+
+Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal PixelOffsetY As Integer, ByVal TilePixelHeight As Integer) As Integer
+
+    With charlist(CharIndex)
+        If .Head.Head(.Heading).grhIndex Or .NpcNumber > 0 Then
+            If .Head.Head(.Heading).grhIndex Then
+                ' Set the offset for the chat overhead
+                With GrhData(.Head.Head(.Heading).grhIndex)
+                    GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+                End With
+            Else
+                ' If the user has no head, then we set the text offset chat overhead to be based on the body size.
+                With GrhData(.Body.Walk(.Heading).grhIndex)
+                    GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+                End With
+            End If
+        End If
+        If .Casco.Head(.Heading).grhIndex Then
+            ' If the user has a helmet, then we set the text offset based on it's size instead of the head size.
+            ' This is new starting from the wGL implementation, so if the users don't like this approach then we can remove
+            ' the next 3 lines
+            With GrhData(.Casco.Head(.Heading).grhIndex)
+                GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y + OFFSET_HEAD) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+            End With
+        End If
+    End With
+    
+End Function
+
+
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2905,10 +1941,10 @@ On Error GoTo ErrHandler
     
     With charlist(CharIndex)
         If slot = 255 Then
-            If fx = 0 Then Exit Sub
+            If fX = 0 Then Exit Sub
             
             For I = 1 To .LastFx
-                If .fx(I).FxIndex = 0 Then
+                If .fX(I).FxIndex = 0 Then
                     MyIndex = I
                     Exit For
                 End If
@@ -2926,12 +1962,12 @@ On Error GoTo ErrHandler
             MyIndex = slot
         End If
         
-        .fx(MyIndex).FxIndex = fx
+        .fX(MyIndex).FxIndex = fX
         
-        If .fx(MyIndex).FxIndex > 0 Then
-            Call InitGrh(.fx(MyIndex).FxGrh, FxData(fx).Animacion)
+        If .fX(MyIndex).FxIndex > 0 Then
+            Call InitGrh(.fX(MyIndex).FxGrh, FxData(fX).Animacion)
         
-            .fx(MyIndex).FxGrh.Loops = Loops
+            .fX(MyIndex).FxGrh.Loops = Loops
         End If
     End With
   
@@ -2941,7 +1977,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetCharacterFx de TileEngine.bas")
 End Sub
 
-Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fx As Integer, ByVal Loops As Integer)
+Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2950,10 +1986,10 @@ Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fx As Integer, B
 On Error GoTo ErrHandler
   
     With charlist(CharIndex)
-        .glowFxIndex = fx
+        .glowFxIndex = fX
         
         If .glowFxIndex > 0 Then
-            Call InitGrh(.glowfX, FxData(fx).Animacion)
+            Call InitGrh(.glowfX, FxData(fX).Animacion)
         
             .glowfX.Loops = Loops
         End If
@@ -2965,82 +2001,262 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetCharacterGlowFx de TileEngine.bas")
 End Sub
 
-Public Sub CleanViewPort()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modify Date: 12/03/04
-'Fills the viewport with black.
-'***************************************************
+Public Function GetImageFromNum(ByVal fileNum As Long) As Byte()
 On Error GoTo ErrHandler
   
-    Dim r As RECT
-    Call BackBufferSurface.BltColorFill(r, vbBlack)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanViewPort de TileEngine.bas")
-End Sub
-Public Function GetAccountDrawRect(ByVal slot As Integer) As RECT
-
-Dim gridX As Integer
-Dim gridY As Integer
-
-Dim OffsetX As Integer
-Dim OffsetY As Integer
-
-gridX = (slot - 1) Mod 4
-gridY = (slot - 1) / 4
-  
-OffsetX = gridX * 100
-OffsetY = gridY * 100
-
-GetAccountDrawRect.Left = OffsetX
-GetAccountDrawRect.Top = OffsetY
-
-GetAccountDrawRect.Bottom = GetAccountDrawRect.Top + 100
-GetAccountDrawRect.Right = GetAccountDrawRect.Left + 100
-End Function
-
-Public Sub Draw_Account_Grh(ByVal c_Slot As Byte, ByVal x As Byte, ByVal y As Byte, ByVal file_Index As Long, ByRef N_Rect As RECT, ByRef AUX_Rect As RECT)
- 
-'
-' @ Dibuja un grh en el formulario de cuentas.
-On Error GoTo ErrHandler
-Dim offsetRect As RECT
-
-offsetRect = GetAccountDrawRect(CInt(c_Slot))
-
-Call MainDDEX.DBEx(file_Index, N_Rect, offsetRect.Left + x, offsetRect.Top + y, DDEXRGBA(255, 255, 255, 255))
-
-'With BackBufferSurface
+    Dim InfoHead As INFOHEADER
     
-'     Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
-     
-'     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
-     
-'     Call frmAccount.picPj(c_Slot - 1).Refresh
- 
-'End With
- 
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Draw_Account_Grh de TileEngine.bas")
-End Sub
-
-Public Sub DrawScreenIcons()
-On Error GoTo ErrHandler
-  
-    If UserBersekerEnabled Then
-        Dim a As Grh
-        a.grhIndex = GrhFogata
-        Call DDrawTransGrhtoSurface(a, 505, 375, 1, 1)
+    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".BMP", InfoHead) Then
+        Call Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, GetImageFromNum)
+    Else
+        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".PNG", InfoHead) Then
+            Call Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, GetImageFromNum)
+        Else
+            GoTo ErrHandler
+        End If
     End If
   
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetImageFromNum de ModDDEX.bas")
+End Function
+
+
+Public Function GetFontByPrivs(ByVal privs As Integer) As tFuente
+On Error GoTo ErrHandler
+  
+    Select Case privs
+        Case 1
+            GetFontByPrivs = FuentesJuego.NickConsejero
+        Case 2
+            GetFontByPrivs = FuentesJuego.NickSemidios
+        Case 3
+            GetFontByPrivs = FuentesJuego.NickDios
+        Case 6
+            GetFontByPrivs = FuentesJuego.NickConcilio
+        Case 7
+            GetFontByPrivs = FuentesJuego.NickConsejo
+    End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFontByPrivs de ModDDEX.bas")
+End Function
+
+Public Function CreateFont(ByVal ID As Integer, ByVal Tamanio As Long, ByVal color As Long) As tFuente
+    
+    CreateFont.ID = ID
+    CreateFont.Tamanio = Tamanio
+    CreateFont.color = color
+    
+End Function
+
+Public Sub LoadFontDescription()
+On Error GoTo ErrHandler
+    
+    Dim Font As Integer
+    Font = wGL_Graphic_Renderer.Create_Font(LoadBytes("FONT/Primary.ttf"))
+
+
+    ' RGBA
+    FuentesJuego.FuenteBase = CreateFont(Font, 14, &HFFFFFFFF)
+    FuentesJuego.NickCriminal = CreateFont(Font, 14, &HFFFF0000)
+    FuentesJuego.NickCiudadano = CreateFont(Font, 14, &HFF0080FF)
+    FuentesJuego.NickAtacable = CreateFont(Font, 14, &HFFB332FF)
+    FuentesJuego.NickAdmins = CreateFont(Font, 14, &HFFFFFFFF)
+    FuentesJuego.NickDios = CreateFont(Font, 14, &HFFFAFA96)
+    FuentesJuego.NickSemidios = CreateFont(Font, 14, &HFF1EFF30)
+    FuentesJuego.NickConsejero = CreateFont(Font, 14, &HFF1E9630)
+    FuentesJuego.NickAdmins = CreateFont(Font, 14, &HFFB4B4B4)
+    FuentesJuego.NickConcilio = CreateFont(Font, 14, &HFFFF3200)
+    FuentesJuego.NickConsejo = CreateFont(Font, 14, &HFF0C3FF)
+    FuentesJuego.NickNpcs = CreateFont(Font, 14, &HFFB6A951)
+    
+    FuentesJuego.Talk = CreateFont(Font, 14, &HFFFFFFFF)
+    FuentesJuego.Fight = CreateFont(Font, 14, &HFFFF0000)
+    FuentesJuego.Warning = CreateFont(Font, 14, &HFF2033E9)
+    FuentesJuego.Info = CreateFont(Font, 14, &HFF41BE9C)
+    FuentesJuego.InfoBold = CreateFont(Font, 14, &HFF31BE9C)
+    FuentesJuego.Execution = CreateFont(Font, 14, &HFF828282)
+    FuentesJuego.Party = CreateFont(Font, 14, &HFFFFB4FF)
+    FuentesJuego.Poison = CreateFont(Font, 14, &HFF00FF00)
+    
+    FuentesJuego.Guild = CreateFont(Font, 14, &HFFFFFFFF)
+    FuentesJuego.Server = CreateFont(Font, 14, &HFF00B900)
+    FuentesJuego.GuildMsg = CreateFont(Font, 14, &HFFFFC71B)
+    
+    FuentesJuego.ConsejoVesA = CreateFont(Font, 14, &HFF00C8FF)
+    FuentesJuego.ConcilioVesA = CreateFont(Font, 14, &HFFFF3200)
+    
+    FuentesJuego.Centinela = CreateFont(Font, 14, &HFF00FF00)
+    FuentesJuego.GMSG = CreateFont(Font, 14, &HFFFFFFFF)
+
+    FuentesJuego.Inventarios = CreateFont(Font, 12, &HFFFFFFFF)
+    
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawScreenIcons de TileEngine.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadFontDescription de Mod_TileEngine.bas")
+End Sub
+
+Public Sub DrawRain()
+    Dim Animation As Single
+    Animation = timerEngine
+    
+    ' Temporally like everything else :P
+    Dim destination As wGL_Rectangle, source As wGL_Rectangle
+    destination.X1 = 0: destination.Y1 = 0: destination.X2 = frmMain.picMain.ScaleWidth: destination.Y2 = frmMain.picMain.ScaleHeight
+    source.X1 = 0#: source.Y1 = 1 + Animation: source.X2 = 1#: source.Y2 = Animation
+
+    Call wGL_Graphic_Renderer.Draw(destination, source, 0#, 0#, -1, g_Rain_Material, g_Technique_1)
+    
+End Sub
+
+Public Sub Draw(ByRef destination As wGL_Rectangle, ByRef source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
+ 
+    If (g_Material(Graphic) = 0) Then
+        g_Material(Graphic) = wGL_Graphic_Renderer.Create_Material
+        
+        Call wGL_Graphic_Renderer.Update_Material_Texture(g_Material(Graphic), &H0, wGL_Graphic.Create_Texture_From_Image(GetImageFromNum(Graphic)))
+    End If
+    
+    If (Alpha) Then
+        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_2)
+    Else
+        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_1)
+    End If
+    
+End Sub
+
+Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX As Single, ByRef RangeY As Single)
+    Dim I As Long
+    
+    Dim BestRange As Long
+            
+    With charlist(CharIndex)
+    
+        ' Try to calculate the best width and height using all four direction of the entity's body
+        If (.iBody <> 0) Then
+            For I = 1 To 4
+                If (GrhData(.Body.Walk(I).grhIndex).TileWidth > RangeX) Then
+                    RangeX = GrhData(.Body.Walk(I).grhIndex).TileWidth
+                End If
+                If (GrhData(.Body.Walk(I).grhIndex).TileHeight > RangeY) Then
+                    RangeY = GrhData(.Body.Walk(I).grhIndex).TileHeight
+                End If
+            Next I
+        End If
+                
+        ' Try to calculate the best width and height using all four direction of the entity's body
+        If (.iHead <> 0) Then
+
+            For I = 1 To 4
+                If (GrhData(.Head.Head(I).grhIndex).TileWidth > RangeX) Then
+                    RangeX = GrhData(.Head.Head(I).grhIndex).TileWidth
+                End If
+            Next I
+            For I = 1 To 4
+                If (GrhData(.Head.Head(I).grhIndex).TileHeight > BestRange) Then
+                    BestRange = GrhData(.Head.Head(I).grhIndex).TileHeight
+                End If
+            Next I
+
+            RangeY = RangeY + BestRange
+        End If
+            
+        If (.Nombre <> vbNullString) Then
+            RangeY = RangeY + 1
+            
+            BestRange = Len(GetRawName(.Nombre)) * FuentesJuego.NickNpcs.Tamanio / 32
+            If (BestRange > RangeX) Then RangeX = BestRange
+        End If
+        
+    End With
+
+
+End Function
+
+Public Function GetDepth(ByVal Layer As Single, Optional ByVal X As Single = 1, Optional ByVal Y As Single = 1, Optional ByVal Z As Single = 1) As Single
+
+    GetDepth = -1# + (Layer * 0.1) + ((Y - 1) * 0.001) + ((X - 1) * 0.00001) + ((Z - 1) * 0.000001)
+    
+End Function
+
+Public Function LoadBytes(ByVal fileName As String) As Byte()
+
+    Open App.path + "\" + fileName For Binary Access Read Lock Read As #1
+
+        ReDim LoadBytes(LOF(1) - 1)
+    
+        Get #1, , LoadBytes
+
+    Close #1
+    
+End Function
+
+Public Function ARGB(red As Byte, green As Byte, blue As Byte, Alpha As Byte) As Long
+    If Alpha > 127 Then
+       ARGB = ((Alpha - 128) * &H1000000 Or &H80000000) Or blue Or (green * &H100&) Or (red * &H10000)
+    Else
+       ARGB = (Alpha * &H1000000) Or blue Or (green * &H100&) Or (red * &H10000)
+    End If
+End Function
+
+Public Sub TempClearForm()
+           
+    Call wGL_Graphic.Use_Device(&H0)
+    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+
+End Sub
+' [/WGL]
+
+Public Sub CambioDeArea(ByVal X As Byte, ByVal Y As Byte)
+On Error GoTo ErrHandler
+
+    Dim loopX As Long, loopY As Long
+
+    MinLimiteX = (X \ 9 - 1) * 9
+    MaxLimiteX = MinLimiteX + 26
+
+    MinLimiteY = (Y \ 9 - 1) * 9
+    MaxLimiteY = MinLimiteY + 26
+
+    For loopX = 1 To 100
+        For loopY = 1 To 100
+
+            If (loopY < MinLimiteY) Or (loopY > MaxLimiteY) Or (loopX < MinLimiteX) Or (loopX > MaxLimiteX) Then
+                'Erase NPCs
+
+                With MapData(loopX, loopY)
+
+                   If .CharIndex > 0 Then
+                       If .CharIndex <> UserCharIndex Then
+                           Call EraseChar(.CharIndex)
+                       End If
+                   End If
+
+                    'Erase OBJs
+                    If (.ObjGrh.grhIndex > 0) Then
+
+                        With GrhData(.ObjGrh.grhIndex)
+
+                            Call g_Swarm.Remove(4, -1, loopX, loopY, .TileWidth, .TileHeight)
+
+                        End With
+
+                        .ObjGrh.grhIndex = 0
+                    End If
+
+                End With
+
+            End If
+        Next loopY
+    Next loopX
+
+  Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CambioDeArea de ModAreas.bas")
 End Sub

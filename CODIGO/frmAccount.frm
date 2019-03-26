@@ -19,24 +19,10 @@ Begin VB.Form frmAccount
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
-   Begin VB.Timer tDraw 
-      Enabled         =   0   'False
-      Interval        =   10
-      Left            =   11310
-      Top             =   810
-   End
-   Begin VB.CommandButton cmdExit 
-      Caption         =   "Salir"
-      Height          =   375
-      Left            =   10680
-      TabIndex        =   16
-      Top             =   360
-      Visible         =   0   'False
-      Width           =   1095
-   End
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
       Height          =   1260
       Index           =   7
@@ -51,6 +37,7 @@ Begin VB.Form frmAccount
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
       Height          =   1260
       Index           =   6
@@ -65,6 +52,7 @@ Begin VB.Form frmAccount
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
       Height          =   1260
       Index           =   5
@@ -79,6 +67,7 @@ Begin VB.Form frmAccount
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
       Height          =   1260
       Index           =   4
@@ -93,6 +82,7 @@ Begin VB.Form frmAccount
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
       Height          =   1260
       Index           =   3
@@ -107,6 +97,7 @@ Begin VB.Form frmAccount
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
       Height          =   1260
       Index           =   2
@@ -121,6 +112,7 @@ Begin VB.Form frmAccount
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
       Height          =   1260
       Index           =   1
@@ -135,6 +127,7 @@ Begin VB.Form frmAccount
    Begin VB.PictureBox picPj 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
+      ClipControls    =   0   'False
       DrawStyle       =   5  'Transparent
       Height          =   1260
       Index           =   0
@@ -265,84 +258,14 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Option Explicit
 
-Private cBotonEntrarPersonaje As clsGraphicalButton
+Private cBotonEntrarPersonaje    As clsGraphicalButton
 Private cBotonCambiarContrasenia As clsGraphicalButton
-Private cBotonCrearPersonaje As clsGraphicalButton
-Private cBotonBorrarPersonaje As clsGraphicalButton
-Private cBotonSalir As clsGraphicalButton
+Private cBotonCrearPersonaje     As clsGraphicalButton
+Private cBotonBorrarPersonaje    As clsGraphicalButton
+
 Public LastButtonPressed As clsGraphicalButton
-
-Private Sub LoadButtons()
-On Error GoTo ErrHandler
-  
-    
-    Dim GrhPath As String
-    
-    GrhPath = DirInterfaces & SELECTED_UI
-    
-    Set cBotonEntrarPersonaje = New clsGraphicalButton
-    Set cBotonCambiarContrasenia = New clsGraphicalButton
-    Set cBotonCrearPersonaje = New clsGraphicalButton
-    Set cBotonBorrarPersonaje = New clsGraphicalButton
-    Set cBotonSalir = New clsGraphicalButton
-
-    
-    Set LastButtonPressed = New clsGraphicalButton
-
-                                    
-    Call cBotonEntrarPersonaje.Initialize(imgEntrarPersonaje, GrhPath & "BotonEntrarPersonaje.jpg", _
-                                    GrhPath & "BotonEntrarPersonajeRollover.jpg", _
-                                    GrhPath & "BotonEntrarPersonajeClick.jpg", Me)
-                                    
-    Call cBotonCambiarContrasenia.Initialize(imgCambiarContrasena, GrhPath & "BotonCambiarContrasenia.jpg", _
-                                    GrhPath & "BotonCambiarContraseniaRollover.jpg", _
-                                    GrhPath & "BotonCambiarContraseniaClick.jpg", Me)
-                                    
-    Call cBotonCrearPersonaje.Initialize(imgCrearPersonaje, GrhPath & "BotonCrearPersonaje.jpg", _
-                                    GrhPath & "BotonCrearPersonajeRollover.jpg", _
-                                    GrhPath & "BotonCrearPersonajeClick.jpg", Me)
-    
-    Call cBotonBorrarPersonaje.Initialize(imgBorrarPersonaje, GrhPath & "BotonBorrarPersonaje.jpg", _
-                                    GrhPath & "BotonBorrarPersonajeRollover.jpg", _
-                                    GrhPath & "BotonBorrarPersonajeClick.jpg", Me)
-                                    
-
-
-                                    
-    'Call cBotonSalir.Initialize(imgEntrarPersonaje, GrhPath & "BotonEntrarPersonaje.jpg", _
-    '                                GrhPath & "BotonEntrarPersonajeRollover.jpg", _
-    '                                GrhPath & "BotonEntrarPersonajeClick.jpg", Me)
-    
-                                    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAccount.frm")
-End Sub
-
-Private Sub Form_Activate()
-    tDraw.Enabled = True
-End Sub
-
-Private Sub Form_Deactivate()
-    tDraw.Enabled = False
-End Sub
-
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
-    LastButtonPressed.ToggleToNormal
-End Sub
-  
-Private Sub cmdExit_Click()
-On Error GoTo ErrHandler
-    Call Form_KeyUp(vbKeyEscape, 0)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdExit_Click de frmAccount.frm")
-End Sub
 
 
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
@@ -361,13 +284,61 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_KeyUp de frmAccount.frm")
 End Sub
 
+
 Private Sub Form_Load()
+On Error GoTo ErrHandler
+
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCuenta.jpg")
-    Call LoadButtons
+
+    Set cBotonEntrarPersonaje = New clsGraphicalButton
+    Set cBotonCambiarContrasenia = New clsGraphicalButton
+    Set cBotonCrearPersonaje = New clsGraphicalButton
+    Set cBotonBorrarPersonaje = New clsGraphicalButton
+                                    
+    Call cBotonEntrarPersonaje.Initialize(imgEntrarPersonaje, DirInterfaces & SELECTED_UI & "BotonEntrarPersonaje.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonEntrarPersonajeRollover.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonEntrarPersonajeClick.jpg", Me)
+                                    
+    Call cBotonCambiarContrasenia.Initialize(imgCambiarContrasena, DirInterfaces & SELECTED_UI & "BotonCambiarContrasenia.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonCambiarContraseniaRollover.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonCambiarContraseniaClick.jpg", Me)
+                                    
+    Call cBotonCrearPersonaje.Initialize(imgCrearPersonaje, DirInterfaces & SELECTED_UI & "BotonCrearPersonaje.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonCrearPersonajeRollover.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonCrearPersonajeClick.jpg", Me)
+    
+    Call cBotonBorrarPersonaje.Initialize(imgBorrarPersonaje, DirInterfaces & SELECTED_UI & "BotonBorrarPersonaje.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonBorrarPersonajeRollover.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonBorrarPersonajeClick.jpg", Me)
+        
+    Set LastButtonPressed = New clsGraphicalButton
+    
+    
+    Dim I As Integer
+
+    For I = LBound(modAccount.mDevice) To UBound(modAccount.mDevice)
+        modAccount.mDevice(I) = wGL_Graphic.Create_Device_From_Display(picPj(I).hWnd, picPj(I).ScaleWidth, picPj(I).ScaleHeight)
+    Next I
+
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmAccount.frm")
 End Sub
 
-Private Sub Form_Paint()
-    modAccount.Draw_All_Chars
+
+Private Sub Form_Unload(Cancel As Integer)
+    Dim I As Integer
+
+    For I = LBound(modAccount.mDevice) To UBound(modAccount.mDevice)
+        Call wGL_Graphic.Destroy_Device(modAccount.mDevice(I))
+    Next I
+
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    LastButtonPressed.ToggleToNormal
+  
 End Sub
 
 Public Sub imgBorrarPersonaje_Click()
@@ -375,7 +346,8 @@ On Error GoTo ErrHandler
   
     If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, "imgBorrarPersonaje_Click") Then Exit Sub
-        Call frmDeleteCharValidation.Show(vbModal, Me)
+        Call frmDeleteCharValidation.Show(, Me)
+ 
         'If MsgBox("¿Eliminar el personaje seleccionado?", vbYesNo) = vbYes Then
         'End If
     End If
@@ -387,10 +359,10 @@ ErrHandler:
 End Sub
 
 Private Sub imgCambiarContrasena_Click()
-    Call frmAccountChangePassword.Show(vbModal, Me)
+    Call frmAccountChangePassword.Show(, Me)
 End Sub
 
-Public Sub imgCrearPersonaje_Click()
+Private Sub imgCrearPersonaje_Click()
 On Error GoTo ErrHandler
   
     If Not IntervalAllowConnection(Me, "imgCrearPersonaje_Click") Then Exit Sub
@@ -419,7 +391,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrearPersonaje_Click de frmAccount.frm")
 End Sub
 
-Public Sub imgEntrarPersonaje_Click()
+Private Sub imgEntrarPersonaje_Click()
 On Error GoTo ErrHandler
         Call Entrar(Me, "imgEntrarPersonaje_Click")
   Exit Sub
@@ -428,22 +400,21 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEntrarPersonaje_Click de frmAccount.frm")
 End Sub
 
-Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error GoTo ErrHandler
-  
-    Dim I As Long
+
+    Dim Last As Integer
     
     If Acc_Data.Acc_Char_Selected <> Index + 1 And LenB(Acc_Data.Acc_Char(Index + 1).Char_Name) Then
-        ' Remove previous selection, if any.
-        If Acc_Data.Acc_Char_Selected > 0 Then
-            Call DrawPictureBorder(Acc_Data.Acc_Char_Selected - 1, True)
-        End If
-        ' Update current selected char.
+        Last = Acc_Data.Acc_Char_Selected
         Acc_Data.Acc_Char_Selected = Index + 1
-        ' Set the new one.
-        Call DrawPictureBorder(Index, False)
         
-        'cmdLog.Enabled = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name <> ""
+        If (Last <> 0) Then
+            Call Invalidate(picPj(Last - 1).hWnd)
+        End If
+
+        Call Invalidate(picPj(Index).hWnd)
+
     End If
   
   Exit Sub
@@ -452,74 +423,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPj_MouseUp de frmAccount.frm")
 End Sub
 
-Private Sub picPJ_dblclick(Index As Integer)
-
-' G Toyz - 21/04
-
-On Error GoTo ErrHandler
-
-    Call Entrar(Me, "picPJ_dblclick")
-    
-Exit Sub
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPJ_dblclick de frmAccount.frm")
-End Sub
-
-Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
-'******************************************
-'Author: D'Artagnan
-'Date: 24/10/2014
-'Draw or remove a rectangle.
-'******************************************
-On Error GoTo ErrHandler
-  
-    Dim pixelArray As clsPixelArray
-    Dim crColor As Long
-    Dim I As Long
-    
-    Set pixelArray = New clsPixelArray
-    crColor = IIf(bRemove, vbBlack, vbYellow)
-    
-    With picPj(nIndex)
-        Call pixelArray.LoadDC(.hdc, .ScaleWidth, .ScaleHeight)
-        
-        While I < .ScaleHeight
-            ' Horizontal lines
-            If I < .ScaleWidth Then
-                Call pixelArray.SetPixel(I, 0, crColor)
-                Call pixelArray.SetPixel(I, .ScaleHeight - 1, crColor)
-            End If
-            
-            ' Vertical lines
-            Call pixelArray.SetPixel(0, I, crColor)
-            Call pixelArray.SetPixel(.ScaleWidth - 1, I, crColor)
-            
-            I = I + 1
-        Wend
-        
-        Call pixelArray.Refresh(0, 0, .ScaleWidth, .ScaleHeight)
-        Call .Refresh
-    End With
-    
-    Set pixelArray = Nothing
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawPictureBorder de frmAccount.frm")
-End Sub
-
-Private Sub Entrar(ByVal objObject As Object, _
-                                        ByVal sCallbackFunction As String)
+Private Sub Entrar(ByVal objObject As Object, ByVal sCallbackFunction As String)
 ' G Toyz: 21/04
 
 On Error GoTo ErrHandler
 
     If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, sCallbackFunction) Then Exit Sub
-        'Deactivate death effect.
-        DeathEffect.State = DeathEffectStates.Inactive
-        
+
         ' Get user name
         UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
         uName = complexNameToSimple(UserName, False)
@@ -535,8 +446,43 @@ ErrHandler:
         Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Entrar de frmAccount.frm")
 End Sub
 
-Private Sub tDraw_Timer()
-    If Me.Visible Then
-        Call modAccount.Draw_All_Chars
-    End If
+Private Sub picPJ_dblclick(Index As Integer)
+
+' G Toyz - 21/04
+
+On Error GoTo ErrHandler
+
+    Call Entrar(Me, "picPJ_dblclick")
+    
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPJ_dblclick de frmAccount.frm")
+End Sub
+
+
+
+Private Sub picPj_Paint(Index As Integer)
+    
+    Dim color As Long
+    
+    With Acc_Data.Acc_Char(Index + 1)
+            
+        Call wGL_Graphic.Use_Device(mDevice(Index))
+        Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+                
+        Call wGL_Graphic_Renderer.Update_Projection(&H0, frmAccount.picPj(Index).ScaleWidth, frmAccount.picPj(Index).ScaleHeight)
+    
+        If .Char_Name <> vbNullString Then
+                          
+            If (Acc_Data.Acc_Char_Selected = Index + 1) Then
+                color = &HFFFFFFFF
+            Else
+                color = &HFF909090
+            End If
+                       
+            Call Draw_Char_Slot(Index + 1, color)
+        End If
+                       
+       Call wGL_Graphic_Renderer.Flush
+    End With
 End Sub

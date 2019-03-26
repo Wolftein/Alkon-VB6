@@ -32,7 +32,7 @@ Private Enum PatchInstruction
     Modify_File
 End Enum
 
-Private Declare Function compress Lib "zlib.dll" (dest As Any, destlen As Any, Src As Any, ByVal srclen As Long) As Long
+Private Declare Function Compress Lib "zlib.dll" Alias "compress" (dest As Any, destlen As Any, Src As Any, ByVal srclen As Long) As Long
 Private Declare Function uncompress Lib "zlib.dll" (dest As Any, destlen As Any, Src As Any, ByVal srclen As Long) As Long
 
 Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef dest As Any, ByRef source As Any, ByVal byteCount As Long)
@@ -93,7 +93,7 @@ On Error GoTo ErrHandler
     Dim BT As Currency
     Dim FBT As Currency
     
-    retval = GetDiskFreeSpace(Left$(DriveName, 2), FB, BT, FBT)
+    retval = GetDiskFreeSpace(left$(DriveName, 2), FB, BT, FBT)
     
     General_Drive_Get_Free_Bytes = FB * 10000 'convert result to actual size in bytes
   
@@ -119,33 +119,33 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal First As Lon
 On Error GoTo ErrHandler
   
     Dim aux As INFOHEADER
-    Dim min As Long
-    Dim max As Long
+    Dim Min As Long
+    Dim Max As Long
     Dim comp As String
     
-    min = First
-    max = Last
+    Min = First
+    Max = Last
     
-    comp = InfoHead((min + max) \ 2).strFileName
+    comp = InfoHead((Min + Max) \ 2).strFileName
     
-    Do While min <= max
-        Do While InfoHead(min).strFileName < comp And min < Last
-            min = min + 1
+    Do While Min <= Max
+        Do While InfoHead(Min).strFileName < comp And Min < Last
+            Min = Min + 1
         Loop
-        Do While InfoHead(max).strFileName > comp And max > First
-            max = max - 1
+        Do While InfoHead(Max).strFileName > comp And Max > First
+            Max = Max - 1
         Loop
-        If min <= max Then
-            aux = InfoHead(min)
-            InfoHead(min) = InfoHead(max)
-            InfoHead(max) = aux
-            min = min + 1
-            max = max - 1
+        If Min <= Max Then
+            aux = InfoHead(Min)
+            InfoHead(Min) = InfoHead(Max)
+            InfoHead(Max) = aux
+            Min = Min + 1
+            Max = Max - 1
         End If
     Loop
     
-    If First < max Then Call Sort_Info_Headers(InfoHead, First, max)
-    If min < Last Then Call Sort_Info_Headers(InfoHead, min, Last)
+    If First < Max Then Call Sort_Info_Headers(InfoHead, First, Max)
+    If Min < Last Then Call Sort_Info_Headers(InfoHead, Min, Last)
   
   Exit Sub
   
@@ -212,7 +212,7 @@ End Function
 '
 ' @return   True if found.
 
-Public Function Get_InfoHeader(ByRef ResourcePath As String, ByRef FileName As String, ByRef InfoHead As INFOHEADER) As Boolean
+Public Function Get_InfoHeader(ByRef ResourcePath As String, ByRef fileName As String, ByRef InfoHead As INFOHEADER) As Boolean
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 08/21/2007
@@ -227,7 +227,7 @@ On Local Error GoTo ErrHandler
     ResourceFilePath = ResourcePath & GRH_RESOURCE_FILE
     
     'Set InfoHeader we are looking for
-    InfoHead.strFileName = UCase$(FileName)
+    InfoHead.strFileName = UCase$(fileName)
     
 #If SeguridadAlkon Then
     Call Secure_Info_Header(InfoHead)
@@ -293,7 +293,7 @@ On Error GoTo ErrHandler
     
     ReDim BufTemp(DimBuffer)
     
-    Call compress(BufTemp(0), DimBuffer, data(0), Dimensions)
+    Call Compress(BufTemp(0), DimBuffer, data(0), Dimensions)
     
     Erase data
     
@@ -424,7 +424,7 @@ On Local Error GoTo ErrHandler
     End If
     
     If Not prgBar Is Nothing Then
-        prgBar.max = FileHead.lngNumFiles
+        prgBar.Max = FileHead.lngNumFiles
         prgBar.value = 0
     End If
     
@@ -657,7 +657,7 @@ On Local Error GoTo ErrHandler
             RequiredSpace = RequiredSpace + InfoHead(loopc).lngFileSizeUncompressed
         Next loopc
         
-        If RequiredSpace >= General_Drive_Get_Free_Bytes(Left$(App.path, 3)) Then
+        If RequiredSpace >= General_Drive_Get_Free_Bytes(left$(App.path, 3)) Then
             Erase InfoHead
             Close ResourceFile
             Call MsgBox("No hay suficiente espacio en el disco para extraer los archivos.", , "Error")
@@ -667,18 +667,14 @@ On Local Error GoTo ErrHandler
     
     'Update progress bar
     If Not prgBar Is Nothing Then
-        prgBar.max = FileHead.lngNumFiles
+        prgBar.Max = FileHead.lngNumFiles
         prgBar.value = 0
     End If
     
     'Extract all of the files from the binary file
     For loopc = 0 To UBound(InfoHead)
         'Extract this file
-        
-        If Trim(UCase(InfoHead(loopc).strFileName)) Like "35554.PNG" Then
-            Debug.Print ""
-        End If
-        
+
         If Extract_File(ResourcePath, InfoHead(loopc), SourceData) Then
             'Destroy file if it previuosly existed
             If FileExist(OutputPath & InfoHead(loopc).strFileName, vbNormal) Then
@@ -728,7 +724,7 @@ End Function
 '
 ' @remark   Data is desencrypted.
 
-Public Function Get_File_Data(ByRef ResourcePath As String, ByRef FileName As String, ByRef data() As Byte) As Boolean
+Public Function Get_File_Data(ByRef ResourcePath As String, ByRef fileName As String, ByRef data() As Byte) As Boolean
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 08/21/2007
@@ -738,11 +734,11 @@ On Error GoTo ErrHandler
   
     Dim InfoHead As INFOHEADER
     
-    If Get_InfoHeader(ResourcePath, FileName, InfoHead) Then
+    If Get_InfoHeader(ResourcePath, fileName, InfoHead) Then
         'Extract!
         Get_File_Data = Extract_File(ResourcePath, InfoHead, data)
     Else
-        Call MsgBox("No se se encontro el recurso " & FileName)
+        Call MsgBox("No se se encontro el recurso " & fileName)
     End If
   
   Exit Function
@@ -761,7 +757,7 @@ End Function
 '
 ' @return   True if no error occurred.
 
-Public Function Get_Bitmap(ByRef ResourcePath As String, ByRef FileName As String, ByRef bmpInfo As BITMAPINFO, ByRef data() As Byte) As Boolean
+Public Function Get_Bitmap(ByRef ResourcePath As String, ByRef fileName As String, ByRef bmpInfo As BITMAPINFO, ByRef data() As Byte) As Boolean
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 11/30/2007
@@ -774,12 +770,8 @@ Public Function Get_Bitmap(ByRef ResourcePath As String, ByRef FileName As Strin
     Dim colorCount As Long
     
     On Error GoTo ErrHandler:
-    
-    If Trim(FileName) = "35558.PNG" Then
-        Debug.Print ("")
-    End If
-    
-    If Get_InfoHeader(ResourcePath, FileName, InfoHead) Then
+
+    If Get_InfoHeader(ResourcePath, fileName, InfoHead) Then
         'Extract the file and create the bitmap data from it.
         If Extract_File(ResourcePath, InfoHead, rawData) Then
             Call CopyMemory(offBits, rawData(10), 4)
@@ -808,7 +800,7 @@ Public Function Get_Bitmap(ByRef ResourcePath As String, ByRef FileName As Strin
             Get_Bitmap = True
         End If
     Else
-        Call MsgBox("No se encontro el recurso " & FileName)
+        Call MsgBox("No se encontro el recurso " & fileName)
     End If
     
     
@@ -919,7 +911,7 @@ On Error Resume Next
     Dim ResourceFile As Integer
     Dim FileHead As FILEHEADER
     Dim InfoHead As INFOHEADER
-    Dim FileName As String
+    Dim fileName As String
     
     ResourceFile = FreeFile
     Open ResourcePath & GRH_RESOURCE_FILE For Binary Access Read Lock Write As ResourceFile
@@ -933,17 +925,14 @@ On Error Resume Next
         #If SeguridadAlkon Then
             Call Secure_Info_Header(InfoHead)
         #End If
-        If UCase$(InfoHead.strFileName) Like "*.PNG*" Then
-            Debug.Print "PNG"
-        Else
-            Call Get_Bitmap(ResourcePath, InfoHead.strFileName, bmpInfo, data())
-            FileName = Trim$(InfoHead.strFileName)
-            fileIndex = CLng(Left$(FileName, Len(FileName) - 4))
+
+        Call Get_Bitmap(ResourcePath, InfoHead.strFileName, bmpInfo, data())
+        fileName = Trim$(InfoHead.strFileName)
+        fileIndex = CLng(left$(fileName, Len(fileName) - 4))
             
-            GetNext_Bitmap = True
-            Close ResourceFile
-            Exit Function
-        End If
+        GetNext_Bitmap = True
+        Close ResourceFile
+        Exit Function
     Wend
     
     Close ResourceFile
@@ -1042,7 +1031,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
             Open OutputFilePath For Binary Access Read Write As OutputFile
                 
                 If Not prgBar Is Nothing Then
-                    prgBar.max = OldFileHead.lngNumFiles + NewFileHead.lngNumFiles
+                    prgBar.Max = OldFileHead.lngNumFiles + NewFileHead.lngNumFiles
                     prgBar.value = 0
                 End If
                 
@@ -1314,7 +1303,7 @@ On Local Error GoTo ErrHandler
 #End If
                 
                 If Not prgBar Is Nothing Then
-                    prgBar.max = PatchFileHead.lngNumFiles
+                    prgBar.Max = PatchFileHead.lngNumFiles
                     prgBar.value = 0
                 End If
                 
@@ -1549,5 +1538,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetVersion de modCompression.bas")
 End Function
+
 
 

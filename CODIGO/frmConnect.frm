@@ -38,12 +38,6 @@ Begin VB.Form frmConnect
       _ExtentY        =   741
       _Version        =   393216
    End
-   Begin VB.Timer tmrTimeOut 
-      Enabled         =   0   'False
-      Interval        =   1000
-      Left            =   600
-      Top             =   480
-   End
    Begin VB.TextBox txtPasswd 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -306,7 +300,6 @@ Private cBotonSalir As clsGraphicalButton
 Private cBotonLeerMas As clsGraphicalButton
 Private cBotonForo As clsGraphicalButton
 Private cBotonConectarse As clsGraphicalButton
-Private cBotonTeclas As clsGraphicalButton
 
 Public GettingPort As Boolean
 Public sPuertoActual As String
@@ -451,7 +444,6 @@ On Error GoTo ErrHandler
     Set cBotonLeerMas = New clsGraphicalButton
     Set cBotonForo = New clsGraphicalButton
     Set cBotonConectarse = New clsGraphicalButton
-    Set cBotonTeclas = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
 
@@ -572,19 +564,13 @@ On Error GoTo ErrHandler
         Call modAccount.Prepare_And_Connect(E_MODO.AccountLogin)
     #Else
         Call CheckServers
-    #If UsarWrench = 1 Then
+
         If frmMain.Socket1.Connected Then
             frmMain.Socket1.Disconnect
             frmMain.Socket1.Cleanup
             DoEvents
         End If
-    #Else
-        If frmMain.Winsock1.State <> sckClosed Then
-            frmMain.Winsock1.Close
-            DoEvents
-        End If
-    #End If
-        
+
         'update user info
         UserName = txtNombre.text
         uName = complexNameToSimple(UserName, False)
@@ -601,13 +587,10 @@ On Error GoTo ErrHandler
         If CheckUserData() = True Then
             EstadoLogin = Normal
             
-    #If UsarWrench = 1 Then
         frmMain.Socket1.HostName = CurServerIp
         frmMain.Socket1.RemotePort = CurServerPort
         frmMain.Socket1.Connect
-    #Else
-        frmMain.Winsock1.Connect CurServerIp, CurServerPort
-    #End If
+
    
         End If
     #End If ' ACCOUNT
@@ -633,7 +616,6 @@ On Error GoTo ErrHandler
     EstadoLogin = E_MODO.Dados
 #End If
 
-#If UsarWrench = 1 Then
     If frmMain.Socket1.Connected Then
         frmMain.Socket1.Disconnect
         frmMain.Socket1.Cleanup
@@ -642,15 +624,7 @@ On Error GoTo ErrHandler
     frmMain.Socket1.HostName = CurServerIp
     frmMain.Socket1.RemotePort = CurServerPort
     frmMain.Socket1.Connect
-#Else
-    If frmMain.Winsock1.State <> sckClosed Then
-        frmMain.Winsock1.Close
-        DoEvents
-    End If
-    frmMain.Winsock1.Connect CurServerIp, CurServerPort
-#End If
 
-  
   Exit Sub
   
 ErrHandler:
@@ -705,20 +679,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgServArgentina_Click de frmConnect.frm")
 End Sub
 
-Private Sub imgTeclas_Click()
-    Load frmKeypad
-On Error GoTo ErrHandler
-  
-    frmKeypad.Show vbModal
-    Unload frmKeypad
-    txtPasswd.SetFocus
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTeclas_Click de frmConnect.frm")
-End Sub
-  
 Private Sub imgVerForo_Click()
 On Error GoTo ErrHandler
     Call ShellExecute(0, "Open", "http://foro.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
@@ -742,7 +702,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtPasswd_KeyDown de frmConnect.frm")
 End Sub
 
-Private Sub WebAuxiliar_BeforeNavigate2(ByVal pDisp As Object, URL As Variant, flags As Variant, TargetFrameName As Variant, PostData As Variant, Headers As Variant, Cancel As Boolean)
+Private Sub WebAuxiliar_BeforeNavigate2(ByVal pDisp As Object, URL As Variant, Flags As Variant, TargetFrameName As Variant, PostData As Variant, Headers As Variant, Cancel As Boolean)
     
 On Error GoTo ErrHandler
   

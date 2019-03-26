@@ -62,7 +62,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsFormMovementManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsFormMovementManager.cls")
 End Sub
 
 Private Sub Formulario_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -83,7 +83,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Formulario_MouseDown de clsFormMovementManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Formulario_MouseDown de clsFormMovementManager.cls")
 End Sub
 
 Private Sub Formulario_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -107,5 +107,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Formulario_MouseMove de clsFormMovementManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Formulario_MouseMove de clsFormMovementManager.cls")
 End Sub

@@ -48,7 +48,7 @@ On Error GoTo ErrHandler
         Next y
     Next x
     
-    Call MapaGrafico.Initialize(GameConfig.Graphics.ddexConfig, frmMapa.picMapa, IntMapWidth, IntMapHeight)
+    Call MapaGrafico.Initialize(frmMapa.picMapa, IntMapWidth, IntMapHeight)
     
   
   Exit Sub

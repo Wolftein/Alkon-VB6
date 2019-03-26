@@ -105,10 +105,10 @@ On Error GoTo ErrHandler
         
     For I = 1 To p_CANTIDADDIALOGOS
         If Trim$(p_Dialogos(I).Texto) <> vbNullString Then
-            If Left$(p_Dialogos(I).Texto, 1) = Chr$(3) Then
-                Call Mod_TileEngine.RenderText(10, Y + (I * 10), mid(p_Dialogos(I).Texto, 2), Color_to_RGBA(vbGreen), usedFont)
+            If left$(p_Dialogos(I).Texto, 1) = Chr$(3) Then
+                Call DrawText(10, Y + (I * 10), 0#, mid(p_Dialogos(I).Texto, 2), &HFF00FF00, FONT_ALIGNMENT_TOP, usedFont)
             Else
-                Call Mod_TileEngine.RenderText(10, Y + (I * 10), p_Dialogos(I).Texto, Color_to_RGBA(vbGreen), usedFont)
+                Call DrawText(10, Y + (I * 10), 0#, p_Dialogos(I).Texto, &HFF00FF00, FONT_ALIGNMENT_TOP, usedFont)
             End If
         End If
     Next I
@@ -163,7 +163,7 @@ On Error GoTo ErrHandler
         
         If tmp = 0 Then Exit Do
         
-        str = Left$(str, tmp - 1)
+        str = left$(str, tmp - 1)
     Loop
     
     'Show message and continue with the rest
@@ -219,7 +219,7 @@ End Sub
 '
 ' @return   The font being used to render dialogs.
 
-Public Property Get font() As StdFont
+Public Property Get Font() As StdFont
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 04/27/06
@@ -233,7 +233,7 @@ End Property
 '
 ' @param    nValue  The new font to be used to render dialogs.
 
-Public Property Let font(ByRef nValue As StdFont)
+Public Property Let Font(ByRef nValue As StdFont)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 04/27/06

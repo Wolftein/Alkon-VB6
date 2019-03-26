@@ -16,19 +16,14 @@ Begin VB.Form frmMascotas
    ScaleWidth      =   5760
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.Timer tmInv 
-      Interval        =   120
-      Left            =   5160
-      Top             =   3240
-   End
-   Begin VB.PictureBox picMascota1 
+   Begin VB.PictureBox picMascota 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
       Height          =   1190
-      Left            =   625
+      Index           =   0
+      Left            =   640
       ScaleHeight     =   79
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   79
@@ -36,14 +31,14 @@ Begin VB.Form frmMascotas
       Top             =   628
       Width           =   1190
    End
-   Begin VB.PictureBox picMascota2 
+   Begin VB.PictureBox picMascota 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000008&
       Height          =   1190
-      Left            =   2310
+      Index           =   1
+      Left            =   2320
       ScaleHeight     =   79
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   79
@@ -51,14 +46,14 @@ Begin VB.Form frmMascotas
       Top             =   628
       Width           =   1190
    End
-   Begin VB.PictureBox picMascota3 
+   Begin VB.PictureBox picMascota 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000008&
       Height          =   1190
-      Left            =   3995
+      Index           =   2
+      Left            =   4000
       ScaleHeight     =   79
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   79
@@ -118,19 +113,10 @@ Private cBotonCerrar As clsGraphicalButton
 Private cBotonLiberar As clsGraphicalButton
 Private cBotonSeleccionar As clsGraphicalButton
 
+Private Devices(0 To 2) As Integer
+
 Private Sub Form_KeyDown2(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
-End Sub
-
-Private Sub Form_Initialize()
-
-On Error GoTo ErrHandler
-    Dim I As Integer
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_initialize de frmMascotas.frm")
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -144,78 +130,30 @@ On Error GoTo ErrHandler
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
 
-    ' Load the pet information
-    Call LoadPetInformation
-    
     Call LoadButtons
     Call SelectBox(PetSelectedIndex)
-  
+    
+    Dim I As Long
+    For I = 0 To 2
+        Devices(I) = wGL_Graphic.Create_Device_From_Display(picMascota(I).hWnd, picMascota(I).ScaleWidth, picMascota(I).ScaleHeight)
+        
+        Call Invalidate(picMascota(I).hWnd)
+    Next I
+
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMascotas.frm")
 End Sub
 
-Public Sub LoadPetInformation()
-On Error GoTo ErrHandler
 
-    Set InvPets(1) = New Cls_NativeRenderPictureBox
-    Call InvPets(1).SetNativeRender(MainNativeRender)
-    Call InvPets(1).SetPictureBox(picMascota1)
+Private Sub Form_Unload(Cancel As Integer)
     
-    Set InvPets(2) = New Cls_NativeRenderPictureBox
-    Call InvPets(2).SetNativeRender(MainNativeRender)
-    Call InvPets(2).SetPictureBox(picMascota2)
-    
-    Set InvPets(3) = New Cls_NativeRenderPictureBox
-    Call InvPets(3).SetNativeRender(MainNativeRender)
-    Call InvPets(3).SetPictureBox(picMascota3)
-
-    Dim I As Integer
-    For I = 1 To 3
-        Call DrawPetImage(I)
+    Dim I As Long
+    For I = 0 To 2
+       Call wGL_Graphic.Destroy_Device(Devices(I))
     Next I
-
-    Exit Sub
     
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMascotas.frm")
-End Sub
-
-Private Sub DrawPetImage(ByVal petIndex As Integer)
-    Dim petRect As RECT
-    Dim Grh As GrhData
-    Dim grhIndexActual As Integer
-    Dim x As Integer
-    Dim y As Integer
-    
-    If PetList(petIndex) <> 0 Then
-        grhIndexActual = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).grhIndex).Frames(1)
-        Grh = GrhData(grhIndexActual)
-        
-        x = (InvPets(petIndex).picBox.ScaleWidth / 2) - (Grh.pixelWidth / 2)
-        y = (InvPets(petIndex).picBox.ScaleHeight / 2) - (Grh.pixelHeight / 2)
-        
-        With petRect
-            .Left = Grh.sX
-            .Top = Grh.sY
-            .Right = .Left + Grh.pixelWidth
-            .Bottom = .Top + Grh.pixelHeight
-        End With
-        
-        If PetList(petIndex) > 0 Then
-            Call InvPets(petIndex).DrawImage(Grh.fileNum, x, y, petRect)
-        Else
-            Call InvPets(petIndex).picBox.Cls
-        End If
-    Else
-        Call InvPets(petIndex).picBox.Cls
-    End If
-    
-    Exit Sub
-    
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMascotas.frm")
 End Sub
 
 Private Sub LoadButtons()
@@ -265,21 +203,6 @@ Private Sub imgSeleccionar_Click()
     Call WriteSelectPet(PetSelectedIndex)
 End Sub
 
-Private Sub picMascota1_Click()
-    PetSelectedIndex = 1
-    Call SelectBox(PetSelectedIndex)
-End Sub
-
-Private Sub picMascota2_Click()
-    PetSelectedIndex = 2
-    Call SelectBox(PetSelectedIndex)
-End Sub
-
-Private Sub picMascota3_Click()
-    PetSelectedIndex = 3
-    Call SelectBox(PetSelectedIndex)
-End Sub
-
 Private Sub SelectBox(ByVal element As Byte)
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
@@ -298,11 +221,33 @@ Public Sub RefreshBoxes()
     Call SelectBox(PetSelectedIndex)
 End Sub
 
-Private Sub tmInv_Timer()
-
-    Dim I As Integer
-    For I = 1 To 3
-        Call DrawPetImage(I)
-    Next I
-    
+Private Sub picMascota_Click(Index As Integer)
+    PetSelectedIndex = Index + 1
+    Call SelectBox(PetSelectedIndex)
 End Sub
+
+Private Sub picMascota_Paint(Index As Integer)
+    Dim Grh As GrhData
+    Dim X As Integer
+    Dim Y As Integer
+                    
+    Dim petIndex As Long
+    petIndex = Index + 1
+        
+    Call wGL_Graphic.Use_Device(Devices(Index))
+    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, picMascota(Index).ScaleWidth, picMascota(Index).ScaleHeight)
+                    
+    If PetList(petIndex) <> 0 Then
+        Grh = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).grhIndex)
+
+        X = (picMascota(Index).ScaleWidth / 2) - (Grh.pixelWidth / 2)
+        Y = (picMascota(Index).ScaleHeight / 2) - (Grh.pixelHeight / 2)
+
+        Call DrawGrhIndex(Grh.Frames(1), X, Y, 0#, False)
+    End If
+    
+    Call wGL_Graphic_Renderer.Flush
+
+End Sub
+

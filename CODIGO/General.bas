@@ -33,13 +33,10 @@ Attribute VB_Name = "Mod_General"
 
 Option Explicit
 
-Public iplst As String
 
 Public bFogata As Boolean
 
 Public bLluvia() As Byte ' Array para determinar si
-
-Public LastDragDrop As clsGraphicalInventory
 
 'debemos mostrar la animacion de la lluvia
 
@@ -380,7 +377,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -414,7 +411,7 @@ On Error Resume Next
             End Select
             
             Dim Index As Long
-            For Index = 1 To eConsoleType.last - 1 ' Ignore general
+            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
@@ -462,29 +459,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddtoConsole de General.bas")
-End Sub
-
-'TODO : Never was sure this is really necessary....
-'TODO : 08/03/2006 - (AlejoLp) Esto hay que volarlo...
-Public Sub RefreshAllChars()
-'*****************************************************************
-'Goes through the charlist and replots all the characters on the map
-'Used to make sure everyone is visible
-'*****************************************************************
-On Error GoTo ErrHandler
-  
-    Dim loopc As Long
-    
-    For loopc = 1 To LastChar
-        If charlist(loopc).active = 1 Then
-            MapData(charlist(loopc).Pos.x, charlist(loopc).Pos.y).CharIndex = loopc
-        End If
-    Next loopc
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RefreshAllChars de General.bas")
 End Sub
 
 Sub SaveGameini()
@@ -674,13 +648,13 @@ On Error GoTo ErrHandler
     
     frmMain.lblName.Caption = UserName
     'Load main form
+    Call TempClearForm
     frmMain.Visible = True
     
     Call frmMain.ControlSM(eSMType.mSpells, False)
     Call frmMain.ControlSM(eSMType.mWork, False)
     Call frmMain.ControlSM(eSMType.mPets, True)
     
-    FPSFLAG = True
 #If SeguridadAlkon Then
     'Protect the main form
     Call ProtectForm(frmMain)
@@ -723,19 +697,17 @@ On Error GoTo ErrHandler
     
     Select Case Direccion
         Case E_Heading.NORTH
-            LegalOk = MoveToLegalPos(UserPos.x, UserPos.y - 1)
+            LegalOk = MoveToLegalPos(UserPos.X, UserPos.Y - 1)
         Case E_Heading.EAST
-            LegalOk = MoveToLegalPos(UserPos.x + 1, UserPos.y)
+            LegalOk = MoveToLegalPos(UserPos.X + 1, UserPos.Y)
         Case E_Heading.SOUTH
-            LegalOk = MoveToLegalPos(UserPos.x, UserPos.y + 1)
+            LegalOk = MoveToLegalPos(UserPos.X, UserPos.Y + 1)
         Case E_Heading.WEST
-            LegalOk = MoveToLegalPos(UserPos.x - 1, UserPos.y)
+            LegalOk = MoveToLegalPos(UserPos.X - 1, UserPos.Y)
     End Select
     
     If LegalOk And Not UserParalizado Then
-        ' Hide user menu if showing any
-        If DisplayingMenu <> 0 Then frmMain.HideMenu
-    
+
         Call WriteWalk(Direccion)
         If Not UserDescansar And Not UserMeditar Then
             MoveCharbyHead UserCharIndex, Direccion
@@ -752,7 +724,7 @@ On Error GoTo ErrHandler
     If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
     
     ' Update 3D sounds!
-    Call Audio.MoveListener(UserPos.x, UserPos.y)
+    Call Audio.MoveListener(UserPos.X, UserPos.Y)
   
   Exit Sub
   
@@ -827,7 +799,7 @@ On Error GoTo ErrHandler
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or IsAutorun(eAutorun.arNorte) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(NORTH)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
             
@@ -835,7 +807,7 @@ On Error GoTo ErrHandler
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or IsAutorun(eAutorun.arEste) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(EAST)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
         
@@ -843,7 +815,7 @@ On Error GoTo ErrHandler
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or IsAutorun(eAutorun.arSur) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(SOUTH)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
         
@@ -851,12 +823,12 @@ On Error GoTo ErrHandler
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Or IsAutorun(eAutorun.arOeste) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(WEST)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
             
             ' We haven't moved - Update 3D sounds!
-            Call Audio.MoveListener(UserPos.x, UserPos.y)
+            Call Audio.MoveListener(UserPos.X, UserPos.Y)
         Else
             Dim kp As Boolean
             kp = (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
@@ -868,12 +840,12 @@ On Error GoTo ErrHandler
                 Call RandomMove
             Else
                 ' We haven't moved - Update 3D sounds!
-                Call Audio.MoveListener(UserPos.x, UserPos.y)
+                Call Audio.MoveListener(UserPos.X, UserPos.Y)
             End If
             
             If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
             'frmMain.Coord.Caption = "(" & UserPos.x & "," & UserPos.y & ")"
-            frmMain.Coord.Caption = "X: " & UserPos.x & " Y: " & UserPos.y
+            frmMain.Coord.Caption = "X: " & UserPos.X & " Y: " & UserPos.Y
         End If
     End If
   
@@ -891,8 +863,8 @@ Sub SwitchMap(ByVal Map As Integer)
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim y As Long
-    Dim x As Long
+    Dim Y As Long
+    Dim X As Long
     Dim tempint As Integer
     Dim ByFlags As Byte
     Dim handle As Integer
@@ -910,56 +882,70 @@ On Error GoTo ErrHandler
     Get handle, , tempint
     Get handle, , tempint
     
+    g_Swarm.Clear
+    
     'Load arrays
-    For y = YMinMapSize To YMaxMapSize
-        For x = XMinMapSize To XMaxMapSize
+    For Y = YMinMapSize To YMaxMapSize
+        For X = XMinMapSize To XMaxMapSize
             Get handle, , ByFlags
             
-            MapData(x, y).Blocked = (ByFlags And 1)
+            MapData(X, Y).Blocked = (ByFlags And 1)
             
-            Get handle, , MapData(x, y).Graphic(1).grhIndex
-            InitGrh MapData(x, y).Graphic(1), MapData(x, y).Graphic(1).grhIndex
-            
+            Get handle, , MapData(X, Y).Graphic(1).grhIndex
+            InitGrh MapData(X, Y).Graphic(1), MapData(X, Y).Graphic(1).grhIndex
+                
             'Layer 2 used?
             If ByFlags And 2 Then
-                Get handle, , MapData(x, y).Graphic(2).grhIndex
-                InitGrh MapData(x, y).Graphic(2), MapData(x, y).Graphic(2).grhIndex
+                Get handle, , MapData(X, Y).Graphic(2).grhIndex
+                InitGrh MapData(X, Y).Graphic(2), MapData(X, Y).Graphic(2).grhIndex
+              
+                With GrhData(MapData(X, Y).Graphic(2).grhIndex)
+                    Call g_Swarm.Insert(1, -1, X, Y, .TileWidth, .TileHeight)
+                End With
             Else
-                MapData(x, y).Graphic(2).grhIndex = 0
+                MapData(X, Y).Graphic(2).grhIndex = 0
             End If
                 
             'Layer 3 used?
             If ByFlags And 4 Then
-                Get handle, , MapData(x, y).Graphic(3).grhIndex
-                InitGrh MapData(x, y).Graphic(3), MapData(x, y).Graphic(3).grhIndex
+                Get handle, , MapData(X, Y).Graphic(3).grhIndex
+                InitGrh MapData(X, Y).Graphic(3), MapData(X, Y).Graphic(3).grhIndex
+              
+                With GrhData(MapData(X, Y).Graphic(3).grhIndex)
+                    Call g_Swarm.Insert(2, -1, X, Y, .TileWidth, .TileHeight)
+                End With
             Else
-                MapData(x, y).Graphic(3).grhIndex = 0
+                MapData(X, Y).Graphic(3).grhIndex = 0
             End If
-                
+
             'Layer 4 used?
             If ByFlags And 8 Then
-                Get handle, , MapData(x, y).Graphic(4).grhIndex
-                InitGrh MapData(x, y).Graphic(4), MapData(x, y).Graphic(4).grhIndex
+                Get handle, , MapData(X, Y).Graphic(4).grhIndex
+                InitGrh MapData(X, Y).Graphic(4), MapData(X, Y).Graphic(4).grhIndex
+              
+                With GrhData(MapData(X, Y).Graphic(4).grhIndex)
+                    Call g_Swarm.Insert(3, -1, X, Y, .TileWidth, .TileHeight)
+                End With
             Else
-                MapData(x, y).Graphic(4).grhIndex = 0
+                MapData(X, Y).Graphic(4).grhIndex = 0
             End If
             
             'Trigger used?
             If ByFlags And 16 Then
-                Get handle, , MapData(x, y).Trigger
+                Get handle, , MapData(X, Y).Trigger
             Else
-                MapData(x, y).Trigger = 0
+                MapData(X, Y).Trigger = 0
             End If
             
             'Erase NPCs
-            If MapData(x, y).CharIndex > 0 Then
-                Call EraseChar(MapData(x, y).CharIndex)
+            If MapData(X, Y).CharIndex > 0 Then
+                Call EraseChar(MapData(X, Y).CharIndex)
             End If
             
             'Erase OBJs
-            MapData(x, y).ObjGrh.grhIndex = 0
-        Next x
-    Next y
+            MapData(X, Y).ObjGrh.grhIndex = 0
+        Next X
+    Next Y
     
     Close handle
     
@@ -967,12 +953,6 @@ On Error GoTo ErrHandler
     MapInfo.Music = ""
     
     CurMap = Map
-    
-    GenerarMiniMapa
-    
-    'Call MapBannerShow("Mazmorra putrefacta")
-    'Call MapBannerShow("Mapa: " & Map)
-    
   
   Exit Sub
   
@@ -1053,29 +1033,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FileExist de General.bas")
 End Function
-
-Sub WriteClientVer()
-On Error GoTo ErrHandler
-  
-    Dim hFile As Integer
-        
-    hFile = FreeFile()
-    Open App.path & "\init\Ver.bin" For Binary Access Write Lock Read As #hFile
-    Put #hFile, , CLng(777)
-    Put #hFile, , CLng(777)
-    Put #hFile, , CLng(777)
-    
-    Put #hFile, , CInt(App.Major)
-    Put #hFile, , CInt(App.Minor)
-    Put #hFile, , CInt(App.Revision)
-    
-    Close #hFile
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteClientVer de General.bas")
-End Sub
 
 Public Function IsIp(ByVal Ip As String) As Boolean
 On Error GoTo ErrHandler
@@ -1206,14 +1163,8 @@ End Function
 
 Sub Main()
 ' Compila sin ejecutar nada..
-On Error GoTo ErrHandler
-  
-#If SOLO_COMPILAR = 1 Then
-    End
-#End If
+'On Error GoTo ErrHandler
 
-    Call WriteClientVer
-        
     'Load config file
     If FileExist(App.path & "\init\Inicio.con", vbNormal) Then
         Config_Inicio = LeerGameIni()
@@ -1231,14 +1182,7 @@ On Error GoTo ErrHandler
     ReDim AmigosSolicitados(1 To 1) As tAmigos
     
     ' The surface manager will be always dynamic.
-    Set SurfaceDB = New clsSurfaceManDyn
-    
-    'If ClientSetup.bDinamic Then
-    '    Set SurfaceDB = New clsSurfaceManDyn
-    'Else
-    '    Set SurfaceDB = New clsSurfaceManStatic
-    'End If
- 
+
 #If Testeo = 0 Then
     If FindPreviousInstance Then
         Call MsgBox("Argentum Online ya está corriendo! No es posible correr otra instancia del juego. Haga click en Aceptar para salir.", vbApplicationModal + vbInformation + vbOKOnly, "Error al ejecutar")
@@ -1273,8 +1217,7 @@ On Error GoTo ErrHandler
 #Else
     MD5HushYo = "0123456789AFSdef"  'We aren't using a real MD5
 #End If
-    DDEXInit
-    
+
     If GuardandoPaquetes Then
         SavingPackets = 1
         ReDim SavedPackets(1 To 1) As tSavedPackets
@@ -1305,7 +1248,7 @@ End Sub
 
 Public Sub StartGame()
     ' Load constants, classes, flags, graphics.
-On Error GoTo ErrHandler
+'On Error GoTo ErrHandler
   
     LoadInitialConfig
 
@@ -1317,9 +1260,7 @@ On Error GoTo ErrHandler
     frmPres.Show vbModal    'Es modal, así que se detiene la ejecución de Main hasta que se desaparece
 #End If
 
-#If UsarWrench = 1 Then
     frmMain.Socket1.Startup
-#End If
 
     frmConnect.Visible = True
     
@@ -1340,38 +1281,51 @@ On Error GoTo ErrHandler
     
     lFrameTimer = GetTickCount
     
-    ' Load the form for screenshots
-    Call Load(frmScreenshots)
-        
+    Static lEventsTimer As Long
+    
     Do While prgRun
+    
+        'Si está activado el FragShooter y está esperando para sacar una foto, lo hacemos:
+        If FragShooterCapture Then
+            Call ScreenCapture(FragShooterCapturePending)
+            FragShooterCapture = False
+            FragShooterCapturePending = False
+        End If
+
         'Sólo dibujamos si la ventana no está minimizada
         If frmMain.WindowState <> 1 And frmMain.Visible Then
-        ResetMiniMap
-            Call ShowNextFrame(0, 0, frmMain.MouseX, frmMain.MouseY)
-            RenderMiniMap
+            Call ShowNextFrame(frmMain.MouseX, frmMain.MouseY)
+        
             'Play ambient sounds
             Call RenderSounds
-       Else
+        Else
             Sleep 1
         End If
+        
+        ' DoEvents every 60 msec
+        If GetTickCount - lEventsTimer >= 60 Then
+            lEventsTimer = GetTickCount
+            DoEvents
+        End If
+
+
+        Call wGL_Graphic.Commit
         
         Call CheckKeys
 
         'FPS Counter - mostramos las FPS
         If GetTickCount - lFrameTimer >= 1000 Then
-            If FPSFLAG Then frmMain.lblFPS.Caption = Mod_TileEngine.FPS
+            frmMain.lblFPS.Caption = Mod_TileEngine.FPS
             
             lFrameTimer = GetTickCount
+            Mod_TileEngine.FPS = 0
+        Else
+           Mod_TileEngine.FPS = Mod_TileEngine.FPS + 1
         End If
-        
-#If SeguridadAlkon Then
-        Call CheckSecurity
-#End If
-        
+    
         ' If there is anything to be sent, we send it
         Call FlushBuffer
-        
-        DoEvents
+
     Loop
     
     Call CloseClient
@@ -1433,8 +1387,6 @@ On Error GoTo ErrHandler
 
     Set Inventario = New clsGraphicalInventory
 
-    Set frmMain.UserMenu = New clsMenuManager
-
     Set CustomKeys = New clsCustomKeys
 
     Set CustomMessages = New clsCustomMessages
@@ -1464,11 +1416,11 @@ On Error GoTo ErrHandler
     ' MOTOR GRÁFICO
     Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, False, "Motor Gráfico")
     
-    If Not InitTileEngine(frmMain.hwnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
+    If Not InitTileEngine(frmMain.hwnd, 32, 32, 13, 17, 8, 8) Then
         Call CloseClient
     End If
     Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Motor Gráfico")
-    
+
     '###################
     ' ANIMACIONES EXTRAS
     Call SetInitialConfigStatusIcon(frmCargando.imgAnimaciones, False, "Animaciones")
@@ -1478,7 +1430,6 @@ On Error GoTo ErrHandler
     Call CargarAnimEscudos
     Call CargarColores
     Call CargarDialogos
-    Call LoadMenuInfo
     Call SetInitialConfigStatusIcon(frmCargando.imgAnimaciones, True, "Animaciones")
     
     '#############
@@ -1500,20 +1451,13 @@ On Error GoTo ErrHandler
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
     
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
-    Call InitializeMenues
     Call LoadIntMapInfo
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
-    
-#If SeguridadAlkon Then
-    CualMI = 0
-    Call InitMI
-#End If
-    
+
     'Call AddtoRichTextBox(frmCargando.Status, "                    ¡Bienvenido a Argentum Online!", 255, 255, 255, True, False, True)
 
     'Give the user enough time to read the welcome text
@@ -1528,7 +1472,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadInitialConfig de General.bas")
 End Sub
 
-Private Sub SetInitialConfigStatusIcon(ByRef Container As image, ByVal Enabled As Boolean, ByRef loadingText As String)
+Private Sub SetInitialConfigStatusIcon(ByRef Container As Image, ByVal Enabled As Boolean, ByRef loadingText As String)
 On Error GoTo ErrHandler
   
     If Enabled Then
@@ -1590,7 +1534,7 @@ Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, By
 '*****************************************************************
 On Error GoTo ErrHandler
   
-    writeprivateprofilestring Main, Var, value, File
+    WritePrivateProfileString Main, Var, value, File
   
   Exit Sub
   
@@ -1608,7 +1552,7 @@ On Error GoTo ErrHandler
     
     sSpaces = Space$(500) ' This tells the computer how long the longest string can be. If you want, you can change the number 100 to any number you wish
     
-    getprivateprofilestring Main, Var, vbNullString, sSpaces, Len(sSpaces), File
+    GetPrivateProfileString Main, Var, vbNullString, sSpaces, Len(sSpaces), File
     
     GetVar = RTrim$(sSpaces)
     GetVar = Left$(GetVar, Len(GetVar) - 1)
@@ -1661,13 +1605,13 @@ Private Function CMSValidateChar_(ByVal iAsc As Integer) As Boolean
 End Function
 
 'TODO : como todo lo relativo a mapas, no tiene nada que hacer acá....
-Function HayAgua(ByVal x As Integer, ByVal y As Integer) As Boolean
+Function HayAgua(ByVal X As Integer, ByVal Y As Integer) As Boolean
 On Error GoTo ErrHandler
   
-    HayAgua = ((MapData(x, y).Graphic(1).grhIndex >= 1505 And MapData(x, y).Graphic(1).grhIndex <= 1520) Or _
-            (MapData(x, y).Graphic(1).grhIndex >= 5665 And MapData(x, y).Graphic(1).grhIndex <= 5680) Or _
-            (MapData(x, y).Graphic(1).grhIndex >= 13547 And MapData(x, y).Graphic(1).grhIndex <= 13562)) And _
-                MapData(x, y).Graphic(2).grhIndex = 0
+    HayAgua = ((MapData(X, Y).Graphic(1).grhIndex >= 1505 And MapData(X, Y).Graphic(1).grhIndex <= 1520) Or _
+            (MapData(X, Y).Graphic(1).grhIndex >= 5665 And MapData(X, Y).Graphic(1).grhIndex <= 5680) Or _
+            (MapData(X, Y).Graphic(1).grhIndex >= 13547 And MapData(X, Y).Graphic(1).grhIndex <= 13562)) And _
+                MapData(X, Y).Graphic(2).grhIndex = 0
                 
   
   Exit Function
@@ -1675,34 +1619,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayAgua de General.bas")
 End Function
-
-Public Sub ShowSendTxt()
-On Error GoTo ErrHandler
-  
-    If Not frmCantidad.Visible Then
-        frmMain.SendTxt.Visible = True
-        frmMain.SendTxt.SetFocus
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowSendTxt de General.bas")
-End Sub
-
-Public Sub ShowSendCMSGTxt()
-On Error GoTo ErrHandler
-  
-    If Not frmCantidad.Visible Then
-        frmMain.SendCMSTXT.Visible = True
-        frmMain.SendCMSTXT.SetFocus
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowSendCMSGTxt de General.bas")
-End Sub
 
 ''
 ' Checks the command line parameters, if you are running Ao with /nores command and checks the AoUpdate parameters
@@ -1951,7 +1867,7 @@ Public Sub CleanDialogs()
 On Error GoTo ErrHandler
   
     Dim Index As Long
-    For Index = 0 To eConsoleType.last - 1
+    For Index = 0 To eConsoleType.Last - 1
         frmMain.RecTxt(Index).text = vbNullString
     Next Index
     
@@ -1990,7 +1906,7 @@ On Error GoTo ErrHandler
     'Destruimos los objetos públicos creados
     Set CustomMessages = Nothing
     Set CustomKeys = Nothing
-    Set SurfaceDB = Nothing
+
     Set Dialogos = Nothing
     Set DialogosClanes = Nothing
     Set Audio = Nothing
@@ -1998,11 +1914,7 @@ On Error GoTo ErrHandler
     Set MainTimer = Nothing
     Set incomingData = Nothing
     Set outgoingData = Nothing
-    
-#If SeguridadAlkon Then
-    Set MD5 = Nothing
-#End If
-    
+
     Call UnloadAllForms
     
     'Actualizar tip
@@ -2052,32 +1964,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getTagPosition de General.bas")
 End Function
 
-Public Sub checkText(ByVal text As String)
-On Error GoTo ErrHandler
-  
-    If Right$(text, Len(MENSAJE_FRAGSHOOTER_TE_HA_MATADO)) = MENSAJE_FRAGSHOOTER_TE_HA_MATADO Then
-        Call ScreenCapture(True)
-        Exit Sub
-    End If
-    If Left$(text, Len(MENSAJE_FRAGSHOOTER_HAS_MATADO)) = MENSAJE_FRAGSHOOTER_HAS_MATADO Then
-        EsperandoLevel = True
-        Exit Sub
-    End If
-    If EsperandoLevel Then
-        If Right$(text, Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA)) = MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA Then
-            If CInt(mid(text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > GameConfig.FragShooter.EnemyLevelGreaterThan Then
-                Call ScreenCapture(True)
-            End If
-        End If
-    End If
-    EsperandoLevel = False
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub checkText de General.bas")
-End Sub
-
 Public Function getStrenghtColor(ByVal iFuerza As Integer) As Long
 On Error GoTo ErrHandler
   
@@ -2120,23 +2006,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getDexterityColor de General.bas")
-End Function
-
-Public Function getCharIndexByName(ByVal Name As String) As Integer
-On Error GoTo ErrHandler
-  
-Dim I As Long
-For I = 1 To LastChar
-    If charlist(I).Nombre = Name Then
-        getCharIndexByName = I
-        Exit Function
-    End If
-Next I
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getCharIndexByName de General.bas")
 End Function
 
 Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
@@ -2210,7 +2079,6 @@ On Error GoTo ErrHandler
     frmMain.Second.Enabled = False
     frmMain.macrotrabajo.Enabled = False
     frmMain.tmrBlink.Enabled = False
-    If DisplayingMenu <> 0 Then frmMain.HideMenu
     
     Connected = False
     
@@ -2236,10 +2104,13 @@ On Error GoTo ErrHandler
     frmConnect.MousePointer = vbNormal
     frmMain.Visible = False
     
+    ' Return to inventory
+    Call frmMain.ShowInventory
+    
     'Stop audio
     Call Audio.StopWave
     frmMain.IsPlaying = PlayLoop.plNone
-
+    
     
     ' Reset flags
     pausa = False
@@ -2256,6 +2127,8 @@ On Error GoTo ErrHandler
     bShowTutorial = False
     LastNpcSummoned = 0
     iLastBet = 0
+    FogataBufferIndex = 0
+    RainBufferIndex = 0 '
     
     If AmigosNuevoMensaje > 0 Then
         frmMain.ToggleBotonGrupo
@@ -2593,30 +2466,6 @@ ErrHandler:
 End Function
 
 
-Function Color_to_RGBA(color As Long) As tDDEXRGBA
-'***************************************************
-'Author: Nightw
-'Last Modification: 25/01/2015
-'Get a RGBA representation of a long Color
-'***************************************************
-On Error GoTo ErrHandler
-  
-  Dim rgbaColor As tDDEXRGBA
-  With rgbaColor
-    .r = color Mod 256
-    .g = (color \ 256) Mod 256
-    .b = (color \ 256 \ 256) Mod 256
-    .a = 255
-  End With
-  
-  Color_to_RGBA = rgbaColor
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Color_to_RGBA de General.bas")
-End Function
-
 Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
 '***************************************************
 'Author: D'Artagnan
@@ -2717,7 +2566,7 @@ Public Sub LogPackets()
 On Error GoTo ErrHandler
   
     Dim I As Integer
-    Dim FileName As String
+    Dim fileName As String
     Dim oFile As Integer
     
     Dim packetsLogsPath As String
@@ -2733,14 +2582,14 @@ On Error GoTo ErrHandler
     
     Do
         I = I + 1
-        FileName = packetsLogsPath & "\" & UserName & I & ".log"
-        If FileExist(FileName, vbArchive) Then FileName = vbNullString
-    Loop While FileName = vbNullString
+        fileName = packetsLogsPath & "\" & UserName & I & ".log"
+        If FileExist(fileName, vbArchive) Then fileName = vbNullString
+    Loop While fileName = vbNullString
     
     I = 0
     oFile = FreeFile
     
-    Open FileName For Output As #oFile
+    Open fileName For Output As #oFile
         For I = 1 To UBound(SavedPackets)
             If SavedPackets(I).data <> vbNullString Then
                 Print #oFile, "Hora: " & SavedPackets(I).Time & " - Bytes: " & SavedPackets(I).data
@@ -2782,3 +2631,54 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogError de General.bas")
 End Sub
 
+Public Sub ScreenCapture(Optional ByVal Autofragshooter As Boolean = False)
+'**************************************************************
+'Author: Unknown
+'Last Modify Date: 11/16/2006
+'11/16/2010: Amraphen - Now the FragShooter screenshots are stored in different directories.
+'**************************************************************
+On Error GoTo Err:
+    Dim File As String
+    
+    Dim dirFile As String
+    
+    ' Primero chequea si existe la carpeta Screenshots
+    dirFile = App.path & "\Screenshots"
+    If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
+    
+    ' Si es una imagen de Autofragshooter, se fija si existe la carpeta.
+    If Autofragshooter Then
+        dirFile = dirFile & "\FragShooter"
+        If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
+        
+        'Nuevos directorios del FragShooter:
+        If FragShooterKilledSomeone Then 'Si mató a alguien.
+            dirFile = dirFile & "\Frags"
+        Else 'Si nos mató alguien.
+            dirFile = dirFile & "\Muertes"
+        End If
+        If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
+        
+        'Nuevo formato de las screenshots del FragShooter: "VICTIMA/ASESINO(DD-MM-YYYY hh-mm-ss).bmp"
+        File = dirFile & "\" & FragShooterNickname & "(" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ").png"
+    Else
+        'Si no es screenshot del FragShooter, entonces se usa el formato "DD-MM-YYYY hh-mm-ss.bmp"
+        File = dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".png"
+    End If
+    
+    Call wGL_Graphic.Capture(frmMain.hwnd, File)
+
+    AddtoRichTextBox frmMain.RecTxt(0), "Screen Capturada!", 200, 200, 200, False, False, True, eMessageType.Info
+Exit Sub
+
+Err:
+    Call AddtoRichTextBox(frmMain.RecTxt(0), Err.Number & "-" & Err.Description, 200, 200, 200, False, False, True, eMessageType.Info)
+
+End Sub
+
+Public Sub Invalidate(ByVal hwnd As Long)
+    Dim udtRect As RECT
+
+    Call GetClientRect(hwnd, udtRect)
+    Call InvalidateRect(hwnd, udtRect, 1)
+End Sub

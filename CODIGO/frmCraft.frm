@@ -16,9 +16,8 @@ Begin VB.Form frmCraft
    ScaleWidth      =   553
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.PictureBox picItem7 
+   Begin ArgentumOCX.MyPicture picItem7 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -33,9 +32,8 @@ Begin VB.Form frmCraft
       Visible         =   0   'False
       Width           =   480
    End
-   Begin VB.PictureBox picItem6 
+   Begin ArgentumOCX.MyPicture picItem6 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -49,9 +47,8 @@ Begin VB.Form frmCraft
       Visible         =   0   'False
       Width           =   480
    End
-   Begin VB.PictureBox picItem5 
+   Begin ArgentumOCX.MyPicture picItem5 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -65,8 +62,7 @@ Begin VB.Form frmCraft
       Visible         =   0   'False
       Width           =   480
    End
-   Begin VB.PictureBox picMaterial8 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picMaterial8 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -78,8 +74,7 @@ Begin VB.Form frmCraft
       Top             =   2415
       Width           =   480
    End
-   Begin VB.PictureBox picMaterial7 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picMaterial7 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -91,8 +86,7 @@ Begin VB.Form frmCraft
       Top             =   2415
       Width           =   480
    End
-   Begin VB.PictureBox picMaterial6 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picMaterial6 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -104,8 +98,7 @@ Begin VB.Form frmCraft
       Top             =   2415
       Width           =   480
    End
-   Begin VB.PictureBox picMaterial5 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picMaterial5 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -117,8 +110,7 @@ Begin VB.Form frmCraft
       Top             =   3135
       Width           =   480
    End
-   Begin VB.PictureBox picMaterial4 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picMaterial4 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -130,8 +122,7 @@ Begin VB.Form frmCraft
       Top             =   3135
       Width           =   480
    End
-   Begin VB.PictureBox picMaterial3 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picMaterial3 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -143,8 +134,7 @@ Begin VB.Form frmCraft
       Top             =   3885
       Width           =   480
    End
-   Begin VB.PictureBox picMaterial2 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picMaterial2 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -156,8 +146,7 @@ Begin VB.Form frmCraft
       Top             =   3885
       Width           =   480
    End
-   Begin VB.PictureBox picMaterial1 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picMaterial1 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -169,8 +158,7 @@ Begin VB.Form frmCraft
       Top             =   3885
       Width           =   480
    End
-   Begin VB.PictureBox picSelItem 
-      AutoRedraw      =   -1  'True
+   Begin ArgentumOCX.MyPicture picSelItem 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -182,9 +170,8 @@ Begin VB.Form frmCraft
       Top             =   3135
       Width           =   480
    End
-   Begin VB.PictureBox picItem1 
+   Begin ArgentumOCX.MyPicture picItem1 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -207,9 +194,8 @@ Begin VB.Form frmCraft
       Visible         =   0   'False
       Width           =   255
    End
-   Begin VB.PictureBox picItem2 
+   Begin ArgentumOCX.MyPicture picItem2 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -223,9 +209,8 @@ Begin VB.Form frmCraft
       Visible         =   0   'False
       Width           =   480
    End
-   Begin VB.PictureBox picItem3 
+   Begin ArgentumOCX.MyPicture picItem3 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -239,9 +224,8 @@ Begin VB.Form frmCraft
       Visible         =   0   'False
       Width           =   480
    End
-   Begin VB.PictureBox picItem4 
+   Begin ArgentumOCX.MyPicture picItem4 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       FillStyle       =   0  'Solid
@@ -277,12 +261,6 @@ Begin VB.Form frmCraft
       Top             =   2265
       Width           =   1290
    End
-   Begin VB.Timer tmInv 
-      Enabled         =   0   'False
-      Interval        =   120
-      Left            =   7680
-      Top             =   6480
-   End
    Begin VB.Label lblSkills 
       BackStyle       =   0  'Transparent
       ForeColor       =   &H00FFFFFF&
@@ -304,15 +282,6 @@ Begin VB.Form frmCraft
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   6
@@ -334,15 +303,6 @@ Begin VB.Form frmCraft
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   5
@@ -368,15 +328,6 @@ Begin VB.Form frmCraft
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   4
@@ -390,15 +341,6 @@ Begin VB.Form frmCraft
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   3
@@ -412,15 +354,6 @@ Begin VB.Form frmCraft
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   2
@@ -434,15 +367,6 @@ Begin VB.Form frmCraft
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   1
@@ -456,15 +380,6 @@ Begin VB.Form frmCraft
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   495
       Index           =   0
@@ -627,15 +542,15 @@ On Error GoTo ErrHandler
         TabType(1) = eSubStation.Armaduras
         
         ' Position the buttons
-        imgTab1.Left = 144
-        imgTab2.Left = 315
+        imgTab1.left = 144
+        imgTab2.left = 315
     ElseIf Station = eStation.Carpinteria Then
         Call cPicPestania(0).Initialize(imgTab1, ImgPath & "BotonItems.jpg", ImgPath & "BotonItemsHover.jpg", ImgPath & "BotonItemsClick.jpg", Me, ImgPath & "BotonItemsDisabled.jpg")
         imgTab1.Visible = True
         TabType(0) = eSubStation.ObjCarpinteria
         
         ' Position the button
-        imgTab1.Left = 230
+        imgTab1.left = 230
     End If
     
     Call cPicCerrar.Initialize(imgCerrar, ImgPath & "BotonCrafteoSalir.jpg", ImgPath & "BotonCrafteoSalirRollover.jpg", ImgPath & "BotonCrafteoSalirClick.jpg", Me, ImgPath & "BotonCrafteoSalirDisabled.jpg")
@@ -711,39 +626,39 @@ On Error GoTo ErrHandler
     Call cPicConstruir.EnableButton(False)
     
     Set InvCraftSelItem = New clsGraphicalInventory
-    Call InvCraftSelItem.Initialize(Mod_SimpleRender.simpleRenderFactory, picSelItem, 1, , , , , , False)
+    Call InvCraftSelItem.Initialize(picSelItem, 1, , , , , , False)
 
     If MAX_CRAFT_MATERIAL >= 1 Then
         Set InvCraftMaterial(1) = New clsGraphicalInventory
-        Call InvCraftMaterial(1).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial1, 10, , , , , , False)
+        Call InvCraftMaterial(1).Initialize(picMaterial1, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 2 Then
         Set InvCraftMaterial(2) = New clsGraphicalInventory
-        Call InvCraftMaterial(2).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial2, 10, , , , , , False)
+        Call InvCraftMaterial(2).Initialize(picMaterial2, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 3 Then
         Set InvCraftMaterial(3) = New clsGraphicalInventory
-        Call InvCraftMaterial(3).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial3, 10, , , , , , False)
+        Call InvCraftMaterial(3).Initialize(picMaterial3, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 4 Then
         Set InvCraftMaterial(4) = New clsGraphicalInventory
-        Call InvCraftMaterial(4).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial4, 10, , , , , , False)
+        Call InvCraftMaterial(4).Initialize(picMaterial4, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 5 Then
         Set InvCraftMaterial(5) = New clsGraphicalInventory
-        Call InvCraftMaterial(5).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial5, 10, , , , , , False)
+        Call InvCraftMaterial(5).Initialize(picMaterial5, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 6 Then
         Set InvCraftMaterial(6) = New clsGraphicalInventory
-        Call InvCraftMaterial(6).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial6, 10, , , , , , False)
+        Call InvCraftMaterial(6).Initialize(picMaterial6, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 7 Then
         Set InvCraftMaterial(7) = New clsGraphicalInventory
-        Call InvCraftMaterial(7).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial7, 10, , , , , , False)
+        Call InvCraftMaterial(7).Initialize(picMaterial7, 10, , , , , , False)
     End If
     If MAX_CRAFT_MATERIAL >= 8 Then
         Set InvCraftMaterial(8) = New clsGraphicalInventory
-        Call InvCraftMaterial(8).Initialize(Mod_SimpleRender.simpleRenderFactory, picMaterial8, 10, , , , , , False)
+        Call InvCraftMaterial(8).Initialize(picMaterial8, 10, , , , , , False)
     End If
 
     Call HideExtraControls(UBound(CraftList))
@@ -753,36 +668,34 @@ On Error GoTo ErrHandler
     ' By default, when the form is initialized, we're not using the macro.
     UsarMacro = False
     picCheckBox.Picture = Nothing
-    
-    tmInv.Enabled = True
 
     If UBound(CraftList) >= 1 Then
         Set InvCraftItem(1) = New clsGraphicalInventory
-        Call InvCraftItem(1).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem1, 1, , , , , , False)
+        Call InvCraftItem(1).Initialize(picItem1, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 2 Then
         Set InvCraftItem(2) = New clsGraphicalInventory
-        Call InvCraftItem(2).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem2, 1, , , , , , False)
+        Call InvCraftItem(2).Initialize(picItem2, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 3 Then
         Set InvCraftItem(3) = New clsGraphicalInventory
-        Call InvCraftItem(3).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem3, 1, , , , , , False)
+        Call InvCraftItem(3).Initialize(picItem3, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 4 Then
         Set InvCraftItem(4) = New clsGraphicalInventory
-        Call InvCraftItem(4).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem4, 1, , , , , , False)
+        Call InvCraftItem(4).Initialize(picItem4, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 5 Then
         Set InvCraftItem(5) = New clsGraphicalInventory
-        Call InvCraftItem(5).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem5, 1, , , , , , False)
+        Call InvCraftItem(5).Initialize(picItem5, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 6 Then
         Set InvCraftItem(6) = New clsGraphicalInventory
-        Call InvCraftItem(6).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem6, 1, , , , , , False)
+        Call InvCraftItem(6).Initialize(picItem6, 1, , , , , , False)
     End If
     If UBound(CraftList) >= 7 Then
         Set InvCraftItem(7) = New clsGraphicalInventory
-        Call InvCraftItem(7).Initialize(Mod_SimpleRender.simpleRenderFactory, picItem7, 1, , , , , , False)
+        Call InvCraftItem(7).Initialize(picItem7, 1, , , , , , False)
     End If
 
     Call RenderList(1)
@@ -829,7 +742,7 @@ On Error GoTo ErrHandler
     If NumItems > MAX_LIST_ITEMS Then
         Scroll.Visible = True
         Cargando = True
-        Scroll.max = NumItems - MAX_LIST_ITEMS
+        Scroll.Max = NumItems - MAX_LIST_ITEMS
         Cargando = False
     Else
         Scroll.Visible = False
@@ -845,40 +758,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HideExtraControls de frmCraft.frm")
-End Sub
-
-
-Private Sub RenderItem(ByRef pic As pictureBox, ByVal GrhIndex As Long)
-On Error GoTo ErrHandler
-  
-    
-    Dim SR As RECT
-    Dim DR As RECT
-
-    With GrhData(GrhIndex)
-        SR.Left = .sX
-        SR.Top = .sY
-        SR.Right = SR.Left + .pixelWidth
-        SR.Bottom = SR.Top + .pixelHeight
-    End With
-    
-    DR.Left = 0
-    DR.Top = 0
-    DR.Right = 32
-    DR.Bottom = 32
-    
-    'Dim utilEx As Cls_UtilEx
-    'Dim bb() As Byte
-    
-    'Set utilEx = New Cls_UtilEx
-               
-    'Call GetImageFromNum(GrhData(GrhIndex).fileNum, bb)
-    'Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
-  'Call Mod_TileEngine.DrawTransparentGrhtoPictureBox(Pic, 0, 0, GrhIndex)
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderItem de frmCraft.frm")
 End Sub
 
 Public Sub RenderList(ByVal Inicio As Integer)
@@ -901,8 +780,7 @@ On Error GoTo ErrHandler
 
     If 1 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(1).SetItem(1, CraftList(1 + Inicio).ObjIndex, 0, 0, CraftList(1 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(1 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(1 + Inicio).GrhIndex)
+        Call InvCraftItem(1).SetItem(1, CraftList(1 + Inicio).ObjIndex, 0, 0, CraftList(1 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(1 + Inicio).Name, 1)
         picItem1.ToolTipText = CraftList(1 + Inicio).Name
         lblItem(0).Caption = CraftList(1 + Inicio).Name
         picItem1.Visible = True
@@ -911,8 +789,7 @@ On Error GoTo ErrHandler
     End If
     If 2 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(2).SetItem(1, CraftList(2 + Inicio).ObjIndex, 0, 0, CraftList(2 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(2 + Inicio).Name, 1)
-        Call RenderItem(picItem2, CraftList(2 + Inicio).GrhIndex)
+        Call InvCraftItem(2).SetItem(1, CraftList(2 + Inicio).ObjIndex, 0, 0, CraftList(2 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(2 + Inicio).Name, 1)
         picItem2.ToolTipText = CraftList(2 + Inicio).Name
         lblItem(1).Caption = CraftList(2 + Inicio).Name
         picItem2.Visible = True
@@ -921,8 +798,7 @@ On Error GoTo ErrHandler
     End If
     If 3 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(3).SetItem(1, CraftList(3 + Inicio).ObjIndex, 0, 0, CraftList(3 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(3 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(3 + Inicio).GrhIndex)
+        Call InvCraftItem(3).SetItem(1, CraftList(3 + Inicio).ObjIndex, 0, 0, CraftList(3 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(3 + Inicio).Name, 1)
         picItem3.ToolTipText = CraftList(3 + Inicio).Name
         lblItem(2).Caption = CraftList(3 + Inicio).Name
         picItem3.Visible = True
@@ -931,8 +807,7 @@ On Error GoTo ErrHandler
     End If
     If 4 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(4).SetItem(1, CraftList(4 + Inicio).ObjIndex, 0, 0, CraftList(4 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(4 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(4 + Inicio).GrhIndex)
+        Call InvCraftItem(4).SetItem(1, CraftList(4 + Inicio).ObjIndex, 0, 0, CraftList(4 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(4 + Inicio).Name, 1)
         picItem4.ToolTipText = CraftList(4 + Inicio).Name
         lblItem(3).Caption = CraftList(4 + Inicio).Name
         picItem4.Visible = True
@@ -941,8 +816,7 @@ On Error GoTo ErrHandler
     End If
     If 5 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(5).SetItem(1, CraftList(5 + Inicio).ObjIndex, 0, 0, CraftList(5 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(5 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(5 + Inicio).GrhIndex)
+        Call InvCraftItem(5).SetItem(1, CraftList(5 + Inicio).ObjIndex, 0, 0, CraftList(5 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(5 + Inicio).Name, 1)
         picItem5.ToolTipText = CraftList(5 + Inicio).Name
         lblItem(4).Caption = CraftList(5 + Inicio).Name
         picItem5.Visible = True
@@ -951,8 +825,7 @@ On Error GoTo ErrHandler
     End If
     If 6 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(6).SetItem(1, CraftList(6 + Inicio).ObjIndex, 0, 0, CraftList(6 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(6 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(6 + Inicio).GrhIndex)
+        Call InvCraftItem(6).SetItem(1, CraftList(6 + Inicio).ObjIndex, 0, 0, CraftList(6 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(6 + Inicio).Name, 1)
         picItem6.ToolTipText = CraftList(6 + Inicio).Name
         lblItem(5).Caption = CraftList(6 + Inicio).Name
         picItem6.Visible = True
@@ -961,8 +834,7 @@ On Error GoTo ErrHandler
     End If
     If 7 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(7).SetItem(1, CraftList(7 + Inicio).ObjIndex, 0, 0, CraftList(7 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(7 + Inicio).Name, 1)
-        Call RenderItem(picItem1, CraftList(7 + Inicio).GrhIndex)
+        Call InvCraftItem(7).SetItem(1, CraftList(7 + Inicio).ObjIndex, 0, 0, CraftList(7 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(7 + Inicio).Name, 1)
         picItem7.ToolTipText = CraftList(7 + Inicio).Name
         lblItem(6).Caption = CraftList(7 + Inicio).Name
         picItem7.Visible = True
@@ -1000,8 +872,7 @@ On Error GoTo ErrHandler
     
     NumItems = UBound(CraftList(SelItem).CraftItem)
     
-    Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
-    Call RenderItem(picSelItem, CraftList(SelItem).GrhIndex)
+    Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
     picSelItem.ToolTipText = CraftList(SelItem).Name
     lblSelItem.Caption = CraftList(SelItem).Name
   
@@ -1011,49 +882,41 @@ On Error GoTo ErrHandler
     
     If 1 <= NumItems Then
         ' Agrego el item
-        'Call RenderItem(picMaterial1, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "GrhIndex"))
         picMaterial1.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "Name")
         Call InvCraftMaterial(1).SetItem(1, 0, CraftList(SelItem).CraftItem(1).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "Name"), 0)
     End If
     If 2 <= NumItems Then
         ' Agrego el item
-        'Call RenderItem(picMaterial2, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "GrhIndex"))
         picMaterial2.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "Name")
         Call InvCraftMaterial(2).SetItem(1, 0, CraftList(SelItem).CraftItem(2).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "Name"), 0)
     End If
     If 3 <= NumItems Then
         ' Agrego el item
-        'Call RenderItem(picMaterial3, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "GrhIndex"))
         picMaterial3.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "Name")
         Call InvCraftMaterial(3).SetItem(1, 0, CraftList(SelItem).CraftItem(3).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "Name"), 0)
     End If
     If 4 <= NumItems Then
         ' Agrego el item
-        'Call RenderItem(picMaterial4, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "GrhIndex"))
         picMaterial4.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "Name")
         Call InvCraftMaterial(4).SetItem(1, 0, CraftList(SelItem).CraftItem(4).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "Name"), 0)
     End If
     If 5 <= NumItems Then
         ' Agrego el item
-        'Call RenderItem(picMaterial5, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "GrhIndex"))
         picMaterial5.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "Name")
         Call InvCraftMaterial(5).SetItem(1, 0, CraftList(SelItem).CraftItem(5).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "Name"), 0)
     End If
     If 6 <= NumItems Then
         ' Agrego el item
-        'Call RenderItem(picMaterial6, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "GrhIndex"))
         picMaterial6.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "Name")
         Call InvCraftMaterial(6).SetItem(1, 0, CraftList(SelItem).CraftItem(6).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "Name"), 0)
     End If
     If 7 <= NumItems Then
         ' Agrego el item
-        'Call RenderItem(picMaterial7, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "GrhIndex"))
         picMaterial7.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "Name")
         Call InvCraftMaterial(7).SetItem(1, 0, CraftList(SelItem).CraftItem(7).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "Name"), 0)
     End If
     If 8 <= NumItems Then
         ' Agrego el item
-        'Call RenderItem(picMaterial8, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "GrhIndex"))
         picMaterial8.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "Name")
         Call InvCraftMaterial(8).SetItem(1, 0, CraftList(SelItem).CraftItem(8).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "Name"), 0)
     End If
@@ -1291,27 +1154,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Scroll_Change de frmCraft.frm")
 End Sub
 
-Private Sub tmInv_Timer()
-On Error GoTo ErrHandler
-  
-    Dim I As Integer
-    
-    For I = 1 To MAX_LIST_ITEMS
-        If Not InvCraftItem(I) Is Nothing Then
-            Call InvCraftItem(I).DrawInventory
-        End If
-    Next I
-    For I = 1 To MAX_CRAFT_MATERIAL
-        If Not InvCraftMaterial(I) Is Nothing Then
-            Call InvCraftMaterial(I).DrawInventory
-        End If
-    Next I
-    Call InvCraftSelItem.DrawInventory
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmInv_Timer de frmCraft.frm")
-End Sub
 
 Private Sub txtCantItems_Change()
 On Error GoTo ErrHandler
