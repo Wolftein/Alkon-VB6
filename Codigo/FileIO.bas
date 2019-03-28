@@ -2072,6 +2072,8 @@ On Error GoTo errh
                 EmptyTreesQty = EmptyTreesQty - 1
             End If
         End With
+        
+        MapInfo(Map).TreesPos = TreesPos
     Wend
     
     

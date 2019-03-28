@@ -103,7 +103,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitAreas de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitAreas de ModAreas.bas")
 End Sub
 
 Public Sub AreasOptimizacion()
@@ -140,7 +140,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AreasOptimizacion de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AreasOptimizacion de ModAreas.bas")
 End Sub
 
 Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal head As Byte, Optional ByVal ButIndex As Boolean = False)
@@ -308,6 +308,16 @@ On Error GoTo ErrHandler
             Next Y
         Next X
         
+        
+        'Test
+        Dim i As Integer
+        For i = 1 To UBound(MapInfo(Map).TreesPos)
+            X = MapInfo(Map).TreesPos(i).X
+            Y = MapInfo(Map).TreesPos(i).Y
+            TempInt = MapData(Map, X, Y).ObjInfo.ObjIndex
+            Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y, ObjData(TempInt).Luminous, ObjData(TempInt).LightOffsetX, ObjData(TempInt).LightOffsetY, ObjData(TempInt).LightSize)
+        Next i
+        
         'Precalculados :P
         TempInt = .Pos.X \ 9
         .AreasInfo.AreaReciveX = AreasRecive(TempInt)
@@ -323,7 +333,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededUser de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededUser de ModAreas.bas")
 End Sub
 
 Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal head As Byte)
@@ -427,7 +437,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededNpc de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededNpc de ModAreas.bas")
 End Sub
 
 Public Sub QuitarUser(ByVal UserIndex As Integer, ByVal Map As Integer)
@@ -482,7 +492,7 @@ Public Sub AgregarUser(ByVal UserIndex As Integer, ByVal Map As Integer, Optiona
 '   - Now the method checks for repetead users instead of trusting parameters.
 '   - If the character is new to the map, update it
 '**************************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim TempVal As Long
     Dim EsNuevo As Boolean
     Dim i As Long
@@ -523,7 +533,7 @@ On Error GoTo Errhandler
     
     Call CheckUpdateNeededUser(UserIndex, USER_NUEVO, ButIndex)
      Exit Sub
-Errhandler:
+ErrHandler:
     LogError ("AgregarUser: num: " & Err.Number & " desc: " & Err.Description & _
         ".UserIndex: " & UserIndex & ". Map: " & Map & ". ButIndex: " & ButIndex)
 End Sub
@@ -550,5 +560,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarNpc de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AgregarNpc de ModAreas.bas")
 End Sub
