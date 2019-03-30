@@ -1280,9 +1280,7 @@ Public Sub StartGame()
     'DialogosClanes.font = frmMain.font
     
     lFrameTimer = GetTickCount
-    
-    Static lEventsTimer As Long
-    
+
     Do While prgRun
     
         'Si está activado el FragShooter y está esperando para sacar una foto, lo hacemos:
@@ -1302,12 +1300,7 @@ Public Sub StartGame()
             Sleep 1
         End If
         
-        ' DoEvents every 60 msec
-        If GetTickCount - lEventsTimer >= 60 Then
-            lEventsTimer = GetTickCount
-            DoEvents
-        End If
-
+        DoEvents
 
         Call wGL_Graphic.Commit
         

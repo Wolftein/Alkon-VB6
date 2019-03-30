@@ -53,7 +53,7 @@ End Property
 
 Public Property Let SetMapType(ByVal TIPO As Byte)
     MapType = TIPO
-    Call RenderMap
+    Call Invalidate(MapWindow.hwnd)
 End Property
 
 Public Property Get GetVerNumeros() As Byte
@@ -62,7 +62,7 @@ End Property
 
 Public Property Let SetVerNumeros(ByVal Ver As Byte)
     VerNumeros = Ver
-    Call RenderMap
+    Call Invalidate(MapWindow.hwnd)
 End Property
 
 Public Sub DoScroll(ByVal Direccion As Byte)
@@ -80,7 +80,7 @@ On Error GoTo ErrHandler
             MapOffsetX = MapOffsetX - 1
         End If
 
-        Call RenderMap
+        Call Invalidate(MapWindow.hwnd)
     End If
 
   
@@ -137,45 +137,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ClickMap de clsGraphicalMap.cls")
 End Function
 
-Public Sub RenderMap()
-On Error GoTo ErrHandler
-  
-    Dim X As Long
-    Dim Y As Long
-    
-    Call wGL_Graphic.Use_Device(Device)
-    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, MapWindow.ScaleWidth, MapWindow.ScaleHeight)
-
-    For X = 1 To 9
-        For Y = 1 To 9
-            If GraphicMap(X + MapOffsetX, Y + MapOffsetY) > 0 Then
-
-                Call DrawGrhIndex(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh, (X - 1) * ownTilePixelWidth, (Y - 1) * ownTilePixelHeight, -1, 0)
-
-                If GraphicMap(X + MapOffsetX, Y + MapOffsetY) = UserMap Then
-                    Call DrawGrhIndex(4, (X - 1) * ownTilePixelWidth + 16, (Y - 1) * ownTilePixelHeight + 16, 0, 0)
-                End If
-                If VerNumeros Then
-                    If GraphicMap(X + MapOffsetX, Y + MapOffsetY) <> SelectedMap Then
-                        Call DrawText((X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, 0#, CStr(GraphicMap(X + MapOffsetX, Y + MapOffsetY)), &HFFFFFF7D, FONT_ALIGNMENT_TOP, FuentesJuego.FuenteBase)
-                    Else
-                     Call DrawText((X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, 0#, CStr(GraphicMap(X + MapOffsetX, Y + MapOffsetY)), &HFFFFFFFF, FONT_ALIGNMENT_TOP, FuentesJuego.FuenteBase)
-                    End If
-                End If
-            End If
-        Next Y
-    Next X
-    
-    Call wGL_Graphic_Renderer.Flush
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderMap de clsGraphicalMap.cls")
-End Sub
-
-
 Friend Sub Initialize(ByRef MapPic As PictureBox, ByVal MyWidth As Byte, ByVal MyHeight As Byte, _
                             Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 64, _
                             Optional ByVal TileHeight As Integer = 64)
@@ -184,8 +145,8 @@ On Error GoTo ErrHandler
 
     Set MapWindow = MapPic
 
-    'Make sure auto-redraw is set to true
-    MapWindow.AutoRedraw = True
+    'Make sure auto-redraw is set to false
+    MapWindow.AutoRedraw = False
     
     'Set apropiate scale (pixel)
     MapWindow.ScaleMode = 3
@@ -200,11 +161,13 @@ On Error GoTo ErrHandler
     MapOffsetX = 0
     MapOffsetY = 0
 
-    Device = wGL_Graphic.Create_Device_From_Display(MapPic.hwnd, MapPic.ScaleWidth, MapPic.ScaleHeight)
-    
+    If (Device = 0) Then
+        Device = wGL_Graphic.Create_Device_From_Display(MapPic.hwnd, MapPic.ScaleWidth, MapPic.ScaleHeight)
+    End If
     
     Call CenterMap
-  
+    Call Invalidate(MapPic.hwnd)
+    
   Exit Sub
   
 ErrHandler:
@@ -259,12 +222,50 @@ On Error GoTo ErrHandler
 
     SelectedMap = ClickMap(X, Y)
 
-    Call RenderMap
+    Call Invalidate(MapWindow.hwnd)
   
   Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MapWindow_MouseUp de clsGraphicalMap.cls")
+End Sub
+
+Public Sub MapWindow_Paint()
+On Error GoTo ErrHandler
+  
+    Dim X As Long
+    Dim Y As Long
+    
+    Call wGL_Graphic.Use_Device(Device)
+    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, MapWindow.ScaleWidth, MapWindow.ScaleHeight)
+
+    For X = 1 To 9
+        For Y = 1 To 9
+            If GraphicMap(X + MapOffsetX, Y + MapOffsetY) > 0 Then
+
+                Call DrawGrhIndex(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh, (X - 1) * ownTilePixelWidth, (Y - 1) * ownTilePixelHeight, -1, 0)
+
+                If GraphicMap(X + MapOffsetX, Y + MapOffsetY) = UserMap Then
+                    Call DrawGrhIndex(4, (X - 1) * ownTilePixelWidth + 16, (Y - 1) * ownTilePixelHeight + 16, 0, 0)
+                End If
+                If VerNumeros Then
+                    If GraphicMap(X + MapOffsetX, Y + MapOffsetY) <> SelectedMap Then
+                        Call DrawText((X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, 0#, CStr(GraphicMap(X + MapOffsetX, Y + MapOffsetY)), &HFFFFFF7D, FONT_ALIGNMENT_TOP, FuentesJuego.FuenteBase)
+                    Else
+                     Call DrawText((X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, 0#, CStr(GraphicMap(X + MapOffsetX, Y + MapOffsetY)), &HFFFFFFFF, FONT_ALIGNMENT_TOP, FuentesJuego.FuenteBase)
+                    End If
+                End If
+            End If
+        Next Y
+    Next X
+    
+    Call wGL_Graphic_Renderer.Flush
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenderMap de clsGraphicalMap.cls")
 End Sub
 
 

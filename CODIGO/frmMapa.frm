@@ -16,12 +16,6 @@ Begin VB.Form frmMapa
    ScaleWidth      =   12000
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.Timer timerDrawMap 
-      Enabled         =   0   'False
-      Interval        =   12
-      Left            =   11280
-      Top             =   8280
-   End
    Begin VB.TextBox txtNpcs 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
@@ -153,7 +147,7 @@ Private Sub Form_LostFocus()
     OnFocus = 0
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -170,9 +164,7 @@ Set clsFormulario = New clsFormMovementManager
     MapaGrafico.SetVerNumeros = 1
     
     OnFocus = 1
-    
-    timerDrawMap.Enabled = True
-    
+
     Call LoadButtons
     
     Call BotonGeneral.EnableButton(False)
@@ -222,11 +214,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmMapa.frm")
 End Sub
 
-Private Sub imgMapaGeneral_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgMapaGeneral_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub imgMapaDungeon_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgMapaDungeon_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -236,7 +228,7 @@ On Error GoTo ErrHandler
     If MapaGrafico.GetMapType = 1 Then Exit Sub
     MapaGrafico.SetMapType = 1
     Call InicializarMapa(1)
-    Call MapaGrafico.RenderMap
+
     Call BotonGeneral.EnableButton(True)
     Call BotonDungeon.EnableButton(False)
   
@@ -250,7 +242,7 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then Unload Me
 End Sub
 
-Private Sub picMapa_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMapa_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -277,7 +269,7 @@ On Error GoTo ErrHandler
     If MapaGrafico.GetMapType = 0 Then Exit Sub
     MapaGrafico.SetMapType = 0
     Call InicializarMapa(0)
-    Call MapaGrafico.RenderMap
+
     Call BotonGeneral.EnableButton(False)
     Call BotonDungeon.EnableButton(True)
   
@@ -310,7 +302,6 @@ End Sub
 Private Sub Form_Unload(Cancel As Integer)
 On Error GoTo ErrHandler
   
-    timerDrawMap.Enabled = False
     Set MapaGrafico = Nothing
     OnFocus = 0
     
@@ -322,8 +313,4 @@ End Sub
 
 Private Sub imgCerrar_Click()
     Unload Me
-End Sub
-
-Private Sub timerDrawMap_Timer()
-    If Not MapaGrafico Is Nothing Then Call MapaGrafico.RenderMap
 End Sub
