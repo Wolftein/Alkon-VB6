@@ -59,7 +59,7 @@ Private Enum ServerPacketID
     logged                  ' LOGGED
     RemoveDialogs           ' QTDL
     RemoveCharDialog        ' QDL
-    NavigateToggle          ' NAVEG
+    NavigateChange          ' NAVEG
     Disconnect              ' FINOK
     CommerceEnd             ' FINCOMOK
     BankEnd                 ' FINBANOK
@@ -16249,12 +16249,12 @@ On Error GoTo ErrHandler
         
         If .flags.Navegando = 1 Then
             .flags.Navegando = 0
+            Call WriteNavigateChange(UserIndex, False)
         Else
             .flags.Navegando = 1
+            Call WriteNavigateChange(UserIndex, True)
         End If
         
-        'Tell the client that we are navigating.
-        Call WriteNavigateToggle(UserIndex)
     End With
   
   Exit Sub
@@ -17311,19 +17311,20 @@ ErrHandler:
 End Sub
 
 ''
-' Writes the "NavigateToggle" message to the given user's outgoing data buffer.
+' Writes the "NavigateChange" message to the given user's outgoing data buffer.
 '
 ' @param    UserIndex User to which the message is intended.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteNavigateToggle(ByVal UserIndex As Integer)
+Public Sub WriteNavigateChange(ByVal UserIndex As Integer, ByVal NewValue As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
-'Writes the "NavigateToggle" message to the given user's outgoing data buffer
+'Writes the "NavigateChange" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.NavigateToggle)
+    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.NavigateChange)
+    Call UserList(UserIndex).outgoingData.WriteBoolean(NewValue)
 Exit Sub
 
 ErrHandler:

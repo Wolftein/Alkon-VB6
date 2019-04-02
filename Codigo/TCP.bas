@@ -1328,7 +1328,7 @@ With UserList(UserIndex)
     Call WriteSendPetList(UserIndex)
     
     If .flags.Navegando = 1 Then
-        Call WriteNavigateToggle(UserIndex)
+        Call WriteNavigateChange(UserIndex, True)
     End If
     
     ' Safe mode always on.

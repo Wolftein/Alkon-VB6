@@ -449,9 +449,9 @@ On Error GoTo ErrHandler
             Else
                 Call ToggleBoatBody(UserIndex)
             End If
-            
             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
+        
     End With
   
   Exit Sub
@@ -2414,14 +2414,14 @@ On Error GoTo ErrHandler
                     .flags.Navegando = 1
                 
                     'Tell the client that we are navigating.
-                    Call WriteNavigateToggle(UserIndex)
+                    Call WriteNavigateChange(UserIndex, True)
                 End If
             Else
                 If .flags.Navegando = 1 Then
                     .flags.Navegando = 0
                             
                     'Tell the client that we are navigating.
-                    Call WriteNavigateToggle(UserIndex)
+                    Call WriteNavigateChange(UserIndex, False)
                 End If
             End If
         End If
@@ -3664,7 +3664,7 @@ On Error GoTo ErrHandler
             
             .flags.Navegando = 0
             
-            Call WriteNavigateToggle(UserIndex)
+            Call WriteNavigateChange(UserIndex, False)
             'Le sacamos el navegando, pero no le mostramos a los demás porque va a ser sumoneado hasta ulla.
         End If
         
