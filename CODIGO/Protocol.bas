@@ -1137,15 +1137,19 @@ Private Sub HandleStartPresentEffect()
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+    Call buffer.CopyBuffer(incomingData)
 
-    '[WGL]
-    'Remove packet ID
     Call incomingData.ReadByte
     
     If (incomingData.ReadByte = 0) Then
        incomingData.ReadASCIIString
     End If
-    '[/WGL]
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(buffer)
   
 End Sub
 Private Sub HandleMultiMessage()
@@ -1614,8 +1618,8 @@ Set InvComNpc.dropInventory = InvComUsu
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .grhIndex(I), _
-                    .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
+                    .Amount(I), .Equipped(I), .GrhIndex(I), _
+                    .ObjType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         End If
@@ -1626,8 +1630,8 @@ Set InvComNpc.dropInventory = InvComUsu
         If NPCInventory(I).ObjIndex <> 0 Then
             With NPCInventory(I)
                 Call InvComNpc.SetItem(I, .ObjIndex, _
-                    .Amount, 0, .grhIndex, _
-                    .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                    .Amount, 0, .GrhIndex, _
+                    .ObjType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0, .canUse)
             End With
         End If
@@ -1669,8 +1673,8 @@ Private Sub HandleBankInit()
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call InvBanco(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .grhIndex(I), _
-                .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
+                .Amount(I), .Equipped(I), .GrhIndex(I), _
+                .ObjType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
     Next I
@@ -1678,8 +1682,8 @@ Private Sub HandleBankInit()
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With UserBancoInventory(I)
             Call InvBanco(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .grhIndex, _
-                .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                .Amount, .Equipped, .GrhIndex, _
+                .ObjType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .canUse)
         End With
     Next I
@@ -1740,8 +1744,8 @@ Private Sub HandleUserCommerceInit()
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .grhIndex(I), _
-                    .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
+                    .Amount(I), .Equipped(I), .GrhIndex(I), _
+                    .ObjType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         End If
@@ -2014,15 +2018,10 @@ Private Sub HandleUpdateChallenge()
 
 End Sub
 
+' TODO: Nightw - This functtion is part of the old Challenge system that never got launched
+' This should be removed.
 'paquete para todos los usuarios del desafio, se muestran en pantalla
 Private Sub HandleUpdateChallengeStat()
-    'Check packet is complete
-
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
     
     'Remove packet ID
     Call incomingData.ReadByte
@@ -2526,7 +2525,7 @@ Private Sub HandleGuildChat()
 '***************************************************
 
 
-    If incomingData.length < 3 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2789,12 +2788,33 @@ Private Sub HandleCharacterCreate()
     weapon = buffer.ReadInteger()
     shield = buffer.ReadInteger()
     helmet = buffer.ReadInteger()
-
-    With charlist(CharIndex)
-        Call SetCharacterFx(CharIndex, buffer.ReadInteger(), buffer.ReadInteger())
+    
+    Dim Fx As Integer
+    Dim Loops As Integer
+    Dim Nombre As String
+    Dim IsHostile As Boolean
+    Dim IsMerchant As Boolean
+    Dim IsSailing As Boolean
+    
+    Fx = buffer.ReadInteger()
+    Loops = buffer.ReadInteger()
+    Nombre = buffer.ReadASCIIString()
+    NickColor = buffer.ReadByte()
+    privs = buffer.ReadByte()
+    
+    IsHostile = buffer.ReadBoolean()
+    IsMerchant = buffer.ReadBoolean()
+    IsSailing = buffer.ReadBoolean()
+    NpcNumber = buffer.ReadInteger()
+    
+    ' Copy buffer back to the original queue.
+    Call incomingData.CopyBuffer(buffer)
         
-        .Nombre = buffer.ReadASCIIString()
-        NickColor = buffer.ReadByte()
+    With charlist(CharIndex)
+        Call SetCharacterFx(CharIndex, Fx, Loops)
+        
+        .Nombre = Nombre
+        NickColor = NickColor
         
         If (NickColor And eNickColor.ieCriminal) <> 0 Then
             .Criminal = 1
@@ -2803,8 +2823,6 @@ Private Sub HandleCharacterCreate()
         End If
         
         .Atacable = (NickColor And eNickColor.ieAtacable) <> 0
-        
-        privs = buffer.ReadByte()
         
         If privs <> 0 Then
             'If the player belongs to a council AND is an admin, only whos as an admin
@@ -2827,14 +2845,13 @@ Private Sub HandleCharacterCreate()
             .priv = 0
         End If
         
-        .bHostile = buffer.ReadBoolean()
-        .bMerchant = buffer.ReadBoolean()
-        .IsSailing = buffer.ReadBoolean()
-        .NpcNumber = buffer.ReadInteger()
+        .bHostile = IsHostile
+        .bMerchant = IsMerchant
+        .IsSailing = IsSailing
+        .NpcNumber = NpcNumber
     
     End With
-    Call incomingData.CopyBuffer(buffer)
-    
+        
     Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
 
 End Sub
@@ -2847,7 +2864,7 @@ Private Sub HandleCharacterChangeNick()
 '***************************************************
 
   
-    If incomingData.length < 6 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2864,6 +2881,7 @@ Private Sub HandleCharacterChangeNick()
     Dim tmpString As String
     CharIndex = buffer.ReadInteger
     tmpString = buffer.ReadASCIIString()
+    
     Call incomingData.CopyBuffer(buffer)
     
     charlist(CharIndex).Nombre = tmpString
@@ -2925,8 +2943,8 @@ Private Sub HandleCharacterMove()
     Y = incomingData.ReadByte()
     
     With charlist(CharIndex)
-        If .fX(0).FxIndex >= 40 And .fX(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
-            .fX(0).FxIndex = 0
+        If .Fx(0).FxIndex >= 40 And .Fx(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
+            .Fx(0).FxIndex = 0
         End If
         
         ' Play steps sounds if the user is not an admin of any kind
@@ -2975,8 +2993,7 @@ Private Sub HandleCharacterChange()
 '28/09/2016: Loopzer - Try to read all data then execute
 '***************************************************
 
-  
-    If incomingData.length < 18 Then
+    If incomingData.length < 19 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2985,29 +3002,41 @@ Private Sub HandleCharacterChange()
     Call incomingData.ReadByte
     
     Dim CharIndex As Integer
-    Dim tempint As Integer
+    'Dim tempint As Integer
+    Dim Body As Integer
+    
     Dim headIndex As Integer
     Dim FxIndex As Integer
     Dim FxLoops As Integer
+    Dim Heading As Byte
+    Dim WeaponAnim As Integer
+    Dim ShieldAnim As Integer
+    Dim CascoAnim As Integer
+    Dim IsSailing As Integer
     
     CharIndex = incomingData.ReadInteger()
+    Body = incomingData.ReadInteger()
+    headIndex = incomingData.ReadInteger()
+    Heading = incomingData.ReadByte()
+    WeaponAnim = incomingData.ReadInteger()
+    ShieldAnim = incomingData.ReadInteger()
+    CascoAnim = incomingData.ReadInteger()
+    FxIndex = incomingData.ReadInteger()
+    FxLoops = incomingData.ReadInteger()
+    IsSailing = incomingData.ReadBoolean()
     
     With charlist(CharIndex)
-        tempint = incomingData.ReadInteger()
         
-        If tempint < LBound(BodyData()) Or tempint > UBound(BodyData()) Then
-            tempint = Not tempint
-            InitGrh .Body.Walk(1), tempint
-            InitGrh .Body.Walk(2), tempint
-            InitGrh .Body.Walk(3), tempint
-            InitGrh .Body.Walk(4), tempint
+        If Body < LBound(BodyData()) Or Body > UBound(BodyData()) Then
+            Body = Not Body
+            InitGrh .Body.Walk(1), Body
+            InitGrh .Body.Walk(2), Body
+            InitGrh .Body.Walk(3), Body
+            InitGrh .Body.Walk(4), Body
         Else
-            .Body = BodyData(tempint)
-            .iBody = tempint
+            .Body = BodyData(Body)
+            .iBody = Body
         End If
-        
-        
-        headIndex = incomingData.ReadInteger()
         
         If headIndex < LBound(HeadData()) Or headIndex > UBound(HeadData()) Then
             .Head = HeadData(0)
@@ -3019,20 +3048,16 @@ Private Sub HandleCharacterChange()
         
         .muerto = (headIndex = CASPER_HEAD)
         
-        .Heading = incomingData.ReadByte()
+        .Heading = Heading
         
-        tempint = incomingData.ReadInteger()
-        If tempint <> 0 Then .Arma = WeaponAnimData(tempint)
+        If WeaponAnim <> 0 Then .Arma = WeaponAnimData(WeaponAnim)
         
-        tempint = incomingData.ReadInteger()
-        If tempint <> 0 Then .Escudo = ShieldAnimData(tempint)
+        If ShieldAnim <> 0 Then .Escudo = ShieldAnimData(ShieldAnim)
         
-        tempint = incomingData.ReadInteger()
-        If tempint <> 0 Then .Casco = CascoAnimData(tempint)
+        If CascoAnim <> 0 Then .Casco = CascoAnimData(CascoAnim)
         
-        FxIndex = incomingData.ReadInteger()
-        FxLoops = incomingData.ReadInteger()
-        .IsSailing = incomingData.ReadBoolean()
+
+        .IsSailing = IsSailing
         'Call SetCharacterFx(CharIndex, FxIndex, FxLoops)
 
         Dim RangeX As Single, RangeY As Single
@@ -3065,13 +3090,13 @@ Private Sub HandleObjectCreate()
     Dim Y As Byte
     Dim Luminous As Byte
     Dim LightSize As Integer
-    Dim grhIndex As Integer
+    Dim GrhIndex As Integer
     Dim OffsetX As Integer
     Dim OffsetY As Integer
     
     X = incomingData.ReadByte()
     Y = incomingData.ReadByte()
-    grhIndex = incomingData.ReadInteger()
+    GrhIndex = incomingData.ReadInteger()
     Luminous = incomingData.ReadByte()
     OffsetX = incomingData.ReadInteger
     OffsetY = incomingData.ReadInteger
@@ -3080,22 +3105,22 @@ Private Sub HandleObjectCreate()
     With MapData(X, Y)
         
         ' Culpa del que programo el sistema de area (nos manda duplicado)
-        If (.ObjGrh.grhIndex <> 0) Then
-            With GrhData(.ObjGrh.grhIndex)
+        If (.ObjGrh.GrhIndex <> 0) Then
+            With GrhData(.ObjGrh.GrhIndex)
                 Call g_Swarm.Remove(4, -1, X, Y, .TileWidth, .TileHeight)
             End With
         End If
 
-        .ObjGrh.grhIndex = grhIndex
+        .ObjGrh.GrhIndex = GrhIndex
         .OBJInfo.Luminous = Luminous
         .OBJInfo.LightOffsetX = OffsetX
         .OBJInfo.LightOffsetY = OffsetY
         .OBJInfo.LightSize = LightSize
         
-        Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
+        Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
         
-        If (grhIndex <> 0) Then
-            With GrhData(grhIndex)
+        If (GrhIndex <> 0) Then
+            With GrhData(GrhIndex)
                 Call g_Swarm.Insert(4, -1, X, Y, .TileWidth, .TileHeight)
             End With
         End If
@@ -3130,13 +3155,13 @@ Private Sub HandleObjectDelete()
     Y = incomingData.ReadByte()
 
         
-    With GrhData(MapData(X, Y).ObjGrh.grhIndex)
+    With GrhData(MapData(X, Y).ObjGrh.GrhIndex)
                         
         Call g_Swarm.Remove(4, -1, X, Y, .TileWidth, .TileHeight)
    
     End With
 
-    MapData(X, Y).ObjGrh.grhIndex = 0
+    MapData(X, Y).ObjGrh.GrhIndex = 0
 
 End Sub
 
@@ -3184,7 +3209,7 @@ Private Sub HandlePlayMIDI()
 '***************************************************
 
   
-    If incomingData.length < 5 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3407,20 +3432,20 @@ Private Sub HandleCreateFX()
     Call incomingData.ReadByte
     
     Dim CharIndex As Integer
-    Dim fX As Integer
+    Dim Fx As Integer
     Dim Loops As Integer
     Dim slot As Byte
     
     CharIndex = incomingData.ReadInteger()
-    fX = incomingData.ReadInteger()
+    Fx = incomingData.ReadInteger()
     Loops = incomingData.ReadInteger()
     slot = incomingData.ReadByte()
     
     ' Reads if the effect received is a glow effect or not
     If incomingData.ReadBoolean Then
-        Call SetCharacterGlowFx(CharIndex, fX, Loops)
+        Call SetCharacterGlowFx(CharIndex, Fx, Loops)
     Else
-        Call SetCharacterFx(CharIndex, fX, Loops, slot)
+        Call SetCharacterFx(CharIndex, Fx, Loops, slot)
     End If
 
 End Sub
@@ -3593,8 +3618,8 @@ Private Sub HandleChangeInventorySlot()
     Dim OldName As String
     Dim Amount As Integer
     Dim Equipped As Boolean
-    Dim grhIndex As Integer
-    Dim OBJType As Byte
+    Dim GrhIndex As Integer
+    Dim ObjType As Byte
     Dim MaxHit As Integer
     Dim MinHit As Integer
     Dim MaxDef As Integer
@@ -3636,15 +3661,15 @@ Private Sub HandleChangeInventorySlot()
             
             With clsObjs
                 Name = .GetValue(sMain, "Name")
-                grhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
-                OBJType = CInt(Val(.GetValue(sMain, "OBJType")))
+                GrhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
+                ObjType = CInt(Val(.GetValue(sMain, "OBJType")))
                 MaxHit = CInt(Val(.GetValue(sMain, "MaxHit")))
                 MinHit = CInt(Val(.GetValue(sMain, "MinHit")))
                 MaxDef = CInt(Val(.GetValue(sMain, "MaxDef")))
                 MinDef = CInt(Val(.GetValue(sMain, "MinDef")))
                 value = CSng(Val(.GetValue(sMain, "Valor")) / REDUCTOR_PRECIOVENTA)
                 
-                If OBJType = eObjType.otArmadura And IsSecondaryArmour(ObjIndex) And _
+                If ObjType = eObjType.otArmadura And IsSecondaryArmour(ObjIndex) And _
                    UserArmourEqpSlot > 0 Then
                     Dim sKey As String
                     
@@ -3656,7 +3681,7 @@ Private Sub HandleChangeInventorySlot()
         End If
         
         If Equipped Then
-            Select Case OBJType
+            Select Case ObjType
                 Case eObjType.otWeapon
                     frmMain.lblWeapon = MinHit & "/" & MaxHit
                     UserWeaponEqpSlot = slot
@@ -3705,7 +3730,7 @@ Private Sub HandleChangeInventorySlot()
         OldName = Inventario.ItemName(slot)
         oldObjIndex = Inventario.ObjIndex(slot)
         
-        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, ObjType, _
             MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -3717,7 +3742,7 @@ Private Sub HandleChangeInventorySlot()
         End If
 
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, ObjType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
@@ -3859,8 +3884,8 @@ Private Sub HandleChangeBankSlot()
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
-            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .ObjType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
@@ -3870,7 +3895,7 @@ Private Sub HandleChangeBankSlot()
             
             If Comerciando Then
                 Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
-                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .GrhIndex, .ObjType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
             End If
@@ -3889,8 +3914,7 @@ Private Sub HandleChangeQuestInventorySlot()
 '
 '***************************************************
 
-
-    If incomingData.length < 9 Then
+    If incomingData.length < 11 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3906,18 +3930,32 @@ Private Sub HandleChangeQuestInventorySlot()
     Dim oldObjIndex As Integer
     
     Dim slot As Byte
-    slot = buffer.ReadByte()
+    Dim ObjIndex As Integer
+    Dim Name As String
+    Dim Amount As Integer
+    Dim GrhIndex As Integer
+    Dim ObjType As Byte
     
+    slot = buffer.ReadByte()
+    ObjIndex = buffer.ReadInteger()
+    Name = buffer.ReadASCIIString()
+    Amount = buffer.ReadInteger()
+    GrhIndex = buffer.ReadInteger()
+    ObjType = buffer.ReadByte()
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(buffer)
+
     With UserQuestInventory(slot)
         
         OldName = .Name
         oldObjIndex = .ObjIndex
         
-        .ObjIndex = buffer.ReadInteger()
-        .Name = buffer.ReadASCIIString()
-        .Amount = buffer.ReadInteger()
-        .grhIndex = buffer.ReadInteger()
-        .OBJType = buffer.ReadByte()
+        .ObjIndex = ObjIndex
+        .Name = Name
+        .Amount = Amount
+        .GrhIndex = GrhIndex
+        .ObjType = ObjType
     
         ' Update old obj
         'Call UpdateStagesObjProgress(oldObjIndex, OldName, False)
@@ -3934,9 +3972,6 @@ Private Sub HandleChangeQuestInventorySlot()
     
     End With
     
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-
 End Sub
 
 ''
@@ -4046,7 +4081,7 @@ Private Sub HandleBlacksmithWeapons()
         With ArmasHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4100,7 +4135,7 @@ Private Sub HandleBlacksmithArmors()
         With ArmadurasHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4155,7 +4190,7 @@ Dim IsInitialized As Boolean
         With ObjCarpintero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -4309,7 +4344,7 @@ Private Sub HandleChangeNPCInventorySlot()
 '***************************************************
 
   
-    If incomingData.length < 9 Then
+    If incomingData.length < 11 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4344,8 +4379,8 @@ Private Sub HandleChangeNPCInventorySlot()
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
             .Valor = Price
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
-            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .ObjType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
@@ -4356,8 +4391,8 @@ Private Sub HandleChangeNPCInventorySlot()
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
                 If .ObjIndex <> InvComNpc.ObjIndex(slot) Then
                     Call InvComNpc.SetItem(slot, .ObjIndex, _
-                        .Amount, 0, .grhIndex, _
-                        .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                        .Amount, 0, .GrhIndex, _
+                        .ObjType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .canUse)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
                 ElseIf .Amount <> InvComNpc.Amount(slot) Then
@@ -4425,7 +4460,7 @@ Private Sub HandleFame()
 '***************************************************
 
   
-    If incomingData.length < 29 Then
+    If incomingData.length < 57 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5246,8 +5281,8 @@ Private Sub HandleTradeOK()
             If Inventario.ObjIndex(I) <> InvComUsu.ObjIndex(I) Then
                 With Inventario
                     Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .grhIndex(I), _
-                        .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
+                        .Amount(I), .Equipped(I), .GrhIndex(I), _
+                        .ObjType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                         .Valor(I), .ItemName(I), 0, .canUse(I))
                 End With
             ' Vendio o compro cierta cantidad de un item que ya tenia
@@ -5262,8 +5297,8 @@ Private Sub HandleTradeOK()
             If NPCInventory(I).ObjIndex <> InvComNpc.ObjIndex(I) Then
                 With NPCInventory(I)
                     Call InvComNpc.SetItem(I, .ObjIndex, _
-                        .Amount, 0, .grhIndex, _
-                        .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                        .Amount, 0, .GrhIndex, _
+                        .ObjType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .canUse)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
@@ -5296,7 +5331,7 @@ Private Sub HandleBankOK()
         For I = 1 To Inventario.MaxObjs
             With Inventario
                 Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
-                    .Equipped(I), .grhIndex(I), .OBJType(I), .MaxHit(I), _
+                    .Equipped(I), .GrhIndex(I), .ObjType(I), .MaxHit(I), _
                     .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .canUse(I))
             End With
         Next I
@@ -5522,10 +5557,15 @@ Private Sub HandleShowPartyForm()
 '***************************************************
 
 
-    If incomingData.length < 3 Then
+    If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+    
+    Dim MembersStr As String
+    Dim TotalExp As Long
+    Dim members() As String
+    Dim I As Long
     
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
@@ -5534,21 +5574,23 @@ Private Sub HandleShowPartyForm()
     'Remove packet ID
     Call buffer.ReadByte
     
-    Dim members() As String
-    Dim I As Long
     
     EsPartyLeader = CBool(buffer.ReadByte())
+    MembersStr = buffer.ReadASCIIString()
+    TotalExp = buffer.ReadLong
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(buffer)
        
-    members = Split(buffer.ReadASCIIString(), SEPARATOR)
+    members = Split(MembersStr, SEPARATOR)
     For I = 0 To UBound(members())
         Call frmParty.lstMembers.AddItem(members(I))
     Next I
     
-    frmParty.lblTotalExp.Caption = buffer.ReadLong
+    frmParty.lblTotalExp.Caption = TotalExp
     frmParty.Show , frmMain
     
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
+
 
 End Sub
 
@@ -5671,7 +5713,7 @@ Private Sub HandleGuildMemberInfo()
 '
 '***************************************************
 
-    If incomingData.length < 3 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5683,19 +5725,22 @@ Private Sub HandleGuildMemberInfo()
     'Remove packet ID
     Call buffer.ReadByte
     
+    GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
+    GuildMembers = Split(buffer.ReadASCIIString(), SEPARATOR)
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(buffer)
+    
     With frmGuildMember
         'Clear guild's list
         .lstClanes.Clear
-        
-        GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
-        
+                
         Dim I As Long
         For I = 0 To UBound(GuildNames())
             Call .lstClanes.AddItem(GuildNames(I))
         Next I
         
         'Get list of guild's members
-        GuildMembers = Split(buffer.ReadASCIIString(), SEPARATOR)
         .lblCantMiembros.Caption = CStr(UBound(GuildMembers()) + 1)
         
         'Empty the list
@@ -5704,10 +5749,7 @@ Private Sub HandleGuildMemberInfo()
         For I = 0 To UBound(GuildMembers())
             Call .lstMiembros.AddItem(GuildMembers(I))
         Next I
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call incomingData.CopyBuffer(buffer)
-        
+            
         .Show vbModeless, frmMain
     End With
     
@@ -6119,7 +6161,7 @@ Private Sub HandleRecordDetails()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.length < 2 Then
+    If incomingData.length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6244,7 +6286,7 @@ Dim CharIndex As Integer
         CharIndex = .ReadInteger
         
         With charlist(CharIndex)
-            Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, , False)
+            Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).GrhIndex, , False)
             .UsandoArma = True
         End With
         
@@ -6476,32 +6518,24 @@ End Sub
  
 Private Sub HandleAccountQuestion()
 
-  
+    ' TODO: Nightw - I think this function can be removed. I'll leave it there just for now.
+
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
  
-'
-' @ Recibe la pregunta y muestra el formulario.
- 
-Dim buffer As New clsByteQueue
- 
-'Copia el buffer.
-Call buffer.CopyBuffer(incomingData)
- 
-'Remove packetID
-buffer.ReadByte
- 
-'Guarda la pregunta.
-'Acc_Data.Acc_Pregunta = buffer.ReadASCIIString()
- 
-'Llena el label.
-'frmAccountRecover.lblPregunta.Caption = Acc_Data.Acc_Pregunta
-'frmAccountRecover.f_Recover.enabled = False
-'frmAccountRecover.f_Response.Visible = True
- 
-'Muestra el frm
-'frmAccountRecover.Show , frmConnect
- 
-'Las cosas donde van. (?)
-Call incomingData.CopyBuffer(buffer)
+    Dim buffer As New clsByteQueue
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
+     
+    'Remove packetID
+    buffer.ReadByte
+     
+    'Guarda la pregunta.
+    buffer.ReadASCIIString
+
+    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -6660,7 +6694,7 @@ End Sub
 Private Sub HandleMensajeDuelo()
 
 
-    If incomingData.length < 13 Then
+    If incomingData.length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -6670,6 +6704,7 @@ Private Sub HandleMensajeDuelo()
     Call buffer.CopyBuffer(incomingData)
     
     Call buffer.ReadByte
+    
     Dim mode As Byte
     Dim MyTeam(1 To 3) As String
     Dim EnemyTeam(1 To 4) As String
@@ -6739,6 +6774,10 @@ Private Sub HandleMensajeDuelo()
                 Call AddtoRichTextBox(frmMain.RecTxt(0), EnemyTeam(1) & ", " & EnemyTeam(2) & ", " & EnemyTeam(3) & " y " & EnemyTeam(4) & " los han desafiado a ti, a " & MyTeam(1) & ", a " & MyTeam(2) & " y a " & MyTeam(3) & " a un duelo 4vs4 por " & Bet & " monedas de oro", 65, 190, 156, 1, 0)
             End If
     End Select
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(buffer)
+    
     If mode = 2 Or mode = 3 Then
         If Drop Then
             Call AddtoRichTextBox(frmMain.RecTxt(0), " con drop, ", 255, 0, 0, 1, 0, 0)
@@ -6755,7 +6794,7 @@ Private Sub HandleMensajeDuelo()
     End If
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Escribe /AceptarDuelo para aceptar el duelo o /RechazarDuelo para rechazar el duelo.", 65, 190, 156, 1, 0)
 
-    Call incomingData.CopyBuffer(buffer)
+    
 
 End Sub
 
@@ -6826,8 +6865,8 @@ Private Sub HandleAccBankChangeSlot()
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
-            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .ObjType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
@@ -6837,7 +6876,7 @@ Private Sub HandleAccBankChangeSlot()
             
             If Comerciando Then
                 Call AccBank(0).SetItem(slot, .ObjIndex, .Amount, _
-                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .GrhIndex, .ObjType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
                 Call AccBank(0).RaiseUpdateSlotInfoEvent(0)
             End If
@@ -6873,8 +6912,8 @@ Private Sub HandleAccBankInit()
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call AccBank(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .grhIndex(I), _
-                .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
+                .Amount(I), .Equipped(I), .GrhIndex(I), _
+                .ObjType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .canUse(I))
         End With
     Next I
@@ -6882,8 +6921,8 @@ Private Sub HandleAccBankInit()
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With AccBankInventory(I)
             Call AccBank(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .grhIndex, _
-                .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                .Amount, .Equipped, .GrhIndex, _
+                .ObjType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .canUse)
         End With
     Next I
@@ -7157,7 +7196,7 @@ Private Sub HandleFriendEnters()
 '***************************************************
 
   
-    If incomingData.length < 6 Then
+    If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -7237,13 +7276,12 @@ Private Sub HandleSendPetList()
 'Last Modification: 18/09/2016
 'Receive the list of pets tammed by the user
 '***************************************************
-     If incomingData.length < 3 Then
+     If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
 
-        
     Dim I As Integer
         
     'Remove packet ID
@@ -7382,7 +7420,7 @@ Private Sub HandleBlacksmithUpgrades()
         With UpgradeHerrero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
@@ -7434,7 +7472,7 @@ Private Sub HandleCarpenterUpgrades()
         With UpgradeCarpintero(I)
             .StationRecipeIndex = buffer.ReadInteger()
             .ObjIndex = buffer.ReadInteger()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = buffer.ReadInteger()
             ReDim .CraftItem(1 To MatCount)
