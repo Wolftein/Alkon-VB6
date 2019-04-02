@@ -85,7 +85,7 @@ Private Enum ServerPacketID
     Logged                  ' LOGGED
     RemoveDialogs           ' QTDL
     RemoveCharDialog        ' QDL
-    NavigateToggle          ' NAVEG
+    NavigateChange          ' NAVEG
     Disconnect              ' FINOK
     CommerceEnd             ' FINCOMOK
     BankEnd                 ' FINBANOK
@@ -661,8 +661,8 @@ On Error GoTo ErrHandler
         Case ServerPacketID.RemoveCharDialog        ' QDL
             Call HandleRemoveCharDialog
         
-        Case ServerPacketID.NavigateToggle          ' NAVEG
-            Call HandleNavigateToggle
+        Case ServerPacketID.NavigateChange          ' NAVEG
+            Call HandleNavigateChange
         
         Case ServerPacketID.Disconnect              ' FINOK
             Call HandleDisconnect
@@ -1493,21 +1493,24 @@ Private Sub HandleRemoveCharDialog()
 End Sub
 
 ''
-' Handles the NavigateToggle message.
+' Handles the NavigateChange message.
 
-Private Sub HandleNavigateToggle()
+Private Sub HandleNavigateChange()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     'Remove packet ID
-
-  
     Call incomingData.ReadByte
     
-    'charlist(UserCharIndex).IsSailing = Not charlist(UserCharIndex).IsSailing
-
+    'change IsSaling flag with new value
+    charlist(UserCharIndex).IsSailing = incomingData.ReadBoolean()
 End Sub
 
 ''
@@ -4974,11 +4977,11 @@ Private Sub HandleCharacterInfo()
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -8390,7 +8393,7 @@ Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim temp As String
+    Dim Temp As String
     Dim I As Long
     
     With outgoingData
@@ -8402,13 +8405,13 @@ On Error GoTo ErrHandler
         Call .WriteASCIIString(Site)
         
         For I = LBound(Codex()) To UBound(Codex())
-            temp = temp & Codex(I) & SEPARATOR
+            Temp = Temp & Codex(I) & SEPARATOR
         Next I
         
-        If Len(temp) Then _
-            temp = Left$(temp, Len(temp) - 1)
+        If Len(Temp) Then _
+            Temp = Left$(Temp, Len(Temp) - 1)
         
-        Call .WriteASCIIString(temp)
+        Call .WriteASCIIString(Temp)
     End With
   
   Exit Sub
@@ -8763,7 +8766,7 @@ Public Sub WriteClanCodexUpdate(ByVal Desc As String, ByRef Codex() As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim temp As String
+    Dim Temp As String
     Dim I As Long
     
     With outgoingData
@@ -8772,13 +8775,13 @@ On Error GoTo ErrHandler
         Call .WriteASCIIString(Desc)
         
         For I = LBound(Codex()) To UBound(Codex())
-            temp = temp & Codex(I) & SEPARATOR
+            Temp = Temp & Codex(I) & SEPARATOR
         Next I
         
-        If Len(temp) Then _
-            temp = Left$(temp, Len(temp) - 1)
+        If Len(Temp) Then _
+            Temp = Left$(Temp, Len(Temp) - 1)
         
-        Call .WriteASCIIString(temp)
+        Call .WriteASCIIString(Temp)
     End With
   
   Exit Sub
