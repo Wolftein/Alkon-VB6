@@ -515,7 +515,9 @@ On Error GoTo ErrHandler
     Next I
     
     If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
-    
+        
+    GameConfig.Extras.Name = txtNombre.text
+        
     #If Account = 1 Then
         Call modAccount.Set_Acc_Data_To_Login
      
@@ -528,9 +530,7 @@ On Error GoTo ErrHandler
         'update user info
         UserName = txtNombre.text
         uName = complexNameToSimple(UserName, False)
-        
-        GameConfig.Extras.Name = uName
-        
+
         Dim aux As String
         aux = txtPasswd.text
         
