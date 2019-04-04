@@ -1,6 +1,23 @@
-*.bas text eol=crlf
-*.frm text eol=crlf
-*.ctl text eol=crlf
-*.vbp text eol=crlf
-*.cls text eol=crlf
-*.vbw text eol=crlf
+* text eol=crlf
+
+*.msv -text
+*.dll -text
+*.ocx -text
+*.res -text
+*.frx -text
+*.ico -text
+*.png -text
+*.gif -text
+*.jpg -text
+*.gif -text
+*.bmp -text
+*.ind -text
+*.con -text
+*.bin -text
+*.mcl -text
+*.mid -text
+*.mp3 -text
+*.wav -text
+*.ttf -text
+*.fs  -text
+*.vs  -text

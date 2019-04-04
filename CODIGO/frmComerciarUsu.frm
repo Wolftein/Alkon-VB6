@@ -1,5 +1,6 @@
 VERSION 5.00
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
+Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmComerciarUsu 
    BorderStyle     =   0  'None
    ClientHeight    =   8850
@@ -17,16 +18,13 @@ Begin VB.Form frmComerciarUsu
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin ArgentumOCX.MyPicture picInvOroProp 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
       Height          =   510
       Left            =   3450
-      ScaleHeight     =   34
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   66
       TabIndex        =   7
       Top             =   930
       Width           =   990
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin VB.TextBox txtAgregar 
       BackColor       =   &H00000000&
@@ -49,68 +47,33 @@ Begin VB.Form frmComerciarUsu
       Width           =   1035
    End
    Begin ArgentumOCX.MyPicture picInvOroOfertaOtro 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
       Height          =   480
       Left            =   5610
-      ScaleHeight     =   32
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   64
       TabIndex        =   5
       Top             =   5040
       Width           =   960
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picInvOfertaOtro 
-      Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
       CausesValidation=   0   'False
-      ClipControls    =   0   'False
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H80000008&
       Height          =   2880
       Left            =   6975
-      ScaleHeight     =   192
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   160
       TabIndex        =   4
       Top             =   5040
       Width           =   2400
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picInvOfertaProp 
-      Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
       CausesValidation=   0   'False
-      ClipControls    =   0   'False
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H80000008&
       Height          =   2880
       Left            =   6960
-      ScaleHeight     =   192
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   162
       TabIndex        =   3
       Top             =   930
       Width           =   2430
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin VB.TextBox SendTxt 
       BackColor       =   &H00000000&
@@ -136,42 +99,23 @@ Begin VB.Form frmComerciarUsu
       Width           =   6060
    End
    Begin ArgentumOCX.MyPicture picInvComercio 
-      Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
       CausesValidation=   0   'False
-      ClipControls    =   0   'False
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H80000008&
       Height          =   2880
       Left            =   630
-      ScaleHeight     =   192
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   162
       TabIndex        =   1
       Top             =   945
       Width           =   2430
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picInvOroOfertaProp 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
       Height          =   510
       Left            =   5610
-      ScaleHeight     =   34
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   66
       TabIndex        =   0
       Top             =   930
       Width           =   990
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin RichTextLib.RichTextBox CommerceConsole 
       Height          =   1620
@@ -185,6 +129,7 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -273,8 +218,6 @@ Private cBotonCancelar As clsGraphicalButton
 Private cBotonRechazar As clsGraphicalButton
 Private cBotonConfirmar As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
-
-Private Const GOLD_OFFER_SLOT As Byte = INV_OFFER_SLOTS + 1
 
 Private sCommerceChat As String
 
@@ -475,7 +418,7 @@ On Error GoTo ErrHandler
                     InvSlot = .SelectedItem
                     ' Si no agrego todo
                     Call InvOfferComUsu(0).SetItem(OfferSlot, .ObjIndex(InvSlot), _
-                                                    Amount, 0, .grhIndex(InvSlot), .OBJType(InvSlot), _
+                                                    Amount, 0, .GrhIndex(InvSlot), .ObjType(InvSlot), _
                                                     .MaxHit(InvSlot), .MinHit(InvSlot), .MaxDef(InvSlot), .MinDef(InvSlot), _
                                                     .Valor(InvSlot), .ItemName(InvSlot), 0, .canUse(InvSlot))
                 End If

@@ -105,7 +105,7 @@ End Sub
 Private Sub imgConfirmar_Click()
 On Error GoTo ErrHandler
   
-    If Not IntervalAllowConnection(Me, "imgConfirmar_Click") Then Exit Sub
+    If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
     If txtToken = "" Then
         MsgBox "Debes indicar un token para borrar el personaje"
         Exit Sub

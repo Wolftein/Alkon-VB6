@@ -89,7 +89,7 @@ End Type
 
 'apunta a una estructura grhdata y mantiene la animacion
 Public Type Grh
-    grhIndex As Integer
+    GrhIndex As Integer
     FrameCounter As Single
     Speed As Single
     Started As Byte
@@ -138,7 +138,7 @@ Public Type Char
     Escudo As ShieldAnimData
     UsandoArma As Boolean
     
-    fX(0 To 10) As CharFx
+    Fx(0 To 10) As CharFx
     LastFx As Byte
     
     glowfX As Grh
@@ -528,37 +528,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarFxs de TileEngine.bas")
 End Sub
 
-Sub CargarTips()
-On Error GoTo ErrHandler
-  
-    Dim N As Integer
-    Dim I As Long
-    Dim NumTips As Integer
-    
-    N = FreeFile
-    Open App.path & "\init\Tips.ayu" For Binary Access Read As #N
-    
-    'cabecera
-    Get #N, , MiCabecera
-    
-    'num de cabezas
-    Get #N, , NumTips
-    
-    'Resize array
-    ReDim Tips(1 To NumTips) As String * 255
-    
-    For I = 1 To NumTips
-        Get #N, , Tips(I)
-    Next I
-    
-    Close #N
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarTips de TileEngine.bas")
-End Sub
-
 Sub CargarArrayLluvia()
 On Error GoTo ErrHandler
 
@@ -673,7 +642,7 @@ On Error GoTo ErrHandler
         .Atacable = False
         .auraIndex = -1
         For I = 0 To .LastFx
-            .fX(I).FxIndex = 0
+            .Fx(I).FxIndex = 0
         Next I
         
         .glowFxIndex = 0
@@ -733,24 +702,24 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EraseChar de TileEngine.bas")
 End Sub
 
-Public Sub InitGrh(ByRef Grh As Grh, ByVal grhIndex As Integer, Optional ByVal Started As Byte = 2, Optional ByVal Manual As Boolean = True)
+Public Sub InitGrh(ByRef Grh As Grh, ByVal GrhIndex As Integer, Optional ByVal Started As Byte = 2, Optional ByVal Manual As Boolean = True)
 '*****************************************************************
 'Sets up a grh. MUST be done before rendering
 '*****************************************************************
 On Error GoTo ErrHandler
   
-    Grh.grhIndex = grhIndex
-    If grhIndex = 0 Then Exit Sub
+    Grh.GrhIndex = GrhIndex
+    If GrhIndex = 0 Then Exit Sub
     
     If Started = 2 Then
-        If GrhData(Grh.grhIndex).NumFrames > 1 Then
+        If GrhData(Grh.GrhIndex).NumFrames > 1 Then
             Grh.Started = 1
         Else
             Grh.Started = 0
         End If
     Else
         'Make sure the graphic can be started
-        If GrhData(Grh.grhIndex).NumFrames = 1 Then Started = 0
+        If GrhData(Grh.GrhIndex).NumFrames = 1 Then Started = 0
         Grh.Started = Started
     End If
     
@@ -762,7 +731,7 @@ On Error GoTo ErrHandler
     End If
     
     Grh.FrameCounter = timerEngine
-    Grh.Speed = GrhData(Grh.grhIndex).Speed
+    Grh.Speed = GrhData(Grh.GrhIndex).Speed
   
   Exit Sub
   
@@ -821,9 +790,9 @@ On Error GoTo ErrHandler
         .Moving = 1
         .Heading = nHeading
         
-        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).grhIndex, 1)
-        Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, 1)
-        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).grhIndex, 1)
+        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).GrhIndex, 1)
+        Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).GrhIndex, 1)
+        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).GrhIndex, 1)
 
         .scrollDirectionX = addX
         .scrollDirectionY = addY
@@ -936,16 +905,16 @@ On Error Resume Next
         .Moving = 1
         .Heading = nHeading
         
-        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).grhIndex, 1)
-        Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, 1)
-        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).grhIndex, 1)
+        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).GrhIndex, 1)
+        Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).GrhIndex, 1)
+        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).GrhIndex, 1)
         
         .scrollDirectionX = Sgn(addX)
         .scrollDirectionY = Sgn(addY)
         
         'parche para que no medite cuando camina
-        If .fX(0).FxIndex = FxMeditar.CHICO Or .fX(0).FxIndex = FxMeditar.GRANDE Or .fX(0).FxIndex = FxMeditar.MEDIANO Or .fX(0).FxIndex = FxMeditar.XGRANDE Or .fX(0).FxIndex = FxMeditar.XXGRANDE Then
-            .fX(0).FxIndex = 0
+        If .Fx(0).FxIndex = FxMeditar.CHICO Or .Fx(0).FxIndex = FxMeditar.GRANDE Or .Fx(0).FxIndex = FxMeditar.MEDIANO Or .Fx(0).FxIndex = FxMeditar.XGRANDE Or .Fx(0).FxIndex = FxMeditar.XXGRANDE Then
+            .Fx(0).FxIndex = 0
         End If
     End With
     
@@ -1020,7 +989,7 @@ On Error GoTo ErrHandler
     For J = UserPos.X - 8 To UserPos.X + 8
         For k = UserPos.Y - 6 To UserPos.Y + 6
             If InMapBounds(J, k) Then
-                If MapData(J, k).ObjGrh.grhIndex = GrhFogata Then
+                If MapData(J, k).ObjGrh.GrhIndex = GrhFogata Then
                     location.X = J
                     location.Y = k
                     
@@ -1257,10 +1226,10 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
 
     If Animate Then
         If Grh.Started = 1 Then
-            CurrentFrame = ((timerEngine - Grh.FrameCounter) * 1000 * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
+            CurrentFrame = ((timerEngine - Grh.FrameCounter) * 1000 * GrhData(Grh.GrhIndex).NumFrames / Grh.Speed)
             
-            If CurrentFrame > GrhData(Grh.grhIndex).NumFrames Then
-                CurrentFrame = (CurrentFrame Mod GrhData(Grh.grhIndex).NumFrames) + 1
+            If CurrentFrame > GrhData(Grh.GrhIndex).NumFrames Then
+                CurrentFrame = (CurrentFrame Mod GrhData(Grh.GrhIndex).NumFrames) + 1
                 
                 If Grh.Loops <> INFINITE_LOOPS Then
                     If Grh.Loops > 0 Then
@@ -1278,7 +1247,7 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
     If (CurrentFrame = 0) Then CurrentFrame = 1
     
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(CurrentFrame)
+    CurrentGrhIndex = GrhData(Grh.GrhIndex).Frames(CurrentFrame)
 
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
@@ -1292,26 +1261,26 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
             End If
         End If
                     
-        Dim source As wGL_Rectangle, destination As wGL_Rectangle
+        Dim Source As wGL_Rectangle, destination As wGL_Rectangle
     
-        source.X1 = .S0
-        source.Y1 = .T0
-        source.X2 = .S1
-        source.Y2 = .T1
+        Source.X1 = .S0
+        Source.Y1 = .T0
+        Source.X2 = .S1
+        Source.Y2 = .T1
         destination.X1 = X
         destination.Y1 = Y
         destination.X2 = X + .pixelWidth
         destination.Y2 = Y + .pixelHeight
         
-        Call Draw(destination, source, Z, Angle, color, .fileNum, Alpha)
+        Call Draw(destination, Source, Z, Angle, color, .fileNum, Alpha)
  
     End With
 
 End Sub
 
-Sub DrawGrhIndex(ByVal grhIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal Center As Byte, Optional ByVal color As Long = -1, Optional ByVal Angle As Integer = 0)
+Sub DrawGrhIndex(ByVal GrhIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal Center As Byte, Optional ByVal color As Long = -1, Optional ByVal Angle As Integer = 0)
 
-    With GrhData(grhIndex)
+    With GrhData(GrhIndex)
         'Center Grh over X,Y pos
         If Center Then
             If .TileWidth <> 1 Then
@@ -1323,18 +1292,18 @@ Sub DrawGrhIndex(ByVal grhIndex As Integer, ByVal X As Integer, ByVal Y As Integ
             End If
         End If
                     
-        Dim source As wGL_Rectangle, destination As wGL_Rectangle
+        Dim Source As wGL_Rectangle, destination As wGL_Rectangle
     
-        source.X1 = .S0
-        source.Y1 = .T0
-        source.X2 = .S1
-        source.Y2 = .T1
+        Source.X1 = .S0
+        Source.Y1 = .T0
+        Source.X2 = .S1
+        Source.Y2 = .T1
         destination.X1 = X
         destination.Y1 = Y
         destination.X2 = X + .pixelWidth
         destination.Y2 = Y + .pixelHeight
         
-        Call Draw(destination, source, Z, Angle, color, .fileNum, False)
+        Call Draw(destination, Source, Z, Angle, color, .fileNum, False)
  
     End With
   
@@ -1630,10 +1599,10 @@ Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                     
                     Call wGL_Graphic.Use_Uniform(&H0, False, g_Post_Effect_Uniform, 1)
     
-                    Dim destination As wGL_Rectangle, source As wGL_Rectangle
+                    Dim destination As wGL_Rectangle, Source As wGL_Rectangle
                     destination.X1 = 0#: destination.X2 = frmMain.picMain.ScaleWidth: destination.Y1 = 0#: destination.Y2 = frmMain.picMain.ScaleHeight
-                    source.X1 = 0#: source.X2 = 1#: source.Y1 = 0#: source.Y2 = 1#
-                    Call wGL_Graphic_Renderer.Draw(destination, source, 0#, 0#, -1, g_Post_Effect_Material, g_Post_Effect_Technique)
+                    Source.X1 = 0#: Source.X2 = 1#: Source.Y1 = 0#: Source.Y2 = 1#
+                    Call wGL_Graphic_Renderer.Draw(destination, Source, 0#, 0#, -1, g_Post_Effect_Material, g_Post_Effect_Technique)
                         
                     Call wGL_Graphic_Renderer.Flush
 
@@ -1788,26 +1757,26 @@ On Error GoTo ErrHandler
         
         If Not .invisible Then
             'Draw Body
-            If .Body.Walk(.Heading).grhIndex Then _
+            If .Body.Walk(.Heading).GrhIndex Then _
                 Call DrawGrh(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 2), 1, 1, , 0, , True)
             
             'Draw Head
-            If .Head.Head(.Heading).grhIndex Or .NpcNumber > 0 Then
-                If .Head.Head(.Heading).grhIndex Then
+            If .Head.Head(.Heading).GrhIndex Or .NpcNumber > 0 Then
+                If .Head.Head(.Heading).GrhIndex Then
                     Call DrawGrh(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, GetDepth(3, .Pos.X, .Pos.Y, 3), 1, 0, , , , True)
                 End If
                 
                 'Draw Helmet
-                If .Casco.Head(.Heading).grhIndex Then
+                If .Casco.Head(.Heading).GrhIndex Then
                     Call DrawGrh(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, GetDepth(3, .Pos.X, .Pos.Y, 4), 1, 0, , , , True)
                 End If
                 
                 'Draw Weapon
-                If .Arma.WeaponWalk(.Heading).grhIndex Then _
+                If .Arma.WeaponWalk(.Heading).GrhIndex Then _
                     Call DrawGrh(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 6), 1, 1, , 0, , True)
                 
                 'Draw Shield
-                If .Escudo.ShieldWalk(.Heading).grhIndex Then _
+                If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
                     Call DrawGrh(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 5), 1, 1, , 0, , True)
                 
                 Dim fuente As tFuente
@@ -1867,13 +1836,13 @@ On Error GoTo ErrHandler
        ' End If
         'Draw FX
         For I = 0 To .LastFx
-            If .fX(I).FxIndex <> 0 Then
+            If .Fx(I).FxIndex <> 0 Then
                 LastIndex = I
-                Call DrawGrh(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, GetDepth(3, .Pos.X, .Pos.Y, 7), 1, 1, , , , True)
+                Call DrawGrh(.Fx(I).FxGrh, PixelOffsetX + FxData(.Fx(I).FxIndex).OffsetX, PixelOffsetY + FxData(.Fx(I).FxIndex).OffsetY, GetDepth(3, .Pos.X, .Pos.Y, 7), 1, 1, , , , True)
 
                 'Check if animation is over
-                If .fX(I).FxGrh.Started = 0 Then _
-                    .fX(I).FxIndex = 0
+                If .Fx(I).FxGrh.Started = 0 Then _
+                    .Fx(I).FxIndex = 0
             End If
         Next I
         
@@ -1901,24 +1870,24 @@ End Sub
 Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal PixelOffsetY As Integer, ByVal TilePixelHeight As Integer) As Integer
 
     With charlist(CharIndex)
-        If .Head.Head(.Heading).grhIndex Or .NpcNumber > 0 Then
-            If .Head.Head(.Heading).grhIndex Then
+        If .Head.Head(.Heading).GrhIndex Or .NpcNumber > 0 Then
+            If .Head.Head(.Heading).GrhIndex Then
                 ' Set the offset for the chat overhead
-                With GrhData(.Head.Head(.Heading).grhIndex)
+                With GrhData(.Head.Head(.Heading).GrhIndex)
                     GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
                 End With
             Else
                 ' If the user has no head, then we set the text offset chat overhead to be based on the body size.
-                With GrhData(.Body.Walk(.Heading).grhIndex)
+                With GrhData(.Body.Walk(.Heading).GrhIndex)
                     GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
                 End With
             End If
         End If
-        If .Casco.Head(.Heading).grhIndex Then
+        If .Casco.Head(.Heading).GrhIndex Then
             ' If the user has a helmet, then we set the text offset based on it's size instead of the head size.
             ' This is new starting from the wGL implementation, so if the users don't like this approach then we can remove
             ' the next 3 lines
-            With GrhData(.Casco.Head(.Heading).grhIndex)
+            With GrhData(.Casco.Head(.Heading).GrhIndex)
                 GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y + OFFSET_HEAD) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
             End With
         End If
@@ -1927,7 +1896,7 @@ Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal Pixe
 End Function
 
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -1941,10 +1910,10 @@ On Error GoTo ErrHandler
     
     With charlist(CharIndex)
         If slot = 255 Then
-            If fX = 0 Then Exit Sub
+            If Fx = 0 Then Exit Sub
             
             For I = 1 To .LastFx
-                If .fX(I).FxIndex = 0 Then
+                If .Fx(I).FxIndex = 0 Then
                     MyIndex = I
                     Exit For
                 End If
@@ -1962,12 +1931,12 @@ On Error GoTo ErrHandler
             MyIndex = slot
         End If
         
-        .fX(MyIndex).FxIndex = fX
+        .Fx(MyIndex).FxIndex = Fx
         
-        If .fX(MyIndex).FxIndex > 0 Then
-            Call InitGrh(.fX(MyIndex).FxGrh, FxData(fX).Animacion)
+        If .Fx(MyIndex).FxIndex > 0 Then
+            Call InitGrh(.Fx(MyIndex).FxGrh, FxData(Fx).Animacion)
         
-            .fX(MyIndex).FxGrh.Loops = Loops
+            .Fx(MyIndex).FxGrh.Loops = Loops
         End If
     End With
   
@@ -1977,7 +1946,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetCharacterFx de TileEngine.bas")
 End Sub
 
-Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer)
+Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal Loops As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -1986,10 +1955,10 @@ Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, B
 On Error GoTo ErrHandler
   
     With charlist(CharIndex)
-        .glowFxIndex = fX
+        .glowFxIndex = Fx
         
         If .glowFxIndex > 0 Then
-            Call InitGrh(.glowfX, FxData(fX).Animacion)
+            Call InitGrh(.glowfX, FxData(Fx).Animacion)
         
             .glowfX.Loops = Loops
         End If
@@ -2006,11 +1975,11 @@ On Error GoTo ErrHandler
   
     Dim InfoHead As INFOHEADER
     
-    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".BMP", InfoHead) Then
-        Call Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, GetImageFromNum)
+    If Get_InfoHeader(App.path & "\" & GFX_PATH & "\", fileNum & ".BMP", InfoHead) Then
+        Call Extract_File(App.path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
     Else
-        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".PNG", InfoHead) Then
-            Call Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, GetImageFromNum)
+        If Get_InfoHeader(App.path & "\" & GFX_PATH & "\", fileNum & ".PNG", InfoHead) Then
+            Call Extract_File(App.path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
         Else
             GoTo ErrHandler
         End If
@@ -2106,15 +2075,15 @@ Public Sub DrawRain()
     Animation = timerEngine
     
     ' Temporally like everything else :P
-    Dim destination As wGL_Rectangle, source As wGL_Rectangle
+    Dim destination As wGL_Rectangle, Source As wGL_Rectangle
     destination.X1 = 0: destination.Y1 = 0: destination.X2 = frmMain.picMain.ScaleWidth: destination.Y2 = frmMain.picMain.ScaleHeight
-    source.X1 = 0#: source.Y1 = 1 + Animation: source.X2 = 1#: source.Y2 = Animation
+    Source.X1 = 0#: Source.Y1 = 1 + Animation: Source.X2 = 1#: Source.Y2 = Animation
 
-    Call wGL_Graphic_Renderer.Draw(destination, source, 0#, 0#, -1, g_Rain_Material, g_Technique_1)
+    Call wGL_Graphic_Renderer.Draw(destination, Source, 0#, 0#, -1, g_Rain_Material, g_Technique_1)
     
 End Sub
 
-Public Sub Draw(ByRef destination As wGL_Rectangle, ByRef source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
+Public Sub Draw(ByRef destination As wGL_Rectangle, ByRef Source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
  
     If (g_Material(Graphic) = 0) Then
         g_Material(Graphic) = wGL_Graphic_Renderer.Create_Material
@@ -2123,9 +2092,9 @@ Public Sub Draw(ByRef destination As wGL_Rectangle, ByRef source As wGL_Rectangl
     End If
     
     If (Alpha) Then
-        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_2)
+        Call wGL_Graphic_Renderer.Draw(destination, Source, Depth, Angle, color, g_Material(Graphic), g_Technique_2)
     Else
-        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_1)
+        Call wGL_Graphic_Renderer.Draw(destination, Source, Depth, Angle, color, g_Material(Graphic), g_Technique_1)
     End If
     
 End Sub
@@ -2140,11 +2109,11 @@ Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX A
         ' Try to calculate the best width and height using all four direction of the entity's body
         If (.iBody <> 0) Then
             For I = 1 To 4
-                If (GrhData(.Body.Walk(I).grhIndex).TileWidth > RangeX) Then
-                    RangeX = GrhData(.Body.Walk(I).grhIndex).TileWidth
+                If (GrhData(.Body.Walk(I).GrhIndex).TileWidth > RangeX) Then
+                    RangeX = GrhData(.Body.Walk(I).GrhIndex).TileWidth
                 End If
-                If (GrhData(.Body.Walk(I).grhIndex).TileHeight > RangeY) Then
-                    RangeY = GrhData(.Body.Walk(I).grhIndex).TileHeight
+                If (GrhData(.Body.Walk(I).GrhIndex).TileHeight > RangeY) Then
+                    RangeY = GrhData(.Body.Walk(I).GrhIndex).TileHeight
                 End If
             Next I
         End If
@@ -2153,13 +2122,13 @@ Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX A
         If (.iHead <> 0) Then
 
             For I = 1 To 4
-                If (GrhData(.Head.Head(I).grhIndex).TileWidth > RangeX) Then
-                    RangeX = GrhData(.Head.Head(I).grhIndex).TileWidth
+                If (GrhData(.Head.Head(I).GrhIndex).TileWidth > RangeX) Then
+                    RangeX = GrhData(.Head.Head(I).GrhIndex).TileWidth
                 End If
             Next I
             For I = 1 To 4
-                If (GrhData(.Head.Head(I).grhIndex).TileHeight > BestRange) Then
-                    BestRange = GrhData(.Head.Head(I).grhIndex).TileHeight
+                If (GrhData(.Head.Head(I).GrhIndex).TileHeight > BestRange) Then
+                    BestRange = GrhData(.Head.Head(I).GrhIndex).TileHeight
                 End If
             Next I
 
@@ -2238,15 +2207,15 @@ On Error GoTo ErrHandler
                    End If
 
                     'Erase OBJs
-                    If (.ObjGrh.grhIndex > 0) Then
+                    If (.ObjGrh.GrhIndex > 0) Then
 
-                        With GrhData(.ObjGrh.grhIndex)
+                        With GrhData(.ObjGrh.GrhIndex)
 
                             Call g_Swarm.Remove(4, -1, loopX, loopY, .TileWidth, .TileHeight)
 
                         End With
 
-                        .ObjGrh.grhIndex = 0
+                        .ObjGrh.GrhIndex = 0
                     End If
 
                 End With

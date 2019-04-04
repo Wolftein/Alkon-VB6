@@ -1,7 +1,10 @@
 Attribute VB_Name = "mod_Configuration"
-
-
 Option Explicit
+
+Public Const GFX_PATH As String = "\Graficos\"
+Public Const SND_PATH As String = "\Wav\"
+Public Const MSC_PATH As String = "\MP3\"
+Public Const MAP_PATH As String = "\Mapas\"
 
 Private Const INIT_PATH As String = "\INIT\"
 
@@ -44,6 +47,7 @@ Private Const INIT_PATH As String = "\INIT\"
     End Type
     
     Public Type tExtraConfig
+        Name As String
         bRightClickEnabled As Boolean   'rightClickActivated
         bAskForResolutionChange As Boolean
     End Type
@@ -114,7 +118,8 @@ ErrHandler:
     
     Private Sub LoadExtrasConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
-    
+        GameConfig.Extras.Name = iniMan.GetValueString("Extras", "Name", vbNullString)
+
         GameConfig.Extras.bRightClickEnabled = iniMan.GetValueBoolean("Extras", "RightClickEnabled", True)
         GameConfig.Extras.bAskForResolutionChange = iniMan.GetValueBoolean("Extras", "AskForResolutionChange", True)
         
@@ -185,6 +190,8 @@ ErrHandler:
     Private Sub SaveExtrasConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
         
+        
+        Call iniMan.ChangeValue("Extras", "Name", GameConfig.Extras.Name)
         Call iniMan.ChangeValue("Extras", "RightClickEnabled", BooleanToNumber(GameConfig.Extras.bRightClickEnabled))
         Call iniMan.ChangeValue("Extras", "AskForResolutionChange", BooleanToNumber(GameConfig.Extras.bAskForResolutionChange))
         

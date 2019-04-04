@@ -106,6 +106,7 @@ Public Const SND_LLUVIAOUTEND As String = "lluviaoutend.wav"
 Public Const INT_MACRO_HECHIS As Integer = 2788
 Public Const INT_MACRO_TRABAJO As Integer = 900
 
+Public Const INT_ACTION As Integer = 1000
 Public Const INT_ATTACK As Integer = 1500
 Public Const INT_ARROWS As Integer = 1400
 Public Const INT_CAST_SPELL As Integer = 1400
@@ -114,7 +115,7 @@ Public Const INT_WORK As Integer = 700
 Public Const INT_USEITEMU As Integer = 450
 Public Const INT_USEITEMDCK As Integer = 125
 Public Const INT_SENTRPU As Integer = 2000
-Public Const INT_PER_CONNECTION As Integer = 5600
+Public Const INT_MEDITATE As Integer = 750
 
 Public MacroStation As Byte
 Public MacroBltIndex As Integer
@@ -229,9 +230,6 @@ Public Const bBrazoDerecho = 4
 Public Const bBrazoIzquierdo = 5
 Public Const bTorso = 6
 
-Public Const PrimerBodyBarco = 84
-Public Const UltimoBodyBarco = 87
-
 Public NumEscudosAnims As Integer
 
 Public ArmasHerrero() As tItemsConstruibles
@@ -254,8 +252,6 @@ Public UserQuestInventory(1 To MAX_QUESTINVENTORY_SLOTS) As Inventory
 
 Public TradingUserName As String
 
-Public Tips() As String * 255
-
 Public LastNpcSummoned As Byte
 Public iLastBet As Integer
 
@@ -270,7 +266,6 @@ End Enum
 'Objetos
 Public Const MAX_INVENTORY_OBJS As Integer = 10000
 Public Const MAX_INVENTORY_SLOTS As Byte = 30
-Public Const MAX_NORMAL_INVENTORY_SLOTS As Byte = 20
 Public Const MAX_NPC_INVENTORY_SLOTS As Byte = 20
 Public Const MAXHECHI As Byte = 35
 
@@ -393,11 +388,6 @@ Public Enum eObjType
     otArbolElfico = 36
     otMochilas = 37
     otCualquiera = 1000
-End Enum
-
-Public Enum eMochilas
-    Mediana = 1
-    GRANDE = 2
 End Enum
 
 Public MaxInventorySlots As Byte
@@ -692,13 +682,13 @@ End Enum
 Type Inventory
     ObjIndex As Integer
     Name As String
-    grhIndex As Integer
+    GrhIndex As Integer
     '[Alejo]: tipo de datos ahora es Long
     Amount As Long
     '[/Alejo]
     Equipped As Byte
     Valor As Single
-    OBJType As Integer
+    ObjType As Integer
     MaxDef As Integer
     MinDef As Integer 'Budi
     MaxHit As Integer
@@ -710,10 +700,10 @@ End Type
 Type NpCinV
     ObjIndex As Integer
     Name As String
-    grhIndex As Integer
+    GrhIndex As Integer
     Amount As Integer
     Valor As Single
-    OBJType As Integer
+    ObjType As Integer
     MaxDef As Integer
     MinDef As Integer
     MaxHit As Integer
@@ -757,7 +747,7 @@ Type tItemsConstruibles
     Name As String
     ObjIndex As Integer
     StationRecipeIndex As Integer
-    grhIndex As Integer
+    GrhIndex As Integer
     CraftItem() As tCraftItem
 End Type
 
@@ -799,7 +789,7 @@ Public UserMasteryPoints As Integer
 Public UserReputacion As tReputacion
 Public UserEstadisticas As tEstadisticasUsu
 Public UserDescansar As Boolean
-Public tipf As String
+
 Public PrimeraVez As Boolean
 Public bShowTutorial As Boolean
 
@@ -976,20 +966,19 @@ Public Declare Function WritePrivateProfileString Lib "kernel32" Alias "WritePri
 Public Declare Function GetPrivateProfileString Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
-Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
-Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetAsyncKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
 'Para ejecutar el browser y programas externos
 Public Const SW_SHOWNORMAL As Long = 1
-Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hWnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
+Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hwnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
 
 'Cambio de resolución
-Public Declare Function SHMessageBoxCheck Lib "shlwapi" Alias "#185" (ByVal hWnd As Long, ByVal lpszText As String, ByVal lpszTitle As String, ByVal dwType As VbMsgBoxStyle, ByVal iDefault As Long, ByVal lpszId As String) As Long
 
-Public Declare Function SetTimer Lib "user32" (ByVal hWnd As Long, ByVal nIDEvent As Long, ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
-Public Declare Function KillTimer Lib "user32" (ByVal hWnd As Long, ByVal nIDEvent As Long) As Long
+Public Declare Function SetTimer Lib "User32" (ByVal hwnd As Long, ByVal nIDEvent As Long, ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
+Public Declare Function KillTimer Lib "User32" (ByVal hwnd As Long, ByVal nIDEvent As Long) As Long
 
 'Lista de cabezas
 Public Type tIndiceCabeza
@@ -1145,6 +1134,14 @@ Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
 'Right click
 Public rightClickActivated As Boolean
 
+Public Type tCabecera 'Cabecera de los con
+    Desc As String * 255
+    CRC As Long
+    MagicWord As Long
+End Type
+Public MiCabecera As tCabecera
+
+Public ChatRoom() As clsChatRoom
 
 'GDI->WGL
 Public Type RECT
@@ -1154,7 +1151,7 @@ Public Type RECT
     Bottom As Long
 End Type
 
-Public Declare Function InvalidateRect Lib "user32" (ByVal hWnd As Long, lpRect As RECT, ByVal bErase As Long) As Long
-Public Declare Function GetClientRect Lib "user32" (ByVal hWnd As Long, lpRect As RECT) As Long
+Public Declare Function InvalidateRect Lib "User32" (ByVal hwnd As Long, lpRect As RECT, ByVal bErase As Long) As Long
+Public Declare Function GetClientRect Lib "User32" (ByVal hwnd As Long, lpRect As RECT) As Long
 
 

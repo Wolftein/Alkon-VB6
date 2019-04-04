@@ -55,7 +55,7 @@ Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 On Error GoTo ErrHandler
   
     With frmAccount
-        .picPj(nCharSlot - 1).Cls
+        .picPJ(nCharSlot - 1).Cls
         .lblInfoChar(nCharSlot - 1).Caption = vbNullString
     End With
   
@@ -210,9 +210,7 @@ On Error GoTo ErrHandler
     
     Call frmConnect.CheckServers
     
-    frmMain.Socket1.HostName = IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp)
-    frmMain.Socket1.RemotePort = IIf(nPort > 0, nPort, CurServerPort)
-    frmMain.Socket1.Connect
+    frmMain.Winsock1.Connect IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort)
   
   Exit Sub
   

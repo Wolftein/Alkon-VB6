@@ -963,7 +963,7 @@ On Error GoTo ErrHandler
     For I = LBound(mDevice) To UBound(mDevice) - 1
         mDevice(I) = wGL_Graphic.Create_Device_From_Display(picHead(I).hwnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
     Next I
-     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPj.hwnd, picPj.ScaleWidth, picPj.ScaleHeight)
+     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPJ.hwnd, picPJ.ScaleWidth, picPJ.ScaleHeight)
 
   Exit Sub
   
@@ -1146,7 +1146,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DirPJ_Click de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     ClearLabel
 End Sub
 
@@ -1197,13 +1197,10 @@ On Error GoTo ErrHandler
     
     If Not CheckData Then Exit Sub
 
-    frmMain.Socket1.HostName = CurServerIp
-    frmMain.Socket1.RemotePort = CurServerPort
-
     EstadoLogin = E_MODO.CrearNuevoPj
     bShowTutorial = True
     
-    If Not frmMain.Socket1.Connected Then
+    If frmMain.Winsock1.State <> sckConnected Then
         MsgBox "Error: Se ha perdido la conexion con el server."
         Call CerrarVentana
     Else
@@ -1216,91 +1213,91 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrear_Click de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub imgEspecialidad_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgEspecialidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEspecialidad)
 End Sub
 
-Private Sub imgNombre_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
 End Sub
 
-Private Sub imgAtributos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgAtributos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAtributos)
 End Sub
 
-Private Sub imgD_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgD_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieD)
 End Sub
 
-Private Sub imgM_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgM_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieM)
 End Sub
 
-Private Sub imgF_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgF_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieF)
 End Sub
 
-Private Sub imgFuerza_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgFuerza_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieFuerza)
 End Sub
 
-Private Sub imgAgilidad_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgAgilidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAgilidad)
 End Sub
 
-Private Sub imgInteligencia_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgInteligencia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieInteligencia)
 End Sub
 
-Private Sub imgCarisma_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgCarisma_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieCarisma)
 End Sub
 
-Private Sub imgConstitucion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgConstitucion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieConstitucion)
 End Sub
 
-Private Sub imgArcos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgArcos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieArcos)
 End Sub
 
-Private Sub imgArmas_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgArmas_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieArmas)
 End Sub
 
-Private Sub imgEscudos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgEscudos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEscudos)
 End Sub
 
-Private Sub imgEvasion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgEvasion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEvasion)
 End Sub
 
-Private Sub imgMagia_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgMagia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieMagia)
 End Sub
 
-Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieVida)
 End Sub
 
-Private Sub imgPuebloOrigen_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgPuebloOrigen_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.iePuebloOrigen)
 End Sub
 
-Private Sub imgRaza_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgRaza_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieRaza)
 End Sub
 
-Private Sub imgClase_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgClase_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieClase)
 End Sub
 
-Private Sub imgGenero_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgGenero_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieGenero)
 End Sub
 
-Private Sub imgalineacion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgalineacion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAlineacion)
 End Sub
 
@@ -1319,10 +1316,8 @@ On Error GoTo ErrHandler
     bShowTutorial = False
     
     ' Disconnect before going back.
-    If frmMain.Socket1.Connected Then
-        Call frmMain.Socket1.Disconnect
-    End If
-
+     Call frmMain.Winsock1.Close
+     
     Unload Me
 #If Account = 1 Then
     frmAccount.Visible = True
@@ -1438,7 +1433,7 @@ Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
 On Error GoTo ErrHandler
   
     Dim Grh As Integer
-    Grh = HeadData(Head).Head(Dir).grhIndex
+    Grh = HeadData(Head).Head(Dir).GrhIndex
 
     Call wGL_Graphic.Use_Device(mDevice(PicIndex))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
@@ -1458,8 +1453,8 @@ End Sub
 Private Sub tAnimacion_Timer()
 
     Dim Grh As Long
-    Dim x As Long
-    Dim y As Long
+    Dim X As Long
+    Dim Y As Long
     Static Frame As Byte
     
     If currentGrh = 0 Or UserHead = 0 Then Exit Sub
@@ -1476,22 +1471,22 @@ Private Sub tAnimacion_Timer()
         
     Call wGL_Graphic.Use_Device(mDevice(3))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, picPj.ScaleWidth, picPj.ScaleHeight)
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, picPJ.ScaleWidth, picPJ.ScaleHeight)
 
 
     Grh = GrhData(currentGrh).Frames(Frame)
                 
-    x = picPj.Width / 2 - GrhData(Grh).pixelWidth / 2
-    y = (picPj.Height - GrhData(Grh).pixelHeight)
+    X = picPJ.Width / 2 - GrhData(Grh).pixelWidth / 2
+    Y = (picPJ.Height - GrhData(Grh).pixelHeight)
         
-    Call Mod_TileEngine.DrawGrhIndex(Grh, x, y, 0#, 0)
+    Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, 0#, 0)
                     
-    Grh = HeadData(UserHead).Head(Dir).grhIndex
+    Grh = HeadData(UserHead).Head(Dir).GrhIndex
             
-    x = picPj.Width / 2 - GrhData(Grh).pixelWidth / 2
-    y = y + BodyData(UserBody).HeadOffset.y - 5
+    X = picPJ.Width / 2 - GrhData(Grh).pixelWidth / 2
+    Y = Y + BodyData(UserBody).HeadOffset.Y - 5
         
-    Call Mod_TileEngine.DrawGrhIndex(Grh, x, y, 0#, 0)
+    Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, 0#, 0)
         
     Call wGL_Graphic_Renderer.Flush
 
@@ -1584,7 +1579,7 @@ On Error GoTo ErrHandler
         Line1(LineIndex).Visible = bVisible
     Next LineIndex
 
-    currentGrh = BodyData(UserBody).Walk(Dir).grhIndex
+    currentGrh = BodyData(UserBody).Walk(Dir).GrhIndex
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
   
@@ -1722,7 +1717,7 @@ On Error GoTo ErrHandler
     
     CheckDir = Dir
     
-    currentGrh = BodyData(UserBody).Walk(Dir).grhIndex
+    currentGrh = BodyData(UserBody).Walk(Dir).GrhIndex
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
 
@@ -1780,7 +1775,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearLabel de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub txtNombre_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub txtNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
   
 End Sub

@@ -65,7 +65,7 @@ Private Type Timer
 End Type
 
 'Timers
-Dim Timer(1 To CANTIDADTIMERS) As Timer
+Dim Timer(0 To CANTIDADTIMERS) As Timer
 
 ''
 ' Timer´s Index.
@@ -78,6 +78,7 @@ Dim Timer(1 To CANTIDADTIMERS) As Timer
 ' @param CastSpell              Controls the casting of spells.
 ' @param Arrows                 Controls the shooting of arrows.
 Public Enum TimersIndex
+    Action = 0
     Attack = 1
     Work = 2
     UseItemWithU = 3
@@ -86,6 +87,7 @@ Public Enum TimersIndex
     CastSpell = 6
     Arrows = 7
     CastAttack = 8
+    Meditate = 9
 End Enum
 
 
@@ -112,14 +114,14 @@ Public Sub SetInterval(ByVal TimerIndex As TimersIndex, ByVal Interval As Long)
 '*************************************************
 On Error GoTo ErrHandler
   
-    If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
+    If TimerIndex < 0 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Interval = Interval
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetInterval de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetInterval de MainTimer.cls")
 End Sub
 
 ''
@@ -137,14 +139,14 @@ Public Function GetInterval(ByVal TimerIndex As TimersIndex) As Long
 '*************************************************
 On Error GoTo ErrHandler
   
-    If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Function
+    If TimerIndex < 0 Or TimerIndex > CANTIDADTIMERS Then Exit Function
     
     GetInterval = Timer(TimerIndex).Interval
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetInterval de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetInterval de MainTimer.cls")
 End Function
 
 ''
@@ -163,7 +165,7 @@ Public Sub Start(ByVal TimerIndex As TimersIndex)
 '*************************************************
 On Error GoTo ErrHandler
   
-    If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
+    If TimerIndex < 0 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Run = True 'We allow the Timer to run.
     
@@ -172,7 +174,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Start de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Start de MainTimer.cls")
 End Sub
 
 ''
@@ -193,7 +195,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsEnabled de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsEnabled de MainTimer.cls")
 End Function
 
 ''
@@ -210,7 +212,7 @@ Public Sub Continue(ByVal TimerIndex As TimersIndex)
 '*************************************************
 On Error GoTo ErrHandler
   
-    If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
+    If TimerIndex < 0 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Run = True 'We allow the Timer to run.
     
@@ -220,7 +222,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Continue de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Continue de MainTimer.cls")
 End Sub
 
 ''
@@ -237,7 +239,7 @@ Public Sub Pause(ByVal TimerIndex As TimersIndex)
 '*************************************************
 On Error GoTo ErrHandler
   
-    If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
+    If TimerIndex < 0 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Run = False 'Don´t allow the timer to run.
     
@@ -246,7 +248,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Pause de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Pause de MainTimer.cls")
 End Sub
 
 ''
@@ -267,7 +269,7 @@ Public Function Check(ByVal TimerIndex As TimersIndex, Optional Restart As Boole
 '*************************************************
 On Error GoTo ErrHandler
   
-    If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Function
+    If TimerIndex < 0 Or TimerIndex > CANTIDADTIMERS Then Exit Function
     
     If Not Timer(TimerIndex).Run Then Exit Function 'If we weren´t allowed to run, exit function
     
@@ -289,7 +291,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Check de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Check de MainTimer.cls")
 End Function
 
 ''
@@ -309,7 +311,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetElapsedTime de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetElapsedTime de MainTimer.cls")
 End Function
 
 ''
@@ -325,12 +327,12 @@ Public Sub Restart(ByVal TimerIndex As TimersIndex)
 '*************************************************
 On Error GoTo ErrHandler
   
-    If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
+    If TimerIndex < 0 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).StartTick = GetTickCount
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Restart de MainTimer.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Restart de MainTimer.cls")
 End Sub

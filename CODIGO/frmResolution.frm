@@ -118,8 +118,8 @@ Private Sub SetOption(ByVal bFullScreen As Boolean)
 'On Error GoTo ErrHandler
   
     If checked Then
-        Config_Inicio.CheckedResolution = True ' Next time client will not check resolution.
-        Config_Inicio.SavedResolution = bFullScreen
+        GameConfig.Extras.bAskForResolutionChange = False ' Next time client will not check resolution.
+        GameConfig.Graphics.bUseFullScreen = bFullScreen
     End If
     
     Me.Visible = False

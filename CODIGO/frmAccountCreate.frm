@@ -151,7 +151,7 @@ Private cCloseButton As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub imgClose_Click()
-    Call frmMain.Socket1.Disconnect
+    Call frmMain.Winsock1.Close
 On Error GoTo ErrHandler
   
     Unload Me

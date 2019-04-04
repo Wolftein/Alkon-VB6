@@ -110,7 +110,7 @@ On Error GoTo ErrHandler
   
         If txtNewPassword(0).text = txtNewPassword(1).text Then
             ' Inverval per connection.
-            If Not IntervalAllowConnection(Me, "imgAceptar_Click") Then Exit Sub
+            If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
             
             With Acc_Data
                 ' Prepare data.

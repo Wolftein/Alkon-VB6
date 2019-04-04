@@ -91,7 +91,7 @@ Public Sub cmdRecover_Click()
 
 On Error GoTo ErrHandler
   
-If Not IntervalAllowConnection(Me, "cmdRecover_Click") Then Exit Sub
+If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
 
 If Trim(frmAccountRecover.txtName.text) = "" Or Trim(frmAccountRecover.txtToken.text) = "" Then
     Call MsgBox("Los campos Cuenta y Token no pueden estar vacíos")

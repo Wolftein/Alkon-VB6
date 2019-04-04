@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -22,22 +21,6 @@ Begin VB.Form frmConnect
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
-   Begin VB.CommandButton Command1 
-      Caption         =   "Command1"
-      Height          =   315
-      Left            =   9600
-      TabIndex        =   6
-      Top             =   960
-      Visible         =   0   'False
-      Width           =   735
-   End
-   Begin MSWinsockLib.Winsock wskPortDownloader 
-      Left            =   1200
-      Top             =   480
-      _ExtentX        =   741
-      _ExtentY        =   741
-      _Version        =   393216
-   End
    Begin VB.TextBox txtPasswd 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -126,30 +109,6 @@ Begin VB.Form frmConnect
       Visible         =   0   'False
       Width           =   2445
    End
-   Begin VB.PictureBox WebAuxiliar 
-      Height          =   360
-      Left            =   960
-      ScaleHeight     =   300
-      ScaleWidth      =   270
-      TabIndex        =   5
-      Top             =   0
-      Visible         =   0   'False
-      Width           =   330
-   End
-   Begin MSWinsockLib.Winsock wskDownload 
-      Left            =   0
-      Top             =   480
-      _ExtentX        =   741
-      _ExtentY        =   741
-      _Version        =   393216
-   End
-   Begin VB.Image Image1 
-      Height          =   735
-      Left            =   3960
-      MousePointer    =   4  'Icon
-      Top             =   8160
-      Width           =   4095
-   End
    Begin VB.Image imgTeclas 
       Height          =   375
       Left            =   9840
@@ -191,7 +150,7 @@ Begin VB.Form frmConnect
    End
    Begin VB.Image imgReglamento 
       Height          =   525
-      Left            =   480
+      Left            =   360
       Top             =   4320
       Visible         =   0   'False
       Width           =   2070
@@ -305,10 +264,6 @@ Public GettingPort As Boolean
 Public sPuertoActual As String
 Public LastButtonPressed As clsGraphicalButton
 
-Private Sub Command1_Click()
-    frmQuestActive.Show
-End Sub
-
 Private Sub Form_Activate()
     'On Error Resume Next
 On Error GoTo ErrHandler
@@ -324,8 +279,12 @@ On Error GoTo ErrHandler
         End If
     End If
     
-    Call txtNombre.SetFocus
-  
+    If (GameConfig.Extras.Name <> vbNullString) Then
+        Call txtPasswd.SetFocus
+    Else
+        Call txtNombre.SetFocus
+    End If
+    
   Exit Sub
   
 ErrHandler:
@@ -474,7 +433,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmConnect.frm")
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -504,7 +463,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckServers de frmConnect.frm")
 End Sub
-
 
 'Private Sub imgBorrarPj_Click()
 
@@ -556,7 +514,7 @@ On Error GoTo ErrHandler
         modAccount.Acc_Data.Acc_Char(I) = EMPTY_CHAR_DATA
     Next I
     
-    If Not IntervalAllowConnection(Me, "imgConectarse_Click") Then Exit Sub
+    If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
     
     #If Account = 1 Then
         Call modAccount.Set_Acc_Data_To_Login
@@ -564,16 +522,14 @@ On Error GoTo ErrHandler
         Call modAccount.Prepare_And_Connect(E_MODO.AccountLogin)
     #Else
         Call CheckServers
-
-        If frmMain.Socket1.Connected Then
-            frmMain.Socket1.Disconnect
-            frmMain.Socket1.Cleanup
-            DoEvents
-        End If
-
+        
+        Call frmMain.Winsock1.Close
+        
         'update user info
         UserName = txtNombre.text
         uName = complexNameToSimple(UserName, False)
+        
+        GameConfig.Extras.Name = uName
         
         Dim aux As String
         aux = txtPasswd.text
@@ -587,9 +543,7 @@ On Error GoTo ErrHandler
         If CheckUserData() = True Then
             EstadoLogin = Normal
             
-        frmMain.Socket1.HostName = CurServerIp
-        frmMain.Socket1.RemotePort = CurServerPort
-        frmMain.Socket1.Connect
+        frmMain.Winsock1.Connect CurServerIp, CurServerPort
 
    
         End If
@@ -604,7 +558,7 @@ ErrHandler:
 End Sub
 
 Public Sub imgCrearCuenta_Click()
-    If Not IntervalAllowConnection(Me, "imgCrearCuenta_Click") Then Exit Sub
+    If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
     
 On Error GoTo ErrHandler
   
@@ -616,16 +570,10 @@ On Error GoTo ErrHandler
     EstadoLogin = E_MODO.Dados
 #End If
 
-    If frmMain.Socket1.Connected Then
-        frmMain.Socket1.Disconnect
-        frmMain.Socket1.Cleanup
-        DoEvents
-    End If
-    frmMain.Socket1.HostName = CurServerIp
-    frmMain.Socket1.RemotePort = CurServerPort
-    frmMain.Socket1.Connect
-
-  Exit Sub
+    Call frmMain.Winsock1.Close
+    Call frmMain.Winsock1.Connect(CurServerIp, CurServerPort)
+    
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrearCuenta_Click de frmConnect.frm")
@@ -701,30 +649,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtPasswd_KeyDown de frmConnect.frm")
 End Sub
-
-Private Sub WebAuxiliar_BeforeNavigate2(ByVal pDisp As Object, URL As Variant, Flags As Variant, TargetFrameName As Variant, PostData As Variant, Headers As Variant, Cancel As Boolean)
-    
-On Error GoTo ErrHandler
-  
-    If InStr(1, URL, "3dgames") <> 0 Then
-        Call ShellExecute(hwnd, "open", URL, vbNullString, vbNullString, SW_SHOWNORMAL)
-        Cancel = True
-    End If
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WebAuxiliar_BeforeNavigate2 de frmConnect.frm")
-End Sub
-
-'Private Sub webNoticias_NavigateError(ByVal pDisp As Object, URL As Variant, Frame As Variant, StatusCode As Variant, Cancel As Boolean)
-'    If StatusCode = 500 Then webNoticias.Visible = False
-'End Sub
-
-'Private Sub webNoticias_NewWindow2(ppDisp As Object, Cancel As Boolean)
-'
-'    WebAuxiliar.RegisterAsBrowser = True
-'    Set ppDisp = WebAuxiliar.Object
-'
-'End Sub

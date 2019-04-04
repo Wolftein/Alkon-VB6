@@ -317,7 +317,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
 
     For I = LBound(modAccount.mDevice) To UBound(modAccount.mDevice)
-        modAccount.mDevice(I) = wGL_Graphic.Create_Device_From_Display(picPj(I).hWnd, picPj(I).ScaleWidth, picPj(I).ScaleHeight)
+        modAccount.mDevice(I) = wGL_Graphic.Create_Device_From_Display(picPj(I).hwnd, picPj(I).ScaleWidth, picPj(I).ScaleHeight)
     Next I
 
   Exit Sub
@@ -344,12 +344,8 @@ End Sub
 Public Sub imgBorrarPersonaje_Click()
 On Error GoTo ErrHandler
   
-    If Acc_Data.Acc_Char_Selected > 0 Then
-        If Not IntervalAllowConnection(Me, "imgBorrarPersonaje_Click") Then Exit Sub
+    If Acc_Data.Acc_Char_Selected > 0 And MainTimer.Check(TimersIndex.Action) Then
         Call frmDeleteCharValidation.Show(, Me)
- 
-        'If MsgBox("¿Eliminar el personaje seleccionado?", vbYesNo) = vbYes Then
-        'End If
     End If
   
   Exit Sub
@@ -365,7 +361,7 @@ End Sub
 Private Sub imgCrearPersonaje_Click()
 On Error GoTo ErrHandler
   
-    If Not IntervalAllowConnection(Me, "imgCrearPersonaje_Click") Then Exit Sub
+    If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
     
     Dim I As Long
     Dim bAvailableSlot As Boolean
@@ -393,7 +389,7 @@ End Sub
 
 Private Sub imgEntrarPersonaje_Click()
 On Error GoTo ErrHandler
-        Call Entrar(Me, "imgEntrarPersonaje_Click")
+        Call Entrar
   Exit Sub
   
 ErrHandler:
@@ -410,10 +406,10 @@ On Error GoTo ErrHandler
         Acc_Data.Acc_Char_Selected = Index + 1
         
         If (Last <> 0) Then
-            Call Invalidate(picPj(Last - 1).hWnd)
+            Call Invalidate(picPj(Last - 1).hwnd)
         End If
 
-        Call Invalidate(picPj(Index).hWnd)
+        Call Invalidate(picPj(Index).hwnd)
 
     End If
   
@@ -423,14 +419,12 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picPj_MouseUp de frmAccount.frm")
 End Sub
 
-Private Sub Entrar(ByVal objObject As Object, ByVal sCallbackFunction As String)
+Private Sub Entrar()
 ' G Toyz: 21/04
 
 On Error GoTo ErrHandler
 
-    If Acc_Data.Acc_Char_Selected > 0 Then
-        If Not IntervalAllowConnection(Me, sCallbackFunction) Then Exit Sub
-
+    If Acc_Data.Acc_Char_Selected > 0 And MainTimer.Check(TimersIndex.Action) Then
         ' Get user name
         UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
         uName = complexNameToSimple(UserName, False)
@@ -452,7 +446,7 @@ Private Sub picPJ_dblclick(Index As Integer)
 
 On Error GoTo ErrHandler
 
-    Call Entrar(Me, "picPJ_dblclick")
+    Call Entrar
     
 Exit Sub
 ErrHandler:

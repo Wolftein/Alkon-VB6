@@ -45,7 +45,7 @@ Private lFrameTimer As Long
 Public Function DirGraficos() As String
 On Error GoTo ErrHandler
   
-    DirGraficos = App.path & "\" & Config_Inicio.DirGraficos & "\"
+    DirGraficos = App.path & "\" & GFX_PATH & "\"
   
   Exit Function
   
@@ -56,7 +56,7 @@ End Function
 Public Function DirInterfaces() As String
 On Error GoTo ErrHandler
   
-    DirInterfaces = App.path & "\" & Config_Inicio.DirGraficos & "\Interfaces\"
+    DirInterfaces = App.path & "\" & GFX_PATH & "\Interfaces\"
   
   Exit Function
   
@@ -67,7 +67,7 @@ End Function
 Public Function DirSound() As String
 On Error GoTo ErrHandler
   
-    DirSound = App.path & "\" & Config_Inicio.DirSonidos & "\"
+    DirSound = App.path & "\" & SND_PATH & "\"
   
   Exit Function
   
@@ -78,7 +78,7 @@ End Function
 Public Function DirMidi() As String
 On Error GoTo ErrHandler
   
-    DirMidi = App.path & "\" & Config_Inicio.DirMusica & "\"
+    DirMidi = App.path & "\" & MSC_PATH & "\"
   
   Exit Function
   
@@ -89,7 +89,7 @@ End Function
 Public Function DirMapas() As String
 On Error GoTo ErrHandler
   
-    DirMapas = App.path & "\" & Config_Inicio.DirMapas & "\"
+    DirMapas = App.path & "\" & MAP_PATH & "\"
   
   Exit Function
   
@@ -461,22 +461,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddtoConsole de General.bas")
 End Sub
 
-Sub SaveGameini()
-    'Grabamos los datos del usuario en el Game.ini
-On Error GoTo ErrHandler
-  
-    Config_Inicio.Name = "BetaTester"
-    Config_Inicio.Password = "DammLamers"
-    Config_Inicio.Puerto = UserPort
-    
-    Call EscribirGameIni(Config_Inicio)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGameini de General.bas")
-End Sub
-
 Function AsciiValidos(ByRef cad As String) As Boolean
 On Error GoTo ErrHandler
   
@@ -634,8 +618,6 @@ On Error GoTo ErrHandler
   
     Connected = True
     
-    Call SaveGameini
-    
 #If SeguridadAlkon Then
     'Unprotect character creation form
     Call UnprotectForm
@@ -664,20 +646,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetConnected de General.bas")
-End Sub
-
-Sub CargarTip()
-On Error GoTo ErrHandler
-  
-    Dim N As Integer
-    N = RandomNumber(1, UBound(Tips))
-    
-    frmtip.tip.Caption = Tips(N)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarTip de General.bas")
 End Sub
 
 Sub MoveTo(ByVal Direccion As E_Heading)
@@ -891,43 +859,43 @@ On Error GoTo ErrHandler
             
             MapData(X, Y).Blocked = (ByFlags And 1)
             
-            Get handle, , MapData(X, Y).Graphic(1).grhIndex
-            InitGrh MapData(X, Y).Graphic(1), MapData(X, Y).Graphic(1).grhIndex
+            Get handle, , MapData(X, Y).Graphic(1).GrhIndex
+            InitGrh MapData(X, Y).Graphic(1), MapData(X, Y).Graphic(1).GrhIndex
                 
             'Layer 2 used?
             If ByFlags And 2 Then
-                Get handle, , MapData(X, Y).Graphic(2).grhIndex
-                InitGrh MapData(X, Y).Graphic(2), MapData(X, Y).Graphic(2).grhIndex
+                Get handle, , MapData(X, Y).Graphic(2).GrhIndex
+                InitGrh MapData(X, Y).Graphic(2), MapData(X, Y).Graphic(2).GrhIndex
               
-                With GrhData(MapData(X, Y).Graphic(2).grhIndex)
+                With GrhData(MapData(X, Y).Graphic(2).GrhIndex)
                     Call g_Swarm.Insert(1, -1, X, Y, .TileWidth, .TileHeight)
                 End With
             Else
-                MapData(X, Y).Graphic(2).grhIndex = 0
+                MapData(X, Y).Graphic(2).GrhIndex = 0
             End If
                 
             'Layer 3 used?
             If ByFlags And 4 Then
-                Get handle, , MapData(X, Y).Graphic(3).grhIndex
-                InitGrh MapData(X, Y).Graphic(3), MapData(X, Y).Graphic(3).grhIndex
+                Get handle, , MapData(X, Y).Graphic(3).GrhIndex
+                InitGrh MapData(X, Y).Graphic(3), MapData(X, Y).Graphic(3).GrhIndex
               
-                With GrhData(MapData(X, Y).Graphic(3).grhIndex)
+                With GrhData(MapData(X, Y).Graphic(3).GrhIndex)
                     Call g_Swarm.Insert(2, -1, X, Y, .TileWidth, .TileHeight)
                 End With
             Else
-                MapData(X, Y).Graphic(3).grhIndex = 0
+                MapData(X, Y).Graphic(3).GrhIndex = 0
             End If
 
             'Layer 4 used?
             If ByFlags And 8 Then
-                Get handle, , MapData(X, Y).Graphic(4).grhIndex
-                InitGrh MapData(X, Y).Graphic(4), MapData(X, Y).Graphic(4).grhIndex
+                Get handle, , MapData(X, Y).Graphic(4).GrhIndex
+                InitGrh MapData(X, Y).Graphic(4), MapData(X, Y).Graphic(4).GrhIndex
               
-                With GrhData(MapData(X, Y).Graphic(4).grhIndex)
+                With GrhData(MapData(X, Y).Graphic(4).GrhIndex)
                     Call g_Swarm.Insert(3, -1, X, Y, .TileWidth, .TileHeight)
                 End With
             Else
-                MapData(X, Y).Graphic(4).grhIndex = 0
+                MapData(X, Y).Graphic(4).GrhIndex = 0
             End If
             
             'Trigger used?
@@ -943,7 +911,7 @@ On Error GoTo ErrHandler
             End If
             
             'Erase OBJs
-            MapData(X, Y).ObjGrh.grhIndex = 0
+            MapData(X, Y).ObjGrh.GrhIndex = 0
         Next X
     Next Y
     
@@ -1165,13 +1133,6 @@ Sub Main()
 ' Compila sin ejecutar nada..
 'On Error GoTo ErrHandler
 
-    'Load config file
-    If FileExist(App.path & "\init\Inicio.con", vbNormal) Then
-        Config_Inicio = LeerGameIni()
-    Else
-        Call LoadDefaultGamePaths
-    End If
-
     ' Load the game configuration from the UserConfig.ini file
     Call LoadGameConfig
     Call LoadClientSetup
@@ -1212,7 +1173,6 @@ Sub Main()
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
     
     'MD5HushYo = "12D09100938B77FD0037C57560FA0CBD"  'We aren't using a real MD5
-    Debug.Print fMD5HushYo
 
 #Else
     MD5HushYo = "0123456789AFSdef"  'We aren't using a real MD5
@@ -1223,9 +1183,8 @@ Sub Main()
         ReDim SavedPackets(1 To 1) As tSavedPackets
     End If
     
-    frmResolution.checked = Config_Inicio.CheckedResolution
-    tipf = Config_Inicio.tip
-    
+    frmResolution.checked = Not GameConfig.Extras.bAskForResolutionChange
+
     'Init the protocol
 #If SeguridadAlkon Then
     Call ProtocolPackets.InitProtocol
@@ -1236,7 +1195,7 @@ Sub Main()
     If Not frmResolution.checked Then
         frmResolution.Show
     Else
-        Call Resolution.SetResolution(Config_Inicio.SavedResolution)
+        Call Resolution.SetResolution(GameConfig.Graphics.bUseFullScreen)
         Call StartGame
     End If
   
@@ -1259,8 +1218,6 @@ Public Sub StartGame()
     frmPres.Picture = LoadPicture(PresPath)
     frmPres.Show vbModal    'Es modal, así que se detiene la ejecución de Main hasta que se desaparece
 #End If
-
-    frmMain.Socket1.Startup
 
     frmConnect.Visible = True
     
@@ -1358,7 +1315,7 @@ On Error GoTo ErrHandler
     Call Protocol.InitFonts
     
     With frmConnect
-        .txtNombre = Config_Inicio.Name
+        .txtNombre = GameConfig.Extras.Name
         .txtNombre.SelStart = 0
         .txtNombre.SelLength = Len(.txtNombre)
     End With
@@ -1417,7 +1374,6 @@ On Error GoTo ErrHandler
     '###################
     ' ANIMACIONES EXTRAS
     Call SetInitialConfigStatusIcon(frmCargando.imgAnimaciones, False, "Animaciones")
-    Call CargarTips
     Call CargarArrayLluvia
     Call CargarAnimArmas
     Call CargarAnimEscudos
@@ -1435,7 +1391,7 @@ On Error GoTo ErrHandler
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
         'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
+    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & SND_PATH & "\", App.path & "\" & MSC_PATH & "\")
     
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
     
@@ -1492,6 +1448,7 @@ Private Sub LoadTimerIntervals()
 On Error GoTo ErrHandler
   
     
+    Call MainTimer.SetInterval(TimersIndex.Action, INT_ACTION)
     Call MainTimer.SetInterval(TimersIndex.Attack, INT_ATTACK)
     Call MainTimer.SetInterval(TimersIndex.Work, INT_WORK)
     Call MainTimer.SetInterval(TimersIndex.UseItemWithU, INT_USEITEMU)
@@ -1500,11 +1457,13 @@ On Error GoTo ErrHandler
     Call MainTimer.SetInterval(TimersIndex.CastSpell, INT_CAST_SPELL)
     Call MainTimer.SetInterval(TimersIndex.Arrows, INT_ARROWS)
     Call MainTimer.SetInterval(TimersIndex.CastAttack, INT_CAST_ATTACK)
-    
+    Call MainTimer.SetInterval(TimersIndex.Meditate, INT_MEDITATE)
+        
     frmMain.macrotrabajo.Interval = INT_MACRO_TRABAJO
     frmMain.macrotrabajo.Enabled = False
     
    'Init timers
+    Call MainTimer.Start(TimersIndex.Action)
     Call MainTimer.Start(TimersIndex.Attack)
     Call MainTimer.Start(TimersIndex.Work)
     Call MainTimer.Start(TimersIndex.UseItemWithU)
@@ -1513,6 +1472,7 @@ On Error GoTo ErrHandler
     Call MainTimer.Start(TimersIndex.CastSpell)
     Call MainTimer.Start(TimersIndex.Arrows)
     Call MainTimer.Start(TimersIndex.CastAttack)
+    Call MainTimer.Start(TimersIndex.Meditate)
 
   
   Exit Sub
@@ -1601,10 +1561,10 @@ End Function
 Function HayAgua(ByVal X As Integer, ByVal Y As Integer) As Boolean
 On Error GoTo ErrHandler
   
-    HayAgua = ((MapData(X, Y).Graphic(1).grhIndex >= 1505 And MapData(X, Y).Graphic(1).grhIndex <= 1520) Or _
-            (MapData(X, Y).Graphic(1).grhIndex >= 5665 And MapData(X, Y).Graphic(1).grhIndex <= 5680) Or _
-            (MapData(X, Y).Graphic(1).grhIndex >= 13547 And MapData(X, Y).Graphic(1).grhIndex <= 13562)) And _
-                MapData(X, Y).Graphic(2).grhIndex = 0
+    HayAgua = ((MapData(X, Y).Graphic(1).GrhIndex >= 1505 And MapData(X, Y).Graphic(1).GrhIndex <= 1520) Or _
+            (MapData(X, Y).Graphic(1).GrhIndex >= 5665 And MapData(X, Y).Graphic(1).GrhIndex <= 5680) Or _
+            (MapData(X, Y).Graphic(1).GrhIndex >= 13547 And MapData(X, Y).Graphic(1).GrhIndex <= 13562)) And _
+                MapData(X, Y).Graphic(2).GrhIndex = 0
                 
   
   Exit Function
@@ -1909,10 +1869,7 @@ On Error GoTo ErrHandler
     Set outgoingData = Nothing
 
     Call UnloadAllForms
-    
-    'Actualizar tip
-    Config_Inicio.tip = tipf
-    Call EscribirGameIni(Config_Inicio)
+
     End
   
   Exit Sub
@@ -2065,9 +2022,6 @@ On Error GoTo ErrHandler
   
     Dim I As Long
 
-    ' Save config.ini
-    SaveGameini
-    
     ' Disable timers
     frmMain.Second.Enabled = False
     frmMain.macrotrabajo.Enabled = False
