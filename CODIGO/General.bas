@@ -859,43 +859,43 @@ On Error GoTo ErrHandler
             
             MapData(X, Y).Blocked = (ByFlags And 1)
             
-            Get handle, , MapData(X, Y).Graphic(1).GrhIndex
-            InitGrh MapData(X, Y).Graphic(1), MapData(X, Y).Graphic(1).GrhIndex
+            Get handle, , MapData(X, Y).Graphic(1).grhIndex
+            InitGrh MapData(X, Y).Graphic(1), MapData(X, Y).Graphic(1).grhIndex
                 
             'Layer 2 used?
             If ByFlags And 2 Then
-                Get handle, , MapData(X, Y).Graphic(2).GrhIndex
-                InitGrh MapData(X, Y).Graphic(2), MapData(X, Y).Graphic(2).GrhIndex
+                Get handle, , MapData(X, Y).Graphic(2).grhIndex
+                InitGrh MapData(X, Y).Graphic(2), MapData(X, Y).Graphic(2).grhIndex
               
-                With GrhData(MapData(X, Y).Graphic(2).GrhIndex)
+                With GrhData(MapData(X, Y).Graphic(2).grhIndex)
                     Call g_Swarm.Insert(1, -1, X, Y, .TileWidth, .TileHeight)
                 End With
             Else
-                MapData(X, Y).Graphic(2).GrhIndex = 0
+                MapData(X, Y).Graphic(2).grhIndex = 0
             End If
                 
             'Layer 3 used?
             If ByFlags And 4 Then
-                Get handle, , MapData(X, Y).Graphic(3).GrhIndex
-                InitGrh MapData(X, Y).Graphic(3), MapData(X, Y).Graphic(3).GrhIndex
+                Get handle, , MapData(X, Y).Graphic(3).grhIndex
+                InitGrh MapData(X, Y).Graphic(3), MapData(X, Y).Graphic(3).grhIndex
               
-                With GrhData(MapData(X, Y).Graphic(3).GrhIndex)
+                With GrhData(MapData(X, Y).Graphic(3).grhIndex)
                     Call g_Swarm.Insert(2, -1, X, Y, .TileWidth, .TileHeight)
                 End With
             Else
-                MapData(X, Y).Graphic(3).GrhIndex = 0
+                MapData(X, Y).Graphic(3).grhIndex = 0
             End If
 
             'Layer 4 used?
             If ByFlags And 8 Then
-                Get handle, , MapData(X, Y).Graphic(4).GrhIndex
-                InitGrh MapData(X, Y).Graphic(4), MapData(X, Y).Graphic(4).GrhIndex
+                Get handle, , MapData(X, Y).Graphic(4).grhIndex
+                InitGrh MapData(X, Y).Graphic(4), MapData(X, Y).Graphic(4).grhIndex
               
-                With GrhData(MapData(X, Y).Graphic(4).GrhIndex)
+                With GrhData(MapData(X, Y).Graphic(4).grhIndex)
                     Call g_Swarm.Insert(3, -1, X, Y, .TileWidth, .TileHeight)
                 End With
             Else
-                MapData(X, Y).Graphic(4).GrhIndex = 0
+                MapData(X, Y).Graphic(4).grhIndex = 0
             End If
             
             'Trigger used?
@@ -911,7 +911,7 @@ On Error GoTo ErrHandler
             End If
             
             'Erase OBJs
-            MapData(X, Y).ObjGrh.GrhIndex = 0
+            MapData(X, Y).ObjGrh.grhIndex = 0
         Next X
     Next Y
     
@@ -1313,13 +1313,7 @@ On Error GoTo ErrHandler
     Call InicializarNombres
     ' Initialize FONTTYPES
     Call Protocol.InitFonts
-    
-    With frmConnect
-        .txtNombre = GameConfig.Extras.Name
-        .txtNombre.SelStart = 0
-        .txtNombre.SelLength = Len(.txtNombre)
-    End With
-    
+
     UserMap = 1
     
     ' Mouse Pointer (Loaded before opening any form with buttons in it)
@@ -1561,10 +1555,10 @@ End Function
 Function HayAgua(ByVal X As Integer, ByVal Y As Integer) As Boolean
 On Error GoTo ErrHandler
   
-    HayAgua = ((MapData(X, Y).Graphic(1).GrhIndex >= 1505 And MapData(X, Y).Graphic(1).GrhIndex <= 1520) Or _
-            (MapData(X, Y).Graphic(1).GrhIndex >= 5665 And MapData(X, Y).Graphic(1).GrhIndex <= 5680) Or _
-            (MapData(X, Y).Graphic(1).GrhIndex >= 13547 And MapData(X, Y).Graphic(1).GrhIndex <= 13562)) And _
-                MapData(X, Y).Graphic(2).GrhIndex = 0
+    HayAgua = ((MapData(X, Y).Graphic(1).grhIndex >= 1505 And MapData(X, Y).Graphic(1).grhIndex <= 1520) Or _
+            (MapData(X, Y).Graphic(1).grhIndex >= 5665 And MapData(X, Y).Graphic(1).grhIndex <= 5680) Or _
+            (MapData(X, Y).Graphic(1).grhIndex >= 13547 And MapData(X, Y).Graphic(1).grhIndex <= 13562)) And _
+                MapData(X, Y).Graphic(2).grhIndex = 0
                 
   
   Exit Function

@@ -55,7 +55,7 @@ Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 On Error GoTo ErrHandler
   
     With frmAccount
-        .picPJ(nCharSlot - 1).Cls
+        .picPj(nCharSlot - 1).Cls
         .lblInfoChar(nCharSlot - 1).Caption = vbNullString
     End With
   
@@ -198,20 +198,26 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Agregar_Personaje de modAccount.bas")
 End Sub
 
-Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO, Optional ByRef sIPAddress As String = vbNullString, _
-                               Optional ByVal nPort As Integer = 0)
+Public Sub Prepare_And_Connect(ByVal Mode As E_MODO, Optional ByRef sIPAddress As String = vbNullString, Optional ByVal nPort As Integer = 0)
 On Error GoTo ErrHandler
   
- 
     '
     ' @ Prepara y conecta el socket.
      
-    EstadoLogin = state_Login
-    
     Call frmConnect.CheckServers
     
-    frmMain.Winsock1.Connect IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort)
-  
+    EstadoLogin = Mode
+    If (frmMain.Winsock1.State = sckConnected) Then
+        Call HandleLogin
+    Else
+        If (frmMain.Winsock1.State = sckClosing) Then
+            frmMain.Winsock1.Close
+        End If
+        
+        frmMain.Winsock1.LocalPort = 0
+        frmMain.Winsock1.Connect IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort)
+    End If
+    
   Exit Sub
   
 ErrHandler:

@@ -176,6 +176,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -216,6 +217,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -244,6 +246,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -272,6 +275,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -300,6 +304,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1176,7 +1181,7 @@ On Error GoTo ErrHandler
         EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
     Next cs
 
-    Call Inventario.Initialize(frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
 
     CtrlMaskOn = False
 
@@ -1276,7 +1281,7 @@ On Error GoTo ErrHandler
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdInfo.MouseIcon = picMouseIcon
+    cmdINFO.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -1822,7 +1827,7 @@ Private Sub imgCerrar_Click()
     If SavingPackets Then
 On Error GoTo ErrHandler
   
-        If SavedPackets(1).Data <> vbNullString Then
+        If SavedPackets(1).data <> vbNullString Then
             Call LogPackets
         End If
         If GuardandoPaquetes = False Then SavingPackets = 0
@@ -2289,8 +2294,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If picInv.Visible Then
-        picInv.SetFocus
+    If PicInv.Visible Then
+        PicInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2305,10 +2310,10 @@ ErrHandler:
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If picInv.Visible Then
+If PicInv.Visible Then
 On Error GoTo ErrHandler
   
-    picInv.SetFocus
+    PicInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2335,7 +2340,7 @@ Private Sub CheckSavedPackets_Timer()
     If SavingPackets Then
 On Error GoTo ErrHandler
   
-        If SavedPackets(1).Data <> vbNullString Then
+        If SavedPackets(1).data <> vbNullString Then
             If DateDiff("s", SavedPackets(1).Time, Time) >= 60 Then
                 Call RemoveSavedPacket(1)
             End If
@@ -2404,8 +2409,8 @@ On Error GoTo ErrHandler
         KeyCode = 0
         SendTxt.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2756,7 +2761,7 @@ On Error GoTo ErrHandler
   
     Call ConvertCPtoTP(MouseX, MouseY, tX, tY)
     If Not MirandoForo And Not Comerciando Then 'frmComerciar.Visible And Not frmBancoObj.Visible Then
-        If MapData(tX, tY).ObjGrh.GrhIndex = 600 Then
+        If MapData(tX, tY).ObjGrh.grhIndex = 600 Then
             Call WriteWorkLeftClick(tX, tY, eSkill.Herreria)
         Else
             Call WriteDoubleClick(tX, tY)
@@ -2874,11 +2879,11 @@ Public Sub ShowInventory()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    picInv.Visible = True
+    PicInv.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdInfo.Visible = False
+    cmdINFO.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2899,14 +2904,14 @@ On Error GoTo ErrHandler
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdInfo.Visible = True
+    cmdINFO.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    picInv.Visible = False
+    PicInv.Visible = False
 
   
   Exit Sub
@@ -3003,8 +3008,8 @@ On Error GoTo ErrHandler
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -3149,14 +3154,14 @@ Public Sub Disconnect()
 On Error GoTo ErrHandler
   
     If SavingPackets Then
-        If SavedPackets(1).Data <> vbNullString Then
+        If SavedPackets(1).data <> vbNullString Then
             Call LogPackets
         End If
         If GuardandoPaquetes = False Then SavingPackets = 0
     End If
     
     Call frmMain.Winsock1.Close
-    
+
   Exit Sub
   
 ErrHandler:
@@ -3232,53 +3237,19 @@ ErrHandler:
 End Sub
 
 Private Sub Winsock1_Close()
-    Call Winsock1.Close
+
     Call ResetAllInfo
+
 End Sub
 
 Private Sub Winsock1_Connect()
-
-    Call incomingData.ReadASCIIStringFixed(incomingData.length)
-    Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
-    
-    Call ResetAllInfo
-    
-    Second.Enabled = True
-    
-    Select Case EstadoLogin
-
-#If Account = 1 Then
-        Case E_MODO.AccountCreate
-
-            Call Audio.PlayMIDI("7.mid", -1, 1)
-            Call frmAccountCreate.Show(, frmConnect)
-            
-        Case E_MODO.AccountLogin, E_MODO.AccountLoginChar, E_MODO.AccountDeleteChar
-            Call Login
-        
-        Case E_MODO.AccountRecover
-            Call WriteAccountRecover
-        
-        Case E_MODO.AccountChangePassword
-            Call WriteAccountChangePassword
-#Else
-        Case E_MODO.CrearNuevoPj, E_MODO.Normal
-#End If
-            Call Login
-        Case E_MODO.Dados
-            Call Audio.PlayMIDI("7.mid", -1, 1)
-            
-            If frmAccount.Visible Then
-                frmAccount.Visible = False
-            End If
-            
-            frmCrearPersonaje.Show
-    End Select
-  
+    Call HandleLogin
 End Sub
 
 
 Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+    Debug.Print "Winsock1_Error"
+    
     Select Case Scode
         Case TOO_FAST
             Call MsgBox("Por favor espere, intentando completar conexion.", vbApplicationModal + vbInformation + vbOKOnly + vbDefaultButton1, "Error")
@@ -3293,21 +3264,21 @@ Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal
     
     frmConnect.MousePointer = 1
 
-    frmMain.Winsock1.Close
+    Call Disconnect
 
 End Sub
 
 
 Private Sub Winsock1_DataArrival(ByVal bytesTotal As Long)
-    Dim Data() As Byte
-    Call Winsock1.GetData(Data)
+    Dim data() As Byte
+    Call Winsock1.GetData(data)
     
 #If SeguridadAlkon Then
-    Call DataReceived(Data)
+    Call DataReceived(data)
 #End If
 
     'Put data in the buffer
-    Call incomingData.WriteBlock(Data)
+    Call incomingData.WriteBlock(data)
 
     'Done with this packet, move on to next one
     While (HandleIncomingData()): Wend

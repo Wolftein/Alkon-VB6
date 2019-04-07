@@ -98,9 +98,9 @@ If Trim(frmAccountRecover.txtName.text) = "" Or Trim(frmAccountRecover.txtToken.
     Exit Sub
 End If
 
-Call modAccount.Set_Acc_Data_To_Recover
+    Call modAccount.Set_Acc_Data_To_Recover
 
-Call modAccount.Prepare_And_Connect(E_MODO.AccountRecover)
+    Call modAccount.Prepare_And_Connect(E_MODO.AccountRecover)
 
   
   Exit Sub

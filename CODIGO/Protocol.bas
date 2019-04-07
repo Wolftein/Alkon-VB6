@@ -640,6 +640,42 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitFonts de Protocol.bas")
 End Sub
 
+Public Function HandleLogin() As Boolean
+
+    Call incomingData.ReadASCIIStringFixed(incomingData.length)
+    Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
+    
+    Call ResetAllInfo
+    
+    frmMain.Second.Enabled = True
+
+    If EstadoLogin = E_MODO.Normal Then
+        Call WriteLoginExistingChar
+    ElseIf EstadoLogin = E_MODO.AccountCreateChar Then
+        Call WriteAccountCreateChar
+    ElseIf EstadoLogin = E_MODO.AccountCreate Then
+        Call WriteAccountCreate
+    ElseIf EstadoLogin = E_MODO.AccountLogin Then
+        Call WriteAccountLogin
+    ElseIf EstadoLogin = E_MODO.AccountLoginChar Then
+        Call WriteAccountLoginChar
+        If GuardandoPaquetes Then
+            Call WriteRequestPacketSaving
+        End If
+    ElseIf EstadoLogin = E_MODO.AccountDeleteChar Then
+        Call WriteAccountDeleteChar
+    ElseIf EstadoLogin = E_MODO.AccountRecover Then
+        Call WriteAccountRecover
+    ElseIf EstadoLogin = E_MODO.Dados Then
+        Call Audio.PlayMIDI("7.mid", -1, 1)
+            
+        If frmAccount.Visible Then
+            frmAccount.Visible = False
+        End If
+        frmCrearPersonaje.Show
+    End If
+End Function
+
 ''
 ' Handles incoming data.
 
@@ -1524,7 +1560,7 @@ Private Sub HandleDisconnect()
     Call incomingData.ReadByte
     
     'Close connection
-    frmMain.Winsock1.Close
+    frmMain.Disconnect
     
     Call ResetAllInfo
 End Sub
@@ -4246,7 +4282,7 @@ Private Sub HandleErrorMessage()
     
     If bCloseConnection And frmConnect.Visible And (Not frmCrearPersonaje.Visible) Then
 
-    frmMain.Winsock1.Close
+    frmMain.Disconnect
 
     End If
 
@@ -5001,11 +5037,11 @@ Private Sub HandleCharacterInfo()
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -6457,8 +6493,6 @@ Private Sub HandleAccountRemoveChar()
         Call .ReadByte
         ' Read char slot and remove it.
         Call AccountRemoveCharacter(.ReadByte())
-        ' Close connection.
-        Call frmMain.Disconnect
     End With
       
     If (frmAccount.Visible) Then frmAccount.Refresh
@@ -6491,10 +6525,6 @@ Call buffer.CopyBuffer(incomingData)
         Unload frmCrearPersonaje
     End If
     
-    Call frmMain.Disconnect
-    
-    
-    frmConnect.txtNombre = vbNullString
     frmConnect.txtPasswd = vbNullString
     frmConnect.Visible = False
     
@@ -6694,7 +6724,7 @@ Private Sub HandleMensajeDuelo()
     
     Call buffer.ReadByte
     
-    Dim mode As Byte
+    Dim Mode As Byte
     Dim MyTeam(1 To 3) As String
     Dim EnemyTeam(1 To 4) As String
     Dim Drop As Boolean
@@ -6702,8 +6732,8 @@ Private Sub HandleMensajeDuelo()
     Dim Bet As Long
     Dim TeamMate As Boolean
 
-    mode = buffer.ReadByte
-    Select Case mode
+    Mode = buffer.ReadByte
+    Select Case Mode
         Case 0 'vs1
             EnemyTeam(1) = buffer.ReadASCIIString
             
@@ -6767,7 +6797,7 @@ Private Sub HandleMensajeDuelo()
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
     
-    If mode = 2 Or mode = 3 Then
+    If Mode = 2 Or Mode = 3 Then
         If Drop Then
             Call AddtoRichTextBox(frmMain.RecTxt(0), " con drop, ", 255, 0, 0, 1, 0, 0)
         Else

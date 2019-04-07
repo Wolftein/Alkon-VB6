@@ -682,13 +682,13 @@ End Enum
 Type Inventory
     ObjIndex As Integer
     Name As String
-    GrhIndex As Integer
+    grhIndex As Integer
     '[Alejo]: tipo de datos ahora es Long
     Amount As Long
     '[/Alejo]
     Equipped As Byte
     Valor As Single
-    ObjType As Integer
+    OBJType As Integer
     MaxDef As Integer
     MinDef As Integer 'Budi
     MaxHit As Integer
@@ -700,10 +700,10 @@ End Type
 Type NpCinV
     ObjIndex As Integer
     Name As String
-    GrhIndex As Integer
+    grhIndex As Integer
     Amount As Integer
     Valor As Single
-    ObjType As Integer
+    OBJType As Integer
     MaxDef As Integer
     MinDef As Integer
     MaxHit As Integer
@@ -747,7 +747,7 @@ Type tItemsConstruibles
     Name As String
     ObjIndex As Integer
     StationRecipeIndex As Integer
-    GrhIndex As Integer
+    grhIndex As Integer
     CraftItem() As tCraftItem
 End Type
 
@@ -861,20 +861,6 @@ Public pingTime As Long
 
 Public EsPartyLeader As Boolean
 
-Public Enum E_MODO
-    Normal = 1
-    CrearNuevoPj = 2
-    Dados = 3
-    AccountCreate = 4
-    AccountLogin = 5
-    AccountDeleteChar = 6
-    AccountLoginChar = 7
-    AccountRecover = 8
-    AccountChangePassword = 9
-End Enum
-
-Public EstadoLogin As E_MODO
-   
 Public Enum FxMeditar
     CHICO = 4
     MEDIANO = 5
@@ -1143,6 +1129,28 @@ Public MiCabecera As tCabecera
 
 Public ChatRoom() As clsChatRoom
 
+Public Enum eOrigenSkills
+    ieAsignacion = 1
+    ieEstadisticas = 2
+End Enum
+
+Public OrigenSkills As eOrigenSkills
+
+Public Enum E_MODO
+    Normal = 1
+    Dados = 2
+    AccountCreate = 3
+    AccountLogin = 4
+    AccountDeleteChar = 5
+    AccountLoginChar = 6
+    AccountCreateChar = 7
+    AccountRecover = 8
+    AccountChangePassword = 9
+End Enum
+
+
+Public EstadoLogin As E_MODO
+   
 'GDI->WGL
 Public Type RECT
     Left As Long

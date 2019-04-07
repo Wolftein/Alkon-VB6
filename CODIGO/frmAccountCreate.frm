@@ -151,7 +151,7 @@ Private cCloseButton As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub imgClose_Click()
-    Call frmMain.Winsock1.Close
+    Call frmMain.Disconnect
 On Error GoTo ErrHandler
   
     Unload Me
@@ -205,9 +205,7 @@ On Error GoTo ErrHandler
             If CheckMailString(txtEmail.text) Then
                 If Not txtSecurityCode.text = txtName.text Then
                     Call modAccount.Set_Acc_Data_To_Create
-                
-                    ' Already connected.
-                    Call Login
+                    Call modAccount.Prepare_And_Connect(AccountCreate)
                 Else
                     Call MsgBox("El token no puede ser igual al nombre de la cuenta")
                 End If

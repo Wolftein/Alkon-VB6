@@ -278,8 +278,9 @@ On Error GoTo ErrHandler
             PortTxt = PuertoDelServidor
         End If
     End If
-    
+        
     If (GameConfig.Extras.Name <> vbNullString) Then
+        txtNombre = GameConfig.Extras.Name
         Call txtPasswd.SetFocus
     Else
         Call txtNombre.SetFocus
@@ -518,39 +519,9 @@ On Error GoTo ErrHandler
         
     GameConfig.Extras.Name = txtNombre.text
         
-    #If Account = 1 Then
-        Call modAccount.Set_Acc_Data_To_Login
-     
-        Call modAccount.Prepare_And_Connect(E_MODO.AccountLogin)
-    #Else
-        Call CheckServers
-        
-        Call frmMain.Winsock1.Close
-        
-        'update user info
-        UserName = txtNombre.text
-        uName = complexNameToSimple(UserName, False)
+    Call modAccount.Set_Acc_Data_To_Login
+    Call modAccount.Prepare_And_Connect(E_MODO.AccountLogin)
 
-        Dim aux As String
-        aux = txtPasswd.text
-        
-    #If SeguridadAlkon Then
-        UserPassword = MD5.GetMD5String(aux)
-        Call MD5.MD5Reset
-    #Else
-        UserPassword = aux
-    #End If
-        If CheckUserData() = True Then
-            EstadoLogin = Normal
-            
-        frmMain.Winsock1.Connect CurServerIp, CurServerPort
-
-   
-        End If
-    #End If ' ACCOUNT
-    
-    
-  
   Exit Sub
   
 ErrHandler:
@@ -558,25 +529,7 @@ ErrHandler:
 End Sub
 
 Public Sub imgCrearCuenta_Click()
-    If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
-    
-On Error GoTo ErrHandler
-  
-    Call CheckServers
-    
-#If Account = 1 Then
-    EstadoLogin = E_MODO.AccountCreate
-#Else
-    EstadoLogin = E_MODO.Dados
-#End If
-
-    Call frmMain.Winsock1.Close
-    Call frmMain.Winsock1.Connect(CurServerIp, CurServerPort)
-    
-    Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrearCuenta_Click de frmConnect.frm")
+    frmAccountCreate.Show , Me
 End Sub
   
 Private Sub imgManual_Click()
@@ -590,14 +543,9 @@ ErrHandler:
 End Sub
 
 Private Sub imgRecuperar_Click()
-On Error GoTo errH
 
-    'Call Audio.PlayWave(SND_CLICK)
-    'Call Shell(App.path & "\RECUPERAR.EXE", vbNormalFocus)
-    'Exit Sub
-        frmAccountRecover.Show , frmConnect
-errH:
-    'Call MsgBox("No se encuentra el programa recuperar.exe", vbCritical, "Argentum Online")
+    frmAccountRecover.Show , frmConnect
+
 End Sub
 
 Private Sub imgReglamento_Click()
