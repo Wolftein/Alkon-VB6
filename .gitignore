@@ -32,3 +32,4 @@ Server.ini
 /Server.ini
 /*.vbw
 /SERVER.vbw
+/docker/container
