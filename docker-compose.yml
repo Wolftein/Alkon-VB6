@@ -14,21 +14,25 @@ services:
                 restart: always
                 ports:
                         - "6432:5432"
+                        - "3306:3306"
                 environment:
                         
                         MYSQL_DATABASE: ao-db
                         MYSQL_USER: ao
+                        MYSQL_PASSWORD: password
                         MYSQL_ROOT_PASSWORD: password
+                        MYSQL_ROOT_HOST: "%"
                 volumes:
                         # The custom config file to be used by the container
                         - ./docker/configs/:/etc/mysql
                         
-                        # Everything under /docker/container should be ignored by git and never commited to the repo
+                        # Everything under ./docker/container should be ignored by git and never commited to the repo
                         - ./docker/container/mariadb_entrypoint:/docker-entrypoint-initdb.d/
                         - ./docker/container/mariadb/:/var/lib/mysql
                         - ./docker/container/mariadb_logs:/var/log/mysql
                         
-                        # Custom scripts to bootstrap the mariadb instance
+                        # The dump.sql file will be automatically imported by the container when created.
+                        # the DB name should be configured in the MYSQL_DATABASE environment variable
                         - ./SQL/dump.sql:/docker-entrypoint-initdb.d/dump.sql
         adminer:
                 container_name: ao-db-webadmin
