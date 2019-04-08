@@ -1694,13 +1694,14 @@ On Error GoTo ErrHandler
                                 End If
                             End If
 
-                            If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then
+                            If UserList(UI).flags.Muerto = 0 Then
                                  If .flags.LanzaSpells > 0 Then
-                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UI)
+                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) And UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then Call NpcLanzaUnSpell(NpcIndex, UI)
                                  Else
                                     If Distancia(UserList(UI).Pos, Npclist(NpcIndex).Pos) <= 1 Then
                                         ' TODO : Set this a separate AI for Elementals and Druid's pets
-                                        If Npclist(NpcIndex).Numero <> 92 Then
+                                        If Npclist(NpcIndex).Contadores.TiempoExistencia = 0 Then
+                                            'it's user pet
                                             If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcAtacaUser(NpcIndex, UI)
                                         End If
                                     End If
@@ -1741,13 +1742,16 @@ On Error GoTo ErrHandler
                                 End If
                             End If
                             
-                            If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then
+                            If UserList(UI).flags.Muerto = 0 Then
                                  If .flags.LanzaSpells > 0 Then
-                                        If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UI)
+                                    If UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 And Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
+                                        Call NpcLanzaUnSpell(NpcIndex, UI)
+                                    End If
                                  Else
                                     If Distancia(UserList(UI).Pos, Npclist(NpcIndex).Pos) <= 1 Then
                                         ' TODO : Set this a separate AI for Elementals and Druid's pets
-                                        If Npclist(NpcIndex).Numero <> 92 Then
+                                         If Npclist(NpcIndex).Contadores.TiempoExistencia = 0 Then
+                                            'it's user pet
                                             If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcAtacaUser(NpcIndex, UI)
                                         End If
                                     End If

@@ -449,9 +449,9 @@ On Error GoTo ErrHandler
             Else
                 Call ToggleBoatBody(UserIndex)
             End If
-            
             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
+        
     End With
   
   Exit Sub
@@ -2414,14 +2414,14 @@ On Error GoTo ErrHandler
                     .flags.Navegando = 1
                 
                     'Tell the client that we are navigating.
-                    Call WriteNavigateToggle(UserIndex)
+                    Call WriteNavigateChange(UserIndex, True)
                 End If
             Else
                 If .flags.Navegando = 1 Then
                     .flags.Navegando = 0
                             
                     'Tell the client that we are navigating.
-                    Call WriteNavigateToggle(UserIndex)
+                    Call WriteNavigateChange(UserIndex, False)
                 End If
             End If
         End If
@@ -2620,6 +2620,12 @@ On Error GoTo ErrHandler
         ' if the pet is already alive, exit
         If .TammedPets(.SelectedPet).RemainingLife <> 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota se encuentra viva.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        ' validate if maps allows to invoke pets
+        If MapInfo(.Pos.Map).InvocarSinEfecto Then
+            Call WriteConsoleMsg(UserIndex, "¡Revivir mascotas no está permitido aquí! Retirate del mapa si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
  
@@ -3658,7 +3664,7 @@ On Error GoTo ErrHandler
             
             .flags.Navegando = 0
             
-            Call WriteNavigateToggle(UserIndex)
+            Call WriteNavigateChange(UserIndex, False)
             'Le sacamos el navegando, pero no le mostramos a los demás porque va a ser sumoneado hasta ulla.
         End If
         

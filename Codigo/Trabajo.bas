@@ -303,8 +303,6 @@ On Error GoTo ErrHandler
         ' Actualizo clientes
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
     End With
-    
-    Call WriteNavigateToggle(UserIndex)
 
   
   Exit Sub
