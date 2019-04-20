@@ -1757,14 +1757,16 @@ On Error GoTo ErrHandler
                                     End If
                                  End If
                                  
-                                If Npclist(NpcIndex).PathFinding = 1 Then
-                                    Call GeneralPathFinder(NpcIndex, UI)
-                                    Exit Sub
-                                Else
-                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UI).Pos)
-                                    Call MoveNPCChar(NpcIndex, tHeading)
-                                    Exit Sub
-                                End If
+                                 If UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then
+                                     If Npclist(NpcIndex).PathFinding = 1 Then
+                                        Call GeneralPathFinder(NpcIndex, UI)
+                                        Exit Sub
+                                    Else
+                                        tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UI).Pos)
+                                        Call MoveNPCChar(NpcIndex, tHeading)
+                                        Exit Sub
+                                    End If
+                                 End If
                             End If
                         End If
                         
