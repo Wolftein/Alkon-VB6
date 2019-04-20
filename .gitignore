@@ -33,3 +33,4 @@ Server.ini
 /*.vbw
 /SERVER.vbw
 /docker/container
+/.env
