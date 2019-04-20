@@ -31,9 +31,11 @@ services:
                         - ./docker/container/mariadb/:/var/lib/mysql
                         - ./docker/container/mariadb_logs:/var/log/mysql
                         
-                        # The dump.sql file will be automatically imported by the container when created.
-                        # the DB name should be configured in the MYSQL_DATABASE environment variable
-                        - ./SQL/dump.sql:/docker-entrypoint-initdb.d/dump.sql
+                        # The .sql files will be automatically imported in alphabetical order by the container when created
+                        # The DB name should be configured in the MYSQL_DATABASE environment variable
+                        - ./SQL/01-dump_structure.sql:/docker-entrypoint-initdb.d/01-dump_structure.sql
+                        - ./SQL/02-dump_procedures.sql:/docker-entrypoint-initdb.d/02-dump_procedures.sql
+                        - ./SQL/03-dump_data.sql:/docker-entrypoint-initdb.d/03-dump_data.sql
         adminer:
                 container_name: ao-db-webadmin
                 image: adminer
