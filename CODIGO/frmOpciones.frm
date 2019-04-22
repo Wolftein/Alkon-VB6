@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "mscomctl.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -582,7 +582,7 @@ On Error GoTo ErrHandler
     If Not loading Then _
         Call Audio.PlayWave(SND_CLICK)
     
-    Call ShellExecute(0, "Open", "http://www.aostaff.com.ar/soporte/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "https://soporte.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
   
