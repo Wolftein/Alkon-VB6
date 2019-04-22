@@ -2503,11 +2503,6 @@ On Error GoTo ErrHandler
             ' Trading with a NPC.
             DropAllowed = False
         End If
-        If Not DropAllowed And bLogCheating Then
-            ' The client has been edited.
-            Call LogCheating(UserList(nUserIndex).Name & " intentó tirar un ítem mientras comerciaba.")
-            Call CloseSocket(nUserIndex)
-        End If
     End If
   
   Exit Function
