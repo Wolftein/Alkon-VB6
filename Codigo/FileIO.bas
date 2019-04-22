@@ -1370,6 +1370,7 @@ On Error GoTo ErrHandler
                     .ExhaustedGrhIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "ExhaustedGrhIndex")))
                     .MaxExtractedQuantity = CLng(Val(Leer.GetValue("OBJ" & Object, "MaxExtractedQuantity")))
                     .RespawnCooldown = CLng(Val(Leer.GetValue("OBJ" & Object, "RespawnCooldown")))
+                    .ProfessionType = CLng(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
                     
                     'Default values
                     If .MaxExtractedQuantity = 0 Then

@@ -1911,9 +1911,9 @@ End Function
 
 Public Function EsObjetoFijo(ByVal OBJType As eOBJType) As Boolean
 '***************************************************
-'Author: Unknown
-'Last Modification: -
-'
+'Author: IglorioN
+'Last Modification: 2019-04-22
+'Added obj type resource
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -1921,7 +1921,8 @@ On Error GoTo ErrHandler
     EsObjetoFijo = OBJType = eOBJType.otForos Or _
                    OBJType = eOBJType.otCarteles Or _
                    OBJType = eOBJType.otArboles Or _
-                   OBJType = eOBJType.otYacimiento
+                   OBJType = eOBJType.otYacimiento Or _
+                   OBJType = eOBJType.otResource
   
   Exit Function
   
