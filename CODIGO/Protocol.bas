@@ -645,7 +645,7 @@ Public Function HandleLogin() As Boolean
     Call incomingData.ReadASCIIStringFixed(incomingData.length)
     Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
     
-    Call ResetAllInfo
+    'Call ResetAllInfo
     
     frmMain.Second.Enabled = True
 
@@ -4521,6 +4521,9 @@ Private Sub HandleMiniStats()
         Exit Sub
     End If
     
+    Dim ClassType As Byte
+    
+    
     'Remove packet ID
     Call incomingData.ReadByte
     
@@ -4529,8 +4532,11 @@ Private Sub HandleMiniStats()
         .CriminalesMatados = incomingData.ReadLong()
         .UsuariosMatados = incomingData.ReadLong()
         .NpcsMatados = incomingData.ReadLong()
-        .Clase = ListaClases(incomingData.ReadByte())
+        
+        ClassType = incomingData.ReadByte()
         .PenaCarcel = incomingData.ReadLong()
+        
+        .Clase = ListaClases(ClassType)
     End With
 
 End Sub
@@ -5037,11 +5043,11 @@ Private Sub HandleCharacterInfo()
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
