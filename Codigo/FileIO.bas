@@ -985,8 +985,109 @@ End Sub
 'ErrHandler:
 '  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
 'End Sub
+Sub LoadResources()
+'***************************************************
+'Author: IglorioN
+'Last Modification: 2019-04-21
+'New Resources.dat file containing game resources that can be extracted from different objects.
+'***************************************************
+On Error GoTo ErrHandler
 
+    If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de recursos extraibles."
+    
+    '*****************************************************************
+    'Carga la lista de objetos
+    '*****************************************************************
+    Dim index As Integer
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
+    Dim NumResources As Integer
+    
+    Call Leer.Initialize(DatPath & "Resources.dat")
+    
+    NumResources = Val(Leer.GetValue("INIT", "NumResources"))
+    
+    frmCargando.cargar.min = 0
+    frmCargando.cargar.max = NumResources
+    frmCargando.cargar.value = 0
+    
+    ReDim Preserve Resources(1 To NumResources) As tResource
+    
+    For index = 1 To NumResources
 
+        With Resources(index)
+            .ObjIndex = Val(Leer.GetValue("Profession" & index, "ObjIndex"))
+            .ExtractionProbability = Val(Leer.GetValue("Resource" & index, "ExtractionProbability"))
+            .MinPerTickWorker = Val(Leer.GetValue("Resource" & index, "MinPerTickWorker"))
+            .MaxPerTickWorker = Val(Leer.GetValue("Resource" & index, "MaxPerTickWorker"))
+            .MinPerTickOther = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
+            .MaxPerTickOther = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
+            .MaxAvailableQuantity = Val(Leer.GetValue("Resource" & index, "MaxAvailableQuantity"))
+            .MinToolPower = Val(Leer.GetValue("Resource" & index, "MinToolPower"))
+        End With
+        
+        frmCargando.cargar.value = frmCargando.cargar.value + 1
+    Next index
+    
+    Set Leer = Nothing
+
+    Exit Sub
+
+ErrHandler:
+    MsgBox "error cargando recurso " & index & ": " & Err.Number & ": " & Err.Description
+End Sub
+Sub LoadProfessions()
+'***************************************************
+'Author: IglorioN
+'Last Modification: 2019-04-21
+'New Professions.dat file containing game professions and descriptions
+'***************************************************
+On Error GoTo ErrHandler
+
+    If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de las profesiones."
+    
+    '*****************************************************************
+    'Carga la lista de objetos
+    '*****************************************************************
+    Dim index As Integer
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
+    Dim NumProfessions As Integer
+    
+    Call Leer.Initialize(DatPath & "Profesiones.dat")
+    
+    NumProfessions = Val(Leer.GetValue("INIT", "NumProfessions"))
+    
+    frmCargando.cargar.min = 0
+    frmCargando.cargar.max = NumProfessions
+    frmCargando.cargar.value = 0
+    
+    
+    ReDim Preserve Professions(1 To NumProfessions) As tProfession
+    
+    For index = 1 To NumProfessions
+
+        With Professions(index)
+            .Name = Leer.GetValue("Profession" & index, "Name")
+            .Enabled = Val(Leer.GetValue("Profession" & index, "Enabled"))
+            .SkillExpSuccess = Val(Leer.GetValue("Profession" & index, "SkillExpSuccess"))
+            .SkillExpFailure = Val(Leer.GetValue("Profession" & index, "SkillExpFailure"))
+            .MaxDistanceFromObjective = Val(Leer.GetValue("Profession" & index, "MaxDistanceFromObjective"))
+        End With
+        
+        frmCargando.cargar.value = frmCargando.cargar.value + 1
+    Next index
+    
+    
+    Set Leer = Nothing
+
+    Exit Sub
+
+ErrHandler:
+    MsgBox "error cargando profesion " & index & ": " & Err.Number & ": " & Err.Description
+End Sub
 
 Sub LoadOBJData()
 '***************************************************
@@ -1265,20 +1366,31 @@ On Error GoTo ErrHandler
                     .Cupos = CLng(Val(Leer.GetValue("OBJ" & Object, "Cupos")))
                     
                 ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
-                Case eOBJType.otArboles, eOBJType.otArbolElfico
-                    .RecursoAgotado = CInt(Val(Leer.GetValue("OBJ" & Object, "RecursoAgotado")))
-                    .CantidadRecurso = CLng(Val(Leer.GetValue("OBJ" & Object, "CantidadRecurso")))
-                    .TiempoRespawn = CLng(Val(Leer.GetValue("OBJ" & Object, "TiempoRespawn")))
+                Case eOBJType.otResource
+                    .ExhaustedGrhIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "ExhaustedGrhIndex")))
+                    .MaxExtractedQuantity = CLng(Val(Leer.GetValue("OBJ" & Object, "MaxExtractedQuantity")))
+                    .RespawnCooldown = CLng(Val(Leer.GetValue("OBJ" & Object, "RespawnCooldown")))
                     
                     'Default values
-                    If .CantidadRecurso = 0 Then
-                        .CantidadRecurso = 10000
+                    If .MaxExtractedQuantity = 0 Then
+                        .MaxExtractedQuantity = 10000
                     End If
                     
                     '30 seconds
-                    If .TiempoRespawn = 0 Then
-                        .TiempoRespawn = 30
+                    If .RespawnCooldown = 0 Then
+                        .RespawnCooldown = 30
                     End If
+                    
+                    .NumResources = CLng(Val(Leer.GetValue("OBJ" & Object, "NumResources")))
+                    If .NumResources > 0 Then
+                        ReDim .Resources(1 To .NumResources) As tResource
+                        Dim ResourceIndex As Integer
+                        For I = 1 To .NumResources
+                            ResourceIndex = Val(Leer.GetValue("OBJ" & Object, "Resource" & I))
+                            .Resources(I) = Resources(ResourceIndex)
+                        Next I
+                    End If
+                    
                     
             End Select
             
@@ -1952,12 +2064,12 @@ On Error GoTo errh
                     .ObjInfo.Amount = InfReader.getInteger
                     
                     '2018-08-14 - IglorioN -  If the obj is a tree, set the max resource qty's and save it in the resource list
-                    If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otArboles Then
+                    If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
                         TreesQty = TreesQty + 1
                         
                         'Max resource qty
-                        .ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).CantidadRecurso
-                        .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).CantidadRecurso
+                        .ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
+                        .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
                         
                         'Add to trees positions
                         ReDim Preserve TreesPos(1 To TreesQty)
@@ -2062,7 +2174,7 @@ On Error GoTo errh
             
                 'Replace with the empty resource objIndex and emptied qty
                 EmptyTreeObj = .ObjInfo.ObjIndex
-                .ObjInfo.ObjIndex = ObjData(EmptyTreeObj).RecursoAgotado
+                .ObjInfo.ObjIndex = ObjData(EmptyTreeObj).ExhaustedGrhIndex
                 .ObjInfo.PendingQty = 0
                 .ObjInfo.TotalQty = 0
                 

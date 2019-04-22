@@ -293,6 +293,14 @@ On Error Resume Next
     Call LoadSini
     Call CargaApuestas
     
+    'Professions.dat
+    frmCargando.Label1(2).Caption = "Cargando Professions.Dat"
+    Call LoadProfessions
+    
+    'Resources.dat
+    frmCargando.Label1(2).Caption = "Cargando Resources.Dat"
+    Call LoadResources
+    
     ' Hechizos.dat
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
     Call CargarHechizos
@@ -1141,7 +1149,7 @@ ErrHandler:
 
 End Sub
 
-Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
+Public Sub LogIndex(ByVal Index As Integer, ByVal desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1152,7 +1160,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
+    Open App.Path & "\logs\" & Index & ".log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
@@ -2668,7 +2676,7 @@ On Error GoTo ErrHandler
                             'If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
                             'Call SaveUserDB(I, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(I, .accountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(I)
                         End If

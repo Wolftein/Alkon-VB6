@@ -724,6 +724,7 @@ Public Enum eOBJType
     otGuildBook = 42
     otCraftingMaterial = 43
     otTrampa = 44
+    otResource = 45
     otCualquiera = 1000
 End Enum
 
@@ -961,7 +962,7 @@ Public Type Char
 End Type
 
 Private Type tTriggerSpell
-    index As Integer    ' Spell Index
+    Index As Integer    ' Spell Index
     
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
@@ -1009,6 +1010,28 @@ Public Type tSurpriseDrops
     NroItems As Long
     Drop() As tSurpriseObj
 End Type
+
+'Profesiones
+Public Type tProfession
+    Name As String
+    Enabled As Boolean
+    SkillExpSuccess As Byte
+    SkillExpFailure As Byte
+    MaxDistanceFromObjective As Byte
+End Type
+
+'Recursos
+Public Type tResource
+    ObjIndex As Integer
+    ExtractionProbability As Single
+    MinPerTickWorker As Integer
+    MaxPerTickWorker As Integer
+    MinPerTickOther As Integer
+    MaxPerTickOther As Integer
+    MaxAvailableQuantity As Integer
+    MinToolPower As Byte
+End Type
+
 
 'Tipos de objetos
 Public Type ObjData
@@ -1165,10 +1188,11 @@ Public Type ObjData
     SurpriseDrops As tSurpriseDrops
     
     ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
-    RecursoAgotado As Integer 'ObjIndex to use when the resource is emptied
-    CantidadRecurso As Long 'Max resource qty to gather
-    TiempoRespawn As Long 'Time to respawn after emptied. Used by State Server
-    
+    ExhaustedGrhIndex As Integer 'ObjIndex to use when the resource is emptied
+    MaxExtractedQuantity As Long 'Max resource qty to gather
+    RespawnCooldown As Long 'Time to respawn after emptied. Used by State Server
+    NumResources As Byte
+    Resources() As tResource 'Resources that can be extracted from this object
 End Type
 
 Public Type Obj
@@ -1237,19 +1261,19 @@ End Type
     End Type
     
     Private Type tRequirementInfo
-        index As Integer
+        Index As Integer
         Name As String
         Stat As tQuestStat
     End Type
     
     Private Type tNPCRequirementInfo
-        index As Integer
+        Index As Integer
         cant As Integer
     End Type
     
     Private Type tStage
         ' Stage info
-        index As Integer
+        Index As Integer
         Name As String
         desc As String
         
@@ -1896,7 +1920,7 @@ Public Type User
     Amigo() As tFriend
     ProfileName As String
     
-    AccountName As String
+    accountName As String
     accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
@@ -2390,6 +2414,8 @@ Public Ciudades(1 To NUMCIUDADES) As WorldPos
 Public ListaCiudades(1 To NUMCIUDADES) As String
 Public distanceToCities() As HomeDistance
 Public Records() As tRecord
+Public Professions() As tProfession
+Public Resources() As tResource
 '*********************************************************
 
 Type HomeDistance
