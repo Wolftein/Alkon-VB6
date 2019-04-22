@@ -5614,6 +5614,8 @@ Private Sub HandleShowPartyForm()
     Call incomingData.CopyBuffer(buffer)
        
     members = Split(MembersStr, SEPARATOR)
+    
+    frmParty.lstMembers.Clear
     For I = 0 To UBound(members())
         Call frmParty.lstMembers.AddItem(members(I))
     Next I
