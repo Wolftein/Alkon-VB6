@@ -5,7 +5,7 @@ Public inboundByteQueue As New clsByteQueue
 Public outboundByteQueue As New clsByteQueue
 
 
-Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByVal AccountId As Integer) As String
+Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByVal accountId As Integer) As String
     
     On Error GoTo ErrHandler:
     
@@ -14,7 +14,7 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef ac
     strMessage = "sendmail|account-create|"
     strMessage = strMessage + Email + "|"
     strMessage = strMessage + accountName + "|"
-    strMessage = strMessage + CStr(AccountId)
+    strMessage = strMessage + CStr(accountId)
 
     PrepareEmailMessageAccountCreate = strMessage + "<EOF>"
     
@@ -23,7 +23,7 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef ac
 ErrHandler:
     Call LogError("Error en PrepareEmailMessageAccountCreate. Error: : " & Err.Number & ": " & Err.Description)
 End Function
-Public Function PrepareEmailMessageAccountRecover(ByVal AccountId As Integer, ByRef accountName As String, ByRef Email As String) As String
+Public Function PrepareEmailMessageAccountRecover(ByVal accountId As Integer, ByRef accountName As String, ByRef Email As String) As String
     
     On Error GoTo ErrHandler:
     
@@ -32,7 +32,7 @@ Public Function PrepareEmailMessageAccountRecover(ByVal AccountId As Integer, By
     strMessage = "sendmail|account-recover|"
     strMessage = strMessage + Email + "|"
     strMessage = strMessage + accountName + "|"
-    strMessage = strMessage + CStr(AccountId)
+    strMessage = strMessage + CStr(accountId)
     
     PrepareEmailMessageAccountRecover = strMessage + "<EOF>"
     
@@ -191,16 +191,17 @@ Public Sub SendResourceToSpawn(Pos As WorldPos)
 'Sends state server a resource to be respawned after determined time
 '***************************************************
 
-On Error GoTo ErrHandler:  
+On Error GoTo ErrHandler:
 
 
     Call outboundByteQueue.WriteByte(eStateServerRequestCodes.RESOURCE) ' Packet ID: RESOURCE
     Call outboundByteQueue.WriteInteger(Pos.Map)
     Call outboundByteQueue.WriteByte(Pos.X)
     Call outboundByteQueue.WriteByte(Pos.Y)
-    Call outboundByteQueue.WriteInteger(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex)        
+    Call outboundByteQueue.WriteInteger(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex)
     Dim duration As Long
-    duration = ObjData(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex).TiempoRespawn
+    duration = ObjData(MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex).RespawnCooldown
+
     Call outboundByteQueue.WriteLong(duration)
     
     Call SendStateServerData(outboundByteQueue)
@@ -251,8 +252,8 @@ On Error GoTo ErrHandler:
         With MapData(Map, X, Y)
             'Replace the empty slot with the original tree
             .ObjInfo.ObjIndex = ObjIndex
-            .ObjInfo.PendingQty = ObjData(ObjIndex).CantidadRecurso
-            .ObjInfo.TotalQty = ObjData(ObjIndex).CantidadRecurso
+            .ObjInfo.PendingQty = ObjData(ObjIndex).MaxExtractedQuantity
+            .ObjInfo.TotalQty = ObjData(ObjIndex).MaxExtractedQuantity
             
             'Refresh
             If .ObjInfo.ObjIndex > 0 Then

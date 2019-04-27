@@ -1056,7 +1056,7 @@ On Error GoTo ErrHandler
     
     Dim NumProfessions As Integer
     
-    Call Leer.Initialize(DatPath & "Profesiones.dat")
+    Call Leer.Initialize(DatPath & "Professions.dat")
     
     NumProfessions = Val(Leer.GetValue("INIT", "NumProfessions"))
     
@@ -2139,6 +2139,7 @@ On Error GoTo errh
     
     If ResourcesQty > 0 Then
         GenerateEmptyResources (Map)
+    End If
         
     Set MapReader = Nothing
     Set InfReader = Nothing
@@ -2163,9 +2164,7 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
 '***************************************************
 
     '2018-04-14 - IglorioN - Now we know trees qty in the map and can replace certain qty to an empty slot
-    Dim EmptyResQty As Integer
-    Dim ResToRemove As Integer
-    Dim EmptyResObj As Integer
+    Dim EmptyQty, ResToRemove, EmptyResObj, X, Y As Integer
 
     Dim ResourcesQty As Integer
     ResourcesQty = UBound(MapInfo(Map).Resources)
@@ -2176,9 +2175,7 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
         EmptyQty = RandomNumber(2, ResourcesQty)
     End If
         
-        ReDim Preserve MapInfo(Map).EmptyResources(1 To EmptyQty)
-    End If
-    
+    ReDim Preserve MapInfo(Map).EmptyResources(1 To EmptyQty)
 
     'MapInfo(Map).EmptyTreesQty = EmptyTreesQty
     
@@ -2186,7 +2183,7 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
     'Till' we replaced all
     While EmptyQty > 0
     
-        ResToRemove = RandomNumber(1, EmptyQty)
+        ResToRemove = RandomNumber(1, ResourcesQty)
         X = MapInfo(Map).Resources(ResToRemove).X
         Y = MapInfo(Map).Resources(ResToRemove).Y
         

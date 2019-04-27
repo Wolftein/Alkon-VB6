@@ -310,13 +310,13 @@ On Error GoTo ErrHandler
         
         
         'Test
-        Dim i As Integer
-        For i = 1 To UBound(MapInfo(Map).TreesPos)
-            X = MapInfo(Map).TreesPos(i).X
-            Y = MapInfo(Map).TreesPos(i).Y
+        Dim I As Integer
+        For I = 1 To UBound(MapInfo(Map).Resources)
+            X = MapInfo(Map).Resources(I).X
+            Y = MapInfo(Map).Resources(I).Y
             TempInt = MapData(Map, X, Y).ObjInfo.ObjIndex
             Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y, ObjData(TempInt).Luminous, ObjData(TempInt).LightOffsetX, ObjData(TempInt).LightOffsetY, ObjData(TempInt).LightSize)
-        Next i
+        Next I
         
         'Precalculados :P
         TempInt = .Pos.X \ 9
@@ -495,19 +495,19 @@ Public Sub AgregarUser(ByVal UserIndex As Integer, ByVal Map As Integer, Optiona
 On Error GoTo ErrHandler
     Dim TempVal As Long
     Dim EsNuevo As Boolean
-    Dim i As Long
+    Dim I As Long
     
     If Not MapaValido(Map) Then Exit Sub
     
     EsNuevo = True
     
     'Prevent adding repeated users
-    For i = 1 To ConnGroups(Map).CountEntrys
-        If ConnGroups(Map).UserEntrys(i) = UserIndex Then
+    For I = 1 To ConnGroups(Map).CountEntrys
+        If ConnGroups(Map).UserEntrys(I) = UserIndex Then
             EsNuevo = False
             Exit For
         End If
-    Next i
+    Next I
     
     If EsNuevo Then
         'Update map and connection groups data
