@@ -2003,11 +2003,9 @@ On Error GoTo errh
     Call InfReader.getDouble
     Call InfReader.getInteger
 
-    'IglorioN: Counter to know how many trees are there in the map
-    Dim TreesQty As Integer
-    TreesQty = 0
-    
-    Dim TreesPos() As WorldPos
+    'IglorioN: Counter to know how many resources are there in the map
+    Dim ResourcesQty As Integer
+    ResourcesQty = 0
 
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
@@ -2066,16 +2064,16 @@ On Error GoTo errh
                     
                     '2018-08-14 - IglorioN -  If the obj is a tree, set the max resource qty's and save it in the resource list
                     If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
-                        TreesQty = TreesQty + 1
+                        ResourcesQty = ResourcesQty + 1
                         
                         'Max resource qty
                         .ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
                         .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
                         
                         'Add to trees positions
-                        ReDim Preserve TreesPos(1 To TreesQty)
-                        TreesPos(TreesQty).X = X
-                        TreesPos(TreesQty).Y = Y
+                        ReDim Preserve MapInfo(Map).Resources(1 To ResourcesQty)
+                        MapInfo(Map).Resources(ResourcesQty).X = X
+                        MapInfo(Map).Resources(ResourcesQty).Y = Y
                     End If
                     
                 End If
@@ -2139,57 +2137,9 @@ On Error GoTo errh
         .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
     End With
     
-    '2018-04-14 - IglorioN - Now we know trees qty in the map and can replace certain qty to an empty slot
-    Dim EmptyTreesQty As Integer
-    Dim TreeToRemove As Integer
-    Dim EmptyTreeObj As Integer
-    
-    
-    If TreesQty = 0 Then
-        EmptyTreesQty = 0
-    Else
-        If TreesQty < 4 Then
-            EmptyTreesQty = RandomNumber(1, TreesQty)
-        Else
-            EmptyTreesQty = RandomNumber(2, 4)
-        End If
+    If ResourcesQty > 0 Then
+        GenerateEmptyResources (Map)
         
-        ReDim Preserve MapInfo(Map).Resources(1 To EmptyTreesQty)
-    End If
-    
-
-    MapInfo(Map).EmptyTreesQty = EmptyTreesQty
-    
-    
-    'Till' we replaced all
-    While EmptyTreesQty > 0
-    
-        TreeToRemove = RandomNumber(1, TreesQty)
-        X = TreesPos(TreeToRemove).X
-        Y = TreesPos(TreeToRemove).Y
-        
-        With MapData(Map, X, Y)
-        
-            'To avoid trying to replace the same tree twice
-            If .ObjInfo.PendingQty > 0 Then
-            
-                'Replace with the empty resource objIndex and emptied qty
-                EmptyTreeObj = .ObjInfo.ObjIndex
-                .ObjInfo.ObjIndex = ObjData(EmptyTreeObj).ExhaustedGrhIndex
-                .ObjInfo.PendingQty = 0
-                .ObjInfo.TotalQty = 0
-                
-                MapInfo(Map).Resources(EmptyTreesQty).X = X
-                MapInfo(Map).Resources(EmptyTreesQty).Y = Y
-                
-                EmptyTreesQty = EmptyTreesQty - 1
-            End If
-        End With
-        
-        MapInfo(Map).TreesPos = TreesPos
-    Wend
-    
-    
     Set MapReader = Nothing
     Set InfReader = Nothing
     Set Leer = Nothing
@@ -2204,7 +2154,64 @@ errh:
     Set InfReader = Nothing
     Set Leer = Nothing
 End Sub
+Public Sub GenerateEmptyResources(ByVal Map As Long)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 07/01/2017
+'Revisa si la posición es válida para el spawn de un npc de tierra o agua de forma diferenciada.
+'Luego devuelve si es válida, si es de tierra o agua.
+'***************************************************
 
+    '2018-04-14 - IglorioN - Now we know trees qty in the map and can replace certain qty to an empty slot
+    Dim EmptyResQty As Integer
+    Dim ResToRemove As Integer
+    Dim EmptyResObj As Integer
+
+    Dim ResourcesQty As Integer
+    ResourcesQty = UBound(MapInfo(Map).Resources)
+    
+    If ResourcesQty < 4 Then
+        EmptyQty = RandomNumber(1, ResourcesQty)
+    Else
+        EmptyQty = RandomNumber(2, ResourcesQty)
+    End If
+        
+        ReDim Preserve MapInfo(Map).EmptyResources(1 To EmptyQty)
+    End If
+    
+
+    'MapInfo(Map).EmptyTreesQty = EmptyTreesQty
+    
+    
+    'Till' we replaced all
+    While EmptyQty > 0
+    
+        ResToRemove = RandomNumber(1, EmptyQty)
+        X = MapInfo(Map).Resources(ResToRemove).X
+        Y = MapInfo(Map).Resources(ResToRemove).Y
+        
+        With MapData(Map, X, Y)
+        
+            'To avoid trying to replace the same tree twice
+            If .ObjInfo.PendingQty > 0 Then
+            
+                'Replace with the empty resource objIndex and emptied qty
+                EmptyResObj = .ObjInfo.ObjIndex
+                .ObjInfo.ObjIndex = ObjData(EmptyResObj).ExhaustedGrhIndex
+                .ObjInfo.PendingQty = 0
+                .ObjInfo.TotalQty = 0
+                
+                MapInfo(Map).EmptyResources(EmptyQty).X = X
+                MapInfo(Map).EmptyResources(EmptyQty).Y = Y
+                
+                EmptyQty = EmptyQty - 1
+            End If
+        End With
+        
+        'MapInfo(Map).TreesPos = TreesPos
+    Wend
+    
+End Sub
 Public Function LegalNpcSpawnPos(ByVal Map As Long, ByVal X As Byte, ByVal Y As Byte) As Byte
 '***************************************************
 'Author: Anagrama

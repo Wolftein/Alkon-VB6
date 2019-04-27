@@ -3,7 +3,7 @@ Attribute VB_Name = "Protocol"
 ' Protocol.bas - Handles all incoming / outgoing messages for client-server communications.
 ' Uses a binary protocol designed by myself.
 '
-' Designed and implemented by Juan Martï¿½n Sotuyo Dodero (Maraxus)
+' Designed and implemented by Juan Martín Sotuyo Dodero (Maraxus)
 ' (juansotuyo@gmail.com)
 '**************************************************************
 
@@ -23,7 +23,7 @@ Attribute VB_Name = "Protocol"
 
 ''
 'Handles all incoming / outgoing packets for client - server communications
-'The binary prtocol here used was designed by Juan Martï¿½n Sotuyo Dodero.
+'The binary prtocol here used was designed by Juan Martín Sotuyo Dodero.
 'This is the first time it's used in Alkon, though the second time it's coded.
 'This implementation has several enhacements from the first design.
 '
@@ -23221,7 +23221,7 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
     
-        Dim AccountName As String
+        Dim accountName As String
         Dim Password As String
         Dim sPreviousToken As String
         Dim clientMD5 As String
@@ -23231,7 +23231,7 @@ On Error GoTo ErrHandler
         'Remove packetID.
         Call buffer.ReadByte
         
-        AccountName = buffer.ReadASCIIString()
+        accountName = buffer.ReadASCIIString()
     #If SeguridadAlkon Then
         Password = buffer.ReadASCIIStringFixed(32)
     #Else
@@ -23266,7 +23266,7 @@ On Error GoTo ErrHandler
         If Len(sPreviousToken) = 1 Then sPreviousToken = vbNullString
         
         If isValidData Then
-            If modAccount.connect(UserIndex, AccountName, Password, sPreviousToken, , sClientTempCode) Then
+            If modAccount.connect(UserIndex, accountName, Password, sPreviousToken, , sClientTempCode) Then
                 
             Else
                 Call FlushBuffer(UserIndex)
@@ -23329,7 +23329,7 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        Dim AccountName As String
+        Dim accountName As String
         Dim Password As String
         Dim Email As String
         Dim SecretQuestion As String
@@ -23339,7 +23339,7 @@ On Error GoTo ErrHandler
         'Remove packetID.
         Call buffer.ReadByte
         
-        AccountName = buffer.ReadASCIIString()
+        accountName = buffer.ReadASCIIString()
     #If SeguridadAlkon Then
         Password = buffer.ReadASCIIStringFixed(32)
     #Else
@@ -23360,13 +23360,13 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
+        If modAccount.CreateAccount(UserIndex, accountName, Password, SecretQuestion, Answer, Email) Then
             ' Send data and show the account form
             #If USE_MQ Then
                 Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrï¿½nico fue enviado a su casilla de correo. Por favor, complete el proceso de verificaciï¿½n antes de ingresar al juego.", True)
                 Call WriteCloseForm(UserIndex, "frmAccountCreate")
             #Else
-                Call modAccount.connect(UserIndex, AccountName, Password, vbNullString, True, .ClientTempCode)
+                Call modAccount.connect(UserIndex, accountName, Password, vbNullString, True, .ClientTempCode)
             #End If
         End If
          
@@ -23475,10 +23475,10 @@ On Error GoTo ErrHandler
     Dim RequestingQuestion As Boolean
     Dim sVersion As String
        
-    Dim AccountName As String
+    Dim accountName As String
     Dim Email As String
     Dim UserToken As String
-    AccountName = buffer.ReadASCIIString()
+    accountName = buffer.ReadASCIIString()
 #If USE_MQ Then
     Email = buffer.ReadASCIIString()
 #Else
@@ -23501,12 +23501,12 @@ On Error GoTo ErrHandler
     Dim accountEmail As String
     
 
-    accountId = GetAccountID(AccountName, , accountEmail, sSecretQuestion, sSecretAnswer)
+    accountId = GetAccountID(accountName, , accountEmail, sSecretQuestion, sSecretAnswer)
     If accountId <> 0 Then
         UserList(UserIndex).accountId = accountId
     
         'Call WriteAccountQuestion(UserIndex, sSecretQuestion)
-        UserList(UserIndex).AccountName = AccountName
+        UserList(UserIndex).accountName = accountName
         
     ' Invalid
     Else
@@ -23519,7 +23519,7 @@ On Error GoTo ErrHandler
     
     If Email = accountEmail Then
     'enviar a proxysender
-        If modAccount.RecoverAccount(UserIndex, accountId, AccountName, Email) Then
+        If modAccount.RecoverAccount(UserIndex, accountId, accountName, Email) Then
             Call WriteCloseForm(UserIndex, "frmAccountRecoverMQ")
             Call WriteErrorMsg(UserIndex, "Se ha enviado un mail a su casilla de correo, con los pasos para recuperar su contraseï¿½a.")
             Call FlushBuffer(UserIndex)
@@ -23549,7 +23549,7 @@ On Error GoTo ErrHandler
     '            WriteVar GetAccountPath & UserList(UserIndex).AccountName & ".cuenta", "INIT", "Password", CStr(s_Code)
     '#End If
         Call WriteCloseForm(UserIndex, "frmAccountRecover")
-        Call WriteErrorMsg(UserIndex, "ï¿½Has recuperado la cuenta! La nueva contraseï¿½a de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
+        Call WriteErrorMsg(UserIndex, "ï¿½Has recuperado la cuenta! La nueva contraseï¿½a de " & UserList(UserIndex).accountName & " es: " & CStr(NewPass) & ".")
         Call FlushBuffer(UserIndex)
         Call TCP.CloseSocket(UserIndex)
        
@@ -23627,7 +23627,7 @@ On Error GoTo ErrHandler
         
         If AccountUpdateFromSession(UserIndex, sToken) Then
             ' Get account password.
-            Call GetAccountID(.AccountName, sCurrentPassword)
+            Call GetAccountID(.accountName, sCurrentPassword)
             
             ' Must match.
             If sCurrentPassword = sCurrentPasswordInput Then
@@ -25583,12 +25583,12 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If UCase(Name) = UCase(UserList(UserIndex).AccountName) Then
+        If UCase(Name) = UCase(UserList(UserIndex).accountName) Then
             Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
 
-        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) Then
+        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).accountName, UserList(UserIndex).accountId) Then
             Call WriteConsoleMsg(UserIndex, "El nombre de perfil ingresado es invï¿½lido o ya estï¿½ siendo utilizado por otro usuario.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If

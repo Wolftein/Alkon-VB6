@@ -587,7 +587,7 @@ Public Enum eSkill
     Tacticas = 3
     Armas = 4
     Meditar = 5
-    Apuï¿½alar = 6
+    Apuñalar = 6
     Ocultarse = 7
     Supervivencia = 8
     Talar = 9
@@ -962,7 +962,7 @@ Public Type Char
 End Type
 
 Private Type tTriggerSpell
-    Index As Integer    ' Spell Index
+    index As Integer    ' Spell Index
     
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
@@ -1262,19 +1262,19 @@ End Type
     End Type
     
     Private Type tRequirementInfo
-        Index As Integer
+        index As Integer
         Name As String
         Stat As tQuestStat
     End Type
     
     Private Type tNPCRequirementInfo
-        Index As Integer
+        index As Integer
         cant As Integer
     End Type
     
     Private Type tStage
         ' Stage info
-        Index As Integer
+        index As Integer
         Name As String
         desc As String
         
@@ -2305,7 +2305,7 @@ Type MapInfo
     
     ' 2018-08-14: - IglorioN - New properties for the resource gather system.
     Resources() As WorldPos 'Resources array to know every location on every map where they can be spawned
-    TreesPos() As WorldPos
+    EmptyResources() As WorldPos
     EmptyTreesQty As Integer 'Current qty of empty tree slots available for the map
 End Type
 
@@ -2895,14 +2895,14 @@ Public Type tConstantesItems
     LingoteHierro As Integer
     LingotePlata As Integer
     LingoteOro As Integer
-    Leï¿½a As Integer
-    Leï¿½aElfica As Integer
-    HachaLeï¿½ador As Integer
-    HachaLeï¿½aElfica As Integer
+    Leña As Integer
+    LeñaElfica As Integer
+    HachaLeñador As Integer
+    HachaLeñaElfica As Integer
     PiqueteMinero As Integer
-    HachaLeï¿½adorNW As Integer
+    HachaLeñadorNW As Integer
     PiqueteMineroNW As Integer
-    Caï¿½aPescaNW As Integer
+    CañaPescaNW As Integer
     SerruchoCarpinteroNW As Integer
     MartilloHerreroNW As Integer
     Daga As Integer
@@ -2913,7 +2913,7 @@ Public Type tConstantesItems
     MartilloHerrero As Integer
     SerruchoCarpintero As Integer
     RedPesca As Integer
-    Caï¿½aPesca As Integer
+    CañaPesca As Integer
     Flecha As Integer
     Flecha1 As Integer
     Flecha2 As Integer
@@ -2946,7 +2946,7 @@ Public ConstantesHechizos As tConstantesHechizos
 
 Public Type tConstantesCombate
     ProbAcuchillar As Byte
-    Daï¿½oAcuchillar As Single
+    DañoAcuchillar As Single
     AssassinNpcStabChance As Byte
 End Type
 
@@ -2954,7 +2954,7 @@ Public ConstantesCombate As tConstantesCombate
 
 Public Type tConstantesTrabajo
     EsfuerzoTalarGeneral As Byte
-    EsfuerzoTalarLeï¿½ador As Byte
+    EsfuerzoTalarLeñador As Byte
     EsfuerzoPescarGeneral As Byte
     EsfuerzoPescarPescador As Byte
     EsfuerzoExcavarGeneral As Byte
@@ -3009,7 +3009,7 @@ Public Type tConstantesSonidos
     UserMuere As Integer
     Impacto As Integer
     Impacto2 As Integer
-    Leï¿½ador As Integer
+    Leñador As Integer
     Fogata As Integer
     Ave As Integer
     Ave2 As Integer
