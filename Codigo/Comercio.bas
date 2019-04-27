@@ -277,6 +277,7 @@ On Error GoTo ErrHandler
     Dim Price As Single
     Dim ObjIndex As Integer
     Dim CanUse As Boolean
+    Dim Amount As Integer
     
     ' Reset
     Call WriteChangeNPCInventorySlot(UserIndex, 0, 0, 0, 0, True)
@@ -284,12 +285,11 @@ On Error GoTo ErrHandler
     For Slot = 1 To MAX_NORMAL_INVENTORY_SLOTS
         
         ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
-        
-        If ObjIndex > 0 Then
+        Amount = Npclist(NpcIndex).Invent.Object(Slot).Amount
+        If ObjIndex > 0 And Amount > 0 Then
             Price = ObjData(ObjIndex).Valor
             CanUse = General.checkCanUseItem(UserIndex, ObjIndex)
-            Call WriteChangeNPCInventorySlot(UserIndex, CByte(Slot), Npclist(NpcIndex).Invent.Object(Slot).Amount, _
-                                                                          Price, ObjIndex, CanUse)
+            Call WriteChangeNPCInventorySlot(UserIndex, CByte(Slot), Amount, Price, ObjIndex, CanUse)
         End If
     Next Slot
     

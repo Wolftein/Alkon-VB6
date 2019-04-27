@@ -2573,7 +2573,7 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        'If user is trading items and attempts to pickup an item, he's cheating, so we kick him.
+        'If the user is trading, he can't pickup items
         If Not DropAllowed(UserIndex) Then Exit Sub
         
         'Lower rank administrators can't pick up items
@@ -3013,7 +3013,7 @@ On Error GoTo ErrHandler
            .flags.Muerto = 1 Or _
            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
 
-        'If the user is trading, he can't drop items.
+        'If the user is trading, he can't drop items
         If Not DropAllowed(UserIndex) Then Exit Sub
 
         'Are we dropping gold or other items??
@@ -3078,7 +3078,7 @@ On Error GoTo ErrHandler
            .flags.Muerto = 1 Or _
            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
 
-        'If the user is trading, he can't drop items => He's cheating, we kick him.
+        'If the user is trading, he can't drop items
         If Not DropAllowed(UserIndex, False) Then Exit Sub
 
         'Are we dropping gold or other items??
