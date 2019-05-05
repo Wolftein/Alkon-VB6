@@ -65,7 +65,6 @@ Public dropInventory As clsGraphicalInventory
 Private inventoryMoveType As eMoveType
 
 Private Device As Integer
-Private Dirty  As Boolean
 
 Private Const INV_SELECTOR_RED_GRH As Integer = 8553
 Private Const INV_SELECTOR_GREEN_GRH As Integer = 8554
@@ -616,7 +615,7 @@ Private Sub InventoryWindow_DragBegin(ByVal source As ArgentumOCX.MyPicture, ByV
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
-    
+
     temp_x = X \ ownTilePixelWidth
     temp_y = Y \ ownTilePixelHeight
         
@@ -636,7 +635,7 @@ Private Sub InventoryWindow_DragEnd(ByVal source As ArgentumOCX.MyPicture, ByVal
 On Error GoTo ErrHandler
   
     Dim nDropSlot As Integer
-        
+
     temp_x = X \ ownTilePixelWidth
     temp_y = Y \ ownTilePixelHeight
         
@@ -747,15 +746,13 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
     Dim prevSelItem As Long
 
     prevSelItem = InvSelectedItem
-    InvSelectedItem = slotDragged
-
+    
     'Get the currently clickced item
     InvSelectedItem = ClickItem(CInt(X), CInt(Y))
         
     'Update needed inventory slots
     If prevSelItem <> InvSelectedItem Then
-        If prevSelItem <> 0 And prevSelItem <> FLAGORO Then Call Invalidate(InventoryWindow.hwnd)
-        If InvSelectedItem Then Call Invalidate(InventoryWindow.hwnd)
+        If prevSelItem <> 0 And prevSelItem <> FLAGORO Or InvSelectedItem Then Call Invalidate(InventoryWindow.hwnd)
     End If
 
 End Sub
