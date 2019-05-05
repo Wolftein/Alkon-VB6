@@ -53,16 +53,13 @@ On Error GoTo ErrHandler
             
             .startTick = (GetTickCount() And &H7FFFFFFF)
         End With
-        'Store info in char file
-#If USE_DB = 0 Then
-        Call WriteVar(CharPath & UCase$(UserList(UserIndex).Name) & ".chr", "RESEARCH", "TrainningTime", CStr(.trainningData.trainningTime))
-#End If
+
     End With
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserDisconnected de Statistics.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDisconnected de Statistics.bas")
 End Sub
 
 Public Sub UserLevelUp(ByVal UserIndex As Integer, Optional ByVal LogMasteryPoint As Boolean = False)
@@ -71,7 +68,7 @@ Public Sub UserLevelUp(ByVal UserIndex As Integer, Optional ByVal LogMasteryPoin
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim handle As Integer
     
@@ -87,26 +84,15 @@ On Error GoTo Errhandler
                 CStr(.trainningData.trainningTime + ((GetTickCount() And &H7FFFFFFF) - .trainningData.startTick) / 1000) & " segundos."
         End If
         
-#If USE_DB = 1 Then
         Call SaveStatictisDB(.ID, Descrip)
-#Else
-        handle = FreeFile()
-    
-        'Log the data
-        Open App.Path & "\logs\statistics.log" For Append Shared As handle
-        
-        Print #handle, UCase$(.Name) & " " & Descrip
-        
-        Close handle
-        handle = 0
-#End If
+
         'Reset data
         .trainningData.trainningTime = 0
         .trainningData.startTick = (GetTickCount() And &H7FFFFFFF)
     End With
     
     Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en UserLevelUp. Error: " & Err.Description & ". User: " & UserList(UserIndex).Name)
     If handle <> 0 Then Close handle
 End Sub
@@ -192,7 +178,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub StoreFrag de Statistics.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub StoreFrag de Statistics.bas")
 End Sub
 
 Public Sub DumpStatistics()
@@ -543,7 +529,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DumpStatistics de Statistics.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DumpStatistics de Statistics.bas")
 End Sub
 
 Public Sub ParseChat(ByRef S As String)
@@ -570,5 +556,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ParseChat de Statistics.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ParseChat de Statistics.bas")
 End Sub

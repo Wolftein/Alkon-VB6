@@ -17,7 +17,6 @@ Attribute VB_Name = "modDB_CharLoad"
 
 Option Explicit
 
-#If USE_DB = 1 Then
 
 Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
@@ -907,5 +906,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserPassivesDB de modDB_CharLoad.bas")
 End Sub
-
-#End If ' USE_DB

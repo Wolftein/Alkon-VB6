@@ -261,7 +261,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FinishStage de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FinishStage de modQuestSystem.bas")
 End Function
 
 Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
@@ -405,7 +405,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FinishQuest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FinishQuest de modQuestSystem.bas")
 End Sub
 
 Public Sub AddDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer)
@@ -421,16 +421,14 @@ On Error GoTo ErrHandler
         ReDim Preserve .QuestsDone(1 To .NumQuestsDone)
         .QuestsDone(.NumQuestsDone) = QuestIndex
 
-#If USE_DB = 1 Then
         Call SaveUserQuestRecordDB(UserList(UserIndex).ID, QuestIndex)
-#End If
 
     End With
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddDoneQuest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddDoneQuest de modQuestSystem.bas")
 End Sub
 
 Public Function UserDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer) As Boolean
@@ -459,7 +457,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserDoneQuest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserDoneQuest de modQuestSystem.bas")
 End Function
 
 Public Sub CleanQuestSlot(ByVal UserIndex As Integer, ByVal QuestSlot As Integer, _
@@ -506,7 +504,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CleanQuestSlot de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanQuestSlot de modQuestSystem.bas")
 End Sub
 
 Public Sub ResetQuestStats(ByVal UserIndex As Integer)
@@ -541,7 +539,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetQuestStats de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetQuestStats de modQuestSystem.bas")
 End Sub
 
 Public Sub LoadQuests()
@@ -807,7 +805,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadQuestStats de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadQuestStats de modQuestSystem.bas")
 End Sub
 
 Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniManager)
@@ -910,7 +908,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveQuestStats de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveQuestStats de modQuestSystem.bas")
 End Sub
 
 Public Sub LoadStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, ByVal StageNumber As Integer)
@@ -936,7 +934,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadStageInfo de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadStageInfo de modQuestSystem.bas")
 End Sub
 
 Public Function CanTakeQuest(ByVal UserIndex As Integer, ByVal QuestNumber As Integer, _
@@ -1096,7 +1094,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanTakeQuest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanTakeQuest de modQuestSystem.bas")
 End Function
 
 Private Function TieneObjetosQuest(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, _
@@ -1156,7 +1154,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneObjetosQuest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TieneObjetosQuest de modQuestSystem.bas")
 End Function
 
 Public Sub QuitarObjetosQuest(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, _
@@ -1199,7 +1197,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarObjetosQuest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarObjetosQuest de modQuestSystem.bas")
 End Sub
 
 Public Sub UpdateUserQuestInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -1209,7 +1207,7 @@ Public Sub UpdateUserQuestInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Int
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Counter As Long
     
@@ -1229,7 +1227,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en UpdateUserQuestInv. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -1241,7 +1239,7 @@ Public Function PutIntoQuestInv(ByVal UserIndex As Integer, ByVal ObjIndex As In
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Counter As Long
     
@@ -1287,7 +1285,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en PutIntoQuestInv. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -1306,7 +1304,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FreeQuestInventorySlots de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FreeQuestInventorySlots de modQuestSystem.bas")
 End Function
 
 Public Function IsAnyNpcDest(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Byte
@@ -1358,7 +1356,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsAnyNpcDest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsAnyNpcDest de modQuestSystem.bas")
 End Function
 
 Public Sub AddQuestCitizenFrag(ByVal UserIndex As Integer)
@@ -1385,7 +1383,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestCitizenFrag de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestCitizenFrag de modQuestSystem.bas")
 End Sub
 
 Public Sub AddQuestPkFrag(ByVal UserIndex As Integer)
@@ -1412,7 +1410,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestPkFrag de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestPkFrag de modQuestSystem.bas")
 End Sub
 
 Public Sub AddQuestArmyFrag(ByVal UserIndex As Integer)
@@ -1439,7 +1437,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestArmyFrag de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestArmyFrag de modQuestSystem.bas")
 End Sub
 
 Public Sub AddQuestChaosFrag(ByVal UserIndex As Integer)
@@ -1466,7 +1464,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestChaosFrag de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestChaosFrag de modQuestSystem.bas")
 End Sub
 
 Public Function HasQuestTimeLimit(ByVal UserIndex As Integer) As Boolean
@@ -1493,7 +1491,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasQuestTimeLimit de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasQuestTimeLimit de modQuestSystem.bas")
 End Function
 
 Public Sub AddQuestTime(ByVal UserIndex As Integer, ByVal QuestIndex As Long)
@@ -1520,7 +1518,7 @@ On Error GoTo ErrHandler
             Else
                 TempDate = Now - UserList(UserIndex).LogOnTime
             End If
-            ElapsedTime = (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
+            ElapsedTime = (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + minute(TempDate) * 60 + second(TempDate)
         End If
     
         ' Adds and check quest time
@@ -1551,7 +1549,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestTime de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestTime de modQuestSystem.bas")
 End Sub
 
 Public Sub CheckStageProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, Optional ByVal NpcIndex As Integer = 0)
@@ -1612,7 +1610,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckStageProgress de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckStageProgress de modQuestSystem.bas")
 End Sub
 
 
@@ -1710,7 +1708,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadStage de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadStage de modQuestSystem.bas")
 End Sub
 
 
@@ -1784,5 +1782,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckQuestNPCKill de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckQuestNPCKill de modQuestSystem.bas")
 End Sub

@@ -361,11 +361,8 @@ Public Function PersonajeExiste(ByVal Name As String) As Boolean
 On Error GoTo ErrHandler
   
 
-#If USE_DB = 1 Then
-    PersonajeExiste = GetUserID(Name) <> 0
-#Else
-    PersonajeExiste = FileExist(CharPath & UCase$(Name) & ".chr", vbNormal)
-#End If
+  PersonajeExiste = GetUserID(Name) <> 0
+
 
   
   Exit Function
@@ -383,11 +380,7 @@ Public Function UnBan(ByRef Name As String, ByRef sUnbanerName As String) As Boo
 '***************************************************
 On Error GoTo ErrHandler
   
-
-
     'Unban the character
-#If USE_DB = 1 Then
-    
     Dim userID As Long
     userID = GetUserID(Name)
     
@@ -395,13 +388,6 @@ On Error GoTo ErrHandler
         Call UpdateCharInfo("BANNED", Name, "0")
         'Call SaveUserBanDetailDB(userID, sUnbanerName, "Unban")
     End If
-#Else
-    Call WriteVar(App.Path & "\charfile\" & Name & ".chr", "FLAGS", "Ban", "0")
-    
-    'Remove it from the banned people database
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", Name, "BannedBy", "NOBODY")
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", Name, "Reason", "NO REASON")
-#End If
     
   
   Exit Function

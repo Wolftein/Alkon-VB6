@@ -1083,15 +1083,7 @@ Public Sub LogCriticEvent(desc As String)
 
 On Error GoTo ErrHandler
 
-#If USE_DB = 1 Then
     Call SaveCriticEventDB(desc)
-#Else
-    Dim nfile As Integer
-    nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\Eventos.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc
-    Close #nfile
-#End If
 
     Exit Sub
 
@@ -1171,17 +1163,9 @@ Public Sub LogError(desc As String)
 
 On Error GoTo ErrHandler
 
-#If USE_DB = 1 Then
     desc = "AO: " & desc
     Call OutputDebugString(desc)
     'Call SaveErrorDB(desc)
-#Else
-    Dim nfile As Integer
-    nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\errores.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc
-    Close #nfile
-#End If
 
     Exit Sub
 
@@ -2668,7 +2652,7 @@ On Error GoTo ErrHandler
                             'If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
                             'Call SaveUserDB(I, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(I, .accountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(I)
                         End If
@@ -2753,11 +2737,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
     For I = 1 To LastUser
         If UserList(I).flags.UserLogged Then
-#If USE_DB = 1 Then
             Call SaveUserDB(I, False, False, "")
-#Else
-            Call SaveUser(I, CharPath & UCase$(UserList(I).Name) & ".chr", False)
-#End If
         End If
     Next I
     

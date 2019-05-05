@@ -38,7 +38,7 @@ Private Const SEPARATOR As String * 1 = vbNullChar
 ' Members info
 Private Type tMember
     MemberID As Long
-    userID As Long
+    UserID As Long
     UserName As String
     
     HasVoted As Boolean
@@ -52,7 +52,7 @@ Private sMemberList As String
 
 ' Applicants info
 Private Type tApplicant
-    userID As Long
+    UserID As Long
     UserName As String
     RequestDetail As String
 End Type
@@ -116,15 +116,6 @@ Private NumOnline As Integer
 Private OnlineAdmins() As Integer
 Private NumAdminOnline As Integer
 
-#If USE_DB <> 1 Then
-' Files Paths
-Private RelationsFiles As String
-Private MembersFile As String
-Private ProposalsFile As String
-Private RequestsFile As String
-Private VotationsFile As String
-#End If
-
 ' Relations with other guilds
 Private Type tRelations
     Relation As RELACIONES_GUILD
@@ -172,10 +163,9 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsGuildManager.cls")
 End Sub
 
-#If USE_DB = 1 Then
 Public Sub Initilize(ByVal index As Integer)
 '***************************************************
 'Author: ZaMa
@@ -196,91 +186,9 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initilize de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initilize de clsGuildManager.cls")
 End Sub
     
-#Else
-Public Sub Initilize(ByVal index As Integer)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 06/11/2010
-'Initialize guild's basic info.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim ClanIndex As Long
-    Dim CodexIndex As Long
-    Dim ProposalType As RELACIONES_GUILD
-    
-    ' Store basic info
-    GuildIndex = index
-    GuildName = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildName")
-    GuildSpecialName = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName")
-    GuildAlignment = String2Alineacion(GetVar(GUILDINFOFILE, "GUILD" & index, "Alineacion"))
-    GuildFounder = GetVar(GUILDINFOFILE, "GUILD" & index, "Founder")
-    GuildLeader = GetVar(GUILDINFOFILE, "GUILD" & index, "Leader")
-    
-    ' Files paths
-    LoadPaths
-    
-    For CodexIndex = 1 To 8
-        GuildCodex(CodexIndex) = GetVar(GUILDINFOFILE, "GUILD" & index, "Codex" & CodexIndex)
-    Next CodexIndex
-    
-    GuildDescription = GetVar(GUILDINFOFILE, "GUILD" & index, "Desc")
-    GuildNews = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildNews")
-    GuildURL = GetVar(GUILDINFOFILE, "GUILD" & index, "URL")
-    GuildAntifactions = Val(GetVar(GUILDINFOFILE, "GUILD" & index, "Antifaccion"))
-    guildMembers = Val(GetVar(MembersFile, "INIT", "NroMembers"))
-    
-    NumAplications = Val(GetVar(RequestsFile, "INIT", "CantSolicitudes"))
-    GuildElectionsOpened = (GetVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesAbiertas") = "1")
-    If GuildElectionsOpened Then
-        NumVotes = Val(GetVar(VotationsFile, "INIT", "NumVotos"))
-        ElectionsEndDate = Trim$(GetVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesFinalizan"))
-    End If
-    
-    ' Load Relations and Proposals
-    ReDim Relations(1 To NroClanes) As tRelations
-    ReDim Proposals(1 To NroClanes) As tProposal
-    
-    For ClanIndex = 1 To NroClanes
-    
-        ' Relations
-        Relations(ClanIndex).Relation = String2Relacion(GetVar(RelationsFiles, "RELACIONES", CStr(ClanIndex)))
-        If Relations(ClanIndex).Relation = RELACIONES_GUILD.GUERRA Then
-            NumEnemyGuilds = NumEnemyGuilds + 1
-        ElseIf Relations(ClanIndex).Relation = RELACIONES_GUILD.ALIADOS Then
-            NumAllyGuilds = NumAllyGuilds + 1
-        End If
-        
-        ' Pending Proposal?
-        If Trim$(GetVar(ProposalsFile, CStr(ClanIndex), "Pendiente")) = "1" Then
-            ProposalType = String2Relacion(Trim$(GetVar(ProposalsFile, CStr(ClanIndex), "Tipo")))
-            Proposals(ClanIndex).Proposal = ProposalType
-            
-            ' Increment the counter
-            If ProposalType = RELACIONES_GUILD.PAZ Then
-                NumPeaceProposals = NumPeaceProposals + 1
-            ElseIf ProposalType = RELACIONES_GUILD.ALIADOS Then
-                NumAllianceProposals = NumAllianceProposals + 1
-            End If
-            
-        ' If no proposal, then default is "-2" (-1 is for war)
-        Else
-            Proposals(ClanIndex).Proposal = -2
-        End If
-        
-    Next ClanIndex
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initilize de clsGuildManager.cls")
-End Sub
-#End If
 
 Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
     ByRef newGuildName As String, ByRef newGuildSpecialName As String)
@@ -299,11 +207,6 @@ On Error GoTo ErrHandler
     GuildName = UCase$(newGuildName)
     GuildSpecialName = newGuildSpecialName
     GuildFounder = NewFounderName
-    
-#If USE_DB <> 1 Then
-    ' Files paths
-    LoadPaths
-#End If
 
     ' Load default Relations and Proposals
     ReDim Relations(1 To NroClanes) As tRelations
@@ -313,46 +216,12 @@ On Error GoTo ErrHandler
         ' No propositions
         Proposals(ClanIndex).Proposal = -2
     Next ClanIndex
-    
-#If USE_DB <> 1 Then
-    ' Store data in files
-    Call WriteVar(GUILDINFOFILE, "INIT", "NroGuilds", NroClanes)
-
-    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "Founder", GuildFounder)
-    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildName", GuildName)
-    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName", newGuildSpecialName)
-#End If
-
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CreateGuild de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateGuild de clsGuildManager.cls")
 End Sub
-
-#If USE_DB <> 1 Then
-Private Sub LoadPaths()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 07/11/2010
-'Load used files paths info.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    RelationsFiles = GUILDPATH & GuildName & "-relaciones.rel"
-    MembersFile = GUILDPATH & GuildName & "-members.mem"
-    ProposalsFile = GUILDPATH & GuildName & "-Propositions.pro"
-    RequestsFile = GUILDPATH & GuildName & "-solicitudes.sol"
-    VotationsFile = GUILDPATH & GuildName & "-votaciones.vot"
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadPaths de clsGuildManager.cls")
-End Sub
-#End If
 
 Public Property Get Name() As String
 '***************************************************
@@ -416,12 +285,8 @@ Public Property Let alignment(ByVal NewAlignment As ALINEACION_GUILD)
 '***************************************************
     GuildAlignment = NewAlignment
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "ALIGNEMENT", CStr(NewAlignment))
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Alineacion", Alineacion2String(NewAlignment))
-#End If
 
 End Property
 
@@ -442,12 +307,8 @@ Public Property Let Points(ByVal NewPoints As Long)
 '***************************************************
     GuildPoints = NewPoints
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "POINTS", CStr(GuildPoints))
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Points", CStr(GuildPoints))
-#End If
 
 End Property
 
@@ -468,12 +329,8 @@ Public Property Let AprovalPoints(ByVal NewAprovalPoints As Long)
 '***************************************************
     GuildAprovalPoints = NewAprovalPoints
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "APROVAL_POINTS", CStr(GuildAprovalPoints))
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "AprovalPoints", CStr(GuildAprovalPoints))
-#End If
 
 End Property
 
@@ -494,12 +351,8 @@ Public Property Let level(ByVal NewLevel As Byte)
 '***************************************************
     GuildLevel = NewLevel
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "LEVEL", CStr(GuildLevel))
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Level", CStr(GuildLevel))
-#End If
 
 End Property
 
@@ -520,12 +373,8 @@ Public Property Let FoundationDate(ByVal NewFoundationDate As String)
 '***************************************************
     GuildFoundationDate = NewFoundationDate
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "CREATION_DATE", Format$(NewFoundationDate, "yyyy-mm-dd"))
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Date", NewFoundationDate)
-#End If
 
 End Property
 
@@ -566,18 +415,13 @@ On Error GoTo ErrHandler
   
     GuildLeader = Name
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "LEADER_ID", CStr(LeaderID))
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Leader", Name)
-#End If
-
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetLeader de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetLeader de clsGuildManager.cls")
 End Sub
 
 Public Property Get Description() As String
@@ -598,12 +442,8 @@ Public Property Let Description(ByVal NewDescription As String)
     Call ReplaceInvalidChars(NewDescription)
     GuildDescription = Left$(NewDescription, DESC_LENGTH)
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "DESCRIPTION", NewDescription)
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Desc", GuildDescription)
-#End If
 
 End Property
 
@@ -625,12 +465,8 @@ Public Property Let News(ByVal NewGuildNews As String)
     GuildNews = Left$(NewGuildNews, NEWS_LENGTH)
     Call ReplaceInvalidChars(GuildNews)
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "NEWS", NewGuildNews)
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "GuildNews", GuildNews)
-#End If
 
 End Property
 
@@ -651,12 +487,8 @@ Public Property Let URL(ByVal NewURL As String)
 '***************************************************
     GuildURL = Left$(NewURL, URL_LENGTH)
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "WEB", NewURL)
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "URL", GuildURL)
-#End If
 
 End Property
 
@@ -677,12 +509,8 @@ Public Property Let Antifactions(ByVal NewAntifactions As Integer)
 '***************************************************
     GuildAntifactions = NewAntifactions
 
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call UpdateGuildInfoFieldDB(GuildIndex, "ANTIFACTIONS", CStr(NewAntifactions))
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Antifaccion", NewAntifactions)
-#End If
 
 End Property
 
@@ -699,7 +527,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCodex de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCodex de clsGuildManager.cls")
 End Function
 
 Public Function GetCodexListString() As String
@@ -726,7 +554,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCodexListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCodexListString de clsGuildManager.cls")
 End Function
 
 Public Sub SetCodex(ByVal index As Integer, ByVal NewCodex As String)
@@ -740,18 +568,13 @@ On Error GoTo ErrHandler
     Call ReplaceInvalidChars(NewCodex)
     GuildCodex(index) = Left$(NewCodex, CODEX_LENGTH)
     
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call SaveGuildCodexDB(GuildIndex, index, NewCodex, Creating)
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Codex" & index, GuildCodex(index))
-#End If
-    
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetCodex de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetCodex de clsGuildManager.cls")
 End Sub
 
 Public Property Get Applications() As Integer
@@ -770,10 +593,6 @@ Public Property Let Applications(ByVal NewNumAplications As Integer)
 'Sets and saves guild's Applications.
 '***************************************************
     NumAplications = NewNumAplications
-
-#If USE_DB <> 1 Then
-    Call WriteVar(RequestsFile, "INIT", "CantSolicitudes", NewNumAplications)
-#End If
 
 End Property
 
@@ -806,20 +625,12 @@ On Error GoTo ErrHandler
     
     Dim index As Long
     Dim MemberList() As String
-
-#If USE_DB = 1 Then
+    
     ReDim MemberList(1 To TotalMembers)
     
     For index = 1 To TotalMembers
         MemberList(index) = Members(index).UserName
     Next index
-#Else
-    ReDim MemberList(1 To guildMembers)
-    
-    For index = 1 To guildMembers
-        MemberList(index) = UCase$(GetVar(MembersFile, "Members", "Member" & index))
-    Next index
-#End If
 
     GetMemberList = MemberList
     
@@ -827,7 +638,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetMemberList de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMemberList de clsGuildManager.cls")
 End Function
 
 Public Function GetMemberListString() As String
@@ -851,7 +662,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetMemberListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMemberListString de clsGuildManager.cls")
 End Function
 
 Public Function GetOnlineMemberListString(ByVal IgnoreUserIndex As Integer, _
@@ -889,7 +700,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetOnlineMemberListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetOnlineMemberListString de clsGuildManager.cls")
 End Function
 
 Public Function GetOnlineMemberIndexList(ByRef MemberList() As Integer) As Integer
@@ -926,7 +737,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetOnlineMemberIndexList de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetOnlineMemberIndexList de clsGuildManager.cls")
 End Function
 
 Public Function GetOnlineAdminIndexList(ByRef AdminList() As Integer) As Integer
@@ -961,7 +772,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetOnlineAdminIndexList de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetOnlineAdminIndexList de clsGuildManager.cls")
 End Function
 
 Public Function IsMember(ByRef Name As String) As Boolean
@@ -976,14 +787,8 @@ On Error GoTo ErrHandler
     Dim index As Long
     Name = UCase$(Name)
     
-#If USE_DB = 1 Then
     For index = 1 To TotalMembers
         If UCase$(Members(index).UserName) = Name Then
-#Else
-    
-    For index = 1 To guildMembers
-        If UCase$(GetVar(MembersFile, "Members", "Member" & index)) = Name Then
-#End If
             IsMember = True
             Exit Function
         End If
@@ -994,7 +799,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsMember de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsMember de clsGuildManager.cls")
 End Function
 
 Public Sub AddOnlineMember(ByVal UserIndex As Integer, Optional ByVal Silent As Boolean = False)
@@ -1046,7 +851,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddOnlineMember de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddOnlineMember de clsGuildManager.cls")
 End Sub
 
 Public Sub RemoveOnlineMember(ByVal UserIndex As Integer)
@@ -1096,10 +901,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveOnlineMember de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveOnlineMember de clsGuildManager.cls")
 End Sub
 
-Public Sub AddMember(ByVal MemberID As Long, ByVal userID As Long, ByRef UserName As String)
+Public Sub AddMember(ByVal MemberID As Long, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
@@ -1113,7 +918,7 @@ On Error GoTo ErrHandler
     
     With Members(TotalMembers)
         .MemberID = MemberID
-        .userID = userID
+        .UserID = UserID
         .UserName = UserName
         
         ' Update list
@@ -1124,7 +929,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddMember de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddMember de clsGuildManager.cls")
 End Sub
 
 Public Sub AddNewMember(ByRef Name As String)
@@ -1134,50 +939,29 @@ Public Sub AddNewMember(ByRef Name As String)
 'Adds a new member to the guild.
 '***************************************************
 On Error GoTo ErrHandler
-  
-
     Dim Path As String
+    Dim UserID As Long
     
-#If USE_DB = 1 Then
-    Dim userID As Long
-    userID = GetUserID(Name)
+    UserID = GetUserID(Name)
     
-    If userID <> 0 Then
+    If UserID <> 0 Then
         
         ' Update char Guild Index
-        Call UpdateCharData("USER_INFO", "GUILD_INDEX", userID, CStr(GuildIndex))
+        Call UpdateCharData("USER_INFO", "GUILD_INDEX", UserID, CStr(GuildIndex))
         Dim MemberID As Long
-        Call SaveGuildMemberDB(MemberID, GuildIndex, userID)
+        Call SaveGuildMemberDB(MemberID, GuildIndex, UserID)
         
         ' Increment number of guild members
         guildMembers = guildMembers + 1
         
         ' Store info
-        Call AddMember(MemberID, userID, Name)
+        Call AddMember(MemberID, UserID, Name)
     End If
-#Else
-    
-    Path = CharPath & Name & ".chr"
-    
-    If FileExist(Path) Then
-        ' Update char info
-        Call WriteVar(Path, "GUILD", "GUILDINDEX", CStr(GuildIndex))
-        Call WriteVar(Path, "GUILD", "AspiranteA", "0")
-        
-        ' Increment number of guild members
-        guildMembers = guildMembers + 1
-        
-        ' Update Gukld Member Info
-        Call WriteVar(MembersFile, "INIT", "NroMembers", CStr(guildMembers))
-        Call WriteVar(MembersFile, "Members", "Member" & CStr(guildMembers), Name)
-    End If
-#End If
-
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddNewMember de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddNewMember de clsGuildManager.cls")
 End Sub
 
 Public Sub ExpelMember(ByRef Name As String)
@@ -1188,89 +972,28 @@ Public Sub ExpelMember(ByRef Name As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-
-#If USE_DB = 1 Then
     ' Is guild member and exists?
-    Dim userID As Long
-    If IsGuildMemberDB(Name, GuildIndex, userID) Then
+    Dim UserID As Long
+    If IsGuildMemberDB(Name, GuildIndex, UserID) Then
         ' Remove user guildIndex
         Call UpdateCharInfo("GUILD_INDEX", Name, "0")
         ' Remove from guild
-        Call ExpellGuildMemberDB(GuildIndex, userID)
+        Call ExpellGuildMemberDB(GuildIndex, UserID)
         ' Update member count
         guildMembers = guildMembers - 1
         ' Remove it
-        Call RemoveMember(userID)
+        Call RemoveMember(UserID)
         ' Save history
-        Call SaveUserGuildRecordDB(userID, GuildIndex)
+        Call SaveUserGuildRecordDB(UserID, GuildIndex)
     End If
-#Else
-    Dim Path As String
-    Dim index As Long
-    Dim MemberName As String
-    Dim Reorder As Boolean
-    
-    Name = UCase$(Name)
-    Path = CharPath & Name & ".chr"
-    
-    If FileExist(Path) Then
-        
-        ' Search for expelled member name in file, and reorder the member list
-        For index = 1 To guildMembers
-            
-            MemberName = UCase$(Trim$(GetVar(MembersFile, "Members", "Member" & index)))
-        
-            If MemberName = Name Then
-                ' Remove data from char and start reording
-                
-                Call WriteVar(CharPath & Name & ".chr", "GUILD", "GuildIndex", vbNullString)
-                Reorder = True
-                
-            ElseIf Reorder Then
-                ' Switch place to previous slot
-                Call WriteVar(MembersFile, "Members", "Member" & index - 1, MemberName)
-            End If
-        
-        Next index
-        
-        ' Was a member?
-        If Reorder Then
-        
-            ' Update last slot
-            Call WriteVar(MembersFile, "Members", "Member" & guildMembers, vbNullString)
-            
-            ' Update member count
-            guildMembers = guildMembers - 1
-            Call WriteVar(MembersFile, "INIT", "NroMembers", guildMembers)
-            
-            ' Update previous clan history log
-            Dim PreviousClanList As String
-            PreviousClanList = GetVar(CharPath & Name & ".chr", "GUILD", "Miembro")
-            ' Add it if not exists
-            If Not (InStr(1, PreviousClanList, GuildName, vbTextCompare) <> 0) Then
-                
-                If LenB(PreviousClanList) <> 0 Then
-                    PreviousClanList = PreviousClanList & ","
-                End If
-                
-                PreviousClanList = PreviousClanList & GuildName
-                
-                Call WriteVar(CharPath & Name & ".chr", "GUILD", "Miembro", PreviousClanList)
-            End If
-            
-        End If
-        
-    End If
-#End If
-
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpelMember de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpelMember de clsGuildManager.cls")
 End Sub
 
-Private Sub RemoveMember(ByVal userID As Long)
+Private Sub RemoveMember(ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
@@ -1284,13 +1007,13 @@ On Error GoTo ErrHandler
     ' Search for expelled member UserID, and reorder the member list
     For index = 1 To TotalMembers
     
-        If Members(index).userID = userID Then
+        If Members(index).UserID = UserID Then
             Reorder = True
             
         ElseIf Reorder Then
         
             ' Switch place to previous slot
-            Members(index - 1).userID = Members(index).userID
+            Members(index - 1).UserID = Members(index).UserID
             Members(index - 1).MemberID = Members(index).MemberID
             Members(index - 1).UserName = Members(index).UserName
         End If
@@ -1310,7 +1033,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveMember de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveMember de clsGuildManager.cls")
 End Sub
 
 Private Sub UpdateMemberListString()
@@ -1332,7 +1055,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateMemberListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateMemberListString de clsGuildManager.cls")
 End Sub
 
 Public Sub AddNewGuildRelation()
@@ -1348,9 +1071,7 @@ On Error GoTo ErrHandler
     ReDim Preserve Relations(1 To NroClanes) As tRelations
     Relations(NroClanes).Relation = RELACIONES_GUILD.PAZ
 
-#If USE_DB = 1 Then
     Call SaveGuildRelationDB(GuildIndex, NroClanes, RELACIONES_GUILD.PAZ, True)
-#End If
 
     ' Proposals
     ReDim Preserve Proposals(1 To NroClanes) As tProposal
@@ -1360,7 +1081,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddNewGuildRelation de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddNewGuildRelation de clsGuildManager.cls")
 End Sub
 
 '#############
@@ -1374,31 +1095,16 @@ Public Function GetApplicantsListString() As String
 'Returns applicants ApplicantsList.
 '***************************************************
 On Error GoTo ErrHandler
-  
-
+    
     Dim ApplicantsList As String
 
-#If USE_DB = 1 Then
     ApplicantsList = sApplicantList
-#Else
-    ' Get applicants names
-    Dim ApplicantIndex As Long
-    For ApplicantIndex = 1 To NumAplications
-    
-        If LenB(ApplicantsList) <> 0 Then ApplicantsList = ApplicantsList & SEPARATOR
-        ApplicantsList = ApplicantsList & _
-            GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name")
-            
-    Next ApplicantIndex
-#End If
-
     GetApplicantsListString = ApplicantsList
     
-  
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetApplicantsListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetApplicantsListString de clsGuildManager.cls")
 End Function
 
 Public Function GetApplicantIndex(ByRef Name As String) As Integer
@@ -1414,14 +1120,8 @@ On Error GoTo ErrHandler
     
     Name = UCase$(Name)
     
-#If USE_DB = 1 Then
     For ApplicantIndex = 1 To TotalApplicants
         If UCase$(Applicants(ApplicantIndex).UserName) = Name Then
-#Else
-    ' Search in file
-    For ApplicantIndex = 1 To MAXASPIRANTES
-        If UCase$(Trim$(GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name"))) = Name Then
-#End If
             GetApplicantIndex = ApplicantIndex
             Exit Function
         End If
@@ -1431,10 +1131,10 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetApplicantIndex de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetApplicantIndex de clsGuildManager.cls")
 End Function
 
-Public Sub AddApplicant(ByVal userID As Long, ByRef Name As String, ByRef Petition As String)
+Public Sub AddApplicant(ByVal UserID As Long, ByRef Name As String, ByRef Petition As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 13/11/2010
@@ -1444,7 +1144,7 @@ On Error GoTo ErrHandler
   
     
     ' Remove the old applicants and make space for another one.
-    Call RemoveOlderGuildRequestDB(userID)
+    Call RemoveOlderGuildRequestDB(UserID)
     
     Dim ApplicantIndex As Integer
 
@@ -1452,34 +1152,19 @@ On Error GoTo ErrHandler
     Me.Applications = Me.Applications + 1
     
     If Me.Applications <= MAXASPIRANTES Then
-    
-#If USE_DB = 1 Then
-        Call SaveGuildRequestDB(GuildIndex, userID, Petition)
+        Call SaveGuildRequestDB(GuildIndex, UserID, Petition)
         ' Update class data
-        Call AddApplicantData(userID, Name, Petition)
-#Else
-        ' Add it to the char and guild info
-        For ApplicantIndex = 1 To MAXASPIRANTES
-            If GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name") = vbNullString Then
-                Call WriteVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name", Name)
-                Call WriteVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Detalle", IIf(Trim$(Petition) = vbNullString, "Petition vacia", Petition))
-                Call WriteVar(RequestsFile, "INIT", "CantSolicitudes", Me.Applications)
-                Call WriteVar(CharPath & Name & ".chr", "GUILD", "ASPIRANTEA", GuildIndex)
-                Exit Sub
-            End If
-        Next ApplicantIndex
-        
-#End If
+        Call AddApplicantData(UserID, Name, Petition)
     End If
     
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddApplicant de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddApplicant de clsGuildManager.cls")
 End Sub
 
-Public Sub AddApplicantData(ByVal userID As Long, ByRef UserName As String, ByRef RequestDetail As String)
+Public Sub AddApplicantData(ByVal UserID As Long, ByRef UserName As String, ByRef RequestDetail As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
@@ -1492,7 +1177,7 @@ On Error GoTo ErrHandler
     ReDim Preserve Applicants(1 To TotalApplicants)
     
     With Applicants(TotalApplicants)
-        .userID = userID
+        .UserID = UserID
         .UserName = UserName
         .RequestDetail = RequestDetail
         
@@ -1505,7 +1190,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddApplicantData de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddApplicantData de clsGuildManager.cls")
 End Sub
 
 
@@ -1516,58 +1201,28 @@ Public Sub RemoveApplicant(ByRef Name As String, ByVal ApplicantIndex As Integer
 'Removes an applicant.
 '***************************************************
 On Error GoTo ErrHandler
-  
-
     Dim Requests As String
-    
-#If USE_DB = 1 Then
-    
+
     ' Is applicant?
-    Dim userID As Long
-    If IsGuildApplicantDB(Name, GuildIndex, userID) Then
+    Dim UserID As Long
+    If IsGuildApplicantDB(Name, GuildIndex, UserID) Then
         ' Remove request
-        Call RemoveGuildRequestDB(GuildIndex, userID)
+        Call RemoveGuildRequestDB(GuildIndex, UserID)
         ' Remove class info
-        Call RemoveApplicantData(userID)
+        Call RemoveApplicantData(UserID)
         ' Save story
-        Call SaveUserGuildPetitionRecordDB(userID, GuildIndex)
+        Call SaveUserGuildPetitionRecordDB(UserID, GuildIndex)
         ' Remove an application
         Me.Applications = Me.Applications - 1
     End If
-#Else
-    ' Remove an application
-    Me.Applications = Me.Applications - 1
-
-
-    ' Remove application from char
-    Call WriteVar(CharPath & Name & ".chr", "GUILD", "ASPIRANTEA", "0")
-    
-    ' Add old request to char (if not exists)
-    Requests = GetVar(CharPath & Name & ".chr", "GUILD", "Pedidos")
-    If Not InStr(1, Requests, GuildName, vbTextCompare) > 0 Then
-        
-        If LenB(Requests) <> 0 Then
-            Requests = Requests & ","
-        End If
-        
-        Requests = Requests & GuildName
-        Call WriteVar(CharPath & Name & ".chr", "GUILD", "Pedidos", Requests)
-        
-    End If
-    
-    ' Remove data from requests file
-    Call WriteVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name", vbNullString)
-    Call WriteVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Detalle", vbNullString)
-#End If
-
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveApplicant de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveApplicant de clsGuildManager.cls")
 End Sub
 
-Public Sub RemoveApplicantData(ByVal userID As Long)
+Public Sub RemoveApplicantData(ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
@@ -1582,13 +1237,13 @@ On Error GoTo ErrHandler
     ' Search for expelled Applicant UserID, and reorder the member list
     For index = 1 To TotalApplicants
     
-        If Applicants(index).userID = userID Then
+        If Applicants(index).UserID = UserID Then
             Reorder = True
             
         ElseIf Reorder Then
         
             ' Switch place to previous slot
-            Applicants(index - 1).userID = Applicants(index).userID
+            Applicants(index - 1).UserID = Applicants(index).UserID
             Applicants(index - 1).RequestDetail = Applicants(index).RequestDetail
             Applicants(index - 1).UserName = Applicants(index).UserName
         End If
@@ -1608,7 +1263,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveApplicantData de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveApplicantData de clsGuildManager.cls")
 End Sub
 
 Private Sub UpdateApplicantListString()
@@ -1630,7 +1285,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateApplicantListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateApplicantListString de clsGuildManager.cls")
 End Sub
 
 Public Sub SetRejectDetails(ByRef Name As String, ByRef Details As String)
@@ -1640,19 +1295,13 @@ Public Sub SetRejectDetails(ByRef Name As String, ByRef Details As String)
 'Stores reject data datails in rejected charfile.
 '***************************************************
 On Error GoTo ErrHandler
-  
 
-#If USE_DB = 1 Then
     Call UpdateCharGuildRequest(Name, Details)
-#Else
-    Call WriteVar(CharPath & Name & ".chr", "GUILD", "MotivoRechazo", Details)
-#End If
-
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetRejectDetails de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetRejectDetails de clsGuildManager.cls")
 End Sub
 
 Public Function GetApplicantRequest(ByVal ApplicantIndex As Integer) As String
@@ -1662,17 +1311,13 @@ Public Function GetApplicantRequest(ByVal ApplicantIndex As Integer) As String
 'Returns applicant request.
 '***************************************************
 On Error GoTo ErrHandler
-  
-#If USE_DB = 1 Then
+
     GetApplicantRequest = Applicants(ApplicantIndex).RequestDetail
-#Else
-    GetApplicantRequest = GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Detalle")
-#End If
   
-  Exit Function
+    Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetApplicantRequest de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetApplicantRequest de clsGuildManager.cls")
 End Function
 
 
@@ -1720,22 +1365,15 @@ On Error GoTo ErrHandler
     GuildElectionsEndDate = CStr(DateAdd("d", 1, Now))
     NumVotes = 0
     
-#If USE_DB = 1 Then
     Call OpenGuildElectionsDB(GuildIndex, GuildElectionsEndDate)
-#Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesAbiertas", "1")
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesFinalizan", GuildElectionsEndDate)
-    Call WriteVar(VotationsFile, "INIT", "NumVotos", "0")
-#End If
 
-  
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub OpenElections de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OpenElections de clsGuildManager.cls")
 End Sub
 
-Public Sub AddVote(ByRef VoterName As String, ByRef VotedName As String, ByVal userID As Long, _
+Public Sub AddVote(ByRef VoterName As String, ByRef VotedName As String, ByVal UserID As Long, _
     ByVal VotedID As Long)
 '***************************************************
 'Author: ZaMa
@@ -1747,12 +1385,11 @@ On Error GoTo ErrHandler
 
     NumVotes = NumVotes + 1
 
-#If USE_DB = 1 Then
     Dim MemberIndex As Long
     
     ' Search for index
     For MemberIndex = 1 To TotalMembers
-        If Members(MemberIndex).userID = userID Then Exit For
+        If Members(MemberIndex).UserID = UserID Then Exit For
     Next MemberIndex
     
     If MemberIndex <= TotalMembers Then
@@ -1763,19 +1400,14 @@ On Error GoTo ErrHandler
             .VotedID = VotedID
             
             If Not Loading Then _
-                Call SaveMemberVotationDB(GuildIndex, .userID, VotedID)
+                Call SaveMemberVotationDB(GuildIndex, .UserID, VotedID)
         End With
     End If
-#Else
-    Call WriteVar(VotationsFile, "VOTOS", VoterName, VotedName)
-    Call WriteVar(VotationsFile, "INIT", "NumVotos", CStr(NumVotes))
-#End If
-
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddVote de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddVote de clsGuildManager.cls")
 End Sub
 
 Public Function HasVoted(ByRef Voter As String, ByVal VoterID As Long) As Boolean
@@ -1785,25 +1417,19 @@ Public Function HasVoted(ByRef Voter As String, ByVal VoterID As Long) As Boolea
 'Checks if required user has voted.
 '***************************************************
 On Error GoTo ErrHandler
-  
 
-#If USE_DB = 1 Then
-    
     Dim index As Long
     For index = 1 To TotalMembers
-        If Members(index).userID = VoterID Then
+        If Members(index).UserID = VoterID Then
             HasVoted = Members(index).HasVoted
             Exit Function
         End If
     Next index
-#Else
-    HasVoted = ((LenB(Trim$(GetVar(VotationsFile, "VOTOS", Voter)))) <> 0)
-#End If
   
-  Exit Function
+    Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasVoted de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasVoted de clsGuildManager.cls")
 End Function
 
 Public Function CheckElections() As Boolean
@@ -1837,14 +1463,10 @@ On Error GoTo ErrHandler
         ElseIf NumWinners = 1 Then
         
             ' If it's member then wins elections, else nobody does
-            Dim userID As Long
-#If USE_DB = 1 Then
-            If IsGuildMemberDB(WinnerName, GuildIndex, userID) Then
-#Else
-            If IsMember(WinnerName) Then
-#End If
+            Dim UserID As Long
+            If IsGuildMemberDB(WinnerName, GuildIndex, UserID) Then
                 Me.News = "*" & WinnerName & " ganó la elección del clan*"
-                Call Me.SetLeader(WinnerName, userID)
+                Call Me.SetLeader(WinnerName, UserID)
                 CheckElections = True
             Else
                 Me.News = "*" & WinnerName & " ganó la elección del clan pero abandonó las filas por lo que la votación queda desierta*"
@@ -1861,7 +1483,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckElections de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckElections de clsGuildManager.cls")
 End Function
 
 Private Function CountVotes(ByRef NumWinners As Integer) As String
@@ -1879,22 +1501,12 @@ On Error GoTo ErrHandler
 
     ' Stores key and value (count votes)
     Set Dictionary = New diccionario
-   
-#If USE_DB = 1 Then
+
     For MemberIndex = 1 To TotalMembers
         
         If Members(MemberIndex).VotedID <> 0 Then
             VotedName = Members(MemberIndex).VotedName
-#Else
-    For MemberIndex = 1 To guildMembers
-        ' Voter
-        MemberName = GetVar(MembersFile, "MEMBERS", "Member" & MemberIndex)
-        ' Voted
-        VotedName = GetVar(VotationsFile, "VOTOS", MemberName)
-
-        ' If vote someone, add vote
-        If LenB(VotedName) <> 0 Then
-#End If
+            
             Call Dictionary.AddKey(VotedName)
         End If
         
@@ -1923,22 +1535,15 @@ On Error GoTo ErrHandler
 
     GuildElectionsOpened = False
     
-#If USE_DB = 1 Then
     ' Close Elections
     Call UpdateGuildInfoFieldDB(GuildIndex, "ELECTIONS_OPENED", "0")
     ' Remove all votes
     Call RemoveGuildVotationsDB(GuildIndex)
-#Else
-    GuildElectionsEndDate = vbNullString
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesAbiertas", "0")
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesFinalizan", GuildElectionsEndDate)
-    Call Kill(VotationsFile)
-#End If
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CloseElections de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseElections de clsGuildManager.cls")
 End Sub
 
 
@@ -1995,7 +1600,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetRelation de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetRelation de clsGuildManager.cls")
 End Function
 
 Public Function GetAllyGuildListString() As String
@@ -2012,7 +1617,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAllyGuildListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAllyGuildListString de clsGuildManager.cls")
 End Function
 
 Public Function GetWarGuildListString() As String
@@ -2029,7 +1634,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetWarGuildListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetWarGuildListString de clsGuildManager.cls")
 End Function
 
 Public Sub SetRelacion(ByVal OtherGuildIndex As Integer, ByVal Relation As RELACIONES_GUILD, _
@@ -2056,46 +1661,35 @@ On Error GoTo ErrHandler
     ' Set new relation
     Relations(OtherGuildIndex).Relation = Relation
     Relations(OtherGuildIndex).GuildName = RelationGuildName
-    
-#If USE_DB = 1 Then
+
     If Not Loading Or (Loading And Relation <> PAZ) Then _
         Call SaveGuildRelationDB(GuildIndex, OtherGuildIndex, Relation, False)
-#Else
-    Call WriteVar(RelationsFiles, "RELACIONES", OtherGuildIndex, Relacion2String(Relation))
-#End If
 
     ' Increase counter of new relation
     If Relation = RELACIONES_GUILD.ALIADOS Then
         NumAllyGuilds = NumAllyGuilds + 1
         
-#If USE_DB = 1 Then
         If Initial Then
             If NumAllyGuilds > 1 Then sAllyGuildList = sAllyGuildList & SEPARATOR
             sAllyGuildList = sAllyGuildList & RelationGuildName
         End If
-#End If
 
     ElseIf Relation = RELACIONES_GUILD.GUERRA Then
         NumEnemyGuilds = NumEnemyGuilds + 1
         
-#If USE_DB = 1 Then
         If Initial Then
             If NumEnemyGuilds > 1 Then sWarGuildList = sWarGuildList & SEPARATOR
             sWarGuildList = sWarGuildList & RelationGuildName
         End If
-#End If
+
     End If
     
-#If USE_DB = 1 Then
     If Not Initial Then UpdateRelationsGuildListString
-#End If
-
-    
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetRelacion de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetRelacion de clsGuildManager.cls")
 End Sub
 
 Private Sub UpdateRelationsGuildListString()
@@ -2123,7 +1717,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateRelationsGuildListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateRelationsGuildListString de clsGuildManager.cls")
 End Sub
 
 Public Sub SetProposal(ByRef OtherGuildName As String, _
@@ -2135,8 +1729,6 @@ Public Sub SetProposal(ByRef OtherGuildName As String, _
 '***************************************************
 On Error GoTo ErrHandler
   
-
-#If USE_DB = 1 Then
     If Not Loading Then _
         Call SaveGuildProposalDB(GuildIndex, OtherGuildIndex, Detail, Relation)
         
@@ -2148,13 +1740,7 @@ On Error GoTo ErrHandler
         If LenB(sPeaceProposalList) <> 0 Then sPeaceProposalList = sPeaceProposalList & SEPARATOR
         sPeaceProposalList = sPeaceProposalList & OtherGuildName
     End If
-#Else
-    Call WriteVar(ProposalsFile, CStr(OtherGuildIndex), "Detalle", Detail)
-    Call WriteVar(ProposalsFile, CStr(OtherGuildIndex), "Tipo", Relacion2String(Relation))
-    Call WriteVar(ProposalsFile, CStr(OtherGuildIndex), "Pendiente", "1")
-#End If
-    
-    
+       
     With Proposals(OtherGuildIndex)
         .GuildName = OtherGuildName
         .Proposal = Relation
@@ -2173,7 +1759,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetProposal de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetProposal de clsGuildManager.cls")
 End Sub
 
 Public Sub RemoveProposal(ByVal OtherGuildIndex As Integer)
@@ -2190,28 +1776,14 @@ On Error GoTo ErrHandler
     Proposals(OtherGuildIndex).ProposalDetail = vbNullString
     Proposals(OtherGuildIndex).HasProposal = False
     
-#If USE_DB = 1 Then
     Call RemoveGuildProposalDB(GuildIndex, OtherGuildIndex)
     ' Update list
     Call UpdateProposalListString
-#Else
-    ' Remove it from files
-    Call WriteVar(ProposalsFile, CStr(OtherGuildIndex), "Detalle", vbNullString)
-    Call WriteVar(ProposalsFile, CStr(OtherGuildIndex), "Pendiente", "0")
-    
-    ' Decrese proposals counters
-    If Proposals(OtherGuildIndex).Proposal = RELACIONES_GUILD.ALIADOS Then
-        NumAllianceProposals = NumAllianceProposals - 1
-    ElseIf Proposals(OtherGuildIndex).Proposal = RELACIONES_GUILD.PAZ Then
-        NumPeaceProposals = NumPeaceProposals - 1
-    End If
-#End If
-    
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveProposal de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveProposal de clsGuildManager.cls")
 End Sub
 
 Private Sub UpdateProposalListString()
@@ -2239,10 +1811,10 @@ On Error GoTo ErrHandler
     Next index
 
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateProposalListString de clsGuildManager.cls")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateProposalListString de clsGuildManager.cls")
 End Sub
 
 Public Function GetProposal(ByVal OtherGuildIndex As Integer, ByRef Relation As RELACIONES_GUILD) As String
@@ -2252,22 +1824,15 @@ Public Function GetProposal(ByVal OtherGuildIndex As Integer, ByRef Relation As 
 'Returns proposal type and detail.
 '***************************************************
 On Error GoTo ErrHandler
-  
 
-#If USE_DB = 1 Then
     GetProposal = Proposals(OtherGuildIndex).ProposalDetail
-#Else
-    GetProposal = GetVar(ProposalsFile, CStr(OtherGuildIndex), "Detalle")
-    
-#End If
 
     Relation = Proposals(OtherGuildIndex).Proposal
-
   
-  Exit Function
+    Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetProposal de clsGuildManager.cls")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetProposal de clsGuildManager.cls")
 End Function
 
 Public Function HasProposal(ByVal OtherGuildIndex As Integer, ByVal ProposalType As RELACIONES_GUILD) As Boolean
@@ -2285,7 +1850,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasProposal de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasProposal de clsGuildManager.cls")
 End Function
 
 Public Function GetProposalGuildList(ByRef GuildList() As Integer, _
@@ -2319,7 +1884,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetProposalGuildList de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetProposalGuildList de clsGuildManager.cls")
 End Function
 
 Public Function GetProposalListString(ByVal ProposalType As RELACIONES_GUILD) As String
@@ -2341,7 +1906,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetProposalListString de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetProposalListString de clsGuildManager.cls")
 End Function
 
 
@@ -2388,7 +1953,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddOnlineAdmin de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddOnlineAdmin de clsGuildManager.cls")
 End Sub
 
 Public Sub RemoveOnlineAdmin(ByVal UserIndex As Integer)
@@ -2419,7 +1984,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveOnlineAdmin de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveOnlineAdmin de clsGuildManager.cls")
 End Sub
 
 Public Property Get GetNumOnline() As Integer
@@ -2453,7 +2018,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasPk de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasPk de clsGuildManager.cls")
 End Function
 
 Public Function HasCitizen() As Boolean
@@ -2469,7 +2034,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasCitizen de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasCitizen de clsGuildManager.cls")
 End Function
 
 Public Function HasChaos() As Boolean
@@ -2485,7 +2050,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasChaos de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasChaos de clsGuildManager.cls")
 End Function
 
 Public Function GetTotalMembers() As Integer
@@ -2501,7 +2066,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetTotalMembers de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetTotalMembers de clsGuildManager.cls")
 End Function
 
 Public Function AllowNewMembers() As Boolean
@@ -2517,7 +2082,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AllowNewMembers de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AllowNewMembers de clsGuildManager.cls")
 End Function
 
 Public Sub SetGuildName(ByRef newGuildName As String)
@@ -2529,21 +2094,13 @@ Public Sub SetGuildName(ByRef newGuildName As String)
 On Error GoTo ErrHandler
   
     GuildName = newGuildName
-
-#If USE_DB = 1 Then
+    
     Call UpdateGuildInfoFieldDB(GuildIndex, "NAME", newGuildName)
-#Else
-    RelationsFiles = GUILDPATH & GuildName & "-relaciones.rel"
-    MembersFile = GUILDPATH & GuildName & "-members.mem"
-    ProposalsFile = GUILDPATH & GuildName & "-propositions.pro"
-    RequestsFile = GUILDPATH & GuildName & "-solicitudes.sol"
-    VotationsFile = GUILDPATH & GuildName & "-votaciones.vot"
-#End If
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetGuildName de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetGuildName de clsGuildManager.cls")
 End Sub
 
 Public Sub Give_range(ByRef Nombre As String, ByVal Range As Byte)
@@ -2569,7 +2126,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Give_range de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Give_range de clsGuildManager.cls")
 End Sub
 
 Public Property Let SetGuildSize(ByVal Size As Integer)
@@ -2595,5 +2152,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AugmentGuildSize de clsGuildManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AugmentGuildSize de clsGuildManager.cls")
 End Sub

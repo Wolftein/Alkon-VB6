@@ -17,8 +17,6 @@ Attribute VB_Name = "modDB_Guilds"
 
 Option Explicit
 
-#If USE_DB = 1 Then
-
 Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
     ByVal FounderID As Long, _
     ByRef sDescription As String, _
@@ -67,7 +65,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveGuildInfoDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildInfoDB de modDB_Guilds.bas")
 End Sub
 
 Public Sub UpdateGuildInfoFieldDB(ByVal GuildIndex As Integer, ByRef sField As String, ByRef sNewValue As String)
@@ -92,7 +90,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateGuildInfoFieldDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateGuildInfoFieldDB de modDB_Guilds.bas")
 End Sub
 
 Public Sub SaveGuildCodexDB(ByVal GuildID As Long, ByVal CodexIndex As Integer, _
@@ -130,10 +128,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveGuildCodexDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildCodexDB de modDB_Guilds.bas")
 End Sub
 
-Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVal userID As Long)
+Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -148,7 +146,7 @@ On Error GoTo ErrHandler
         "INSERT INTO GUILD_MEMBER VALUES ('" & _
             "0','" & _
             CStr(GuildID) & "','" & _
-            CStr(userID) & "' " & _
+            CStr(UserID) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -169,10 +167,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveGuildMemberDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildMemberDB de modDB_Guilds.bas")
 End Sub
 
-Public Sub SaveGuildRequestDB(ByVal GuildID As Long, ByVal userID As Long, ByRef RequestDetail As String)
+Public Sub SaveGuildRequestDB(ByVal GuildID As Long, ByVal UserID As Long, ByRef RequestDetail As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -189,7 +187,7 @@ On Error GoTo ErrHandler
         "INSERT INTO GUILD_REQUEST VALUES ('" & _
             "0','" & _
             CStr(GuildID) & "','" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             Left$(EscapeString(RequestDetail), 100) & "' " & _
         ")"
     
@@ -199,7 +197,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveGuildRequestDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildRequestDB de modDB_Guilds.bas")
 End Sub
 
 Public Sub SaveGuildRelationDB(ByVal GuildID As Long, ByVal OtherGuildID As Long, _
@@ -237,7 +235,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveGuildRelationDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildRelationDB de modDB_Guilds.bas")
 End Sub
 
 Public Sub SaveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As Long, _
@@ -269,7 +267,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveGuildProposalDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildProposalDB de modDB_Guilds.bas")
 End Sub
 
 Public Sub RemoveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As Long)
@@ -296,11 +294,11 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildProposalDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildProposalDB de modDB_Guilds.bas")
 End Sub
 
 Public Function IsGuildMemberDB(ByRef Name As String, ByVal GuildIndex As Integer, _
-    ByRef userID As Long) As Boolean
+    ByRef UserID As Long) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -325,7 +323,7 @@ On Error GoTo ErrHandler
     Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
-        userID = CLng(rs.Fields("ID_USER"))
+        UserID = CLng(rs.Fields("ID_USER"))
         IsGuildMemberDB = True
     End If
     
@@ -333,10 +331,10 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsGuildMemberDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsGuildMemberDB de modDB_Guilds.bas")
 End Function
 
-Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal userID As Long)
+Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -350,7 +348,7 @@ On Error GoTo ErrHandler
     Sql = _
         "DELETE FROM " & _
             "GUILD_MEMBER " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' " & _
+        "WHERE ID_USER ='" & CStr(UserID) & "' " & _
             "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
     
     Call ExecuteSql(Sql)
@@ -359,11 +357,11 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpellGuildMemberDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpellGuildMemberDB de modDB_Guilds.bas")
 End Sub
 
 Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Integer, _
-    ByRef userID As Long) As Boolean
+    ByRef UserID As Long) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -396,7 +394,7 @@ On Error GoTo ErrHandler
     Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
-        userID = CLng(rs.Fields("ID_USER"))
+        UserID = CLng(rs.Fields("ID_USER"))
         IsGuildApplicantDB = True
     End If
     
@@ -404,10 +402,10 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsGuildApplicantDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsGuildApplicantDB de modDB_Guilds.bas")
 End Function
 
-Public Sub RemoveOlderGuildRequestDB(ByVal userID As Long)
+Public Sub RemoveOlderGuildRequestDB(ByVal UserID As Long)
 '***************************************************
 'Author: Nightw
 'Creation Date: 21/02/2016
@@ -419,7 +417,7 @@ On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
-        "SELECT ID_REQUEST FROM GUILD_REQUEST WHERE ID_USER = '" & userID & "' ORDER BY ID_REQUEST DESC LIMIT " & MAXGUILDREQUESTS
+        "SELECT ID_REQUEST FROM GUILD_REQUEST WHERE ID_USER = '" & UserID & "' ORDER BY ID_REQUEST DESC LIMIT " & MAXGUILDREQUESTS
       
 
     Call ExecuteSql(Sql)
@@ -444,7 +442,7 @@ On Error GoTo ErrHandler
     
     If numRequests >= MAXGUILDREQUESTS And lastRequest > 0 Then
         Sql = _
-            "DELETE FROM GUILD_REQUEST WHERE ID_REQUEST <= '" & CStr(lastRequest) & "' AND ID_USER = '" & userID & "'"
+            "DELETE FROM GUILD_REQUEST WHERE ID_REQUEST <= '" & CStr(lastRequest) & "' AND ID_USER = '" & UserID & "'"
         
         Call ExecuteSql(Sql)
     End If
@@ -453,10 +451,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveOlderGuildRequestDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveOlderGuildRequestDB de modDB_Guilds.bas")
 End Sub
 
-Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal userID As Long, Optional ByVal fromAllGuilds As Boolean = False)
+Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal UserID As Long, Optional ByVal fromAllGuilds As Boolean = False)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -470,7 +468,7 @@ On Error GoTo ErrHandler
     Sql = _
         "DELETE FROM " & _
             "GUILD_REQUEST " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
         
         If Not fromAllGuilds Then
             Sql = Sql & "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
@@ -482,7 +480,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildRequestDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildRequestDB de modDB_Guilds.bas")
 End Sub
 
 Public Function GetMaxGuilID() As Long
@@ -514,7 +512,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetMaxGuilID de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMaxGuilID de modDB_Guilds.bas")
 End Function
 
 
@@ -548,7 +546,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetGuildRequestsByUserID de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildRequestsByUserID de modDB_Guilds.bas")
 End Function
 
 Public Sub OpenGuildElectionsDB(ByVal GuildIndex As Integer, ByRef GuildElectionsEndDate As String)
@@ -574,10 +572,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub OpenGuildElectionsDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OpenGuildElectionsDB de modDB_Guilds.bas")
 End Sub
 
-Public Sub SaveMemberVotationDB(ByVal GuildIndex As Integer, ByVal userID As Long, ByVal VotedID As Long)
+Public Sub SaveMemberVotationDB(ByVal GuildIndex As Integer, ByVal UserID As Long, ByVal VotedID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 15/10/2012
@@ -591,7 +589,7 @@ On Error GoTo ErrHandler
     Sql = _
         "INSERT INTO GUILD_VOTATION VALUES ('" & _
             CStr(GuildIndex) & "','" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             CStr(VotedID) & "' " & _
         ")"
     
@@ -601,7 +599,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveMemberVotationDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveMemberVotationDB de modDB_Guilds.bas")
 End Sub
 
 Public Sub RemoveGuildVotationsDB(ByVal GuildID As Long)
@@ -627,7 +625,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildVotationsDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildVotationsDB de modDB_Guilds.bas")
 End Sub
 
 Public Sub SaveUserGuildRecordDB(ByVal ID As Long, ByVal GuildID As Long)
@@ -670,5 +668,3 @@ On Error GoTo ErrHandler
 ErrHandler:
 ' Por si ya había estado en el clan (?)
 End Sub
-
-#End If

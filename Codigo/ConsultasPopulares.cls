@@ -72,7 +72,7 @@ Public Sub LoadData()
 On Error GoTo ErrHandler
   
 Dim CantOpciones As Integer
-Dim i As Integer
+Dim I As Integer
 
     pEncuestaActualNum = Val(GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActual"))
     pEncuestaActualTex = GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActualTexto")
@@ -82,15 +82,15 @@ Dim i As Integer
        'cargo todas las opciones
         CantOpciones = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "CANTOPCIONES"))
         ReDim pOpciones(1 To CantOpciones) As Integer
-        For i = 1 To CantOpciones
-            pOpciones(i) = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & i))
-        Next i
+        For I = 1 To CantOpciones
+            pOpciones(I) = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & I))
+        Next I
     End If
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadData de ConsultasPopulares.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadData de ConsultasPopulares.cls")
 End Sub
 
 Public Function doVotar(ByVal UserIndex As Integer, ByVal opcion As Integer) As String
@@ -124,26 +124,17 @@ On Error GoTo errorh
     Dim YaVotoMail As Boolean
     
     ' Ya voto?
-#If USE_DB = 1 Then
     ' Get info from DB, returned byref
     Call GetUserPollInfo(UserList(UserIndex).ID, pEncuestaActualNum, UserList(UserIndex).Email, YaVoto, YaVotoMail)
-#Else
-    YaVoto = Val(GetVar(CharFile, "CONSULTAS", "Voto")) >= pEncuestaActualNum
-#End If
+
     If YaVoto Then
         doVotar = "Este personaje ya voto en la consulta: " & pEncuestaActualTex
         Exit Function
     End If
     
     ' Mail ya voto?
-#If USE_DB <> 1 Then
-    YaVotoMail = MailYaVoto(UserList(UserIndex).Email)
-#End If
+
     If YaVotoMail Then
-    
-#If USE_DB <> 1 Then
-        Call MarcarPjComoQueYaVoto(UserIndex)
-#End If
         doVotar = "Este email ya voto en la consulta: " & pEncuestaActualTex
         Exit Function
     End If
@@ -154,12 +145,7 @@ On Error GoTo errorh
     sufragio = sufragio + 1
     Call WriteVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion, str(sufragio))
 
-#If USE_DB = 1 Then
     Call SaveUserVoteDB(UserList(UserIndex).ID, pEncuestaActualNum, opcion, UserList(UserIndex).Email)
-#Else
-    Call MarcarPjComoQueYaVoto(UserIndex)
-    Call MarcarMailComoQueYaVoto(UserList(UserIndex).Email)
-#End If
 
     doVotar = "Tu voto ha sido computado. Opcion: " & opcion
 
@@ -172,19 +158,19 @@ End Function
 Public Function SendInfoEncuesta(ByVal UserIndex As Integer) As String
 On Error GoTo ErrHandler
   
-Dim i As Integer
+Dim I As Integer
     Call WriteConsoleMsg(UserIndex, "CONSULTA POPULAR NUMERO " & pEncuestaActualNum, FontTypeNames.FONTTYPE_GUILD)
     Call WriteConsoleMsg(UserIndex, pEncuestaActualTex, FontTypeNames.FONTTYPE_GUILD)
     Call WriteConsoleMsg(UserIndex, " Opciones de voto: ", FontTypeNames.FONTTYPE_GUILDMSG)
-    For i = 1 To UBound(pOpciones)
-        Call WriteConsoleMsg(UserIndex, "(Opcion " & i & "): " & GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & i), FontTypeNames.FONTTYPE_GUILDMSG)
-    Next i
+    For I = 1 To UBound(pOpciones)
+        Call WriteConsoleMsg(UserIndex, "(Opcion " & I & "): " & GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & I), FontTypeNames.FONTTYPE_GUILDMSG)
+    Next I
     Call WriteConsoleMsg(UserIndex, " Para votar una opcion, escribe /encuesta NUMERODEOPCION, por ejemplo para votar la opcion 1, escribe /encuesta 1. Tu voto no podra ser cambiado.", FontTypeNames.FONTTYPE_VENENO)
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SendInfoEncuesta de ConsultasPopulares.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SendInfoEncuesta de ConsultasPopulares.cls")
 End Function
 
 Private Sub MarcarPjComoQueYaVoto(ByVal UserIndex As Integer)
@@ -195,7 +181,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MarcarPjComoQueYaVoto de ConsultasPopulares.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MarcarPjComoQueYaVoto de ConsultasPopulares.cls")
 End Sub
 
 
@@ -226,7 +212,7 @@ Close #ArchN
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MailYaVoto de ConsultasPopulares.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MailYaVoto de ConsultasPopulares.cls")
 End Function
 
 
@@ -246,7 +232,7 @@ Close #ArchN
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MarcarMailComoQueYaVoto de ConsultasPopulares.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MarcarMailComoQueYaVoto de ConsultasPopulares.cls")
 End Sub
 
 Private Function OpcionValida(ByVal opcion As Integer) As Boolean
@@ -257,5 +243,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function OpcionValida de ConsultasPopulares.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function OpcionValida de ConsultasPopulares.cls")
 End Function
