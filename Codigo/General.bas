@@ -2646,7 +2646,6 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(I, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
                         Call WriteDisconnect(I)
                         
-                    #If ACCOUNTS = 1 Then
                         If .bShowAccountForm Then
                             ' Save user first to update data.
                             'If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
@@ -2656,8 +2655,7 @@ On Error GoTo ErrHandler
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(I)
                         End If
-                    #End If
-                        
+                                         
                         Call FlushBuffer(I)
                         Call CloseSocket(I, True)
                     End If

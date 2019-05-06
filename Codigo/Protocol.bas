@@ -530,16 +530,12 @@ On Error Resume Next
     
     
     'Does the packet requires a logged user??
-#If ACCOUNTS Then
     If Not (PacketID = ClientPacketID.LoginExistingChar _
         Or PacketID = ClientPacketID.LoginNewChar Or PacketID = ClientPacketID.AccountCreate _
         Or PacketID = ClientPacketID.AccountLogin Or PacketID = ClientPacketID.AccountLoginChar Or _
         PacketID = ClientPacketID.AccountDeleteChar Or PacketID = ClientPacketID.AccountRecover Or _
         PacketID = ClientPacketID.AccountCreateChar Or PacketID = ClientPacketID.AccountChangePassword) Then
-#Else
-    If Not (PacketID = ClientPacketID.LoginExistingChar _
-      Or PacketID = ClientPacketID.LoginNewChar) Then
-#End If
+
         'Is the user actually logged?
         If Not UserList(UserIndex).flags.UserLogged Then
             Call CloseSocket(UserIndex)
@@ -973,7 +969,6 @@ On Error Resume Next
             
         Case ClientPacketID.Participar
            Call HandleTournamentParticipate(UserIndex)
-#If ACCOUNTS = 1 Then
         Case ClientPacketID.AccountCreate
             Call HandleAccountCreate(UserIndex)
              
@@ -994,9 +989,7 @@ On Error Resume Next
             ret = QueryPerformanceCounter(ended)
             
            Call LogError("Login execution time: " & CalculateExecutionTime(started, ended, freq) & "ms")
-            
-            
-           
+
         Case ClientPacketID.AccountCreateChar
             Call HandleAccountCreateChar(UserIndex)
            
@@ -1008,7 +1001,6 @@ On Error Resume Next
         
         Case ClientPacketID.AccountChangePassword
             Call HandleAccountChangePassword(UserIndex)
-#End If ' ACCOUNTS
         'Desafio
         Case ClientPacketID.Guild_desafio
             Call HandleGuildDesafio(UserIndex)
@@ -22788,7 +22780,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTournamentConfig de Protocol.bas")
 End Sub
 
-#If ACCOUNTS = 1 Then
 Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ZaMa
@@ -23550,7 +23541,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountQuestion de Protocol.bas")
 End Sub
-#End If ' ACCOUNTS
+
 
 Private Sub HandleGuildDesafio(ByVal UserIndex As Integer)
     
