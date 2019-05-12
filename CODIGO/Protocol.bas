@@ -3039,6 +3039,7 @@ Private Sub HandleCharacterChange()
     Dim ShieldAnim As Integer
     Dim CascoAnim As Integer
     Dim IsSailing As Integer
+    Dim IsDead As Byte
     
     CharIndex = incomingData.ReadInteger()
     Body = incomingData.ReadInteger()
@@ -3050,6 +3051,7 @@ Private Sub HandleCharacterChange()
     FxIndex = incomingData.ReadInteger()
     FxLoops = incomingData.ReadInteger()
     IsSailing = incomingData.ReadBoolean()
+    IsDead = incomingData.ReadBoolean()
     
     With charlist(CharIndex)
         
@@ -3072,7 +3074,7 @@ Private Sub HandleCharacterChange()
             .iHead = headIndex
         End If
         
-        .muerto = (headIndex = CASPER_HEAD)
+        .muerto = IsDead
         
         .Heading = Heading
         
