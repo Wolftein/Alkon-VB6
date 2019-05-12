@@ -284,8 +284,9 @@ On Error GoTo ErrHandler
         .WeaponAnim = Arma
         .ShieldAnim = Escudo
         .CascoAnim = casco
-        
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, Arma, Escudo, .FX, .Loops, casco, CBool(UserList(UserIndex).flags.Navegando)))
+    End With
+    With UserList(UserIndex)
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .Char.CharIndex, Arma, Escudo, .Char.FX, .Char.Loops, casco, CBool(.flags.Navegando), .flags.Muerto = 1))
     End With
   
   Exit Sub
