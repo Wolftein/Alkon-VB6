@@ -699,7 +699,7 @@ Public Enum eOBJType
     otForos = 10
     otPociones = 11
     otBebidas = 13
-    otLeï¿½a = 14
+    otLeña = 14
     otFogata = 15
     otESCUDO = 16
     otCASCO = 17
@@ -1045,7 +1045,7 @@ Public Type ObjData
     'Solo contenedores
     MaxItems As Integer
     Conte As Inventario
-    Apuï¿½ala As Byte
+    Apuñala As Byte
     Acuchilla As Byte
     
     Cupos As Byte 'Cupos que le da al clan al usarlo
@@ -1420,9 +1420,9 @@ Public Type ModClase
     AtaqueArmas As Double
     AtaqueProyectiles As Double
     AtaqueWrestling As Double
-    Daï¿½oArmas As Double
-    Daï¿½oProyectiles As Double
-    Daï¿½oWrestling As Double
+    DañoArmas As Double
+    DañoProyectiles As Double
+    DañoWrestling As Double
     Escudo As Double
 End Type
 
@@ -2408,6 +2408,7 @@ Public ModClase(1 To NUMCLASES) As ModClase
 Public ModRaza(1 To NUMRAZAS) As ModRaza
 Public ModVida(1 To NUMCLASES) As Double
 Public ModDoma(1 To NUMCLASES) As Double
+Public ModTrabajo(1 To NUMCLASES) As Double 'IglorioN: New Modificators for resource gather probability
 Public TablaExperiencia(1 To 50) As Long
 Public DistribucionEnteraVida(1 To 5) As Integer
 Public DistribucionSemienteraVida(1 To 4) As Integer

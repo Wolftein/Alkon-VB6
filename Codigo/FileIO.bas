@@ -953,6 +953,11 @@ On Error GoTo ErrHandler
     For I = 1 To 50
         TablaExperiencia(I) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & I)))
     Next I
+    
+    'Work System modifiers
+    For I = 1 To NUMCLASES
+        ModTrabajo(I) = Val(GetVar(DatPath & "Balance.dat", "MODTRABAJO", ListaClases(I)))
+    Next I
   
   Exit Sub
   

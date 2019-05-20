@@ -3674,7 +3674,7 @@ On Error GoTo ErrHandler
                 
                 If HayAgua(.Pos.Map, X, Y) Then
                     Select Case WeaponIndex
-                        Case ConstantesItems.Caï¿½aPesca, ConstantesItems.Caï¿½aPescaNW
+                        Case ConstantesItems.CañaPesca, ConstantesItems.CañaPesca
                             Call DoPescar(UserIndex)
                         
                         Case ConstantesItems.RedPesca
@@ -3768,10 +3768,10 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                If WeaponIndex <> ConstantesItems.HachaLeï¿½ador And _
-                   WeaponIndex <> ConstantesItems.HachaLeï¿½aElfica And _
-                   WeaponIndex <> ConstantesItems.HachaLeï¿½adorNW Then
-                    ' Podemos llegar acï¿½ si el user equipï¿½ el anillo dsp de la U y antes del click
+                If WeaponIndex <> ConstantesItems.HachaLeñador And _
+                   WeaponIndex <> ConstantesItems.HachaLeñaElfica And _
+                   WeaponIndex <> ConstantesItems.HachaLeñadorNW Then
+                    ' Podemos llegar acá si el user equipó el anillo dsp de la U y antes del click
                     Exit Sub
                 End If
                 
@@ -3797,17 +3797,17 @@ On Error GoTo ErrHandler
                     'Iglorion: TODO: Repensar lï¿½gica para contemplar las propiedades nuevas
                     'ï¿½Hay un arbol normal donde clickeo?
                     If ObjData(DummyInt).OBJType = eOBJType.otResource And Professions(ObjData(DummyInt).ProfessionType).Name = "Tala" Then
-                        If WeaponIndex = ConstantesItems.HachaLeï¿½ador Or WeaponIndex = ConstantesItems.HachaLeï¿½adorNW Then
+                        If WeaponIndex = ConstantesItems.HachaLeñador Or WeaponIndex = ConstantesItems.HachaLeñadorNW Then
                             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
                             Call DoTalar(UserIndex, Pos)
                         Else
-                            Call WriteConsoleMsg(UserIndex, "No puedes extraer leï¿½a de ï¿½ste ï¿½rbol con ï¿½ste hacha.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No puedes extraer leña de éste árbol con éste hacha.", FontTypeNames.FONTTYPE_INFO)
                         End If
                         
                     ' Arbol Elfico?
                     ElseIf ObjData(DummyInt).OBJType = eOBJType.otArbolElfico Then
                     
-                        If WeaponIndex = ConstantesItems.HachaLeï¿½aElfica Then
+                        If WeaponIndex = ConstantesItems.HachaLeñaElfica Then
                             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
                             Call DoTalar(UserIndex, Pos, True)
                         Else
@@ -3815,7 +3815,7 @@ On Error GoTo ErrHandler
                         End If
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No hay ningï¿½n ï¿½rbol ahï¿½.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No hay ningún árbol ahí.", FontTypeNames.FONTTYPE_INFO)
                 End If
             
             Case eSkill.Mineria

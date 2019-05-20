@@ -1996,10 +1996,13 @@ Public Sub DoTalar(ByVal UserIndex As Integer, ByRef Pos As WorldPos, Optional B
 '***************************************************
 On Error GoTo ErrHandler
 
-Dim Suerte As Integer
+Dim Probability As Double
 Dim res As Integer
-Dim CantidadItems As Integer
+Dim ItemsQty As Integer
 Dim skill As Integer
+Dim ModClass As Double
+Dim ObjIndex As Integer
+Dim MinQty, MaxQty As Integer
 
 With UserList(UserIndex)
     If .clase = eClass.Worker Then
@@ -2009,38 +2012,67 @@ With UserList(UserIndex)
     End If
     
     skill = GetSkills(UserIndex, eSkill.Talar)
-    Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
+    'Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
     
-    res = RandomNumber(1, Suerte)
-    
-    If res <= 6 Then
-        Dim MiObj As Obj
+    'res = RandomNumber(1, Suerte)
+    ModClass = ModTrabajo(.clase)
+    Probability = skill * ModClass
+    res = RandomNumber(1, 100)
+
+    If res <= Probability Then
+        ObjIndex = MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex
         
-        If .clase = eClass.Worker Then
-            CantidadItems = MaxItemsExtraibles(.Stats.ELV)
+        Dim I As Integer
+        For I = 1 To UBound(ObjData(ObjIndex).Resources)
+            Dim MiObj As Obj
+            Dim Resource As tResource
             
-            MiObj.Amount = RandomNumber(1, CantidadItems)
-        Else
-            MiObj.Amount = 1
-        End If
+            Resource = ObjData(ObjIndex).Resources(I)
+            
+            If RandomNumber(1, 100) <= (Resource.ExtractionProbability * 100) Then
+     
+                If .clase = eClass.Worker Then
+                    MinQty = Resource.MinPerTickWorker
+                    MaxQty = Resource.MaxPerTickWorker
+                Else
+                    MinQty = Resource.MinPerTickWorker
+                    MaxQty = Resource.MaxPerTickWorker
+                End If
+                
+                MiObj.Amount = RandomNumber(MinQty, MaxQty)
+                
+                If MiObj.Amount > MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty Then
+                    MiObj.Amount = MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty
+                End If
+            
+                Call ResourceExtract(Pos, MiObj.Amount)
+            
+                MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
+            
+                If Not MeterItemEnInventario(UserIndex, MiObj) Then
+                    Call TirarItemAlPiso(.Pos, MiObj)
+                End If
+            
+                Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+            
+                Call SubirSkill(UserIndex, eSkill.Talar, True)
+                
+                    
+            End If
+            
+        Next I
+        
+        
+        
+        'If .clase = eClass.Worker Then
+        '    CantidadItems = MaxItemsExtraibles(.Stats.ELV)
+        'Else
+            'MiObj.Amount = 1
+        'End If
         
         'IglorioN - Check if the resource is emptied after extraction
         
-        If MiObj.Amount > MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty Then
-            MiObj.Amount = MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty
-        End If
-        
-        Call ResourceExtract(Pos, MiObj.Amount)
-        
-        MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
-        
-        If Not MeterItemEnInventario(UserIndex, MiObj) Then
-            Call TirarItemAlPiso(.Pos, MiObj)
-        End If
-        
-        Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
-        
-        Call SubirSkill(UserIndex, eSkill.Talar, True)
+
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 8 Then
@@ -2066,7 +2098,6 @@ ErrHandler:
     Call LogError("Error en DoTalar")
 
 End Sub
-
 Public Sub DoMineria(ByVal UserIndex As Integer)
 '***************************************************
 'Autor: Unknown
