@@ -3004,25 +3004,8 @@ Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Mo
 '***************************************************
 On Error GoTo ErrHandler
   
-    
-#If USE_DB = 1 Then
     Dim userID As Long
     userID = GetUserID(BannedName)
-    
-    'If userID <> 0 Then _
-        'Call SaveUserBanDetailDB(userID, Baneador, Motivo)
-#Else
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "BannedBy", Baneador)
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "Reason", Motivo)
-    
-    'Log interno del servidor, lo usa para hacer un UNBAN general de toda la gente banned
-    Dim mifile As Integer
-    mifile = FreeFile
-    Open App.Path & "\logs\GenteBanned.log" For Append Shared As #mifile
-    Print #mifile, BannedName
-    Close #mifile
-#End If
-
   
   Exit Sub
   

@@ -32,15 +32,6 @@ Option Explicit
 'Y CONFIGURACION DEL SISTEMA DE CLANES
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
-' Not used in DB
-#If USE_DB <> 1 Then
-Public GUILDINFOFILE As String
-'archivo .\guilds\guildinfo.ini o similar
-
-Public GUILDPATH As String
-' Guild foulder path
-#End If
-
 ''thesword
 Public Const MAXGUILDREQUESTS As Byte = 5
 ' The maximum number of guild requests.
@@ -121,8 +112,6 @@ Public Sub LoadGuilds(Optional ByVal ReloadOnlineMembers As Boolean = False)
 '***************************************************
 On Error GoTo ErrHandler
   
-
-#If USE_DB = 1 Then
     Call LoadGuildsDB
     
     If ReloadOnlineMembers Then
@@ -134,29 +123,6 @@ On Error GoTo ErrHandler
                 
             Next I
     End If
-    
-#Else
-    Dim CantClanes As String
-    Dim GuildIndex As Integer
-    
-    GUILDPATH = App.Path & "\GUILDS\"
-    GUILDINFOFILE = GUILDPATH & "GuildsInfo.inf"
-
-    CantClanes = GetVar(GUILDINFOFILE, "INIT", "nroGuilds")
-    
-    If IsNumeric(CantClanes) Then
-        NroClanes = CInt(CantClanes)
-    Else
-        NroClanes = 0
-    End If
-    
-    For GuildIndex = 1 To NroClanes
-    
-        Set Guilds(GuildIndex) = New clsGuildManager
-        Call Guilds(GuildIndex).Initilize(GuildIndex)
-    
-    Next GuildIndex
-#End If
 
     ' Prepare it now once (and edited with some events, but don't have to prepare it every time)
     Call PrepareGuildList
@@ -172,7 +138,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuilds de modGuilds.bas")
 End Sub
 
-#If USE_DB = 1 Then
 Public Sub LoadGuildsDB()
 '***************************************************
 'Author: ZaMa
@@ -423,7 +388,6 @@ ErrHandler:
     Call LogError("Error number " & Err.Number & ". " & Err.Description)
 
 End Sub
-#End If ' USE_DB
 
 Private Sub LoadDefaultRelations()
 '***************************************************
@@ -667,10 +631,10 @@ On Error GoTo ErrHandler
             UserList(FounderIndex).GuildIndex = NroClanes
             
             .SetGuildSize = Constantes.MinGuildMembers
-#If USE_DB = 1 Then
+
             Call SaveGuildInfoDB(GuildIndex, UserList(FounderIndex).ID, Description, GuildName, _
                 URL, alignment, .News, GuildSpecialName, 0, 1, DEFAULT_APROVAL_POINTS, Constantes.MinGuildMembers)
-#End If
+
 
             ' Add and connect the founder to the guild
             Call .AddNewMember(FounderName)
@@ -1190,41 +1154,8 @@ On Error GoTo ErrHandler
     
     With Guilds(GuildIndex)
     
-#If USE_DB = 1 Then
         EnemiesList = .GetWarGuildListString
         AlliesList = .GetAllyGuildListString
-#Else
-        ' Get number of enemies
-        If .Enemies <> 0 Then
-            ReDim Enemies(1 To .Enemies) As String
-        Else
-            ReDim Enemies(0)
-        End If
-        
-        ' Get number of allies
-        If .Allies <> 0 Then
-            ReDim Allies(1 To .Allies) As String
-        Else
-            ReDim Allies(0)
-        End If
-        
-        ' Search for guild's relations
-        For GuildCounter = 1 To NroClanes
-        
-            Relation = .GetRelation(GuildCounter)
-        
-            If Relation = RELACIONES_GUILD.GUERRA Then
-                EnemiesList = EnemiesList & Guilds(GuildCounter).SpecialName & SEPARATOR
-                
-            ElseIf Relation = RELACIONES_GUILD.ALIADOS Then
-                AlliesList = AlliesList & Guilds(GuildCounter).SpecialName & SEPARATOR
-            End If
-            
-            If Len(AlliesList) Then AlliesList = Left$(AlliesList, Len(AlliesList) - 1)
-            If Len(EnemiesList) Then EnemiesList = Left$(EnemiesList, Len(EnemiesList) - 1)
-            
-        Next GuildCounter
-#End If
 
         Call WriteGuildNews(UserIndex, .News, EnemiesList, AlliesList)
     
@@ -2083,23 +2014,8 @@ On Error GoTo ErrHandler
     
     If Not ValidGuild(GuildIndex) Then Exit Function
     
-#If USE_DB = 1 Then
     GetProposalsList = Guilds(GuildIndex).GetProposalListString(ProposalType)
-#Else
-    NumProposals = Guilds(GuildIndex).GetProposalGuildList(GuildList, ProposalType)
-    
-    For index = 1 To NumProposals
-        Proposals = Proposals & Guilds(GuildList(index)).SpecialName & SEPARATOR
-    Next index
-    
-    If Len(Proposals) > 0 Then
-        Proposals = Left$(Proposals, Len(Proposals) - 1)
-    End If
-    
-    GetProposalsList = Proposals
-#End If
 
-  
   Exit Function
   
 ErrHandler:
@@ -2191,11 +2107,8 @@ On Error GoTo ErrHandler
             Exit Function
         End If
         
-#If USE_DB = 1 Then
         UserLevel = CByte(Val(GetCharDataWithName("USER_STATS", "NIVEL", ApplicantName)))
-#Else
-        UserLevel = CByte(Val(GetVar(CharPath & ApplicantName & ".chr", "STATS", "ELV")))
-#End If
+        
     End If
     
     ' Has enough APs?
@@ -2215,10 +2128,9 @@ On Error GoTo ErrHandler
     If ApplicantIndex > 0 Then
         UserList(ApplicantIndex).AspiranteA = 0
         Call RefreshCharStatus(ApplicantIndex, False)
-#If USE_DB = 1 Then
     Else
         Call UpdateCharInfo("REQUESTING_GUILD", ApplicantName, "0")
-#End If
+
     End If
     
     AcceptApplicant = True
@@ -2303,21 +2215,8 @@ On Error GoTo ErrHandler
     If InStrB(UserName, "/") <> 0 Then UserName = Replace(UserName, "/", vbNullString)
     If InStrB(UserName, ".") <> 0 Then UserName = Replace(UserName, ".", vbNullString)
     
-#If USE_DB = 1 Then
     ' Get relevant info from DB
     If Not GetApplicantInfoDB(UserName, GuildIndex, lReputacion, Nivel, IsArmy, IsChaos) Then Exit Function
-#Else
-    Dim UserCharPath As String
-    UserCharPath = CharPath & UserName & ".chr"
-    
-    ' Char exists?
-    If Not FileExist(UserCharPath) Then Exit Function
-    
-    lReputacion = Val(GetVar(UserCharPath, "REP", "Reputation"))
-    Nivel = Val(GetVar(UserCharPath, "Stats", "ELV"))
-    IsArmy = CByte(GetVar(UserCharPath, "Facciones", "EjercitoReal")) <> 0
-    IsChaos = CByte(GetVar(UserCharPath, "Facciones", "EjercitoCaos")) <> 0
-#End If
 
     Select Case Guilds(GuildIndex).alignment
     
@@ -2382,13 +2281,8 @@ On Error GoTo ErrHandler
     If InStrB(UserName, "/") <> 0 Then UserName = Replace(UserName, "/", vbNullString)
     If InStrB(UserName, ".") <> 0 Then UserName = Replace(UserName, ".", vbNullString)
 
-#If USE_DB = 1 Then
     GetGuildIndexFromChar = Val(GetUserNameData("USER_INFO", "GUILD_INDEX", UserName))
-#Else
-    GetGuildIndexFromChar = Val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
-#End If
 
-  
   Exit Function
   
 ErrHandler:
@@ -2810,7 +2704,7 @@ On Error GoTo Err:
                 ' Offline
                 Else
                     ' Expell him from faction. Doen't count as a renlist.
-#If USE_DB = 1 Then
+
                     Dim userID As Long
                     userID = GetUserID(MemberName)
                     
@@ -2818,14 +2712,6 @@ On Error GoTo Err:
                         Call ExpellUserFromFactionDB(userID, _
                             CStr(IIf(ExpellArmies, "ARMY", "CHAOS")), "GuildLeader", _
                             "IF(NUM_SIGNS>0, NUM_SIGNS-1, '0')")
-#Else
-
-                    If FileExist(CharPath & MemberName & ".chr") Then
-                        Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", FactionKey, 0)
-                        Reenlistadas = Val(GetVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas"))
-                        Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas", _
-                                IIf(Reenlistadas > 1, Reenlistadas - 1, Reenlistadas))
-#End If
                     End If
                 End If
                 
@@ -2921,15 +2807,6 @@ Public Sub RejectApplicantChar(ByRef ApplicantName As String, ByVal GuildIndex A
 '***************************************************
 On Error GoTo ErrHandler
   
-
-' Avoid duplicate validations
-#If USE_DB <> 1 Then
-    ' Remove invalid chars
-    If InStrB(ApplicantName, "\") <> 0 Then ApplicantName = Replace(ApplicantName, "\", "")
-    If InStrB(ApplicantName, "/") <> 0 Then ApplicantName = Replace(ApplicantName, "/", "")
-    If InStrB(ApplicantName, ".") <> 0 Then ApplicantName = Replace(ApplicantName, ".", "")
-#End If
-
     Call Guilds(GuildIndex).SetRejectDetails(ApplicantName, Details)
   
   Exit Sub
@@ -3189,9 +3066,7 @@ On Error GoTo ErrHandler
         End If
         
         Dim VoterID As Long
-#If USE_DB = 1 Then
         VoterID = GetUserID(VotedName)
-#End If
 
         ' Add vote
         Call .AddVote(UserList(UserIndex).Name, VotedName, UserList(UserIndex).ID, VoterID)

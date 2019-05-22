@@ -17,8 +17,6 @@ Attribute VB_Name = "modDB_Functions"
 
 Option Explicit
 
-#If USE_DB = 1 Then
-
 Public Sub UpdateDBCode(ByRef Descrip As String, ByVal NumUpdate As Integer)
 '***************************************************
 'Author: ZaMa
@@ -798,7 +796,7 @@ ErrHandler:
     
 End Sub
 
-Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 14/09/2012
@@ -812,7 +810,7 @@ On Error GoTo ErrHandler:
         Dim Sql As String
         
         ' Delete previous
-        Call DeleteUserPrivateMsjDB(userID, 0)
+        Call DeleteUserPrivateMsjDB(UserID, 0)
         
         ' Store actual
         Dim Slot As Long
@@ -827,7 +825,7 @@ On Error GoTo ErrHandler:
                     
                     Sql = _
                         "INSERT INTO USER_MESSAGES VALUES ('" & _
-                            CStr(userID) & "','" & _
+                            CStr(UserID) & "','" & _
                             CStr(CurrentSlot) & "','" & _
                             EscapeString(Left$(CStr(.Contenido), 100)) & "','" & _
                             CStr(IIf(.Nuevo, 1, 0)) & "' " & _
@@ -845,7 +843,7 @@ ErrHandler:
     LogError ("Error en SaveUserPrivateMsjDB: " & Err.Description)
 End Sub
 
-Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
+Public Sub DeleteUserPrivateMsjDB(ByVal UserID As Long, ByVal MpIndex As Byte)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 14/09/2012
@@ -860,7 +858,7 @@ On Error GoTo ErrHandler
     ' Delete previous
     Sql = _
         "DELETE FROM USER_MESSAGES " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     If MpIndex <> 0 Then
         Sql = Sql & _
@@ -876,7 +874,7 @@ On Error GoTo ErrHandler
                 "USER_MESSAGES " & _
             "SET " & _
                 "MSG_INDEX = MSG_INDEX - 1 " & _
-            "WHERE ID_USER = '" & CStr(userID) & "' " & _
+            "WHERE ID_USER = '" & CStr(UserID) & "' " & _
                 "AND MSG_INDEX > '" & CStr(MpIndex) & "' "
                 
         Call ExecuteSql(Sql)
@@ -916,7 +914,7 @@ ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal userID As Long, ByRef sEvent As String, _
+Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserID As Long, ByRef sEvent As String, _
     ByRef UserIP As String)
 '***************************************************
 'Author: ZaMa
@@ -933,7 +931,7 @@ On Error GoTo ErrHandler
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "', '" & _
             Left$(UserName, 20) & "', '" & _
-            CStr(userID) & "', '" & _
+            CStr(UserID) & "', '" & _
             Left$(sEvent, 50) & "', '" & _
             Left$(UserIP, 15) & "' " & _
         ")"
@@ -946,7 +944,7 @@ ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Function GetCharInfoByCharId(ByRef userID As Long, _
+Public Function GetCharInfoByCharId(ByRef UserID As Long, _
     ByRef Password As String, ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
@@ -964,7 +962,7 @@ On Error GoTo ErrHandler
             "PASSWORD " & _
         "FROM " & _
             "USER_INFO " & _
-        "WHERE ID_USER = '" & userID & "' "
+        "WHERE ID_USER = '" & UserID & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -984,7 +982,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfoByCharId de modDB_Functions.bas")
 End Function
 
-Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
+Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
     ByRef Password As String, ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
@@ -1009,7 +1007,7 @@ On Error GoTo ErrHandler
     
     With rs
         If Not .EOF Then
-            userID = CLng(.Fields("ID_USER"))
+            UserID = CLng(.Fields("ID_USER"))
             Password = CStr(.Fields("PASSWORD"))
             Banned = (CByte(.Fields("BANNED")) = 1)
             
@@ -1023,7 +1021,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
 End Function
 
-Public Sub SetUserLoggedStateDB(ByVal userID As Long, ByVal State As Byte)
+Public Sub SetUserLoggedStateDB(ByVal UserID As Long, ByVal State As Byte)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/08/2012
@@ -1036,7 +1034,7 @@ On Error GoTo ErrHandler
     Sql = _
         "UPDATE USER_INFO SET " & _
             "LOGGED = '" & CStr(State) & "' " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
         
     Call ExecuteSql(Sql)
     
@@ -1110,7 +1108,7 @@ ErrHandler:
 End Function
 
 Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
-    ByVal userID As Long) As String
+    ByVal UserID As Long) As String
 '***************************************************
 'Author: ZaMa
 'Creation Date: 08/09/2012
@@ -1126,7 +1124,7 @@ On Error GoTo ErrHandler
             sField & " " & _
         "FROM " & _
             sTable & " " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1142,7 +1140,7 @@ ErrHandler:
 End Function
 
 Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As String, _
-    ByRef userID As Long) As String
+    ByRef UserID As Long) As String
 '***************************************************
 'Author: Nightw
 'Creation Date: 08/09/2012
@@ -1158,7 +1156,7 @@ On Error GoTo ErrHandler
             sField & " " & _
         "FROM " & _
             sTable & " " & _
-        "WHERE ID_USER = " & CStr(userID)
+        "WHERE ID_USER = " & CStr(UserID)
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1241,7 +1239,7 @@ ErrHandler:
 End Function
 
 Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
-    ByVal userID As Long, ByRef sNewValue As String, Optional ByVal UseQuotes As Boolean = True)
+    ByVal UserID As Long, ByRef sNewValue As String, Optional ByVal UseQuotes As Boolean = True)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 07/09/2012
@@ -1262,7 +1260,7 @@ On Error GoTo ErrHandler
     Sql = _
         "UPDATE " & sTable & " SET " & _
             sField & " = " & sValue & " " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
         
     Call ExecuteSql(Sql)
   
@@ -1297,7 +1295,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharInfo de modDB_Functions.bas")
 End Sub
 
-Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
+Public Sub UpdateCharSkills(ByVal UserID As Long, ByVal skill As Byte, _
     ByVal NaturalAmount As Byte, ByVal AssignedAmount As Byte, ByVal EluSkills As Long, ByVal ExpSkills As Long)
 '***************************************************
 'Author: ZaMa
@@ -1315,7 +1313,7 @@ On Error GoTo ErrHandler
             "ASSIGNED_AMOUNT = '" & CStr(AssignedAmount) & "', " & _
             "SKILL_EXP_NEXT_LEVEL = '" & CStr(EluSkills) & "', " & _
             "SKILL_EXP = '" & CStr(ExpSkills) & "' " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' " & _
+        "WHERE ID_USER ='" & CStr(UserID) & "' " & _
             "AND SKILL ='" & CStr(skill) & "' "
         
     Call ExecuteSql(Sql)
@@ -1327,7 +1325,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharSkills de modDB_Functions.bas")
 End Sub
 
-Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType As Long) As tPunishmentType
+Public Function GetPunishmentEndDate(ByVal UserID As Long, ByVal punishmentType As Long) As tPunishmentType
 '***************************************************
 'Author: Nightw
 'Creation Date: 10/09/2014
@@ -1343,7 +1341,7 @@ On Error GoTo ErrHandler
     Dim rs As Recordset
     
     ' Get the amount of punishment of the same previously applied to the user
-    Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & " AND ID_USER = " & CStr(userID)
+    Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & " AND ID_USER = " & CStr(UserID)
     
     Set rs = ExecuteSql(Sql)
     If Not rs.EOF Then
@@ -1418,7 +1416,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPunishmentEndDate de modDB_Functions.bas")
 End Function
 
-Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, ByRef Description As String)
+Public Sub AddPunishmentDB2(ByVal UserID As Long, ByRef PunisherName As String, ByRef Description As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 11/08/2012
@@ -1432,7 +1430,7 @@ On Error GoTo ErrHandler
     Sql = _
         "INSERT INTO USER_PUNISHMENT VALUES ('" & _
             "0','" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
             PunisherName & "','" & _
@@ -1458,7 +1456,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPunishmentTypes de modDB_Functions.bas")
 End Function
 
-Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
+Public Sub AddPunishmentDB(ByVal UserID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
 '***************************************************
 'Author: Nightw
 'Creation Date: 18/09/2014
@@ -1472,7 +1470,7 @@ On Error GoTo ErrHandler
         
     Sql = _
     "INSERT INTO USER_PUNISHMENT VALUES (0," & _
-            CStr(userID) & "," & _
+            CStr(UserID) & "," & _
             CStr(punisherID) & "," & _
             CStr(punishmentType) & ",'" & _
             FormatDateDB(Now) & "','" & _
@@ -1516,7 +1514,7 @@ End Sub
 
 
 
-Public Function GetLastPunishmentApplied(ByVal userID As Long)
+Public Function GetLastPunishmentApplied(ByVal UserID As Long)
 On Error GoTo ErrHandler
   
     
@@ -1526,7 +1524,7 @@ On Error GoTo ErrHandler
     Sql = _
         "SELECT ID_PUNISHMENT " & _
         "FROM USER_PUNISHMENT " & _
-        "Where ID_USER = " & CStr(userID) & _
+        "Where ID_USER = " & CStr(UserID) & _
         " ORDER BY ID_PUNISHMENT DESC " & _
         "LIMIT 0, 1 "
         
@@ -1545,7 +1543,7 @@ ErrHandler:
 End Function
 
 
-Public Sub ExpellFromCouncilDB(ByVal userID As Long)
+Public Sub ExpellFromCouncilDB(ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1560,7 +1558,7 @@ On Error GoTo ErrHandler
         "UPDATE USER_FACTION SET " & _
             "ROYAL_COUNCIL = '0', " & _
             "CHAOS_COUNCIL = '0' " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
         
     Call ExecuteSql(Sql)
     
@@ -1571,7 +1569,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpellFromCouncilDB de modDB_Functions.bas")
 End Sub
 
-Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1594,7 +1592,7 @@ On Error GoTo ErrHandler
                 "    ON UP.ID_PUNISHER = UI.ID_USER " & _
                 "INNER JOIN PUNISHMENT_TYPE PT " & _
                 "    ON PT.ID = UP.ID_PUNISHMENT_TYPE " & _
-                "WHERE UP.ID_USER = " & CStr(userID) & _
+                "WHERE UP.ID_USER = " & CStr(UserID) & _
                 " ORDER BY ID_PUNISHMENT"
         
     Dim rs As Recordset
@@ -1626,7 +1624,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserPunishments de modDB_Functions.bas")
 End Sub
 
-Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex As Byte, ByRef PunishmentDescrip As String) As Long
+Public Function GetUserPunishmentDB(ByVal UserID As Long, ByVal PunishmentIndex As Byte, ByRef PunishmentDescrip As String) As Long
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1647,7 +1645,7 @@ On Error GoTo ErrHandler
         "FROM " & _
             "USER_PUNISHMENT " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' " & _
+            "ID_USER ='" & CStr(UserID) & "' " & _
         "ORDER BY " & _
             "ID_PUNISHMENT " & _
         "LIMIT 1 " & _
@@ -1668,7 +1666,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserPunishmentDB de modDB_Functions.bas")
 End Function
 
-Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Long, ByRef NewPunishmentDescrip As String)
+Public Sub UpdateUserPunishmentDB(ByVal UserID As Long, ByVal punishmentID As Long, ByRef NewPunishmentDescrip As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1685,7 +1683,7 @@ On Error GoTo ErrHandler
         "SET " & _
             "DESCRIP ='" & Left$(NewPunishmentDescrip, 100) & "' " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' " & _
+            "ID_USER ='" & CStr(UserID) & "' " & _
             "AND ID_PUNISHMENT ='" & CStr(punishmentID) & "' "
 
     Call ExecuteSql(Sql)
@@ -1696,7 +1694,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateUserPunishmentDB de modDB_Functions.bas")
 End Sub
 
-Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
+Public Sub UpdateUserNameDB(ByVal UserID As Long, ByRef newName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1713,7 +1711,7 @@ On Error GoTo ErrHandler
         "SET " & _
             "NAME ='" & Left$(newName, 30) & "' " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' "
+            "ID_USER ='" & CStr(UserID) & "' "
 
     Call ExecuteSql(Sql)
 
@@ -1724,7 +1722,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateUserNameDB de modDB_Functions.bas")
 End Sub
 
-Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As String, ByRef Expeller As String, _
+Public Sub ExpellUserFromFactionDB(ByVal UserID As Long, ByRef FactionField As String, ByRef Expeller As String, _
     ByRef sNumSigns As String)
 '***************************************************
 'Author: ZaMa
@@ -1744,7 +1742,7 @@ On Error GoTo ErrHandler
             "NUM_SIGNS = " & sNumSigns & ", " & _
             "EXPELLER = '" & Expeller & "' " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' "
+            "ID_USER ='" & CStr(UserID) & "' "
 
     Call ExecuteSql(Sql)
 
@@ -1755,7 +1753,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpellUserFromFactionDB de modDB_Functions.bas")
 End Sub
 
-Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, _
+Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long, _
     ByRef UserName As String, ByVal MpIndex As Byte)
 '***************************************************
 'Author: ZaMa
@@ -1778,7 +1776,7 @@ On Error GoTo ErrHandler
         "FROM " & _
             "USER_MESSAGES " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' "
+            "ID_USER ='" & CStr(UserID) & "' "
     
     If MpIndex <> 0 Then
         Sql = Sql & _
@@ -1818,7 +1816,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMessagesDB de modDB_Functions.bas")
 End Sub
 
-Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
+Public Sub AddUserPrivateMsjDB(ByVal UserID As Long, ByRef message As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 13/09/2012
@@ -1835,7 +1833,7 @@ On Error GoTo ErrHandler
             "MAX(INDEX) AS LAST_INDEX " & _
         "FROM " & _
             "USER_MESSAGES " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
             
             
     Dim rs As Recordset
@@ -1848,14 +1846,14 @@ On Error GoTo ErrHandler
     
     ' Delete the first
     If MpIndex = Constantes.MaxPrivateMessages Then
-        Call DeleteUserPrivateMsjDB(userID, 1)
+        Call DeleteUserPrivateMsjDB(UserID, 1)
     Else
         MpIndex = MpIndex + 1
     End If
     
     Sql = _
         "INSERT INTO USER_MESSAGES VALUES ('" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             CStr(MpIndex) & "','" & _
             EscapeString(Left$(message, 100)) & "','" & _
             "1' " & _
@@ -1898,7 +1896,7 @@ ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Sub SaveStatictisDB(ByVal userID As Long, ByRef sDescrip As String)
+Public Sub SaveStatictisDB(ByVal UserID As Long, ByRef sDescrip As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 11/10/2012
@@ -1913,7 +1911,7 @@ On Error GoTo ErrHandler
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             Left$(sDescrip, 100) & "' " & _
         ")"
     
@@ -1950,7 +1948,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharGuildRequest de modDB_Functions.bas")
 End Sub
 
-Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, ByRef sDetail As String)
+Public Sub SaveUserBanDetailDB(ByVal UserID As Long, ByRef sBanedBy As String, ByRef sDetail As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 17/10/2012
@@ -1965,7 +1963,7 @@ On Error GoTo ErrHandler
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             Left$(sBanedBy, 30) & "','" & _
             Left$(sDetail, 50) & "' " & _
         ")"
@@ -1978,7 +1976,7 @@ ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
+Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 14/01/2014
@@ -1997,7 +1995,7 @@ On Error GoTo ErrHandler
         "FROM " & _
             "USER_CONECTIONS " & _
         "WHERE " & _
-            "USER_INDEX = '" & CStr(userID) & "' " & _
+            "USER_INDEX = '" & CStr(UserID) & "' " & _
             "AND IP <> '' " & _
         "ORDER BY " & _
             "ID_EVENT DESC " & _
@@ -2047,10 +2045,10 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
 On Error GoTo ErrHandler
   
     
-    Dim userID As Long
-    userID = GetUserID(UserName)
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
     
-    If userID = 0 Then
+    If UserID = 0 Then
         Call WriteConsoleMsg(UserIndex, "Pj Inexistente", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -2083,7 +2081,7 @@ On Error GoTo ErrHandler
             "USER_INFO, " & _
             "USER_ATTRIBUTES " & _
         "WHERE " & _
-            "USER_INFO.ID_USER = '" & CStr(userID) & "' " & _
+            "USER_INFO.ID_USER = '" & CStr(UserID) & "' " & _
             "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_ATTRIBUTES.ID_USER = USER_INFO.ID_USER "
         
@@ -2140,10 +2138,10 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
 On Error GoTo ErrHandler
   
     
-    Dim userID As Long
-    userID = GetUserID(UserName)
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
     
-    If userID = 0 Then
+    If UserID = 0 Then
         Call WriteConsoleMsg(UserIndex, "Pj Inexistente", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -2157,7 +2155,7 @@ On Error GoTo ErrHandler
         "FROM " & _
             "USER_SKILLS " & _
         "WHERE " & _
-            "ID_USER = '" & CStr(userID) & "' " & _
+            "ID_USER = '" & CStr(UserID) & "' " & _
         "ORDER BY " & _
             "SKILL ASC "
         
@@ -2180,7 +2178,7 @@ On Error GoTo ErrHandler
         "FROM " & _
             "USER_STATS " & _
         "WHERE " & _
-            "ID_USER = '" & CStr(userID) & "' "
+            "ID_USER = '" & CStr(UserID) & "' "
         
     Set rs = ExecuteSql(Sql)
     If Not rs.EOF Then
@@ -2206,10 +2204,10 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
 On Error GoTo ErrHandler
   
     
-    Dim userID As Long
-    userID = GetUserID(UserName)
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
     
-    If userID = 0 Then
+    If UserID = 0 Then
         Call WriteConsoleMsg(UserIndex, "El usuario no existe: " & UserName, FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -2257,7 +2255,7 @@ On Error GoTo ErrHandler
                 "ON UPUNISH.ID_PUNISHMENT_TYPE = PTYPE.ID " & _
             "LEFT JOIN USER_INFO UPUNISHER " & _
                 "ON UPUNISH.ID_PUNISHER = UPUNISHER.ID_USER " & _
-            "WHERE UI.ID_USER = " & userID
+            "WHERE UI.ID_USER = " & UserID
 
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2345,7 +2343,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsDB de modDB_Functions.bas")
 End Sub
 
-Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
+Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: Zama
 'Last Modification: 05/08/2014
@@ -2356,7 +2354,7 @@ On Error GoTo ErrHandler
   
     
     ' Exists?
-    If userID = 0 Then
+    If UserID = 0 Then
         Call WriteConsoleMsg(UserIndex, "El usuario " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -2392,7 +2390,7 @@ On Error GoTo ErrHandler
             "USER_REPUTATION, " & _
             "USER_INFO " & _
         "WHERE " & _
-            "USER_INFO.ID_USER = '" & CStr(userID) & "' " & _
+            "USER_INFO.ID_USER = '" & CStr(UserID) & "' " & _
             "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
@@ -2400,17 +2398,17 @@ On Error GoTo ErrHandler
     
     'Get previous guilds
     Dim PrevGuildsList As String
-    PrevGuildsList = GetPrevGuildsListDB(userID)
+    PrevGuildsList = GetPrevGuildsListDB(UserID)
     If Len(PrevGuildsList) > 400 Then PrevGuildsList = ".." & Right$(PrevGuildsList, 400)
     
     'Get previous petitions
     Dim PrevPetitionsList As String
-    PrevGuildsList = GetPrevPetitionsListDB(userID)
+    PrevGuildsList = GetPrevPetitionsListDB(UserID)
     If Len(PrevPetitionsList) > 400 Then PrevPetitionsList = ".." & Right$(PrevPetitionsList, 400)
     
     'Get current guild requests
     Dim CurrentPetitionsList As String
-    CurrentPetitionsList = GetCurrentPetitionsListDB(userID)
+    CurrentPetitionsList = GetCurrentPetitionsListDB(UserID)
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2526,7 +2524,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetApplicantInfoDB de modDB_Functions.bas")
 End Function
 
-Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
+Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: Zama
 'Last Modification: 17/10/2014
@@ -2544,7 +2542,7 @@ On Error GoTo ErrHandler
             "EQUIPPED " & _
         "FROM " & _
             "USER_INVENTORY " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
             "ORDER BY SLOT ASC "
         
     Dim rs As Recordset
@@ -2586,7 +2584,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserInvTxtFromDB de modDB_Functions.bas")
 End Sub
 
-Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
+Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: Zama
 'Last Modification: 17/10/2014
@@ -2603,7 +2601,7 @@ On Error GoTo ErrHandler
             "AMOUNT " & _
         "FROM " & _
             "USER_BANK " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
             "ORDER BY SLOT ASC "
         
     Dim rs As Recordset
@@ -2642,7 +2640,7 @@ ErrHandler:
 End Sub
 
 
-Public Sub ResetUserFactionDB(ByVal userID As Long)
+Public Sub ResetUserFactionDB(ByVal UserID As Long)
 '***************************************************
 'Author: Zama
 'Last Modification: 18/10/2014
@@ -2671,7 +2669,7 @@ On Error GoTo ErrHandler
             "NEXT_REWARD = '0', " & _
             "ROYAL_COUNCIL = '0', " & _
             "CHAOS_COUNCIL = '0' " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
         
     Call ExecuteSql(Sql)
     
@@ -2816,7 +2814,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserQuestRecordDB de modDB_Functions.bas")
 End Sub
 
-Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
+Public Function GetPrevGuildsListDB(ByVal UserID As Long) As String
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
@@ -2831,7 +2829,7 @@ On Error GoTo ErrHandler
             "GUILD_ID " & _
         "FROM " & _
             "USER_GUILD_RECORD " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2860,7 +2858,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPrevGuildsListDB de modDB_Functions.bas")
 End Function
 
-Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
+Public Function GetPrevPetitionsListDB(ByVal UserID As Long) As String
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
@@ -2875,7 +2873,7 @@ On Error GoTo ErrHandler
             "GUILD_ID " & _
         "FROM " & _
             "USER_GUILD_PETITIONS_RECORD " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2904,7 +2902,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPrevPetitionsListDB de modDB_Functions.bas")
 End Function
 
-Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
+Public Function GetCurrentPetitionsListDB(ByVal UserID As Long) As String
 '***************************************************
 'Author: thesword
 'Last Modification: 05/08/2014
@@ -2919,7 +2917,7 @@ On Error GoTo ErrHandler
             "ID_GUILD " & _
         "FROM " & _
             "GUILD_REQUEST " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2976,7 +2974,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserVoteDB de modDB_Functions.bas")
 End Sub
 
-Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
+Public Sub GetUserPollInfo(ByVal UserID As Long, ByVal PollID As Integer, _
     ByRef UserEmail As String, ByRef YaVoto As Boolean, ByRef YaVotoMail As Boolean)
 On Error GoTo ErrHandler
   
@@ -2996,7 +2994,7 @@ On Error GoTo ErrHandler
             "USER_POLLS " & _
         "WHERE POLL_ID = '" & CStr(PollID) & "' " & _
             "AND (" & _
-                "ID_USER = '" & CStr(userID) & "' " & _
+                "ID_USER = '" & CStr(UserID) & "' " & _
                 "OR UPPER(EMAIL) = '" & UCase$(UserEmail) & "' " & _
             ") "
     
@@ -3006,7 +3004,7 @@ On Error GoTo ErrHandler
     With rs
         While Not .EOF
             
-            YaVoto = YaVoto Or (CLng(.Fields("ID_USER")) = userID)
+            YaVoto = YaVoto Or (CLng(.Fields("ID_USER")) = UserID)
             YaVotoMail = YaVotoMail Or (CStr(.Fields("EMAIL")) = UCase$(UserEmail))
             
             .MoveNext
@@ -3088,7 +3086,7 @@ ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Function
 
-Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAccountID As Long, ByVal userID As Long)
+Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAccountID As Long, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 24/01/2014
@@ -3102,7 +3100,7 @@ On Error GoTo ErrHandler
         "INSERT INTO ACCOUNT_CHAR_SHARE VALUES ('" & _
             CStr(OwnerAccountID) & "','" & _
             CStr(SharedAccountID) & "', " & _
-            CStr(userID) & "', " & _
+            CStr(UserID) & "', " & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "' " & _
         ")"
@@ -3481,6 +3479,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserPassiveDB de modDB_Functions.bas")
 End Sub
-
-#End If ' USE_DB
-

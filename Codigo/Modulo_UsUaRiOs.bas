@@ -284,8 +284,9 @@ On Error GoTo ErrHandler
         .WeaponAnim = Arma
         .ShieldAnim = Escudo
         .CascoAnim = casco
-        
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, Arma, Escudo, .FX, .Loops, casco, CBool(UserList(UserIndex).flags.Navegando)))
+    End With
+    With UserList(UserIndex)
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .Char.CharIndex, Arma, Escudo, .Char.FX, .Char.Loops, casco, CBool(.flags.Navegando), .flags.Muerto = 1))
     End With
   
   Exit Sub
@@ -1463,30 +1464,11 @@ On Error GoTo ErrHandler
     Dim ObjInd As Long
     Dim ObjCant As Long
     
-#If USE_DB = 1 Then
     Dim userID As Long
     userID = GetUserID(charName)
     
     If userID <> 0 Then
         Call SendUserInvTxtFromDB(sendIndex, userID, charName)
-#Else
-    Dim CharFile As String
-    CharFile = CharPath & charName & ".chr"
-    
-    If FileExist(CharFile, vbNormal) Then
-
-        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & charName, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "Inventory", "CantidadItems") & " objetos.", FontTypeNames.FONTTYPE_INFO)
-        
-        For j = 1 To MAX_INVENTORY_SLOTS
-            Tmp = GetVar(CharFile, "Inventory", "Obj" & j)
-            ObjInd = ReadField(1, Tmp, Asc("-"))
-            ObjCant = ReadField(2, Tmp, Asc("-"))
-            If ObjInd > 0 Then
-                Call WriteConsoleMsg(sendIndex, "Objeto " & j & " " & ObjData(ObjInd).Name & " Cantidad:" & ObjCant, FontTypeNames.FONTTYPE_INFO)
-            End If
-        Next j
-#End If
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
@@ -2935,23 +2917,13 @@ On Error GoTo ErrHandler
   
 
     Dim dOro As Double
-    
-#If USE_DB = 1 Then
-    
     Dim userID As Long
+    
     userID = GetUserID(charName)
     
     If userID <> 0 Then
         dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", userID))
     
-#Else
-    Dim CharFile As String
-    CharFile = CharPath & charName & ".chr"
-    
-    If FileExist(CharFile, vbNormal) Then
-        dOro = Val(GetVar(CharFile, "STATS", "BANCO"))
-#End If
-
         Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
     Else

@@ -1275,12 +1275,7 @@ With UserList(UserIndex)
     NumUsers = NumUsers + 1
     .flags.UserLogged = True
     
-    'usado para borrar Pjs
-#If USE_DB = 1 Then
     Call SetUserLoggedStateDB(.ID, 1)
-#Else
-    Call WriteVar(CharPath & .Name & ".chr", "INIT", "Logged", "1")
-#End If
 
     'Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
@@ -1358,16 +1353,7 @@ With UserList(UserIndex)
     If Lloviendo Then
         Call WriteRainToggle(UserIndex)
     End If
-    
-    ' DB sends it in char_load
-#If USE_DB <> 1 Then
-    tStr = modGuilds.GetApplicantRejectDetail(.Name)
-    
-    If LenB(tStr) <> 0 Then
-        Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & tStr)
-    End If
-#End If
-    
+        
     '.bIsPremium = AccountIsPremium(.accountId)
     
     Call MostrarNumUsers
@@ -1381,15 +1367,7 @@ With UserList(UserIndex)
     Print #N, NumUsers
     Close #N
     
-#If USE_DB = 1 Then
     Call SaveUserConnectEventDB(.Name, .ID, "Ha entrado al juego.", .ip)
-#Else
-    N = FreeFile
-    'Log
-    Open App.Path & "\logs\Connect.log" For Append Shared As #N
-    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
-    Close #N
-#End If
     
     ConnectUser = True
     
@@ -1436,7 +1414,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromFile de TCP.bas")
 End Sub
 
-#If USE_DB = 1 Then
 Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
@@ -1466,7 +1443,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromDB de TCP.bas")
 End Sub
-#End If ' USE_DB
 
 Sub SendMOTD(ByVal UserIndex As Integer)
 '***************************************************
@@ -2128,14 +2104,7 @@ With UserList(UserIndex)
     
     Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
-#If USE_DB = 1 Then
     Call SaveUserConnectEventDB(Name, .ID, "Ha dejado el juego.", .ip)
-#Else
-    N = FreeFile(1)
-    Open App.Path & "\logs\Connect.log" For Append Shared As #N
-        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & Time & " " & Date
-    Close #N
-#End If
 End With
 
 Exit Sub
