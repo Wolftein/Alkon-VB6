@@ -2035,8 +2035,8 @@ With UserList(UserIndex)
                     MinQty = Resource.MinPerTickWorker
                     MaxQty = Resource.MaxPerTickWorker
                 Else
-                    MinQty = Resource.MinPerTickWorker
-                    MaxQty = Resource.MaxPerTickWorker
+                    MinQty = Resource.MinPerTickOther
+                    MaxQty = Resource.MaxPerTickOther
                 End If
                 
                 MiObj.Amount = RandomNumber(MinQty, MaxQty)
@@ -2056,7 +2056,6 @@ With UserList(UserIndex)
                 Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             
                 Call SubirSkill(UserIndex, eSkill.Talar, True)
-                
                     
             End If
             
