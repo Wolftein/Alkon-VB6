@@ -22,7 +22,7 @@ Public Enum eStateServerRequestCodes
     ADD_CAMPFIRE = 0
     DOT_ADD = 1
     DOT_REMOVE = 2
-    RESOURCE = 3
+    Resource = 3
 End Enum
 
 Public Enum eStateServerResponseCodes
@@ -70,7 +70,7 @@ On Error GoTo ErrHandler
         Case eStateServerResponseCodes.RESOURCE_RESPAWN 'Resource respawn
             Call buffer.ReadByte
 
-            Call ResourceRespawn(buffer.ReadInteger(), buffer.ReadByte(), buffer.ReadByte(), buffer.ReadInteger())            
+            Call ResourceRespawn(buffer.ReadInteger(), buffer.ReadByte(), buffer.ReadByte(), buffer.ReadInteger())
         
         'Case "KU" ' Kick a char
         '    Call HandleKick(CInt(msgSpltd(1)))
@@ -134,7 +134,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         
-        Call WriteConsoleMsg(UserIndex, "Estï¿½s siendo expulsado por una solicitud desde la web.", FontTypeNames.FONTTYPE_WARNING)
+        Call WriteConsoleMsg(UserIndex, "Estás siendo expulsado por una solicitud desde la web.", FontTypeNames.FONTTYPE_WARNING)
         
         If .flags.Paralizado <> 1 Then
             ' Do shit here.

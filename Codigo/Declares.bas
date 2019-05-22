@@ -1,6 +1,6 @@
 Attribute VB_Name = "Declaraciones"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Mï¿½rquez Pablo Ignacio
+'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "Declaraciones"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 nï¿½mero 983 piso 7 dto A
+'Calle 3 número 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Cï¿½digo Postal 1900
-'Pablo Ignacio Mï¿½rquez
+'Código Postal 1900
+'Pablo Ignacio Márquez
 
 Option Explicit
 
@@ -312,7 +312,7 @@ Public Const EARTH_ELEMENTAL_SPELL_INDEX As Integer = 28
 Public Const SLOTS_POR_FILA As Byte = 5
 
 Public Const PROB_ACUCHILLAR As Byte = 20
-Public Const DAï¿½O_ACUCHILLAR As Single = 0.2
+Public Const DAÑO_ACUCHILLAR As Single = 0.2
 
 Public Const MaxMascotasEntrenador As Byte = 7
 
@@ -408,7 +408,7 @@ Public Const MAXUSERPASSIVES As Byte = 6
 
 ' TODO: Y ESTO ? LO CONOCE GD ?
 Public Const EsfuerzoTalarGeneral As Byte = 4
-Public Const EsfuerzoTalarLeï¿½ador As Byte = 2
+Public Const EsfuerzoTalarLeñador As Byte = 2
 
 Public Const EsfuerzoPescarPescador As Byte = 1
 Public Const EsfuerzoPescarGeneral As Byte = 3
@@ -420,7 +420,7 @@ Public Const FX_TELEPORT_INDEX As Integer = 1
 
 Public Const PORCENTAJE_MATERIALES_UPGRADE As Single = 0.85
 
-' La utilidad de esto es casi nula, sï¿½lo se revisa si fue a la cabeza...
+' La utilidad de esto es casi nula, sólo se revisa si fue a la cabeza...
 Public Enum PartesCuerpo
     bCabeza = 1
     bPiernaIzquierda = 2
@@ -438,7 +438,7 @@ Public Const MAX_VIDA_EDIT As Long = 30000
 Public Const MAX_PP_EDIT As Long = 100000
 Public Const MIN_PP_EDIT As Long = -100000
 
-Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo estï¿½ disponible en tu bï¿½veda."
+Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo está disponible en tu bóveda."
 Public Const TAG_USER_INVISIBLE As String = "[INVISIBLE]"
 Public Const TAG_CONSULT_MODE As String = "[CONSULTA]"
 
@@ -454,19 +454,19 @@ Public Const MinAtributos As Byte = 6
 Public Const LingoteHierro As Integer = 386
 Public Const LingotePlata As Integer = 387
 Public Const LingoteOro As Integer = 388
-Public Const Leï¿½a As Integer = 58
-Public Const Leï¿½aElfica As Integer = 1006
+Public Const Leña As Integer = 58
+Public Const LeñaElfica As Integer = 1006
 
 Public Const MAXNPCS As Integer = 10000
 Public Const MAXCHARS As Integer = 10000
 
-Public Const HACHA_LEï¿½ADOR As Integer = 127
-Public Const HACHA_LEï¿½A_ELFICA As Integer = 1005
+Public Const HACHA_LEÑADOR As Integer = 127
+Public Const HACHA_LEÑA_ELFICA As Integer = 1005
 Public Const PIQUETE_MINERO As Integer = 187
 
-Public Const HACHA_LEï¿½ADOR_NEWBIE As Integer = 561
+Public Const HACHA_LEÑADOR_NEWBIE As Integer = 561
 Public Const PIQUETE_MINERO_NEWBIE As Integer = 562
-Public Const CAï¿½A_PESCA_NEWBIE As Integer = 563
+Public Const CAÑA_PESCA_NEWBIE As Integer = 563
 Public Const SERRUCHO_CARPINTERO_NEWBIE As Integer = 564
 Public Const MARTILLO_HERRERO_NEWBIE As Integer = 565
 
@@ -482,7 +482,7 @@ Public Const MARTILLO_HERRERO As Integer = 389
 Public Const SERRUCHO_CARPINTERO As Integer = 198
 Public Const ObjArboles As Integer = 4
 Public Const RED_PESCA As Integer = 543
-Public Const CAï¿½A_PESCA As Integer = 138
+Public Const CAÑA_PESCA As Integer = 138
 
 Public Const NUM_FLECHA As Integer = 480
 Public Const NUM_FLECHA_UNO As Integer = 551
@@ -625,17 +625,17 @@ Public Const AumentoSTLadron As Byte = AumentoSTDef + 3
 Public Const AumentoSTMago As Byte = AumentoSTDef - 1
 Public Const AumentoSTTrabajador As Byte = AumentoSTDef + 25
 
-'Tamaï¿½o del mapa
+'Tamaño del mapa
 Public Const XMaxMapSize As Byte = 100
 Public Const XMinMapSize As Byte = 1
 Public Const YMaxMapSize As Byte = 100
 Public Const YMinMapSize As Byte = 1
 
-'Tamaï¿½o del tileset
+'Tamaño del tileset
 Public Const TileSizeX As Byte = 32
 Public Const TileSizeY As Byte = 32
 
-'Tamaï¿½o en Tiles de la pantalla de visualizacion
+'Tamaño en Tiles de la pantalla de visualizacion
 Public Const XWindow As Byte = 17
 Public Const YWindow As Byte = 13
 
@@ -651,7 +651,7 @@ Public Const SND_NIVEL As Byte = 6
 Public Const SND_USERMUERTE As Byte = 11
 Public Const SND_IMPACTO As Byte = 10
 Public Const SND_IMPACTO2 As Byte = 12
-Public Const SND_LEï¿½ADOR As Byte = 13
+Public Const SND_LEÑADOR As Byte = 13
 Public Const SND_FOGATA As Byte = 14
 Public Const SND_AVE As Byte = 21
 Public Const SND_AVE2 As Byte = 22
@@ -1696,8 +1696,8 @@ Public Type UserFlags
     SeguroResu As Boolean
     
     DuracionEfecto As Long
-    TargetNPC As Integer ' Npc seï¿½alado por el usuario
-    TargetNpcTipo As eNPCType ' Tipo del npc seï¿½alado
+    TargetNPC As Integer ' Npc señalado por el usuario
+    TargetNpcTipo As eNPCType ' Tipo del npc señalado
     OwnedNpc As Integer ' Npc que le pertenece (no puede ser atacado)
     NpcInv As Integer
     
@@ -1706,9 +1706,9 @@ Public Type UserFlags
     Ban As Byte
     AdministrativeBan As Byte
     
-    TargetUser As Integer ' Usuario seï¿½alado
+    TargetUser As Integer ' Usuario señalado
     
-    TargetObj As Integer ' Obj seï¿½alado
+    TargetObj As Integer ' Obj señalado
     TargetObjMap As Integer
     TargetObjX As Integer
     TargetObjY As Integer
@@ -1773,7 +1773,7 @@ Public Type UserFlags
     CentinelaOK As Boolean
     
     lastMap As Integer
-    Traveling As Byte 'Travelin Band ï¿½?
+    Traveling As Byte 'Travelin Band ¿?
     
     CountQuestTime As Boolean
     ParalizedBy As String
@@ -2698,13 +2698,13 @@ Public ClanPretoriano() As clsClanPretoriano
 Public Const MAX_DENOUNCES As Integer = 20
 
 'Mensajes de los NPCs enlistadores (Nobles):
-Public Const MENSAJE_REY_CAOS As String = "ï¿½Esperabas pasar desapercibido, intruso? Los servidores del Demonio no son bienvenidos, ï¿½Guardias, a ï¿½l!"
-Public Const MENSAJE_REY_CRIMINAL_NOENLISTABLE As String = "Tus pecados son grandes, pero aï¿½n asï¿½ puedes redimirte. El pasado deja huellas, pero aï¿½n puedes limpiar tu alma."
-Public Const MENSAJE_REY_CRIMINAL_ENLISTABLE As String = "Limpia tu reputaciï¿½n y paga por los delitos cometidos. Un miembro de la Armada Real debe tener un comportamiento ejemplar."
+Public Const MENSAJE_REY_CAOS As String = "¿Esperabas pasar desapercibido, intruso? Los servidores del Demonio no son bienvenidos, ¡Guardias, a él!"
+Public Const MENSAJE_REY_CRIMINAL_NOENLISTABLE As String = "Tus pecados son grandes, pero aún así puedes redimirte. El pasado deja huellas, pero aún puedes limpiar tu alma."
+Public Const MENSAJE_REY_CRIMINAL_ENLISTABLE As String = "Limpia tu reputación y paga por los delitos cometidos. Un miembro de la Armada Real debe tener un comportamiento ejemplar."
 
-Public Const MENSAJE_DEMONIO_REAL As String = "Lacayo de Tancredo, ve y dile a tu gente que nadie pisarï¿½ estas tierras si no se arrodilla ante mi."
-Public Const MENSAJE_DEMONIO_CIUDADANO_NOENLISTABLE As String = "Tu indecisiï¿½n te ha condenado a una vida sin sentido, aï¿½n tienes elecciï¿½n... Pero ten mucho cuidado, mis hordas nunca descansan."
-Public Const MENSAJE_DEMONIO_CIUDADANO_ENLISTABLE As String = "Siento el miedo por tus venas. Deja de ser escoria y ï¿½nete a mis filas, sabrï¿½s que es el mejor camino."
+Public Const MENSAJE_DEMONIO_REAL As String = "Lacayo de Tancredo, ve y dile a tu gente que nadie pisará estas tierras si no se arrodilla ante mi."
+Public Const MENSAJE_DEMONIO_CIUDADANO_NOENLISTABLE As String = "Tu indecisión te ha condenado a una vida sin sentido, aún tienes elección... Pero ten mucho cuidado, mis hordas nunca descansan."
+Public Const MENSAJE_DEMONIO_CIUDADANO_ENLISTABLE As String = "Siento el miedo por tus venas. Deja de ser escoria y únete a mis filas, sabrás que es el mejor camino."
 
 Public Administradores As clsIniManager
 
@@ -2712,7 +2712,7 @@ Public Const MIN_AMOUNT_LOG As Integer = 1000
 Public Const MIN_VALUE_LOG As Long = 50000
 Public Const MIN_GOLD_AMOUNT_LOG As Long = 10000
 
-'Modificador de defensa para armaduras de segunda jerarquï¿½a.
+'Modificador de defensa para armaduras de segunda jerarquía.
 Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
 
 Public AnimHogar(1 To 4) As Integer
@@ -2720,7 +2720,7 @@ Public AnimHogarNavegando(1 To 4) As Integer
 
 'Caracteres
 Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN            "
-Public Const CAR_ESPECIALES = "ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½.,:;()ï¿½!ï¿½?-_"
+Public Const CAR_ESPECIALES = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,:;()¡!¿?-_"
 Public Const CAR_ESPECIALES_CLANES = ".;,'"
 Public Const CAR_COMUNES_CLANES = "    "
 

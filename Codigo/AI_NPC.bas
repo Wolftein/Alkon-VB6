@@ -1576,7 +1576,7 @@ On Error GoTo ErrHandler
                 
             End If
             
-            ' No le pertenece a nadie o el dueño no esta en el rango de vision, sigue a cualquiera
+            ' No le pertenece a nadie o el dueï¿½o no esta en el rango de vision, sigue a cualquiera
             For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
                 UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
@@ -1687,7 +1687,7 @@ On Error GoTo ErrHandler
                         If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
                                 If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
-                                    Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
+                                    Call WriteConsoleMsg(.MaestroUser, "La mascota no atacarï¿½ a ciudadanos si eres miembro del ejï¿½rcito real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
                                     Call FlushBuffer(.MaestroUser)
                                     .flags.AttackedBy = vbNullString
                                     Exit Sub
@@ -1734,7 +1734,7 @@ On Error GoTo ErrHandler
                         If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
                                 If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
-                                    Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
+                                    Call WriteConsoleMsg(.MaestroUser, "La mascota no atacarï¿½ a ciudadanos si eres miembro del ejï¿½rcito real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
                                     Call FlushBuffer(.MaestroUser)
                                     .flags.AttackedBy = vbNullString
                                     Call FollowAmo(NpcIndex)
