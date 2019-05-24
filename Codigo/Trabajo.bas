@@ -1996,13 +1996,11 @@ Public Sub DoTalar(ByVal UserIndex As Integer, ByRef Pos As WorldPos, Optional B
 '***************************************************
 On Error GoTo ErrHandler
 
-Dim Probability As Double
-Dim res As Integer
-Dim ItemsQty As Integer
-Dim skill As Integer
-Dim ModClass As Double
-Dim ObjIndex As Integer
-Dim MinQty, MaxQty As Integer
+Dim ModClass, Probability As Double
+Dim ObjIndex, res, skill, MinQty, MaxQty As Integer
+Dim HasExtracted As Boolean
+
+HasExtracted = False
 
 With UserList(UserIndex)
     If .clase = eClass.Worker Then
@@ -2030,7 +2028,7 @@ With UserList(UserIndex)
             Resource = ObjData(ObjIndex).Resources(I)
             
             If RandomNumber(1, 100) <= (Resource.ExtractionProbability * 100) Then
-     
+                HasExtracted = True
                 If .clase = eClass.Worker Then
                     MinQty = Resource.MinPerTickWorker
                     MaxQty = Resource.MaxPerTickWorker
