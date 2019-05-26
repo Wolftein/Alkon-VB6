@@ -1201,8 +1201,9 @@ Public Type Obj
     Amount As Integer
     
     ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
-    TotalQty As Long 'Total resource qty when full
+    'TotalQty As Long 'Total resource qty when full
     PendingQty As Long 'Pending qty, decreased when workers use the resource
+    Resources() As tResource 'Resources that can be extracted from this object
 End Type
 
 '''''''
@@ -2306,7 +2307,7 @@ Type MapInfo
     ' 2018-08-14: - IglorioN - New properties for the resource gather system.
     Resources() As WorldPos 'Resources array to know every location on every map where they can be spawned
     EmptyResources() As WorldPos
-    EmptyTreesQty As Integer 'Current qty of empty tree slots available for the map
+    EmptyResourcesQty As Integer 'Current qty of empty tree slots available for the map
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********

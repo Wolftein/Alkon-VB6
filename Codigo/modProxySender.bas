@@ -118,17 +118,17 @@ ErrHandler:
 End Function
 
 
-Public Sub DamageOverTimeTick(ByVal userID As Long, ByVal UserIndex As Integer, ByVal SpellNumber As Integer)
+Public Sub DamageOverTimeTick(ByVal UserID As Long, ByVal UserIndex As Integer, ByVal SpellNumber As Integer)
     On Error GoTo ErrHandler:
     
     ' TODO: Check if user index passed is online. If not, then send a message to the state server
     ' to stop the DoT effect.
-    If UserList(UserIndex).ID <> userID Then
+    If UserList(UserIndex).ID <> UserID Then
         Exit Sub
     End If
     
     If UserList(UserIndex).Stats.MinHp <= 0 Then
-        Call SendDamageOverTimeRemoveMessage(userID)
+        Call SendDamageOverTimeRemoveMessage(UserID)
         Exit Sub
     End If
 
@@ -194,7 +194,7 @@ Public Sub SendResourceToSpawn(Pos As WorldPos)
 On Error GoTo ErrHandler:
 
 
-    Call outboundByteQueue.WriteByte(eStateServerRequestCodes.RESOURCE) ' Packet ID: RESOURCE
+    Call outboundByteQueue.WriteByte(eStateServerRequestCodes.Resource) ' Packet ID: RESOURCE
     Call outboundByteQueue.WriteInteger(Pos.Map)
     Call outboundByteQueue.WriteByte(Pos.X)
     Call outboundByteQueue.WriteByte(Pos.Y)
@@ -220,7 +220,7 @@ Public Sub ResourceRespawn(ByVal Map As Integer, ByVal tX As Byte, ByVal tY As B
 On Error GoTo ErrHandler:
 
     'Check the resource type to respawn
-    If ObjData(ObjIndex).OBJType = otArboles Then
+    If ObjData(ObjIndex).OBJType = otResource Then
 
         Dim TreeToReplace As Integer
         Dim X As Byte
@@ -232,7 +232,7 @@ On Error GoTo ErrHandler:
         TreeToReplace = 0
         
         'Check if there are any empty slots
-        If MapInfo(Map).EmptyTreesQty = 0 Then
+        If MapInfo(Map).EmptyResourcesQty = 0 Then
             Exit Sub
         End If
         
@@ -244,7 +244,7 @@ On Error GoTo ErrHandler:
             TreeToReplace = RandomNumber(1, UBound(MapInfo(Map).Resources))
             X = MapInfo(Map).Resources(TreeToReplace).X
             Y = MapInfo(Map).Resources(TreeToReplace).Y
-            If X <> tX Or Y <> tY Or MapInfo(Map).EmptyTreesQty = 1 Then
+            If X <> tX Or Y <> tY Or MapInfo(Map).EmptyResourcesQty = 1 Then
                 ValidSlotFound = True
             End If
         Wend
@@ -253,7 +253,7 @@ On Error GoTo ErrHandler:
             'Replace the empty slot with the original tree
             .ObjInfo.ObjIndex = ObjIndex
             .ObjInfo.PendingQty = ObjData(ObjIndex).MaxExtractedQuantity
-            .ObjInfo.TotalQty = ObjData(ObjIndex).MaxExtractedQuantity
+            '.ObjInfo.TotalQty = ObjData(ObjIndex).MaxExtractedQuantity
             
             'Refresh
             If .ObjInfo.ObjIndex > 0 Then
@@ -267,12 +267,12 @@ On Error GoTo ErrHandler:
         End With
     
         With MapInfo(Map)
-            .EmptyTreesQty = .EmptyTreesQty - 1
+            .EmptyResourcesQty = .EmptyResourcesQty - 1
         
-            If .EmptyTreesQty = 0 Then
+            If .EmptyResourcesQty = 0 Then
                 Erase MapInfo(Map).Resources
             Else
-                ReDim tempArray(1 To .EmptyTreesQty) As WorldPos
+                ReDim tempArray(1 To .EmptyResourcesQty) As WorldPos
                 
                 tempIndex = 1
                 For ind = 1 To UBound(.Resources)
@@ -283,7 +283,7 @@ On Error GoTo ErrHandler:
                     End If
                 Next ind
                 
-                ReDim .Resources(1 To .EmptyTreesQty) As WorldPos
+                ReDim .Resources(1 To .EmptyResourcesQty) As WorldPos
                 For ind = 1 To UBound(tempArray)
                     .Resources(ind).X = tempArray(ind).X
                     .Resources(ind).Y = tempArray(ind).Y

@@ -1022,12 +1022,12 @@ On Error GoTo ErrHandler
     For index = 1 To NumResources
 
         With Resources(index)
-            .ObjIndex = Val(Leer.GetValue("Profession" & index, "ObjIndex"))
+            .ObjIndex = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
             .ExtractionProbability = Val(Leer.GetValue("Resource" & index, "ExtractionProbability"))
             .MinPerTickWorker = Val(Leer.GetValue("Resource" & index, "MinPerTickWorker"))
             .MaxPerTickWorker = Val(Leer.GetValue("Resource" & index, "MaxPerTickWorker"))
-            .MinPerTickOther = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
-            .MaxPerTickOther = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
+            .MinPerTickOther = Val(Leer.GetValue("Resource" & index, "MinPerTickOther"))
+            .MaxPerTickOther = Val(Leer.GetValue("Resource" & index, "MaxPerTickOther"))
             .MaxAvailableQuantity = Val(Leer.GetValue("Resource" & index, "MaxAvailableQuantity"))
             .MinToolPower = Val(Leer.GetValue("Resource" & index, "MinToolPower"))
         End With
@@ -2072,8 +2072,9 @@ On Error GoTo errh
                         ResourcesQty = ResourcesQty + 1
                         
                         'Max resource qty
-                        .ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
+                        '.ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
                         .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
+                        .ObjInfo.Resources = ObjData(.ObjInfo.ObjIndex).Resources
                         
                         'Add to trees positions
                         ReDim Preserve MapInfo(Map).Resources(1 To ResourcesQty)
@@ -2175,14 +2176,14 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
     ResourcesQty = UBound(MapInfo(Map).Resources)
     
     If ResourcesQty < 4 Then
-        EmptyQty = RandomNumber(1, ResourcesQty)
+        EmptyQty = RandomNumber(1, ResourcesQty - 1)
     Else
-        EmptyQty = RandomNumber(2, ResourcesQty)
+        EmptyQty = RandomNumber(2, ResourcesQty - 1)
     End If
         
     ReDim Preserve MapInfo(Map).EmptyResources(1 To EmptyQty)
 
-    'MapInfo(Map).EmptyTreesQty = EmptyTreesQty
+    MapInfo(Map).EmptyResourcesQty = EmptyQty
     
     
     'Till' we replaced all
@@ -2201,7 +2202,7 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
                 EmptyResObj = .ObjInfo.ObjIndex
                 .ObjInfo.ObjIndex = ObjData(EmptyResObj).ExhaustedGrhIndex
                 .ObjInfo.PendingQty = 0
-                .ObjInfo.TotalQty = 0
+                '.ObjInfo.TotalQty = 0
                 
                 MapInfo(Map).EmptyResources(EmptyQty).X = X
                 MapInfo(Map).EmptyResources(EmptyQty).Y = Y
@@ -3004,8 +3005,8 @@ Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Mo
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim userID As Long
-    userID = GetUserID(BannedName)
+    Dim UserID As Long
+    UserID = GetUserID(BannedName)
   
   Exit Sub
   

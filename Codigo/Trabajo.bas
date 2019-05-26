@@ -2010,66 +2010,73 @@ With UserList(UserIndex)
     End If
     
     skill = GetSkills(UserIndex, eSkill.Talar)
-    'Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
     
+    'Old Formula
+    'Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
     'res = RandomNumber(1, Suerte)
+    
+    'New Formula
     ModClass = ModTrabajo(.clase)
+    'With low skill level, probability is REALLY low
     Probability = skill * ModClass
     res = RandomNumber(1, 100)
 
     If res <= Probability Then
-        ObjIndex = MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.ObjIndex
-        
-        Dim I As Integer
-        For I = 1 To UBound(ObjData(ObjIndex).Resources)
-            Dim MiObj As Obj
-            Dim Resource As tResource
+    
+        With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+            ObjIndex = .ObjIndex
             
-            Resource = ObjData(ObjIndex).Resources(I)
-            
-            If RandomNumber(1, 100) <= (Resource.ExtractionProbability * 100) Then
-                HasExtracted = True
-                If .clase = eClass.Worker Then
-                    MinQty = Resource.MinPerTickWorker
-                    MaxQty = Resource.MaxPerTickWorker
-                Else
-                    MinQty = Resource.MinPerTickOther
-                    MaxQty = Resource.MaxPerTickOther
-                End If
+            Dim I As Integer
+            For I = 1 To UBound(.Resources)
+                Dim MiObj As Obj
                 
-                MiObj.Amount = RandomNumber(MinQty, MaxQty)
-                
-                If MiObj.Amount > MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty Then
-                    MiObj.Amount = MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty
-                End If
-            
-                Call ResourceExtract(Pos, MiObj.Amount)
-            
-                MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
-            
-                If Not MeterItemEnInventario(UserIndex, MiObj) Then
-                    Call TirarItemAlPiso(.Pos, MiObj)
-                End If
-            
-                Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
-            
-                Call SubirSkill(UserIndex, eSkill.Talar, True)
+                If RandomNumber(1, 100) <= (.Resources(I).ExtractionProbability * 100) Then
                     
-            End If
-            
-        Next I
-        
-        
-        
+                    If UserList(UserIndex).clase = eClass.Worker Then
+                        MinQty = .Resources(I).MinPerTickWorker
+                        MaxQty = .Resources(I).MaxPerTickWorker
+                    Else
+                        MinQty = .Resources(I).MinPerTickOther
+                        MaxQty = .Resources(I).MaxPerTickOther
+                    End If
+                    
+                    MiObj.Amount = RandomNumber(MinQty, MaxQty)
+                    
+                    If MiObj.Amount > .Resources(I).MaxAvailableQuantity Then
+                        MiObj.Amount = .Resources(I).MaxAvailableQuantity
+                    End If
+                    
+                    If MiObj.Amount > MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty Then
+                        MiObj.Amount = MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty
+                    End If
+                    
+                    If MiObj.Amount > 0 Then
+                        HasExtracted = True
+                        Call ResourceExtract(Pos, I, MiObj.Amount)
+                    
+                        'MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
+                        MiObj.ObjIndex = .Resources(I).ObjIndex
+                    
+                        If Not MeterItemEnInventario(UserIndex, MiObj) Then
+                            Call TirarItemAlPiso(UserList(UserIndex).Pos, MiObj)
+                        End If
+                    End If
+                    
+                End If
+                
+            Next I
+        End With
         'If .clase = eClass.Worker Then
         '    CantidadItems = MaxItemsExtraibles(.Stats.ELV)
         'Else
             'MiObj.Amount = 1
         'End If
-        
-        'IglorioN - Check if the resource is emptied after extraction
-        
-
+    End If
+    
+    If HasExtracted Then
+        'Verify if exp is gained with each sub resource or the total extraction
+        Call SubirSkill(UserIndex, eSkill.Talar, True)
+        Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 8 Then
@@ -2934,7 +2941,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMakeFireWood de Trabajo.bas")
 End Function
 
-Public Sub ResourceExtract(Pos As WorldPos, ByVal Amount As Integer)
+Public Sub ResourceExtract(Pos As WorldPos, ByVal ResourceIndex As Integer, ByVal Amount As Integer)
 '***************************************************
 'Author: IglorioN
 'Last Modification: 2018-08-19
@@ -2944,6 +2951,8 @@ On Error GoTo ErrHandler
 
     With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
         .PendingQty = .PendingQty - Amount
+        .Resources(ResourceIndex).MaxAvailableQuantity = .Resources(ResourceIndex).MaxAvailableQuantity - Amount
+        
         
         'Replace tree with empty slot
         If .PendingQty = 0 Then
@@ -2954,14 +2963,14 @@ On Error GoTo ErrHandler
             'Empty slot
             .ObjIndex = ObjData(.ObjIndex).ExhaustedGrhIndex
             .PendingQty = 0
-            .TotalQty = 0
+            '.TotalQty = 0
             
             'Add the empty slot to map empty resources array
-            MapInfo(Pos.Map).EmptyTreesQty = MapInfo(Pos.Map).EmptyTreesQty + 1
+            MapInfo(Pos.Map).EmptyResourcesQty = MapInfo(Pos.Map).EmptyResourcesQty + 1
             
-            ReDim Preserve MapInfo(Pos.Map).Resources(1 To MapInfo(Pos.Map).EmptyTreesQty)
-            MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).X = Pos.X
-            MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyTreesQty).Y = Pos.Y
+            ReDim Preserve MapInfo(Pos.Map).Resources(1 To MapInfo(Pos.Map).EmptyResourcesQty)
+            MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyResourcesQty).X = Pos.X
+            MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyResourcesQty).Y = Pos.Y
             
             'Refresh
             If .ObjIndex > 0 Then
