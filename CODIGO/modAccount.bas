@@ -231,15 +231,17 @@ Public Sub Set_Acc_Data_To_Create()
 On Error GoTo ErrHandler
   
  
-With Acc_Data
- 
-    .Acc_Name = frmAccountCreate.txtName.text
-    .Acc_Password = frmAccountCreate.txtPassword.text
+    With Acc_Data
+     
+        .Acc_Name = frmAccountCreate.txtName.text
+        .Acc_Password = MD5.GetMD5String(frmAccountCreate.txtPassword.text)
+    
+        .Acc_Email = frmAccountCreate.txtEmail.text
+        .Acc_Pregunta = "0000000000"
+        .Acc_Respuesta = frmAccountCreate.txtSecurityCode.text
+    End With
 
-    .Acc_Email = frmAccountCreate.txtEmail.text
-    .Acc_Pregunta = "0000000000"
-    .Acc_Respuesta = frmAccountCreate.txtSecurityCode.text
-End With
+    Call MD5.MD5Reset
  
   
   Exit Sub
@@ -257,8 +259,10 @@ On Error GoTo ErrHandler
     
 With Acc_Data
      .Acc_Name = frmConnect.txtNombre.text
-     .Acc_Password = frmConnect.txtPasswd.text
+     .Acc_Password = MD5.GetMD5String(frmConnect.txtPasswd.text)
 End With
+
+MD5.MD5Reset
  
   
   Exit Sub
@@ -274,9 +278,10 @@ On Error GoTo ErrHandler
   
 With Acc_Data
     .Acc_Name = frmAccountRecover.txtName.text
-    .Acc_Token = frmAccountRecover.txtToken.text
+    .Acc_Token = MD5.GetMD5String(frmConnect.txtPasswd.text)
 End With
- 
+
+MD5.MD5Reset
   
   Exit Sub
   

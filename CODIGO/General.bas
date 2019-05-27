@@ -1343,9 +1343,7 @@ On Error GoTo ErrHandler
 
     Set clsForos = New clsForum
 
-#If SeguridadAlkon Then
     Set MD5 = New clsMD5
-#End If
 
     Set DirectX = New DirectX7
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")

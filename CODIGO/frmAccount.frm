@@ -357,7 +357,8 @@ ErrHandler:
 End Sub
 
 Private Sub imgCambiarContrasena_Click()
-    Call frmAccountChangePassword.Show(, Me)
+    Call ShellExecute(0, "Open", "http://pts.panel.comunidadargentum.com/password-recovery", "", App.path, SW_SHOWNORMAL)
+    'Call frmAccountChangePassword.Show(, Me)
 End Sub
 
 Private Sub imgCrearPersonaje_Click()

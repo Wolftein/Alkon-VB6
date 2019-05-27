@@ -116,13 +116,13 @@ On Error GoTo ErrHandler
                 ' Prepare data.
                 .Acc_Password = txtPassword.text
                 .Acc_New_Password = txtNewPassword(0).text
-#If SeguridadAlkon Then
+
                 .Acc_Password = MD5.GetMD5String(.Acc_Password)
                 Call MD5.MD5Reset
                 
                 .Acc_New_Password = MD5.GetMD5String(.Acc_New_Password)
                 Call MD5.MD5Reset
-#End If
+
             End With
             
             ' Connect.

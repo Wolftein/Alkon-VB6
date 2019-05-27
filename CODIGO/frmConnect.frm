@@ -544,13 +544,15 @@ End Sub
 
 Private Sub imgRecuperar_Click()
 
-    frmAccountRecover.Show , frmConnect
+    Call ShellExecute(0, "Open", "http://pts.panel.comunidadargentum.com/password-recovery", "", App.path, SW_SHOWNORMAL)
+    
+    'frmAccountRecover.Show , frmConnect
 
 End Sub
 
 Private Sub imgReglamento_Click()
 On Error GoTo ErrHandler
-    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/reglamento.html", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/reglamento/", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
   

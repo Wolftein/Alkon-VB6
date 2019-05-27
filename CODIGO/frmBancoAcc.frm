@@ -1,4 +1,5 @@
 VERSION 5.00
+Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmBancoAcc 
    BorderStyle     =   0  'None
    Caption         =   "Form1"
@@ -14,29 +15,22 @@ Begin VB.Form frmBancoAcc
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin ArgentumOCX.MyPicture PicInv 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      ForeColor       =   &H80000008&
       Height          =   3840
       Left            =   4020
-      ScaleHeight     =   16.816
-      ScaleMode       =   0  'User
-      ScaleWidth      =   836.129
       TabIndex        =   3
       Top             =   2400
       Width           =   2460
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture PicBancoInv 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      ForeColor       =   &H80000008&
       Height          =   3840
       Left            =   540
-      ScaleHeight     =   3810
-      ScaleWidth      =   2430
       TabIndex        =   2
       Top             =   2400
       Width           =   2460
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin VB.TextBox cantidad 
       Alignment       =   2  'Center

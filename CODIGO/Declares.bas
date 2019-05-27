@@ -1162,4 +1162,4 @@ End Type
 Public Declare Function InvalidateRect Lib "User32" (ByVal hwnd As Long, lpRect As RECT, ByVal bErase As Long) As Long
 Public Declare Function GetClientRect Lib "User32" (ByVal hwnd As Long, lpRect As RECT) As Long
 
-
+Public MD5 As clsMD5

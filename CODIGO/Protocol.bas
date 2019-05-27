@@ -5045,11 +5045,11 @@ Private Sub HandleCharacterInfo()
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -7585,11 +7585,7 @@ On Error GoTo ErrHandler
         If UserName <> uName Then UserName = UserName & vbNullChar & uName
         Call .WriteASCIIString(UserName)
         
-#If SeguridadAlkon Then
         Call .WriteASCIIStringFixed(UserPassword)
-#Else
-        Call .WriteASCIIString(UserPassword)
-#End If
         
         Call .WriteByte(App.Major)
         Call .WriteByte(App.Minor)
@@ -7629,11 +7625,7 @@ On Error GoTo ErrHandler
         
         Call .WriteASCIIString(UserName)
         
-#If SeguridadAlkon Then
         Call .WriteASCIIStringFixed(UserPassword)
-#Else
-        Call .WriteASCIIString(UserPassword)
-#End If
         
         Call .WriteByte(App.Major)
         Call .WriteByte(App.Minor)
@@ -13438,12 +13430,8 @@ On Error GoTo ErrHandler
         Call .WriteByte(eGMCommands.AlterPassword)
         
         Call .WriteASCIIString(UserName)
-    #If SeguridadAlkon Then
         Call .WriteASCIIStringFixed(MD5.GetMD5String(sNewPassword))
         Call MD5.MD5Reset
-    #Else
-        Call .WriteASCIIString(sNewPassword)
-    #End If
     End With
   
   Exit Sub
@@ -15352,11 +15340,9 @@ On Error GoTo ErrHandler
         
         Call .WriteByte(ClientPacketID.AccountLogin)
         Call .WriteASCIIString(Acc_Data.Acc_Name)
-    #If SeguridadAlkon Then
+    
         Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
-    #Else
-        Call .WriteASCIIString(Acc_Data.Acc_Password)
-    #End If
+
         Call .WriteASCIIString(AccountGetToken())
         Call .WriteASCIIString(RandomClientToken)
         
@@ -15447,11 +15433,9 @@ On Error GoTo ErrHandler
     
         Call .WriteByte(ClientPacketID.AccountCreate)
         Call .WriteASCIIString(Acc_Data.Acc_Name)
-    #If SeguridadAlkon Then
+
         Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
-    #Else
-        Call .WriteASCIIString(Acc_Data.Acc_Password)
-    #End If
+
         Call .WriteASCIIString(Acc_Data.Acc_Email)
         Call .WriteASCIIString(Acc_Data.Acc_Pregunta)
         Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
@@ -15528,13 +15512,8 @@ On Error GoTo ErrHandler
     With outgoingData
         Call .WriteByte(ClientPacketID.AccountChangePassword)
 
-        #If SeguridadAlkon Then
-            Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
-            Call .WriteASCIIStringFixed(Acc_Data.Acc_New_Password)
-        #Else
-            Call .WriteASCIIString(Acc_Data.Acc_Password)
-            Call .WriteASCIIString(Acc_Data.Acc_New_Password)
-        #End If
+        Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
+        Call .WriteASCIIStringFixed(Acc_Data.Acc_New_Password)
         
         Call .WriteASCIIString(AccountGetToken())
         Call .WriteASCIIString(RandomClientToken)
