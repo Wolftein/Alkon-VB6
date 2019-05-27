@@ -5,7 +5,7 @@ Public inboundByteQueue As New clsByteQueue
 Public outboundByteQueue As New clsByteQueue
 
 
-Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByVal AccountId As Integer) As String
+Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByVal accountId As Integer, ByRef Password As String) As String
     
     On Error GoTo ErrHandler:
     
@@ -14,7 +14,8 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef ac
     strMessage = "sendmail|account-create|"
     strMessage = strMessage + Email + "|"
     strMessage = strMessage + accountName + "|"
-    strMessage = strMessage + CStr(AccountId)
+    strMessage = strMessage + CStr(accountId) + "|"
+    strMessage = strMessage + Password
 
     PrepareEmailMessageAccountCreate = strMessage + "<EOF>"
     
@@ -23,7 +24,7 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef ac
 ErrHandler:
     Call LogError("Error en PrepareEmailMessageAccountCreate. Error: : " & Err.Number & ": " & Err.Description)
 End Function
-Public Function PrepareEmailMessageAccountRecover(ByVal AccountId As Integer, ByRef accountName As String, ByRef Email As String) As String
+Public Function PrepareEmailMessageAccountRecover(ByVal accountId As Integer, ByRef accountName As String, ByRef Email As String) As String
     
     On Error GoTo ErrHandler:
     
@@ -32,7 +33,7 @@ Public Function PrepareEmailMessageAccountRecover(ByVal AccountId As Integer, By
     strMessage = "sendmail|account-recover|"
     strMessage = strMessage + Email + "|"
     strMessage = strMessage + accountName + "|"
-    strMessage = strMessage + CStr(AccountId)
+    strMessage = strMessage + CStr(accountId)
     
     PrepareEmailMessageAccountRecover = strMessage + "<EOF>"
     
