@@ -2030,7 +2030,7 @@ With UserList(UserIndex)
             For I = 1 To UBound(.Resources)
                 Dim MiObj As Obj
                 
-                If RandomNumber(1, 100) <= (.Resources(I).ExtractionProbability * 100) Then
+                If RandomNumber(1, 100) <= (.Resources(I).ExtractionProbability * 100) And .Resources(I).MaxAvailableQuantity > 0 Then
                     
                     If UserList(UserIndex).clase = eClass.Worker Then
                         MinQty = .Resources(I).MinPerTickWorker
@@ -2052,7 +2052,7 @@ With UserList(UserIndex)
                     
                     If MiObj.Amount > 0 Then
                         HasExtracted = True
-                        Call ResourceExtract(Pos, I, MiObj.Amount)
+                        Call ResourceExtract(UserIndex, Pos, I, MiObj.Amount)
                     
                         'MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
                         MiObj.ObjIndex = .Resources(I).ObjIndex
@@ -2941,7 +2941,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMakeFireWood de Trabajo.bas")
 End Function
 
-Public Sub ResourceExtract(Pos As WorldPos, ByVal ResourceIndex As Integer, ByVal Amount As Integer)
+Public Sub ResourceExtract(UserIndex As Integer, Pos As WorldPos, ByVal ResourceIndex As Integer, ByVal Amount As Integer)
 '***************************************************
 'Author: IglorioN
 'Last Modification: 2018-08-19
@@ -2979,6 +2979,10 @@ On Error GoTo ErrHandler
                 Else
                     Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
                 End If
+                
+                'Play WAV
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(.ObjIndex).SoundNumber, Pos.X, Pos.Y))
+                
             End If
     
         End If

@@ -1376,6 +1376,7 @@ On Error GoTo ErrHandler
                     .MaxExtractedQuantity = CLng(Val(Leer.GetValue("OBJ" & Object, "MaxExtractedQuantity")))
                     .RespawnCooldown = CLng(Val(Leer.GetValue("OBJ" & Object, "RespawnCooldown")))
                     .ProfessionType = CLng(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
+                    .SoundNumber = CLng(Val(Leer.GetValue("OBJ" & Object, "SoundNumber")))
                     
                     'Default values
                     If .MaxExtractedQuantity = 0 Then
@@ -2163,10 +2164,9 @@ errh:
 End Sub
 Public Sub GenerateEmptyResources(ByVal Map As Long)
 '***************************************************
-'Author: Anagrama
-'Last Modification: 07/01/2017
-'Revisa si la posición es válida para el spawn de un npc de tierra o agua de forma diferenciada.
-'Luego devuelve si es válida, si es de tierra o agua.
+'Author: IglorioN
+'Last Modification: 26/05/2019
+'Generates empty resources in the map according to resources qty mapped
 '***************************************************
 
     '2018-04-14 - IglorioN - Now we know trees qty in the map and can replace certain qty to an empty slot
