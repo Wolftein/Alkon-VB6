@@ -319,8 +319,6 @@ On Error GoTo ErrHandler
     For I = LBound(modAccount.mDevice) To UBound(modAccount.mDevice)
         modAccount.mDevice(I) = wGL_Graphic.Create_Device_From_Display(picPj(I).hwnd, picPj(I).ScaleWidth, picPj(I).ScaleHeight)
     Next I
-    
-    Call ResetAllInfo
 
   Exit Sub
   

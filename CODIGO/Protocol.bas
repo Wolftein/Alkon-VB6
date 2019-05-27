@@ -14572,7 +14572,7 @@ End If
         Call frmMain.Winsock1.SendData(Bytes)
     End With
     
-  
+    Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FlushBuffer de Protocol.bas")
 End Sub
