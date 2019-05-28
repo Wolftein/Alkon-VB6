@@ -1162,7 +1162,7 @@ ErrHandler:
         Exit Function
     End If
         
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en " & "HandleIncomingData: PacketID" & " de Protocol.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en " & "HandleIncomingData: " & PacketID & " de Protocol.bas")
     'End
   
 End Function
