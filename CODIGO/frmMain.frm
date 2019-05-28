@@ -3238,7 +3238,7 @@ End Sub
 
 Private Sub Winsock1_Close()
 
-    Call ResetAllInfo
+    Call ResetAllInfo(True)
 
 End Sub
 

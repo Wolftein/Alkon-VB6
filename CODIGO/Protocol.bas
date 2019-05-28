@@ -645,8 +645,6 @@ Public Function HandleLogin() As Boolean
     Call incomingData.ReadASCIIStringFixed(incomingData.length)
     Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
     
-    'Call ResetAllInfo
-    
     frmMain.Second.Enabled = True
 
     If EstadoLogin = E_MODO.Normal Then
@@ -686,8 +684,10 @@ Public Function HandleIncomingData() As Boolean
 '
 '***************************************************
 On Error GoTo ErrHandler
+    Dim PacketID As Byte
+    PacketID = incomingData.PeekByte()
 
-    Select Case incomingData.PeekByte()
+    Select Case PacketID
         Case ServerPacketID.Logged                  ' LOGGED
             Call HandleLogged
         
@@ -1162,7 +1162,7 @@ ErrHandler:
         Exit Function
     End If
         
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en " & Err.source & " de Protocol.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en " & "HandleIncomingData: " & PacketID & " de Protocol.bas")
     'End
   
 End Function
@@ -1562,7 +1562,7 @@ Private Sub HandleDisconnect()
     'Close connection
     frmMain.Disconnect
     
-    Call ResetAllInfo
+    Call ResetAllInfo(True)
 End Sub
 
 ''

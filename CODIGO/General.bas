@@ -2004,7 +2004,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ForumAlignment de General.bas")
 End Function
 
-Public Sub ResetAllInfo()
+Public Sub ResetAllInfo(Byval CloseAll as Boolean)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 14/06/2011
@@ -2022,21 +2022,23 @@ On Error GoTo ErrHandler
     Connected = False
     
     'Unload all forms except frmMain, frmConnect and frmCrearPersonaje
-    Dim frm As Form
-    For Each frm In Forms
-        If frm.Name <> frmMain.Name And frm.Name <> frmConnect.Name And _
-            frm.Name <> frmCrearPersonaje.Name And frm.Name <> frmAccount.Name And _
-            frm.Name <> frmAccountChangePassword.Name Then
+    if (CloseAll) Then
+        Dim frm As Form
+        For Each frm In Forms
+            If frm.Name <> frmMain.Name And frm.Name <> frmConnect.Name And _
+                frm.Name <> frmCrearPersonaje.Name And frm.Name <> frmAccount.Name And _
+                frm.Name <> frmAccountChangePassword.Name Then
             
-            Unload frm
+                Unload frm
+            End If
+        Next
+    
+        If Not frmAccount.Visible And Not frmConnect.Visible And _
+           Not frmCrearPersonaje.Visible Then
+            Call frmConnect.Show
         End If
-    Next
-    
-    If Not frmAccount.Visible And Not frmConnect.Visible And _
-       Not frmCrearPersonaje.Visible Then
-        Call frmConnect.Show
     End If
-    
+
     On Local Error GoTo 0
     
     ' Return to connection screen
