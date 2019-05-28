@@ -110,7 +110,6 @@ Form=CODIGO\frmSelectGrupo.frm
 Object={97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0; Argentum.ocx
 Object={248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0; MSWINSCK.ocx
 Class=clsMD5; CODIGO\clsMD5.cls
-ResFile32="Client.res"
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
