@@ -292,8 +292,7 @@ Public TilePixelWidth As Integer
 Public ScrollPixelsPerFrameX As Integer
 Public ScrollPixelsPerFrameY As Integer
 
-Dim timerEngine        As Single
-Dim timerElapsedTime   As Single
+Dim timerEngine        As Currency
 Dim timerTicksPerFrame As Single
 
 
@@ -1230,7 +1229,7 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
 
     If Animate Then
         If Grh.Started = 1 Then
-            CurrentFrame = ((timerEngine - Grh.FrameCounter) * 1000 * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
+            CurrentFrame = ((timerEngine - Grh.FrameCounter) * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
             
             If CurrentFrame > GrhData(Grh.grhIndex).NumFrames Then
                 CurrentFrame = (CurrentFrame Mod GrhData(Grh.grhIndex).NumFrames) + 1
@@ -1483,7 +1482,7 @@ On Error Resume Next
     End If
 
     Call wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, IIf(GameConfig.Graphics.bUseVerticalSync, MODE_SYNCHRONISED, 0), frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
-    
+
     ' TEMPORALLY (New lib's version will remove all of this)
     
     g_Technique_1 = wGL_Graphic_Renderer.Create_Technique
@@ -1599,7 +1598,7 @@ Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                     Else
                         g_Post_Effect_Uniform.Effect.X = 0
                     End If
-                    g_Post_Effect_Uniform.Effect.Y = timerEngine
+
                     
                     Call wGL_Graphic.Use_Uniform(&H0, False, g_Post_Effect_Uniform, 1)
     
@@ -1632,23 +1631,24 @@ Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                     Call wGL_Graphic_Renderer.Flush
    
         'Get timing info
-        timerElapsedTime = GetElapsedTime()
-        timerEngine = timerEngine + (timerElapsedTime / 1000#)
+        Dim Elapsed As Currency
+        Elapsed = GetElapsedTime()
+        timerTicksPerFrame = Elapsed * ENGINE_SPEED
+        timerEngine = timerEngine + Elapsed
 
-        timerTicksPerFrame = timerElapsedTime * ENGINE_SPEED
     End If
 
 End Sub
 
 Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal color As Long, ByVal Alignment As wGL_Graphic_Font_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
     If (Outline) Then
-        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X - 1, Y, Z - 0.0000001, &HFF000000, 0#, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X + 1, Y, Z - 0.0000001, &HFF000000, 0#, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y - 1, Z - 0.0000001, &HFF000000, 0#, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y + 1, Z - 0.0000001, &HFF000000, 0#, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X - 1, Y, Z - 0.0000001, &HFF000000, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X + 1, Y, Z - 0.0000001, &HFF000000, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y - 1, Z - 0.0000001, &HFF000000, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y + 1, Z - 0.0000001, &HFF000000, Alignment, Word)
     End If
     
-    Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y, Z, color, 0#, Alignment, Word)
+    Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y, Z, color, Alignment, Word)
 End Sub
 
 Private Function GetElapsedTime() As Single
@@ -2076,7 +2076,7 @@ End Sub
 
 Public Sub DrawRain()
     Dim Animation As Single
-    Animation = timerEngine
+    Animation = timerEngine / 1000#
     
     ' Temporally like everything else :P
     Dim destination As wGL_Rectangle, source As wGL_Rectangle
