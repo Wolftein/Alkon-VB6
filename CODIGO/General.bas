@@ -1049,7 +1049,8 @@ On Error GoTo errorH
 Exit Sub
 
 errorH:
-    Call MsgBox("Error cargando los servidores, actualicelos de la web", vbCritical + vbOKOnly, "Argentum Online")
+    Call MsgBox("Error cargando los servidores. " & "(" & Err.Description & ")", vbCritical + vbOKOnly, "Argentum Online")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarServidores de General.bas")
     
     Call CloseClient
 End Sub
