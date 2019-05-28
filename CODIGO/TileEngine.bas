@@ -1481,7 +1481,9 @@ On Error Resume Next
         Exit Function
     End If
 
-    Call wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, IIf(GameConfig.Graphics.bUseVerticalSync, MODE_SYNCHRONISED, 0), frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
+    Dim Mode As Long
+    Mode = IIf(GameConfig.Graphics.bUseVerticalSync, MODE_SYNCHRONISED, 0) Or IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
+    Call wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, Mode, frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
 
     ' TEMPORALLY (New lib's version will remove all of this)
     

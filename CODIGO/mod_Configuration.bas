@@ -22,7 +22,7 @@ Private Const INIT_PATH As String = "\INIT\"
         GraphicsIndToUse As String * 13 'sGraficos
         bUseFullScreen As Boolean '!bNoRes
         bUseVerticalSync As Boolean
-        
+        bUseCompatibleMode As Boolean
     End Type
     
     Public Type tFragShooterConfig
@@ -159,6 +159,7 @@ ErrHandler:
             
         GameConfig.Graphics.bUseFullScreen = iniMan.GetValueBoolean("GraphicsEngine", "UseFullScreen", False)
         GameConfig.Graphics.bUseVerticalSync = iniMan.GetValueBoolean("GraphicsEngine", "UseVerticalSync", False)
+        GameConfig.Graphics.bUseCompatibleMode = iniMan.GetValueBoolean("GraphicsEngine", "UseCompatibleMode", False)
         GameConfig.Graphics.GraphicsIndToUse = iniMan.GetValueString("GraphicsEngine", "GraphicsIndToUse", "Graficos1.ind")
         
         GameConfig.Graphics.Ambience.bAmbientLightsEnabled = iniMan.GetValueBoolean("GraphicsEngine", "EnableAmbientLights", True)
@@ -176,6 +177,7 @@ ErrHandler:
         
         Call iniMan.ChangeValue("GraphicsEngine", "UseFullScreen", BooleanToNumber(GameConfig.Graphics.bUseFullScreen))
         Call iniMan.ChangeValue("GraphicsEngine", "UseVerticalSync", BooleanToNumber(GameConfig.Graphics.bUseVerticalSync))
+        Call iniMan.ChangeValue("GraphicsEngine", "UseCompatibleMode", BooleanToNumber(GameConfig.Graphics.bUseCompatibleMode))
         Call iniMan.ChangeValue("GraphicsEngine", "GraphicsIndToUse", GameConfig.Graphics.GraphicsIndToUse)
         
         Call iniMan.ChangeValue("GraphicsEngine", "EnableAmbientLights", BooleanToNumber(GameConfig.Graphics.Ambience.bAmbientLightsEnabled))
