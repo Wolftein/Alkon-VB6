@@ -645,8 +645,6 @@ Public Function HandleLogin() As Boolean
     Call incomingData.ReadASCIIStringFixed(incomingData.length)
     Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
     
-    'Call ResetAllInfo
-    
     frmMain.Second.Enabled = True
 
     If EstadoLogin = E_MODO.Normal Then
@@ -1562,7 +1560,7 @@ Private Sub HandleDisconnect()
     'Close connection
     frmMain.Disconnect
     
-    Call ResetAllInfo
+    Call ResetAllInfo(True)
 End Sub
 
 ''
