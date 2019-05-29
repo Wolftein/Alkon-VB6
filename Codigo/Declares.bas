@@ -224,14 +224,14 @@ End Enum
 
 Public Enum eClass
     Mage = 1       'Mago
-    Cleric      'Clï¿½rigo
+    Cleric      'Clérigo
     Warrior     'Guerrero
     Assasin     'Asesino
-    Thief       'Ladrï¿½n
+    Thief       'Ladrón
     Bard        'Bardo
     Druid       'Druida
     Bandit      'Bandido
-    Paladin     'Paladï¿½n
+    Paladin     'Paladín
     Worker      'Trabajador
     Hunter      'Cazador
 End Enum
@@ -337,7 +337,7 @@ Public Const TIEMPO_CARCEL_PIQUETE As Long = 10
 ' @param ZONASEGURA no se puede robar o pelear desde este trigger
 ' @param ANTIPIQUETE
 ' @param ZONAPELEA al pelear en este trigger no se caen las cosas y no cambia el estado de ciuda o crimi
-' @param ZONAOSCURA lo que haya en este trigger no serï¿½ visible
+' @param ZONAOSCURA lo que haya en este trigger no será visible
 ' @param CASA todo lo que tenga este trigger forma parte de una casa
 '
 Public Enum eTrigger
@@ -531,7 +531,7 @@ Public Const MAXSKILLPOINTS As Byte = 100
 ' Cantidad de Ciudades
 Public Const NUMCIUDADES As Byte = 6
 
-'Nï¿½mero de pjs por cuenta.
+'Número de pjs por cuenta.
 Public Const MAX_ACCOUNT_CHARS As Byte = 8
 
 ''
@@ -1656,10 +1656,10 @@ End Type
 'Flags
 Public Type UserFlags
     ForeverAlone As Byte 'Si ya hay un perosnaje de la cuenta conectado, no puede hablar con amigos :(.
-    Muerto As Byte 'ï¿½Esta muerto?
-    Escondido As Byte 'ï¿½Esta escondido?
+    Muerto As Byte '¿Esta muerto?
+    Escondido As Byte '¿Esta escondido?
     Comerciando As Integer   ' 4 Ops. 1) MAXNPCS +1 = Bank, 1) > 0 trading with npc, 3) < 0 trading with user, 4) = 0 no trading.
-    UserLogged As Boolean 'ï¿½Esta online?
+    UserLogged As Boolean '¿Esta online?
     Meditando As Boolean
     Descuento As String
     Hambre As Byte
@@ -2066,7 +2066,7 @@ Public Type NPCFlags
     Domable As Integer
     ItemToTame As Integer
     Respawn As Byte
-    NPCActive As Boolean 'ï¿½Esta vivo?
+    NPCActive As Boolean '¿Esta vivo?
     Follow As Boolean
     Faccion As Byte
     AtacaDoble As Byte
