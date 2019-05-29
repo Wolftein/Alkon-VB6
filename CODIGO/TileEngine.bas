@@ -1876,29 +1876,26 @@ End Sub
 Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal PixelOffsetY As Integer, ByVal TilePixelHeight As Integer) As Integer
 
     With charlist(CharIndex)
-        If .Head.Head(.Heading).grhIndex Or .NpcNumber > 0 Then
-            If .Head.Head(.Heading).grhIndex Then
-                ' Set the offset for the chat overhead
-                With GrhData(.Head.Head(.Heading).grhIndex)
-                    GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-                End With
-            Else
-                ' If the user has no head, then we set the text offset chat overhead to be based on the body size.
-                With GrhData(.Body.Walk(.Heading).grhIndex)
-                    GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-                End With
-            End If
-        End If
-        If .Casco.Head(.Heading).grhIndex Then
+        If (.Casco.Head(.Heading).grhIndex) Then
             ' If the user has a helmet, then we set the text offset based on it's size instead of the head size.
             ' This is new starting from the wGL implementation, so if the users don't like this approach then we can remove
             ' the next 3 lines
             With GrhData(.Casco.Head(.Heading).grhIndex)
                 GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y + OFFSET_HEAD) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
             End With
+        ElseIf (.Head.Head(.Heading).grhIndex) Then
+            ' Set the offset for the chat overhead
+            With GrhData(.Head.Head(.Heading).grhIndex)
+                GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+            End With
+        Else
+            ' If the user has no head, then we set the text offset chat overhead to be based on the body size.
+            With GrhData(.Body.Walk(.Heading).grhIndex)
+                GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+            End With
         End If
     End With
-    
+
 End Function
 
 
