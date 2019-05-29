@@ -1812,11 +1812,7 @@ On Error GoTo ErrHandler
         uName = UserName
     End If
     
-#If SeguridadAlkon Then
     Password = buffer.ReadASCIIStringFixed(32)
-#Else
-    Password = buffer.ReadASCIIString()
-#End If
     
     'Convert version number to string
     version = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
@@ -1948,11 +1944,7 @@ On Error GoTo ErrHandler
     
     UserName = buffer.ReadASCIIString()
     
-#If SeguridadAlkon Then
     Password = buffer.ReadASCIIStringFixed(32)
-#Else
-    Password = buffer.ReadASCIIString()
-#End If
     
     'Convert version number to string
     version = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
@@ -10291,7 +10283,7 @@ On Error GoTo ErrHandler
             End If
             
             If tUser <= 0 And userID = 0 Then
-                Call WriteConsoleMsg(UserIndex, "estás intentando editar un usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Estás intentando editar un usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
                 Call LogGM(.Name, "Intentó editar un usuario inexistente.")
             Else
                 'For making the Log
@@ -15799,11 +15791,7 @@ On Error GoTo ErrHandler
         
             UserName = Replace(buffer.ReadASCIIString(), "+", " ")
     
-            #If SeguridadAlkon Then
-                    newPassword = Replace(buffer.ReadASCIIStringFixed(32), "+", " ")
-            #Else
-                    newPassword = Replace(buffer.ReadASCIIString, "+", " ")
-            #End If
+            newPassword = Replace(buffer.ReadASCIIStringFixed(32), "+", " ")
             
             If LenB(UserName) = 0 Or LenB(newPassword) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Alguno de los parámetros está vacío. Use /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
@@ -23006,12 +22994,9 @@ On Error GoTo ErrHandler
         'Remove packetID.
         Call buffer.ReadByte
         
-        accountName = buffer.ReadASCIIString()
-    #If SeguridadAlkon Then
+        AccountName = buffer.ReadASCIIString()
         Password = buffer.ReadASCIIStringFixed(32)
-    #Else
-        Password = buffer.ReadASCIIString()
-    #End If
+
         sPreviousToken = buffer.ReadASCIIString()
         sClientTempCode = buffer.ReadASCIIString
         version = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
@@ -23114,12 +23099,9 @@ On Error GoTo ErrHandler
         'Remove packetID.
         Call buffer.ReadByte
         
-        accountName = buffer.ReadASCIIString()
-    #If SeguridadAlkon Then
+        AccountName = buffer.ReadASCIIString()
         Password = buffer.ReadASCIIStringFixed(32)
-    #Else
-        Password = buffer.ReadASCIIString()
-    #End If
+
         Email = buffer.ReadASCIIString()
         SecretQuestion = buffer.ReadASCIIString()
         Answer = buffer.ReadASCIIString()
@@ -23384,13 +23366,10 @@ On Error GoTo ErrHandler
     Dim sToken As String
         
     With UserList(UserIndex)
-#If SeguridadAlkon Then
+
         sCurrentPasswordInput = buffer.ReadASCIIStringFixed(32)
         sNewPassword = buffer.ReadASCIIStringFixed(32)
-#Else
-        sCurrentPasswordInput = buffer.ReadASCIIString()
-        sNewPassword = buffer.ReadASCIIString()
-#End If
+
         sToken = buffer.ReadASCIIString()
         .ClientTempCode = buffer.ReadASCIIString()
         

@@ -5,7 +5,7 @@ Public inboundByteQueue As New clsByteQueue
 Public outboundByteQueue As New clsByteQueue
 
 
-Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByVal accountId As Integer) As String
+Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByVal accountId As Integer, ByRef Password As String) As String
     
     On Error GoTo ErrHandler:
     
@@ -14,7 +14,8 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef ac
     strMessage = "sendmail|account-create|"
     strMessage = strMessage + Email + "|"
     strMessage = strMessage + accountName + "|"
-    strMessage = strMessage + CStr(accountId)
+    strMessage = strMessage + CStr(accountId) + "|"
+    strMessage = strMessage + Password
 
     PrepareEmailMessageAccountCreate = strMessage + "<EOF>"
     
@@ -118,17 +119,17 @@ ErrHandler:
 End Function
 
 
-Public Sub DamageOverTimeTick(ByVal UserID As Long, ByVal UserIndex As Integer, ByVal SpellNumber As Integer)
+Public Sub DamageOverTimeTick(ByVal userID As Long, ByVal UserIndex As Integer, ByVal SpellNumber As Integer)
     On Error GoTo ErrHandler:
     
     ' TODO: Check if user index passed is online. If not, then send a message to the state server
     ' to stop the DoT effect.
-    If UserList(UserIndex).ID <> UserID Then
+    If UserList(UserIndex).ID <> userID Then
         Exit Sub
     End If
     
     If UserList(UserIndex).Stats.MinHp <= 0 Then
-        Call SendDamageOverTimeRemoveMessage(UserID)
+        Call SendDamageOverTimeRemoveMessage(userID)
         Exit Sub
     End If
 
@@ -183,7 +184,6 @@ On Error GoTo ErrHandler:
 ErrHandler:
     Call LogError("Error en RemoveCampfire. MAP-X-Y:( " & Map & "-" & X & "-" & Y & "). Error: : " & Err.Number & ": " & Err.Description)
 End Sub
-
 Public Sub SendResourceToSpawn(Pos As WorldPos)
 '***************************************************
 'Author: IglorioN
