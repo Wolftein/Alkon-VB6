@@ -725,6 +725,7 @@ Public Enum eOBJType
     otCraftingMaterial = 43
     otTrampa = 44
     otResource = 45
+    otTool = 46
     otCualquiera = 1000
 End Enum
 
@@ -1195,6 +1196,7 @@ Public Type ObjData
     NumResources As Byte
     Resources() As tResource 'Resources that can be extracted from this object
     ProfessionType As Byte 'Profession index
+    ToolPower As Byte 'For tools, determines the power to extract certain resources.
 End Type
 
 Public Type Obj

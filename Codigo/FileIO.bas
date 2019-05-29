@@ -1397,6 +1397,9 @@ On Error GoTo ErrHandler
                             .Resources(I) = Resources(ResourceIndex)
                         Next I
                     End If
+                Case eOBJType.otTool
+                    .ProfessionType = CByte(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
+                    .ToolPower = CByte(Val(Leer.GetValue("OBJ" & Object, "ToolPower")))
                     
                     
             End Select

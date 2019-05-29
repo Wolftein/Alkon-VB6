@@ -3750,65 +3750,89 @@ On Error GoTo ErrHandler
                 End If
             
             Case eSkill.Talar
+            
+                '2019-05-28 - IglorioN: Check if Profession is enabled.
+                Dim ProfessionIndex As Byte
+                                
+                DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
+                
+                If DummyInt = 0 Then
+                    Call WriteConsoleMsg(UserIndex, "No hay ningún recurso extraíble ahí.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                'Get item beging extracted profession index.
+                ProfessionIndex = ObjData(DummyInt).ProfessionType
+                
+                If ProfessionIndex = 0 Then Exit Sub 'Bad Configuration
+                
+                If Not Professions(ProfessionIndex).Enabled Then
+                    Call WriteConsoleMsg(UserIndex, "La profesión se encuentra deshabilitada temporalmente.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
                 'Check interval
                 If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
                 
                 WeaponIndex = .Invent.WeaponEqpObjIndex
                 
                 If WeaponIndex = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Deberías equiparte el hacha.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Deberías equiparte la herramienta.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                If WeaponIndex <> ConstantesItems.HachaLeñador And _
-                   WeaponIndex <> ConstantesItems.HachaLeñaElfica And _
-                   WeaponIndex <> ConstantesItems.HachaLeñadorNW Then
-                    ' Podemos llegar acï¿½ si el user equipï¿½ el anillo dsp de la U y antes del click
+                '2019-05-28 - IglorioN: New tool system
+                'If WeaponIndex <> ConstantesItems.HachaLeñador And _
+                '   WeaponIndex <> ConstantesItems.HachaLeñaElfica And _
+                '   WeaponIndex <> ConstantesItems.HachaLeñadorNW Then
+                    ' Podemos llegar acá si el user equipó el anillo dsp de la U y antes del click
+                '    Exit Sub
+                'End If
+                
+                If ObjData(WeaponIndex).ProfessionType <> ProfessionIndex Then
+                    Call WriteConsoleMsg(UserIndex, "La herramienta utilizada no es la adecuada para este recurso.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
-                
-                DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
-                
-                If DummyInt > 0 Then
-                    If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Sub
-                    End If
-                    
-                    'Barrin 29/9/03
-                    If .Pos.X = X And .Pos.Y = Y Then
-                        Call WriteConsoleMsg(UserIndex, "No puedes talar desde allí.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Sub
-                    End If
-                    
-                    Dim Pos As WorldPos
-                    Pos.X = X
-                    Pos.Y = Y
-                    Pos.Map = .Pos.Map
 
-                    'Iglorion: TODO: Repensar lï¿½gica para contemplar las propiedades nuevas
-                    'ï¿½Hay un arbol normal donde clickeo?
-                    If ObjData(DummyInt).OBJType = eOBJType.otResource And Professions(ObjData(DummyInt).ProfessionType).Name = "Tala" Then
-                        If WeaponIndex = ConstantesItems.HachaLeñador Or WeaponIndex = ConstantesItems.HachaLeñadorNW Then
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
-                            Call DoTalar(UserIndex, Pos)
-                        Else
-                            Call WriteConsoleMsg(UserIndex, "No puedes extraer leña de éste árbol con éste hacha.", FontTypeNames.FONTTYPE_INFO)
-                        End If
-                        
-                    ' Arbol Elfico?
-                    ElseIf ObjData(DummyInt).OBJType = eOBJType.otArbolElfico Then
-                    
-                        If WeaponIndex = ConstantesItems.HachaLeñaElfica Then
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
-                            Call DoTalar(UserIndex, Pos, True)
-                        Else
-                            Call WriteConsoleMsg(UserIndex, "El hacha utilizado no es suficientemente poderosa.", FontTypeNames.FONTTYPE_INFO)
-                        End If
-                    End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, "No hay ningún árbol ahí.", FontTypeNames.FONTTYPE_INFO)
+                
+               '2019-05-28 - IglorioN: New profession property to limit max distance.
+                If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > Professions(ProfessionIndex).MaxDistanceFromObjective Then
+                    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
                 End If
+                
+                'Barrin 29/9/03
+                If .Pos.X = X And .Pos.Y = Y Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes trabajar desde allí.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                Dim Pos As WorldPos
+                Pos.X = X
+                Pos.Y = Y
+                Pos.Map = .Pos.Map
+
+                'Iglorion: TODO: Repensar lï¿½gica para contemplar las propiedades nuevas
+                'ï¿½Hay un arbol normal donde clickeo?
+                'If ObjData(DummyInt).OBJType = eOBJType.otResource And Professions().Name = "Tala" Then
+                '    If WeaponIndex = ConstantesItems.HachaLeñador Or WeaponIndex = ConstantesItems.HachaLeñadorNW Then
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
+                        Call DoTalar(UserIndex, Pos, ProfessionIndex, WeaponIndex)
+               '     Else
+               '         Call WriteConsoleMsg(UserIndex, "No puedes extraer leña de éste árbol con éste hacha.", FontTypeNames.FONTTYPE_INFO)
+               '     End If
+                    
+                ' Arbol Elfico?
+                'ElseIf ObjData(DummyInt).OBJType = eOBJType.otArbolElfico Then
+                
+                '    If WeaponIndex = ConstantesItems.HachaLeñaElfica Then
+                '        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
+                '        Call DoTalar(UserIndex, Pos, True)
+                '    Else
+                '        Call WriteConsoleMsg(UserIndex, "El hacha utilizado no es suficientemente poderosa.", FontTypeNames.FONTTYPE_INFO)
+                '    End If
+                'End If
+               
             
             Case eSkill.Mineria
                 If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub

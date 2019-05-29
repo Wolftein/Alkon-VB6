@@ -1981,18 +1981,11 @@ ErrHandler:
     
 End Sub
 
-Public Sub DoTalar(ByVal UserIndex As Integer, ByRef Pos As WorldPos, Optional ByVal DarMaderaElfica As Boolean = False)
+Public Sub DoTalar(ByVal UserIndex As Integer, ByRef Pos As WorldPos, ByRef ProfessionIndex As Byte, ByRef ToolIndex As Integer)
 '***************************************************
-'Autor: Unknown
-'Last Modification: 28/05/2010
-'16/11/2009: ZaMa - Ahora Se puede dar madera elfica.
-'16/11/2009: ZaMa - Implementado nuevo sistema de extraccion.
-'11/05/2010: ZaMa - Arreglo formula de maximo de items contruibles/extraibles.
-'05/13/2010: Pato - Refix a la formula de maximo de items construibles/extraibles.
-'22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
-'28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
-'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
-'2018-08-14: IglorioN - Changes in the resource gather system. Now trees have limited qty and "disappear" when empty.
+'Autor: IglorioN
+'Last Modification: 2019-05-28
+'Re-work of resource extraction system
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -2026,36 +2019,31 @@ With UserList(UserIndex)
         With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
             ObjIndex = .ObjIndex
             
-            Dim I As Integer
-            For I = 1 To UBound(.Resources)
+            Dim ResourceIndex As Integer
+            For ResourceIndex = 1 To UBound(.Resources)
                 Dim MiObj As Obj
                 
-                If RandomNumber(1, 100) <= (.Resources(I).ExtractionProbability * 100) And .Resources(I).MaxAvailableQuantity > 0 Then
+                If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability * 100) _
+                    And .Resources(ResourceIndex).MaxAvailableQuantity > 0 _
+                    And ObjData(ToolIndex).ToolPower >= .Resources(ResourceIndex).MinToolPower _
+                Then
                     
                     If UserList(UserIndex).clase = eClass.Worker Then
-                        MinQty = .Resources(I).MinPerTickWorker
-                        MaxQty = .Resources(I).MaxPerTickWorker
+                        MinQty = .Resources(ResourceIndex).MinPerTickWorker
+                        MaxQty = .Resources(ResourceIndex).MaxPerTickWorker
                     Else
-                        MinQty = .Resources(I).MinPerTickOther
-                        MaxQty = .Resources(I).MaxPerTickOther
+                        MinQty = .Resources(ResourceIndex).MinPerTickOther
+                        MaxQty = .Resources(ResourceIndex).MaxPerTickOther
                     End If
                     
                     MiObj.Amount = RandomNumber(MinQty, MaxQty)
                     
-                    If MiObj.Amount > .Resources(I).MaxAvailableQuantity Then
-                        MiObj.Amount = .Resources(I).MaxAvailableQuantity
-                    End If
-                    
-                    If MiObj.Amount > MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty Then
-                        MiObj.Amount = MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo.PendingQty
-                    End If
-                    
                     If MiObj.Amount > 0 Then
                         HasExtracted = True
-                        Call ResourceExtract(UserIndex, Pos, I, MiObj.Amount)
+                        Call ResourceExtract(UserIndex, Pos, ResourceIndex, MiObj.Amount)
                     
                         'MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
-                        MiObj.ObjIndex = .Resources(I).ObjIndex
+                        MiObj.ObjIndex = .Resources(ResourceIndex).ObjIndex
                     
                         If Not MeterItemEnInventario(UserIndex, MiObj) Then
                             Call TirarItemAlPiso(UserList(UserIndex).Pos, MiObj)
@@ -2064,7 +2052,7 @@ With UserList(UserIndex)
                     
                 End If
                 
-            Next I
+            Next ResourceIndex
         End With
         'If .clase = eClass.Worker Then
         '    CantidadItems = MaxItemsExtraibles(.Stats.ELV)
@@ -2941,7 +2929,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMakeFireWood de Trabajo.bas")
 End Function
 
-Public Sub ResourceExtract(UserIndex As Integer, Pos As WorldPos, ByVal ResourceIndex As Integer, ByVal Amount As Integer)
+Public Sub ResourceExtract(UserIndex As Integer, Pos As WorldPos, ByVal ResourceIndex As Integer, ByRef Amount As Integer)
 '***************************************************
 'Author: IglorioN
 'Last Modification: 2018-08-19
@@ -2950,6 +2938,15 @@ Public Sub ResourceExtract(UserIndex As Integer, Pos As WorldPos, ByVal Resource
 On Error GoTo ErrHandler
 
     With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+                        
+        If Amount > .Resources(ResourceIndex).MaxAvailableQuantity Then
+            Amount = .Resources(ResourceIndex).MaxAvailableQuantity
+        End If
+        
+        If Amount > .PendingQty Then
+            Amount = .PendingQty
+        End If
+    
         .PendingQty = .PendingQty - Amount
         .Resources(ResourceIndex).MaxAvailableQuantity = .Resources(ResourceIndex).MaxAvailableQuantity - Amount
         
