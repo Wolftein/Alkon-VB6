@@ -1372,7 +1372,7 @@ On Error GoTo ErrHandler
                     
                 ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
                 Case eOBJType.otResource
-                    .ExhaustedGrhIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "ExhaustedGrhIndex")))
+                    .DepletedGrhIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "DepletedGrhIndex")))
                     .MaxExtractedQuantity = CLng(Val(Leer.GetValue("OBJ" & Object, "MaxExtractedQuantity")))
                     .RespawnCooldown = CLng(Val(Leer.GetValue("OBJ" & Object, "RespawnCooldown")))
                     .ProfessionType = CLng(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
@@ -2203,7 +2203,7 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
             
                 'Replace with the empty resource objIndex and emptied qty
                 EmptyResObj = .ObjInfo.ObjIndex
-                .ObjInfo.ObjIndex = ObjData(EmptyResObj).ExhaustedGrhIndex
+                .ObjInfo.ObjIndex = ObjData(EmptyResObj).DepletedGrhIndex
                 .ObjInfo.PendingQty = 0
                 '.ObjInfo.TotalQty = 0
                 

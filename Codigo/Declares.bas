@@ -1189,7 +1189,7 @@ Public Type ObjData
     SurpriseDrops As tSurpriseDrops
     
     ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
-    ExhaustedGrhIndex As Integer 'ObjIndex to use when the resource is emptied
+    DepletedGrhIndex As Integer 'ObjIndex to use when the resource is emptied
     SoundNumber As Integer 'WAV to play after the resource is emptied
     MaxExtractedQuantity As Long 'Max resource qty to gather
     RespawnCooldown As Long 'Time to respawn after emptied. Used by State Server

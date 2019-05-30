@@ -2958,7 +2958,7 @@ On Error GoTo ErrHandler
             Call SendResourceToSpawn(Pos)
             
             'Empty slot
-            .ObjIndex = ObjData(.ObjIndex).ExhaustedGrhIndex
+            .ObjIndex = ObjData(.ObjIndex).DepletedGrhIndex
             .PendingQty = 0
             '.TotalQty = 0
             
