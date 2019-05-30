@@ -405,8 +405,10 @@ On Error GoTo ErrHandler
     If Cantidad > 0 Then
         Dim MiObj As Obj
         Dim RemainingGold As Long
+    
+        Cantidad = Cantidad * ConstantesBalance.ModGoldMultiplier
         
-        RemainingGold = Cantidad ' * 10
+        RemainingGold = Cantidad
         
         While (RemainingGold > 0)
             

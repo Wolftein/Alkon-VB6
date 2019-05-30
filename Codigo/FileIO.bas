@@ -893,6 +893,16 @@ On Error GoTo ErrHandler
         .ModDefSegJerarquia = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModDefSegJerarquia"))
         .MinCrearPartyLevel = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MinCrearPartyLevel"))
         .IntMoveAttack = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "IntMoveAttack"))
+        
+        .ModExpMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModExpMultiplier"))
+        .ModGoldMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModGoldMultiplier"))
+        .ModTrainingExpMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModTrainingExpMultiplier"))
+        
+        ' Set the default values.
+        If .ModExpMultiplier <= 0 Then .ModExpMultiplier = 1
+        If .ModGoldMultiplier <= 0 Then .ModGoldMultiplier = 1
+        If .ModTrainingExpMultiplier <= 0 Then .ModTrainingExpMultiplier = 1
+        
     End With
     
     'Modificadores de Clase
@@ -2793,8 +2803,8 @@ Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Mo
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim userID As Long
-    userID = GetUserID(BannedName)
+    Dim UserID As Long
+    UserID = GetUserID(BannedName)
   
   Exit Sub
   

@@ -1464,11 +1464,11 @@ On Error GoTo ErrHandler
     Dim ObjInd As Long
     Dim ObjCant As Long
     
-    Dim userID As Long
-    userID = GetUserID(charName)
+    Dim UserID As Long
+    UserID = GetUserID(charName)
     
-    If userID <> 0 Then
-        Call SendUserInvTxtFromDB(sendIndex, userID, charName)
+    If UserID <> 0 Then
+        Call SendUserInvTxtFromDB(sendIndex, UserID, charName)
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
@@ -1731,9 +1731,9 @@ On Error GoTo ErrHandler
                 If Not NaturalSkillsAvailable(UserIndex, skill) Then Exit Sub
                 
                 If Acerto Then
-                    .ExpSkills(skill) = .ExpSkills(skill) + ConstantesBalance.ExpAciertoSkill
+                    .ExpSkills(skill) = .ExpSkills(skill) + (ConstantesBalance.ExpAciertoSkill * ConstantesBalance.ModTrainingExpMultiplier)
                 Else
-                    .ExpSkills(skill) = .ExpSkills(skill) + ConstantesBalance.ExpFalloSkill
+                    .ExpSkills(skill) = .ExpSkills(skill) + (ConstantesBalance.ExpFalloSkill * ConstantesBalance.ModTrainingExpMultiplier)
                 End If
                 
                 If .ExpSkills(skill) >= .EluSkills(skill) Then
@@ -2917,12 +2917,12 @@ On Error GoTo ErrHandler
   
 
     Dim dOro As Double
-    Dim userID As Long
+    Dim UserID As Long
     
-    userID = GetUserID(charName)
+    UserID = GetUserID(charName)
     
-    If userID <> 0 Then
-        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", userID))
+    If UserID <> 0 Then
+        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", UserID))
     
         Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
