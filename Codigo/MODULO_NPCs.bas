@@ -1638,6 +1638,8 @@ On Error GoTo ErrHandler
             ApplyExperienceModifier = ApplyExperienceModifier * .OffsetModificator
         End If
     End With
+    
+    ApplyExperienceModifier = ApplyExperienceModifier * ConstantesBalance.ModExpMultiplier
   
   Exit Function
   

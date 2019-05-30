@@ -1,6 +1,6 @@
 Attribute VB_Name = "UsUaRiOs"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 Mï¿½rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,18 +22,18 @@ Attribute VB_Name = "UsUaRiOs"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nï¿½mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'Cï¿½digo Postal 1900
+'Pablo Ignacio Mï¿½rquez
 
 Option Explicit
 
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
+'?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½
 '                        Modulo Usuarios
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
+'?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½
 'Rutinas de los usuarios
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
+'?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½?ï¿½
 
 Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer)
 '***************************************************
@@ -380,7 +380,7 @@ On Error GoTo ErrorHandler
             If IsAdminInvisible Then
                 Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
             Else
-                'Le mandamos el mensaje para que borre el personaje a los clientes que estén cerca
+                'Le mandamos el mensaje para que borre el personaje a los clientes que estï¿½n cerca
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
             End If
         End If
@@ -493,7 +493,7 @@ Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, 
 '*************************************************
 'Author: Unknown
 'Last modified: 15/01/2010
-'23/07/2009: Budi - Ahora se envía el nick
+'23/07/2009: Budi - Ahora se envï¿½a el nick
 '15/01/2010: ZaMa - Ahora se envia el color del nick.
 '*************************************************
 
@@ -623,13 +623,13 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
 '01/10/2007 Tavo - Corregido el BUG de STAT_MAXELV
 '24/01/2007 Pablo (ToxicWaste) - Agrego modificaciones en ELU al subir de nivel.
 '24/01/2007 Pablo (ToxicWaste) - Agrego modificaciones de la subida de mana de los magos por lvl.
-'13/03/2007 Pablo (ToxicWaste) - Agrego diferencias entre el 18 y el 19 en Constitución.
-'09/01/2008 Pablo (ToxicWaste) - Ahora el incremento de vida por Consitución se controla desde Balance.dat
-'12/09/2008 Marco Vanotti (Marco) - Ahora si se llega a nivel 25 y está en un clan, se lo expulsa para no sumar antifacción
+'13/03/2007 Pablo (ToxicWaste) - Agrego diferencias entre el 18 y el 19 en Constituciï¿½n.
+'09/01/2008 Pablo (ToxicWaste) - Ahora el incremento de vida por Consituciï¿½n se controla desde Balance.dat
+'12/09/2008 Marco Vanotti (Marco) - Ahora si se llega a nivel 25 y estï¿½ en un clan, se lo expulsa para no sumar antifacciï¿½n
 '02/03/2009 ZaMa - Arreglada la validacion de expulsion para miembros de clanes faccionarios que llegan a 25.
-'11/19/2009 Pato - Modifico la nueva fórmula de maná ganada para el bandido y se la limito a 499
+'11/19/2009 Pato - Modifico la nueva fï¿½rmula de manï¿½ ganada para el bandido y se la limito a 499
 '02/04/2010: ZaMa - Modifico la ganancia de hit por nivel del ladron.
-'08/04/2011: Amraphen - Arreglada la distribución de probabilidades para la vida en el caso de promedio entero.
+'08/04/2011: Amraphen - Arreglada la distribuciï¿½n de probabilidades para la vida en el caso de promedio entero.
 '07/08/2014: D'Artagnan - Level up animation.
 '14/04/2015: D'Artagnan - Free skills for each class.
 '21/02/2016: Nightw - Added the missing funcionallity for the mastery points after reaching lvl max.
@@ -655,7 +655,7 @@ On Error GoTo ErrHandler
         If .Stats.Exp > ConstantesBalance.MaxExp Then .Stats.Exp = ConstantesBalance.MaxExp
         
         Do While .Stats.Exp >= .Stats.ELU And .Stats.Exp > 0 And .Stats.ELU > 0
-            'Checkea si alcanzó el máximo nivel
+            'Checkea si alcanzï¿½ el mï¿½ximo nivel
             If .Stats.ELV > ConstantesBalance.MaxLvl Then
                 .Stats.Exp = 0
                 .Stats.ELU = TablaExperiencia(ConstantesBalance.MaxLvl)
@@ -681,7 +681,7 @@ On Error GoTo ErrHandler
                 .Stats.ELU = TablaExperiencia(42)
                 .Stats.MasteryPoints = .Stats.MasteryPoints + 1
                     
-                Call WriteConsoleMsg(UserIndex, "Has ganado un punto de maestría. Tienes " & .Stats.MasteryPoints & IIf(.Stats.MasteryPoints > 0, " puntos disponibles.", " punto disponible"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has ganado un punto de maestrï¿½a. Tienes " & .Stats.MasteryPoints & IIf(.Stats.MasteryPoints > 0, " puntos disponibles.", " punto disponible"), FontTypeNames.FONTTYPE_INFO)
                 
                 ' Log the mastery raise.
                 Call Statistics.UserLevelUp(UserIndex, True)
@@ -693,7 +693,7 @@ On Error GoTo ErrHandler
                 'Store it!
                 Call Statistics.UserLevelUp(UserIndex)
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Nivel, .Pos.X, .Pos.Y))
-                Call WriteConsoleMsg(UserIndex, "¡Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "ï¿½Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
                 
                 'Nueva subida de exp x lvl. Pablo (ToxicWaste)
                 If .Stats.ELV < 50 Then
@@ -809,7 +809,7 @@ On Error GoTo ErrHandler
                 .Stats.MaxMan = .Stats.MaxMan + AumentoMANA
                 If .Stats.MaxMan > ConstantesBalance.MaxMan Then .Stats.MaxMan = ConstantesBalance.MaxMan
                 
-                'Actualizamos Golpe Máximo
+                'Actualizamos Golpe Mï¿½ximo
                 .Stats.MaxHit = .Stats.MaxHit + AumentoHIT
                 If .Stats.ELV < 36 Then
                     If .Stats.MaxHit > ConstantesBalance.MaxHitUnder36 Then _
@@ -819,7 +819,7 @@ On Error GoTo ErrHandler
                         .Stats.MaxHit = ConstantesBalance.MaxHitOver36
                 End If
                 
-                'Actualizamos Golpe Mínimo
+                'Actualizamos Golpe Mï¿½nimo
                 .Stats.MinHit = .Stats.MinHit + AumentoHIT
                 If .Stats.ELV < 36 Then
                     If .Stats.MinHit > ConstantesBalance.MaxHitUnder36 Then _
@@ -834,14 +834,14 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoHP & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
                 End If
                 If AumentoSTA > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoSTA & " puntos de energía.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoSTA & " puntos de energï¿½a.", FontTypeNames.FONTTYPE_INFO)
                 End If
                 If AumentoMANA > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoMANA & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoMANA & " puntos de manï¿½.", FontTypeNames.FONTTYPE_INFO)
                 End If
                 If AumentoHIT > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Tu golpe máximo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
-                    Call WriteConsoleMsg(UserIndex, "Tu golpe mínimo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Tu golpe mï¿½ximo aumentï¿½ en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Tu golpe mï¿½nimo aumentï¿½ en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
                 End If
                 
                 Call LogDesarrollo(.Name & " paso a nivel " & .Stats.ELV & " gano HP: " & AumentoHP)
@@ -863,7 +863,7 @@ On Error GoTo ErrHandler
                             'We get here, so guild has factionary alignment, we have to expulse the user
                             Call modGuilds.ExpellGuildMember(-1, .Name)
                             Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-                            Call WriteConsoleMsg(UserIndex, "¡Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearás! Por esta razón, hasta tanto no te enlistes en la facción bajo la cual tu clan está alineado, estarás excluído del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                            Call WriteConsoleMsg(UserIndex, "ï¿½Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearï¿½s! Por esta razï¿½n, hasta tanto no te enlistes en la facciï¿½n bajo la cual tu clan estï¿½ alineado, estarï¿½s excluï¿½do del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                         End If
                     End If
                 End If
@@ -987,7 +987,7 @@ On Error GoTo ErrHandler
                         If Not (.flags.AdminInvisible = 1) Then
                             Call SendData(SendTarget.ToPCAreaButIndex, CasperIndex, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y))
                         
-                            'Los valores de visible o invisible están invertidos porque estos flags son del UserIndex, por lo tanto si el UserIndex entra, el casper sale y viceversa :P
+                            'Los valores de visible o invisible estï¿½n invertidos porque estos flags son del UserIndex, por lo tanto si el UserIndex entra, el casper sale y viceversa :P
                             If isZonaOscura Then
                                 If Not isZonaOscuraNewPos Then
                                     Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, CasperIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
@@ -1006,7 +1006,7 @@ On Error GoTo ErrHandler
                         MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = CasperIndex
                     End With
                 
-                    'Actualizamos las áreas de ser necesario
+                    'Actualizamos las ï¿½reas de ser necesario
                     Call ModAreas.CheckUpdateNeededUser(CasperIndex, CasperHeading)
                 End If
             End If
@@ -1052,7 +1052,7 @@ On Error GoTo ErrHandler
                         Call RevivirUsuario(UserIndex)
                         
                         ' Send a message to him
-                        Call WriteConsoleMsg(UserIndex, "Los poderes curativos de la fogata élfica te han devuelto a la vida.", FontTypeNames.FONTTYPE_INFOBOLD)
+                        Call WriteConsoleMsg(UserIndex, "Los poderes curativos de la fogata ï¿½lfica te han devuelto a la vida.", FontTypeNames.FONTTYPE_INFOBOLD)
                     End If
                     
                     ' We should remove the campfire after the user steps on it.
@@ -1064,7 +1064,7 @@ On Error GoTo ErrHandler
             
             
             
-            'Actualizamos las áreas de ser necesario
+            'Actualizamos las ï¿½reas de ser necesario
             Call ModAreas.CheckUpdateNeededUser(UserIndex, nHeading)
         Else
             Call WritePosUpdate(UserIndex)
@@ -1226,18 +1226,18 @@ Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integ
 '***************************************************
 'Author: Unknown
 'Last Modification: 26/05/2011 (Amraphen)
-'26/05/2011: Amraphen - Ahora envía la defensa adicional de la armadura de segunda jerarquía
+'26/05/2011: Amraphen - Ahora envï¿½a la defensa adicional de la armadura de segunda jerarquï¿½a
 '***************************************************
 On Error GoTo ErrHandler
   
 
     Dim GuildI As Integer
-    Dim ModificadorDefensa As Single 'Por las armaduras de segunda jerarquía.
+    Dim ModificadorDefensa As Single 'Por las armaduras de segunda jerarquï¿½a.
     
     With UserList(UserIndex)
-        Call WriteConsoleMsg(sendIndex, "Estadísticas de: " & .Name, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Estadï¿½sticas de: " & .Name, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Nivel: " & .Stats.ELV & "  EXP: " & .Stats.Exp & "/" & .Stats.ELU, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Salud: " & .Stats.MinHp & "/" & .Stats.MaxHp & "  Maná: " & .Stats.MinMAN & "/" & .Stats.MaxMan & "  Energía: " & .Stats.MinSta & "/" & .Stats.MaxSta, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Salud: " & .Stats.MinHp & "/" & .Stats.MaxHp & "  Manï¿½: " & .Stats.MinMAN & "/" & .Stats.MaxMan & "  Energï¿½a: " & .Stats.MinSta & "/" & .Stats.MaxSta, FontTypeNames.FONTTYPE_INFO)
         
         If .Invent.WeaponEqpObjIndex > 0 Then
             Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & .Stats.MinHit & "/" & .Stats.MaxHit & " (" & ObjData(.Invent.WeaponEqpObjIndex).MinHit & "/" & ObjData(.Invent.WeaponEqpObjIndex).MaxHit & ")", FontTypeNames.FONTTYPE_INFO)
@@ -1248,25 +1248,25 @@ On Error GoTo ErrHandler
         If .Invent.ArmourEqpObjIndex > 0 Then
             If .Invent.FactionArmourEqpObjIndex > 0 Then ModificadorDefensa = ConstantesBalance.ModDefSegJerarquia Else ModificadorDefensa = 1
             If .Invent.EscudoEqpObjIndex > 0 Then
-                Call WriteConsoleMsg(sendIndex, "(CUERPO) Mín Def/Máx Def: " & CInt(ObjData(.Invent.ArmourEqpObjIndex).MinDef * ModificadorDefensa) + ObjData(.Invent.EscudoEqpObjIndex).MinDef & "/" & CInt(ObjData(.Invent.ArmourEqpObjIndex).MaxDef * ModificadorDefensa) + ObjData(.Invent.EscudoEqpObjIndex).MaxDef, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(sendIndex, "(CUERPO) Mï¿½n Def/Mï¿½x Def: " & CInt(ObjData(.Invent.ArmourEqpObjIndex).MinDef * ModificadorDefensa) + ObjData(.Invent.EscudoEqpObjIndex).MinDef & "/" & CInt(ObjData(.Invent.ArmourEqpObjIndex).MaxDef * ModificadorDefensa) + ObjData(.Invent.EscudoEqpObjIndex).MaxDef, FontTypeNames.FONTTYPE_INFO)
             Else
-                Call WriteConsoleMsg(sendIndex, "(CUERPO) Mín Def/Máx Def: " & CInt(ObjData(.Invent.ArmourEqpObjIndex).MinDef * ModificadorDefensa) & "/" & CInt(ObjData(.Invent.ArmourEqpObjIndex).MaxDef * ModificadorDefensa), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(sendIndex, "(CUERPO) Mï¿½n Def/Mï¿½x Def: " & CInt(ObjData(.Invent.ArmourEqpObjIndex).MinDef * ModificadorDefensa) & "/" & CInt(ObjData(.Invent.ArmourEqpObjIndex).MaxDef * ModificadorDefensa), FontTypeNames.FONTTYPE_INFO)
             End If
         Else
-            Call WriteConsoleMsg(sendIndex, "(CUERPO) Mín Def/Máx Def: 0", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "(CUERPO) Mï¿½n Def/Mï¿½x Def: 0", FontTypeNames.FONTTYPE_INFO)
         End If
         
         If .Invent.CascoEqpObjIndex > 0 Then
-            Call WriteConsoleMsg(sendIndex, "(CABEZA) Mín Def/Máx Def: " & ObjData(.Invent.CascoEqpObjIndex).MinDef & "/" & ObjData(.Invent.CascoEqpObjIndex).MaxDef, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "(CABEZA) Mï¿½n Def/Mï¿½x Def: " & ObjData(.Invent.CascoEqpObjIndex).MinDef & "/" & ObjData(.Invent.CascoEqpObjIndex).MaxDef, FontTypeNames.FONTTYPE_INFO)
         Else
-            Call WriteConsoleMsg(sendIndex, "(CABEZA) Mín Def/Máx Def: 0", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "(CABEZA) Mï¿½n Def/Mï¿½x Def: 0", FontTypeNames.FONTTYPE_INFO)
         End If
         
         GuildI = .GuildIndex
         If GuildI > 0 Then
             Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(GuildI), FontTypeNames.FONTTYPE_INFO)
             If modGuilds.IsLeaderName(.Name, GuildI) Then
-                Call WriteConsoleMsg(sendIndex, "Status: Líder", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(sendIndex, "Status: Lï¿½der", FontTypeNames.FONTTYPE_INFO)
             End If
             'guildpts no tienen objeto
         End If
@@ -1285,7 +1285,7 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(sendIndex, "Tiempo restante para llegar a tu hogar: " & GetHomeArrivalTime(UserIndex) & " segundos.", FontTypeNames.FONTTYPE_INFO)
         End If
         
-        Call WriteConsoleMsg(sendIndex, "Oro: " & .Stats.GLD & "  Posición: " & .Pos.X & "," & .Pos.Y & " en mapa " & .Pos.Map, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Oro: " & .Stats.GLD & "  Posiciï¿½n: " & .Pos.X & "," & .Pos.Y & " en mapa " & .Pos.Map, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Dados: " & .Stats.UserAtributos(eAtributos.Fuerza) & ", " & .Stats.UserAtributos(eAtributos.Agilidad) & ", " & .Stats.UserAtributos(eAtributos.Inteligencia) & ", " & .Stats.UserAtributos(eAtributos.Carisma) & ", " & .Stats.UserAtributos(eAtributos.Constitucion), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Hogar: " & ListaCiudades(.Hogar), FontTypeNames.FONTTYPE_INFO)
     End With
@@ -1301,7 +1301,7 @@ Sub SendUserMiniStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 'Author: Unknown
 'Last modified: 23/01/2007
 'Shows the users Stats when the user is online.
-'23/01/2007 Pablo (ToxicWaste) - Agrego de funciones y mejora de distribución de parámetros.
+'23/01/2007 Pablo (ToxicWaste) - Agrego de funciones y mejora de distribuciï¿½n de parï¿½metros.
 '*************************************************
 On Error GoTo ErrHandler
   
@@ -1314,22 +1314,22 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(sendIndex, "Pena: " & .Counters.Pena, FontTypeNames.FONTTYPE_INFO)
         
         If .Faccion.ArmadaReal = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Ejército real desde: " & .Faccion.FechaIngreso, FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Ingresó en nivel: " & .Faccion.NivelIngreso & " con " & .Faccion.MatadosIngreso & " ciudadanos matados.", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ejï¿½rcito real desde: " & .Faccion.FechaIngreso, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ingresï¿½ en nivel: " & .Faccion.NivelIngreso & " con " & .Faccion.MatadosIngreso & " ciudadanos matados.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Veces que ingresï¿½: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
         
         ElseIf .Faccion.FuerzasCaos = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Legión oscura desde: " & .Faccion.FechaIngreso, FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Ingresó en nivel: " & .Faccion.NivelIngreso, FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Legiï¿½n oscura desde: " & .Faccion.FechaIngreso, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ingresï¿½ en nivel: " & .Faccion.NivelIngreso, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Veces que ingresï¿½: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
         
         ElseIf .Faccion.RecibioExpInicialReal = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Fue ejército real", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Fue ejï¿½rcito real", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Veces que ingresï¿½: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
         
         ElseIf .Faccion.RecibioExpInicialCaos = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Fue legión oscura", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Fue legiï¿½n oscura", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Veces que ingresï¿½: " & .Faccion.Reenlistadas, FontTypeNames.FONTTYPE_INFO)
         End If
         
         Call WriteConsoleMsg(sendIndex, "Asesino: " & .Reputacion.AsesinoRep, FontTypeNames.FONTTYPE_INFO)
@@ -1352,7 +1352,7 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As S
 'Author: Unknown
 'Last modified: 23/01/2007
 'Shows the users Stats when the user is offline.
-'23/01/2007 Pablo (ToxicWaste) - Agrego de funciones y mejora de distribución de parámetros.
+'23/01/2007 Pablo (ToxicWaste) - Agrego de funciones y mejora de distribuciï¿½n de parï¿½metros.
 '*************************************************
 On Error GoTo ErrHandler
   
@@ -1372,22 +1372,22 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(sendIndex, "Pena: " & GetVar(CharFile, "COUNTERS", "PENA"), FontTypeNames.FONTTYPE_INFO)
         
         If CByte(GetVar(CharFile, "FACCIONES", "EjercitoReal")) = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Ejército real desde: " & GetVar(CharFile, "FACCIONES", "FechaIngreso"), FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Ingresó en nivel: " & CInt(GetVar(CharFile, "FACCIONES", "NivelIngreso")) & " con " & CInt(GetVar(CharFile, "FACCIONES", "MatadosIngreso")) & " ciudadanos matados.", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ejï¿½rcito real desde: " & GetVar(CharFile, "FACCIONES", "FechaIngreso"), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ingresï¿½ en nivel: " & CInt(GetVar(CharFile, "FACCIONES", "NivelIngreso")) & " con " & CInt(GetVar(CharFile, "FACCIONES", "MatadosIngreso")) & " ciudadanos matados.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Veces que ingresï¿½: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
         
         ElseIf CByte(GetVar(CharFile, "FACCIONES", "EjercitoCaos")) = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Legión oscura desde: " & GetVar(CharFile, "FACCIONES", "FechaIngreso"), FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Ingresó en nivel: " & CInt(GetVar(CharFile, "FACCIONES", "NivelIngreso")), FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Legiï¿½n oscura desde: " & GetVar(CharFile, "FACCIONES", "FechaIngreso"), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ingresï¿½ en nivel: " & CInt(GetVar(CharFile, "FACCIONES", "NivelIngreso")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Veces que ingresï¿½: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
         
         ElseIf CByte(GetVar(CharFile, "FACCIONES", "rExReal")) = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Fue ejército real", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Fue ejï¿½rcito real", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Veces que ingresï¿½: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
         
         ElseIf CByte(GetVar(CharFile, "FACCIONES", "rExCaos")) = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Fue legión oscura", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Fue legiï¿½n oscura", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Veces que ingresï¿½: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
         End If
 
         
@@ -1518,7 +1518,7 @@ On Error GoTo ErrHandler
     If Npclist(NpcIndex).MaestroUser > 0 Then
         EsMascotaCiudadano = Not criminal(Npclist(NpcIndex).MaestroUser)
         If EsMascotaCiudadano Then
-            Call WriteConsoleMsg(Npclist(NpcIndex).MaestroUser, "¡¡" & UserList(UserIndex).Name & " esta atacando tu mascota!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(Npclist(NpcIndex).MaestroUser, "ï¿½ï¿½" & UserList(UserIndex).Name & " esta atacando tu mascota!!", FontTypeNames.FONTTYPE_INFO)
         End If
     End If
   
@@ -1545,7 +1545,7 @@ On Error GoTo ErrHandler
         If tUser > 0 Then
             ' Received trade petition.
             If .flags.TargetUser > 0 Then
-                Call WriteConsoleMsg(.flags.TargetUser, .Name & " ha cancelado la operación.", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(.flags.TargetUser, .Name & " ha cancelado la operaciï¿½n.", FontTypeNames.FONTTYPE_TALK)
                 Call FinComerciarUsu(.flags.TargetUser, True)
             End If
             
@@ -1557,7 +1557,7 @@ On Error GoTo ErrHandler
             End If
         ' Not accepted yet.
         ElseIf .flags.nCommerceSourceUser > 0 Then
-            Call WriteConsoleMsg(.flags.nCommerceSourceUser, .Name & " ha cancelado la operación.", _
+            Call WriteConsoleMsg(.flags.nCommerceSourceUser, .Name & " ha cancelado la operaciï¿½n.", _
                                  FontTypeNames.FONTTYPE_TALK)
             Call FinComerciarUsu(.flags.nCommerceSourceUser)
         End If
@@ -1577,7 +1577,7 @@ Sub NPCAtacado(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 'Last Modification: 02/04/2010
 '24/01/2007 -> Pablo (ToxicWaste): Agrego para que se actualize el tag si corresponde.
 '24/07/2007 -> Pablo (ToxicWaste): Guardar primero que ataca NPC y el que atacas ahora.
-'06/28/2008 -> NicoNZ: Los elementales al atacarlos por su amo no se paran más al lado de él sin hacer nada.
+'06/28/2008 -> NicoNZ: Los elementales al atacarlos por su amo no se paran mï¿½s al lado de ï¿½l sin hacer nada.
 '02/04/2010: ZaMa: Un ciuda no se vuelve mas criminal al atacar un npc no hostil.
 '**********************************************
 On Error GoTo ErrHandler
@@ -1659,7 +1659,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NPCAtacado de Modulo_UsUaRiOs.bas")
 End Sub
 
-Public Function PuedeApuñalar(ByVal UserIndex As Integer) As Boolean
+Public Function PuedeApuï¿½alar(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/08/2012
@@ -1672,13 +1672,13 @@ On Error GoTo ErrHandler
     WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
         
     If WeaponIndex > 0 Then
-        PuedeApuñalar = (ObjData(WeaponIndex).Apuñala = 1)
+        PuedeApuï¿½alar = (ObjData(WeaponIndex).Apuï¿½ala = 1)
     End If
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeApuñalar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeApuï¿½alar de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function PuedeAcuchillar(ByVal UserIndex As Integer) As Boolean
@@ -1732,15 +1732,15 @@ On Error GoTo ErrHandler
                 
                 'IglorioN: Added new profession skill exp constants. TODO: Rework sub to avoid mixing up with regular skills
                 If Acerto Then
-                    .ExpSkills(skill) = .ExpSkills(skill) + IIf(ProfessionIndex > 0, Professions(ProfessionIndex).SkillExpSuccess, ConstantesBalance.ExpAciertoSkill)
+                    .ExpSkills(skill) = .ExpSkills(skill) + (IIf(ProfessionIndex > 0, Professions(ProfessionIndex).SkillExpSuccess, ConstantesBalance.ExpAciertoSkill) * ConstantesBalance.ModTrainingExpMultiplier)
                 Else
-                    .ExpSkills(skill) = .ExpSkills(skill) + IIf(ProfessionIndex > 0, Professions(ProfessionIndex).SkillExpFailure, ConstantesBalance.ExpFalloSkill)
+                    .ExpSkills(skill) = .ExpSkills(skill) + (IIf(ProfessionIndex > 0, Professions(ProfessionIndex).SkillExpFailure, ConstantesBalance.ExpFalloSkill) * ConstantesBalance.ModTrainingExpMultiplier)
                 End If
                 
                 If .ExpSkills(skill) >= .EluSkills(skill) Then
                     Call AddNaturalSkills(UserIndex, skill, 1)
                     
-                    Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(skill) & _
+                    Call WriteConsoleMsg(UserIndex, "ï¿½Has mejorado tu skill " & SkillsNames(skill) & _
                                        " en un punto! Ahora tienes " & GetSkills(UserIndex, skill) & " pts.", _
                                        FontTypeNames.FONTTYPE_INFO, eMessageType.info)
                     
@@ -2012,7 +2012,7 @@ On Error GoTo ErrorHandler
         MapaTelep = MapInfo(mapa).OnDeathGoTo.Map
         
         If MapaTelep <> 0 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡¡Tu estado no te permite permanecer en el mapa!!!", FontTypeNames.FONTTYPE_INFOBOLD)
+            Call WriteConsoleMsg(UserIndex, "ï¿½ï¿½ï¿½Tu estado no te permite permanecer en el mapa!!!", FontTypeNames.FONTTYPE_INFOBOLD)
             Call WarpUserChar(UserIndex, MapaTelep, MapInfo(mapa).OnDeathGoTo.X, _
                 MapInfo(mapa).OnDeathGoTo.Y, True, True)
         End If
@@ -2021,7 +2021,7 @@ On Error GoTo ErrorHandler
 Exit Sub
 
 ErrorHandler:
-    Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripción: " & Err.Description)
+    Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripciï¿½n: " & Err.Description)
 End Sub
 
 Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer)
@@ -2030,7 +2030,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 'Last Modification: 26/02/15
 '13/07/2010: ZaMa - Los matados en estado atacable ya no suman frag.
 '25/01/2011: ZaMa - Now frags are stored in quest stats.
-'24/02/14: Mithrandir - Agregé para contar los frags en desafio
+'24/02/14: Mithrandir - Agregï¿½ para contar los frags en desafio
 '31/01/15: D'Artagnan - Update database fields.
 '26/02/15: D'Artagnan - Fixed runtime error 6 overflow.
 '***************************************************
@@ -2126,7 +2126,7 @@ On Error GoTo ErrHandler:
             .Stats.PlayerPoints = AttackerPoints + Points
             UserList(VictimIndex).Stats.PlayerPoints = VictimPoints - Points
             
-            Call WriteConsoleMsg(AttackerIndex, "¡Has ganado " & Points & " puntos de jugador!", _
+            Call WriteConsoleMsg(AttackerIndex, "ï¿½Has ganado " & Points & " puntos de jugador!", _
                                  FontTypeNames.FONTTYPE_FIGHT)
             Call WriteConsoleMsg(VictimIndex, "Has perdido " & Points & " puntos de jugador.", _
                                  FontTypeNames.FONTTYPE_FIGHT)
@@ -2309,7 +2309,7 @@ On Error GoTo ErrHandler
                 'NO PASA NADA PORQUE NO ENTRO A UN DUNGEON.
             ElseIf previousMap And Not nextMap Then '139 => 140 (139 es superficial, 140 no. Por lo tanto 139 es el ultimo mapa superficial)
                 .flags.lastMap = .Pos.Map
-            ElseIf Not previousMap And nextMap Then '140 => 139 (140 es no es superficial, 139 si. Por lo tanto, el último mapa es 0 ya que no esta en un dungeon)
+            ElseIf Not previousMap And nextMap Then '140 => 139 (140 es no es superficial, 139 si. Por lo tanto, el ï¿½ltimo mapa es 0 ya que no esta en un dungeon)
                 .flags.lastMap = 0
             ElseIf Not previousMap And Not nextMap Then '140 => 141 (Ninguno es superficial, el ultimo mapa es el mismo de antes)
                 .flags.lastMap = .flags.lastMap
@@ -2514,7 +2514,7 @@ On Error GoTo ErrHandler
                 index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
                 UserList(UserIndex).TammedPets(I).NpcIndex = index
     
-                ' Nos aseguramos de que conserve el hp, si estaba dañado
+                ' Nos aseguramos de que conserve el hp, si estaba daï¿½ado
                 If (UserList(UserIndex).TammedPets(I).RemainingLife <> 0) Then
                     Npclist(index).Stats.MinHp = UserList(UserIndex).TammedPets(I).RemainingLife
                 End If
@@ -2531,11 +2531,11 @@ On Error GoTo ErrHandler
     End If
     
     If Not canWarp Then
-        Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. ï¿½stas te esperarï¿½n afuera.", FontTypeNames.FONTTYPE_INFO)
     End If
                         'evito que escriba 2 mensajes
     If Not canSummon And canWarp Then
-        Call WriteConsoleMsg(UserIndex, "No se permiten invocar mascotas en esta zona. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No se permiten invocar mascotas en esta zona. ï¿½stas te esperarï¿½n afuera.", FontTypeNames.FONTTYPE_INFO)
     End If
     UserList(UserIndex).PetAliveCount = NroPets
 
@@ -2563,7 +2563,7 @@ On Error GoTo ErrHandler
         
         ' Check for required items
         If (.Invent.AnilloEqpObjIndex <> FlautaElfica) Then
-            Call WriteConsoleMsg(UserIndex, "Necesitas una flauta élfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Necesitas una flauta ï¿½lfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
@@ -2608,7 +2608,7 @@ On Error GoTo ErrHandler
         
         ' validate if maps allows to invoke pets
         If MapInfo(.Pos.Map).InvocarSinEfecto Then
-            Call WriteConsoleMsg(UserIndex, "¡Revivir mascotas no está permitido aquí! Retirate del mapa si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "ï¿½Revivir mascotas no estï¿½ permitido aquï¿½! Retirate del mapa si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
  
@@ -2656,7 +2656,7 @@ On Error GoTo ErrHandler
         '    .MascotasType(.SelectedPet) = Npclist(NpcIndex).Numero
         '    '.NroMascotas = .NroMascotas
         '
-        '    Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+        '    Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. ï¿½stas te esperarï¿½n afuera.", FontTypeNames.FONTTYPE_INFO)
         'End If
         
         ' We need to add skill exp after reviving the pet.
@@ -2726,7 +2726,7 @@ On Error GoTo ErrHandler
         .TammedPets(PetIndex).NpcIndex = NpcIndex
 
         With Npclist(NpcIndex)
-            ' Nos aseguramos de que conserve el hp, si estaba dañado
+            ' Nos aseguramos de que conserve el hp, si estaba daï¿½ado
             If UserList(UserIndex).TammedPets(PetIndex).RemainingLife <> 0 Then
                 .Stats.MinHp = UserList(UserIndex).TammedPets(PetIndex).RemainingLife
             End If
@@ -2784,7 +2784,7 @@ On Error GoTo ErrHandler
                         If .clase = eClass.Thief Then
                             ' Pierde la apariencia de fragata fantasmal
                             Call ToggleBoatBody(UserIndex)
-                            Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "ï¿½Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, _
                                                 ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
                             HiddenPirat = True
@@ -2829,7 +2829,7 @@ On Error GoTo ErrHandler
                 Call EndTravel(UserIndex, True)
             End If
             
-            Call WriteConsoleMsg(UserIndex, "Cerrando...Se cerrará el juego en " & .Counters.Salir & " segundos...", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Cerrando...Se cerrarï¿½ el juego en " & .Counters.Salir & " segundos...", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
   
@@ -2846,7 +2846,7 @@ End Sub
 
 Public Sub CancelExit(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan Martï¿½n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/02/08
 '
 '***************************************************
@@ -2882,10 +2882,10 @@ On Error GoTo ErrHandler
     If FileExist(CharPath & Nombre & ".chr", vbArchive) = False Then
         Call WriteConsoleMsg(sendIndex, "Pj Inexistente", FontTypeNames.FONTTYPE_INFO)
     Else
-        Call WriteConsoleMsg(sendIndex, "Estadísticas de: " & Nombre, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Estadï¿½sticas de: " & Nombre, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Nivel: " & GetVar(CharPath & Nombre & ".chr", "stats", "elv") & "  EXP: " & GetVar(CharPath & Nombre & ".chr", "stats", "Exp") & "/" & GetVar(CharPath & Nombre & ".chr", "stats", "elu"), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Energía: " & GetVar(CharPath & Nombre & ".chr", "stats", "minsta") & "/" & GetVar(CharPath & Nombre & ".chr", "stats", "maxSta"), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Salud: " & GetVar(CharPath & Nombre & ".chr", "stats", "MinHP") & "/" & GetVar(CharPath & Nombre & ".chr", "Stats", "MaxHP") & "  Maná: " & GetVar(CharPath & Nombre & ".chr", "Stats", "MinMAN") & "/" & GetVar(CharPath & Nombre & ".chr", "Stats", "MaxMAN"), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Energï¿½a: " & GetVar(CharPath & Nombre & ".chr", "stats", "minsta") & "/" & GetVar(CharPath & Nombre & ".chr", "stats", "maxSta"), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Salud: " & GetVar(CharPath & Nombre & ".chr", "stats", "MinHP") & "/" & GetVar(CharPath & Nombre & ".chr", "Stats", "MaxHP") & "  Manï¿½: " & GetVar(CharPath & Nombre & ".chr", "Stats", "MinMAN") & "/" & GetVar(CharPath & Nombre & ".chr", "Stats", "MaxMAN"), FontTypeNames.FONTTYPE_INFO)
         
         Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & GetVar(CharPath & Nombre & ".chr", "stats", "MaxHIT"), FontTypeNames.FONTTYPE_INFO)
         
@@ -2895,7 +2895,7 @@ On Error GoTo ErrHandler
         Dim TempSecs As Long
         Dim TempStr As String
         TempSecs = GetVar(CharPath & Nombre & ".chr", "INIT", "UpTime")
-        TempStr = (TempSecs \ 86400) & " Días, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
+        TempStr = (TempSecs \ 86400) & " Dï¿½as, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
         Call WriteConsoleMsg(sendIndex, "Tiempo Logeado: " & TempStr, FontTypeNames.FONTTYPE_INFO)
 #End If
     
@@ -3004,7 +3004,7 @@ End Sub
 
 Public Function BodyIsBoat(ByVal body As Integer) As Boolean
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan Martï¿½n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 10/07/2008
 'Checks if a given body index is a boat
 '**************************************************************
@@ -3137,7 +3137,7 @@ Public Sub PerdioNpc(ByVal UserIndex As Integer, Optional ByVal CheckPets As Boo
 'Author: ZaMa
 'Last Modify Date: 11/07/2010 (ZaMa)
 'The user loses his owned npc
-'18/01/2010: ZaMa - Las mascotas dejan de atacar al npc que se perdió.
+'18/01/2010: ZaMa - Las mascotas dejan de atacar al npc que se perdiï¿½.
 '11/07/2010: ZaMa - Coloco el indice correcto de las mascotas y ahora siguen al amo si existen.
 '13/07/2010: ZaMa - Ahora solo dejan de atacar las mascotas si estan atacando al npc que pierde su amo.
 '**************************************************************
@@ -3229,7 +3229,7 @@ On Error GoTo ErrHandler
         ' Pierde el npc anterior
         If .flags.OwnedNpc > 0 Then Npclist(.flags.OwnedNpc).Owner = 0
         
-        ' Si tenia otro dueño, lo perdio aca
+        ' Si tenia otro dueï¿½o, lo perdio aca
         Npclist(NpcIndex).Owner = UserIndex
         .flags.OwnedNpc = NpcIndex
     End With
@@ -3530,7 +3530,7 @@ On Error GoTo ErrHandler
             If StealingNpc Then
                 ' Puede atacar el mismo npc que ya estaba robando, pero no una nuevo.
                 If AtacablePor <> OwnerIndex Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes atacar otra criatura con dueño hasta que haya terminado tu castigo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No puedes atacar otra criatura con dueï¿½o hasta que haya terminado tu castigo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
             ' Esta atacando a alguien en estado atacable => Se renueva el timer de atacable
@@ -3575,9 +3575,9 @@ On Error GoTo ErrHandler
     If UserList(UserIndex).Hogar <> newHome Then
         UserList(UserIndex).Hogar = newHome
     
-        Call WriteChatOverHead(UserIndex, "¡¡¡Bienvenido a nuestra humilde comunidad, este es ahora tu nuevo hogar!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
+        Call WriteChatOverHead(UserIndex, "ï¿½ï¿½ï¿½Bienvenido a nuestra humilde comunidad, este es ahora tu nuevo hogar!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
     Else
-        Call WriteChatOverHead(UserIndex, "¡¡¡Ya eres miembro de nuestra humilde comunidad!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
+        Call WriteChatOverHead(UserIndex, "ï¿½ï¿½ï¿½Ya eres miembro de nuestra humilde comunidad!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
     End If
 
   
@@ -3638,7 +3638,7 @@ On Error GoTo ErrHandler
             .flags.Navegando = 0
             
             Call WriteNavigateChange(UserIndex, False)
-            'Le sacamos el navegando, pero no le mostramos a los demás porque va a ser sumoneado hasta ulla.
+            'Le sacamos el navegando, pero no le mostramos a los demï¿½s porque va a ser sumoneado hasta ulla.
         End If
         
         tX = Ciudades(.Hogar).X
@@ -3790,7 +3790,7 @@ On Error GoTo ErrHandler
     With UserList(nUserIndex)
         'Dead people can't commerce.
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(nUserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(nUserIndex, "ï¿½ï¿½Estï¿½s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         ' Cancel previous opertaion.
         ElseIf isTradingWithUser(nUserIndex) Then
@@ -3807,12 +3807,12 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(nUserIndex, _
                             IIf( _
                                 LenB(UserList(nTargetUserIndex).Name) > 0, _
-                                "Has cancelado la operación con " & UserList(nTargetUserIndex).Name & ".", _
-                                "Has cancelado la operación." _
+                                "Has cancelado la operaciï¿½n con " & UserList(nTargetUserIndex).Name & ".", _
+                                "Has cancelado la operaciï¿½n." _
                             ), _
                             FontTypeNames.FONTTYPE_TALK)
                                              
-                        Call WriteConsoleMsg(nTargetUserIndex, .Name & " ha cancelado la operación.", _
+                        Call WriteConsoleMsg(nTargetUserIndex, .Name & " ha cancelado la operaciï¿½n.", _
                                              FontTypeNames.FONTTYPE_TALK)
                         
                         ' Clean up both users.
@@ -3824,11 +3824,11 @@ On Error GoTo ErrHandler
             
         ' Can't commerce while sailing.
         ElseIf .flags.Navegando = 1 Then
-            Call WriteConsoleMsg(nUserIndex, "¡Estás navegando!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(nUserIndex, "ï¿½Estï¿½s navegando!", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         ' Already trading.
         ElseIf isTrading(nUserIndex) Then
-            Call WriteConsoleMsg(nUserIndex, "Ya estás comerciando.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(nUserIndex, "Ya estï¿½s comerciando.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
     End With

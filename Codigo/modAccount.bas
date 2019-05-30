@@ -90,7 +90,6 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
 '***************************************************
 On Error GoTo ErrHandler
   
-     
     ' Valid info?
     Dim sError As String
     
@@ -98,6 +97,8 @@ On Error GoTo ErrHandler
     ' Validate if the ProxySender is connected
     If frmMain.sckProxySender.State <> sckConnected Then
         Call Protocol.WriteErrorMsg(UserIndex, "No se puede crear una cuenta en este momento, intentelo nuevamente más tarde.", False)
+        Call FlushBuffer(UserIndex)
+        Call CloseSocket(UserIndex)
         Exit Function
     End If
 #End If
@@ -118,16 +119,20 @@ On Error GoTo ErrHandler
 #End If
     
     If SaveAccountInfoDB(accountId, sName, sEmail, sPassword, sPregunta, sRespuesta, defaultActivationStatus) Then
-        ' Get an active session and set the accountid and sessionid.
-        UserList(UserIndex).accountId = accountId
-        UserList(UserIndex).nSessionId = SessionAppend(vbNullString, accountId, sName, "", "", "")
-        
+    
 #If USE_MQ Then
     'Send the confirmation email
     Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, accountId, sPassword))
+#Else
+    ' Get an active session and set the accountid and sessionid.
+    ' Sessions should only be created if the user is accessing the Account Screen after login in.
+    UserList(UserIndex).accountId = accountId
+    UserList(UserIndex).nSessionId = SessionAppend(vbNullString, accountId, sName, "", "", "")
 #End If
 
     Else
+        Call Protocol.WriteErrorMsg(UserIndex, "No se pudo crear la cuenta. Intente nuevamente más tarde.", False)
+        Call CloseSocket(UserIndex)
         Exit Function
     End If
 
@@ -139,6 +144,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CreateAccount de modAccount.bas")
 End Function
+
  Public Function RecoverAccount(ByVal UserIndex As Integer, ByVal accountId As Integer, ByVal sName As String, _
      ByVal sEmail As String) As Boolean
 

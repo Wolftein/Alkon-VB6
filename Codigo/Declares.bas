@@ -2816,6 +2816,9 @@ Public Type tConstantesBalance
     ModDefSegJerarquia As Single
     MinCrearPartyLevel As Byte
     IntMoveAttack As Integer
+    ModGoldMultiplier As Double
+    ModExpMultiplier As Double
+    ModTrainingExpMultiplier As Double
 End Type
 
 Public ConstantesBalance As tConstantesBalance
