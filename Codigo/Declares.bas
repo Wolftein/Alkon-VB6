@@ -1886,7 +1886,7 @@ Public Type User
     Amigo() As tFriend
     ProfileName As String
     
-    AccountName As String
+    accountName As String
     accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
@@ -2771,6 +2771,7 @@ Public Type tConstantesBalance
     IntMoveAttack As Integer
     ModGoldMultiplier As Double
     ModExpMultiplier As Double
+    ModTrainingExpMultiplier As Double
 End Type
 
 Public ConstantesBalance As tConstantesBalance

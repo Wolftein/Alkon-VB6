@@ -896,10 +896,12 @@ On Error GoTo ErrHandler
         
         .ModExpMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModExpMultiplier"))
         .ModGoldMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModGoldMultiplier"))
+        .ModTrainingExpMultiplier = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModTrainingExpMultiplier"))
         
         ' Set the default values.
         If .ModExpMultiplier <= 0 Then .ModExpMultiplier = 1
         If .ModGoldMultiplier <= 0 Then .ModGoldMultiplier = 1
+        If .ModTrainingExpMultiplier <= 0 Then .ModTrainingExpMultiplier = 1
         
     End With
     
