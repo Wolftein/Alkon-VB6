@@ -1087,8 +1087,11 @@ On Error GoTo ErrHandler
         With Professions(index)
             .Name = Leer.GetValue("Profession" & index, "Name")
             .Enabled = Val(Leer.GetValue("Profession" & index, "Enabled"))
+            .SkillNumber = Val(Leer.GetValue("Profession" & index, "SkillNumber"))
             .SkillExpSuccess = Val(Leer.GetValue("Profession" & index, "SkillExpSuccess"))
             .SkillExpFailure = Val(Leer.GetValue("Profession" & index, "SkillExpFailure"))
+            .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & index, "RequiredStaminaWorker"))
+            .RequiredStaminaOther = Val(Leer.GetValue("Profession" & index, "RequiredStaminaOther"))
             .MaxDistanceFromObjective = Val(Leer.GetValue("Profession" & index, "MaxDistanceFromObjective"))
         End With
         

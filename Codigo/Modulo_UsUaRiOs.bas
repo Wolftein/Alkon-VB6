@@ -1709,12 +1709,13 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeAcuchillar de Modulo_UsUaRiOs.bas")
 End Function
 
-Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean, Optional ByVal ProfessionIndex As Byte = 0)
+Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean, Optional ByVal Exp As Byte = 0)
 '*************************************************
 'Author: Unknown
 'Last modified: 26/04/2015
 '11/19/2009: Pato - Implement the new system to train the skills.
 '26/04/2015: D'Artagnan - Experience bonus removed.
+'30/05/2019: IglorioN - Added Exp parameter to use it when coming from new resource system that does not depend on constants.
 '*************************************************
 On Error GoTo ErrHandler
   
@@ -1732,9 +1733,11 @@ On Error GoTo ErrHandler
                 
                 'IglorioN: Added new profession skill exp constants. TODO: Rework sub to avoid mixing up with regular skills
                 If Acerto Then
-                    .ExpSkills(skill) = .ExpSkills(skill) + (IIf(ProfessionIndex > 0, Professions(ProfessionIndex).SkillExpSuccess, ConstantesBalance.ExpAciertoSkill) * ConstantesBalance.ModTrainingExpMultiplier)
+                    If Exp = 0 Then Exp = ConstantesBalance.ExpAciertoSkill
+                    .ExpSkills(skill) = .ExpSkills(skill) + (Exp * ConstantesBalance.ModTrainingExpMultiplier)
                 Else
-                    .ExpSkills(skill) = .ExpSkills(skill) + (IIf(ProfessionIndex > 0, Professions(ProfessionIndex).SkillExpFailure, ConstantesBalance.ExpFalloSkill) * ConstantesBalance.ModTrainingExpMultiplier)
+                    If Exp = 0 Then Exp = ConstantesBalance.ExpFalloSkill
+                    .ExpSkills(skill) = .ExpSkills(skill) + (Exp * ConstantesBalance.ModTrainingExpMultiplier)
                 End If
                 
                 If .ExpSkills(skill) >= .EluSkills(skill) Then

@@ -1016,9 +1016,12 @@ End Type
 Public Type tProfession
     Name As String
     Enabled As Boolean
+    SkillNumber As Byte
     SkillExpSuccess As Byte
     SkillExpFailure As Byte
     MaxDistanceFromObjective As Byte
+    RequiredStaminaWorker As Byte
+    RequiredStaminaOther As Byte
 End Type
 
 'Recursos

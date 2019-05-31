@@ -1452,7 +1452,7 @@ On Error GoTo ErrHandler
                 Call UpdateUserInv(False, UserIndex, Slot)
                 Call WriteUpdateGold(UserIndex)
                 
-            Case eOBJType.otWeapon
+            Case eOBJType.otWeapon, eOBJType.otTool
                 If .flags.Muerto = 1 Then
                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
@@ -1490,6 +1490,17 @@ On Error GoTo ErrHandler
                             .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                     End If
                 Else
+                    'IglorioN 31/05/2019
+                    'For tools, the skill number is found on tool's profession.
+                    'This will replace the logic below.
+                    If Obj.OBJType = eOBJType.otTool Then
+                        If .Invent.WeaponEqpObjIndex = ObjIndex Then
+                            Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, Professions(Obj.ProfessionType).SkillNumber)
+                        Else
+                             Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                        End If
+                        Exit Sub
+                    End If
                     
                     Select Case ObjIndex
                     
@@ -1502,14 +1513,14 @@ On Error GoTo ErrHandler
                                  Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case ConstantesItems.HachaLeñador, ConstantesItems.HachaLeñaElfica, ConstantesItems.HachaLeñadorNW
+                        'Case ConstantesItems.HachaLeñador, ConstantesItems.HachaLeñaElfica, ConstantesItems.HachaLeñadorNW
                             
                             ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
-                                Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Talar)
-                            Else
-                                Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
-                            End If
+                        '    If .Invent.WeaponEqpObjIndex = ObjIndex Then
+                        '        Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Talar)
+                       '     Else
+                        '        Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
+                       '     End If
                             
                         Case ConstantesItems.PiqueteMinero, ConstantesItems.PiqueteMineroNW
                         

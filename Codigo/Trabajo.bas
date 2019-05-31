@@ -1990,19 +1990,20 @@ Public Sub DoTalar(ByVal UserIndex As Integer, ByRef Pos As WorldPos, ByRef Prof
 On Error GoTo ErrHandler
 
 Dim ModClass, Probability As Double
-Dim ObjIndex, res, skill, MinQty, MaxQty As Integer
+Dim ObjIndex, res, skill, MinQty, MaxQty, SkillNumber As Integer
 Dim HasExtracted As Boolean
 
 HasExtracted = False
 
 With UserList(UserIndex)
     If .clase = eClass.Worker Then
-        Call QuitarSta(UserIndex, ConstantesTrabajo.EsfuerzoTalarLeñador)
+        Call QuitarSta(UserIndex, Professions(ProfessionIndex).RequiredStaminaWorker)
     Else
-        Call QuitarSta(UserIndex, ConstantesTrabajo.EsfuerzoTalarGeneral)
+        Call QuitarSta(UserIndex, Professions(ProfessionIndex).RequiredStaminaOther)
     End If
     
-    skill = GetSkills(UserIndex, eSkill.Talar)
+    SkillNumber = Professions(ProfessionIndex).SkillNumber
+    skill = GetSkills(UserIndex, SkillNumber)
     
     'Old Formula
     'Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
@@ -2063,7 +2064,7 @@ With UserList(UserIndex)
     
     If HasExtracted Then
         'Verify if exp is gained with each sub resource or the total extraction
-        Call SubirSkill(UserIndex, eSkill.Talar, True)
+        Call SubirSkill(UserIndex, SkillNumber, True, Professions(ProfessionIndex).SkillExpSuccess)
         Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
     Else
         '[CDT 17-02-2004]
@@ -2072,7 +2073,7 @@ With UserList(UserIndex)
             .flags.UltimoMensaje = 8
         End If
         '[/CDT]
-        Call SubirSkill(UserIndex, eSkill.Talar, False)
+        Call SubirSkill(UserIndex, SkillNumber, False, Professions(ProfessionIndex).SkillExpFailure)
     End If
     
     If Not criminal(UserIndex) Or .flags.Seguro = False Then
@@ -2956,7 +2957,10 @@ On Error GoTo ErrHandler
         
             'Sends state server message to respawn this tree after the respawn time
             Call SendResourceToSpawn(Pos)
-            
+                            
+            'Play WAV
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(.ObjIndex).SoundNumber, Pos.X, Pos.Y))
+                
             'Empty slot
             .ObjIndex = ObjData(.ObjIndex).DepletedGrhIndex
             .PendingQty = 0
@@ -2976,10 +2980,7 @@ On Error GoTo ErrHandler
                 Else
                     Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
                 End If
-                
-                'Play WAV
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(.ObjIndex).SoundNumber, Pos.X, Pos.Y))
-                
+
             End If
     
         End If
