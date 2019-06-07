@@ -1483,7 +1483,12 @@ On Error Resume Next
 
     Dim Mode As Long
     Mode = IIf(GameConfig.Graphics.bUseVerticalSync, MODE_SYNCHRONISED, 0) Or IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
-    Call wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, Mode, frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
+    
+    If (wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, Mode, frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)) = False Then
+        MsgBox "No se pudo encontrar d3d9.dll. Esto puede deberse a que tu sistema operativo no es compatible, o que tu versión de {inserte paquete aqui} no está correctamente instalada o actualizada." _
+               & "Ingresa al siguiente link para más información: {link a la wiki explicando eso}"
+        End
+    End If
 
     ' TEMPORALLY (New lib's version will remove all of this)
     
