@@ -3804,8 +3804,6 @@ On Error GoTo ErrHandler
                 Pos.Y = Y
                 Pos.Map = .Pos.Map
 
-                'Iglorion: TODO: Repensar lï¿½gica para contemplar las propiedades nuevas
-                'ï¿½Hay un arbol normal donde clickeo?
                 'If ObjData(DummyInt).OBJType = eOBJType.otResource And Professions().Name = "Tala" Then
                 '    If WeaponIndex = ConstantesItems.HachaLeñador Or WeaponIndex = ConstantesItems.HachaLeñadorNW Then
                         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))

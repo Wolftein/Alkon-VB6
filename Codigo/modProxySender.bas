@@ -241,9 +241,9 @@ On Error GoTo ErrHandler:
         ValidSlotFound = False
 
         While (ValidSlotFound = False)
-            TreeToReplace = RandomNumber(1, UBound(MapInfo(Map).Resources))
-            X = MapInfo(Map).Resources(TreeToReplace).X
-            Y = MapInfo(Map).Resources(TreeToReplace).Y
+            TreeToReplace = RandomNumber(1, UBound(MapInfo(Map).EmptyResources))
+            X = MapInfo(Map).EmptyResources(TreeToReplace).X
+            Y = MapInfo(Map).EmptyResources(TreeToReplace).Y
             If X <> tX Or Y <> tY Or MapInfo(Map).EmptyResourcesQty = 1 Then
                 ValidSlotFound = True
             End If
@@ -270,23 +270,23 @@ On Error GoTo ErrHandler:
             .EmptyResourcesQty = .EmptyResourcesQty - 1
         
             If .EmptyResourcesQty = 0 Then
-                Erase MapInfo(Map).Resources
+                Erase MapInfo(Map).EmptyResources
             Else
                 ReDim tempArray(1 To .EmptyResourcesQty) As WorldPos
                 
                 tempIndex = 1
-                For ind = 1 To UBound(.Resources)
-                    If .Resources(ind).X <> X Or .Resources(ind).Y <> Y Then
-                        tempArray(tempIndex).X = .Resources(ind).X
-                        tempArray(tempIndex).Y = .Resources(ind).Y
+                For ind = 1 To UBound(.EmptyResources)
+                    If .EmptyResources(ind).X <> X Or .EmptyResources(ind).Y <> Y Then
+                        tempArray(tempIndex).X = .EmptyResources(ind).X
+                        tempArray(tempIndex).Y = .EmptyResources(ind).Y
                         tempIndex = tempIndex + 1
                     End If
                 Next ind
                 
-                ReDim .Resources(1 To .EmptyResourcesQty) As WorldPos
+                ReDim .EmptyResources(1 To .EmptyResourcesQty) As WorldPos
                 For ind = 1 To UBound(tempArray)
-                    .Resources(ind).X = tempArray(ind).X
-                    .Resources(ind).Y = tempArray(ind).Y
+                    .EmptyResources(ind).X = tempArray(ind).X
+                    .EmptyResources(ind).Y = tempArray(ind).Y
                 Next ind
                 
             End If

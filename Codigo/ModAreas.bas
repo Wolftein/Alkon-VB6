@@ -309,13 +309,15 @@ On Error GoTo ErrHandler
         Next X
         
         
-        'Test
+        'IglorioN 2019-06-06: Changes in areas to render resources whenever they are in range according to big size trees.
         Dim I As Integer
         For I = 1 To UBound(MapInfo(Map).Resources)
             X = MapInfo(Map).Resources(I).X
             Y = MapInfo(Map).Resources(I).Y
             TempInt = MapData(Map, X, Y).ObjInfo.ObjIndex
-            Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y, ObjData(TempInt).Luminous, ObjData(TempInt).LightOffsetX, ObjData(TempInt).LightOffsetY, ObjData(TempInt).LightSize)
+            If Abs(.Pos.Y - Y) < 30 And Abs(.Pos.X - X) < 30 Then
+                Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y, ObjData(TempInt).Luminous, ObjData(TempInt).LightOffsetX, ObjData(TempInt).LightOffsetY, ObjData(TempInt).LightSize)
+            End If
         Next I
         
         'Precalculados :P

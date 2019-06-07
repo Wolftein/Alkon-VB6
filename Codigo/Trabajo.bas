@@ -2969,9 +2969,9 @@ On Error GoTo ErrHandler
             'Add the empty slot to map empty resources array
             MapInfo(Pos.Map).EmptyResourcesQty = MapInfo(Pos.Map).EmptyResourcesQty + 1
             
-            ReDim Preserve MapInfo(Pos.Map).Resources(1 To MapInfo(Pos.Map).EmptyResourcesQty)
-            MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyResourcesQty).X = Pos.X
-            MapInfo(Pos.Map).Resources(MapInfo(Pos.Map).EmptyResourcesQty).Y = Pos.Y
+            ReDim Preserve MapInfo(Pos.Map).EmptyResources(1 To MapInfo(Pos.Map).EmptyResourcesQty)
+            MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).X = Pos.X
+            MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).Y = Pos.Y
             
             'Refresh
             If .ObjIndex > 0 Then
