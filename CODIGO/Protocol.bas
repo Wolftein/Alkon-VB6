@@ -1155,16 +1155,14 @@ On Error GoTo ErrHandler
 
 ErrHandler:
 
-    If (Err.Number = incomingData.NotEnoughDataErrCode) Then
-        Err.Clear
+    If (Err.Number <> incomingData.NotEnoughDataErrCode) Then
+        HandleIncomingData = (incomingData.length > 0)
         
-        HandleIncomingData = False
-        Exit Function
+        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en " & "HandleIncomingData: " & PacketID & " de Protocol.bas")
     End If
-        
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en " & "HandleIncomingData: " & PacketID & " de Protocol.bas")
-    'End
-  
+    
+    Err.Clear
+
 End Function
 Private Sub HandleStartPresentEffect()
 
