@@ -1928,7 +1928,7 @@ Public Type User
     Amigo() As tFriend
     ProfileName As String
     
-    accountName As String
+    AccountName As String
     accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer

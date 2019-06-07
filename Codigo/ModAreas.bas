@@ -497,19 +497,19 @@ Public Sub AgregarUser(ByVal UserIndex As Integer, ByVal Map As Integer, Optiona
 On Error GoTo ErrHandler
     Dim TempVal As Long
     Dim EsNuevo As Boolean
-    Dim I As Long
+    Dim i As Long
     
     If Not MapaValido(Map) Then Exit Sub
     
     EsNuevo = True
     
     'Prevent adding repeated users
-    For I = 1 To ConnGroups(Map).CountEntrys
-        If ConnGroups(Map).UserEntrys(I) = UserIndex Then
+    For i = 1 To ConnGroups(Map).CountEntrys
+        If ConnGroups(Map).UserEntrys(i) = UserIndex Then
             EsNuevo = False
             Exit For
         End If
-    Next I
+    Next i
     
     If EsNuevo Then
         'Update map and connection groups data

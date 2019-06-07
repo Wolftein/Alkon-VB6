@@ -3617,7 +3617,7 @@ On Error GoTo ErrHandler
                 
                 'If it's outside range log it and exit
                 If Abs(.Pos.X - X) > RANGO_VISION_X Or Abs(.Pos.Y - Y) > RANGO_VISION_Y Then
-                    Call LogCheating("Ataque fuera de rango de " & .Name & "(" & .Pos.Map & "/" & .Pos.X & "/" & .Pos.Y & ") ip: " & .ip & " a la Posición (" & .Pos.Map & "/" & X & "/" & Y & ")")
+                    Call LogCheating("Ataque fuera de rango de " & .Name & "(" & .Pos.Map & "/" & .Pos.X & "/" & .Pos.Y & ") ip: " & .ip & " a la posición (" & .Pos.Map & "/" & X & "/" & Y & ")")
                     Exit Sub
                 End If
                 
@@ -7917,7 +7917,7 @@ On Error GoTo ErrHandler
             Else
 
                 Dim userID As Long
-                userID = GetuserID(Name)
+                userID = GetUserID(Name)
                 
                 If userID <> 0 Then
                     Call SendUserPunishments(UserIndex, userID)
@@ -9141,7 +9141,7 @@ On Error GoTo ErrHandler
             If tUser <= 0 Then
 
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID <> 0 Then
 
@@ -9960,7 +9960,7 @@ On Error GoTo ErrHandler
                     Dim userID As Long
                     Dim punishment As tPunishmentType
                     
-                    userID = GetuserID(UserName)
+                    userID = GetUserID(UserName)
                     punishment = GetPunishmentEndDate(userID, PunishmentTypeId)
 
                     If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
@@ -10138,7 +10138,7 @@ On Error GoTo ErrHandler
                     End If
 
                     Dim userID As Long
-                    userID = GetuserID(UserName)
+                    userID = GetUserID(UserName)
                     
                     If userID <> 0 Then
                     
@@ -10277,7 +10277,7 @@ On Error GoTo ErrHandler
             Dim userID As Long
             
             If tUser <= 0 Then
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
             End If
             
             If tUser <= 0 And userID = 0 Then
@@ -13331,7 +13331,7 @@ On Error GoTo ErrHandler
             If tUser <= 0 Then
 
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 If userID <> 0 Then
                     Call WriteConsoleMsg(UserIndex, "Usuario offline, echando de los consejos.", FontTypeNames.FONTTYPE_INFO)
                     
@@ -13935,7 +13935,7 @@ On Error GoTo ErrHandler
             Else
 
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID <> 0 Then
                     Call ExpellUserFromFactionDB(userID, "CHAOS", .Name, "200")
@@ -14024,7 +14024,7 @@ On Error GoTo ErrHandler
 
             Else
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID <> 0 Then
                     Call ExpellUserFromFactionDB(userID, "ARMY", .Name, "200")
@@ -14169,7 +14169,7 @@ On Error GoTo ErrHandler
             Else
             
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID <> 0 Then
                     
@@ -14373,7 +14373,7 @@ On Error GoTo ErrHandler
                 Call LogGM(.Name, "/LASTIP " & UserName)
 
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID <> 0 Then
                     Call SendUserIps(UserIndex, userID, UserName)
@@ -15626,7 +15626,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "El Pj está online, debe salir para hacer el cambio.", FontTypeNames.FONTTYPE_WARNING)
                 Else
                     Dim userID As Long
-                    userID = GetuserID(UserName)
+                    userID = GetUserID(UserName)
                     
                     If userID = 0 Then
                         Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " es inexistente.", FontTypeNames.FONTTYPE_INFO)
@@ -15637,7 +15637,7 @@ On Error GoTo ErrHandler
                             Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " pertenece a un clan, debe salir del mismo con /salirclan para ser transferido.", FontTypeNames.FONTTYPE_INFO)
                         Else
                             Dim TempID As Long
-                            TempID = GetuserID(newName)
+                            TempID = GetUserID(newName)
                             
                             If TempID = 0 Then
                                 If BlacklistIsValidNickname(newName) Then
@@ -15714,7 +15714,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "usar /AEMAIL <pj>-<nuevomail>", FontTypeNames.FONTTYPE_INFO)
             Else
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID = 0 Then
                     Call WriteConsoleMsg(UserIndex, "No existe el personaje.", FontTypeNames.FONTTYPE_INFO)
@@ -16336,7 +16336,7 @@ On Error GoTo ErrHandler
             If tUser > 0 Then
                 userID = UserList(tUser).ID
             Else
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
             End If
             
             If userID <> 0 Then
@@ -16462,7 +16462,7 @@ On Error GoTo ErrHandler
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
             Dim userID As Long
-            userID = GetuserID(UserName)
+            userID = GetUserID(UserName)
             
             If userID <> 0 Then
                 mail = GetAccountData("EMAIL", GetAccountIDByuserID(userID))
@@ -21459,7 +21459,7 @@ On Error GoTo ErrHandler
             
             'Verificamos que exista el personaje
             Dim userID As Long
-            userID = GetuserID(UserName)
+            userID = GetUserID(UserName)
             
             If userID = 0 Then
                 Call WriteShowMessageBox(UserIndex, "El personaje no existe")
@@ -21912,7 +21912,7 @@ On Error GoTo ErrHandler
             If TargetIndex = 0 Then 'Offline
 
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID <> 0 Then
                     Call AddUserPrivateMsjDB(userID, message)
@@ -22048,7 +22048,7 @@ On Error GoTo ErrHandler
             If TargetIndex = 0 Then 'Offline
 
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID <> 0 Then
                     Call DeleteUserPrivateMsjDB(userID, MpIndex)
@@ -22119,7 +22119,7 @@ On Error GoTo ErrHandler
             If TargetIndex = 0 Then 'Offline
             
                 Dim userID As Long
-                userID = GetuserID(UserName)
+                userID = GetUserID(UserName)
                 
                 If userID <> 0 Then
                     Call SendUserMessagesDB(UserIndex, userID, UserName, MpIndex)
@@ -22982,7 +22982,7 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
     
-        Dim accountName As String
+        Dim AccountName As String
         Dim Password As String
         Dim sPreviousToken As String
         Dim clientMD5 As String
@@ -22992,7 +22992,7 @@ On Error GoTo ErrHandler
         'Remove packetID.
         Call buffer.ReadByte
         
-        accountName = buffer.ReadASCIIString()
+        AccountName = buffer.ReadASCIIString()
         Password = buffer.ReadASCIIStringFixed(32)
 
         sPreviousToken = buffer.ReadASCIIString()
@@ -23024,7 +23024,7 @@ On Error GoTo ErrHandler
         If Len(sPreviousToken) = 1 Then sPreviousToken = vbNullString
         
         If isValidData Then
-            If modAccount.connect(UserIndex, accountName, Password, sPreviousToken, , sClientTempCode) Then
+            If modAccount.connect(UserIndex, AccountName, Password, sPreviousToken, , sClientTempCode) Then
                 
             Else
                 Call FlushBuffer(UserIndex)
@@ -23087,7 +23087,7 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        Dim accountName As String
+        Dim AccountName As String
         Dim Password As String
         Dim Email As String
         Dim SecretQuestion As String
@@ -23097,7 +23097,7 @@ On Error GoTo ErrHandler
         'Remove packetID.
         Call buffer.ReadByte
         
-        accountName = buffer.ReadASCIIString()
+        AccountName = buffer.ReadASCIIString()
         Password = buffer.ReadASCIIStringFixed(32)
 
         Email = buffer.ReadASCIIString()
@@ -23115,13 +23115,13 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If modAccount.CreateAccount(UserIndex, accountName, Password, SecretQuestion, Answer, Email) Then
+        If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
             ' Send data and show the account form
             #If USE_MQ Then
                 Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrónico fue enviado a su casilla de correo. Por favor, complete el proceso de verificación antes de ingresar al juego.", True)
                 Call WriteCloseForm(UserIndex, "frmAccountCreate")
             #Else
-                Call modAccount.connect(UserIndex, accountName, Password, vbNullString, True, .ClientTempCode)
+                Call modAccount.connect(UserIndex, AccountName, Password, vbNullString, True, .ClientTempCode)
             #End If
         End If
          
@@ -23230,10 +23230,10 @@ On Error GoTo ErrHandler
     Dim RequestingQuestion As Boolean
     Dim sVersion As String
        
-    Dim accountName As String
+    Dim AccountName As String
     Dim Email As String
     Dim UserToken As String
-    accountName = buffer.ReadASCIIString()
+    AccountName = buffer.ReadASCIIString()
 #If USE_MQ Then
     Email = buffer.ReadASCIIString()
 #Else
@@ -23256,12 +23256,12 @@ On Error GoTo ErrHandler
     Dim accountEmail As String
     
 
-    accountId = GetAccountID(accountName, , accountEmail, sSecretQuestion, sSecretAnswer)
+    accountId = GetAccountID(AccountName, , accountEmail, sSecretQuestion, sSecretAnswer)
     If accountId <> 0 Then
         UserList(UserIndex).accountId = accountId
     
         'Call WriteAccountQuestion(UserIndex, sSecretQuestion)
-        UserList(UserIndex).accountName = accountName
+        UserList(UserIndex).AccountName = AccountName
         
     ' Invalid
     Else
@@ -23274,7 +23274,7 @@ On Error GoTo ErrHandler
     
     If Email = accountEmail Then
     'enviar a proxysender
-        If modAccount.RecoverAccount(UserIndex, accountId, accountName, Email) Then
+        If modAccount.RecoverAccount(UserIndex, accountId, AccountName, Email) Then
             Call WriteCloseForm(UserIndex, "frmAccountRecoverMQ")
             Call WriteErrorMsg(UserIndex, "Se ha enviado un mail a su casilla de correo, con los pasos para recuperar su contraseña.")
             Call FlushBuffer(UserIndex)
@@ -23301,7 +23301,7 @@ On Error GoTo ErrHandler
         Call UpdateAccountPassword(UserList(UserIndex).accountId, CStr(NewPass), False)
 
         Call WriteCloseForm(UserIndex, "frmAccountRecover")
-        Call WriteErrorMsg(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).accountName & " es: " & CStr(NewPass) & ".")
+        Call WriteErrorMsg(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
         Call FlushBuffer(UserIndex)
         Call TCP.CloseSocket(UserIndex)
        
@@ -23376,7 +23376,7 @@ On Error GoTo ErrHandler
         
         If AccountUpdateFromSession(UserIndex, sToken) Then
             ' Get account password.
-            Call GetAccountID(.accountName, sCurrentPassword)
+            Call GetAccountID(.AccountName, sCurrentPassword)
             
             ' Must match.
             If sCurrentPassword = sCurrentPasswordInput Then
@@ -25332,12 +25332,12 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If UCase(Name) = UCase(UserList(UserIndex).accountName) Then
+        If UCase(Name) = UCase(UserList(UserIndex).AccountName) Then
             Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
 
-        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).accountName, UserList(UserIndex).accountId) Then
+        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) Then
             Call WriteConsoleMsg(UserIndex, "El nombre de perfil ingresado es inválido o ya está siendo utilizado por otro usuario.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
