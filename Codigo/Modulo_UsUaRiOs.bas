@@ -1736,13 +1736,14 @@ On Error GoTo ErrHandler
                     .ExpSkills(skill) = .ExpSkills(skill) + (ConstantesBalance.ExpFalloSkill * ConstantesBalance.ModTrainingExpMultiplier)
                 End If
                 
-                While .ExpSkills(skill) >= .EluSkills(skill)
+                ' Let's exhaust all the exp and give all the appropiate skills to the user.
+                While .ExpSkills(skill) >= .EluSkills(skill) And NaturalSkillsAvailable(UserIndex, skill)
+                    
                     Call AddNaturalSkills(UserIndex, skill, 1)
                     
                     Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(skill) & _
                                        " en un punto! Ahora tienes " & GetSkills(UserIndex, skill) & " pts.", _
                                        FontTypeNames.FONTTYPE_INFO, eMessageType.info)
-                    
                     
                     ' If we raised the skill level, then check for the Passive skills
                     If skill = eSkill.Supervivencia Then
@@ -1751,9 +1752,6 @@ On Error GoTo ErrHandler
                     
                     Call CheckEluSkill(UserIndex, skill, False)
                 Wend
-                'If .ExpSkills(skill) >= .EluSkills(skill) Then
-                    
-                'End If
             End With
         End If
     End With
