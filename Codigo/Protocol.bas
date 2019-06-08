@@ -19342,6 +19342,7 @@ Public Sub WriteSendSkills(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
 
     Dim lSkill As Long
+    Dim Percentage As Integer
     
     With UserList(UserIndex)
         Call .outgoingData.WriteByte(ServerPacketID.SendSkills)
@@ -19352,7 +19353,11 @@ On Error GoTo ErrHandler
             Call .outgoingData.WriteByte(GetAssignedSkills(UserIndex, lSkill))
             
             If GetSkills(UserIndex, lSkill) < MAXSKILLPOINTS Then
-                Call .outgoingData.WriteByte(Int(.Stats.ExpSkills(lSkill) * 100 / .Stats.EluSkills(lSkill)))
+                Percentage = Int(.Stats.ExpSkills(lSkill) * 100 / .Stats.EluSkills(lSkill))
+                If Percentage > 100 Then Percentage = 100
+
+                Call .outgoingData.WriteByte(Percentage)
+
             Else
                 Call .outgoingData.WriteByte(0)
             End If

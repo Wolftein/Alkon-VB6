@@ -1736,7 +1736,7 @@ On Error GoTo ErrHandler
                     .ExpSkills(skill) = .ExpSkills(skill) + (ConstantesBalance.ExpFalloSkill * ConstantesBalance.ModTrainingExpMultiplier)
                 End If
                 
-                If .ExpSkills(skill) >= .EluSkills(skill) Then
+                While .ExpSkills(skill) >= .EluSkills(skill)
                     Call AddNaturalSkills(UserIndex, skill, 1)
                     
                     Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(skill) & _
@@ -1750,7 +1750,10 @@ On Error GoTo ErrHandler
                     End If
                     
                     Call CheckEluSkill(UserIndex, skill, False)
-                End If
+                Wend
+                'If .ExpSkills(skill) >= .EluSkills(skill) Then
+                    
+                'End If
             End With
         End If
     End With
