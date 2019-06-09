@@ -1485,8 +1485,8 @@ On Error Resume Next
     Mode = IIf(GameConfig.Graphics.bUseVerticalSync, MODE_SYNCHRONISED, 0) Or IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
     
     If (wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, Mode, frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)) = False Then
-        MsgBox "No se pudo encontrar d3d9.dll. Esto puede deberse a que tu sistema operativo no es compatible, o que tu versión de {inserte paquete aqui} no está correctamente instalada o actualizada." _
-               & "Ingresa al siguiente link para más información: {link a la wiki explicando eso}"
+        MsgBox "No se pudo encontrar d3d9.dll. Esto puede deberse a que tu sistema operativo no es compatible, o que alguna de las librerías no está correctamente instalada o actualizada." _
+               & "Contacta a Soporte para más información."
         End
     End If
 
