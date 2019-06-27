@@ -2346,7 +2346,7 @@ On Error GoTo ErrHandler
         
         'Prevent SpeedHack
         If .flags.TimesWalk >= 30 Then
-            TempTick = GetTickCount And &H7FFFFFFF
+            TempTick = GetTickCount()
             dummy = GetInterval(TempTick, .flags.StartWalk)
             
             ' 5800 is actually less than what would be needed in perfect conditions to take 30 steps
@@ -6419,7 +6419,7 @@ On Error GoTo ErrHandler
         
         'Barrin 3/10/03 Tiempo de inicio al meditar
         If .flags.Meditando Then
-            .Counters.tInicioMeditar = GetTickCount() And &H7FFFFFFF
+            .Counters.tInicioMeditar = GetTickCount()
             
             Call WriteConsoleMsg(UserIndex, "Te estás concentrando. En breve comenzarás a meditar.", FontTypeNames.FONTTYPE_INFO)
             .Char.Loops = INFINITE_LOOPS
@@ -7053,7 +7053,7 @@ On Error GoTo ErrHandler
     Dim UpTimeStr As String
     
     'Get total time in seconds
-    Time = GetInterval((GetTickCount() And &H7FFFFFFF), tInicioServer) \ 1000
+    Time = GetInterval(GetTickCount(), tInicioServer) \ 1000
     
     'Get times in dd:hh:mm:ss format
     UpTimeStr = (Time Mod 60) & " segundos."
@@ -23875,7 +23875,7 @@ On Error GoTo ErrHandler:
             
             Call .WriteLong(transition.duration)
             Call .WriteLong(startFromTick)
-            'Call .WriteLong(GetTickCount() And &H7FFFFFFF)
+            'Call .WriteLong(GetTickCount())
         End With
 
     Exit Sub

@@ -2156,7 +2156,7 @@ On Error GoTo ErrHandler
         'Barrin 3/10/03
         'Esperamos a que se termine de concentrar
         Dim TActual As Long
-        TActual = GetTickCount() And &H7FFFFFFF
+        TActual = GetTickCount()
         
         Dim iInterval As Integer
         

@@ -3598,7 +3598,7 @@ On Error GoTo ErrHandler
   
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     With UserList(UserIndex)
         GetHomeArrivalTime = GetInterval(.Counters.goHome, TActual) * 0.001

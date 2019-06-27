@@ -49,9 +49,9 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Update trainning time
         With .trainningData
-            .trainningTime = .trainningTime + ((GetTickCount() And &H7FFFFFFF) - .startTick) / 1000
+            .trainningTime = .trainningTime + (GetTickCount() - .startTick) / 1000
             
-            .startTick = (GetTickCount() And &H7FFFFFFF)
+            .startTick = GetTickCount()
         End With
 
     End With
@@ -78,17 +78,17 @@ On Error GoTo ErrHandler
         
         If Not LogMasteryPoint Then
             Descrip = "Completó el nivel " & CStr(.Stats.ELV) & " en " & _
-                CStr(.trainningData.trainningTime + ((GetTickCount() And &H7FFFFFFF) - .trainningData.startTick) / 1000) & " segundos."
+                CStr(.trainningData.trainningTime + (GetTickCount() - .trainningData.startTick) / 1000) & " segundos."
         Else
             Descrip = "Ganó una maestría. Ahora tiene: " & CStr(.Stats.MasteryPoints) & " en " & _
-                CStr(.trainningData.trainningTime + ((GetTickCount() And &H7FFFFFFF) - .trainningData.startTick) / 1000) & " segundos."
+                CStr(.trainningData.trainningTime + (GetTickCount() - .trainningData.startTick) / 1000) & " segundos."
         End If
         
         Call SaveStatictisDB(.ID, Descrip)
 
         'Reset data
         .trainningData.trainningTime = 0
-        .trainningData.startTick = (GetTickCount() And &H7FFFFFFF)
+        .trainningData.startTick = GetTickCount()
     End With
     
     Exit Sub

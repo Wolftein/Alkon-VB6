@@ -81,7 +81,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitIpTables de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitIpTables de SecurityIp.bas")
 End Sub
 
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -107,7 +107,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IpSecurityMantenimientoLista de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IpSecurityMantenimientoLista de SecurityIp.bas")
 End Sub
 
 Public Function IpSecurityAceptarNuevaConexion(ByVal ip As Long) As Boolean
@@ -123,11 +123,11 @@ On Error GoTo ErrHandler
 
     IpTableIndex = FindTableIp(ip, IP_INTERVALOS)
     
-    tmpTime = (GetTickCount() And &H7FFFFFFF)
+    tmpTime = GetTickCount()
     
     If IpTableIndex >= 0 Then
         If IpTables(IpTableIndex + 1) + IntervaloEntreConexiones <= tmpTime Then    'No está saturando de connects?
-            IpTables(IpTableIndex + 1) = (tmpTime And &H3FFFFFFF)
+            IpTables(IpTableIndex + 1) = tmpTime
             IpSecurityAceptarNuevaConexion = True
             Debug.Print "CONEXION ACEPTADA"
             Exit Function
@@ -141,7 +141,7 @@ On Error GoTo ErrHandler
     Else
         IpTableIndex = Not IpTableIndex
         AddNewIpIntervalo ip, IpTableIndex
-        IpTables(IpTableIndex + 1) = (tmpTime And &H3FFFFFFF)
+        IpTables(IpTableIndex + 1) = tmpTime
         IpSecurityAceptarNuevaConexion = True
         Exit Function
     End If
@@ -150,7 +150,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IpSecurityAceptarNuevaConexion de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IpSecurityAceptarNuevaConexion de SecurityIp.bas")
 End Function
 
 
@@ -181,7 +181,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddNewIpIntervalo de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddNewIpIntervalo de SecurityIp.bas")
 End Sub
 
 ' '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -228,7 +228,7 @@ Dim IpTableIndex As Long
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IPSecuritySuperaLimiteConexiones de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IPSecuritySuperaLimiteConexiones de SecurityIp.bas")
 End Function
 
 Private Sub AddNewIpLimiteConexiones(ByVal ip As Long, ByVal index As Long)
@@ -251,7 +251,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddNewIpLimiteConexiones de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddNewIpLimiteConexiones de SecurityIp.bas")
 End Sub
 
 Public Sub IpRestarConexion(ByVal ip As Long)
@@ -263,23 +263,23 @@ Public Sub IpRestarConexion(ByVal ip As Long)
 
 On Error GoTo ErrHandler
 
-Dim Key As Long
+Dim key As Long
     'Debug.Print "resta conexion a " & ip
     
-    Key = FindTableIp(ip, IP_LIMITECONEXIONES)
+    key = FindTableIp(ip, IP_LIMITECONEXIONES)
     
-    If Key >= 0 Then
-        If MaxConTables(Key + 1) > 0 Then
-            MaxConTables(Key + 1) = MaxConTables(Key + 1) - 1
+    If key >= 0 Then
+        If MaxConTables(key + 1) > 0 Then
+            MaxConTables(key + 1) = MaxConTables(key + 1) - 1
         End If
         'Call LogIP("restamos conexion a " & ip & " key=" & key & ". Conexiones: " & MaxConTables(key + 1))
         'Comento esto, sino se nos va el HD en logs, jaja
-        If MaxConTables(Key + 1) <= 0 Then
+        If MaxConTables(key + 1) <= 0 Then
             'la limpiamos
             MaxConTablesEntry = MaxConTablesEntry - 1
             
-            If Key + 2 < UBound(MaxConTables) Then
-                Call CopyMemory(MaxConTables(Key), MaxConTables(Key + 2), (MaxConTablesEntry - (Key \ 2)) * 8)
+            If key + 2 < UBound(MaxConTables) Then
+                Call CopyMemory(MaxConTables(key), MaxConTables(key + 2), (MaxConTablesEntry - (key \ 2)) * 8)
             End If
         End If
     Else 'Key < 0
@@ -291,7 +291,7 @@ Dim Key As Long
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & Key)
+    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
 End Sub
 
 
@@ -356,7 +356,7 @@ Dim Middle As Long
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FindTableIp de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FindTableIp de SecurityIp.bas")
 End Function
 
 Public Function DumpTables()
@@ -368,15 +368,15 @@ Public Function DumpTables()
 On Error GoTo ErrHandler
   
 
-Dim i As Integer
+Dim I As Integer
 
-    For i = 0 To MaxConTablesEntry * 2 - 1 Step 2
-        Call LogCriticEvent(GetAscIP(MaxConTables(i)) & " > " & MaxConTables(i + 1))
-    Next i
+    For I = 0 To MaxConTablesEntry * 2 - 1 Step 2
+        Call LogCriticEvent(GetAscIP(MaxConTables(I)) & " > " & MaxConTables(I + 1))
+    Next I
 
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DumpTables de SecurityIp.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DumpTables de SecurityIp.bas")
 End Function

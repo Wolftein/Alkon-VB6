@@ -82,7 +82,7 @@ On Error GoTo ErrHandler
     Dim UserIndex As Integer
     
     Dim TActual As Long
-    TActual = (GetTickCount() And &H7FFFFFFF)
+    TActual = GetTickCount()
     
     ' Chequea todos los centinelas
     For index = 1 To NRO_CENTINELA
@@ -118,7 +118,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CallUserAttention de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CallUserAttention de modCentinela.bas")
 End Sub
 
 Private Sub GoToNextWorkingChar()
@@ -149,7 +149,7 @@ On Error GoTo ErrHandler
                         .RevisandoUserIndex = LoopC
                         .TiempoRestante = TIEMPO_INICIAL
                         .clave = RandomNumber(1, 32000)
-                        .SpawnTime = GetTickCount() And &H7FFFFFFF
+                        .SpawnTime = GetTickCount()
                         .Activo = True
                     
                     
@@ -189,7 +189,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GoToNextWorkingChar de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GoToNextWorkingChar de modCentinela.bas")
 End Sub
 
 Private Function GetIdleCentinela(ByVal StartCheckIndex As Integer) As Integer
@@ -215,7 +215,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetIdleCentinela de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetIdleCentinela de modCentinela.bas")
 End Function
 
 Private Sub CentinelaFinalCheck(ByVal CentiIndex As Integer)
@@ -351,7 +351,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CentinelaCheckClave de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CentinelaCheckClave de modCentinela.bas")
 End Sub
 
 Public Sub ResetCentinelaInfo()
@@ -376,7 +376,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetCentinelaInfo de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetCentinelaInfo de modCentinela.bas")
 End Sub
 
 Public Sub CentinelaSendClave(ByVal UserIndex As Integer, ByVal CentinelaIndex As Byte)
@@ -413,7 +413,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CentinelaSendClave de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CentinelaSendClave de modCentinela.bas")
 End Sub
 
 Public Sub PasarMinutoCentinela()
@@ -423,7 +423,7 @@ Public Sub PasarMinutoCentinela()
 'Control del timer. Llamado cada un minuto.
 '03/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '*************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim index As Long
     Dim UserIndex As Integer
@@ -476,7 +476,7 @@ On Error GoTo Errhandler
     
     'Verificamos si ya debemos resetear la lista
     Dim TActual As Long
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     If checkInterval(centinelaStartTime, TActual, centinelaInterval) Then
         DetenerAsignacion = True ' Espero a que terminen de controlar todos los centinelas
@@ -505,7 +505,7 @@ On Error GoTo Errhandler
     End If
     
     Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en PasarMinutoCentinela. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -542,7 +542,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WarpCentinela de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WarpCentinela de modCentinela.bas")
 End Sub
 
 Public Sub CentinelaUserLogout(ByVal CentinelaIndex As Byte)
@@ -583,7 +583,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CentinelaUserLogout de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CentinelaUserLogout de modCentinela.bas")
 End Sub
 
 Private Sub LogCentinela(ByVal texto As String)
@@ -592,7 +592,7 @@ Private Sub LogCentinela(ByVal texto As String)
 'Last modified: 03/15/2006
 'Loguea un evento del centinela
 '*************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -602,7 +602,7 @@ On Error GoTo Errhandler
     Close #nfile
 Exit Sub
 
-Errhandler:
+ErrHandler:
 End Sub
 
 Public Sub ResetCentinelas()
@@ -654,7 +654,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetCentinelas de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetCentinelas de modCentinela.bas")
 End Sub
 
 Public Function EsCentinela(ByVal NpcIndex As Integer) As Integer
@@ -683,7 +683,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsCentinela de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsCentinela de modCentinela.bas")
 End Function
 
 Private Sub RenovarResetTimer()
@@ -696,12 +696,12 @@ On Error GoTo ErrHandler
   
 
     Dim TActual As Long
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     centinelaInterval = (RandomNumber(0, TIEMPO_PASAR_RANDOM) + TIEMPO_PASAR_BASE) * 60 * 1000
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenovarResetTimer de modCentinela.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RenovarResetTimer de modCentinela.bas")
 End Sub
