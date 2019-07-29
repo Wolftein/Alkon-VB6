@@ -1887,7 +1887,7 @@ Public Type User
     ProfileName As String
     
     AccountName As String
-    accountId As Long
+    AccountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String

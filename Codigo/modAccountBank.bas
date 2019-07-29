@@ -130,20 +130,20 @@ On Error GoTo ErrHandler:
 
     Dim query As String
     Dim Slot As Long
-    Dim accountId As Long
+    Dim AccountId As Long
     Dim BovAccIndex As Integer
 
     BovAccIndex = UserList(UserIndex).flags.AccountBank
     
     If BovAccIndex = 0 Then Exit Sub
     
-    accountId = BovedaCuenta(BovAccIndex).ID
+    AccountId = BovedaCuenta(BovAccIndex).ID
 
     With BovedaCuenta(BovAccIndex)
         If Not NewChar Then
             query = _
                 "DELETE FROM ACCOUNT_BANK " & _
-                "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
+                "WHERE ID_ACCOUNT = '" & CStr(AccountId) & "' "
                 
             Call ExecuteSql(query)
         Else
@@ -153,7 +153,7 @@ On Error GoTo ErrHandler:
         ' Save the Account Gold and password
         query = "UPDATE ACCOUNT_INFO SET BANK_GOLD = " & CStr(BovedaCuenta(BovAccIndex).Oro) & _
                 ", BANK_PASSWORD = '" & CStr(BovedaCuenta(BovAccIndex).Password) & "' " & _
-                " WHERE ID_ACCOUNT = " & CStr(accountId)
+                " WHERE ID_ACCOUNT = " & CStr(AccountId)
 
         Call ExecuteSql(query)
 
@@ -163,7 +163,7 @@ On Error GoTo ErrHandler:
                 If .ObjIndex <> 0 Then
                     query = _
                         "INSERT INTO ACCOUNT_BANK (ID_ACCOUNT, SLOT, OBJ_INDEX, AMOUNT) VALUES ('" & _
-                            CStr(accountId) & "','" & _
+                            CStr(AccountId) & "','" & _
                             CStr(Slot) & "','" & _
                             CStr(.ObjIndex) & "','" & _
                             CStr(.Amount) & "' " & _
@@ -190,23 +190,23 @@ Public Sub LoadAccountBankDB(ByVal UserIndex As Integer)
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
     Dim Slot As Byte
-    Dim accountId As Long
+    Dim AccountId As Long
     Dim BovAccIndex As Integer
     Dim query As String
     Dim rs As Recordset
     
-    accountId = UserList(UserIndex).accountId
-    BovAccIndex = NextOpenAccBank(accountId)
+    AccountId = UserList(UserIndex).AccountId
+    BovAccIndex = NextOpenAccBank(AccountId)
     UserList(UserIndex).flags.AccountBank = BovAccIndex
     
     If BovAccIndex = 0 Then Exit Sub
     
-    BovedaCuenta(BovAccIndex).ID = accountId
+    BovedaCuenta(BovAccIndex).ID = AccountId
     
     ' Get bank password and gold from the ACCOUNT_INFO table
     query = "SELECT BANK_PASSWORD, BANK_GOLD " & _
             "FROM ACCOUNT_INFO " & _
-            "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
+            "WHERE ID_ACCOUNT = '" & CStr(AccountId) & "' "
         
     Set rs = ExecuteSql(query)
     If Not rs.EOF Then
@@ -219,7 +219,7 @@ On Error GoTo ErrHandler
     ' Get the account items from the ACCOUNT_BANK table
     query = "SELECT SLOT, OBJ_INDEX, AMOUNT " & _
         "FROM ACCOUNT_BANK " & _
-        "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
+        "WHERE ID_ACCOUNT = '" & CStr(AccountId) & "' "
     
     Set rs = ExecuteSql(query)
     
@@ -240,7 +240,7 @@ ErrHandler:
     
 End Sub
 
-Private Function NextOpenAccBank(ByVal accountId As Long) As Integer
+Private Function NextOpenAccBank(ByVal AccountId As Long) As Integer
 '---------------------------------------------------------------------------------------
 ' Module    : modAccountBank
 ' Author    : Anagrama
@@ -250,7 +250,7 @@ Private Function NextOpenAccBank(ByVal accountId As Long) As Integer
 On Error GoTo ErrHandler
     Dim I As Integer
     
-    If accountId = 0 Then Exit Function
+    If AccountId = 0 Then Exit Function
     
     For I = 1 To UBound(BovedaCuenta)
         If BovedaCuenta(I).ID = 0 Then
@@ -277,7 +277,7 @@ Public Sub ChangeAccBankPass(ByVal UserIndex As Integer, ByVal Token As String, 
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    If GetAccountAnswer(UserList(UserIndex).accountName, UserList(UserIndex).accountId) <> Token Then
+    If GetAccountAnswer(UserList(UserIndex).AccountId) <> Token Then
         Call WriteConsoleMsg(UserIndex, "El Token es inválido.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If

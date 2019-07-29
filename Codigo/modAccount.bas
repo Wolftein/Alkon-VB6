@@ -27,35 +27,6 @@ End Enum
 'Cuenta multi-logeable , 1 activado 0 desactivado.
 Private Const MULTI_LOG As Byte = 0
 
-Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sToken As String) As Boolean
-'******************************************
-'Author: D'Artagnan
-'Date: 19/07/2014
-'Update account information.
-'Return True on succeed. False otherwise.
-'******************************************
-On Error GoTo ErrHandler
-  
-    Dim nSessionId As Integer
-    
-    ' Validate token.
-    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionId, UserList(nUserIndex).ip, UserList(nUserIndex).ClientTempCode)
-
-    If AccountUpdateFromSession Then
-        With UserList(nUserIndex)
-            ' Update account data.
-            .AccountName = SessionGetAccountName(nSessionId)
-            .accountId = GetAccountID(.AccountName)
-            .nSessionId = nSessionId
-            AccountUpdateFromSession = LenB(.AccountName) > 0
-        End With
-    End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountUpdateFromSession de modAccount.bas")
-End Function
 
 Public Function AccountIsPremium(ByVal nAccountID As Integer) As Boolean
 '******************************************
@@ -108,7 +79,7 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    Dim accountId As Long
+    Dim AccountId As Long
     Dim defaultActivationStatus As eAccountStatus
     
     ' Set the default activation status: if we're not using the Proxy Server, then set to Active. Otherwhise use ActivationPending
@@ -118,16 +89,16 @@ On Error GoTo ErrHandler
     defaultActivationStatus = eAccountStatus.Activated
 #End If
     
-    If SaveAccountInfoDB(accountId, sName, sEmail, sPassword, sPregunta, sRespuesta, defaultActivationStatus) Then
+    If SaveAccountInfoDB(AccountId, sName, sEmail, sPassword, sPregunta, sRespuesta, defaultActivationStatus) Then
     
 #If USE_MQ Then
     'Send the confirmation email
-    Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, accountId, sPassword))
+    Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, AccountId, sPassword))
 #Else
     ' Get an active session and set the accountid and sessionid.
     ' Sessions should only be created if the user is accessing the Account Screen after login in.
-    UserList(UserIndex).accountId = accountId
-    UserList(UserIndex).nSessionId = SessionAppend(vbNullString, accountId, sName, "", "", "")
+    UserList(UserIndex).AccountId = AccountId
+    'UserList(UserIndex).nSessionId = SessionAppend(vbNullString, accountId, sName, "", "", "")
 #End If
 
     Else
@@ -145,7 +116,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CreateAccount de modAccount.bas")
 End Function
 
- Public Function RecoverAccount(ByVal UserIndex As Integer, ByVal accountId As Integer, ByVal sName As String, _
+ Public Function RecoverAccount(ByVal UserIndex As Integer, ByVal AccountId As Integer, ByVal sName As String, _
      ByVal sEmail As String) As Boolean
 
 On Error GoTo ErrHandler
@@ -158,7 +129,7 @@ On Error GoTo ErrHandler
     End If
 
    'Send the confirmation email
-    Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountRecover(accountId, sName, sEmail))
+    Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountRecover(AccountId, sName, sEmail))
     
 #End If
     RecoverAccount = True
@@ -167,8 +138,8 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RecoverAccount de modAccount.bas")
 End Function
-Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As String, ByVal nGender As eGenero, _
-                                  ByVal nRace As eRaza, ByVal nClass As eClass, ByVal nHead As Integer, ByVal nHome As Byte)
+Public Function ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As String, ByVal nGender As eGenero, _
+                                  ByVal nRace As eRaza, ByVal nClass As eClass, ByVal nHead As Integer, ByVal nHome As Byte, ByVal SessionIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 17/06/2014 (D'Artagnan)
@@ -176,24 +147,27 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
 '02/06/2014: D'Artagnan - New arguments.
 '***************************************************
 On Error GoTo ErrHandler
-  
- 
- 'FALTA_DB:
+    Dim CharacterCreated As Boolean
+   
     With UserList(UserIndex)
         'Agrega el personaje a la cuenta.
-        If Account_AddChar(UserIndex, .AccountName, sName, nGender, nRace, nClass, nHead, nHome) Then
+        CharacterCreated = Account_AddChar(UserIndex, SessionIndex, sName, nGender, nRace, nClass, nHead, nHome)
+            
+        If CharacterCreated Then
             ' Now we are passing the .ID to the ConnectUser because that property is already filled with the right
             ' id after the creation of the character.
             Call ConnectUser(UserIndex, sName, .ID, sName, False)
         End If
     End With
+    
+    ConectarNuevoPersonaje = CharacterCreated
  
   
-  Exit Sub
+  Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConectarNuevoPersonaje de modAccount.bas")
-End Sub
+End Function
  
 Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) As Boolean
 '***************************************************
@@ -212,9 +186,9 @@ On Error GoTo ErrHandler
     Dim sSpecialName As String
 
     Dim SessionCharacter As SessionCharacter
-    SessionCharacter = SessionGetAccountCharacter(UserList(UserIndex).nSessionId, CharSlot)
+    SessionCharacter = aActiveSessions(UserList(UserIndex).nSessionId).asAccountCharNames(CharSlot)
     
-    sUserName = SessionCharacter.charName
+    sUserName = SessionCharacter.CharName
 
     If InStr(1, sUserName, vbNullChar) > 0 Then
         sSpecialName = ReadField(1, sUserName, Asc(vbNullChar))
@@ -226,7 +200,7 @@ On Error GoTo ErrHandler
     'No hay personaje.
     If (LenB(sUserName) = 0) Then Exit Function
     
-    ConnectChar = ConnectUser(UserIndex, sUserName, SessionCharacter.charId, sSpecialName, False)
+    ConnectChar = ConnectUser(UserIndex, sUserName, SessionCharacter.CharId, sSpecialName, False)
   
   Exit Function
   
@@ -234,7 +208,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ConnectChar de modAccount.bas")
 End Function
  
-Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef accountId As Long, ByVal CharSlot As Byte, ByRef AccountAnswer As String)
+Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByVal SessionIndex As Long, ByVal CharSlot As Byte, ByRef AccountAnswer As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -246,23 +220,24 @@ On Error GoTo ErrHandler
   
     
     Dim sError As String
-    If Not AccountCharDelete_Validate(UserIndex, UserList(UserIndex).AccountName, CharSlot, AccountAnswer, sError) Then
-        Call Protocol.WriteErrorMsg(UserIndex, sError)
-        Call Protocol.FlushBuffer(UserIndex)
-        Call TCP.CloseSocket(UserIndex)
-        
-        Exit Sub
-    End If
-    
     Dim I As Integer
     Dim nUserID As Long
     Dim asUserInfoTables() As String
     Dim sUserInfoTables As String
+    Dim AccountName As String
+    
+
+    If Not AccountCharDelete_Validate(UserIndex, SessionIndex, CharSlot, AccountAnswer, sError) Then
+        Call Protocol.WriteErrorMsg(UserIndex, sError)
+        Call Protocol.FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        Exit Sub
+    End If
     
     ' Get the char list
     Dim charList() As Char_Acc_Data
     ReDim charList(1 To MAX_ACCOUNT_CHARS)
-    Call GetAccountCharacters(UserIndex, accountId, charList)
+    Call GetAccountCharacters(UserIndex, aActiveSessions(SessionIndex).nAccountID, charList)
        
     nUserID = charList(CharSlot).ID
         
@@ -287,7 +262,7 @@ On Error GoTo ErrHandler
     Set Cmd = Nothing
     
     ' Remove character from session.
-    Call SessionRemoveAccountCharName(UserList(UserIndex).nSessionId, CharSlot)
+    Call SessionRemoveAccountCharName(SessionIndex, CharSlot)
     
     Call WriteAccountRemoveChar(UserIndex, CharSlot)
     Call Protocol.FlushBuffer(UserIndex)
@@ -297,56 +272,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccountChar_Delete de modAccount.bas")
 End Sub
- 
-Private Sub CharList_Reorder(ByRef AccountName As String)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
-'Reorder account char list.
-'***************************************************
-On Error GoTo ErrHandler
   
- 
-    Dim FreeSlot As Integer
-    Dim Slot As Integer
-    Slot = 1
-    
-    Dim UserName As String
-    Do While (Slot <= MAX_ACCOUNT_CHARS)
-        
-        UserName = GetAccountCharName(AccountName, CByte(Slot))
-        
-        'El slot está vacio y no tengo un slot.
-        If (UserName = vbNullString) And (FreeSlot = 0) Then
-            FreeSlot = Slot
-            
-        ElseIf (UserName <> vbNullString) And (FreeSlot <> 0) Then
-            
-            'En el slot libre guardo el temporal.
-            WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(FreeSlot), UserName
-            
-            'Reseteo el slot en el que estaba el anterior personaje.
-            WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(Slot), ""
-            
-            'Muevo la posicion del bucle a el ultimo slot encontrado.
-            Slot = FreeSlot
-            
-            'Reseteo el slot libre
-            FreeSlot = 0
-        End If
-       
-       'Aumento el contador.
-       Slot = Slot + 1
-    Loop
- 
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharList_Reorder de modAccount.bas")
-End Sub
- 
 Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String, ByRef sPassword As String, _
                         Optional ByRef sPreviousToken As String = vbNullString, _
                         Optional ByVal bCheckPassword As Boolean = True, Optional ByRef ClientTempCode As String = "") As Boolean
@@ -361,25 +287,55 @@ On Error GoTo ErrHandler
   
     Dim sError As String
     Dim sToken As String
-    Dim accountId As Long
-    Dim nSessionId As Integer
+    Dim AccountId As Long
+    Dim AccountSessionId As Integer
+    AccountSessionId = -1
     
     ' valid?
-    If Not AccountLogin_Validate(accountId, AccountName, sPassword, sError, bCheckPassword) Then
+    If Not AccountLogin_Validate(AccountId, AccountName, sPassword, sError, bCheckPassword) Then
         Call Protocol.WriteErrorMsg(UserIndex, sError)
         Call Protocol.FlushBuffer(UserIndex)
         Call TCP.CloseSocket(UserIndex)
         
         Exit Function
     End If
+
+    If sPreviousToken = "" Then
+        AccountSessionId = modSession.GetNewSession(UserIndex, ClientTempCode, AccountName)
+    Else
+        ' Check if the previous token corresponds to an active session. If not, create a new one.
+        ' This is to reuse the slot and avoid going the list of sessions to find a new one.
+        If Not modSession.IsTokenValid(sPreviousToken, UserIndex, AccountSessionId) Then
+            AccountSessionId = modSession.GetNewSession(UserIndex, ClientTempCode, AccountName)
+            Call LogError(AccountName & ": Token inválido. Creando token nuevo: " & AccountSessionId & " (" & aActiveSessions(AccountSessionId).ServerTempCode & ")")
+        End If
+    End If
     
-    ' Create new session.
-    nSessionId = SessionAppend(sPreviousToken, accountId, AccountName, sToken, UserList(UserIndex).ip, ClientTempCode)
-    If nSessionId = -1 Then Exit Function
-    UserList(UserIndex).nSessionId = nSessionId
+    If AccountSessionId = -1 Then
+        ' ERROR - Close connection, let the user know that we couldn't create a new session to connect
+        ' The server is busy or full right now.
+        Call Protocol.WriteErrorMsg(UserIndex, "No se pudo encontrar ni crear una sesión en este momento. Intente nuevamente más tarde.")
+        Exit Function
+    End If
+    
+    ' Clean all the characters from the session.
+    Call modSession.CleanCharactersFromSession(AccountSessionId)
+    
+    ' Refresh the expiration counter
+    Call modSession.ExtendSessionLifetime(AccountSessionId)
+          
+    ' NIGHTW TODO END: Sessions
+
     
     ' Send char List
-    Call SendCharList(UserIndex, sToken, accountId)
+    Call SendCharList(UserIndex, AccountSessionId, AccountId)
+    
+    
+    ' Generate a new ServerCode and send it to the client
+    Call modSession.SetAccountDataToSession(AccountSessionId, AccountId, AccountName)
+    Call modSession.RegenerateSessionServerCode(AccountSessionId)
+    Call modSession.RecreateToken(AccountSessionId)
+    Call WriteSendSessionToken(UserIndex, AccountSessionId)
     
     connect = True
     
@@ -390,7 +346,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function connect de modAccount.bas")
 End Function
  
-Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName As String, ByVal sName As String, _
+Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal SessionId As Integer, ByVal sName As String, _
                                 ByVal nGender As eGenero, ByVal nRace As eRaza, ByVal nClass As eClass, _
                                 ByVal nHead As Integer, ByVal nHome As Byte) As Boolean
 '***************************************************
@@ -405,7 +361,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
  
     ' Next free slot
     Dim CharSlot  As Byte
-    CharSlot = GetFreeSlot(UserIndex)
+    CharSlot = GetFreeSlot(UserIndex, SessionId)
      
     'Encuentra slot.
     If (CharSlot = 0) Then
@@ -422,7 +378,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     End If
 
     ' Append user info into the database.
-    Call CreateCharacter(UserIndex, sName, "", nRace, nGender, nClass, "", nHome, nHead, GetAccountID(sAccountName))
+    Call CreateCharacter(UserIndex, sName, "", nRace, nGender, nClass, nHome, nHead, aActiveSessions(SessionId).nAccountID)
     
     UserList(UserIndex).AccountCharNames(CharSlot) = sName
     
@@ -435,7 +391,7 @@ ErrHandler:
     
 End Function
  
-Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVal accountId As Long)
+Public Sub SendCharList(ByVal UserIndex As Integer, ByVal SessionIndex As Integer, ByVal AccountId As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -447,28 +403,28 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
 On Error GoTo ErrHandler
   
 
-    Dim Slot As Long
+    Dim Slot As Byte
     Dim CharDetail As Char_Acc_Data
     
     Dim aCharactersData(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
     
-    Call GetAccountCharacters(UserIndex, accountId, aCharactersData)
+    Call GetAccountCharacters(UserIndex, AccountId, aCharactersData)
     
     ' Send information of each character.
     For Slot = 1 To MAX_ACCOUNT_CHARS
         ' Make sure it's not an empty item.
         If (aCharactersData(Slot).Nick_Name <> vbNullString) Then
             ' Store character in session.
-            Call SessionSetAccountCharacterData(UserList(UserIndex).nSessionId, Slot, _
+            Call SessionSetAccountCharacterData(SessionIndex, Slot, _
                                            aCharactersData(Slot).Nick_Name, aCharactersData(Slot).ID)
                                            
             ' Send character to client.
-            Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), aCharactersData(Slot))
+            Call Protocol.WriteAccountPersonaje(UserIndex, Slot, aCharactersData(Slot))
         End If
     Next Slot
     
     ' Shows account form.
-    Call Protocol.WriteAccountShow(UserIndex, sToken)
+    Call Protocol.WriteAccountShow(UserIndex)
   
   Exit Sub
   
@@ -476,7 +432,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCharList de modAccount.bas")
 End Sub
  
-Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef AccountName As String, _
+Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByVal SessionIndex As Integer, _
                                            ByVal CharSlot As Byte, ByRef AccountAnswer As String, ByRef sError As String) As Boolean
 '***************************************************
 'Author: ZaMa
@@ -487,8 +443,21 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
 '29/10/2014: D'Artagnan - Ban check.
 '***************************************************
 On Error GoTo ErrHandler
-  
- 
+    Dim AccountName As String
+    Dim AccountId As Integer
+    Dim CharName As String
+    Dim CharId As Long
+    
+    With aActiveSessions(SessionIndex).asAccountCharNames(CharSlot)
+        CharId = .CharId
+        CharName = .CharName
+    End With
+    
+    With aActiveSessions(SessionIndex)
+        AccountName = .sAccountName
+        AccountId = .nAccountID
+    End With
+    
     ' Valid account?
     If (AccountName = vbNullString) Then
          sError = "Cuenta inválida."
@@ -502,37 +471,27 @@ On Error GoTo ErrHandler
     End If
     
     ' Valid char?
-    Dim charName As String
-    charName = SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot)
-
-    If LenB(charName) = 0 Then
+    If LenB(CharName) = 0 Then
         sError = "Personaje inválido!"
         Exit Function
     End If
     
-    Dim UserID As Long
+    'Dim UserID As Long
     Dim sPassword As String
     Dim isBanned As Boolean
     
-    Call GetCharInfo(charName, UserID, sPassword, isBanned)
-    
+    'Call GetCharInfo(charName, UserID, sPassword, isBanned)
+    Call GetCharInfoByCharId(CharId, sPassword, isBanned)
     
     ' Valid account answer?
-    Dim nUserID As Long
+    'Dim nUserID As Long
     Dim StoredAccAnswer As String
-    Dim nAccountID As Long
-    nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot))
-    nAccountID = GetAccountIDByUserID(CLng(nUserID))
-    StoredAccAnswer = GetAccountAnswer(AccountName, nAccountID)
+    'Dim nAccountID As Long
+    'nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot))
+    'nAccountID = GetAccountIDByUserID(CLng(nUserID))
+    StoredAccAnswer = GetAccountAnswer(AccountId)
     If StoredAccAnswer <> AccountAnswer Then
         sError = "El token ingresado es inválido."
-        Exit Function
-    End If
-                   
-    
-    ' Exists?
-    If UserID = 0 Then
-        sError = "Personaje inexistente!"
         Exit Function
     End If
     
@@ -544,7 +503,7 @@ On Error GoTo ErrHandler
     
     ' Online?
     Dim CharIndex As Integer
-    CharIndex = NameIndex(charName)
+    CharIndex = NameIndex(CharName)
     If (CharIndex <> 0) Then
        sError = "El personaje está conectado, no puede ser eliminado."
        Exit Function
@@ -552,7 +511,7 @@ On Error GoTo ErrHandler
     
     ' Has guild?
     Dim GuildIndex As Integer
-    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", UserID))
+    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", CharId))
     
     If GuildIndex <> 0 Then
         sError = "El personaje se encuentra en un clan, no puede ser eliminado."
@@ -561,7 +520,7 @@ On Error GoTo ErrHandler
                    
     ' Is Level 30 or more
     Dim CharLevel As Integer
-    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", UserID))
+    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", CharId))
     If CharLevel > 30 Then
         sError = "No puedes borrar personajes nivel 30 a superiores."
         Exit Function
@@ -661,9 +620,9 @@ On Error GoTo ErrHandler
     
 
     ' Already exists?
-    Dim accountId As Long
-    accountId = GetAccountID(sName)
-    If accountId <> 0 Then
+    Dim AccountId As Long
+    AccountId = GetAccountID(sName)
+    If AccountId <> 0 Then
         sError = "Ya existe una cuenta con ese nombre."
         Exit Function
     End If
@@ -677,7 +636,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountInfo_Validate de modAccount.bas")
 End Function
  
-Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName As String, ByRef sPassword As String, _
+Public Function AccountLogin_Validate(ByRef AccountId As Long, ByRef AccountName As String, ByRef sPassword As String, _
                                       ByRef sError As String, Optional ByVal bCheckPassword As Boolean = True) As Boolean
 '***************************************************
 'Author: ZaMa
@@ -726,7 +685,7 @@ On Error GoTo ErrHandler
         Exit Function
     End If
 
-    accountId = AccountData.ID
+    AccountId = AccountData.ID
     AccountLogin_Validate = True
                
   
@@ -753,7 +712,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountCharDetail de modAccount.bas")
 End Function
 
-Public Function IsAccountLogged(ByRef AccountName As String, ByVal accountId As Long) As Boolean
+Public Function IsAccountLogged(ByRef AccountName As String, ByVal AccountId As Long) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -770,7 +729,7 @@ On Error GoTo ErrHandler
      
     Dim Counter As Long
     For Counter = 1 To LastUser
-        If UserList(Counter).accountId = accountId Then
+        If UserList(Counter).AccountId = AccountId Then
             IsAccountLogged = True
             Exit Function
         End If
@@ -805,7 +764,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountPath de modAccount.bas")
 End Function
  
-Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
+Private Function GetFreeSlot(ByVal UserIndex As Integer, ByVal SessionIndex As Integer) As Byte
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -813,32 +772,27 @@ Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
 'Returns first free slot.
 '***************************************************
 On Error GoTo ErrHandler
-  
- 
-    Dim AccountName As String
-    AccountName = UserList(UserIndex).AccountName
-    
-    Dim charName As String
+
+    Dim CharName As String
     Dim Slot As Long
     
     For Slot = 1 To MAX_ACCOUNT_CHARS
     
-        charName = SessionGetAccountCharName(UserList(UserIndex).nSessionId, Slot)
+        CharName = aActiveSessions(SessionIndex).asAccountCharNames(Slot).CharName
         
-        If LenB(charName) = 0 Or charName = vbNullString Then
+        If LenB(CharName) = 0 Or CharName = vbNullString Then
            GetFreeSlot = CByte(Slot)
            Exit Function
         End If
     Next Slot
     
-  
   Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFreeSlot de modAccount.bas")
 End Function
  
-Private Function GetAccountBanned(ByVal AccountName As String, ByVal accountId As Long) As Byte
+Private Function GetAccountBanned(ByVal AccountName As String, ByVal AccountId As Long) As Byte
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
@@ -847,7 +801,7 @@ Private Function GetAccountBanned(ByVal AccountName As String, ByVal accountId A
 '***************************************************
 On Error GoTo ErrHandler
   
-    GetAccountBanned = CByte(IIf(Val(GetAccountData("STATUS", accountId)) = eAccountStatus.Banned, 1, 0))
+    GetAccountBanned = CByte(IIf(Val(GetAccountData("STATUS", AccountId)) = eAccountStatus.Banned, 1, 0))
   
   Exit Function
   
@@ -939,7 +893,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountIDByUserID de modAccount.bas")
 End Function
  
-Private Function GetAccountPassword(ByRef AccountName As String, ByVal accountId As Long) As String
+Private Function GetAccountPassword(ByRef AccountName As String, ByVal AccountId As Long) As String
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
@@ -948,7 +902,7 @@ Private Function GetAccountPassword(ByRef AccountName As String, ByVal accountId
 '***************************************************
 On Error GoTo ErrHandler
 
-    GetAccountPassword = GetAccountData("PASSWORD", accountId)
+    GetAccountPassword = GetAccountData("PASSWORD", AccountId)
   
   Exit Function
   
@@ -956,7 +910,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountPassword de modAccount.bas")
 End Function
  
-Public Function GetAccountQuestion(ByRef AccountName As String, ByVal accountId As Long) As String
+Public Function GetAccountQuestion(ByRef AccountName As String, ByVal AccountId As Long) As String
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
@@ -965,7 +919,7 @@ Public Function GetAccountQuestion(ByRef AccountName As String, ByVal accountId 
 '***************************************************
 On Error GoTo ErrHandler
   
-    GetAccountQuestion = GetAccountData("SECRET_QUESTION", accountId)
+    GetAccountQuestion = GetAccountData("SECRET_QUESTION", AccountId)
  
   Exit Function
   
@@ -973,7 +927,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountQuestion de modAccount.bas")
 End Function
  
-Public Function GetAccountAnswer(ByRef AccountName As String, ByVal accountId As Long) As String
+Public Function GetAccountAnswer(ByVal AccountId As Long) As String
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
@@ -982,7 +936,7 @@ Public Function GetAccountAnswer(ByRef AccountName As String, ByVal accountId As
 '***************************************************
 On Error GoTo ErrHandler
 
-    GetAccountAnswer = GetAccountData("ANSWER", accountId)
+    GetAccountAnswer = GetAccountData("ANSWER", AccountId)
   
   Exit Function
   
@@ -990,7 +944,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountAnswer de modAccount.bas")
 End Function
 
-Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal accountId As Long, _
+Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal AccountId As Long, _
                                  ByRef aBuffer() As Char_Acc_Data)
 '***************************************************
 'Author: D'Artagnan
@@ -1017,7 +971,7 @@ On Error GoTo ErrHandler
              "UI.SHIELD_ANIM, UI.HELMET_ANIM, US.NIVEL, UF.Muerto, UF.Navegando FROM USER_INFO AS UI " & _
              "INNER JOIN USER_STATS AS US ON UI.ID_USER = US.ID_USER " & _
              "INNER JOIN USER_FLAGS AS UF ON UI.ID_USER = UF.ID_USER " & _
-             "WHERE ID_ACCOUNT = " & CStr(accountId)
+             "WHERE ID_ACCOUNT = " & CStr(AccountId)
     
     Set rsQuery = ExecuteSql(sQuery)
     
@@ -1048,10 +1002,6 @@ On Error GoTo ErrHandler
             .Character.ShieldAnim = CInt(rsQuery.Fields("SHIELD_ANIM"))
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
     
-            If .Nick_Name <> vbNullString Then
-                Call SessionSetAccountCharacterData(UserList(nUserIndex).nSessionId, _
-                                               nSlot, .Nick_Name, .ID)
-            End If
         End With
     
         ' Store data in the buffer
@@ -1066,7 +1016,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetAccountCharacters de modAccount.bas")
 End Sub
 
-Public Function IsCharFromAccount(ByVal accountId As Integer, ByRef charName As String) As Boolean
+Public Function IsCharFromAccount(ByVal AccountId As Integer, ByRef CharName As String) As Boolean
     
 On Error GoTo ErrHandler
     Dim sQuery As String
@@ -1074,7 +1024,7 @@ On Error GoTo ErrHandler
     
     sQuery = "SELECT COUNT(1) as CharMatches FROM USER_INFO "
     sQuery = sQuery & " INNER JOIN ACCOUNT_INFO ON USER_INFO.ID_ACCOUNT = ACCOUNT_INFO.ID_ACCOUNT "
-    sQuery = sQuery & " WHERE USER_INFO.NAME = '" & charName & "' and USER_INFO.ID_ACCOUNT = " & accountId
+    sQuery = sQuery & " WHERE USER_INFO.NAME = '" & CharName & "' and USER_INFO.ID_ACCOUNT = " & AccountId
     
     Set rsQuery = ExecuteSql(sQuery)
     

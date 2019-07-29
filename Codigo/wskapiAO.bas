@@ -147,6 +147,25 @@ On Error Resume Next
                 'create appropiate sized buffer
                 ReDim Preserve Tmp(SIZE_RCVBUF - 1) As Byte
                 
+                If UserList(N).ConnID <> S Then
+                    ' If we reached this point, the connection is trying to read information
+                    ' on a UserIndex that is assigned to another user.
+                    Dim remoteIp As String
+                    Dim sockAddress As sockaddr
+                    
+                    ' Getting the IP address directly from the socket information
+                    ' because at this point, the UserData is not reliable.
+                    Call getsockname(S, sockAddress, sockaddr_size)
+                    remoteIp = GetAscIP(sockAddress.sin_addr)
+                
+                    Call LogError("El socket ID esperado es incorrecto. IP (" & remoteIp & ") - UserIndex (" & N & ")")
+                    Call LogError("---> SocketId en UserData: " & UserList(N).ConnID & " - SocketId en Mensaje: " & S)
+                    
+                    Call WSApiCloseSocket(S, 0)
+                    
+                    Exit Function
+                End If
+                
                 ret = recv(S, Tmp(0), SIZE_RCVBUF, 0)
                 ' Comparo por = 0 ya que esto es cuando se cierra
                 ' "gracefully". (mas abajo)
@@ -567,8 +586,14 @@ End Sub
 
 Public Sub WSApiCloseSocket(ByVal Socket As Long, ByVal UserIndex As Long)
 On Error GoTo ErrHandler
-  
-Call WSAAsyncSelect(Socket, hWndMsg, ByVal WM_WINSOCK + UserIndex, ByVal FD_CLOSE)
+Dim retValue As Long
+
+retValue = WSAAsyncSelect(Socket, hWndMsg, ByVal WM_WINSOCK + UserIndex, ByVal FD_CLOSE)
+
+If retValue > 0 Then
+    Call LogError("Error closing connection for socket: " & Socket & " - hWnd: " & hWndMsg & " - SocketError: " & WSAGetLastError())
+End If
+
 Call ShutDown(Socket, SD_BOTH)
   
   Exit Sub
