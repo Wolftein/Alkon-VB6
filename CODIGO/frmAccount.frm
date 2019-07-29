@@ -377,8 +377,9 @@ On Error GoTo ErrHandler
     Next I
     
     If bAvailableSlot Then
-        Call modAccount.Prepare_And_Connect(E_MODO.Dados)
-        Acc_Data.Acc_Waiting_Response = True
+        'Acc_Data.Acc_Waiting_Response = True
+        EstadoLogin = E_MODO.Dados
+        Call HandleLogin
     Else
         Call MsgBox("Has alcanzado el número máximo de personajes.", vbInformation)
     End If

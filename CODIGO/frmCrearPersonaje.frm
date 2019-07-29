@@ -963,7 +963,7 @@ On Error GoTo ErrHandler
     For I = LBound(mDevice) To UBound(mDevice) - 1
         mDevice(I) = wGL_Graphic.Create_Device_From_Display(picHead(I).hwnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
     Next I
-     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPJ.hwnd, picPJ.ScaleWidth, picPJ.ScaleHeight)
+     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPj.hwnd, picPj.ScaleWidth, picPj.ScaleHeight)
 
   Exit Sub
   
@@ -1187,12 +1187,14 @@ On Error GoTo ErrHandler
 
     bShowTutorial = True
     
-    If frmMain.Winsock1.State <> sckConnected Then
-        MsgBox "Error: Se ha perdido la conexion con el server."
-        Call CerrarVentana
-    Else
+    'If frmMain.Winsock1.State <> sckConnected Then
+    '    MsgBox "Error: Se ha perdido la conexion con el server."
+    '    Call CerrarVentana
+    'Else
+        EstadoLogin = AccountCreateChar
         Call modAccount.Prepare_And_Connect(AccountCreateChar)
-    End If
+        Call HandleLogin
+    'End If
   
   Exit Sub
   
@@ -1454,19 +1456,19 @@ Private Sub tAnimacion_Timer()
         
     Call wGL_Graphic.Use_Device(mDevice(3))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, picPJ.ScaleWidth, picPJ.ScaleHeight)
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, picPj.ScaleWidth, picPj.ScaleHeight)
 
 
     Grh = GrhData(currentGrh).Frames(Frame)
                 
-    X = picPJ.Width / 2 - GrhData(Grh).pixelWidth / 2
-    Y = (picPJ.Height - GrhData(Grh).pixelHeight)
+    X = picPj.Width / 2 - GrhData(Grh).pixelWidth / 2
+    Y = (picPj.Height - GrhData(Grh).pixelHeight)
         
     Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, 0#, 0)
                     
     Grh = HeadData(UserHead).Head(Dir).grhIndex
             
-    X = picPJ.Width / 2 - GrhData(Grh).pixelWidth / 2
+    X = picPj.Width / 2 - GrhData(Grh).pixelWidth / 2
     Y = Y + BodyData(UserBody).HeadOffset.Y - 5
         
     Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, 0#, 0)

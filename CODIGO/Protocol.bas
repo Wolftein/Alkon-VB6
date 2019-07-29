@@ -254,6 +254,8 @@ Private Enum ServerPacketID
         
     SendPetSelection
     SendPetList
+    
+    SendSessionToken
         
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -1141,6 +1143,9 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.SendPetList
             Call HandleSendPetList
+            
+        Case ServerPacketID.SendSessionToken
+            Call HandleSendSessionToken
         
         Case Else
             GoTo ErrHandler
@@ -5043,11 +5048,11 @@ Private Sub HandleCharacterInfo()
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -6512,20 +6517,8 @@ Private Sub HandleAccountShow()
 '
 ' @ Muestra la cuenta.
 '
+    Call incomingData.ReadByte
 
-  
-Dim buffer As New clsByteQueue
- 
-'Copia el buffer.
-Call buffer.CopyBuffer(incomingData)
-
-    With buffer
-        Call .ReadByte
-        Acc_Data.Acc_Token = .ReadASCIIString()
-    End With
-    
-    Call incomingData.CopyBuffer(buffer)
-    
     ' Logging in account.
     If frmAccountCreate.Visible Then
         Unload frmAccountCreate
@@ -6541,7 +6534,9 @@ Call buffer.CopyBuffer(incomingData)
     'frmAccount.cmdLog.Enabled = CBool(Acc_Data.Acc_Char_Selected)
     frmAccount.Visible = True
     frmAccount.SetFocus
-
+    
+    frmMain.Winsock1.Close
+    
 End Sub
  
 Private Sub HandleAccountQuestion()
@@ -7298,6 +7293,8 @@ Call buffer.CopyBuffer(incomingData)
     
 End Sub
 
+
+
 Private Sub HandleSendPetList()
 '***************************************************
 'Author: Nightw
@@ -7562,6 +7559,25 @@ Private Sub HandleSendPetSelection()
     End If
 
 End Sub
+
+Public Sub HandleSendSessionToken()
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
+  
+    'Remove packet ID
+    Call buffer.ReadByte
+    
+    Acc_Data.Acc_Token = buffer.ReadASCIIString
+    
+    Call incomingData.CopyBuffer(buffer)
+    
+    Exit Sub
+    
+    
+End Sub
+
 
 ''
 ' Writes the "LoginExistingChar" message to the outgoing data buffer.
