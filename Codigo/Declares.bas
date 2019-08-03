@@ -1026,6 +1026,7 @@ End Type
 
 'Recursos
 Public Type tResource
+    ResourceNumber As Integer
     ObjIndex As Integer
     ExtractionProbability As Single
     MinPerTickWorker As Integer

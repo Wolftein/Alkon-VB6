@@ -253,7 +253,11 @@ On Error GoTo ErrHandler:
             'Replace the empty slot with the original tree
             .ObjInfo.ObjIndex = ObjIndex
             .ObjInfo.PendingQty = ObjData(ObjIndex).MaxExtractedQuantity
-            '.ObjInfo.TotalQty = ObjData(ObjIndex).MaxExtractedQuantity
+            
+            ReDim .ObjInfo.Resources(1 To ObjData(ObjIndex).NumResources)
+            For ind = 1 To ObjData(ObjIndex).NumResources
+                .ObjInfo.Resources(ind) = Resources(ObjData(ObjIndex).Resources(ind).ResourceNumber)
+            Next ind
             
             'Refresh
             If .ObjInfo.ObjIndex > 0 Then

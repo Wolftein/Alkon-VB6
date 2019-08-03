@@ -1032,6 +1032,7 @@ On Error GoTo ErrHandler
     For index = 1 To NumResources
 
         With Resources(index)
+            .ResourceNumber = index
             .ObjIndex = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
             .ExtractionProbability = Val(Leer.GetValue("Resource" & index, "ExtractionProbability"))
             .MinPerTickWorker = Val(Leer.GetValue("Resource" & index, "MinPerTickWorker"))
@@ -1401,6 +1402,8 @@ On Error GoTo ErrHandler
                         .RespawnCooldown = 30
                     End If
                     
+                    Dim ResourceSum As Long
+                    
                     .NumResources = CLng(Val(Leer.GetValue("OBJ" & Object, "NumResources")))
                     If .NumResources > 0 Then
                         ReDim .Resources(1 To .NumResources) As tResource
@@ -1408,8 +1411,15 @@ On Error GoTo ErrHandler
                         For I = 1 To .NumResources
                             ResourceIndex = Val(Leer.GetValue("OBJ" & Object, "Resource" & I))
                             .Resources(I) = Resources(ResourceIndex)
+                            
+                            ResourceSum = ResourceSum + .Resources(I).MaxAvailableQuantity
                         Next I
                     End If
+                    
+                    ' If the sum of the quantities of each resource is lower than the capacity of the extraction point
+                    ' then we match the quantity. This will allow the resouce to get depleted correctly
+                    If .MaxExtractedQuantity > ResourceSum Then .MaxExtractedQuantity = ResourceSum
+                    
                 Case eOBJType.otTool
                     .ProfessionType = CByte(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
                     .ToolPower = CByte(Val(Leer.GetValue("OBJ" & Object, "ToolPower")))
