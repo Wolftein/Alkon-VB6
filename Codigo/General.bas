@@ -419,7 +419,7 @@ On Error Resume Next
         Call frmMain.InitMain(0)
     End If
     
-    tInicioServer = GetTickCount() And &H7FFFFFFF
+    tInicioServer = GetTickCount()
     Call InicializaEstadisticas
     
     ' Habilitamos el centinela por defecto
@@ -2659,7 +2659,7 @@ On Error GoTo ErrHandler
                             'If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
                             'Call SaveUserDB(I, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(I, .accountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(I)
                         End If
@@ -2772,7 +2772,7 @@ On Error GoTo ErrHandler
   
 
     Dim Ta As Long
-    Ta = GetTickCount() And &H7FFFFFFF
+    Ta = GetTickCount()
     
     Set EstadisticasWeb = New clsEstadisticasIPC
     Call EstadisticasWeb.Inicializa(frmMain.hWnd)
@@ -3110,4 +3110,8 @@ Public Function checkCanUseItem(ByVal UserIndex As Integer, ByVal ObjIndex As In
     End With
     
     checkCanUseItem = True
+End Function
+
+Public Function GetTickCount() As Long
+    GetTickCount = GetRealTickCount() And &H7FFFFFFF
 End Function

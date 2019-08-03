@@ -1510,9 +1510,11 @@ On Error GoTo ErrHandler
                         If UserList(UserIndex).flags.Muerto = 0 Then
                             If Not UserProtected Then
                                 If .flags.LanzaSpells <> 0 Then
-                                    If UserList(UserIndex).flags.invisible = 0 And UserList(UserIndex).flags.Oculto = 0 Then
-                                        If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
-                                            Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) > 1 Then
+                                        If UserList(UserIndex).flags.invisible = 0 And UserList(UserIndex).flags.Oculto = 0 Then
+                                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
+                                                Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                            End If
                                         End If
                                     End If
                                 End If
@@ -1548,7 +1550,7 @@ On Error GoTo ErrHandler
                             
                             ' va hacia el si o esta invi ni oculto
                             If UserList(OwnerIndex).flags.invisible = 0 And UserList(OwnerIndex).flags.Oculto = 0 And Not UserList(OwnerIndex).flags.HelpMode And Not UserList(OwnerIndex).flags.Ignorado Then
-                                If .flags.LanzaSpells <> 0 Then
+                                If .flags.LanzaSpells <> 0 And Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) > 1 Then
                                     If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
                                         Call NpcLanzaUnSpell(NpcIndex, OwnerIndex)
                                     End If
@@ -1592,7 +1594,7 @@ On Error GoTo ErrHandler
                             If .flags.Muerto = 0 And .flags.invisible = 0 And .flags.Oculto = 0 And _
                                 .flags.AdminPerseguible And Not UserProtected Then
                                 
-                                If Npclist(NpcIndex).flags.LanzaSpells <> 0 Then
+                                If Npclist(NpcIndex).flags.LanzaSpells <> 0 And Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) > 1 Then
                                     If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
                                         Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                                     End If

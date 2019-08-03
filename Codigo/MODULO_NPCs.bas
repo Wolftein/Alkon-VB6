@@ -962,7 +962,7 @@ On Error GoTo ErrHandler
             .head = head
             .heading = heading
             
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0, CBool(Npclist(NpcIndex).flags.TierraInvalida = 1), UserList(.CharIndex).flags.Muerto = 1))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0, CBool(Npclist(NpcIndex).flags.TierraInvalida = 1), False))
         End With
     End If
   

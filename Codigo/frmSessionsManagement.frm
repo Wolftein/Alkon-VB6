@@ -1,92 +1,170 @@
 VERSION 5.00
+Object = "{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.3#0"; "COMCTL32.ocx"
 Begin VB.Form frmSessionsManagement 
    Caption         =   "Manejo de Sesiones"
-   ClientHeight    =   8205
+   ClientHeight    =   5280
    ClientLeft      =   60
    ClientTop       =   360
-   ClientWidth     =   8115
+   ClientWidth     =   11715
    LinkTopic       =   "Form1"
-   ScaleHeight     =   8205
-   ScaleWidth      =   8115
+   ScaleHeight     =   5280
+   ScaleWidth      =   11715
    StartUpPosition =   3  'Windows Default
+   Begin VB.CommandButton cmdRemoveSessions 
+      Caption         =   "X"
+      Height          =   375
+      Left            =   4320
+      TabIndex        =   13
+      Top             =   4200
+      Width           =   975
+   End
    Begin VB.Frame Frame2 
-      Caption         =   "Usuarios"
-      Height          =   3735
-      Left            =   120
-      TabIndex        =   5
-      Top             =   4320
-      Width           =   7815
-      Begin VB.CommandButton cmdReloadUsers 
-         Caption         =   "Recargar Usuarios"
-         Height          =   375
-         Left            =   5760
-         TabIndex        =   8
-         Top             =   600
-         Width           =   1935
+      Caption         =   "Session Data"
+      Height          =   5055
+      Left            =   5640
+      TabIndex        =   4
+      Top             =   120
+      Width           =   5895
+      Begin VB.ListBox lstCharacters 
+         Height          =   1425
+         Left            =   360
+         TabIndex        =   11
+         Top             =   2880
+         Width           =   5055
       End
-      Begin VB.ListBox lstUsers 
-         Height          =   2985
-         Left            =   120
+      Begin VB.Label Label4 
+         AutoSize        =   -1  'True
+         Caption         =   "Characters in session"
+         Height          =   195
+         Left            =   360
+         TabIndex        =   12
+         Top             =   2520
+         Width           =   1500
+      End
+      Begin VB.Label lblAccount 
+         Caption         =   "asdasd"
+         BeginProperty Font 
+            Name            =   "MS Sans Serif"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FF8080&
+         Height          =   255
+         Left            =   1200
+         TabIndex        =   10
+         Top             =   960
+         Width           =   2055
+      End
+      Begin VB.Label lblSessionToken 
+         Caption         =   "TOKEN"
+         BeginProperty Font 
+            Name            =   "MS Sans Serif"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FF8080&
+         Height          =   255
+         Left            =   1200
+         TabIndex        =   9
+         Top             =   1320
+         Width           =   3255
+      End
+      Begin VB.Label Label3 
+         AutoSize        =   -1  'True
+         Caption         =   "Token:"
+         Height          =   195
+         Left            =   480
+         TabIndex        =   8
+         Top             =   1320
+         Width           =   510
+      End
+      Begin VB.Label lblSessionId 
+         AutoSize        =   -1  'True
+         Caption         =   "0"
+         BeginProperty Font 
+            Name            =   "MS Sans Serif"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FF8080&
+         Height          =   195
+         Left            =   1200
+         TabIndex        =   7
+         Top             =   600
+         Width           =   120
+      End
+      Begin VB.Label Label2 
+         AutoSize        =   -1  'True
+         Caption         =   "Session ID:"
+         Height          =   195
+         Left            =   240
          TabIndex        =   6
          Top             =   600
-         Width           =   5535
+         Width           =   810
       End
-      Begin VB.Label lblUsuarios 
+      Begin VB.Label Label1 
          AutoSize        =   -1  'True
-         Caption         =   "Usuarios: 0"
+         Caption         =   "Account:"
          Height          =   195
-         Left            =   120
-         TabIndex        =   7
-         Top             =   240
-         Width           =   795
+         Left            =   360
+         TabIndex        =   5
+         Top             =   960
+         Width           =   645
       End
    End
    Begin VB.Frame Frame1 
-      Caption         =   "Sesiones"
-      Height          =   4095
+      Caption         =   "Session List"
+      Height          =   5055
       Left            =   120
       TabIndex        =   0
       Top             =   120
-      Width           =   7815
-      Begin VB.CommandButton cmdRemover 
-         Caption         =   "Remover Sesion"
-         Height          =   375
-         Left            =   5760
-         TabIndex        =   9
-         Top             =   1080
-         Width           =   1935
-      End
-      Begin VB.ListBox lstSessions 
-         Height          =   3375
-         Left            =   120
+      Width           =   5415
+      Begin ComctlLib.ListView lstSessions 
+         Height          =   3255
+         Left            =   240
          TabIndex        =   3
          Top             =   600
-         Width           =   5535
-      End
-      Begin VB.CommandButton cmdAgregar 
-         Caption         =   "Agregar Sesiones"
-         Height          =   375
-         Left            =   5760
-         TabIndex        =   2
-         Top             =   600
-         Width           =   1935
+         Width           =   4935
+         _ExtentX        =   8705
+         _ExtentY        =   5741
+         LabelEdit       =   1
+         LabelWrap       =   -1  'True
+         HideSelection   =   -1  'True
+         _Version        =   327682
+         ForeColor       =   -2147483640
+         BackColor       =   -2147483643
+         BorderStyle     =   1
+         Appearance      =   0
+         NumItems        =   0
       End
       Begin VB.CommandButton cmdReload 
          Caption         =   "Recargar Sesiones"
          Height          =   375
-         Left            =   5760
+         Left            =   1440
          TabIndex        =   1
-         Top             =   1560
+         Top             =   4080
          Width           =   1935
       End
       Begin VB.Label lblSesiones 
          AutoSize        =   -1  'True
-         Caption         =   "Sesiones: 0"
+         Caption         =   "Session amount: 0"
          Height          =   195
          Left            =   120
-         TabIndex        =   4
+         TabIndex        =   2
          Top             =   240
-         Width           =   825
+         Width           =   1305
       End
    End
 End
@@ -101,62 +179,27 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Private NumSessions As Integer
-Private NumUsuarios As Integer
-
-Private Sub cmdAgregar_Click()
-    Dim I As Integer
-On Error GoTo ErrHandler
-  
-    Dim Cantidad As Integer
-    
-    Cantidad = Val(InputBox("Ingrese cantidad de sesiones para generar."))
-    If Cantidad < 1 Or Cantidad > 1001 - NumSessions Then
-        MsgBox "La cantidad ingresada no puede superar el máximo de 1001 sesiones."
-        Exit Sub
-    End If
-    
-    
-    For I = 1 To Cantidad
-        Call SessionAppend(vbNullString, I, "asd " & I, vbNullString, "127.0.0.1", "PAPA " & I)
-    Next I
-    
-    Call ReloadSessions
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdAgregar_Click de frmSessionsManagement.frm")
-End Sub
 
 Private Sub cmdReload_Click()
-    Call ReloadSessions
 
+    Call ReloadSessions
+    
 End Sub
 
-Private Sub cmdReloadUsers_Click()
-    Call ReloadUsers
-
-End Sub
-
-Private Sub cmdRemover_Click()
-    Call SessionRemove(Left$(lstSessions.list(lstSessions.ListIndex), InStr(1, lstSessions.list(lstSessions.ListIndex), "-") - 1), True)
-On Error GoTo ErrHandler
-  
-    Call ReloadSessions
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRemover_Click de frmSessionsManagement.frm")
+Private Sub cmdRemoveSessions_Click()
+    Dim I As Integer
+    For I = 0 To modSession.GetMaxAllowedSessions()
+        modSession.CleanSessionSlot (I)
+    Next I
 End Sub
 
 Private Sub Form_Load()
-    Call ReloadSessions
+
 On Error GoTo ErrHandler
   
-    Call ReloadUsers
+    Call ReloadSessions
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmSessionsManagement.frm")
@@ -167,17 +210,33 @@ On Error GoTo ErrHandler
   
     Dim I As Integer
     
-    NumSessions = 0
-    lstSessions.Clear
+    Dim Item As ListItem
+    lstSessions.View = lvwReport
     
-    For I = 0 To 1000
-        If aActiveSessions(I).sToken <> vbNullString Then
-            NumSessions = NumSessions + 1
-            lstSessions.AddItem aActiveSessions(I).sToken
-        End If
+    NumSessions = 0
+    lstSessions.ListItems.Clear
+    lstSessions.Appearance = ccFlat
+    lstSessions.ColumnHeaders.Clear
+    lstSessions.ColumnHeaders.Add , , "ID"
+    lstSessions.ColumnHeaders.Add , , "C.Code"
+    lstSessions.ColumnHeaders.Add , , "S.TOKEN"
+
+    For I = 0 To modSession.GetMaxAllowedSessions()
+        With aActiveSessions(I)
+            'If .ServerTempCode <> vbNullString Then
+                Set Item = lstSessions.ListItems.Add(NumSessions + 1, "ID" & I, I)
+                Item.SubItems(1) = .ClientTempCode
+                Item.SubItems(2) = .ServerTempCode
+                
+                NumSessions = NumSessions + 1
+            'End If
+        End With
+        
     Next I
     
-    lblSesiones.Caption = "Sesiones: " & NumSessions
+    Call lstSessions.Refresh
+    
+    lblSesiones.Caption = "Session amount: " & NumSessions
   
   Exit Sub
   
@@ -185,23 +244,27 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReloadSessions de frmSessionsManagement.frm")
 End Sub
 
-Private Sub ReloadUsers()
-On Error GoTo ErrHandler
-  
+Private Sub lstSessions_Click()
+    Dim SessionId As Integer
     Dim I As Integer
     
-    NumUsuarios = 0
-    lstUsers.Clear
+    If lstSessions.SelectedItem Is Nothing Then Exit Sub
     
-    For I = 1 To MaxUsers
-        NumUsuarios = NumUsuarios + 1
-        lstUsers.AddItem I & "-" & UserList(I).nSessionId & "-" & UserList(I).Name & "-" & UserList(I).incomingData.length & "-" & UserList(I).outgoingData.length
-    Next I
+    SessionId = CInt(lstSessions.SelectedItem.Text)
+        
+    With aActiveSessions(SessionId)
+        lblSessionId.Caption = SessionId
+        lblSessionToken.Caption = .Token
+        lblAccount.Caption = .sAccountName
+        
+        lstCharacters.Clear
+        
+        For I = 1 To 8
+            If .asAccountCharNames(I).CharName <> vbNullString Then
+                Call lstCharacters.AddItem(.asAccountCharNames(I).CharId & " - " & .asAccountCharNames(I).CharName)
+            End If
+        Next I
+    End With
     
-    lblUsuarios.Caption = "Usuarios: " & NumUsuarios
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReloadUsers de frmSessionsManagement.frm")
 End Sub
+

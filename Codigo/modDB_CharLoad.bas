@@ -109,7 +109,7 @@ On Error GoTo ErrHandler
             
             ' Trainning Data
             .trainningData.trainningTime = CLng(rs.Fields("TRAINNING_TIME"))
-            .trainningData.startTick = (GetTickCount() And &H7FFFFFFF)
+            .trainningData.startTick = GetTickCount()
         
             With .OrigChar
                 .head = CInt(rs.Fields("HEAD"))

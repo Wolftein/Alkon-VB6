@@ -29,22 +29,6 @@ Begin VB.Form frmMain
    ScaleWidth      =   5190
    StartUpPosition =   2  'CenterScreen
    WindowState     =   1  'Minimized
-   Begin VB.CommandButton cmdSessions 
-      Caption         =   "Sesiones"
-      Height          =   255
-      Left            =   3360
-      TabIndex        =   20
-      Top             =   5280
-      Width           =   1095
-   End
-   Begin VB.CommandButton Command3 
-      Caption         =   "Command3"
-      Height          =   255
-      Left            =   4560
-      TabIndex        =   19
-      Top             =   5280
-      Width           =   375
-   End
    Begin VB.Frame Frame2 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Estado de los sockets"
@@ -674,7 +658,7 @@ End If
 Call PurgarPenas
 Call CheckIdleUser
 
-Call SessionRemoveExpiredSessions
+Call modSession.RemoveExpiredSessions
 
 '<<<<<-------- Log the number of users online ------>>>
 Dim N As Integer
@@ -765,10 +749,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CMDDUMP_Click de frmMain.frm")
 End Sub
 
-Private Sub cmdSessions_Click()
-    'Call frmSessionsManagement.Show
-  
-End Sub
 
 Private Sub cmdSystray_Click()
     SetSystray
@@ -818,28 +798,6 @@ txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command2_Click de frmMain.frm")
-End Sub
-
-
-
-Private Sub Command3_Click()
-On Error GoTo Err:
-    Dim I As Integer
-    Dim cnt As Integer
-    For I = 0 To UBound(aActiveSessions) - 1
-        If aActiveSessions(I).ClientIP <> vbNullString Then
-            cnt = cnt + 1
-        End If
-    Next I
-    
-    Call modAmbientEffects.LoadLightTransitions
-    Call modAmbientEffects.DoLightTransitions
-    'Call SendTransitionToUsers(LightTransitions(1))
-    
-    Exit Sub
-    
-Err:
-    Call OutputDebugString("Error: " & Err.Description)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

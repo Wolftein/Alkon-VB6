@@ -1695,7 +1695,7 @@ On Error GoTo ErrHandler
         
         ' Trainning Data
         .trainningData.trainningTime = Val(UserFile.GetValue("RESEARCH", "TrainningTime"))
-        .trainningData.startTick = (GetTickCount() And &H7FFFFFFF)
+        .trainningData.startTick = GetTickCount()
 
         
         With .OrigChar

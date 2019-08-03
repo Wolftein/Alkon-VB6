@@ -30,8 +30,6 @@ Public Enum TimersIndex
     MoveAttack = 3
 End Enum
 
-Private Declare Function GetTickCount Lib "kernel32" () As Long
-
 Public Sub Initialize(ByVal NpcIndex As Integer)
 On Error GoTo ErrHandler
   
@@ -170,7 +168,7 @@ On Error GoTo ErrHandler
     
     Timer(TimerIndex).Run = False 'Don´t allow the timer to run.
     
-    Timer(TimerIndex).CurrentTick = GetTickCount - Timer(TimerIndex).startTick 'Calculates acutual tick
+    Timer(TimerIndex).CurrentTick = GetTickCount() - Timer(TimerIndex).startTick 'Calculates acutual tick
   
   Exit Sub
   
@@ -201,12 +199,12 @@ On Error GoTo ErrHandler
     
     If Not Timer(TimerIndex).Run Then Exit Function 'If we+ weren´t allowed to run, exit function
     
-    Timer(TimerIndex).CurrentTick = GetTickCount - Timer(TimerIndex).startTick 'Calcutates CurrentTick
+    Timer(TimerIndex).CurrentTick = GetTickCount() - Timer(TimerIndex).startTick 'Calcutates CurrentTick
     
     If Timer(TimerIndex).CurrentTick >= Timer(TimerIndex).Interval Then
         Check = True 'We have Ticked!
         If Restart Then
-            Timer(TimerIndex).startTick = GetTickCount 'Restart Timer (Nicer than calling Restart() )
+            Timer(TimerIndex).startTick = GetTickCount() 'Restart Timer (Nicer than calling Restart() )
         End If
     End If
   
@@ -231,7 +229,7 @@ On Error GoTo ErrHandler
   
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
-    Timer(TimerIndex).startTick = GetTickCount
+    Timer(TimerIndex).startTick = GetTickCount()
   
   Exit Sub
   

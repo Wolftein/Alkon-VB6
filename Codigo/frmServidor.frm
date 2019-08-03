@@ -21,6 +21,16 @@ Begin VB.Form frmServidor
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   440
    StartUpPosition =   2  'CenterScreen
+   Begin VB.CommandButton cmdSessionsMenu 
+      BackColor       =   &H00FFC0C0&
+      Caption         =   "Sesiones"
+      Height          =   375
+      Left            =   2400
+      Style           =   1  'Graphical
+      TabIndex        =   33
+      Top             =   5160
+      Width           =   1935
+   End
    Begin VB.CommandButton cmdSocketStatus 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Stat de Sockets"
@@ -388,12 +398,17 @@ Option Explicit
 
 Private Sub cmdGuildMenu_Click()
     frmGuildManagement.Show
-  
+
 End Sub
 
 Private Sub cmdReloadGuilds_Click()
     Call LoadGuilds(True)
   
+End Sub
+
+Private Sub cmdSessionsMenu_Click()
+    Call frmSessionsManagement.Show
+    
 End Sub
 
 Private Sub cmdSocketStatus_Click()

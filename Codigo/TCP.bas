@@ -317,8 +317,8 @@ ErrHandler:
 End Function
 
 Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, _
-                           ByVal UserSexo As eGenero, ByVal UserClase As eClass, ByRef UserEmail As String, _
-                           ByVal Hogar As eCiudad, ByVal head As Integer, Optional ByVal nAccountID As Long = -1)
+                           ByVal UserSexo As eGenero, ByVal UserClase As eClass, ByVal Hogar As eCiudad, _
+                           ByVal head As Integer, ByVal nAccountID As Long)
 '*************************************************
 'Author: D'Artagnan (Taken from ConnecNewUser)
 'Date: 02/06/2014
@@ -350,9 +350,9 @@ With UserList(UserIndex)
     .clase = UserClase
     .raza = UserRaza
     .Genero = UserSexo
-    .Email = UserEmail
+    .Email = vbNullString
     .Hogar = Hogar
-    .accountId = nAccountID
+    .AccountId = nAccountID
     
     '[Pablo (Toxic Waste) 9/01/08]
     .Stats.UserAtributos(eAtributos.Fuerza) = 18 + ModRaza(UserRaza).Fuerza
@@ -529,12 +529,12 @@ With UserList(UserIndex)
 #End If
 
     ' Crea la boveda de cuenta si no existe
-    .flags.AccountBank = GetAccBankIndex(.accountId)
+    .flags.AccountBank = GetAccBankIndex(.AccountId)
     If .flags.AccountBank = 0 Then
         Call LoadAccountBankDB(UserIndex)
     End If
     
-    .ProfileName = GetProfileName(.accountId)
+    .ProfileName = GetProfileName(.AccountId)
     Call LoadAccountFriendsDB(UserIndex)
     Call RearrangeFriendList(UserIndex)
 End With
@@ -887,7 +887,7 @@ With UserList(UserIndex)
     .flags.TargetObj = 0
     .flags.TargetUser = 0
     .Char.FX = 0
-    
+        
     'Controlamos no pasar el maximo de usuarios
     If NumUsers >= MaxUsers Then
         Call WriteErrorMsg(UserIndex, "El servidor ha alcanzado el mñximo de usuarios soportado, por favor vuelva a intertarlo mñs tarde.")
@@ -1006,14 +1006,14 @@ With UserList(UserIndex)
     Call LoadCharFromDB(UserIndex, UserID)
     
     'Carga la boveda de cuenta
-    .flags.AccountBank = GetAccBankIndex(.accountId)
+    .flags.AccountBank = GetAccBankIndex(.AccountId)
     If .flags.AccountBank = 0 Then
         Call LoadAccountBankDB(UserIndex)
     End If
     
     If IsAccountOn(UserIndex) = False Then
         'Profile Name de la cuenta
-        .ProfileName = GetProfileName(.accountId)
+        .ProfileName = GetProfileName(.AccountId)
         
         'Envia el nombre de perfil
         Call WriteUpdateProfileName(UserIndex, .ProfileName, 0, UserIndex)
@@ -1297,24 +1297,7 @@ With UserList(UserIndex)
         
         Call WarpMascotas(UserIndex)
         Dim MascotasIndex As Integer
-        
-        'For I = 1 To ConstantesBalance.MaxMascotas
-        '    If .MascotasType(I) > 0 Then
-        '        MascotasIndex = SpawnNpc(.MascotasType(I), .Pos, True, True)
-        '        .MascotasIndex(I) = MascotasIndex
-        '
-        '        If MascotasIndex > 0 Then
-        '            Npclist(MascotasIndex).MaestroUser = UserIndex
-        '            Npclist(MascotasIndex).MenuIndex = eMenues.ieMascota
-        '            If (.MascotasLife(I) <> 0) Then
-        '                Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(I)
-        '            End If
-        '            Call FollowAmo(MascotasIndex)
-        '        Else
-        '            .MascotasIndex(I) = 0
-        '        End If
-        '    End If
-        'Next I
+
     ElseIf .TammedPetsCount > 0 And MapInfo(.Pos.Map).Pk = False Then
         Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
     End If
@@ -1923,8 +1906,11 @@ Dim I As Long
 
 UserList(UserIndex).ConnIDValida = False
 UserList(UserIndex).ConnID = -1
+UserList(UserIndex).AccountName = vbNullString
 UserList(UserIndex).StringPacketBuffer = vbNullString
-UserList(UserIndex).accountId = 0
+UserList(UserIndex).AccountId = 0
+UserList(UserIndex).ClientTempCode = vbNullString
+UserList(UserIndex).nSessionId = -1
 
 Call LimpiarComercioSeguro(UserIndex)
 Call ResetFacciones(UserIndex)

@@ -47,7 +47,7 @@ On Error GoTo ErrHandler
 
 Dim TActual As Long
 
-TActual = GetTickCount() And &H7FFFFFFF
+TActual = GetTickCount()
 
 If TActual - UserList(UserIndex).Counters.TimerLanzarSpell >= IntervaloUserPuedeCastear Then
     If Actualizar Then
@@ -62,7 +62,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteLanzarSpell de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteLanzarSpell de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteAtacar(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -76,7 +76,7 @@ On Error GoTo ErrHandler
 
 Dim TActual As Long
 
-TActual = GetTickCount() And &H7FFFFFFF
+TActual = GetTickCount()
 
 If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= IntervaloUserPuedeAtacar Then
     If Actualizar Then
@@ -91,7 +91,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteAtacar de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteAtacar de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteGolpeUsar(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -105,7 +105,7 @@ On Error GoTo ErrHandler
 
 Dim TActual As Long
 
-TActual = GetTickCount() And &H7FFFFFFF
+TActual = GetTickCount()
 
 If TActual - UserList(UserIndex).Counters.TimerGolpeUsar >= IntervaloGolpeUsar Then
     If Actualizar Then
@@ -119,7 +119,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteGolpeUsar de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteGolpeUsar de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteMagiaGolpe(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -137,7 +137,7 @@ On Error GoTo ErrHandler
             Exit Function
         End If
         
-        TActual = GetTickCount() And &H7FFFFFFF
+        TActual = GetTickCount()
         
         If TActual - .Counters.TimerLanzarSpell >= IntervaloMagiaGolpe Then
             If Actualizar Then
@@ -154,7 +154,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteMagiaGolpe de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteMagiaGolpe de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteGolpeMagia(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -172,7 +172,7 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= IntervaloGolpeMagia Then
         If Actualizar Then
@@ -187,14 +187,14 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteGolpeMagia de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteGolpeMagia de modNuevoTimer.bas")
 End Function
 
 ' ATAQUE CUERPO A CUERPO
 'Public Function IntervaloPermiteAtacar(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
 'Dim TActual As Long
 '
-'TActual = GetTickCount() And &H7FFFFFFF''
+'TActual = GetTickCount()
 '
 'If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= IntervaloUserPuedeAtacar Then
 '    If Actualizar Then UserList(UserIndex).Counters.TimerPuedeAtacar = TActual
@@ -216,7 +216,7 @@ On Error GoTo ErrHandler
 
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     If TActual - UserList(UserIndex).Counters.TimerPuedeTrabajar >= IntervaloUserPuedeTrabajar Then
         If Actualizar Then UserList(UserIndex).Counters.TimerPuedeTrabajar = TActual
@@ -228,7 +228,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteTrabajar de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteTrabajar de modNuevoTimer.bas")
 End Function
 
 ' USAR OBJETOS
@@ -243,7 +243,7 @@ On Error GoTo ErrHandler
 
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     If TActual - UserList(UserIndex).Counters.TimerUsar >= IntervaloUserPuedeUsar Then
         If Actualizar Then
@@ -267,7 +267,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteUsar de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteUsar de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteUsarArcos(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -281,7 +281,7 @@ On Error GoTo ErrHandler
 
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     If TActual - UserList(UserIndex).Counters.TimerPuedeUsarArco >= IntervaloFlechasCazadores Then
         If Actualizar Then UserList(UserIndex).Counters.TimerPuedeUsarArco = TActual
@@ -294,7 +294,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteUsarArcos de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteUsarArcos de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteSerAtacado(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = False) As Boolean
@@ -308,7 +308,7 @@ On Error GoTo ErrHandler
   
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     With UserList(UserIndex)
         ' Inicializa el timer
@@ -330,7 +330,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteSerAtacado de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteSerAtacado de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPerdioNpc(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = False) As Boolean
@@ -344,7 +344,7 @@ On Error GoTo ErrHandler
   
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     With UserList(UserIndex)
         ' Inicializa el timer
@@ -364,7 +364,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPerdioNpc de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPerdioNpc de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloEstadoAtacable(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = False) As Boolean
@@ -378,7 +378,7 @@ On Error GoTo ErrHandler
   
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     With UserList(UserIndex)
         ' Inicializa el timer
@@ -398,7 +398,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloEstadoAtacable de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloEstadoAtacable de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloGoHome(ByVal UserIndex As Integer, Optional ByVal TimeInterval As Long, Optional ByVal Actualizar As Boolean = False) As Boolean
@@ -412,7 +412,7 @@ On Error GoTo ErrHandler
   
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     With UserList(UserIndex)
         ' Inicializa el timer
@@ -430,7 +430,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloGoHome de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloGoHome de modNuevoTimer.bas")
 End Function
 
 Public Function checkInterval(ByRef startTime As Long, ByVal timeNow As Long, ByVal interval As Long) As Boolean
@@ -439,7 +439,7 @@ On Error GoTo ErrHandler
 Dim lInterval As Long
 
 If timeNow < startTime Then
-    lInterval = &H7FFFFFFF - startTime + timeNow + 1
+    lInterval = startTime + timeNow + 1
 Else
     lInterval = timeNow - startTime
 End If
@@ -454,14 +454,14 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function checkInterval de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function checkInterval de modNuevoTimer.bas")
 End Function
 
 Public Function getInterval(ByVal timeNow As Long, ByVal startTime As Long) As Long
 On Error GoTo ErrHandler
   
 If timeNow < startTime Then
-    getInterval = &H7FFFFFFF - startTime + timeNow + 1
+    getInterval = startTime + timeNow + 1
 Else
     getInterval = timeNow - startTime
 End If
@@ -469,6 +469,6 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getInterval de modNuevoTimer.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getInterval de modNuevoTimer.bas")
 End Function
 

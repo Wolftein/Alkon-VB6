@@ -107,7 +107,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseConnection de modMQ.bas")
 End Sub
 
-Private Sub HandleKick(ByVal charId As Long)
+Private Sub HandleKick(ByVal CharId As Long)
 '***************************************************
 'Author: Sergio Alejandro Masolini (Nightw)
 'Last Modification: -
@@ -121,7 +121,7 @@ On Error GoTo ErrHandler
     Dim userOnline As Boolean
     userOnline = False
     For I = 1 To UBound(UserList)
-        If UserList(I).ID = charId Then
+        If UserList(I).ID = CharId Then
             UserIndex = I
             userOnline = True
             Exit For
@@ -143,7 +143,10 @@ On Error GoTo ErrHandler
         Call ExitSecureCommerce(UserIndex)
         
         ' Remove token once used.
-        Call SessionRemove(.nSessionId)
+        ' I think this shouldn't be used because there's no session active
+        ' for the user when he's online. The session is generated after he logs out.
+        ' Kicking the user from the website should be also kicking him out from the account
+        'Call SessionRemove(.nSessionId)
         
         .bForceCloseAccount = True
         .bShowAccountForm = False
@@ -157,7 +160,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKick de modMQ.bas")
 End Sub
 
-Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
+Private Sub HandleChangeHead(ByRef CharId As String, ByRef headNum As String)
 '***************************************************
 'Author: Lucas Ezequiel Figelj (Luke)
 'Last Modification: -
@@ -165,7 +168,7 @@ Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim userID As String
+    Dim UserID As String
     Dim head As String
     Dim UserIndex As Integer
     Dim userOnline As Boolean
@@ -174,14 +177,14 @@ On Error GoTo ErrHandler
     userOnline = False
     
     For I = 1 To UBound(UserList)
-        If UserList(I).ID = charId Then
+        If UserList(I).ID = CharId Then
             UserIndex = I
             userOnline = True
             Exit For
         End If
     Next I
     
-    userID = charId
+    UserID = CharId
     head = headNum
     
     If userOnline = True Then
@@ -192,7 +195,7 @@ On Error GoTo ErrHandler
             Call ChangeUserChar(UserIndex, .Char.body, .OrigChar.head, .Char.heading, ConstantesGRH.NingunArma, ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
         End With
     End If
-    Call UpdateCharData("USER_INFO", "HEAD", userID, head)
+    Call UpdateCharData("USER_INFO", "HEAD", UserID, head)
 
   
   Exit Sub
@@ -201,7 +204,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHead de modMQ.bas")
 End Sub
 
-Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String)
+Private Sub HandleChangeGender(ByRef CharId As String, ByRef genderNum As String)
 '***************************************************
 'Author: Lucas Ezequiel Figelj (Luke)
 'Last Modification: -
@@ -209,7 +212,7 @@ Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim userID As String
+    Dim UserID As String
     Dim gender As String
     Dim UserIndex As Integer
     Dim userOnline As Boolean
@@ -222,14 +225,14 @@ On Error GoTo ErrHandler
     userOnline = False
     
     For I = 1 To UBound(UserList)
-        If UserList(I).ID = charId Then
+        If UserList(I).ID = CharId Then
             UserIndex = I
             userOnline = True
             Exit For
         End If
     Next I
     
-    userID = charId
+    UserID = CharId
     gender = genderNum
     
     If userOnline = True Then
@@ -242,9 +245,9 @@ On Error GoTo ErrHandler
     
     End If
     
-    Call UpdateCharData("USER_INFO", "GENDER", userID, gender)
-    Call UpdateCharData("USER_INFO", "HEAD", userID, defaultHead)
-    Call UpdateCharData("USER_INFO", "BODY", userID, defaultBody)
+    Call UpdateCharData("USER_INFO", "GENDER", UserID, gender)
+    Call UpdateCharData("USER_INFO", "HEAD", UserID, defaultHead)
+    Call UpdateCharData("USER_INFO", "BODY", UserID, defaultBody)
     
 
   

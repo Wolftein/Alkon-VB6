@@ -1740,13 +1740,14 @@ On Error GoTo ErrHandler
                     .ExpSkills(skill) = .ExpSkills(skill) + (Exp * ConstantesBalance.ModTrainingExpMultiplier)
                 End If
                 
-                If .ExpSkills(skill) >= .EluSkills(skill) Then
+                ' Let's exhaust all the exp and give all the appropiate skills to the user.
+                While .ExpSkills(skill) >= .EluSkills(skill) And NaturalSkillsAvailable(UserIndex, skill)
+                    
                     Call AddNaturalSkills(UserIndex, skill, 1)
                     
                     Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(skill) & _
                                        " en un punto! Ahora tienes " & GetSkills(UserIndex, skill) & " pts.", _
                                        FontTypeNames.FONTTYPE_INFO, eMessageType.info)
-                    
                     
                     ' If we raised the skill level, then check for the Passive skills
                     If skill = eSkill.Supervivencia Then
@@ -1754,7 +1755,7 @@ On Error GoTo ErrHandler
                     End If
                     
                     Call CheckEluSkill(UserIndex, skill, False)
-                End If
+                Wend
             End With
         End If
     End With
@@ -3601,7 +3602,7 @@ On Error GoTo ErrHandler
   
     Dim TActual As Long
     
-    TActual = GetTickCount() And &H7FFFFFFF
+    TActual = GetTickCount()
     
     With UserList(UserIndex)
         GetHomeArrivalTime = GetInterval(.Counters.goHome, TActual) * 0.001
