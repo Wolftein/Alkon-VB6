@@ -2312,6 +2312,7 @@ Type MapInfo
     
     ' 2018-08-14: - IglorioN - New properties for the resource gather system.
     Resources() As WorldPos 'Resources array to know every location on every map where they can be spawned
+    ResourcesQty As Integer 'Total map resources
     EmptyResources() As WorldPos
     EmptyResourcesQty As Integer 'Current qty of empty tree slots available for the map
 End Type
