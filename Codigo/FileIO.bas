@@ -2036,8 +2036,7 @@ On Error GoTo errh
     Call InfReader.getInteger
 
     'IglorioN: Counter to know how many resources are there in the map
-    Dim ResourcesQty As Integer
-    ResourcesQty = 0
+    MapInfo(Map).ResourcesQty = 0
 
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
@@ -2096,7 +2095,7 @@ On Error GoTo errh
                     
                     '2018-08-14 - IglorioN -  If the obj is a tree, set the max resource qty's and save it in the resource list
                     If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
-                        ResourcesQty = ResourcesQty + 1
+                        MapInfo(Map).ResourcesQty = MapInfo(Map).ResourcesQty + 1
                         
                         'Max resource qty
                         '.ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
@@ -2104,9 +2103,9 @@ On Error GoTo errh
                         .ObjInfo.Resources = ObjData(.ObjInfo.ObjIndex).Resources
                         
                         'Add to trees positions
-                        ReDim Preserve MapInfo(Map).Resources(1 To ResourcesQty)
-                        MapInfo(Map).Resources(ResourcesQty).X = X
-                        MapInfo(Map).Resources(ResourcesQty).Y = Y
+                        ReDim Preserve MapInfo(Map).Resources(1 To MapInfo(Map).ResourcesQty)
+                        MapInfo(Map).Resources(MapInfo(Map).ResourcesQty).X = X
+                        MapInfo(Map).Resources(MapInfo(Map).ResourcesQty).Y = Y
                     End If
                     
                 End If
@@ -2170,7 +2169,7 @@ On Error GoTo errh
         .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
     End With
     
-    If ResourcesQty > 0 Then
+    If MapInfo(Map).ResourcesQty > 1 Then
         GenerateEmptyResources (Map)
     End If
         
