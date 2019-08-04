@@ -741,7 +741,7 @@ On Error GoTo ErrHandler
         End With
         
         Select Case Obj.OBJType
-            Case eOBJType.otWeapon
+            Case eOBJType.otWeapon, eOBJType.otTool
                 With .Invent
                     .Object(Slot).Equipped = 0
                     .WeaponEqpObjIndex = 0
@@ -1008,7 +1008,7 @@ On Error GoTo ErrHandler
         End If
                 
         Select Case Obj.OBJType
-            Case eOBJType.otWeapon
+            Case eOBJType.otWeapon, eOBJType.otTool
                If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
                   FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
                     'Si esta equipado lo quita
