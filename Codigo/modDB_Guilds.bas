@@ -50,7 +50,7 @@ On Error GoTo ErrHandler
             "0','" & _
             CStr(alignment) & "','" & _
             Left$(sNews, 100) & "','" & _
-            Format$(Date, "yyyy-mm-dd") & "','" & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
             Left$(sURL, 30) & "','" & _
             "0', '" & _
             Format$(Date, "yyyy-mm-dd") & "','" & _
