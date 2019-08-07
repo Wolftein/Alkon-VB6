@@ -825,7 +825,6 @@ On Error GoTo ErrHandler:
         "STATUS, " & _
         "BAN_DETAIL, " & _
         "CREATION_DATE, " & _
-        "CREATION_TIME, " & _
         "PROFILE_NAME, " & _
         "BANK_GOLD, " & _
         "BANK_PASSWORD " & _
@@ -847,7 +846,7 @@ On Error GoTo ErrHandler:
         .Token = rsQuery.Fields("TOKEN")
         .Status = CByte(rsQuery.Fields("STATUS"))
         .BanDetail = rsQuery.Fields("BAN_DETAIL")
-        .CreationDate = GetNormalizedDate(rsQuery.Fields("CREATION_DATE"), rsQuery.Fields("CREATION_TIME"))
+        .CreationDate = CDate(rsQuery.Fields("CREATION_DATE"))
         
         If Not IsNull(rsQuery.Fields("PROFILE_NAME")) Then
             .ProfileName = rsQuery.Fields("PROFILE_NAME")

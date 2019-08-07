@@ -3047,7 +3047,6 @@ On Error GoTo ErrHandler
         "STATUS," & _
         "BAN_DETAIL," & _
         "CREATION_DATE," & _
-        "CREATION_TIME," & _
         "PROFILE_NAME," & _
         "BANK_GOLD," & _
         "BANK_PASSWORD) "
@@ -3061,9 +3060,8 @@ Sql = Sql & _
             EscapeString(sAnswer) & "','" & _
             CStr(activationStatus) & "','" & _
             vbNullString & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "','" & _
-            vbNullString & "', " & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
+            vbNullString & "'," & _
             "0,'" & _
             vbNullString & "'" & _
         ")"
