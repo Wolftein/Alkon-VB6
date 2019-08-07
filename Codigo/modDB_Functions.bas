@@ -1959,8 +1959,7 @@ On Error GoTo ErrHandler
     Sql = _
         "INSERT INTO USER_BAN_DETAIL VALUES ('" & _
             "0" & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "','" & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
             CStr(UserID) & "','" & _
             Left$(sBanedBy, 30) & "','" & _
             Left$(sDetail, 50) & "' " & _
