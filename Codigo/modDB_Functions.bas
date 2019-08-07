@@ -901,8 +901,7 @@ On Error GoTo ErrHandler
     Sql = _
         "INSERT INTO CRITIC_EVENTS VALUES ('" & _
             "0" & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', '" & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
             sEvent & "' " & _
         ")"
     
