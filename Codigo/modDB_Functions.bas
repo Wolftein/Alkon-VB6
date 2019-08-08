@@ -925,10 +925,8 @@ On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
-        "INSERT INTO USER_CONECTIONS VALUES ('" & _
-            "0" & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', '" & _
+        "INSERT INTO USER_CONECTIONS (CONN_DATE,USER_NAME,USER_INDEX,DESCRIP,IP) VALUES ('" & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
             Left$(UserName, 20) & "', '" & _
             CStr(UserID) & "', '" & _
             Left$(sEvent, 50) & "', '" & _
