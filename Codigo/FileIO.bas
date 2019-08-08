@@ -1421,6 +1421,7 @@ On Error GoTo ErrHandler
                     If .MaxExtractedQuantity > ResourceSum Then .MaxExtractedQuantity = ResourceSum
                     
                 Case eOBJType.otTool
+                    .WeaponAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
                     .ProfessionType = CByte(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
                     .ToolPower = CByte(Val(Leer.GetValue("OBJ" & Object, "ToolPower")))
                     
