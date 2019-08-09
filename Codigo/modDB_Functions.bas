@@ -263,7 +263,7 @@ On Error GoTo ErrHandler:
     With UserList(UserIndex).Faccion
                 
         Dim Sql As String
-        
+                
         If NewChar Then
             Sql = _
                 "INSERT INTO USER_FACTION VALUES ('" & _
@@ -279,8 +279,8 @@ On Error GoTo ErrHandler:
                     CStr(.RecompensasCaos) & "','" & _
                     CStr(.RecompensasReal) & "','" & _
                     CStr(.Reenlistadas) & "','" & _
-                    CStr(.NivelIngreso) & "','" & _
-                    .FechaIngreso & "','" & _
+                    CStr(.NivelIngreso) & "'," & _
+                    "NULL,'" & _
                     CStr(.MatadosIngreso) & "','" & _
                     CStr(.NextRecompensa) & "','" & _
                     CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0")) & "','" & _
@@ -302,7 +302,7 @@ On Error GoTo ErrHandler:
                     "ARMY_REWARD_GIVEN = '" & CStr(.RecompensasReal) & "', " & _
                     "NUM_SIGNS = '" & CStr(.Reenlistadas) & "', " & _
                     "SIGNING_LEVEL = '" & CStr(.NivelIngreso) & "', " & _
-                    "SIGNING_DATE = '" & CStr(.FechaIngreso) & "', " & _
+                    "SIGNING_DATE = " & IIf(.FechaIngreso = 0, "NULL", "'" & Format$(.FechaIngreso, "yyyy-mm-dd h:mm:ss") & "'") & "," & _
                     "SIGNING_KILLED = '" & CStr(.MatadosIngreso) & "', " & _
                     "NEXT_REWARD = '" & CStr(.NextRecompensa) & "', " & _
                     "ROYAL_COUNCIL = '" & CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0")) & "', " & _
@@ -1218,9 +1218,9 @@ On Error GoTo ErrHandler
         "SELECT " & _
             sTable & "." & sField & " " & _
         "FROM " & sTable & _
-        "INNER JOIN USER_INFO UI " & _
+        " INNER JOIN USER_INFO UI " & _
             " ON UI.ID_USER = " & sTable & ".ID_USER" & _
-        "WHERE USER_INFO.NAME = '" & UserName & "' "
+        " WHERE UI.NAME = '" & UserName & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2268,7 +2268,12 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Pena: " & Val(.Fields("PUNISHMENT")), FontTypeNames.FONTTYPE_INFO)
             
             Dim sFechaIngreso As String
-            sFechaIngreso = CStr(.Fields("SIGNING_DATE"))
+            
+            If Not IsNull(.Fields("SIGNING_DATE")) Then
+                sFechaIngreso = Format$(CDate(.Fields("SIGNING_DATE")), "yyyy-mm-dd h:mm:ss")
+            Else
+                sFechaIngreso = "No ingresó a ninguna Facción"
+            End If
             
             Dim sNivelIngreso As String
             sNivelIngreso = CStr(Val(.Fields("SIGNING_LEVEL")))
