@@ -642,7 +642,7 @@ On Error GoTo ErrHandler
         "INSERT INTO USER_GUILD_RECORD VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(GuildID) & "','" & _
-            CStr(CStr(Date) & " " & Time$) & "' " & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
         ")"
 ErrHandler:
 ' Por si ya había estado en el clan (?)
