@@ -660,10 +660,10 @@ On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
-        "INSERT INTO USER_GUILD_PETITIONS_RECORD VALUES ('" & _
+        "INSERT INTO USER_GUILD_PETITIONS_RECORD (ID_USER,GUILD_ID,EVENT_DATE) VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(GuildID) & "','" & _
-            CStr(CStr(Date) & " " & Time$) & "' " & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
         ")"
 ErrHandler:
 ' Por si ya había estado en el clan (?)
