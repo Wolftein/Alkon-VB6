@@ -2775,7 +2775,7 @@ On Error GoTo ErrHandler
                      CStr(.NPCsKilled(3)) & "','" & _
                      CStr(.NPCsKilled(4)) & "','" & _
                      CStr(.NPCsKilled(5)) & "','" & _
-                     CStr(.AceptedQuestTime) & "' " & _
+                     Format$(.AceptedQuestTime, "yyyy-mm-dd h:mm:ss") & "'" & _
                  ")"
                  
              Call ExecuteSql(Sql)
@@ -2960,12 +2960,12 @@ On Error GoTo ErrHandler
     
     Dim Sql As String
     Sql = _
-        "INSERT INTO USER_POLLS VALUES ('" & _
+        "INSERT INTO USER_POLLS (ID_USER,POLL_ID,POLL_OPTION,EMAIL,EVENT_DATE) VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(PollID) & "','" & _
             CStr(PollOption) & "','" & _
             EscapeString(Left$(Email, 50)) & "','" & _
-            CStr(CStr(Date) & " " & Time$) & "' " & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
         ")"
   
   Exit Sub

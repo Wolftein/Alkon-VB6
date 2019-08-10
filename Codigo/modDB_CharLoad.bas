@@ -671,7 +671,7 @@ On Error GoTo ErrHandler
             "NPC_KILLED3, " & _
             "NPC_KILLED4, " & _
             "NPC_KILLED5, " & _
-            "DATE_TIME " & _
+            "EVENT_DATE " & _
         "FROM " & _
             "USER_QUEST_INFO " & _
         "WHERE ID_USER = '" & CStr(UserID) & "' "
