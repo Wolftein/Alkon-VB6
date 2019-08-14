@@ -125,7 +125,7 @@ On Error Resume Next
     Dim Tmp() As Byte
     Dim S As Long
     Dim E As Long
-    Dim N As Integer
+    Dim N As Long
     Dim UltError As Long
     
     If msg = WM_WINSOCK Then
@@ -146,25 +146,6 @@ On Error Resume Next
             Case FD_READ
                 'create appropiate sized buffer
                 ReDim Preserve Tmp(SIZE_RCVBUF - 1) As Byte
-                
-                If UserList(N).ConnID <> S Then
-                    ' If we reached this point, the connection is trying to read information
-                    ' on a UserIndex that is assigned to another user.
-                    Dim remoteIp As String
-                    Dim sockAddress As sockaddr
-                    
-                    ' Getting the IP address directly from the socket information
-                    ' because at this point, the UserData is not reliable.
-                    Call getsockname(S, sockAddress, sockaddr_size)
-                    remoteIp = GetAscIP(sockAddress.sin_addr)
-                
-                    Call LogError("El socket ID esperado es incorrecto. IP (" & remoteIp & ") - UserIndex (" & N & ")")
-                    Call LogError("---> SocketId en UserData: " & UserList(N).ConnID & " - SocketId en Mensaje: " & S)
-                    
-                    Call WSApiCloseSocket(S, 0)
-                    
-                    Exit Function
-                End If
                 
                 ret = recv(S, Tmp(0), SIZE_RCVBUF, 0)
                 ' Comparo por = 0 ya que esto es cuando se cierra
@@ -188,11 +169,30 @@ On Error Resume Next
                 ElseIf ret = 0 Then
                     Call CloseSocketSL(N)
                     Call Cerrar_Usuario(N)
+                Else
+                    
+                    If UserList(N).ConnID <> S Then
+                        ' If we reached this point, the connection is trying to read information
+                        ' on a UserIndex that is assigned to another user.
+                        Dim remoteIp As String
+                        Dim sockAddress As sockaddr
+                        
+                        ' Getting the IP address directly from the socket information
+                        ' because at this point, the UserData is not reliable.
+                        Call getsockname(S, sockAddress, sockaddr_size)
+                        remoteIp = GetAscIP(sockAddress.sin_addr)
+                    
+                        Call LogError("El socket ID esperado es incorrecto. IP (" & remoteIp & ") - UserIndex (" & N & ")")
+                        Call LogError("---> SocketId en UserData: " & UserList(N).ConnID & " - SocketId en Mensaje: " & S)
+                        
+                        Call WSApiCloseSocket(S, 0)
+                        
+                        Exit Function
+                    End If
+                    
+                    ReDim Preserve Tmp(ret - 1) As Byte
+                    Call EventoSockRead(N, Tmp)
                 End If
-                
-                ReDim Preserve Tmp(ret - 1) As Byte
-                
-                Call EventoSockRead(N, Tmp)
                 
             Case FD_WRITE
                 Call FlushBuffer(N)
