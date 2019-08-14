@@ -1829,7 +1829,7 @@ Public Type tFacciones
     RecibioArmaduraCaos As Byte
     Reenlistadas As Byte
     NivelIngreso As Integer
-    FechaIngreso As String
+    FechaIngreso As Date
     MatadosIngreso As Integer 'Para Armadas nada mas
     NextRecompensa As Integer
 End Type

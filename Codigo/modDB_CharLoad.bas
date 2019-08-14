@@ -61,7 +61,13 @@ On Error GoTo ErrHandler
                 .RecompensasReal = CLng(rs.Fields("ARMY_REWARD_GIVEN"))
                 .Reenlistadas = CByte(rs.Fields("NUM_SIGNS"))
                 .NivelIngreso = CInt(rs.Fields("SIGNING_LEVEL"))
-                .FechaIngreso = CStr(rs.Fields("SIGNING_DATE"))
+                
+                If Not IsNull(rs.Fields("SIGNING_DATE")) Then
+                    .FechaIngreso = CDate(rs.Fields("SIGNING_DATE"))
+                Else
+                    .FechaIngreso = 0
+                End If
+                
                 .MatadosIngreso = CInt(rs.Fields("SIGNING_KILLED"))
                 .NextRecompensa = CInt(rs.Fields("NEXT_REWARD"))
             End With
@@ -665,7 +671,7 @@ On Error GoTo ErrHandler
             "NPC_KILLED3, " & _
             "NPC_KILLED4, " & _
             "NPC_KILLED5, " & _
-            "DATE_TIME " & _
+            "EVENT_DATE " & _
         "FROM " & _
             "USER_QUEST_INFO " & _
         "WHERE ID_USER = '" & CStr(UserID) & "' "

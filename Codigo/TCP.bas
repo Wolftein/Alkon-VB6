@@ -1464,7 +1464,7 @@ On Error GoTo ErrHandler
         .CiudadanosMatados = 0
         .CriminalesMatados = 0
         .FuerzasCaos = 0
-        .FechaIngreso = "No ingresó a ninguna Facción"
+        .FechaIngreso = 0
         .RecibioArmaduraCaos = 0
         .RecibioArmaduraReal = 0
         .RecibioExpInicialCaos = 0
