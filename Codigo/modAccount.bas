@@ -477,11 +477,10 @@ On Error GoTo ErrHandler
     End If
     
     'Dim UserID As Long
-    Dim sPassword As String
     Dim isBanned As Boolean
     
     'Call GetCharInfo(charName, UserID, sPassword, isBanned)
-    Call GetCharInfoByCharId(CharId, sPassword, isBanned)
+    Call GetCharInfoByCharId(CharId, isBanned)
     
     ' Valid account answer?
     'Dim nUserID As Long

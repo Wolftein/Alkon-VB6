@@ -100,9 +100,6 @@ On Error GoTo ErrHandler
             End If
             
             .Counters.Pena = CLng(rs.Fields("PUNISHMENT"))
-            
-            .Email = CStr(rs.Fields("EMAIL"))
-            
             .Genero = CByte(rs.Fields("GENDER"))
             .clase = CByte(rs.Fields("CLASS"))
             .raza = CByte(rs.Fields("RACE"))

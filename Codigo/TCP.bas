@@ -294,7 +294,7 @@ With UserList(UserIndex)
     
     '¿Existe el personaje?
     Dim UserID As Long
-    If GetCharInfo(Name, UserID, "", False) Then
+    If GetCharInfo(Name, UserID, False) Then
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
         Exit Function
     End If
@@ -915,11 +915,9 @@ With UserList(UserIndex)
     
     '¿Existe el personaje?
     If Not IsNewChar Then
-        
-        Dim PassDB As String
         Dim BannedDB As Boolean
         
-        If Not GetCharInfoByCharId(UserID, PassDB, BannedDB) Then
+        If Not GetCharInfoByCharId(UserID, BannedDB) Then
             Call WriteErrorMsg(UserIndex, "El personaje no existe.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)

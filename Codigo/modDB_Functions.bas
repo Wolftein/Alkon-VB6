@@ -642,8 +642,6 @@ On Error GoTo ErrHandler:
                 "INSERT INTO USER_INFO VALUES ('" & _
                     "0','" & _
                     .Name & "','" & _
-                    .Email & "','" & _
-                    Password & "','" & _
                     CStr(.Genero) & "','" & _
                     CStr(.raza) & "','" & _
                     CStr(.clase) & "','" & _
@@ -682,7 +680,6 @@ On Error GoTo ErrHandler:
             Sql = _
                 "UPDATE USER_INFO SET " & _
                     "NAME ='" & .Name & "', " & _
-                    "EMAIL ='" & .Email & "', " & _
                     "GENDER ='" & CStr(.Genero) & "', " & _
                     "RACE ='" & CStr(.raza) & "', " & _
                     "CLASS ='" & CStr(.clase) & "', " & _
@@ -942,7 +939,7 @@ ErrHandler:
 End Sub
 
 Public Function GetCharInfoByCharId(ByRef UserID As Long, _
-    ByRef Password As String, ByRef Banned As Boolean) As Boolean
+    ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/08/2012
@@ -955,8 +952,7 @@ On Error GoTo ErrHandler
     Sql = _
         "SELECT " & _
             "ID_USER, " & _
-            "BANNED, " & _
-            "PASSWORD " & _
+            "BANNED " & _
         "FROM " & _
             "USER_INFO " & _
         "WHERE ID_USER = '" & UserID & "' "
@@ -966,7 +962,6 @@ On Error GoTo ErrHandler
     
     With rs
         If Not .EOF Then
-            Password = CStr(.Fields("PASSWORD"))
             Banned = (CByte(.Fields("BANNED")) = 1)
             
             GetCharInfoByCharId = True
@@ -980,7 +975,7 @@ ErrHandler:
 End Function
 
 Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
-    ByRef Password As String, ByRef Banned As Boolean) As Boolean
+    ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/08/2012
@@ -993,8 +988,7 @@ On Error GoTo ErrHandler
     Sql = _
         "SELECT " & _
             "ID_USER, " & _
-            "BANNED, " & _
-            "PASSWORD " & _
+            "BANNED " & _
         "FROM " & _
             "USER_INFO " & _
         "WHERE NAME = '" & UserName & "' "
@@ -1004,8 +998,6 @@ On Error GoTo ErrHandler
     
     With rs
         If Not .EOF Then
-            UserID = CLng(.Fields("ID_USER"))
-            Password = CStr(.Fields("PASSWORD"))
             Banned = (CByte(.Fields("BANNED")) = 1)
             
             GetCharInfo = True
@@ -1072,38 +1064,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserID de modDB_Functions.bas")
 End Function
-
-Public Function GetUserPass(ByRef sUserName As String) As String
-'***************************************************
-'Author: ZaMa
-'Creation Date: 08/09/2012
-'Last Modification: -
-'Returns user DB Pass
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "PASSWORD " & _
-        "FROM " & _
-            "USER_INFO " & _
-        "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
-        
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-    
-    If Not rs.EOF Then
-        GetUserPass = rs.Fields("PASSWORD")
-    End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserPass de modDB_Functions.bas")
-End Function
-
 Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
     ByVal UserID As Long) As String
 '***************************************************

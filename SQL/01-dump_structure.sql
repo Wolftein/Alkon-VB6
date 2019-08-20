@@ -553,8 +553,6 @@ DROP TABLE IF EXISTS `user_info`;
 CREATE TABLE `user_info` (
   `ID_USER` int(10) NOT NULL AUTO_INCREMENT,
   `NAME` varchar(30) DEFAULT NULL,
-  `EMAIL` varchar(50) DEFAULT NULL,
-  `PASSWORD` varchar(32) DEFAULT NULL,
   `GENDER` tinyint(4) DEFAULT NULL,
   `RACE` tinyint(4) DEFAULT NULL,
   `CLASS` tinyint(4) DEFAULT NULL,
