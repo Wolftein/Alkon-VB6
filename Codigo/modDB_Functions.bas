@@ -674,7 +674,8 @@ On Error GoTo ErrHandler:
                     "1" & "', '" & _
                     "0" & "', '" & _
                     CStr(.accountId) & "', " & _
-                    "0" & _
+                    "'0','" & _
+                    Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
                 ")"
         Else
             Sql = _
