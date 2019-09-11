@@ -685,7 +685,7 @@ On Error GoTo ErrHandler
     bannedUserIndex = NameIndex(UserName)
     
     rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
-    Call GetCharInfo(UserName, userID, "", bUserBanned)
+    Call GetCharInfo(UserName, userID, bUserBanned)
     
     With UserList(bannerUserIndex)
         If bannedUserIndex <= 0 Then

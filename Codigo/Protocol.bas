@@ -11636,7 +11636,7 @@ On Error GoTo ErrHandler
             
             Dim UserID As Long
             Dim bUserBanned As Boolean
-            Call GetCharInfo(UserName, UserID, "", bUserBanned)
+            Call GetCharInfo(UserName, userID, bUserBanned)
             
             If UserID = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Charfile inexistente (no use +).", FontTypeNames.FONTTYPE_INFO)

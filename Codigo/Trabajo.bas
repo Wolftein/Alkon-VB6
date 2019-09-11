@@ -2024,6 +2024,11 @@ With UserList(UserIndex)
             For ResourceIndex = 1 To UBound(.Resources)
                 Dim MiObj As Obj
                 
+                If .PendingQty <= 0 Then
+                    Exit For
+                End If
+                
+                ' Calculate the probability
                 If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability * 100) _
                     And .Resources(ResourceIndex).MaxAvailableQuantity > 0 _
                     And ObjData(ToolIndex).ToolPower >= .Resources(ResourceIndex).MinToolPower _
@@ -2054,6 +2059,10 @@ With UserList(UserIndex)
                 End If
                 
             Next ResourceIndex
+            
+            If .PendingQty <= 0 Then
+                Call ExhaustResource(UserIndex, Pos)
+            End If
         End With
         'If .clase = eClass.Worker Then
         '    CantidadItems = MaxItemsExtraibles(.Stats.ELV)
@@ -2950,41 +2959,7 @@ On Error GoTo ErrHandler
     
         .PendingQty = .PendingQty - Amount
         .Resources(ResourceIndex).MaxAvailableQuantity = .Resources(ResourceIndex).MaxAvailableQuantity - Amount
-        
-        
-        'Replace tree with empty slot
-        If .PendingQty = 0 Then
-        
-            'Sends state server message to respawn this tree after the respawn time
-            Call SendResourceToSpawn(Pos)
-                            
-            'Play WAV
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(.ObjIndex).SoundNumber, Pos.X, Pos.Y))
                 
-            'Empty slot
-            .ObjIndex = ObjData(.ObjIndex).DepletedGrhIndex
-            .PendingQty = 0
-            '.TotalQty = 0
-            
-            'Add the empty slot to map empty resources array
-            MapInfo(Pos.Map).EmptyResourcesQty = MapInfo(Pos.Map).EmptyResourcesQty + 1
-            
-            ReDim Preserve MapInfo(Pos.Map).EmptyResources(1 To MapInfo(Pos.Map).EmptyResourcesQty)
-            MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).X = Pos.X
-            MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).Y = Pos.Y
-            
-            'Refresh
-            If .ObjIndex > 0 Then
-                If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                    Call modSendData.SendToAreaByPos(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
-                Else
-                    Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
-                End If
-
-            End If
-    
-        End If
-        
     End With
     
     Exit Sub
@@ -2992,4 +2967,40 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ResourceExtract de Trabajo.bas")
   
+End Sub
+
+Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
+
+    With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+        'Sends state server message to respawn this tree after the respawn time
+        Call SendResourceToSpawn(Pos)
+                        
+        'Play WAV
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(.ObjIndex).SoundNumber, Pos.X, Pos.Y))
+            
+        'Empty slot
+        .ObjIndex = ObjData(.ObjIndex).DepletedGrhIndex
+        .PendingQty = 0
+        '.TotalQty = 0
+        
+        'Add the empty slot to map empty resources array
+        MapInfo(Pos.Map).EmptyResourcesQty = MapInfo(Pos.Map).EmptyResourcesQty + 1
+        
+        ReDim Preserve MapInfo(Pos.Map).EmptyResources(1 To MapInfo(Pos.Map).EmptyResourcesQty)
+        MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).X = Pos.X
+        MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).Y = Pos.Y
+        
+        'Refresh
+        If .ObjIndex > 0 Then
+            If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                Call modSendData.SendToAreaByPos(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+            Else
+                Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).GrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+            End If
+    
+        End If
+    End With
+    
+    Exit Sub
+
 End Sub

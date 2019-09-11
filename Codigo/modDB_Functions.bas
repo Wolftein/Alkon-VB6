@@ -263,7 +263,7 @@ On Error GoTo ErrHandler:
     With UserList(UserIndex).Faccion
                 
         Dim Sql As String
-        
+                
         If NewChar Then
             Sql = _
                 "INSERT INTO USER_FACTION VALUES ('" & _
@@ -279,8 +279,8 @@ On Error GoTo ErrHandler:
                     CStr(.RecompensasCaos) & "','" & _
                     CStr(.RecompensasReal) & "','" & _
                     CStr(.Reenlistadas) & "','" & _
-                    CStr(.NivelIngreso) & "','" & _
-                    .FechaIngreso & "','" & _
+                    CStr(.NivelIngreso) & "'," & _
+                    "NULL,'" & _
                     CStr(.MatadosIngreso) & "','" & _
                     CStr(.NextRecompensa) & "','" & _
                     CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0")) & "','" & _
@@ -302,7 +302,7 @@ On Error GoTo ErrHandler:
                     "ARMY_REWARD_GIVEN = '" & CStr(.RecompensasReal) & "', " & _
                     "NUM_SIGNS = '" & CStr(.Reenlistadas) & "', " & _
                     "SIGNING_LEVEL = '" & CStr(.NivelIngreso) & "', " & _
-                    "SIGNING_DATE = '" & CStr(.FechaIngreso) & "', " & _
+                    "SIGNING_DATE = " & IIf(.FechaIngreso = 0, "NULL", "'" & Format$(.FechaIngreso, "yyyy-mm-dd h:mm:ss") & "'") & "," & _
                     "SIGNING_KILLED = '" & CStr(.MatadosIngreso) & "', " & _
                     "NEXT_REWARD = '" & CStr(.NextRecompensa) & "', " & _
                     "ROYAL_COUNCIL = '" & CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0")) & "', " & _
@@ -642,8 +642,6 @@ On Error GoTo ErrHandler:
                 "INSERT INTO USER_INFO VALUES ('" & _
                     "0','" & _
                     .Name & "','" & _
-                    .Email & "','" & _
-                    Password & "','" & _
                     CStr(.Genero) & "','" & _
                     CStr(.raza) & "','" & _
                     CStr(.clase) & "','" & _
@@ -682,7 +680,6 @@ On Error GoTo ErrHandler:
             Sql = _
                 "UPDATE USER_INFO SET " & _
                     "NAME ='" & .Name & "', " & _
-                    "EMAIL ='" & .Email & "', " & _
                     "GENDER ='" & CStr(.Genero) & "', " & _
                     "RACE ='" & CStr(.raza) & "', " & _
                     "CLASS ='" & CStr(.clase) & "', " & _
@@ -901,8 +898,7 @@ On Error GoTo ErrHandler
     Sql = _
         "INSERT INTO CRITIC_EVENTS VALUES ('" & _
             "0" & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', '" & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
             sEvent & "' " & _
         ")"
     
@@ -926,10 +922,8 @@ On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
-        "INSERT INTO USER_CONECTIONS VALUES ('" & _
-            "0" & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', '" & _
+        "INSERT INTO USER_CONECTIONS (CONN_DATE,USER_NAME,USER_INDEX,DESCRIP,IP) VALUES ('" & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
             Left$(UserName, 20) & "', '" & _
             CStr(UserID) & "', '" & _
             Left$(sEvent, 50) & "', '" & _
@@ -945,7 +939,7 @@ ErrHandler:
 End Sub
 
 Public Function GetCharInfoByCharId(ByRef UserID As Long, _
-    ByRef Password As String, ByRef Banned As Boolean) As Boolean
+    ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/08/2012
@@ -958,8 +952,7 @@ On Error GoTo ErrHandler
     Sql = _
         "SELECT " & _
             "ID_USER, " & _
-            "BANNED, " & _
-            "PASSWORD " & _
+            "BANNED " & _
         "FROM " & _
             "USER_INFO " & _
         "WHERE ID_USER = '" & UserID & "' "
@@ -969,7 +962,6 @@ On Error GoTo ErrHandler
     
     With rs
         If Not .EOF Then
-            Password = CStr(.Fields("PASSWORD"))
             Banned = (CByte(.Fields("BANNED")) = 1)
             
             GetCharInfoByCharId = True
@@ -983,7 +975,7 @@ ErrHandler:
 End Function
 
 Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
-    ByRef Password As String, ByRef Banned As Boolean) As Boolean
+    ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/08/2012
@@ -996,8 +988,7 @@ On Error GoTo ErrHandler
     Sql = _
         "SELECT " & _
             "ID_USER, " & _
-            "BANNED, " & _
-            "PASSWORD " & _
+            "BANNED " & _
         "FROM " & _
             "USER_INFO " & _
         "WHERE NAME = '" & UserName & "' "
@@ -1007,8 +998,6 @@ On Error GoTo ErrHandler
     
     With rs
         If Not .EOF Then
-            UserID = CLng(.Fields("ID_USER"))
-            Password = CStr(.Fields("PASSWORD"))
             Banned = (CByte(.Fields("BANNED")) = 1)
             
             GetCharInfo = True
@@ -1075,38 +1064,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserID de modDB_Functions.bas")
 End Function
-
-Public Function GetUserPass(ByRef sUserName As String) As String
-'***************************************************
-'Author: ZaMa
-'Creation Date: 08/09/2012
-'Last Modification: -
-'Returns user DB Pass
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "PASSWORD " & _
-        "FROM " & _
-            "USER_INFO " & _
-        "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
-        
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-    
-    If Not rs.EOF Then
-        GetUserPass = rs.Fields("PASSWORD")
-    End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserPass de modDB_Functions.bas")
-End Function
-
 Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
     ByVal UserID As Long) As String
 '***************************************************
@@ -1221,9 +1178,9 @@ On Error GoTo ErrHandler
         "SELECT " & _
             sTable & "." & sField & " " & _
         "FROM " & sTable & _
-        "INNER JOIN USER_INFO UI " & _
+        " INNER JOIN USER_INFO UI " & _
             " ON UI.ID_USER = " & sTable & ".ID_USER" & _
-        "WHERE USER_INFO.NAME = '" & UserName & "' "
+        " WHERE UI.NAME = '" & UserName & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1909,8 +1866,7 @@ On Error GoTo ErrHandler
     Sql = _
         "INSERT INTO STATICTICS VALUES ('" & _
             "0" & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "','" & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
             CStr(UserID) & "','" & _
             Left$(sDescrip, 100) & "' " & _
         ")"
@@ -1961,8 +1917,7 @@ On Error GoTo ErrHandler
     Sql = _
         "INSERT INTO USER_BAN_DETAIL VALUES ('" & _
             "0" & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "','" & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
             CStr(UserID) & "','" & _
             Left$(sBanedBy, 30) & "','" & _
             Left$(sDetail, 50) & "' " & _
@@ -2273,7 +2228,12 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Pena: " & Val(.Fields("PUNISHMENT")), FontTypeNames.FONTTYPE_INFO)
             
             Dim sFechaIngreso As String
-            sFechaIngreso = CStr(.Fields("SIGNING_DATE"))
+            
+            If Not IsNull(.Fields("SIGNING_DATE")) Then
+                sFechaIngreso = Format$(CDate(.Fields("SIGNING_DATE")), "yyyy-mm-dd h:mm:ss")
+            Else
+                sFechaIngreso = "No ingresó a ninguna Facción"
+            End If
             
             Dim sNivelIngreso As String
             sNivelIngreso = CStr(Val(.Fields("SIGNING_LEVEL")))
@@ -2775,7 +2735,7 @@ On Error GoTo ErrHandler
                      CStr(.NPCsKilled(3)) & "','" & _
                      CStr(.NPCsKilled(4)) & "','" & _
                      CStr(.NPCsKilled(5)) & "','" & _
-                     CStr(.AceptedQuestTime) & "' " & _
+                     Format$(.AceptedQuestTime, "yyyy-mm-dd h:mm:ss") & "'" & _
                  ")"
                  
              Call ExecuteSql(Sql)
@@ -2805,7 +2765,7 @@ On Error GoTo ErrHandler
         "INSERT INTO USER_QUEST_RECORD VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(QuestID) & "','" & _
-            CStr(CStr(Date) & " " & Time$) & "' " & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
         ")"
   
   Exit Sub
@@ -2960,12 +2920,12 @@ On Error GoTo ErrHandler
     
     Dim Sql As String
     Sql = _
-        "INSERT INTO USER_POLLS VALUES ('" & _
+        "INSERT INTO USER_POLLS (ID_USER,POLL_ID,POLL_OPTION,EMAIL,EVENT_DATE) VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(PollID) & "','" & _
             CStr(PollOption) & "','" & _
             EscapeString(Left$(Email, 50)) & "','" & _
-            CStr(CStr(Date) & " " & Time$) & "' " & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
         ")"
   
   Exit Sub
@@ -3047,7 +3007,6 @@ On Error GoTo ErrHandler
         "STATUS," & _
         "BAN_DETAIL," & _
         "CREATION_DATE," & _
-        "CREATION_TIME," & _
         "PROFILE_NAME," & _
         "BANK_GOLD," & _
         "BANK_PASSWORD) "
@@ -3061,9 +3020,8 @@ Sql = Sql & _
             EscapeString(sAnswer) & "','" & _
             CStr(activationStatus) & "','" & _
             vbNullString & "','" & _
-            Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "','" & _
-            vbNullString & "', " & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
+            vbNullString & "'," & _
             "0,'" & _
             vbNullString & "'" & _
         ")"
