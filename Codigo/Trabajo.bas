@@ -2097,9 +2097,9 @@ End With
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoTalar")
-
+    Call LogError("Error en DoTalar: " & Err.Description)
 End Sub
+
 Public Sub DoMineria(ByVal UserIndex As Integer)
 '***************************************************
 'Autor: Unknown
