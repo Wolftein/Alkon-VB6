@@ -3306,11 +3306,11 @@ Private Sub HandlePlayWave()
     'Remove packet ID
     Call incomingData.ReadByte
         
-    Dim wave As Byte
+    Dim wave As Integer
     Dim srcX As Byte
     Dim srcY As Byte
     
-    wave = incomingData.ReadByte()
+    wave = incomingData.ReadInteger()
     srcX = incomingData.ReadByte()
     srcY = incomingData.ReadByte()
         
