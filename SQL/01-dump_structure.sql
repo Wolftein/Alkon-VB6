@@ -585,6 +585,7 @@ CREATE TABLE `user_info` (
   `TRAINNING_TIME` int(11) DEFAULT NULL,
   `ID_ACCOUNT` int(10) DEFAULT NULL,
   `PRIVILEGE` tinyint(4) DEFAULT 0,
+  `CREATION_DATE` datetime DEFAULT NULL,
   PRIMARY KEY (`ID_USER`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
