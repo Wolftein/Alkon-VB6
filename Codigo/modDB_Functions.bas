@@ -964,7 +964,7 @@ On Error GoTo ErrHandler
     With rs
         If Not .EOF Then
             Banned = (CByte(.Fields("BANNED")) = 1)
-            
+
             GetCharInfoByCharId = True
         End If
     End With
@@ -1000,7 +1000,7 @@ On Error GoTo ErrHandler
     With rs
         If Not .EOF Then
             Banned = (CByte(.Fields("BANNED")) = 1)
-            
+            UserID = CLng(.Fields("ID_USER"))
             GetCharInfo = True
         End If
     End With
