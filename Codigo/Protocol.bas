@@ -4686,7 +4686,7 @@ On Error GoTo ErrHandler
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
         
-        codex = Split(buffer.ReadASCIIString(), SEPARATOR)
+        codex = Split(codexString, SEPARATOR)
         
         Call modGuilds.UpdateCodexAndDesc(UserIndex, desc, codex, .GuildIndex)
         
@@ -5487,6 +5487,7 @@ Private Sub HandleGuildNewWebsite(ByVal UserIndex As Integer)
     
 On Error GoTo ErrHandler
     With UserList(UserIndex)
+        Dim Website As String
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
@@ -5494,10 +5495,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
+        Website = buffer.ReadASCIIString()
+        
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
         
-        Call modGuilds.UpdateWebSite(UserIndex, buffer.ReadASCIIString())
+        Call modGuilds.UpdateWebSite(UserIndex, Website)
         
     End With
     
