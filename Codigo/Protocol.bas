@@ -11611,7 +11611,7 @@ On Error GoTo ErrHandler
             
             Dim UserID As Long
             Dim bUserBanned As Boolean
-            Call GetCharInfo(UserName, userID, bUserBanned)
+            Call GetCharInfo(UserName, UserID, bUserBanned)
             
             If UserID = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Charfile inexistente (no use +).", FontTypeNames.FONTTYPE_INFO)
@@ -23043,6 +23043,7 @@ On Error GoTo ErrHandler
         If isValidData Then
             If modAccount.connect(UserIndex, AccountName, Password, sPreviousToken, , sClientTempCode) Then
                 ' If the user connected succesfully, then send the token.
+                Call SecurityIp.IpCleanConnectionInterval(GetLongIp(.ip))
                 
             Else
                 Call FlushBuffer(UserIndex)
