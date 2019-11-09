@@ -294,6 +294,23 @@ ErrHandler:
     Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
 End Sub
 
+Public Sub IpCleanConnectionInterval(ByVal ip As Long)
+On Error GoTo ErrHandler:
+    Dim key As Long
+    
+    key = FindTableIp(ip, IP_INTERVALOS)
+    If key >= 0 Then
+        If IpTables(key + 1) > 0 Then
+            IpTables(key + 1) = 0
+        End If
+    End If
+
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en IpCleanConnectionInterval. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
+End Sub
+
 
 
 ' '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''

@@ -784,9 +784,9 @@ On Error Resume Next
         Call IniManager.ChangeValue("Mapa" & Map, "BackUp", str(.BackUp))
     
         If .Pk Then
-            Call IniManager.ChangeValue("Mapa" & Map, "Pk", "0")
-        Else
             Call IniManager.ChangeValue("Mapa" & Map, "Pk", "1")
+        Else
+            Call IniManager.ChangeValue("Mapa" & Map, "Pk", "0")
         End If
         
         Call IniManager.ChangeValue("Mapa" & Map, "OcultarSinEfecto", .OcultarSinEfecto)
@@ -2158,7 +2158,7 @@ On Error GoTo errh
         .RoboNpcsPermitido = Val(Leer.GetValue("Mapa" & Map, "RoboNpcsPermitido"))
         .MapaTierra = Val(Leer.GetValue("Mapa" & Map, "MapaTierra"))
         
-        If Val(Leer.GetValue("Mapa" & Map, "Pk")) = 0 Then
+        If Val(Leer.GetValue("Mapa" & Map, "Pk")) = 1 Then
             .Pk = True
         Else
             .Pk = False
