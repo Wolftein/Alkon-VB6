@@ -3743,21 +3743,21 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "¡No puedes robar en zonas seguras!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
-            Case eSkill.Talar
+            Case eSkill.Talar, eSkill.Mineria
             
-                '2019-05-28 - IglorioN: Check if Profession is enabled.
                 Dim ProfessionIndex As Byte
+                
+                'Check interval
+                If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
                                 
                 DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
-                
+ 
                 If DummyInt = 0 Then
                     Call WriteConsoleMsg(UserIndex, "No hay ningún recurso extraíble ahí.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                'Get item beging extracted profession index.
                 ProfessionIndex = ObjData(DummyInt).ProfessionType
-                
                 If ProfessionIndex = 0 Then Exit Sub 'Bad Configuration
                 
                 If Not Professions(ProfessionIndex).Enabled Then
@@ -3765,37 +3765,24 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                'Check interval
-                If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-                
                 WeaponIndex = .Invent.WeaponEqpObjIndex
                 
                 If WeaponIndex = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Deberías equiparte la herramienta.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No tienes ninguna herramienta equipada", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
-                
-                '2019-05-28 - IglorioN: New tool system
-                'If WeaponIndex <> ConstantesItems.HachaLeñador And _
-                '   WeaponIndex <> ConstantesItems.HachaLeñaElfica And _
-                '   WeaponIndex <> ConstantesItems.HachaLeñadorNW Then
-                    ' Podemos llegar acá si el user equipó el anillo dsp de la U y antes del click
-                '    Exit Sub
-                'End If
                 
                 If ObjData(WeaponIndex).ProfessionType <> ProfessionIndex Then
                     Call WriteConsoleMsg(UserIndex, "La herramienta utilizada no es la adecuada para este recurso.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
 
-                
-               '2019-05-28 - IglorioN: New profession property to limit max distance.
+               'Che if the distance against the resource is between the configured values.
                 If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > Professions(ProfessionIndex).MaxDistanceFromObjective Then
                     Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                'Barrin 29/9/03
                 If .Pos.X = X And .Pos.Y = Y Then
                     Call WriteConsoleMsg(UserIndex, "No puedes trabajar desde allí.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
@@ -3805,60 +3792,9 @@ On Error GoTo ErrHandler
                 Pos.X = X
                 Pos.Y = Y
                 Pos.Map = .Pos.Map
-
-                'If ObjData(DummyInt).OBJType = eOBJType.otResource And Professions().Name = "Tala" Then
-                '    If WeaponIndex = ConstantesItems.HachaLeñador Or WeaponIndex = ConstantesItems.HachaLeñadorNW Then
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
-                        Call DoTalar(UserIndex, Pos, ProfessionIndex, WeaponIndex)
-               '     Else
-               '         Call WriteConsoleMsg(UserIndex, "No puedes extraer leña de éste árbol con éste hacha.", FontTypeNames.FONTTYPE_INFO)
-               '     End If
-                    
-                ' Arbol Elfico?
-                'ElseIf ObjData(DummyInt).OBJType = eOBJType.otArbolElfico Then
                 
-                '    If WeaponIndex = ConstantesItems.HachaLeñaElfica Then
-                '        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
-                '        Call DoTalar(UserIndex, Pos, True)
-                '    Else
-                '        Call WriteConsoleMsg(UserIndex, "El hacha utilizado no es suficientemente poderosa.", FontTypeNames.FONTTYPE_INFO)
-                '    End If
-                'End If
-               
-            
-            Case eSkill.Mineria
-                If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-                                
-                WeaponIndex = .Invent.WeaponEqpObjIndex
-                                
-                If WeaponIndex = 0 Then Exit Sub
-                
-                If WeaponIndex <> ConstantesItems.PiqueteMinero And WeaponIndex <> ConstantesItems.PiqueteMineroNW Then
-                    ' Podemos llegar acá si el user equipó el anillo dsp de la U y antes del click
-                    Exit Sub
-                End If
-                
-                'Target whatever is in the tile
-                Call LookatTile(UserIndex, .Pos.Map, X, Y)
-                
-                DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
-                
-                If DummyInt > 0 Then
-                    'Check distance
-                    If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Sub
-                    End If
-                    
-                    '¿Hay un yacimiento donde clickeo?
-                    If ObjData(DummyInt).OBJType = eOBJType.otYacimiento Then
-                        Call DoMineria(UserIndex)
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yacimiento.", FontTypeNames.FONTTYPE_INFO)
-                    End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yacimiento.", FontTypeNames.FONTTYPE_INFO)
-                End If
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, Pos.X, Pos.Y))
+                Call DoExtractResource(UserIndex, Pos, ProfessionIndex, WeaponIndex)
             
             Case eSkill.Domar
                 'Modificado 25/11/02

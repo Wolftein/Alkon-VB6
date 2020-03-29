@@ -1981,7 +1981,7 @@ ErrHandler:
     
 End Sub
 
-Public Sub DoTalar(ByVal UserIndex As Integer, ByRef Pos As WorldPos, ByRef ProfessionIndex As Byte, ByRef ToolIndex As Integer)
+Public Sub DoExtractResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos, ByRef ProfessionIndex As Byte, ByRef ToolIndex As Integer)
 '***************************************************
 'Autor: IglorioN
 'Last Modification: 2019-05-28
@@ -2048,7 +2048,6 @@ With UserList(UserIndex)
                         HasExtracted = True
                         Call ResourceExtract(UserIndex, Pos, ResourceIndex, MiObj.Amount)
                     
-                        'MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
                         MiObj.ObjIndex = .Resources(ResourceIndex).ObjIndex
                     
                         If Not MeterItemEnInventario(UserIndex, MiObj) Then
@@ -2064,21 +2063,16 @@ With UserList(UserIndex)
                 Call ExhaustResource(UserIndex, Pos)
             End If
         End With
-        'If .clase = eClass.Worker Then
-        '    CantidadItems = MaxItemsExtraibles(.Stats.ELV)
-        'Else
-            'MiObj.Amount = 1
-        'End If
     End If
     
     If HasExtracted Then
         'Verify if exp is gained with each sub resource or the total extraction
         Call SubirSkill(UserIndex, SkillNumber, True, Professions(ProfessionIndex).SkillExpSuccess)
-        Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+        Call WriteConsoleMsg(UserIndex, "¡Has conseguido recursos!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 8 Then
-            Call WriteConsoleMsg(UserIndex, "¡No has obtenido leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+            Call WriteConsoleMsg(UserIndex, "No has obtenido nada", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             .flags.UltimoMensaje = 8
         End If
         '[/CDT]
@@ -2097,7 +2091,7 @@ End With
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoTalar: " & Err.Description)
+    Call LogError("Error en DoExtractResource: " & Err.Description)
 End Sub
 
 Public Sub DoMineria(ByVal UserIndex As Integer)
