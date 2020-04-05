@@ -430,6 +430,9 @@ On Error Resume Next
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
     
+    ' Initialize the Rnd seed
+    Call Randomize
+    
   Exit Sub
   
 ErrHandler:
@@ -2659,7 +2662,7 @@ On Error GoTo ErrHandler
                             'If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
                             'Call SaveUserDB(I, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(I, .accountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(I)
                         End If

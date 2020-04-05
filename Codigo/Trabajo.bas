@@ -2964,10 +2964,14 @@ ErrHandler:
 End Sub
 
 Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
-
+    
+    Dim ResourceObj As Integer
+    
     With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+        ResourceObj = .ObjIndex
+        
         'Sends state server message to respawn this tree after the respawn time
-        Call SendResourceToSpawn(Pos)
+        Call SendResourceToSpawn(Pos.Map, Pos.X, Pos.Y, .ObjIndex, ObjData(.ObjIndex).RespawnCooldown)
                         
         'Play WAV
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(.ObjIndex).SoundNumber, Pos.X, Pos.Y))
@@ -2984,6 +2988,9 @@ Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
         MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).X = Pos.X
         MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).Y = Pos.Y
         
+        ' The empty resource slot should be added to a list where only similar elements can be spawned
+        Call AssignEmtpyResourceToGroup(ResourceObj, Pos.Map, Pos.X, Pos.Y)
+                
         'Refresh
         If .ObjIndex > 0 Then
             If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then

@@ -2276,6 +2276,23 @@ Public Type MapBlock
     Trigger As eTrigger
 End Type
 
+' Extractable Resource System
+Type tExtractableResourceGroup
+    ObjNumber As Integer
+    
+    ResourceList() As WorldPos
+    ResourceQty As Integer
+    
+    EmptyResourcePositions() As WorldPos
+    EmptyResourceQty As Integer
+End Type
+
+Type tMapExtractableResourceData
+    ResourceGroup() As tExtractableResourceGroup
+    ResourceGroupQty As Integer
+End Type
+' / Extractable Resource System
+
 'Info del mapa
 Type MapInfo
     NumUsers As Integer
@@ -2316,6 +2333,11 @@ Type MapInfo
     ResourcesQty As Integer 'Total map resources
     EmptyResources() As WorldPos
     EmptyResourcesQty As Integer 'Current qty of empty tree slots available for the map
+    
+    EmptyResourceGoups() As tExtractableResourceGroup
+    EmptyGroupsQty As Integer
+
+    MapResources As tMapExtractableResourceData    ' Holds all the information about resources
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********

@@ -2096,6 +2096,7 @@ On Error GoTo errh
                     
                     '2018-08-14 - IglorioN -  If the obj is a tree, set the max resource qty's and save it in the resource list
                     If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
+                        Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)
                         MapInfo(Map).ResourcesQty = MapInfo(Map).ResourcesQty + 1
                         
                         'Max resource qty
@@ -2105,6 +2106,7 @@ On Error GoTo errh
                         
                         'Add to trees positions
                         ReDim Preserve MapInfo(Map).Resources(1 To MapInfo(Map).ResourcesQty)
+                        MapInfo(Map).Resources(MapInfo(Map).ResourcesQty).Map = Map
                         MapInfo(Map).Resources(MapInfo(Map).ResourcesQty).X = X
                         MapInfo(Map).Resources(MapInfo(Map).ResourcesQty).Y = Y
                     End If
@@ -2171,7 +2173,7 @@ On Error GoTo errh
     End With
     
     If MapInfo(Map).ResourcesQty > 1 Then
-        GenerateEmptyResources (Map)
+        Call GenerateEmptyResources(Map)
     End If
         
     Set MapReader = Nothing
@@ -2188,59 +2190,247 @@ errh:
     Set InfReader = Nothing
     Set Leer = Nothing
 End Sub
+
+
 Public Sub GenerateEmptyResources(ByVal Map As Long)
-'***************************************************
-'Author: IglorioN
-'Last Modification: 26/05/2019
-'Generates empty resources in the map according to resources qty mapped
-'***************************************************
-
-    '2018-04-14 - IglorioN - Now we know trees qty in the map and can replace certain qty to an empty slot
-    Dim EmptyQty, ResToRemove, EmptyResObj, X, Y As Integer
-
-    Dim ResourcesQty As Integer
-    ResourcesQty = UBound(MapInfo(Map).Resources)
+    Dim I As Integer
+    Dim j As Integer
+    Dim ResourcesToRemoveQty As Integer
     
-    If ResourcesQty < 4 Then
-        EmptyQty = RandomNumber(1, ResourcesQty - 1)
-    Else
-        EmptyQty = RandomNumber(2, ResourcesQty - 1)
-    End If
-        
-    ReDim Preserve MapInfo(Map).EmptyResources(1 To EmptyQty)
-
-    MapInfo(Map).EmptyResourcesQty = EmptyQty
-    
-    
-    'Till' we replaced all
-    While EmptyQty > 0
-    
-        ResToRemove = RandomNumber(1, ResourcesQty)
-        X = MapInfo(Map).Resources(ResToRemove).X
-        Y = MapInfo(Map).Resources(ResToRemove).Y
-        
-        With MapData(Map, X, Y)
-        
-            'To avoid trying to replace the same tree twice
-            If .ObjInfo.PendingQty > 0 Then
-            
-                'Replace with the empty resource objIndex and emptied qty
-                EmptyResObj = .ObjInfo.ObjIndex
-                .ObjInfo.ObjIndex = ObjData(EmptyResObj).DepletedGrhIndex
-                .ObjInfo.PendingQty = 0
-                '.ObjInfo.TotalQty = 0
+    With MapInfo(Map).MapResources
+        For I = 1 To .ResourceGroupQty
+            If .ResourceGroup(I).ResourceQty > 0 Then
+                ' How many resources do we need to remove?
+                If .ResourceGroup(I).ResourceQty > 1 Then
+                    ResourcesToRemoveQty = RandomNumber(1, Int(.ResourceGroup(I).ResourceQty / 2))
+                Else
+                    ResourcesToRemoveQty = 0
+                End If
                 
-                MapInfo(Map).EmptyResources(EmptyQty).X = X
-                MapInfo(Map).EmptyResources(EmptyQty).Y = Y
+                Dim Finished As Boolean
+                Dim CantRemoved As Integer
+                Dim ElementToRemove As Integer
+                Dim ElementRemoved As Boolean
+                Dim X As Integer
+                Dim Y As Integer
                 
-                EmptyQty = EmptyQty - 1
+                Do While .ResourceGroup(I).EmptyResourceQty < ResourcesToRemoveQty
+                    ElementToRemove = RandomNumber(1, .ResourceGroup(I).ResourceQty - CantRemoved)
+                    X = .ResourceGroup(I).ResourceList(ElementToRemove).X
+                    Y = .ResourceGroup(I).ResourceList(ElementToRemove).Y
+                    
+                    ElementRemoved = AddEmptyResourceToGroup(I, Map, X, Y)
+                    
+                    If ElementRemoved Then
+                        ' Change the map object to have the empty resource representation instead of the original resource
+                        With MapData(Map, X, Y)
+        
+                            'Replace with the empty resource objIndex and emptied qty
+                            .ObjInfo.ObjIndex = ObjData(.ObjInfo.ObjIndex).DepletedGrhIndex
+                            .ObjInfo.PendingQty = 0
+                            '.ObjInfo.TotalQty = 0
+                            
+                            'MapInfo(Map).EmptyResources(EmptyQty).X = X
+                            'MapInfo(Map).EmptyResources(EmptyQty).Y = Y
+                            
+                            'EmptyQty = EmptyQty - 1
+                            
+                        End With
+                    End If
+                Loop
             End If
+        Next I
+        
+    End With
+End Sub
+
+Public Function AddEmptyResourceToGroup(ByVal ResourceGroupIndex As Integer, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte) As Boolean
+    
+On Error GoTo ErrHandler:
+    Dim I As Integer
+    With MapInfo(Map).MapResources.ResourceGroup(ResourceGroupIndex)
+    
+        ' We need to check first if the element exists in the list.
+        For I = 1 To .EmptyResourceQty
+            ' Element exists, so return false
+            If .EmptyResourcePositions(I).Map = Map And .EmptyResourcePositions(I).X = X And .EmptyResourcePositions(I).Y = Y Then
+                AddEmptyResourceToGroup = False
+                Exit Function
+            End If
+        Next I
+
+        ReDim Preserve .EmptyResourcePositions(1 To .EmptyResourceQty + 1)
+        .EmptyResourceQty = .EmptyResourceQty + 1
+        
+        ' Assign values to the new element
+        .EmptyResourcePositions(.EmptyResourceQty).Map = Map
+        .EmptyResourcePositions(.EmptyResourceQty).X = X
+        .EmptyResourcePositions(.EmptyResourceQty).Y = Y
+
+    End With
+    
+    AddEmptyResourceToGroup = True
+    
+    Exit Function
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddEmptyResourceToGroup de FileIO")
+    AddEmptyResourceToGroup = False
+End Function
+
+Public Sub AddResourceToGroup(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal ObjNumber As Integer)
+    On Error GoTo ErrHandler:
+
+    Dim j As Integer
+    Dim FoundGroup As Integer
+    FoundGroup = 0
+    
+    ' If there's no groups, then we add this to avoid looping through an empty array
+    If MapInfo(Map).MapResources.ResourceGroupQty = 0 Then
+        ReDim MapInfo(Map).MapResources.ResourceGroup(1 To 1)
+        MapInfo(Map).MapResources.ResourceGroupQty = 1
+        
+        
+        With MapInfo(Map).MapResources.ResourceGroup(1)
+            .ObjNumber = ObjNumber
+            ReDim .ResourceList(1 To 1)
+            .ResourceQty = .ResourceQty + 1
+            
+            ' Assign values to the new element
+            .ResourceList(.ResourceQty).Map = Map
+            .ResourceList(.ResourceQty).X = X
+            .ResourceList(.ResourceQty).Y = Y
+        End With
+        Exit Sub
+    End If
+
+    ' Loop through all the groups to see if there's one group for the given obj number
+    For j = 1 To MapInfo(Map).MapResources.ResourceGroupQty
+        ' Found a group based on this object?
+        If MapInfo(Map).MapResources.ResourceGroup(j).ObjNumber = ObjNumber Then
+            FoundGroup = j
+            'Call LogError("Found group: " & FoundGroup)
+            Exit For
+        End If
+    Next j
+
+    Dim EmptyGroupQty As Integer
+    EmptyGroupQty = MapInfo(Map).EmptyGroupsQty
+    
+    ' If no group has been found, then we create one and then we add the resource to the group
+    If FoundGroup = 0 Then
+        MapInfo(Map).MapResources.ResourceGroupQty = MapInfo(Map).MapResources.ResourceGroupQty + 1
+        ReDim Preserve MapInfo(Map).MapResources.ResourceGroup(1 To MapInfo(Map).MapResources.ResourceGroupQty)
+        'ReDim Preserve MapInfo(Map).EmptyResourceGoups(1 To MapInfo(Map).EmptyGroupsQty)
+        
+        'Call LogError("Group not found. Created group : " & MapInfo(Map).EmptyGroupsQty & " - Item:" & ObjResource & ", X:" & X & ", Y: " & Y)
+        
+        With MapInfo(Map).MapResources.ResourceGroup(MapInfo(Map).MapResources.ResourceGroupQty)
+            .ObjNumber = ObjNumber
+            ReDim .ResourceList(1 To 1)
+            .ResourceQty = 1
+            
+            ' Assign values to the new element
+            .ResourceList(.ResourceQty).Map = Map
+            .ResourceList(.ResourceQty).X = X
+            .ResourceList(.ResourceQty).Y = Y
+
+        End With
+        Exit Sub
+    Else
+    ' A group has been found, so we add the empty resoure position to the group.
+        With MapInfo(Map).MapResources.ResourceGroup(FoundGroup)
+            'Call LogError("Assigning to found group: " & FoundGroup & " - Item:" & ObjResource & ", X:" & X & ", Y: " & Y)
+            ReDim Preserve .ResourceList(1 To .ResourceQty + 1)
+            .ResourceQty = .ResourceQty + 1
+
+            ' Assign values to the new element
+            .ResourceList(.ResourceQty).Map = Map
+            .ResourceList(.ResourceQty).X = X
+            .ResourceList(.ResourceQty).Y = Y
+        End With
+    End If
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GroupResource de FileIO")
+End Sub
+
+Public Sub AssignEmtpyResourceToGroup(ByVal ObjResource As Integer, ByVal Map As Long, ByVal X As Byte, ByVal Y As Byte)
+
+On Error GoTo ErrHandler:
+
+    Dim I As Integer
+    Dim FoundGroup As Integer
+    FoundGroup = 0
+
+    ' If there's no groups, then we add this to avoid looping through an empty array
+    If MapInfo(Map).EmptyGroupsQty = 0 Then
+        ReDim MapInfo(Map).EmptyResourceGoups(1 To 1)
+        MapInfo(Map).EmptyGroupsQty = 1
+        
+        With MapInfo(Map).EmptyResourceGoups(1)
+            .ObjNumber = ObjResource
+            ReDim .EmptyResourcePositions(1 To 1)
+            .EmptyResourceQty = .EmptyResourceQty + 1
+                        
+            .EmptyResourcePositions(.EmptyResourceQty).X = X
+            .EmptyResourcePositions(.EmptyResourceQty).Y = Y
+        End With
+
+
+        Exit Sub
+    End If
+
+    ' Loop through all the groups to see if there's one group for the given obj number
+    For I = 1 To MapInfo(Map).EmptyGroupsQty
+        ' Found a group based on this object?
+        If MapInfo(Map).EmptyResourceGoups(I).ObjNumber = ObjResource Then
+            FoundGroup = I
+            'Call LogError("Found group: " & FoundGroup)
+            Exit For
+        End If
+    Next I
+    
+    Dim EmptyGroupQty As Integer
+    EmptyGroupQty = MapInfo(Map).EmptyGroupsQty
+    
+    ' If no group has been found, then we create one ad then we add the resource to the group
+    If FoundGroup = 0 Then
+        MapInfo(Map).EmptyGroupsQty = MapInfo(Map).EmptyGroupsQty + 1
+        ReDim Preserve MapInfo(Map).EmptyResourceGoups(1 To MapInfo(Map).EmptyGroupsQty)
+        
+        'Call LogError("Group not found. Created group : " & MapInfo(Map).EmptyGroupsQty & " - Item:" & ObjResource & ", X:" & X & ", Y: " & Y)
+        
+        With MapInfo(Map).EmptyResourceGoups(MapInfo(Map).EmptyGroupsQty)
+            .ObjNumber = ObjResource
+            ReDim .EmptyResourcePositions(1 To 1)
+            .EmptyResourceQty = 1
+                        
+            .EmptyResourcePositions(.EmptyResourceQty).X = X
+            .EmptyResourcePositions(.EmptyResourceQty).Y = Y
+
         End With
         
-        'MapInfo(Map).TreesPos = TreesPos
-    Wend
+        Exit Sub
+    End If
     
+    ' A group has been found, so we add the empty resoure position to the group.
+    With MapInfo(Map).EmptyResourceGoups(FoundGroup)
+        'Call LogError("Assigning to found group: " & FoundGroup & " - Item:" & ObjResource & ", X:" & X & ", Y: " & Y)
+        ReDim Preserve .EmptyResourcePositions(1 To .EmptyResourceQty + 1)
+        .EmptyResourceQty = .EmptyResourceQty + 1
+        
+        ' Assign values to the new element
+        .EmptyResourcePositions(.EmptyResourceQty).X = X
+        .EmptyResourcePositions(.EmptyResourceQty).Y = Y
+    End With
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AssignEmptyResourceToGroup de FileIO")
 End Sub
+
 Public Function LegalNpcSpawnPos(ByVal Map As Long, ByVal X As Byte, ByVal Y As Byte) As Byte
 '***************************************************
 'Author: Anagrama
