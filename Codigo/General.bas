@@ -255,6 +255,9 @@ On Error Resume Next
     ChDir App.Path
     ChDrive App.Path
     
+    ' Initialize the Rnd seed
+    Call Randomize
+    
     Call LoadMotd
     Call BanIpCargar
     
@@ -429,9 +432,6 @@ On Error Resume Next
     If Not ClanPretoriano(1).Active Then
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
-    
-    ' Initialize the Rnd seed
-    Call Randomize
     
   Exit Sub
   
