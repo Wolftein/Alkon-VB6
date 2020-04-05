@@ -3644,62 +3644,6 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "¡Primero selecciona el hechizo que quieres lanzar!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
-            Case eSkill.Pesca
-                WeaponIndex = .Invent.WeaponEqpObjIndex
-                If WeaponIndex = 0 Then Exit Sub
-                
-                'Check interval
-                If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-                
-                'Basado en la idea de Barrin
-                'Comentario por Barrin: jah, "basado", caradura ! ^^
-                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes pescar desde donde te encuentras.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Sub
-                End If
-                
-                If HayAgua(.Pos.Map, X, Y) Then
-                    Select Case WeaponIndex
-                        Case ConstantesItems.CañaPesca, ConstantesItems.CañaPescaNW
-                            Call DoPescar(UserIndex)
-                        
-                        Case ConstantesItems.RedPesca
-                            
-                            'DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
-                            '
-                            'If DummyInt = 0 Then
-                            '    Call WriteConsoleMsg(UserIndex, "No hay un cardumen de peces para pescar.", FontTypeNames.FONTTYPE_INFO)
-                            '    Exit Sub
-                            'End If
-                            
-                            If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
-                                Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para pescar.", FontTypeNames.FONTTYPE_INFO)
-                                Exit Sub
-                            End If
-                            
-                            If .Pos.X = X And .Pos.Y = Y Then
-                                Call WriteConsoleMsg(UserIndex, "No puedes pescar desde allí.", FontTypeNames.FONTTYPE_INFO)
-                                Exit Sub
-                            End If
-                            
-                            '¿Hay un arbol normal donde clickeo?
-                            'If ObjData(DummyInt).OBJType = eOBJType.otYacimientoPez Then
-                                Call DoPescarRed(UserIndex)
-                            'Else
-                            '    Call WriteConsoleMsg(UserIndex, "No hay un yacimiento de peces donde pescar.", FontTypeNames.FONTTYPE_INFO)
-                            '    Exit Sub
-                            'End If
-                              
-                        Case Else
-                            Exit Sub    'Invalid item!
-                    End Select
-                    
-                    'Play sound!
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Pescar, .Pos.X, .Pos.Y))
-                Else
-                    Call WriteConsoleMsg(UserIndex, "No hay agua donde pescar. Busca un lago, río o mar.", FontTypeNames.FONTTYPE_INFO)
-                End If
-            
             Case eSkill.Robar
                 'Does the map allow us to steal here?
                 If MapInfo(.Pos.Map).Pk Then
@@ -3743,7 +3687,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "¡No puedes robar en zonas seguras!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
-            Case eSkill.Talar, eSkill.Mineria
+            Case eSkill.Talar, eSkill.Mineria, eSkill.Pesca
             
                 Dim ProfessionIndex As Byte
                 
