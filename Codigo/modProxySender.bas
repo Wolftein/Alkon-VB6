@@ -188,6 +188,7 @@ End Sub
 Public Sub SendResourceToSpawn(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal ObjNumber As Integer, ByVal CooldownTime As Long)
 On Error GoTo ErrHandler:
 
+    Call outboundByteQueue.WriteByte(eStateServerRequestCodes.Resource)
     Call outboundByteQueue.WriteInteger(Map)
     Call outboundByteQueue.WriteByte(X)
     Call outboundByteQueue.WriteByte(Y)
