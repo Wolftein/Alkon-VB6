@@ -1424,7 +1424,7 @@ On Error GoTo ErrHandler
                     .WeaponAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
                     .ProfessionType = CByte(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
                     .ToolPower = CByte(Val(Leer.GetValue("OBJ" & Object, "ToolPower")))
-                    
+                    .SoundNumber = CLng(Val(Leer.GetValue("OBJ" & Object, "SoundNumber")))
                     
             End Select
             

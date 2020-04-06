@@ -3737,7 +3737,9 @@ On Error GoTo ErrHandler
                 Pos.Y = Y
                 Pos.Map = .Pos.Map
                 
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, Pos.X, Pos.Y))
+                If ObjData(WeaponIndex).SoundNumber > 0 Then
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(WeaponIndex).SoundNumber, Pos.X, Pos.Y))
+                End If
                 Call DoExtractResource(UserIndex, Pos, ProfessionIndex, WeaponIndex)
             
             Case eSkill.Domar
