@@ -2969,17 +2969,9 @@ Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
         'Empty slot
         .ObjIndex = ObjData(.ObjIndex).DepletedGrhIndex
         .PendingQty = 0
-        '.TotalQty = 0
-        
-        'Add the empty slot to map empty resources array
-        MapInfo(Pos.Map).EmptyResourcesQty = MapInfo(Pos.Map).EmptyResourcesQty + 1
-        
-        ReDim Preserve MapInfo(Pos.Map).EmptyResources(1 To MapInfo(Pos.Map).EmptyResourcesQty)
-        MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).X = Pos.X
-        MapInfo(Pos.Map).EmptyResources(MapInfo(Pos.Map).EmptyResourcesQty).Y = Pos.Y
-        
-        ' The empty resource slot should be added to a list where only similar elements can be spawned
-        Call AssignEmtpyResourceToGroup(ResourceObj, Pos.Map, Pos.X, Pos.Y)
+
+        ' Remove the resource from the group
+        Call ExhaustResourceFromGroup(ResourceObj, Pos.Map, Pos.X, Pos.Y)
                 
         'Refresh
         If .ObjIndex > 0 Then

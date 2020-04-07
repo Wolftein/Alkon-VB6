@@ -2277,18 +2277,18 @@ End Type
 
 ' Extractable Resource System
 Type tExtractableResourceGroup
-    ObjNumber As Integer
+    ObjNumber As Integer ' The ObjNumber associated to the resource
     
-    ResourceList() As WorldPos
-    ResourceQty As Integer
+    ResourceList() As WorldPos ' A list of all the resource positions in the map
+    ResourceQty As Integer ' The amount of resources of the same type
     
-    EmptyResourcePositions() As WorldPos
-    EmptyResourceQty As Integer
+    EmptyResourcePositions() As WorldPos ' A list of positions where the resources are empty
+    EmptyResourceQty As Integer ' The amount of empty resources
 End Type
 
 Type tMapExtractableResourceData
-    ResourceGroup() As tExtractableResourceGroup
-    ResourceGroupQty As Integer
+    ResourceGroup() As tExtractableResourceGroup ' A list of grouped resources
+    ResourceGroupQty As Integer ' Amount of resource groups (grouped by obj number)
 End Type
 ' / Extractable Resource System
 
@@ -2327,17 +2327,7 @@ Type MapInfo
     Restringir As Byte
     BackUp As Byte
     
-    ' Resource Extraction System
-    Resources() As WorldPos 'Resources array to know every location on every map where they can be spawned
-    ResourcesQty As Integer 'Total map resources
-    EmptyResources() As WorldPos
-    EmptyResourcesQty As Integer 'Current qty of empty tree slots available for the map
-    
-    EmptyResourceGoups() As tExtractableResourceGroup
-    EmptyGroupsQty As Integer
-
-    MapResources As tMapExtractableResourceData    ' Holds all the information about resources
-    ' /Resource Extraction System
+    MapResources As tMapExtractableResourceData    ' Holds all the information about resources in the map.
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********

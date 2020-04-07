@@ -309,25 +309,10 @@ On Error GoTo ErrHandler
         Next X
         
         
-        'Changes in areas to render resources whenever they are in range according to big size trees.
-        Dim i As Integer
-        If MapInfo(Map).ResourcesQty > 0 Then
-            Dim resX As Integer
-            Dim resY As Integer
-
-            For i = 1 To UBound(MapInfo(Map).Resources)
-                resX = MapInfo(Map).Resources(i).X
-                resY = MapInfo(Map).Resources(i).Y
-                TempInt = MapData(Map, resX, resY).ObjInfo.ObjIndex
-
-                If TempInt > 0 Then
-                    If Abs(.Pos.Y - resY) < 30 And Abs(.Pos.X - resX) < 30 Then
-                        Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, resX, resY, ObjData(TempInt).Luminous, ObjData(TempInt).LightOffsetX, ObjData(TempInt).LightOffsetY, ObjData(TempInt).LightSize)
-                    End If
-                End If
-            Next i
-        End If
-        
+        'The resource Grh can be big, so we should handle them as a separate entity type
+        ' so we can a different
+        Call SendResourcesInArea(UserIndex, Map, X, Y)
+                
         'Precalculados :P
         TempInt = .Pos.X \ 9
         .AreasInfo.AreaReciveX = AreasRecive(TempInt)
@@ -345,6 +330,43 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededUser de ModAreas.bas")
 End Sub
+
+Public Sub SendResourcesInArea(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+    On Error GoTo ErrHandler
+    
+    If MapInfo(Map).MapResources.ResourceGroupQty > 0 Then
+        Dim I As Integer
+        Dim J As Integer
+        Dim resX As Integer
+        Dim resY As Integer
+        Dim TempObjIndex As Integer
+          
+        For I = 1 To MapInfo(Map).MapResources.ResourceGroupQty
+            
+            For J = 1 To MapInfo(Map).MapResources.ResourceGroup(I).ResourceQty
+
+                resX = MapInfo(Map).MapResources.ResourceGroup(I).ResourceList(J).X
+                resY = MapInfo(Map).MapResources.ResourceGroup(I).ResourceList(J).Y
+              
+                
+                TempObjIndex = MapData(Map, resX, resY).ObjInfo.ObjIndex
+                
+                If TempObjIndex > 0 Then
+                    If Abs(Y - resY) < 30 And Abs(X - resX) < 30 Then
+                        Call WriteObjectCreate(UserIndex, ObjData(TempObjIndex).GrhIndex, resX, resY, ObjData(TempObjIndex).Luminous, ObjData(TempObjIndex).LightOffsetX, ObjData(TempObjIndex).LightOffsetY, ObjData(TempObjIndex).LightSize)
+                    End If
+                End If
+                
+            Next J
+        Next I
+        
+    End If
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededUser de ModAreas.bas")
+End Sub
+
 
 Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal head As Byte)
 '**************************************************************

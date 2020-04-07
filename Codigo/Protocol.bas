@@ -13021,7 +13021,6 @@ On Error GoTo ErrHandler
         Dim Map As Integer
         Map = UserList(UserIndex).Pos.Map
         
-        Call LogError("Resources in the map: " & MapInfo(Map).ResourcesQty)
         Call LogError("Empty Resorce groups: " & MapInfo(Map).MapResources.ResourceGroupQty)
         If MapInfo(Map).MapResources.ResourceGroupQty > 0 Then
             Dim I As Integer
