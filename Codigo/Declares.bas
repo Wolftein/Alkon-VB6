@@ -724,8 +724,8 @@ Public Enum eOBJType
     otGuildBook = 42
     otCraftingMaterial = 43
     otTrampa = 44
-    otResource = 45
-    otTool = 46
+    otResource = 45         ' Extractable Resouces (Trees, Mines, Fish pools, etc)
+    otTool = 46             ' Tools used to extract resources. TODO: Make the crafting tools to use this type
     otCualquiera = 1000
 End Enum
 
