@@ -1490,9 +1490,6 @@ On Error GoTo ErrHandler
                             .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                     End If
                 Else
-                    'IglorioN 31/05/2019
-                    'For tools, the skill number is found on tool's profession.
-                    'This will replace the logic below.
                     If Obj.OBJType = eOBJType.otTool Then
                         If .Invent.WeaponEqpObjIndex = ObjIndex Then
                             Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, Professions(Obj.ProfessionType).SkillNumber)

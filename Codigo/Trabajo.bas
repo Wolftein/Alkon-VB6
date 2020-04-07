@@ -1982,11 +1982,6 @@ ErrHandler:
 End Sub
 
 Public Sub DoExtractResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos, ByRef ProfessionIndex As Byte, ByRef ToolIndex As Integer)
-'***************************************************
-'Autor: IglorioN
-'Last Modification: 2019-05-28
-'Re-work of resource extraction system
-'***************************************************
 On Error GoTo ErrHandler
 
 Dim ModClass, Probability As Double
@@ -2934,11 +2929,6 @@ ErrHandler:
 End Function
 
 Public Sub ResourceExtract(UserIndex As Integer, Pos As WorldPos, ByVal ResourceIndex As Integer, ByRef Amount As Integer)
-'***************************************************
-'Author: IglorioN
-'Last Modification: 2018-08-19
-'Exctract resource and check if the slot is emptied to call state server
-'***************************************************
 On Error GoTo ErrHandler
 
     With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo

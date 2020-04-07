@@ -1715,7 +1715,6 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto 
 'Last modified: 26/04/2015
 '11/19/2009: Pato - Implement the new system to train the skills.
 '26/04/2015: D'Artagnan - Experience bonus removed.
-'30/05/2019: IglorioN - Added Exp parameter to use it when coming from new resource system that does not depend on constants.
 '*************************************************
 On Error GoTo ErrHandler
   
@@ -1731,7 +1730,7 @@ On Error GoTo ErrHandler
                 
                 If Not NaturalSkillsAvailable(UserIndex, skill) Then Exit Sub
                 
-                'IglorioN: Added new profession skill exp constants. TODO: Rework sub to avoid mixing up with regular skills
+                ' Added new profession skill exp constants. TODO: Rework sub to avoid mixing up with regular skills
                 If Acerto Then
                     If Exp = 0 Then Exp = ConstantesBalance.ExpAciertoSkill
                     .ExpSkills(skill) = .ExpSkills(skill) + (Exp * ConstantesBalance.ModTrainingExpMultiplier)

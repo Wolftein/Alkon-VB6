@@ -1192,23 +1192,22 @@ Public Type ObjData
     
     SurpriseDrops As tSurpriseDrops
     
-    ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
+    ' Resource Extraction System
     DepletedGrhIndex As Integer 'ObjIndex to use when the resource is emptied
     SoundNumber As Integer 'WAV to play after the resource is emptied
     MaxExtractedQuantity As Long 'Max resource qty to gather
     RespawnCooldown As Long 'Time to respawn after emptied. Used by State Server
-    NumResources As Byte
+    NumResources As Byte ' Amount of resources that will be loaded
     Resources() As tResource 'Resources that can be extracted from this object
     ProfessionType As Byte 'Profession index
     ToolPower As Byte 'For tools, determines the power to extract certain resources.
+    ' /Resource Extraction System
 End Type
 
 Public Type Obj
     ObjIndex As Integer
     Amount As Integer
     
-    ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
-    'TotalQty As Long 'Total resource qty when full
     PendingQty As Long 'Pending qty, decreased when workers use the resource
     Resources() As tResource 'Resources that can be extracted from this object
 End Type
@@ -2328,7 +2327,7 @@ Type MapInfo
     Restringir As Byte
     BackUp As Byte
     
-    ' 2018-08-14: - IglorioN - New properties for the resource gather system.
+    ' Resource Extraction System
     Resources() As WorldPos 'Resources array to know every location on every map where they can be spawned
     ResourcesQty As Integer 'Total map resources
     EmptyResources() As WorldPos
@@ -2338,6 +2337,7 @@ Type MapInfo
     EmptyGroupsQty As Integer
 
     MapResources As tMapExtractableResourceData    ' Holds all the information about resources
+    ' /Resource Extraction System
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********
@@ -2439,7 +2439,7 @@ Public ModClase(1 To NUMCLASES) As ModClase
 Public ModRaza(1 To NUMRAZAS) As ModRaza
 Public ModVida(1 To NUMCLASES) As Double
 Public ModDoma(1 To NUMCLASES) As Double
-Public ModTrabajo(1 To NUMCLASES) As Double 'IglorioN: New Modificators for resource gather probability
+Public ModTrabajo(1 To NUMCLASES) As Double
 Public TablaExperiencia(1 To 50) As Long
 Public DistribucionEnteraVida(1 To 5) As Integer
 Public DistribucionSemienteraVida(1 To 4) As Integer

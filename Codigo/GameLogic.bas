@@ -1910,11 +1910,6 @@ ErrHandler:
 End Function
 
 Public Function EsObjetoFijo(ByVal OBJType As eOBJType) As Boolean
-'***************************************************
-'Author: IglorioN
-'Last Modification: 2019-04-22
-'Added obj type resource
-'***************************************************
 On Error GoTo ErrHandler
   
 

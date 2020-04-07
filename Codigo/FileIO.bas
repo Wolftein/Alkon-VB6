@@ -1000,12 +1000,8 @@ End Sub
 'ErrHandler:
 '  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
 'End Sub
+
 Sub LoadResources()
-'***************************************************
-'Author: IglorioN
-'Last Modification: 2019-04-21
-'New Resources.dat file containing game resources that can be extracted from different objects.
-'***************************************************
 On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de recursos extraibles."
@@ -1054,10 +1050,6 @@ ErrHandler:
     MsgBox "error cargando recurso " & index & ": " & Err.Number & ": " & Err.Description
 End Sub
 Sub LoadProfessions()
-'***************************************************
-'Author: IglorioN
-'Last Modification: 2019-04-21
-'New Professions.dat file containing game professions and descriptions
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -1384,7 +1376,7 @@ On Error GoTo ErrHandler
                 Case eOBJType.otGuildBook
                     .Cupos = CLng(Val(Leer.GetValue("OBJ" & Object, "Cupos")))
                     
-                ' 2018-08-14: - IglorioN - New obj properties for the resource gather system.
+                ' obj properties for the resource gather system.
                 Case eOBJType.otResource
                     .DepletedGrhIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "DepletedGrhIndex")))
                     .MaxExtractedQuantity = CLng(Val(Leer.GetValue("OBJ" & Object, "MaxExtractedQuantity")))
@@ -2036,7 +2028,7 @@ On Error GoTo errh
     Call InfReader.getDouble
     Call InfReader.getInteger
 
-    'IglorioN: Counter to know how many resources are there in the map
+    'Counter to know how many resources are there in the map
     MapInfo(Map).ResourcesQty = 0
 
     For Y = YMinMapSize To YMaxMapSize
@@ -2094,7 +2086,7 @@ On Error GoTo errh
                     .ObjInfo.ObjIndex = InfReader.getInteger
                     .ObjInfo.Amount = InfReader.getInteger
                     
-                    '2018-08-14 - IglorioN -  If the obj is a tree, set the max resource qty's and save it in the resource list
+                    'If the obj is a tree, set the max resource qty's and save it in the resource list
                     If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
                         Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)
                         MapInfo(Map).ResourcesQty = MapInfo(Map).ResourcesQty + 1
