@@ -1,5 +1,6 @@
 VERSION 5.00
 Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmPanelGm 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Panel GM"
@@ -2058,18 +2059,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdNOREAL_Click de frmPanelGm.frm")
 End Sub
 
-Private Sub cmdOCULTANDO_Click()
-    '/OCULTANDO
-On Error GoTo ErrHandler
-  
-    Call WriteHiding
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdOCULTANDO_Click de frmPanelGm.frm")
-End Sub
-
 Private Sub cmdONLINECAOS_Click()
     '/ONLINECAOS
 On Error GoTo ErrHandler
@@ -2452,18 +2441,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdTELEP_Click de frmPanelGm.frm")
-End Sub
-
-Private Sub cmdTRABAJANDO_Click()
-    '/TRABAJANDO
-On Error GoTo ErrHandler
-  
-    Call WriteWorking
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdTRABAJANDO_Click de frmPanelGm.frm")
 End Sub
 
 Private Sub cmdUNBAN_Click()

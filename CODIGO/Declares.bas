@@ -420,8 +420,6 @@ Public Enum eGMCommands
     invisible               '/INVISIBLE
     GMPanel                 '/PANELGM
     RequestUserList         'LISTUSU
-    Working                 '/TRABAJANDO
-    Hiding                  '/OCULTANDO
     Jail                    '/CARCEL
     KillNPC                 '/RMATA
     WarnUser                '/ADVERTENCIA
@@ -505,7 +503,6 @@ Public Enum eGMCommands
     AlterPassword           '/APASS
     AlterMail               '/AEMAIL
     AlterName               '/ANAME
-    ToggleCentinelActivated '/CENTINELAACTIVADO
     DoBackUp                '/DOBACKUP
     ShowGuildMessages       '/SHOWCMSG
     SaveMap                 '/GUARDAMAPA

@@ -373,19 +373,6 @@ On Error GoTo ErrHandler
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Escriba un mensaje.")
                 End If
-            
-            Case "/CENTINELA"
-                If notNullArguments Then
-                    If ValidNumber(ArgumentosRaw, eNumber_Types.ent_Integer) Then
-                        Call WriteCentinelReport(CInt(ArgumentosRaw))
-                    Else
-                        'No es numerico
-                        Call ShowConsoleMsg("El código de verificación debe ser numerico. Utilice /centinela X, siendo X el código de verificación.")
-                    End If
-                Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /centinela X, siendo X el código de verificación.")
-                End If
         
             Case "/ONLINECLAN"
                 Call WriteGuildOnline
@@ -750,12 +737,6 @@ On Error GoTo ErrHandler
                 
             Case "/PANELGM"
                 Call WriteGMPanel
-                
-            Case "/TRABAJANDO"
-                Call WriteWorking
-                
-            Case "/OCULTANDO"
-                Call WriteHiding
                 
             Case "/CARCEL"
                 If notNullArguments Then
@@ -1559,10 +1540,7 @@ On Error GoTo ErrHandler
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /slot NICK@SLOT.")
                 End If
-                
-            Case "/CENTINELAACTIVADO"
-                Call WriteToggleCentinelActivated
-                
+                                
             Case "/CREARPRETORIANOS"
             
                 If CantidadArgumentos = 3 Then

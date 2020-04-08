@@ -360,7 +360,6 @@ Private Enum ClientPacketID
     Inquiry                 '/ENCUESTA ( with no params )
     GuildMessage            '/CMSG
     PartyMessage            '/PMSG
-    CentinelReport          '/CENTINELA
     GuildOnline             '/ONLINECLAN
     PartyOnline             '/ONLINEPARTY
     CouncilMessage          '/BMSG
