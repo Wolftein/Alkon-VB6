@@ -425,9 +425,6 @@ On Error Resume Next
     tInicioServer = GetTickCount()
     Call InicializaEstadisticas
     
-    ' Habilitamos el centinela por defecto
-    centinelaActivado = True
-    
     'Spawn default pretorian clan
     If Not ClanPretoriano(1).Active Then
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)

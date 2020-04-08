@@ -330,7 +330,6 @@ Private Enum ClientPacketID
     Inquiry                 '/ENCUESTA ( with no params )
     GuildMessage            '/CMSG
     PartyMessage            '/PMSG
-    CentinelReport          '/CENTINELA
     GuildOnline             '/ONLINECLAN
     PartyOnline             '/ONLINEPARTY
     CouncilMessage          '/BMSG
@@ -846,9 +845,6 @@ On Error Resume Next
         Case ClientPacketID.PartyMessage            '/PMSG
             Call HandlePartyMessage(UserIndex)
         
-        Case ClientPacketID.CentinelReport          '/CENTINELA
-            Call HandleCentinelReport(UserIndex)
-        
         Case ClientPacketID.GuildOnline             '/ONLINECLAN
             Call HandleGuildOnline(UserIndex)
         
@@ -1277,13 +1273,7 @@ With UserList(UserIndex)
         
         Case eGMCommands.RequestUserList         'LISTUSU
             Call HandleRequestUserList(UserIndex)
-        
-        Case eGMCommands.Working                 '/TRABAJANDO
-            Call HandleWorking(UserIndex)
-        
-        Case eGMCommands.Hiding                  '/OCULTANDO
-            Call HandleHiding(UserIndex)
-        
+
         Case eGMCommands.Jail                    '/CARCEL
             Call HandleJail(UserIndex)
         
@@ -1535,9 +1525,6 @@ With UserList(UserIndex)
         
         Case eGMCommands.AlterName               '/ANAME
             Call HandleAlterName(UserIndex)
-        
-        Case eGMCommands.ToggleCentinelActivated '/CENTINELAACTIVADO
-            Call HandleToggleCentinelActivated(UserIndex)
         
         Case Declaraciones.eGMCommands.DoBackUp               '/DOBACKUP
             Call HandleDoBackUp(UserIndex)
@@ -7324,37 +7311,6 @@ On Error GoTo 0
 End Sub
 
 ''
-' Handles the "CentinelReport" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleCentinelReport(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
-        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-On Error GoTo ErrHandler
-      
-    With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
-        
-        Call CentinelaCheckClave(UserIndex, .incomingData.ReadInteger())
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCentinelReport de Protocol.bas")
-End Sub
-
-''
 ' Handles the "GuildOnline" message.
 '
 ' @param    userIndex The index of the user sending the message.
@@ -9697,93 +9653,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestUserList de Protocol.bas")
 End Sub
 
-''
-' Handles the "Working" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleWorking(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 07/10/2010
-'07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Long
-    Dim users As String
-    
-    With UserList(UserIndex)
-        'Remove packet ID and GMCommand
-        Call .incomingData.ReadInteger
-        
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
-        
-        For I = 1 To LastUser
-            If UserList(I).flags.UserLogged And UserList(I).Counters.Trabajando > 0 Then
-                users = users & ", " & UserList(I).Name
-                
-                ' Display the user being checked by the centinel
-                If UserList(I).flags.CentinelaIndex <> 0 Then _
-                    users = users & " (*)"
-            End If
-        Next I
-        
-        If LenB(users) <> 0 Then
-            users = Right$(users, Len(users) - 2)
-            Call WriteConsoleMsg(UserIndex, "Usuarios trabajando: " & users, FontTypeNames.FONTTYPE_INFO)
-        Else
-            Call WriteConsoleMsg(UserIndex, "No hay usuarios trabajando.", FontTypeNames.FONTTYPE_INFO)
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorking de Protocol.bas")
-End Sub
-
-''
-' Handles the "Hiding" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleHiding(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Long
-    Dim users As String
-    
-    With UserList(UserIndex)
-        'Remove packet ID and GMCOmmand
-        Call .incomingData.ReadInteger
-        
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
-        
-        For I = 1 To LastUser
-            If (LenB(UserList(I).Name) <> 0) And UserList(I).Counters.Ocultando > 0 Then
-                users = users & UserList(I).Name & ", "
-            End If
-        Next I
-        
-        If LenB(users) <> 0 Then
-            users = Left$(users, Len(users) - 2)
-            Call WriteConsoleMsg(UserIndex, "Usuarios ocultandose: " & users, FontTypeNames.FONTTYPE_INFO)
-        Else
-            Call WriteConsoleMsg(UserIndex, "No hay usuarios ocultandose.", FontTypeNames.FONTTYPE_INFO)
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHiding de Protocol.bas")
-End Sub
 
 ''
 ' Handles the "Jail" message.
@@ -15456,43 +15325,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDoBackUp de Protocol.bas")
-End Sub
-
-''
-' Handle the "ToggleCentinelActivated" message
-'
-' @param userIndex The index of the user sending the message
-
-Public Sub HandleToggleCentinelActivated(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Lucas Tavolaro Ortiz (Tavo)
-'Last Modification: 12/26/06
-'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
-'Activate or desactivate the Centinel
-'***************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex)
-        'Remove Packet ID and GMCommand
-        Call .incomingData.ReadInteger
-        
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
-        
-        centinelaActivado = Not centinelaActivado
-        
-        Call ResetCentinelas
-        
-        If centinelaActivado Then
-            Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("El centinela ha sido activado.", FontTypeNames.FONTTYPE_SERVER))
-        Else
-            Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("El centinela ha sido desactivado.", FontTypeNames.FONTTYPE_SERVER))
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleToggleCentinelActivated de Protocol.bas")
 End Sub
 
 ''

@@ -1776,9 +1776,6 @@ Public Type UserFlags
     Mimetizado As Byte
     MimetizadoType As Byte
     
-    CentinelaIndex As Byte ' Indice del centinela que lo revisa
-    CentinelaOK As Boolean
-    
     lastMap As Integer
     Traveling As Byte 'Travelin Band ¿?
     
@@ -1844,9 +1841,6 @@ Public Type UserCounters
     TimerPerteneceNpc As Long
     TimerEstadoAtacable As Long
     TimerHide As Long
-    
-    Trabajando As Long  ' Para el centinela
-    Ocultando As Long   ' Unico trabajo no revisado por el centinela
     
     failedUsageAttempts As Long
     
@@ -2520,8 +2514,6 @@ Public Enum eGMCommands
     invisible               '/INVISIBLE
     GMPanel                 '/PANELGM
     RequestUserList         'LISTUSU
-    Working                 '/TRABAJANDO
-    Hiding                  '/OCULTANDO
     Jail                    '/CARCEL
     KillNPC                 '/RMATA
     WarnUser                '/ADVERTENCIA
@@ -2605,7 +2597,6 @@ Public Enum eGMCommands
     AlterPassword           '/APASS
     AlterMail               '/AEMAIL
     AlterName               '/ANAME
-    ToggleCentinelActivated '/CENTINELAACTIVADO
     DoBackUp                '/DOBACKUP
     ShowGuildMessages       '/SHOWCMSG
     SaveMap                 '/GUARDAMAPA

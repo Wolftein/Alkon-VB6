@@ -598,7 +598,6 @@ On Error GoTo ErrHandler
     Call LimpiarMundo
     Call WorldSave
     Call modGuilds.CheckGuildsElections
-    'Call ResetCentinelaInfo     'Reseteamos al centinela 'Lo saco porque ahora el reset lo maneja el modCentinela [C4b3z0n]
     
     
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
@@ -627,7 +626,6 @@ Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)
 'Last Modification: 12/01/2011
 '10/08/2010 - Pato: Implemento el clsByteBuffer para el grabado de mapas
 '28/10/2010:ZaMa - Ahora no se hace backup de los pretorianos.
-'12/01/2011 - Amraphen: Ahora no se hace backup de NPCs prohibidos (Pretorianos, Mascotas, Invocados y Centinela)
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -717,9 +715,9 @@ On Error Resume Next
     
                 If .TileExit.Map Then ByFlags = ByFlags Or 1
                 
-                ' No hacer backup de los NPCs inválidos (Pretorianos, Mascotas, Invocados y Centinela)
+                ' No hacer backup de los NPCs inválidos (Pretorianos, Mascotas e Invocados)
                 If .NpcIndex Then
-                    NpcInvalido = (Npclist(.NpcIndex).NPCtype = eNPCType.Pretoriano) Or (Npclist(.NpcIndex).MaestroUser > 0) Or EsCentinela(.NpcIndex)
+                    NpcInvalido = (Npclist(.NpcIndex).NPCtype = eNPCType.Pretoriano) Or (Npclist(.NpcIndex).MaestroUser > 0)
                     
                     If Not NpcInvalido Then ByFlags = ByFlags Or 2
                 End If

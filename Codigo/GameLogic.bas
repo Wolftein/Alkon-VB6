@@ -1252,7 +1252,6 @@ Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Inte
 'Autor: Unknown (orginal version)
 'Last Modification: 30/03/2017
 '13/02/2009: ZaMa - El nombre del gm que aparece por consola al clickearlo, tiene el color correspondiente a su rango
-'07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '16/09/2014: D'Artagnan - Citizen or criminal tags unvisible if enlisted.
 '27/07/2016: Anagrama - Ahora muestra en consola el nombre de los npc no hostiles.
 '30/03/2017: G Toyz - Ahora muestra en consola el nombre y el tag de los npcs no hostiles.
@@ -1545,27 +1544,21 @@ With UserList(UserIndex)
                 End If
                 
                 If Npclist(TempCharIndex).Attackable Then
-                    Dim CentinelaIndex As Integer
-                    CentinelaIndex = EsCentinela(TempCharIndex)
-                    
-                    If CentinelaIndex <> 0 Then
-                        'Enviamos nuevamente el texto del centinela según quien pregunta
-                        Call modCentinela.CentinelaSendClave(UserIndex, CentinelaIndex)
+
+                    If Npclist(TempCharIndex).MaestroUser > 0 Then
+                        Call WriteConsoleMsg(UserIndex, estatus & Npclist(TempCharIndex).Name & " es mascota de " & UserList(Npclist(TempCharIndex).MaestroUser).Name & ".", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        If Npclist(TempCharIndex).MaestroUser > 0 Then
-                            Call WriteConsoleMsg(UserIndex, estatus & Npclist(TempCharIndex).Name & " es mascota de " & UserList(Npclist(TempCharIndex).MaestroUser).Name & ".", FontTypeNames.FONTTYPE_INFO)
-                        Else
-                            sDesc = estatus & Npclist(TempCharIndex).Name
-                            If Npclist(TempCharIndex).Owner > 0 Then sDesc = sDesc & " le pertenece a " & UserList(Npclist(TempCharIndex).Owner).Name
-                            sDesc = sDesc & "."
-                            
-                            Call WriteConsoleMsg(UserIndex, sDesc, FontTypeNames.FONTTYPE_INFO)
-                            
-                            If .Privilegios And (PlayerType.Dios Or PlayerType.Admin) And Npclist(TempCharIndex).flags.AttackedFirstBy <> "" Then
-                                Call WriteConsoleMsg(UserIndex, "Le pegó primero: " & Npclist(TempCharIndex).flags.AttackedFirstBy & ".", FontTypeNames.FONTTYPE_INFO)
-                            End If
+                        sDesc = estatus & Npclist(TempCharIndex).Name
+                        If Npclist(TempCharIndex).Owner > 0 Then sDesc = sDesc & " le pertenece a " & UserList(Npclist(TempCharIndex).Owner).Name
+                        sDesc = sDesc & "."
+                        
+                        Call WriteConsoleMsg(UserIndex, sDesc, FontTypeNames.FONTTYPE_INFO)
+                        
+                        If .Privilegios And (PlayerType.Dios Or PlayerType.Admin) And Npclist(TempCharIndex).flags.AttackedFirstBy <> "" Then
+                            Call WriteConsoleMsg(UserIndex, "Le pegó primero: " & Npclist(TempCharIndex).flags.AttackedFirstBy & ".", FontTypeNames.FONTTYPE_INFO)
                         End If
                     End If
+                    
                 Else
                     Call WriteConsoleMsg(UserIndex, "Ves a " & Npclist(TempCharIndex).Name & IIf(Len(Npclist(TempCharIndex).Tag) > 0, " - <" & Npclist(TempCharIndex).Tag & ">", vbNullString) & ".", FontTypeNames.FONTTYPE_NPCNAME)
                 End If

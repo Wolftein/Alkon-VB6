@@ -1072,12 +1072,6 @@ On Error GoTo ErrHandler
     Else
         Call WritePosUpdate(UserIndex)
     End If
-    
-    If UserList(UserIndex).Counters.Trabajando Then _
-        UserList(UserIndex).Counters.Trabajando = UserList(UserIndex).Counters.Trabajando - 1
-
-    If UserList(UserIndex).Counters.Ocultando Then _
-        UserList(UserIndex).Counters.Ocultando = UserList(UserIndex).Counters.Ocultando - 1
         
     MoveUserChar = UserMoved
     
@@ -1815,8 +1809,6 @@ On Error GoTo ErrorHandler
         .flags.AtacadoPorUser = 0
         .flags.Envenenado = 0
         .flags.Muerto = 1
-        
-        .Counters.Trabajando = 0
         
         ' No se activa en arenas
         If TriggerZonaPelea(UserIndex, UserIndex) <> TRIGGER6_PERMITE Then

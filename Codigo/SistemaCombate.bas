@@ -1275,10 +1275,7 @@ On Error GoTo ErrHandler
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
         
         Call WriteUpdateUserStats(UserIndex)
-        
-        If .Counters.Trabajando Then .Counters.Trabajando = .Counters.Trabajando - 1
-            
-        If .Counters.Ocultando Then .Counters.Ocultando = .Counters.Ocultando - 1
+
     End With
   
   Exit Sub

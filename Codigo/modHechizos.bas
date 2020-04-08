@@ -1677,12 +1677,7 @@ With UserList(UserIndex)
         End Select
         
     End If
-    
-    If .Counters.Trabajando Then _
-        .Counters.Trabajando = .Counters.Trabajando - 1
-    
-    If .Counters.Ocultando Then _
-        .Counters.Ocultando = .Counters.Ocultando - 1
+
 
 End With
 

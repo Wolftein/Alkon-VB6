@@ -137,8 +137,7 @@ On Error GoTo ErrHandler
             
             Call SubirSkill(UserIndex, eSkill.Ocultarse, False)
         End If
-        
-        .Counters.Ocultando = .Counters.Ocultando + 1
+
     End With
     
     Exit Sub
@@ -249,7 +248,6 @@ On Error GoTo ErrHandler
                     If .flags.Oculto = 1 Then
                         ' Al desequipar barca, perdió el ocultar
                         .flags.Oculto = 0
-                        .Counters.Ocultando = 0
                         Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
@@ -727,7 +725,6 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & CantidadItems & " lingote" & _
                             IIf(CantidadItems = 1, "", "s") & "!", FontTypeNames.FONTTYPE_INFO)
     
-        .Counters.Trabajando = .Counters.Trabajando + 1
     End With
   
   Exit Sub
@@ -798,7 +795,6 @@ Dim ItemIndex As Integer
                 Call LogDesarrollo(.Name & " ha fundido el ítem " & ObjData(ItemIndex).Name)
         End If
         
-        .Counters.Trabajando = .Counters.Trabajando + 1
     End With
 
   
@@ -1331,7 +1327,6 @@ With UserList(UserIndex)
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
     End If
     
-    .Counters.Trabajando = .Counters.Trabajando + 1
 End With
 
 Exit Sub
@@ -1435,7 +1430,6 @@ On Error GoTo ErrHandler
             .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
             If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then .Reputacion.PlebeRep = ConstantesBalance.MaxRep
         End If
-     .Counters.Trabajando = .Counters.Trabajando + 1
     End With
     
     Exit Sub
@@ -2080,7 +2074,6 @@ With UserList(UserIndex)
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
     End If
     
-    .Counters.Trabajando = .Counters.Trabajando + 1
 End With
 
 Exit Sub
@@ -2155,8 +2148,7 @@ With UserList(UserIndex)
         If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
     End If
-    
-    .Counters.Trabajando = .Counters.Trabajando + 1
+
 End With
 
 Exit Sub
