@@ -2007,7 +2007,7 @@ With UserList(UserIndex)
     'New Formula
     ModClass = ModTrabajo(.clase)
     'With low skill level, probability is REALLY low
-    Probability = skill * ModClass
+    Probability = 20 + skill * ModClass
     res = RandomNumber(1, 100)
 
     If res <= Probability Then
