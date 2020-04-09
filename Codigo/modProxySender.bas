@@ -5,7 +5,7 @@ Public inboundByteQueue As New clsByteQueue
 Public outboundByteQueue As New clsByteQueue
 
 
-Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef accountName As String, ByVal accountId As Integer, ByRef Password As String) As String
+Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef AccountName As String, ByVal AccountId As Integer, ByRef Password As String) As String
     
     On Error GoTo ErrHandler:
     
@@ -13,8 +13,8 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef ac
     
     strMessage = "sendmail|account-create|"
     strMessage = strMessage + Email + "|"
-    strMessage = strMessage + accountName + "|"
-    strMessage = strMessage + CStr(accountId) + "|"
+    strMessage = strMessage + AccountName + "|"
+    strMessage = strMessage + CStr(AccountId) + "|"
     strMessage = strMessage + Password
 
     PrepareEmailMessageAccountCreate = strMessage + "<EOF>"
@@ -24,7 +24,7 @@ Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef ac
 ErrHandler:
     Call LogError("Error en PrepareEmailMessageAccountCreate. Error: : " & Err.Number & ": " & Err.Description)
 End Function
-Public Function PrepareEmailMessageAccountRecover(ByVal accountId As Integer, ByRef accountName As String, ByRef Email As String) As String
+Public Function PrepareEmailMessageAccountRecover(ByVal AccountId As Integer, ByRef AccountName As String, ByRef Email As String) As String
     
     On Error GoTo ErrHandler:
     
@@ -32,8 +32,8 @@ Public Function PrepareEmailMessageAccountRecover(ByVal accountId As Integer, By
     
     strMessage = "sendmail|account-recover|"
     strMessage = strMessage + Email + "|"
-    strMessage = strMessage + accountName + "|"
-    strMessage = strMessage + CStr(accountId)
+    strMessage = strMessage + AccountName + "|"
+    strMessage = strMessage + CStr(AccountId)
     
     PrepareEmailMessageAccountRecover = strMessage + "<EOF>"
     
@@ -184,3 +184,130 @@ On Error GoTo ErrHandler:
 ErrHandler:
     Call LogError("Error en RemoveCampfire. MAP-X-Y:( " & Map & "-" & X & "-" & Y & "). Error: : " & Err.Number & ": " & Err.Description)
 End Sub
+
+Public Sub SendResourceToSpawn(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal ObjNumber As Integer, ByVal CooldownTime As Long)
+On Error GoTo ErrHandler:
+
+    Call outboundByteQueue.WriteByte(eStateServerRequestCodes.Resource)
+    Call outboundByteQueue.WriteInteger(Map)
+    Call outboundByteQueue.WriteByte(X)
+    Call outboundByteQueue.WriteByte(Y)
+    Call outboundByteQueue.WriteInteger(ObjNumber)
+    Call outboundByteQueue.WriteLong(CooldownTime)
+    
+    Call SendStateServerData(outboundByteQueue)
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en SendResourceToSpawn. MAP-X-Y:( " & Map & "-" & X & "-" & Y & "), Object: " & ObjNumber & "Error: : " & Err.Number & ": " & Err.Description)
+End Sub
+
+Public Sub ResourceRespawn(ByVal Map As Integer, ByVal tX As Byte, ByVal tY As Byte, ByVal ObjIndex As Integer)
+On Error GoTo ErrHandler:
+
+    'Check the resource type to respawn
+    If ObjData(ObjIndex).OBJType = otResource Then
+
+        Dim TreeToReplace As Integer
+        Dim X As Byte
+        Dim Y As Byte
+        Dim ind As Integer
+        Dim tempArray() As WorldPos
+        Dim tempIndex As Integer
+        
+        TreeToReplace = 0
+        
+        'Check if there are any empty slots
+        If MapInfo(Map).MapResources.ResourceGroupQty = 0 Then
+            Exit Sub
+        End If
+        
+        'Try to respawn in a random empty slot, avoiding to respawn in the same original position but checking if its the only one
+        Dim ValidSlotFound As Boolean
+        ValidSlotFound = False
+        
+        Dim I As Integer
+        Dim IterationCut As Integer
+      
+        For I = 1 To MapInfo(Map).MapResources.ResourceGroupQty
+            With MapInfo(Map).MapResources
+                If .ResourceGroup(I).ObjNumber = ObjIndex Then
+                    ' Get a random element from the list. If there's no empty resources, then quit.
+                    ' This should never happen if the system is working correctly.
+                    If .ResourceGroup(I).EmptyResourceQty = 0 Then
+                        Exit Sub
+                    End If
+                    
+                    TreeToReplace = RandomNumber(1, .ResourceGroup(I).EmptyResourceQty)
+                    
+                    X = .ResourceGroup(I).EmptyResourcePositions(TreeToReplace).X
+                    Y = .ResourceGroup(I).EmptyResourcePositions(TreeToReplace).Y
+                    
+                    ValidSlotFound = True
+                    
+                    ' Remove the "Empty" element from the list in that group
+                    .ResourceGroup(I).EmptyResourcePositions = RemoveItemFromArray(TreeToReplace, .ResourceGroup(I).EmptyResourcePositions)
+                    .ResourceGroup(I).EmptyResourceQty = .ResourceGroup(I).EmptyResourceQty - 1
+                    Exit For
+                End If
+            End With
+        Next I
+        
+        ' If the slot we were looking for is not available, then we exit, as there was no "empty" space for creating the resource.
+        If Not ValidSlotFound Then Exit Sub
+    
+        With MapData(Map, X, Y)
+            ' Replace the empty slot with the full resource
+            .ObjInfo.ObjIndex = ObjIndex
+            .ObjInfo.PendingQty = ObjData(ObjIndex).MaxExtractedQuantity
+            
+            ReDim .ObjInfo.Resources(1 To ObjData(ObjIndex).NumResources)
+            For ind = 1 To ObjData(ObjIndex).NumResources
+                .ObjInfo.Resources(ind) = Resources(ObjData(ObjIndex).Resources(ind).ResourceNumber)
+            Next ind
+            
+            'Send the Create Object to the client with the data of the new tree
+            If .ObjInfo.ObjIndex > 0 Then
+                If .Trigger <> eTrigger.zonaOscura Then
+                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+                Else
+                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+                End If
+            End If
+                    
+        End With
+    
+    End If
+    
+    Exit Sub
+            
+ErrHandler:
+    Call LogError("Error en ResourceRespawn. MAP-X-Y:( " & Map & "-" & X & "-" & Y & ") for ObjNumber: " & ObjIndex & "(" & ObjData(ObjIndex).Name & "). Error: : " & Err.Number & ": " & Err.Description)
+End Sub
+
+Private Function RemoveItemFromArray(ByVal indexToRemove As Integer, intSrc() As WorldPos) As WorldPos()
+  Dim intIndex As Integer
+  Dim intDest() As WorldPos
+  Dim intLBound As Integer, intUBound As Integer
+  'find the boundaries of the source array
+  intLBound = LBound(intSrc)
+  intUBound = UBound(intSrc)
+  
+  If intUBound = 1 Then
+    ' Return the empty array
+    Exit Function
+  End If
+  'set boundaries for the resulting array
+  ReDim intDest(intLBound To intUBound - 1) As WorldPos
+  'copy items which remain
+  For intIndex = intLBound To indexToRemove - 1
+    intDest(intIndex) = intSrc(intIndex)
+  Next intIndex
+  'skip the removed item
+  'and copy the remaining items, with destination index-1
+  For intIndex = indexToRemove + 1 To intUBound
+    intDest(intIndex - 1) = intSrc(intIndex)
+  Next intIndex
+  'return the result
+  RemoveItemFromArray = intDest
+End Function

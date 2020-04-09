@@ -622,7 +622,6 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal PetIndex As Byte)
 'Autor: ZaMa
 'Last Modification: 18/11/2009
 'Kills a pet
-' 2018-04-19: - IglorioN: Allow release of dead pets
 '***************************************************
 On Error GoTo ErrHandler
 

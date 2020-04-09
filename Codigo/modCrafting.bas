@@ -508,9 +508,7 @@ On Error GoTo ErrHandler
             If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
                 .Reputacion.PlebeRep = ConstantesBalance.MaxRep
         End If
-        
-        .Counters.Trabajando = .Counters.Trabajando + 1
-        
+                
         ConstruirObjeto = True
     End With
 

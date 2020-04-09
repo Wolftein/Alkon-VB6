@@ -619,17 +619,7 @@ On Error GoTo ErrHandler
         If .ConnID <> -1 Then
             Call CloseSocketSL(UserIndex)
         End If
-        
-        'Es el mismo user al que está revisando el centinela??
-        'IMPORTANTE!!! hacerlo antes de resetear así todavía sabemos el nombre del user
-        ' y lo podemos loguear
-        Dim CentinelaIndex As Byte
-        CentinelaIndex = .flags.CentinelaIndex
-        
-        If CentinelaIndex <> 0 Then
-            Call modCentinela.CentinelaUserLogout(CentinelaIndex)
-        End If
-        
+                
         'mato los comercios seguros
         If isTradingWithUser(UserIndex) Then
             Dim tempUsu As Integer
@@ -1509,7 +1499,6 @@ On Error GoTo ErrHandler
         .Invisibilidad = 0
         .Lava = 0
         .Mimetismo = 0
-        .Ocultando = 0
         .Paralisis = 0
         .Pena = 0
         .PiqueteC = 0
@@ -1529,7 +1518,6 @@ On Error GoTo ErrHandler
         .TimerPuedeUsarArco = 0
         .TimerUsar = 0
         .TimerHide = 0
-        .Trabajando = 0
         .Veneno = 0
     End With
   
@@ -1699,7 +1687,6 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
 'Last modified: 06/28/2008
 'Resetea todos los valores generales y las stats
 '03/15/2006 Maraxus - Uso de With para mayor performance y claridad.
-'03/29/2006 Maraxus - Reseteo el CentinelaOK también.
 '06/28/2008 NicoNZ - Agrego el flag Inmovilizado
 '*************************************************
 On Error GoTo ErrHandler
@@ -1754,8 +1741,6 @@ On Error GoTo ErrHandler
         .StartWalk = 0
         .CountSH = 0
         .Silenciado = 0
-        .CentinelaOK = False
-        .CentinelaIndex = 0
         .AdminPerseguible = False
         .lastMap = 0
         .Traveling = 0

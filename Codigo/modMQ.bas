@@ -22,6 +22,7 @@ Public Enum eStateServerRequestCodes
     ADD_CAMPFIRE = 0
     DOT_ADD = 1
     DOT_REMOVE = 2
+    Resource = 3
 End Enum
 
 Public Enum eStateServerResponseCodes
@@ -30,6 +31,7 @@ Public Enum eStateServerResponseCodes
     KICK_CHAR = 2
     CHANGE_HEAD = 3
     CHANGE_GENDER = 4
+    RESOURCE_RESPAWN = 5
 End Enum
 
 
@@ -65,6 +67,10 @@ On Error GoTo ErrHandler
             Call buffer.ReadByte
             
             Call DamageOverTimeTick(buffer.ReadLong(), buffer.ReadInteger(), buffer.ReadInteger())
+        Case eStateServerResponseCodes.RESOURCE_RESPAWN 'Resource respawn
+            Call buffer.ReadByte
+
+            Call ResourceRespawn(buffer.ReadInteger(), buffer.ReadByte(), buffer.ReadByte(), buffer.ReadInteger())
         
         'Case "KU" ' Kick a char
         '    Call HandleKick(CInt(msgSpltd(1)))

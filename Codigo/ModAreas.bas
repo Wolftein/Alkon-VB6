@@ -103,7 +103,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitAreas de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitAreas de ModAreas.bas")
 End Sub
 
 Public Sub AreasOptimizacion()
@@ -140,7 +140,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AreasOptimizacion de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AreasOptimizacion de ModAreas.bas")
 End Sub
 
 Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal head As Byte, Optional ByVal ButIndex As Boolean = False)
@@ -308,6 +308,11 @@ On Error GoTo ErrHandler
             Next Y
         Next X
         
+        
+        'The resource Grh can be big, so we should handle them as a separate entity type
+        ' so we can a different
+        Call SendResourcesInArea(UserIndex, Map, X, Y)
+                
         'Precalculados :P
         TempInt = .Pos.X \ 9
         .AreasInfo.AreaReciveX = AreasRecive(TempInt)
@@ -323,8 +328,51 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededUser de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededUser de ModAreas.bas")
 End Sub
+
+Public Sub SendResourcesInArea(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+    On Error GoTo ErrHandler
+    
+    If MapInfo(Map).MapResources.ResourceGroupQty > 0 Then
+        Dim I As Integer
+        Dim J As Integer
+        Dim resX As Integer
+        Dim resY As Integer
+        Dim TempObjIndex As Integer
+        Dim ResourceGrh As Integer
+          
+        For I = 1 To MapInfo(Map).MapResources.ResourceGroupQty
+            
+            For J = 1 To MapInfo(Map).MapResources.ResourceGroup(I).ResourceQty
+
+                resX = MapInfo(Map).MapResources.ResourceGroup(I).ResourceList(J).X
+                resY = MapInfo(Map).MapResources.ResourceGroup(I).ResourceList(J).Y
+                
+                TempObjIndex = MapData(Map, resX, resY).ObjInfo.ObjIndex
+              
+                If MapData(Map, resX, resY).ObjInfo.PendingQty > 0 Then
+                    ResourceGrh = ObjData(TempObjIndex).GrhIndex
+                Else
+                    ResourceGrh = ObjData(TempObjIndex).DepletedGrhIndex
+                End If
+                
+                If TempObjIndex > 0 Then
+                    If Abs(Y - resY) < 30 And Abs(X - resX) < 30 Then
+                        Call WriteObjectCreate(UserIndex, ResourceGrh, resX, resY, ObjData(TempObjIndex).Luminous, ObjData(TempObjIndex).LightOffsetX, ObjData(TempObjIndex).LightOffsetY, ObjData(TempObjIndex).LightSize)
+                    End If
+                End If
+                
+            Next J
+        Next I
+        
+    End If
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendResourcesInArea de ModAreas.bas")
+End Sub
+
 
 Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal head As Byte)
 '**************************************************************
@@ -427,7 +475,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededNpc de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededNpc de ModAreas.bas")
 End Sub
 
 Public Sub QuitarUser(ByVal UserIndex As Integer, ByVal Map As Integer)
@@ -482,22 +530,22 @@ Public Sub AgregarUser(ByVal UserIndex As Integer, ByVal Map As Integer, Optiona
 '   - Now the method checks for repetead users instead of trusting parameters.
 '   - If the character is new to the map, update it
 '**************************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim TempVal As Long
     Dim EsNuevo As Boolean
-    Dim i As Long
+    Dim I As Long
     
     If Not MapaValido(Map) Then Exit Sub
     
     EsNuevo = True
     
     'Prevent adding repeated users
-    For i = 1 To ConnGroups(Map).CountEntrys
-        If ConnGroups(Map).UserEntrys(i) = UserIndex Then
+    For I = 1 To ConnGroups(Map).CountEntrys
+        If ConnGroups(Map).UserEntrys(I) = UserIndex Then
             EsNuevo = False
             Exit For
         End If
-    Next i
+    Next I
     
     If EsNuevo Then
         'Update map and connection groups data
@@ -523,7 +571,7 @@ On Error GoTo Errhandler
     
     Call CheckUpdateNeededUser(UserIndex, USER_NUEVO, ButIndex)
      Exit Sub
-Errhandler:
+ErrHandler:
     LogError ("AgregarUser: num: " & Err.Number & " desc: " & Err.Description & _
         ".UserIndex: " & UserIndex & ". Map: " & Map & ". ButIndex: " & ButIndex)
 End Sub
@@ -550,5 +598,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarNpc de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AgregarNpc de ModAreas.bas")
 End Sub

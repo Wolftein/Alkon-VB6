@@ -144,10 +144,7 @@ On Error Resume Next
                     Case eOBJType.otFogata
                         Call UserRest(UserIndex, True)
                     Case eOBJType.otTrampa
-                        If UserList(UserIndex).clase = Hunter Then
-                            Call AccionParaTrampa(Map, X, Y, UserIndex)
-                            
-                        End If
+                        Call AccionParaTrampa(Map, X, Y, UserIndex)
                 End Select
             '>>>>>>>>>>>OBJETOS QUE OCUPAM MAS DE UN TILE<<<<<<<<<<<<<
             ElseIf MapData(Map, X + 1, Y).ObjInfo.ObjIndex > 0 Then
@@ -436,6 +433,11 @@ On Error GoTo ErrHandler
     
     If Distancia(TrapPos, UserList(UserIndex).Pos) > 2 Then
         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If UserList(UserIndex).clase <> eClass.Hunter Then
+        Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar activar trampas.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     

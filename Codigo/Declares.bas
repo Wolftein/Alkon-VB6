@@ -724,6 +724,8 @@ Public Enum eOBJType
     otGuildBook = 42
     otCraftingMaterial = 43
     otTrampa = 44
+    otResource = 45         ' Extractable Resouces (Trees, Mines, Fish pools, etc)
+    otTool = 46             ' Tools used to extract resources. TODO: Make the crafting tools to use this type
     otCualquiera = 1000
 End Enum
 
@@ -1010,6 +1012,32 @@ Public Type tSurpriseDrops
     Drop() As tSurpriseObj
 End Type
 
+'Profesiones
+Public Type tProfession
+    Name As String
+    Enabled As Boolean
+    SkillNumber As Byte
+    SkillExpSuccess As Byte
+    SkillExpFailure As Byte
+    MaxDistanceFromObjective As Byte
+    RequiredStaminaWorker As Byte
+    RequiredStaminaOther As Byte
+End Type
+
+'Recursos
+Public Type tResource
+    ResourceNumber As Integer
+    ObjIndex As Integer
+    ExtractionProbability As Single
+    MinPerTickWorker As Integer
+    MaxPerTickWorker As Integer
+    MinPerTickOther As Integer
+    MaxPerTickOther As Integer
+    MaxAvailableQuantity As Integer
+    MinToolPower As Byte
+End Type
+
+
 'Tipos de objetos
 Public Type ObjData
     Name As String 'Nombre del obj
@@ -1163,11 +1191,25 @@ Public Type ObjData
     Trigger As tTriggerData ' Trigger info
     
     SurpriseDrops As tSurpriseDrops
+    
+    ' Resource Extraction System
+    DepletedGrhIndex As Integer 'ObjIndex to use when the resource is emptied
+    SoundNumber As Integer 'WAV to play after the resource is emptied
+    MaxExtractedQuantity As Long 'Max resource qty to gather
+    RespawnCooldown As Long 'Time to respawn after emptied. Used by State Server
+    NumResources As Byte ' Amount of resources that will be loaded
+    Resources() As tResource 'Resources that can be extracted from this object
+    ProfessionType As Byte 'Profession index
+    ToolPower As Byte 'For tools, determines the power to extract certain resources.
+    ' /Resource Extraction System
 End Type
 
 Public Type Obj
     ObjIndex As Integer
     Amount As Integer
+    
+    PendingQty As Long 'Pending qty, decreased when workers use the resource
+    Resources() As tResource 'Resources that can be extracted from this object
 End Type
 
 '''''''
@@ -1734,9 +1776,6 @@ Public Type UserFlags
     Mimetizado As Byte
     MimetizadoType As Byte
     
-    CentinelaIndex As Byte ' Indice del centinela que lo revisa
-    CentinelaOK As Boolean
-    
     lastMap As Integer
     Traveling As Byte 'Travelin Band ¿?
     
@@ -1802,9 +1841,6 @@ Public Type UserCounters
     TimerPerteneceNpc As Long
     TimerEstadoAtacable As Long
     TimerHide As Long
-    
-    Trabajando As Long  ' Para el centinela
-    Ocultando As Long   ' Unico trabajo no revisado por el centinela
     
     failedUsageAttempts As Long
     
@@ -2233,6 +2269,23 @@ Public Type MapBlock
     Trigger As eTrigger
 End Type
 
+' Extractable Resource System
+Type tExtractableResourceGroup
+    ObjNumber As Integer ' The ObjNumber associated to the resource
+    
+    ResourceList() As WorldPos ' A list of all the resource positions in the map
+    ResourceQty As Integer ' The amount of resources of the same type
+    
+    EmptyResourcePositions() As WorldPos ' A list of positions where the resources are empty
+    EmptyResourceQty As Integer ' The amount of empty resources
+End Type
+
+Type tMapExtractableResourceData
+    ResourceGroup() As tExtractableResourceGroup ' A list of grouped resources
+    ResourceGroupQty As Integer ' Amount of resource groups (grouped by obj number)
+End Type
+' / Extractable Resource System
+
 'Info del mapa
 Type MapInfo
     NumUsers As Integer
@@ -2267,6 +2320,8 @@ Type MapInfo
     Zona As Byte
     Restringir As Byte
     BackUp As Byte
+    
+    MapResources As tMapExtractableResourceData    ' Holds all the information about resources in the map.
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********
@@ -2368,6 +2423,7 @@ Public ModClase(1 To NUMCLASES) As ModClase
 Public ModRaza(1 To NUMRAZAS) As ModRaza
 Public ModVida(1 To NUMCLASES) As Double
 Public ModDoma(1 To NUMCLASES) As Double
+Public ModTrabajo(1 To NUMCLASES) As Double
 Public TablaExperiencia(1 To 50) As Long
 Public DistribucionEnteraVida(1 To 5) As Integer
 Public DistribucionSemienteraVida(1 To 4) As Integer
@@ -2375,6 +2431,8 @@ Public Ciudades(1 To NUMCIUDADES) As WorldPos
 Public ListaCiudades(1 To NUMCIUDADES) As String
 Public distanceToCities() As HomeDistance
 Public Records() As tRecord
+Public Professions() As tProfession
+Public Resources() As tResource
 '*********************************************************
 
 Type HomeDistance
@@ -2456,8 +2514,6 @@ Public Enum eGMCommands
     invisible               '/INVISIBLE
     GMPanel                 '/PANELGM
     RequestUserList         'LISTUSU
-    Working                 '/TRABAJANDO
-    Hiding                  '/OCULTANDO
     Jail                    '/CARCEL
     KillNPC                 '/RMATA
     WarnUser                '/ADVERTENCIA
@@ -2541,7 +2597,6 @@ Public Enum eGMCommands
     AlterPassword           '/APASS
     AlterMail               '/AEMAIL
     AlterName               '/ANAME
-    ToggleCentinelActivated '/CENTINELAACTIVADO
     DoBackUp                '/DOBACKUP
     ShowGuildMessages       '/SHOWCMSG
     SaveMap                 '/GUARDAMAPA

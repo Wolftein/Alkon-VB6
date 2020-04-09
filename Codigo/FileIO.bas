@@ -598,7 +598,6 @@ On Error GoTo ErrHandler
     Call LimpiarMundo
     Call WorldSave
     Call modGuilds.CheckGuildsElections
-    'Call ResetCentinelaInfo     'Reseteamos al centinela 'Lo saco porque ahora el reset lo maneja el modCentinela [C4b3z0n]
     
     
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
@@ -627,7 +626,6 @@ Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)
 'Last Modification: 12/01/2011
 '10/08/2010 - Pato: Implemento el clsByteBuffer para el grabado de mapas
 '28/10/2010:ZaMa - Ahora no se hace backup de los pretorianos.
-'12/01/2011 - Amraphen: Ahora no se hace backup de NPCs prohibidos (Pretorianos, Mascotas, Invocados y Centinela)
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -717,9 +715,9 @@ On Error Resume Next
     
                 If .TileExit.Map Then ByFlags = ByFlags Or 1
                 
-                ' No hacer backup de los NPCs inválidos (Pretorianos, Mascotas, Invocados y Centinela)
+                ' No hacer backup de los NPCs inválidos (Pretorianos, Mascotas e Invocados)
                 If .NpcIndex Then
-                    NpcInvalido = (Npclist(.NpcIndex).NPCtype = eNPCType.Pretoriano) Or (Npclist(.NpcIndex).MaestroUser > 0) Or EsCentinela(.NpcIndex)
+                    NpcInvalido = (Npclist(.NpcIndex).NPCtype = eNPCType.Pretoriano) Or (Npclist(.NpcIndex).MaestroUser > 0)
                     
                     If Not NpcInvalido Then ByFlags = ByFlags Or 2
                 End If
@@ -963,6 +961,11 @@ On Error GoTo ErrHandler
     For I = 1 To 50
         TablaExperiencia(I) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & I)))
     Next I
+    
+    'Work System modifiers
+    For I = 1 To NUMCLASES
+        ModTrabajo(I) = Val(GetVar(DatPath & "Balance.dat", "MODTRABAJO", ListaClases(I)))
+    Next I
   
   Exit Sub
   
@@ -996,7 +999,104 @@ End Sub
 '  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
 'End Sub
 
+Sub LoadResources()
+On Error GoTo ErrHandler
 
+    If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de recursos extraibles."
+    
+    '*****************************************************************
+    'Carga la lista de objetos
+    '*****************************************************************
+    Dim index As Integer
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
+    Dim NumResources As Integer
+    
+    Call Leer.Initialize(DatPath & "Resources.dat")
+    
+    NumResources = Val(Leer.GetValue("INIT", "NumResources"))
+    
+    frmCargando.cargar.min = 0
+    frmCargando.cargar.max = NumResources
+    frmCargando.cargar.value = 0
+    
+    ReDim Preserve Resources(1 To NumResources) As tResource
+    
+    For index = 1 To NumResources
+
+        With Resources(index)
+            .ResourceNumber = index
+            .ObjIndex = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
+            .ExtractionProbability = Val(Leer.GetValue("Resource" & index, "ExtractionProbability"))
+            .MinPerTickWorker = Val(Leer.GetValue("Resource" & index, "MinPerTickWorker"))
+            .MaxPerTickWorker = Val(Leer.GetValue("Resource" & index, "MaxPerTickWorker"))
+            .MinPerTickOther = Val(Leer.GetValue("Resource" & index, "MinPerTickOther"))
+            .MaxPerTickOther = Val(Leer.GetValue("Resource" & index, "MaxPerTickOther"))
+            .MaxAvailableQuantity = Val(Leer.GetValue("Resource" & index, "MaxAvailableQuantity"))
+            .MinToolPower = Val(Leer.GetValue("Resource" & index, "MinToolPower"))
+        End With
+        
+        frmCargando.cargar.value = frmCargando.cargar.value + 1
+    Next index
+    
+    Set Leer = Nothing
+
+    Exit Sub
+
+ErrHandler:
+    MsgBox "error cargando recurso " & index & ": " & Err.Number & ": " & Err.Description
+End Sub
+Sub LoadProfessions()
+'***************************************************
+On Error GoTo ErrHandler
+
+    If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de las profesiones."
+    
+    '*****************************************************************
+    'Carga la lista de objetos
+    '*****************************************************************
+    Dim index As Integer
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
+    Dim NumProfessions As Integer
+    
+    Call Leer.Initialize(DatPath & "Professions.dat")
+    
+    NumProfessions = Val(Leer.GetValue("INIT", "NumProfessions"))
+    
+    frmCargando.cargar.min = 0
+    frmCargando.cargar.max = NumProfessions
+    frmCargando.cargar.value = 0
+    
+    
+    ReDim Preserve Professions(1 To NumProfessions) As tProfession
+    
+    For index = 1 To NumProfessions
+
+        With Professions(index)
+            .Name = Leer.GetValue("Profession" & index, "Name")
+            .Enabled = Val(Leer.GetValue("Profession" & index, "Enabled"))
+            .SkillNumber = Val(Leer.GetValue("Profession" & index, "SkillNumber"))
+            .SkillExpSuccess = Val(Leer.GetValue("Profession" & index, "SkillExpSuccess"))
+            .SkillExpFailure = Val(Leer.GetValue("Profession" & index, "SkillExpFailure"))
+            .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & index, "RequiredStaminaWorker"))
+            .RequiredStaminaOther = Val(Leer.GetValue("Profession" & index, "RequiredStaminaOther"))
+            .MaxDistanceFromObjective = Val(Leer.GetValue("Profession" & index, "MaxDistanceFromObjective"))
+        End With
+        
+        frmCargando.cargar.value = frmCargando.cargar.value + 1
+    Next index
+    
+    
+    Set Leer = Nothing
+
+    Exit Sub
+
+ErrHandler:
+    MsgBox "error cargando profesion " & index & ": " & Err.Number & ": " & Err.Description
+End Sub
 
 Sub LoadOBJData()
 '***************************************************
@@ -1273,6 +1373,49 @@ On Error GoTo ErrHandler
                     End With
                 Case eOBJType.otGuildBook
                     .Cupos = CLng(Val(Leer.GetValue("OBJ" & Object, "Cupos")))
+                    
+                ' obj properties for the resource gather system.
+                Case eOBJType.otResource
+                    .DepletedGrhIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "DepletedGrhIndex")))
+                    .MaxExtractedQuantity = CLng(Val(Leer.GetValue("OBJ" & Object, "MaxExtractedQuantity")))
+                    .RespawnCooldown = CLng(Val(Leer.GetValue("OBJ" & Object, "RespawnCooldown")))
+                    .ProfessionType = CLng(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
+                    .SoundNumber = CLng(Val(Leer.GetValue("OBJ" & Object, "SoundNumber")))
+                    
+                    'Default values
+                    If .MaxExtractedQuantity = 0 Then
+                        .MaxExtractedQuantity = 10000
+                    End If
+                    
+                    '30 seconds
+                    If .RespawnCooldown = 0 Then
+                        .RespawnCooldown = 30
+                    End If
+                    
+                    Dim ResourceSum As Long
+                    
+                    .NumResources = CLng(Val(Leer.GetValue("OBJ" & Object, "NumResources")))
+                    If .NumResources > 0 Then
+                        ReDim .Resources(1 To .NumResources) As tResource
+                        Dim ResourceIndex As Integer
+                        For I = 1 To .NumResources
+                            ResourceIndex = Val(Leer.GetValue("OBJ" & Object, "Resource" & I))
+                            .Resources(I) = Resources(ResourceIndex)
+                            
+                            ResourceSum = ResourceSum + .Resources(I).MaxAvailableQuantity
+                        Next I
+                    End If
+                    
+                    ' If the sum of the quantities of each resource is lower than the capacity of the extraction point
+                    ' then we match the quantity. This will allow the resouce to get depleted correctly
+                    If .MaxExtractedQuantity > ResourceSum Then .MaxExtractedQuantity = ResourceSum
+                    
+                Case eOBJType.otTool
+                    .WeaponAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
+                    .ProfessionType = CByte(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
+                    .ToolPower = CByte(Val(Leer.GetValue("OBJ" & Object, "ToolPower")))
+                    .SoundNumber = CLng(Val(Leer.GetValue("OBJ" & Object, "SoundNumber")))
+                    
             End Select
             
             ' Menues desplegables p/objeto
@@ -1937,6 +2080,17 @@ On Error GoTo errh
                     'Get and make Object
                     .ObjInfo.ObjIndex = InfReader.getInteger
                     .ObjInfo.Amount = InfReader.getInteger
+                    
+                    'If the obj is a tree, set the max resource qty's and save it in the resource list
+                    If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
+                        Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)
+                        
+                        'Max resource qty
+                        '.ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
+                        .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
+                        .ObjInfo.Resources = ObjData(.ObjInfo.ObjIndex).Resources
+                    End If
+                    
                 End If
                 
                 'Se fija si la posicion es valida para un npc de agua o tierra y la guarda por separado.
@@ -1998,6 +2152,10 @@ On Error GoTo errh
         .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
     End With
     
+    ' If there are any Extractable Resource in the map, the we generate the empty slots needed for respawn
+    Call GenerateEmptyResources(Map)
+    
+        
     Set MapReader = Nothing
     Set InfReader = Nothing
     Set Leer = Nothing
@@ -2012,6 +2170,169 @@ errh:
     Set InfReader = Nothing
     Set Leer = Nothing
 End Sub
+
+
+Public Sub GenerateEmptyResources(ByVal Map As Long)
+    Dim I As Integer
+    Dim j As Integer
+    Dim ResourcesToRemoveQty As Integer
+    
+    With MapInfo(Map).MapResources
+        For I = 1 To .ResourceGroupQty
+            If .ResourceGroup(I).ResourceQty > 0 Then
+                ' How many resources do we need to remove?
+                If .ResourceGroup(I).ResourceQty > 1 Then
+                    ResourcesToRemoveQty = RandomNumber(1, Int(.ResourceGroup(I).ResourceQty / 2))
+                Else
+                    ResourcesToRemoveQty = 0
+                End If
+                
+                Dim Finished As Boolean
+                Dim CantRemoved As Integer
+                Dim ElementToRemove As Integer
+                Dim ElementRemoved As Boolean
+                Dim X As Integer
+                Dim Y As Integer
+                
+                Do While .ResourceGroup(I).EmptyResourceQty < ResourcesToRemoveQty
+                    ElementToRemove = RandomNumber(1, .ResourceGroup(I).ResourceQty - CantRemoved)
+                    X = .ResourceGroup(I).ResourceList(ElementToRemove).X
+                    Y = .ResourceGroup(I).ResourceList(ElementToRemove).Y
+                    
+                    ' If we successfully removed the element, then mark it as exhausted.
+                    If AddEmptyResourceToGroup(I, Map, X, Y) Then
+                        MapData(Map, X, Y).ObjInfo.PendingQty = 0
+                    End If
+                Loop
+            End If
+        Next I
+        
+    End With
+End Sub
+
+Public Function ExhaustResourceFromGroup(ByVal ObjIndex As Integer, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte) As Boolean
+    Dim I As Integer
+    
+    For I = 1 To MapInfo(Map).MapResources.ResourceGroupQty
+        If MapInfo(Map).MapResources.ResourceGroup(I).ObjNumber = ObjIndex Then
+            Call AddEmptyResourceToGroup(I, Map, X, Y)
+            ExhaustResourceFromGroup = True
+            Exit For
+        End If
+    Next I
+    
+End Function
+
+
+Public Function AddEmptyResourceToGroup(ByVal ResourceGroupIndex As Integer, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte) As Boolean
+    
+On Error GoTo ErrHandler:
+    Dim I As Integer
+    With MapInfo(Map).MapResources.ResourceGroup(ResourceGroupIndex)
+    
+        ' We need to check first if the element exists in the list.
+        For I = 1 To .EmptyResourceQty
+            ' Element exists, so return false
+            If .EmptyResourcePositions(I).Map = Map And .EmptyResourcePositions(I).X = X And .EmptyResourcePositions(I).Y = Y Then
+                AddEmptyResourceToGroup = False
+                Exit Function
+            End If
+        Next I
+
+        ReDim Preserve .EmptyResourcePositions(1 To .EmptyResourceQty + 1)
+        .EmptyResourceQty = .EmptyResourceQty + 1
+        
+        ' Assign values to the new element
+        .EmptyResourcePositions(.EmptyResourceQty).Map = Map
+        .EmptyResourcePositions(.EmptyResourceQty).X = X
+        .EmptyResourcePositions(.EmptyResourceQty).Y = Y
+
+    End With
+    
+    AddEmptyResourceToGroup = True
+    
+    Exit Function
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddEmptyResourceToGroup de FileIO")
+    AddEmptyResourceToGroup = False
+End Function
+
+Public Sub AddResourceToGroup(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal ObjNumber As Integer)
+    On Error GoTo ErrHandler:
+
+    Dim j As Integer
+    Dim FoundGroup As Integer
+    FoundGroup = 0
+    
+    ' If there's no groups, then we add this to avoid looping through an empty array
+    If MapInfo(Map).MapResources.ResourceGroupQty = 0 Then
+        ReDim MapInfo(Map).MapResources.ResourceGroup(1 To 1)
+        MapInfo(Map).MapResources.ResourceGroupQty = 1
+        
+        
+        With MapInfo(Map).MapResources.ResourceGroup(1)
+            .ObjNumber = ObjNumber
+            ReDim .ResourceList(1 To 1)
+            .ResourceQty = .ResourceQty + 1
+            
+            ' Assign values to the new element
+            .ResourceList(.ResourceQty).Map = Map
+            .ResourceList(.ResourceQty).X = X
+            .ResourceList(.ResourceQty).Y = Y
+        End With
+        Exit Sub
+    End If
+
+    ' Loop through all the groups to see if there's one group for the given obj number
+    For j = 1 To MapInfo(Map).MapResources.ResourceGroupQty
+        ' Found a group based on this object?
+        If MapInfo(Map).MapResources.ResourceGroup(j).ObjNumber = ObjNumber Then
+            FoundGroup = j
+            'Call LogError("Found group: " & FoundGroup)
+            Exit For
+        End If
+    Next j
+    
+    ' If no group has been found, then we create one and then we add the resource to the group
+    If FoundGroup = 0 Then
+        MapInfo(Map).MapResources.ResourceGroupQty = MapInfo(Map).MapResources.ResourceGroupQty + 1
+        ReDim Preserve MapInfo(Map).MapResources.ResourceGroup(1 To MapInfo(Map).MapResources.ResourceGroupQty)
+        'ReDim Preserve MapInfo(Map).EmptyResourceGoups(1 To MapInfo(Map).EmptyGroupsQty)
+        
+        'Call LogError("Group not found. Created group : " & MapInfo(Map).EmptyGroupsQty & " - Item:" & ObjResource & ", X:" & X & ", Y: " & Y)
+        
+        With MapInfo(Map).MapResources.ResourceGroup(MapInfo(Map).MapResources.ResourceGroupQty)
+            .ObjNumber = ObjNumber
+            ReDim .ResourceList(1 To 1)
+            .ResourceQty = 1
+            
+            ' Assign values to the new element
+            .ResourceList(.ResourceQty).Map = Map
+            .ResourceList(.ResourceQty).X = X
+            .ResourceList(.ResourceQty).Y = Y
+
+        End With
+        Exit Sub
+    Else
+    ' A group has been found, so we add the empty resoure position to the group.
+        With MapInfo(Map).MapResources.ResourceGroup(FoundGroup)
+            'Call LogError("Assigning to found group: " & FoundGroup & " - Item:" & ObjResource & ", X:" & X & ", Y: " & Y)
+            ReDim Preserve .ResourceList(1 To .ResourceQty + 1)
+            .ResourceQty = .ResourceQty + 1
+
+            ' Assign values to the new element
+            .ResourceList(.ResourceQty).Map = Map
+            .ResourceList(.ResourceQty).X = X
+            .ResourceList(.ResourceQty).Y = Y
+        End With
+    End If
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GroupResource de FileIO")
+End Sub
+
 
 Public Function LegalNpcSpawnPos(ByVal Map As Long, ByVal X As Byte, ByVal Y As Byte) As Byte
 '***************************************************

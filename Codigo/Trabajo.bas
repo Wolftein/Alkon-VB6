@@ -137,8 +137,7 @@ On Error GoTo ErrHandler
             
             Call SubirSkill(UserIndex, eSkill.Ocultarse, False)
         End If
-        
-        .Counters.Ocultando = .Counters.Ocultando + 1
+
     End With
     
     Exit Sub
@@ -249,7 +248,6 @@ On Error GoTo ErrHandler
                     If .flags.Oculto = 1 Then
                         ' Al desequipar barca, perdió el ocultar
                         .flags.Oculto = 0
-                        .Counters.Ocultando = 0
                         Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
@@ -727,7 +725,6 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & CantidadItems & " lingote" & _
                             IIf(CantidadItems = 1, "", "s") & "!", FontTypeNames.FONTTYPE_INFO)
     
-        .Counters.Trabajando = .Counters.Trabajando + 1
     End With
   
   Exit Sub
@@ -798,7 +795,6 @@ Dim ItemIndex As Integer
                 Call LogDesarrollo(.Name & " ha fundido el ítem " & ObjData(ItemIndex).Name)
         End If
         
-        .Counters.Trabajando = .Counters.Trabajando + 1
     End With
 
   
@@ -1331,7 +1327,6 @@ With UserList(UserIndex)
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
     End If
     
-    .Counters.Trabajando = .Counters.Trabajando + 1
 End With
 
 Exit Sub
@@ -1435,7 +1430,6 @@ On Error GoTo ErrHandler
             .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
             If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then .Reputacion.PlebeRep = ConstantesBalance.MaxRep
         End If
-     .Counters.Trabajando = .Counters.Trabajando + 1
     End With
     
     Exit Sub
@@ -1981,65 +1975,97 @@ ErrHandler:
     
 End Sub
 
-Public Sub DoTalar(ByVal UserIndex As Integer, Optional ByVal DarMaderaElfica As Boolean = False)
-'***************************************************
-'Autor: Unknown
-'Last Modification: 28/05/2010
-'16/11/2009: ZaMa - Ahora Se puede dar madera elfica.
-'16/11/2009: ZaMa - Implementado nuevo sistema de extraccion.
-'11/05/2010: ZaMa - Arreglo formula de maximo de items contruibles/extraibles.
-'05/13/2010: Pato - Refix a la formula de maximo de items construibles/extraibles.
-'22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
-'28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
-'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
-'***************************************************
+Public Sub DoExtractResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos, ByRef ProfessionIndex As Byte, ByRef ToolIndex As Integer)
 On Error GoTo ErrHandler
 
-Dim Suerte As Integer
-Dim res As Integer
-Dim CantidadItems As Integer
-Dim skill As Integer
+Dim ModClass, Probability As Double
+Dim ObjIndex, res, skill, MinQty, MaxQty, SkillNumber As Integer
+Dim HasExtracted As Boolean
+
+HasExtracted = False
 
 With UserList(UserIndex)
     If .clase = eClass.Worker Then
-        Call QuitarSta(UserIndex, ConstantesTrabajo.EsfuerzoTalarLeñador)
+        Call QuitarSta(UserIndex, Professions(ProfessionIndex).RequiredStaminaWorker)
     Else
-        Call QuitarSta(UserIndex, ConstantesTrabajo.EsfuerzoTalarGeneral)
+        Call QuitarSta(UserIndex, Professions(ProfessionIndex).RequiredStaminaOther)
     End If
     
-    skill = GetSkills(UserIndex, eSkill.Talar)
-    Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
+    SkillNumber = Professions(ProfessionIndex).SkillNumber
+    skill = GetSkills(UserIndex, SkillNumber)
     
-    res = RandomNumber(1, Suerte)
+    'Old Formula
+    'Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
+    'res = RandomNumber(1, Suerte)
     
-    If res <= 6 Then
-        Dim MiObj As Obj
-        
-        If .clase = eClass.Worker Then
-            CantidadItems = MaxItemsExtraibles(.Stats.ELV)
+    'New Formula
+    ModClass = ModTrabajo(.clase)
+    'With low skill level, probability is REALLY low
+    Probability = 20 + skill * ModClass
+    res = RandomNumber(1, 100)
+
+    If res <= Probability Then
+    
+        With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+            ObjIndex = .ObjIndex
             
-            MiObj.Amount = RandomNumber(1, CantidadItems)
-        Else
-            MiObj.Amount = 1
-        End If
-        
-        MiObj.ObjIndex = IIf(DarMaderaElfica, ConstantesItems.LeñaElfica, ConstantesItems.Leña)
-        
-        If Not MeterItemEnInventario(UserIndex, MiObj) Then
-            Call TirarItemAlPiso(.Pos, MiObj)
-        End If
-        
-        Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
-        
-        Call SubirSkill(UserIndex, eSkill.Talar, True)
+            Dim ResourceIndex As Integer
+            For ResourceIndex = 1 To UBound(.Resources)
+                Dim MiObj As Obj
+                
+                If .PendingQty <= 0 Then
+                    Exit For
+                End If
+                
+                ' Calculate the probability
+                If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability * 100) _
+                    And .Resources(ResourceIndex).MaxAvailableQuantity > 0 _
+                    And ObjData(ToolIndex).ToolPower >= .Resources(ResourceIndex).MinToolPower _
+                Then
+                    
+                    If UserList(UserIndex).clase = eClass.Worker Then
+                        MinQty = .Resources(ResourceIndex).MinPerTickWorker
+                        MaxQty = .Resources(ResourceIndex).MaxPerTickWorker
+                    Else
+                        MinQty = .Resources(ResourceIndex).MinPerTickOther
+                        MaxQty = .Resources(ResourceIndex).MaxPerTickOther
+                    End If
+                    
+                    MiObj.Amount = RandomNumber(MinQty, MaxQty)
+                    
+                    If MiObj.Amount > 0 Then
+                        HasExtracted = True
+                        Call ResourceExtract(UserIndex, Pos, ResourceIndex, MiObj.Amount)
+                    
+                        MiObj.ObjIndex = .Resources(ResourceIndex).ObjIndex
+                    
+                        If Not MeterItemEnInventario(UserIndex, MiObj) Then
+                            Call TirarItemAlPiso(UserList(UserIndex).Pos, MiObj)
+                        End If
+                    End If
+                    
+                End If
+                
+            Next ResourceIndex
+            
+            If .PendingQty <= 0 Then
+                Call ExhaustResource(UserIndex, Pos)
+            End If
+        End With
+    End If
+    
+    If HasExtracted Then
+        'Verify if exp is gained with each sub resource or the total extraction
+        Call SubirSkill(UserIndex, SkillNumber, True, Professions(ProfessionIndex).SkillExpSuccess)
+        Call WriteConsoleMsg(UserIndex, "¡Has conseguido recursos!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 8 Then
-            Call WriteConsoleMsg(UserIndex, "¡No has obtenido leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+            Call WriteConsoleMsg(UserIndex, "No has obtenido nada", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             .flags.UltimoMensaje = 8
         End If
         '[/CDT]
-        Call SubirSkill(UserIndex, eSkill.Talar, False)
+        Call SubirSkill(UserIndex, SkillNumber, False, Professions(ProfessionIndex).SkillExpFailure)
     End If
     
     If Not criminal(UserIndex) Or .flags.Seguro = False Then
@@ -2048,14 +2074,12 @@ With UserList(UserIndex)
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
     End If
     
-    .Counters.Trabajando = .Counters.Trabajando + 1
 End With
 
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoTalar")
-
+    Call LogError("Error en DoExtractResource: " & Err.Description)
 End Sub
 
 Public Sub DoMineria(ByVal UserIndex As Integer)
@@ -2124,8 +2148,7 @@ With UserList(UserIndex)
         If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
     End If
-    
-    .Counters.Trabajando = .Counters.Trabajando + 1
+
 End With
 
 Exit Sub
@@ -2896,3 +2919,62 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMakeFireWood de Trabajo.bas")
 End Function
+
+Public Sub ResourceExtract(UserIndex As Integer, Pos As WorldPos, ByVal ResourceIndex As Integer, ByRef Amount As Integer)
+On Error GoTo ErrHandler
+
+    With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+                        
+        If Amount > .Resources(ResourceIndex).MaxAvailableQuantity Then
+            Amount = .Resources(ResourceIndex).MaxAvailableQuantity
+        End If
+        
+        If Amount > .PendingQty Then
+            Amount = .PendingQty
+        End If
+    
+        .PendingQty = .PendingQty - Amount
+        .Resources(ResourceIndex).MaxAvailableQuantity = .Resources(ResourceIndex).MaxAvailableQuantity - Amount
+                
+    End With
+    
+    Exit Sub
+        
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ResourceExtract de Trabajo.bas")
+  
+End Sub
+
+Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
+    
+    Dim ResourceObj As Integer
+    
+    With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
+        ResourceObj = .ObjIndex
+        
+        'Sends state server message to respawn this tree after the respawn time
+        Call SendResourceToSpawn(Pos.Map, Pos.X, Pos.Y, .ObjIndex, ObjData(.ObjIndex).RespawnCooldown)
+                        
+        'Play WAV
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(.ObjIndex).SoundNumber, Pos.X, Pos.Y))
+            
+        'Empty slot
+        .PendingQty = 0
+        
+        ' Remove the resource from the group
+        Call ExhaustResourceFromGroup(ResourceObj, Pos.Map, Pos.X, Pos.Y)
+                
+        'Refresh
+        If .ObjIndex > 0 Then
+            If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                Call modSendData.SendToAreaByPos(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+            Else
+                Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+            End If
+    
+        End If
+    End With
+    
+    Exit Sub
+
+End Sub

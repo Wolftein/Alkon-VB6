@@ -330,7 +330,6 @@ Private Enum ClientPacketID
     Inquiry                 '/ENCUESTA ( with no params )
     GuildMessage            '/CMSG
     PartyMessage            '/PMSG
-    CentinelReport          '/CENTINELA
     GuildOnline             '/ONLINECLAN
     PartyOnline             '/ONLINEPARTY
     CouncilMessage          '/BMSG
@@ -846,9 +845,6 @@ On Error Resume Next
         Case ClientPacketID.PartyMessage            '/PMSG
             Call HandlePartyMessage(UserIndex)
         
-        Case ClientPacketID.CentinelReport          '/CENTINELA
-            Call HandleCentinelReport(UserIndex)
-        
         Case ClientPacketID.GuildOnline             '/ONLINECLAN
             Call HandleGuildOnline(UserIndex)
         
@@ -1277,13 +1273,7 @@ With UserList(UserIndex)
         
         Case eGMCommands.RequestUserList         'LISTUSU
             Call HandleRequestUserList(UserIndex)
-        
-        Case eGMCommands.Working                 '/TRABAJANDO
-            Call HandleWorking(UserIndex)
-        
-        Case eGMCommands.Hiding                  '/OCULTANDO
-            Call HandleHiding(UserIndex)
-        
+
         Case eGMCommands.Jail                    '/CARCEL
             Call HandleJail(UserIndex)
         
@@ -1535,9 +1525,6 @@ With UserList(UserIndex)
         
         Case eGMCommands.AlterName               '/ANAME
             Call HandleAlterName(UserIndex)
-        
-        Case eGMCommands.ToggleCentinelActivated '/CENTINELAACTIVADO
-            Call HandleToggleCentinelActivated(UserIndex)
         
         Case Declaraciones.eGMCommands.DoBackUp               '/DOBACKUP
             Call HandleDoBackUp(UserIndex)
@@ -3644,62 +3631,6 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "¡Primero selecciona el hechizo que quieres lanzar!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
-            Case eSkill.Pesca
-                WeaponIndex = .Invent.WeaponEqpObjIndex
-                If WeaponIndex = 0 Then Exit Sub
-                
-                'Check interval
-                If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-                
-                'Basado en la idea de Barrin
-                'Comentario por Barrin: jah, "basado", caradura ! ^^
-                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes pescar desde donde te encuentras.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Sub
-                End If
-                
-                If HayAgua(.Pos.Map, X, Y) Then
-                    Select Case WeaponIndex
-                        Case ConstantesItems.CañaPesca, ConstantesItems.CañaPescaNW
-                            Call DoPescar(UserIndex)
-                        
-                        Case ConstantesItems.RedPesca
-                            
-                            'DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
-                            '
-                            'If DummyInt = 0 Then
-                            '    Call WriteConsoleMsg(UserIndex, "No hay un cardumen de peces para pescar.", FontTypeNames.FONTTYPE_INFO)
-                            '    Exit Sub
-                            'End If
-                            
-                            If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
-                                Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para pescar.", FontTypeNames.FONTTYPE_INFO)
-                                Exit Sub
-                            End If
-                            
-                            If .Pos.X = X And .Pos.Y = Y Then
-                                Call WriteConsoleMsg(UserIndex, "No puedes pescar desde allí.", FontTypeNames.FONTTYPE_INFO)
-                                Exit Sub
-                            End If
-                            
-                            '¿Hay un arbol normal donde clickeo?
-                            'If ObjData(DummyInt).OBJType = eOBJType.otYacimientoPez Then
-                                Call DoPescarRed(UserIndex)
-                            'Else
-                            '    Call WriteConsoleMsg(UserIndex, "No hay un yacimiento de peces donde pescar.", FontTypeNames.FONTTYPE_INFO)
-                            '    Exit Sub
-                            'End If
-                              
-                        Case Else
-                            Exit Sub    'Invalid item!
-                    End Select
-                    
-                    'Play sound!
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Pescar, .Pos.X, .Pos.Y))
-                Else
-                    Call WriteConsoleMsg(UserIndex, "No hay agua donde pescar. Busca un lago, río o mar.", FontTypeNames.FONTTYPE_INFO)
-                End If
-            
             Case eSkill.Robar
                 'Does the map allow us to steal here?
                 If MapInfo(.Pos.Map).Pk Then
@@ -3743,94 +3674,60 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "¡No puedes robar en zonas seguras!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
-            Case eSkill.Talar
+            Case eSkill.Talar, eSkill.Mineria, eSkill.Pesca
+            
+                Dim ProfessionIndex As Byte
+                
                 'Check interval
                 If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
+                                
+                DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
+ 
+                If DummyInt = 0 Then
+                    Call WriteConsoleMsg(UserIndex, "No hay ningún recurso extraíble ahí.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                ProfessionIndex = ObjData(DummyInt).ProfessionType
+                If ProfessionIndex = 0 Then Exit Sub 'Bad Configuration
+                
+                If Not Professions(ProfessionIndex).Enabled Then
+                    Call WriteConsoleMsg(UserIndex, "La profesión se encuentra deshabilitada temporalmente.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
                 
                 WeaponIndex = .Invent.WeaponEqpObjIndex
                 
                 If WeaponIndex = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Deberías equiparte el hacha.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No tienes ninguna herramienta equipada", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                If WeaponIndex <> ConstantesItems.HachaLeñador And _
-                   WeaponIndex <> ConstantesItems.HachaLeñaElfica And _
-                   WeaponIndex <> ConstantesItems.HachaLeñadorNW Then
-                    ' Podemos llegar acá si el user equipó el anillo dsp de la U y antes del click
+                If ObjData(WeaponIndex).ProfessionType <> ProfessionIndex Then
+                    Call WriteConsoleMsg(UserIndex, "La herramienta utilizada no es la adecuada para este recurso.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+
+               'Che if the distance against the resource is between the configured values.
+                If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > Professions(ProfessionIndex).MaxDistanceFromObjective Then
+                    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
-                
-                If DummyInt > 0 Then
-                    If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Sub
-                    End If
-                    
-                    'Barrin 29/9/03
-                    If .Pos.X = X And .Pos.Y = Y Then
-                        Call WriteConsoleMsg(UserIndex, "No puedes talar desde allí.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Sub
-                    End If
-                    
-                    '¿Hay un arbol normal donde clickeo?
-                    If ObjData(DummyInt).OBJType = eOBJType.otArboles Then
-                        If WeaponIndex = ConstantesItems.HachaLeñador Or WeaponIndex = ConstantesItems.HachaLeñadorNW Then
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
-                            Call DoTalar(UserIndex)
-                        Else
-                            Call WriteConsoleMsg(UserIndex, "No puedes extraer leña de éste árbol con éste hacha.", FontTypeNames.FONTTYPE_INFO)
-                        End If
-                        
-                    ' Arbol Elfico?
-                    ElseIf ObjData(DummyInt).OBJType = eOBJType.otArbolElfico Then
-                    
-                        If WeaponIndex = ConstantesItems.HachaLeñaElfica Then
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
-                            Call DoTalar(UserIndex, True)
-                        Else
-                            Call WriteConsoleMsg(UserIndex, "El hacha utilizado no es suficientemente poderosa.", FontTypeNames.FONTTYPE_INFO)
-                        End If
-                    End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, "No hay ningún árbol ahí.", FontTypeNames.FONTTYPE_INFO)
-                End If
-            
-            Case eSkill.Mineria
-                If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-                                
-                WeaponIndex = .Invent.WeaponEqpObjIndex
-                                
-                If WeaponIndex = 0 Then Exit Sub
-                
-                If WeaponIndex <> ConstantesItems.PiqueteMinero And WeaponIndex <> ConstantesItems.PiqueteMineroNW Then
-                    ' Podemos llegar acá si el user equipó el anillo dsp de la U y antes del click
+                If .Pos.X = X And .Pos.Y = Y Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes trabajar desde allí.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                'Target whatever is in the tile
-                Call LookatTile(UserIndex, .Pos.Map, X, Y)
+                Dim Pos As WorldPos
+                Pos.X = X
+                Pos.Y = Y
+                Pos.Map = .Pos.Map
                 
-                DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
-                
-                If DummyInt > 0 Then
-                    'Check distance
-                    If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
-                        Exit Sub
-                    End If
-                    
-                    '¿Hay un yacimiento donde clickeo?
-                    If ObjData(DummyInt).OBJType = eOBJType.otYacimiento Then
-                        Call DoMineria(UserIndex)
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yacimiento.", FontTypeNames.FONTTYPE_INFO)
-                    End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yacimiento.", FontTypeNames.FONTTYPE_INFO)
+                If ObjData(WeaponIndex).SoundNumber > 0 Then
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(WeaponIndex).SoundNumber, Pos.X, Pos.Y))
                 End If
+                Call DoExtractResource(UserIndex, Pos, ProfessionIndex, WeaponIndex)
             
             Case eSkill.Domar
                 'Modificado 25/11/02
@@ -7397,7 +7294,7 @@ On Error GoTo ErrHandler
             
             Call mdParty.BroadCastParty(UserIndex, Chat)
 'TODO : Con la 0.12.1 se debe definir si esto vuelve o se borra (/CMSG overhead)
-            'Call SendData(SendTarget.ToPartyArea, UserIndex, UserList(UserIndex).Pos.map, "||" & vbYellow & "°< " & mid$(rData, 7) & " >°" & CStr(UserList(UserIndex).Char.CharIndex))
+            'Call SendData(SendTarget.ToPartyArea, UserIndex, UserList(UserIndex).Pos.map, "||" & vbYellow & "ï¿½< " & mid$(rData, 7) & " >ï¿½" & CStr(UserList(UserIndex).Char.CharIndex))
         End If
     End With
     
@@ -7411,37 +7308,6 @@ On Error GoTo 0
     
     If error <> 0 Then _
         Err.Raise error
-End Sub
-
-''
-' Handles the "CentinelReport" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleCentinelReport(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
-        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-On Error GoTo ErrHandler
-      
-    With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
-        
-        Call CentinelaCheckClave(UserIndex, .incomingData.ReadInteger())
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCentinelReport de Protocol.bas")
 End Sub
 
 ''
@@ -9787,93 +9653,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestUserList de Protocol.bas")
 End Sub
 
-''
-' Handles the "Working" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleWorking(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 07/10/2010
-'07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Long
-    Dim users As String
-    
-    With UserList(UserIndex)
-        'Remove packet ID and GMCommand
-        Call .incomingData.ReadInteger
-        
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
-        
-        For I = 1 To LastUser
-            If UserList(I).flags.UserLogged And UserList(I).Counters.Trabajando > 0 Then
-                users = users & ", " & UserList(I).Name
-                
-                ' Display the user being checked by the centinel
-                If UserList(I).flags.CentinelaIndex <> 0 Then _
-                    users = users & " (*)"
-            End If
-        Next I
-        
-        If LenB(users) <> 0 Then
-            users = Right$(users, Len(users) - 2)
-            Call WriteConsoleMsg(UserIndex, "Usuarios trabajando: " & users, FontTypeNames.FONTTYPE_INFO)
-        Else
-            Call WriteConsoleMsg(UserIndex, "No hay usuarios trabajando.", FontTypeNames.FONTTYPE_INFO)
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorking de Protocol.bas")
-End Sub
-
-''
-' Handles the "Hiding" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleHiding(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Long
-    Dim users As String
-    
-    With UserList(UserIndex)
-        'Remove packet ID and GMCOmmand
-        Call .incomingData.ReadInteger
-        
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
-        
-        For I = 1 To LastUser
-            If (LenB(UserList(I).Name) <> 0) And UserList(I).Counters.Ocultando > 0 Then
-                users = users & UserList(I).Name & ", "
-            End If
-        Next I
-        
-        If LenB(users) <> 0 Then
-            users = Left$(users, Len(users) - 2)
-            Call WriteConsoleMsg(UserIndex, "Usuarios ocultandose: " & users, FontTypeNames.FONTTYPE_INFO)
-        Else
-            Call WriteConsoleMsg(UserIndex, "No hay usuarios ocultandose.", FontTypeNames.FONTTYPE_INFO)
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHiding de Protocol.bas")
-End Sub
 
 ''
 ' Handles the "Jail" message.
@@ -13107,6 +12886,35 @@ On Error GoTo ErrHandler
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
+        ' Nightw
+        Dim Map As Integer
+        Map = UserList(UserIndex).Pos.Map
+        
+        Call LogError("Empty Resorce groups: " & MapInfo(Map).MapResources.ResourceGroupQty)
+        If MapInfo(Map).MapResources.ResourceGroupQty > 0 Then
+            Dim I As Integer
+            For I = 1 To MapInfo(Map).MapResources.ResourceGroupQty
+                Dim ObjNumber As Integer
+                ObjNumber = MapInfo(Map).MapResources.ResourceGroup(I).ObjNumber
+                
+                Call LogError("ResouceGroup for Object: " & ObjNumber & "(" & ObjData(ObjNumber).Name & ")")
+                
+                Call LogError("Empty spots qty: " & MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourceQty)
+                
+                If MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourceQty > 0 Then
+                    Dim j As Integer
+                    For j = 1 To MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourceQty
+                        'MapInfo(Map).MapResources.ResourceGroup(I).
+                        Call LogError("Position " & MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourcePositions(j).X & "-" & MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourcePositions(j).Y)
+                    Next j
+                End If
+            Next I
+        End If
+        
+        Exit Sub
+        
+        ' / Nightw
+        
         Dim tObj As Integer
         Dim X As Long
         Dim Y As Long
@@ -13115,7 +12923,7 @@ On Error GoTo ErrHandler
             For Y = 5 To 95
                 tObj = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
                 If tObj > 0 Then
-                    If ObjData(tObj).OBJType <> eOBJType.otArboles Then
+                    If ObjData(tObj).OBJType <> eOBJType.otResource Then
                         Call WriteConsoleMsg(UserIndex, "(" & X & "," & Y & ") " & ObjData(tObj).Name, FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
@@ -15517,43 +15325,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDoBackUp de Protocol.bas")
-End Sub
-
-''
-' Handle the "ToggleCentinelActivated" message
-'
-' @param userIndex The index of the user sending the message
-
-Public Sub HandleToggleCentinelActivated(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Lucas Tavolaro Ortiz (Tavo)
-'Last Modification: 12/26/06
-'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
-'Activate or desactivate the Centinel
-'***************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex)
-        'Remove Packet ID and GMCommand
-        Call .incomingData.ReadInteger
-        
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
-        
-        centinelaActivado = Not centinelaActivado
-        
-        Call ResetCentinelas
-        
-        If centinelaActivado Then
-            Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("El centinela ha sido activado.", FontTypeNames.FONTTYPE_SERVER))
-        Else
-            Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("El centinela ha sido desactivado.", FontTypeNames.FONTTYPE_SERVER))
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleToggleCentinelActivated de Protocol.bas")
 End Sub
 
 ''
@@ -20653,7 +20424,7 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessagePlayWave(ByVal wave As Byte, ByVal X As Byte, ByVal Y As Byte) As String
+Public Function PrepareMessagePlayWave(ByVal wave As Integer, ByVal X As Byte, ByVal Y As Byte) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 08/08/07
@@ -20664,7 +20435,7 @@ On Error GoTo ErrHandler
   
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.PlayWave)
-        Call .WriteByte(wave)
+        Call .WriteInteger(wave)
         Call .WriteByte(X)
         Call .WriteByte(Y)
         
@@ -23117,7 +22888,6 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         AccountName = buffer.ReadASCIIString()
-    
         Password = buffer.ReadASCIIStringFixed(32)
 
         Email = buffer.ReadASCIIString()
@@ -25369,7 +25139,7 @@ On Error GoTo ErrHandler
 
         UserList(UserIndex).ProfileName = Name
         
-        Call WriteConsoleMsg(UserIndex, "Hás cambiado tu nombre de perfil a " & Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+        Call WriteConsoleMsg(UserIndex, "Has cambiado tu nombre de perfil a " & Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
         Call WriteUpdateProfileName(UserIndex, Name, 0, UserIndex)
         Call CheckUpdateProfileName(UserIndex)
     End With

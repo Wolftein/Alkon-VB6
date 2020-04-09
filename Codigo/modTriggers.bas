@@ -43,7 +43,7 @@ On Error GoTo ErrHandler
         If UserList(UserIndex).flags.Muerto = 1 Then Exit Sub
         
         ' Doesn't affect Admins
-        'If EsGm(UserIndex) Then Exit Sub
+        If EsGm(UserIndex) Then Exit Sub
     End If
     
     ' Pos has trigger Item?

@@ -255,6 +255,9 @@ On Error Resume Next
     ChDir App.Path
     ChDrive App.Path
     
+    ' Initialize the Rnd seed
+    Call Randomize
+    
     Call LoadMotd
     Call BanIpCargar
     
@@ -292,6 +295,14 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando Server.ini"
     Call LoadSini
     Call CargaApuestas
+    
+    'Professions.dat
+    frmCargando.Label1(2).Caption = "Cargando Professions.Dat"
+    Call LoadProfessions
+    
+    'Resources.dat
+    frmCargando.Label1(2).Caption = "Cargando Resources.Dat"
+    Call LoadResources
     
     ' Hechizos.dat
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
@@ -413,9 +424,6 @@ On Error Resume Next
     
     tInicioServer = GetTickCount()
     Call InicializaEstadisticas
-    
-    ' Habilitamos el centinela por defecto
-    centinelaActivado = True
     
     'Spawn default pretorian clan
     If Not ClanPretoriano(1).Active Then
@@ -2651,7 +2659,7 @@ On Error GoTo ErrHandler
                             'If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
                             'Call SaveUserDB(I, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(I, .accountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(I)
                         End If

@@ -1072,12 +1072,6 @@ On Error GoTo ErrHandler
     Else
         Call WritePosUpdate(UserIndex)
     End If
-    
-    If UserList(UserIndex).Counters.Trabajando Then _
-        UserList(UserIndex).Counters.Trabajando = UserList(UserIndex).Counters.Trabajando - 1
-
-    If UserList(UserIndex).Counters.Ocultando Then _
-        UserList(UserIndex).Counters.Ocultando = UserList(UserIndex).Counters.Ocultando - 1
         
     MoveUserChar = UserMoved
     
@@ -1709,7 +1703,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeAcuchillar de Modulo_UsUaRiOs.bas")
 End Function
 
-Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean)
+Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean, Optional ByVal Exp As Byte = 0)
 '*************************************************
 'Author: Unknown
 'Last modified: 26/04/2015
@@ -1730,10 +1724,13 @@ On Error GoTo ErrHandler
                 
                 If Not NaturalSkillsAvailable(UserIndex, skill) Then Exit Sub
                 
+                ' Added new profession skill exp constants. TODO: Rework sub to avoid mixing up with regular skills
                 If Acerto Then
-                    .ExpSkills(skill) = .ExpSkills(skill) + (ConstantesBalance.ExpAciertoSkill * ConstantesBalance.ModTrainingExpMultiplier)
+                    If Exp = 0 Then Exp = ConstantesBalance.ExpAciertoSkill
+                    .ExpSkills(skill) = .ExpSkills(skill) + (Exp * ConstantesBalance.ModTrainingExpMultiplier)
                 Else
-                    .ExpSkills(skill) = .ExpSkills(skill) + (ConstantesBalance.ExpFalloSkill * ConstantesBalance.ModTrainingExpMultiplier)
+                    If Exp = 0 Then Exp = ConstantesBalance.ExpFalloSkill
+                    .ExpSkills(skill) = .ExpSkills(skill) + (Exp * ConstantesBalance.ModTrainingExpMultiplier)
                 End If
                 
                 ' Let's exhaust all the exp and give all the appropiate skills to the user.
@@ -1812,8 +1809,6 @@ On Error GoTo ErrorHandler
         .flags.AtacadoPorUser = 0
         .flags.Envenenado = 0
         .flags.Muerto = 1
-        
-        .Counters.Trabajando = 0
         
         ' No se activa en arenas
         If TriggerZonaPelea(UserIndex, UserIndex) <> TRIGGER6_PERMITE Then
