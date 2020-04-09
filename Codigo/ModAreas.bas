@@ -340,6 +340,7 @@ Public Sub SendResourcesInArea(ByVal UserIndex As Integer, ByVal Map As Integer,
         Dim resX As Integer
         Dim resY As Integer
         Dim TempObjIndex As Integer
+        Dim ResourceGrh As Integer
           
         For I = 1 To MapInfo(Map).MapResources.ResourceGroupQty
             
@@ -347,13 +348,18 @@ Public Sub SendResourcesInArea(ByVal UserIndex As Integer, ByVal Map As Integer,
 
                 resX = MapInfo(Map).MapResources.ResourceGroup(I).ResourceList(J).X
                 resY = MapInfo(Map).MapResources.ResourceGroup(I).ResourceList(J).Y
-              
                 
                 TempObjIndex = MapData(Map, resX, resY).ObjInfo.ObjIndex
+              
+                If MapData(Map, resX, resY).ObjInfo.PendingQty > 0 Then
+                    ResourceGrh = ObjData(TempObjIndex).GrhIndex
+                Else
+                    ResourceGrh = ObjData(TempObjIndex).DepletedGrhIndex
+                End If
                 
                 If TempObjIndex > 0 Then
                     If Abs(Y - resY) < 30 And Abs(X - resX) < 30 Then
-                        Call WriteObjectCreate(UserIndex, ObjData(TempObjIndex).GrhIndex, resX, resY, ObjData(TempObjIndex).Luminous, ObjData(TempObjIndex).LightOffsetX, ObjData(TempObjIndex).LightOffsetY, ObjData(TempObjIndex).LightSize)
+                        Call WriteObjectCreate(UserIndex, ResourceGrh, resX, resY, ObjData(TempObjIndex).Luminous, ObjData(TempObjIndex).LightOffsetX, ObjData(TempObjIndex).LightOffsetY, ObjData(TempObjIndex).LightSize)
                     End If
                 End If
                 
@@ -364,7 +370,7 @@ Public Sub SendResourcesInArea(ByVal UserIndex As Integer, ByVal Map As Integer,
     
     Exit Sub
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededUser de ModAreas.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendResourcesInArea de ModAreas.bas")
 End Sub
 
 
@@ -527,19 +533,19 @@ Public Sub AgregarUser(ByVal UserIndex As Integer, ByVal Map As Integer, Optiona
 On Error GoTo ErrHandler
     Dim TempVal As Long
     Dim EsNuevo As Boolean
-    Dim i As Long
+    Dim I As Long
     
     If Not MapaValido(Map) Then Exit Sub
     
     EsNuevo = True
     
     'Prevent adding repeated users
-    For i = 1 To ConnGroups(Map).CountEntrys
-        If ConnGroups(Map).UserEntrys(i) = UserIndex Then
+    For I = 1 To ConnGroups(Map).CountEntrys
+        If ConnGroups(Map).UserEntrys(I) = UserIndex Then
             EsNuevo = False
             Exit For
         End If
-    Next i
+    Next I
     
     If EsNuevo Then
         'Update map and connection groups data

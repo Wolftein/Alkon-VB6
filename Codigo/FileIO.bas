@@ -2199,23 +2199,9 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
                     X = .ResourceGroup(I).ResourceList(ElementToRemove).X
                     Y = .ResourceGroup(I).ResourceList(ElementToRemove).Y
                     
-                    ElementRemoved = AddEmptyResourceToGroup(I, Map, X, Y)
-                    
-                    If ElementRemoved Then
-                        ' Change the map object to have the empty resource representation instead of the original resource
-                        With MapData(Map, X, Y)
-        
-                            'Replace with the empty resource objIndex and emptied qty
-                            .ObjInfo.ObjIndex = ObjData(.ObjInfo.ObjIndex).DepletedGrhIndex
-                            .ObjInfo.PendingQty = 0
-                            '.ObjInfo.TotalQty = 0
-                            
-                            'MapInfo(Map).EmptyResources(EmptyQty).X = X
-                            'MapInfo(Map).EmptyResources(EmptyQty).Y = Y
-                            
-                            'EmptyQty = EmptyQty - 1
-                            
-                        End With
+                    ' If we successfully removed the element, then mark it as exhausted.
+                    If AddEmptyResourceToGroup(I, Map, X, Y) Then
+                        MapData(Map, X, Y).ObjInfo.PendingQty = 0
                     End If
                 Loop
             End If

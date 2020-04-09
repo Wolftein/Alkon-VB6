@@ -1314,16 +1314,22 @@ With UserList(UserIndex)
             If FoundSomething = 1 Then
                 .TargetObj = MapData(Map, .TargetObjX, .TargetObjY).ObjInfo.ObjIndex
                 
+                Dim AdditionalData As String
                 Dim IgnoreMessage As Boolean
+                
                 If ObjData(.TargetObj).OBJType = eOBJType.otTrigger Or ObjData(.TargetObj).OBJType = eOBJType.otTrampa Then
                     IgnoreMessage = (ObjData(.TargetObj).Trigger.CanDetect = 0)
                 End If
                 
+                If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).OBJType = otResource And MapData(Map, X, Y).ObjInfo.PendingQty = 0 Then
+                    AdditionalData = " - Agotado"
+                End If
+                
                 If Not IgnoreMessage Then
                     If MostrarCantidad(.TargetObj) Then
-                        Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name & " - " & MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.Amount & "", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name & " - " & MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.Amount & AdditionalData, FontTypeNames.FONTTYPE_INFO)
                     Else
-                        Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name, FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name & AdditionalData, FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
             End If
@@ -1892,7 +1898,9 @@ On Error GoTo ErrHandler
                     .OBJType <> eOBJType.otYacimiento And _
                     .OBJType <> eOBJType.otTeleport And _
                     .OBJType <> eOBJType.otTrigger And _
-                    .OBJType <> eOBJType.otTrampa
+                    .OBJType <> eOBJType.otTrampa And _
+                    .OBJType <> eOBJType.otResource
+                    
     End With
 
   
