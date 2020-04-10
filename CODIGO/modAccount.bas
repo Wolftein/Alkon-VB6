@@ -98,7 +98,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim I As Integer
+    Dim i As Integer
     Dim tempCharacter As tAccChars
     Dim emptyCharacter As tAccChars
     
@@ -106,18 +106,18 @@ On Error GoTo ErrHandler
     
     ' Reorder array if necessary.
     If nCharSlot < Acc_Data.nCharCount Then
-        For I = nCharSlot + 1 To Acc_Data.nCharCount
+        For i = nCharSlot + 1 To Acc_Data.nCharCount
             ' Get character data at the current slot.
-            tempCharacter = Acc_Data.Acc_Char(I)
+            tempCharacter = Acc_Data.Acc_Char(i)
             
             If tempCharacter.Char_Name <> vbNullString Then
                 ' Store it in the previous slot.
-                Acc_Data.Acc_Char(I - 1) = tempCharacter
+                Acc_Data.Acc_Char(i - 1) = tempCharacter
                 ' Clear the slot that is moving
-                Acc_Data.Acc_Char(I) = emptyCharacter
-                Call AccountCleanGUISlot(I)
+                Acc_Data.Acc_Char(i) = emptyCharacter
+                Call AccountCleanGUISlot(i)
             End If
-        Next I
+        Next i
     Else
         Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     End If
@@ -150,7 +150,7 @@ Public Sub AccountReset()
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim I As Long
+    Dim i As Long
     Dim emptyData As tAccData
     Dim sToken As String
     
@@ -158,9 +158,9 @@ On Error GoTo ErrHandler
     Acc_Data = emptyData
     Acc_Data.Acc_Token = sToken
     
-    For I = 1 To ACCPJS
-        Call AccountCleanGUISlot(I)
-    Next I
+    For i = 1 To ACCPJS
+        Call AccountCleanGUISlot(i)
+    Next i
   
   Exit Sub
   
@@ -207,15 +207,11 @@ On Error GoTo ErrHandler
     Call frmConnect.CheckServers
     
     EstadoLogin = Mode
-    If (frmMain.Winsock1.State = sckConnected) Then
+    If (Session.IsConnected) Then
         Call HandleLogin
     Else
-        If (frmMain.Winsock1.State = sckClosing) Then
-            frmMain.Winsock1.Close
-        End If
-        
-        frmMain.Winsock1.LocalPort = 0
-        frmMain.Winsock1.Connect IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort)
+        Call Session.Disconnect
+        Call Session.Connect(IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort))
     End If
     
   Exit Sub

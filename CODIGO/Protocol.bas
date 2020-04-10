@@ -492,6 +492,9 @@ End Enum
 
 Public FontTypes(21) As tFont
 
+Public Reader As AuroraIO.Container
+Public Writer As AuroraIO.Container
+
 ''
 ' Initializes the fonts array
 
@@ -643,9 +646,6 @@ End Sub
 
 Public Function HandleLogin() As Boolean
 
-    Call incomingData.ReadASCIIStringFixed(incomingData.length)
-    Call outgoingData.ReadASCIIStringFixed(outgoingData.length)
-    
     frmMain.Second.Enabled = True
 
     If EstadoLogin = E_MODO.Normal Then
@@ -685,8 +685,9 @@ Public Function HandleIncomingData() As Boolean
 '
 '***************************************************
 On Error GoTo ErrHandler
-    Dim PacketID As Byte
-    PacketID = incomingData.PeekByte()
+
+    Dim PacketID As Long
+    PacketID = Reader.ReadInt8
 
     Select Case PacketID
         Case ServerPacketID.Logged                  ' LOGGED
@@ -1153,42 +1154,22 @@ On Error GoTo ErrHandler
     #If SeguridadAlkon Then
         Call SockReady
     #End If
-    
-    HandleIncomingData = (incomingData.length > 0)
+
     Exit Function
 
 ErrHandler:
 
-    If (Err.Number <> incomingData.NotEnoughDataErrCode) Then
-        HandleIncomingData = (incomingData.length > 0)
-        
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en " & "HandleIncomingData: " & PacketID & " de Protocol.bas")
-    End If
-    
-    Err.Clear
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en " & "HandleIncomingData: " & PacketID & " de Protocol.bas")
 
 End Function
+
 Private Sub HandleStartPresentEffect()
 
-  
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
 
-    Call incomingData.ReadByte
-    
-    If (incomingData.ReadByte = 0) Then
-       incomingData.ReadASCIIString
+    If (Reader.ReadInt8 = 0) Then
+       Reader.ReadUTF8
     End If
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-  
+
 End Sub
 Private Sub HandleMultiMessage()
 '***************************************************
@@ -1202,21 +1183,9 @@ Private Sub HandleMultiMessage()
   
     Dim BodyPart As Byte
     Dim Daño As Integer
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    Dim buffer As New clsByteQueue
- 
-'Copia el buffer.
-Call buffer.CopyBuffer(incomingData)
-  
-  
-With buffer
-    Call .ReadByte
-    
-    Select Case .ReadByte
+
+
+    Select Case Reader.ReadInt8
         Case eMessages.DontSeeAnything
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True, eMessageType.Info)
         
@@ -1254,38 +1223,38 @@ With buffer
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.Info)
         
         Case eMessages.NPCHitUser
-            Select Case .ReadByte()
+            Select Case Reader.ReadInt8()
                 Case bCabeza
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CABEZA & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CABEZA & CStr(Reader.ReadInt16()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoIzquierdo
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_IZQ & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_IZQ & CStr(Reader.ReadInt16()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoDerecho
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_DER & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_DER & CStr(Reader.ReadInt16()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaIzquierda
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_IZQ & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_IZQ & CStr(Reader.ReadInt16()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaDerecha
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_DER & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_DER & CStr(Reader.ReadInt16()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bTorso
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_TORSO & CStr(.ReadInteger() & "!!"), 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_TORSO & CStr(Reader.ReadInt16() & "!!"), 255, 0, 0, True, False, True, eMessageType.combate)
             End Select
         
         Case eMessages.UserHitNPC
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CRIATURA_1 & CStr(.ReadLong()) & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CRIATURA_1 & CStr(Reader.ReadInt32()) & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.UserAttackedSwing
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & charlist(.ReadInteger()).Nombre & MENSAJE_ATAQUE_FALLO, 255, 0, 0, True, False, True, eMessageType.combate)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & charlist(Reader.ReadInt16()).Nombre & MENSAJE_ATAQUE_FALLO, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.UserHittedByUser
             Dim AttackerName As String
             
-            AttackerName = GetRawName(charlist(.ReadInteger()).Nombre)
-            BodyPart = .ReadByte()
-            Daño = .ReadInteger()
+            AttackerName = GetRawName(charlist(Reader.ReadInt16()).Nombre)
+            BodyPart = Reader.ReadInt8()
+            Daño = Reader.ReadInt16()
             
             Select Case BodyPart
                 Case bCabeza
@@ -1311,9 +1280,9 @@ With buffer
 
             Dim VictimName As String
             
-            VictimName = GetRawName(charlist(.ReadInteger()).Nombre)
-            BodyPart = .ReadByte()
-            Daño = .ReadInteger()
+            VictimName = GetRawName(charlist(Reader.ReadInt16()).Nombre)
+            BodyPart = Reader.ReadInt8()
+            Daño = Reader.ReadInt16()
             
             Select Case BodyPart
                 Case bCabeza
@@ -1336,7 +1305,7 @@ With buffer
             End Select
         
         Case eMessages.WorkRequestTarget
-            UsingSkill = .ReadByte()
+            UsingSkill = Reader.ReadInt8()
             
             frmMain.MousePointer = 2
             
@@ -1370,8 +1339,8 @@ With buffer
             Dim KilledUser As Integer
             Dim ELV As Long
             
-            KilledUser = .ReadInteger
-            ELV = .ReadLong
+            KilledUser = Reader.ReadInt16
+            ELV = Reader.ReadInt32
             
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_HAS_MATADO_A & charlist(KilledUser).Nombre & MENSAJE_22, 255, 0, 0, True, False, True, eMessageType.combate)
             Call AddtoRichTextBox(frmMain.RecTxt(0), charlist(KilledUser).Nombre & MENSAJE_ERA_NIVEL & ELV & ".", 255, 0, 0, True, False, True, eMessageType.combate)
@@ -1390,7 +1359,7 @@ With buffer
         Case eMessages.UserKill
             Dim KillerUser As Integer
             
-            KillerUser = .ReadInteger
+            KillerUser = Reader.ReadInt16
             
             Call ShowConsoleMsg(charlist(KillerUser).Nombre & MENSAJE_TE_HA_MATADO, 255, 0, 0, True, False)
             
@@ -1404,7 +1373,7 @@ With buffer
             End If
                 
         Case eMessages.EarnExp
-            'Call ShowConsoleMsg(MENSAJE_HAS_GANADO_EXPE_1 & .ReadLong & MENSAJE_HAS_GANADO_EXPE_2, 255, 0, 0, True, False)
+            'Call ShowConsoleMsg(MENSAJE_HAS_GANADO_EXPE_1 & .ReadInt32 & MENSAJE_HAS_GANADO_EXPE_2, 255, 0, 0, True, False)
         
         Case eMessages.GoHome
             Dim Distance As Byte
@@ -1412,9 +1381,9 @@ With buffer
             Dim Tiempo As Integer
             Dim msg As String
             
-            Distance = .ReadByte
-            Tiempo = .ReadInteger
-            Hogar = .ReadASCIIString
+            Distance = Reader.ReadInt8
+            Tiempo = Reader.ReadInt16
+            Hogar = Reader.ReadUTF8
             
             If Tiempo >= 60 Then
                 If Tiempo Mod 60 = 0 Then
@@ -1437,8 +1406,6 @@ With buffer
             Call ShowConsoleMsg(MENSAJE_HOGAR_CANCEL, 255, 0, 0, True)
             Traveling = False
     End Select
-        Call incomingData.CopyBuffer(buffer)
-End With
 
 End Sub
 
@@ -1454,19 +1421,9 @@ Private Sub HandleLogged()
 '20/06/2014: D'Artagnan - Clean account session token.
 '***************************************************
 
-  
-    
-    'Check if the packet is complete
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     ' Variable initialization
-    UserClase = incomingData.ReadByte
+    UserClase = Reader.ReadInt8
     EngineRun = True
     Nombres = eNombresView.Fixed
     bRain = False
@@ -1494,11 +1451,7 @@ Private Sub HandleRemoveDialogs()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     Call Dialogos.RemoveAllDialogs
 
 End Sub
@@ -1512,18 +1465,8 @@ Private Sub HandleRemoveCharDialog()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Check if the packet is complete
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call Dialogos.RemoveDialog(incomingData.ReadInteger())
+    Call Dialogos.RemoveDialog(Reader.ReadInt16())
 
 End Sub
 
@@ -1536,16 +1479,9 @@ Private Sub HandleNavigateChange()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     'change IsSaling flag with new value
-    charlist(UserCharIndex).IsSailing = incomingData.ReadBoolean()
+    charlist(UserCharIndex).IsSailing = Reader.ReadBool()
 End Sub
 
 ''
@@ -1558,12 +1494,6 @@ Private Sub HandleDisconnect()
 '
 '***************************************************
 
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    'Close connection
-    frmMain.Disconnect
-    
     Call ResetAllInfo(True)
 End Sub
 
@@ -1576,11 +1506,7 @@ Private Sub HandleCommerceEnd()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     Set InvComUsu = Nothing
     Set InvComNpc = Nothing
     
@@ -1601,11 +1527,7 @@ Private Sub HandleBankEnd()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     Set InvBanco(0) = Nothing
     Set InvBanco(1) = Nothing
     
@@ -1626,10 +1548,7 @@ Private Sub HandleCommerceInit()
 
   
     Dim I As Long
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     Set InvComUsu = New clsGraphicalInventory
     Set InvComNpc = New clsGraphicalInventory
     
@@ -1684,14 +1603,11 @@ Private Sub HandleBankInit()
   
     Dim I As Long
     Dim BankGold As Long
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     Set InvBanco(0) = New clsGraphicalInventory
     Set InvBanco(1) = New clsGraphicalInventory
     
-    BankGold = incomingData.ReadLong
+    BankGold = Reader.ReadInt32
     Call InvBanco(0).Initialize(frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
 
@@ -1737,19 +1653,10 @@ Private Sub HandleUserCommerceInit()
 
   
     Dim I As Long
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
+
+    TradingUserName = Reader.ReadUTF8
     
 
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    TradingUserName = buffer.ReadASCIIString
-    
-    Call incomingData.CopyBuffer(buffer)
-    
     Set InvComUsu = New clsGraphicalInventory
     Set InvOfferComUsu(0) = New clsGraphicalInventory
     Set InvOfferComUsu(1) = New clsGraphicalInventory
@@ -1800,11 +1707,7 @@ Private Sub HandleUserCommerceEnd()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     Set InvComUsu = Nothing
     Set InvOroComUsu(0) = Nothing
     Set InvOroComUsu(1) = Nothing
@@ -1826,11 +1729,7 @@ Private Sub HandleUserOfferConfirm()
 'Last Modification: 14/12/2009
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     With frmComerciarUsu
         ' Now he can accept the offer or reject it
         .HabilitarAceptarRechazar True
@@ -1849,11 +1748,7 @@ Private Sub HandleShowBlacksmithForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
         Call WriteCraftItem(MacroStation, MacroBltIndex)
     Else
@@ -1873,11 +1768,7 @@ Private Sub HandleShowCarpenterForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
         Call WriteCraftItem(MacroStation, MacroBltIndex)
     Else
@@ -1897,19 +1788,9 @@ Private Sub HandleUpdateSta()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Get data and update form
-    UserMinSTA = incomingData.ReadInteger()
+    UserMinSTA = Reader.ReadInt16()
     
     frmMain.lblEnergia = UserMinSTA & "/" & UserMaxSTA
     Call frmMain.UpdateStaBar
@@ -1925,19 +1806,9 @@ Private Sub HandleUpdateMana()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Get data and update form
-    UserMinMAN = incomingData.ReadInteger()
+    UserMinMAN = Reader.ReadInt16()
     
     frmMain.lblMana = UserMinMAN & "/" & UserMaxMAN
     Call frmMain.UpdateManBar
@@ -1953,19 +1824,9 @@ Private Sub HandleUpdateHP()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Get data and update form
-    UserMinHP = incomingData.ReadInteger()
+    UserMinHP = Reader.ReadInt16()
     
     frmMain.lblVida = UserMinHP & "/" & UserMaxHP
     Call frmMain.UpdateHPBar
@@ -2001,17 +1862,7 @@ Private Sub HandleUpdateChallenge()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 12 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim Amount_gold As Long
     Dim Maxim_dead As Byte
     
@@ -2025,16 +1876,16 @@ Private Sub HandleUpdateChallenge()
     
     
     'Get data and update form
-    Amount_gold = incomingData.ReadLong()
-    Maxim_dead = incomingData.ReadByte()
+    Amount_gold = Reader.ReadInt32()
+    Maxim_dead = Reader.ReadInt8()
     
-    Event_time = incomingData.ReadByte()
-    Time_start = incomingData.ReadByte()
-    Event_map = incomingData.ReadByte()
+    Event_time = Reader.ReadInt8()
+    Time_start = Reader.ReadInt8()
+    Event_map = Reader.ReadInt8()
     
-    Invisibility = incomingData.ReadByte()
-    Resucitar = incomingData.ReadByte()
-    Elementary = incomingData.ReadByte()
+    Invisibility = Reader.ReadInt8()
+    Resucitar = Reader.ReadInt8()
+    Elementary = Reader.ReadInt8()
     
     frmGuildWar.Info.Caption = "Oro: " & Amount_gold & vbCrLf _
                                & "Maximo muertes: " & Maxim_dead & vbCrLf _
@@ -2050,28 +1901,25 @@ End Sub
 ' This should be removed.
 'paquete para todos los usuarios del desafio, se muestran en pantalla
 Private Sub HandleUpdateChallengeStat()
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     ' Uncomment this
     'With Desafio
-    '    .Arena = incomingData.ReadByte()
-    '    .Oro = incomingData.ReadLong()
+    '    .Arena = Reader.ReadInt8()
+    '    .Oro = Reader.ReadInt32()
     '
-    '    .Maxim_dead = incomingData.ReadByte()
-    '    .Event_time = incomingData.ReadByte()
+    '    .Maxim_dead = Reader.ReadInt8()
+    '    .Event_time = Reader.ReadInt8()
     '
-    '    .Time_start = incomingData.ReadByte()
-    '    .Event_map = incomingData.ReadByte()
+    '    .Time_start = Reader.ReadInt8()
+    '    .Event_map = Reader.ReadInt8()
     '
-    '    .Invisibility = incomingData.ReadByte()
-    '    .Resucitar = incomingData.ReadByte()
-    '    .Elementary = incomingData.ReadByte()
+    '    .Invisibility = Reader.ReadInt8()
+    '    .Resucitar = Reader.ReadInt8()
+    '    .Elementary = Reader.ReadInt8()
     '
-    '    .Team = incomingData.ReadByte()
-    '    .Point(1) = incomingData.ReadByte()
-    '    .Point(2) = incomingData.ReadByte()
+    '    .Team = Reader.ReadInt8()
+    '    .Point(1) = Reader.ReadInt8()
+    '    .Point(2) = Reader.ReadInt8()
     'End With
 
 End Sub
@@ -2088,19 +1936,9 @@ Private Sub HandleUpdateGold()
 '- 09/21/10: C4b3z0n - Modified color change of gold ONLY if the player's level is greater than 12 (NOT newbie).
 '- 10/01/2016: Anagrama - Now the color changes even if the user is newbie.
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Get data and update form
-    UserGLD = incomingData.ReadLong()
+    UserGLD = Reader.ReadInt32()
     
     If UserGLD >= CLng(UserLvl) * 10000 Then
         'Changes color
@@ -2123,18 +1961,8 @@ Private Sub HandleUpdateBankGold()
 'Last Modification: 14/12/2009
 '
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    frmBancoObj.lblUserGld.Caption = incomingData.ReadLong
+    frmBancoObj.lblUserGld.Caption = Reader.ReadInt32
     If frmBancoObj.Visible = False Then
         Unload frmBancoObj
     End If
@@ -2150,19 +1978,9 @@ Private Sub HandleUpdateExp()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Get data and update form
-    UserExp = incomingData.ReadLong()
+    UserExp = Reader.ReadInt32()
     frmMain.lblExp.Caption = "Exp: " & UserExp & "/" & UserPasarNivel
     If UserPasarNivel = 0 Then
         frmMain.lblPorcLvl.Caption = "[0%]"
@@ -2189,20 +2007,10 @@ Private Sub HandleUpdateStrenghtAndDexterity()
 'Author: Budi
 'Last Modification: 11/26/09
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Get data and update form
-    UserFuerza = incomingData.ReadByte
-    UserAgilidad = incomingData.ReadByte
+    UserFuerza = Reader.ReadInt8
+    UserAgilidad = Reader.ReadInt8
     frmMain.lblStrg.Caption = UserFuerza
     frmMain.lblDext.Caption = UserAgilidad
     
@@ -2220,19 +2028,9 @@ Private Sub HandleUpdateStrenght()
 'Author: Budi
 'Last Modification: 11/26/09
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Get data and update form
-    UserFuerza = incomingData.ReadByte
+    UserFuerza = Reader.ReadInt8
     frmMain.lblStrg.Caption = UserFuerza
     frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
     
@@ -2251,19 +2049,9 @@ Private Sub HandleUpdateDexterity()
 'Author: Budi
 'Last Modification: 11/26/09
 '***************************************************
-    'Check packet is complete
 
-  
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Get data and update form
-    UserAgilidad = incomingData.ReadByte
+    UserAgilidad = Reader.ReadInt8
     frmMain.lblDext.Caption = UserAgilidad
     frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
     
@@ -2284,20 +2072,11 @@ Private Sub HandleChangeMap()
 '
 '***************************************************
 
-  
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    UserMap = incomingData.ReadInteger()
+    UserMap = Reader.ReadInt16()
     
 'TODO: Once on-the-fly editor is implemented check for map version before loading....
 'For now we just drop it
-    Call incomingData.ReadInteger
+    Call Reader.ReadInt16
         
 #If SeguridadAlkon Then
     Call InitMI
@@ -2338,15 +2117,6 @@ Private Sub HandlePosUpdate()
 '
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     'Remove char from old position
     If MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex Then
         MapData(UserPos.X, UserPos.Y).CharIndex = 0
@@ -2355,8 +2125,8 @@ Private Sub HandlePosUpdate()
     End If
     
     'Set new pos
-    UserPos.X = incomingData.ReadByte()
-    UserPos.Y = incomingData.ReadByte()
+    UserPos.X = Reader.ReadInt8()
+    UserPos.Y = Reader.ReadInt8()
     
     'Set char
     MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex
@@ -2387,34 +2157,19 @@ Private Sub HandleChatOverHead()
 '
 '***************************************************
 
-
-    If incomingData.length < 8 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim chat As String
     Dim CharIndex As Integer
     Dim r As Byte
     Dim g As Byte
     Dim b As Byte
     
-    chat = Trim$(buffer.ReadASCIIString())
-    CharIndex = buffer.ReadInteger()
+    chat = Trim$(Reader.ReadUTF8())
+    CharIndex = Reader.ReadInt16()
     
-    r = buffer.ReadByte()
-    g = buffer.ReadByte()
-    b = buffer.ReadByte()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    r = Reader.ReadInt8()
+    g = Reader.ReadInt8()
+    b = Reader.ReadInt8()
+
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).active And chat <> vbNullString Then
         Call Dialogos.CreateDialog(chat, CharIndex, ARGB(r, g, b, 255))
@@ -2433,32 +2188,16 @@ Private Sub HandleChatPersonalizado()
 'Last Modification: 11/06/2011
 '***************************************************
 
-
-
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim chat As String
     Dim CharIndex As Integer
     Dim TIPO As Byte
 
     
-    chat = Trim$(buffer.ReadASCIIString())
-    CharIndex = buffer.ReadInteger()
+    chat = Trim$(Reader.ReadUTF8())
+    CharIndex = Reader.ReadInt16()
     
-    TIPO = buffer.ReadByte()
+    TIPO = Reader.ReadInt8()
 
-    Call incomingData.CopyBuffer(buffer)
-    
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).active And chat <> vbNullString Then
         Call Dialogos.CreateDialog(chat, CharIndex, ARGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b, 255))
@@ -2474,20 +2213,6 @@ Private Sub HandleConsoleMessage()
 'D'Artagnan: Agrego la división de consolas
 '***************************************************
 
-
-
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim chat As String
     Dim FontIndex As Integer
     Dim MessageType As eMessageType
@@ -2496,12 +2221,10 @@ Private Sub HandleConsoleMessage()
     Dim g As Byte
     Dim b As Byte
     
-    chat = buffer.ReadASCIIString()
-    FontIndex = buffer.ReadByte()
-    MessageType = buffer.ReadByte()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    chat = Reader.ReadUTF8()
+    FontIndex = Reader.ReadInt8()
+    MessageType = Reader.ReadInt8()
+
     If InStr(1, chat, "~") Then
         str = ReadField(2, chat, 126)
             If Val(str) > 255 Then
@@ -2552,19 +2275,6 @@ Private Sub HandleGuildChat()
 'Mensajes de clan van a la consola guild
 '***************************************************
 
-
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim chat As String
     Dim IsMOTD As Boolean
     Dim str As String
@@ -2572,11 +2282,9 @@ Private Sub HandleGuildChat()
     Dim g As Byte
     Dim b As Byte
     
-    chat = buffer.ReadASCIIString()
-    IsMOTD = buffer.ReadBoolean()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    chat = Reader.ReadUTF8()
+    IsMOTD = Reader.ReadBool()
+
     If Not DialogosClanes.Activo Then
         If InStr(1, chat, "~") Then
             str = ReadField(2, chat, 126)
@@ -2630,19 +2338,6 @@ Private Sub HandleCommerceChat()
 '
 '***************************************************
 
-
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim chat As String
     Dim FontIndex As Integer
     Dim str As String
@@ -2650,11 +2345,9 @@ Private Sub HandleCommerceChat()
     Dim g As Byte
     Dim b As Byte
     
-    chat = buffer.ReadASCIIString()
-    FontIndex = buffer.ReadByte()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    chat = Reader.ReadUTF8()
+    FontIndex = Reader.ReadInt8()
+
     If InStr(1, chat, "~") Then
         str = ReadField(2, chat, 126)
             If Val(str) > 255 Then
@@ -2696,21 +2389,9 @@ Private Sub HandleShowMessageBox()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
     Dim tmpString As String
-    tmpString = buffer.ReadASCIIString()
-    Call incomingData.CopyBuffer(buffer)
+    tmpString = Reader.ReadUTF8()
+
     frmMensaje.msg.Caption = tmpString
     frmMensaje.Show
     
@@ -2726,16 +2407,7 @@ Private Sub HandleUserIndexInServer()
 '
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    UserIndex = incomingData.ReadInteger()
+    UserIndex = Reader.ReadInt16()
 
 End Sub
 
@@ -2749,16 +2421,7 @@ Private Sub HandleUserCharIndexInServer()
 '
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-     Call incomingData.ReadByte
-    
-     UserCharIndex = incomingData.ReadInteger()
+     UserCharIndex = Reader.ReadInt16()
      UserPos = charlist(UserCharIndex).Pos
 
     'Are we under a roof?
@@ -2782,18 +2445,6 @@ Private Sub HandleCharacterCreate()
 '***************************************************
 
 
-    If incomingData.length < 28 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim CharIndex As Integer
     Dim Body As Integer
     Dim Head As Integer
@@ -2807,15 +2458,15 @@ Private Sub HandleCharacterCreate()
     Dim NickColor As Byte
     Dim NpcNumber As Integer
     
-    CharIndex = buffer.ReadInteger()
-    Body = buffer.ReadInteger()
-    Head = buffer.ReadInteger()
-    Heading = buffer.ReadByte()
-    X = buffer.ReadByte()
-    Y = buffer.ReadByte()
-    weapon = buffer.ReadInteger()
-    shield = buffer.ReadInteger()
-    helmet = buffer.ReadInteger()
+    CharIndex = Reader.ReadInt16()
+    Body = Reader.ReadInt16()
+    Head = Reader.ReadInt16()
+    Heading = Reader.ReadInt8()
+    X = Reader.ReadInt8()
+    Y = Reader.ReadInt8()
+    weapon = Reader.ReadInt16()
+    shield = Reader.ReadInt16()
+    helmet = Reader.ReadInt16()
     
     Dim Fx As Integer
     Dim Loops As Integer
@@ -2824,20 +2475,17 @@ Private Sub HandleCharacterCreate()
     Dim IsMerchant As Boolean
     Dim IsSailing As Boolean
     
-    Fx = buffer.ReadInteger()
-    Loops = buffer.ReadInteger()
-    Nombre = buffer.ReadASCIIString()
-    NickColor = buffer.ReadByte()
-    privs = buffer.ReadByte()
+    Fx = Reader.ReadInt16()
+    Loops = Reader.ReadInt16()
+    Nombre = Reader.ReadUTF8()
+    NickColor = Reader.ReadInt8()
+    privs = Reader.ReadInt8()
     
-    IsHostile = buffer.ReadBoolean()
-    IsMerchant = buffer.ReadBoolean()
-    IsSailing = buffer.ReadBoolean()
-    NpcNumber = buffer.ReadInteger()
-    
-    ' Copy buffer back to the original queue.
-    Call incomingData.CopyBuffer(buffer)
-        
+    IsHostile = Reader.ReadBool()
+    IsMerchant = Reader.ReadBool()
+    IsSailing = Reader.ReadBool()
+    NpcNumber = Reader.ReadInt16()
+
     With charlist(CharIndex)
         Call SetCharacterFx(CharIndex, Fx, Loops)
         
@@ -2891,27 +2539,12 @@ Private Sub HandleCharacterChangeNick()
 '
 '***************************************************
 
-  
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-    'Remove packet id
-    
-    Call buffer.ReadByte
-    
+
     Dim CharIndex As Integer
     Dim tmpString As String
-    CharIndex = buffer.ReadInteger
-    tmpString = buffer.ReadASCIIString()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    CharIndex = Reader.ReadInt16
+    tmpString = Reader.ReadUTF8()
+
     charlist(CharIndex).Nombre = tmpString
 
 End Sub
@@ -2926,18 +2559,9 @@ Private Sub HandleCharacterRemove()
 '
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim CharIndex As Integer
     
-    CharIndex = incomingData.ReadInteger()
+    CharIndex = Reader.ReadInt16()
 
     Call EraseChar(CharIndex)
 
@@ -2953,22 +2577,14 @@ Private Sub HandleCharacterMove()
 '
 '***************************************************
 
-  
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     Dim CharIndex As Integer
     Dim X As Byte
     Dim Y As Byte
     
-    CharIndex = incomingData.ReadInteger()
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    CharIndex = Reader.ReadInt16()
+    X = Reader.ReadInt8()
+    Y = Reader.ReadInt8()
     
     With charlist(CharIndex)
         If .Fx(0).FxIndex >= 40 And .Fx(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
@@ -2990,19 +2606,9 @@ End Sub
 
 Private Sub HandleForceCharMove()
 
-  
-    
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim Direccion As Byte
     
-    Direccion = incomingData.ReadByte()
+    Direccion = Reader.ReadInt8()
 
     Call MoveCharbyHead(UserCharIndex, Direccion)
     Call MoveScreen(Direccion)
@@ -3021,14 +2627,6 @@ Private Sub HandleCharacterChange()
 '28/09/2016: Loopzer - Try to read all data then execute
 '***************************************************
 
-    If incomingData.length < 19 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim CharIndex As Integer
     'Dim tempint As Integer
     Dim Body As Integer
@@ -3043,17 +2641,17 @@ Private Sub HandleCharacterChange()
     Dim IsSailing As Integer
     Dim IsDead As Byte
     
-    CharIndex = incomingData.ReadInteger()
-    Body = incomingData.ReadInteger()
-    headIndex = incomingData.ReadInteger()
-    Heading = incomingData.ReadByte()
-    WeaponAnim = incomingData.ReadInteger()
-    ShieldAnim = incomingData.ReadInteger()
-    CascoAnim = incomingData.ReadInteger()
-    FxIndex = incomingData.ReadInteger()
-    FxLoops = incomingData.ReadInteger()
-    IsSailing = incomingData.ReadBoolean()
-    IsDead = incomingData.ReadBoolean()
+    CharIndex = Reader.ReadInt16()
+    Body = Reader.ReadInt16()
+    headIndex = Reader.ReadInt16()
+    Heading = Reader.ReadInt8()
+    WeaponAnim = Reader.ReadInt16()
+    ShieldAnim = Reader.ReadInt16()
+    CascoAnim = Reader.ReadInt16()
+    FxIndex = Reader.ReadInt16()
+    FxLoops = Reader.ReadInt16()
+    IsSailing = Reader.ReadBool()
+    IsDead = Reader.ReadBool()
     
     With charlist(CharIndex)
         
@@ -3108,14 +2706,6 @@ Private Sub HandleObjectCreate()
 '
 '***************************************************
 
-    If incomingData.length < 12 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim X As Byte
     Dim Y As Byte
     Dim Luminous As Byte
@@ -3124,13 +2714,13 @@ Private Sub HandleObjectCreate()
     Dim OffsetX As Integer
     Dim OffsetY As Integer
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
-    grhIndex = incomingData.ReadInteger()
-    Luminous = incomingData.ReadByte()
-    OffsetX = incomingData.ReadInteger
-    OffsetY = incomingData.ReadInteger
-    LightSize = incomingData.ReadInteger()
+    X = Reader.ReadInt8()
+    Y = Reader.ReadInt8()
+    grhIndex = Reader.ReadInt16()
+    Luminous = Reader.ReadInt8()
+    OffsetX = Reader.ReadInt16
+    OffsetY = Reader.ReadInt16
+    LightSize = Reader.ReadInt16()
     
     With MapData(X, Y)
         
@@ -3169,20 +2759,11 @@ Private Sub HandleObjectDelete()
 '
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim X As Byte
     Dim Y As Byte
 
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    X = Reader.ReadInt8()
+    Y = Reader.ReadInt8()
 
         
     With GrhData(MapData(X, Y).ObjGrh.grhIndex)
@@ -3205,22 +2786,13 @@ Private Sub HandleBlockPosition()
 '
 '***************************************************
 
-  
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim X As Byte
     Dim Y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    X = Reader.ReadInt8()
+    Y = Reader.ReadInt8()
     
-    If incomingData.ReadBoolean() Then
+    If Reader.ReadBool() Then
         MapData(X, Y).Blocked = 1
     Else
         MapData(X, Y).Blocked = 0
@@ -3238,39 +2810,24 @@ Private Sub HandlePlayMIDI()
 '14/07/2016: Anagrama - Ahora recibe una lista de musica para el mapa.
 '***************************************************
 
-  
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-
     Dim currentMidi As Integer
     Dim Loops As Integer
     Dim NumMusic As Byte
     Dim I As Byte
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    NumMusic = buffer.ReadByte
+
+    NumMusic = Reader.ReadInt8
     
     If NumMusic > 0 Then
     ReDim MusicFile(1 To NumMusic) As Integer
         For I = 1 To NumMusic
-            MusicFile(I) = buffer.ReadInteger()
+            MusicFile(I) = Reader.ReadInt16()
         Next I
             
         currentMidi = MusicFile(RandomNumber(1, UBound(MusicFile)))
         
     End If
-    Loops = buffer.ReadInteger()
-
-    Call incomingData.CopyBuffer(buffer)
-      
+    Loops = Reader.ReadInt16()
+    
     If currentMidi Then
         'If currentMidi > MP3_INITIAL_INDEX Then
         
@@ -3296,22 +2853,13 @@ Private Sub HandlePlayWave()
 'Added support for 3D Sounds.
 '***************************************************
 
-  
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-        
     Dim wave As Integer
     Dim srcX As Byte
     Dim srcY As Byte
     
-    wave = incomingData.ReadInteger()
-    srcX = incomingData.ReadByte()
-    srcY = incomingData.ReadByte()
+    wave = Reader.ReadInt16()
+    srcX = Reader.ReadInt8()
+    srcY = Reader.ReadInt8()
         
     Call Audio.PlayWave(CStr(wave) & ".wav", srcX, srcY)
 
@@ -3327,33 +2875,17 @@ Private Sub HandleGuildList()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     With frmGuildAdm
         'Clear guild's list
         .guildslist.Clear
         
-        GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
+        GuildNames = Split(Reader.ReadUTF8(), SEPARATOR)
         
         Dim I As Long
         For I = 0 To UBound(GuildNames())
             Call .guildslist.AddItem(GuildNames(I))
         Next I
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call incomingData.CopyBuffer(buffer)
-        
+
         .Show vbModeless, frmMain
     End With
 
@@ -3369,20 +2901,11 @@ Private Sub HandleAreaChanged()
 '
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim X As Byte
     Dim Y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    X = Reader.ReadInt8()
+    Y = Reader.ReadInt8()
         
     Call CambioDeArea(X, Y)
 
@@ -3397,11 +2920,7 @@ Private Sub HandlePauseToggle()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     pausa = Not pausa
 
 End Sub
@@ -3415,11 +2934,7 @@ Private Sub HandleRainToggle()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     If Not InMapBounds(UserPos.X, UserPos.Y) Then Exit Sub
     
     bTecho = (MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
@@ -3452,27 +2967,18 @@ Private Sub HandleCreateFX()
 '
 '***************************************************
 
-  
-    If incomingData.length < 9 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim CharIndex As Integer
     Dim Fx As Integer
     Dim Loops As Integer
     Dim slot As Byte
     
-    CharIndex = incomingData.ReadInteger()
-    Fx = incomingData.ReadInteger()
-    Loops = incomingData.ReadInteger()
-    slot = incomingData.ReadByte()
+    CharIndex = Reader.ReadInt16()
+    Fx = Reader.ReadInt16()
+    Loops = Reader.ReadInt16()
+    slot = Reader.ReadInt8()
     
     ' Reads if the effect received is a glow effect or not
-    If incomingData.ReadBoolean Then
+    If Reader.ReadBool Then
         Call SetCharacterGlowFx(CharIndex, Fx, Loops)
     Else
         Call SetCharacterFx(CharIndex, Fx, Loops, slot)
@@ -3490,26 +2996,17 @@ Private Sub HandleUpdateUserStats()
 '
 '***************************************************
 
-  
-    If incomingData.length < 28 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    UserMaxHP = incomingData.ReadInteger()
-    UserMinHP = incomingData.ReadInteger()
-    UserMaxMAN = incomingData.ReadInteger()
-    UserMinMAN = incomingData.ReadInteger()
-    UserMaxSTA = incomingData.ReadInteger()
-    UserMinSTA = incomingData.ReadInteger()
-    UserGLD = incomingData.ReadLong()
-    UserLvl = incomingData.ReadByte()
-    UserPasarNivel = incomingData.ReadLong()
-    UserExp = incomingData.ReadLong()
-    UserMasteryPoints = incomingData.ReadInteger()
+    UserMaxHP = Reader.ReadInt16()
+    UserMinHP = Reader.ReadInt16()
+    UserMaxMAN = Reader.ReadInt16()
+    UserMinMAN = Reader.ReadInt16()
+    UserMaxSTA = Reader.ReadInt16()
+    UserMinSTA = Reader.ReadInt16()
+    UserGLD = Reader.ReadInt32()
+    UserLvl = Reader.ReadInt8()
+    UserPasarNivel = Reader.ReadInt32()
+    UserExp = Reader.ReadInt32()
+    UserMasteryPoints = Reader.ReadInt16()
     
     frmMain.lblExp.Caption = "Exp: " & UserExp & "/" & UserPasarNivel
     
@@ -3593,16 +3090,7 @@ Private Sub HandleWorkRequestTarget()
 '
 '***************************************************
 
-  
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    UsingSkill = incomingData.ReadByte()
+    UsingSkill = Reader.ReadInt8()
 
     frmMain.MousePointer = 2
     
@@ -3635,12 +3123,6 @@ Private Sub HandleChangeInventorySlot()
 '03/02/2015: D'Artagnan - Defense modifiers.
 '***************************************************
 
-  
-    If incomingData.length < 8 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
     Dim slot As Byte
     Dim ObjIndex As Integer
     Dim oldObjIndex As Integer
@@ -3660,15 +3142,12 @@ Private Sub HandleChangeInventorySlot()
     Dim canUse As Boolean
     
     Dim tempInventory As clsGraphicalInventory
-    
-    ' Remove packet
-    incomingData.ReadByte
-    
-    slot = incomingData.ReadByte()
-    ObjIndex = incomingData.ReadInteger()
-    Amount = incomingData.ReadInteger()
-    Equipped = incomingData.ReadBoolean()
-    canUse = incomingData.ReadBoolean()
+
+    slot = Reader.ReadInt8()
+    ObjIndex = Reader.ReadInt16()
+    Amount = Reader.ReadInt16()
+    Equipped = Reader.ReadBool()
+    canUse = Reader.ReadBool()
     
     ' Limpio todo
     If slot = 0 Then
@@ -3795,16 +3274,8 @@ Private Sub HandleAddSlots()
 'Last Modification: 12/01/09
 '
 '***************************************************
-'Check if the packet is complete
 
-  
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    Call incomingData.ReadByte
-    
-    MaxInventorySlots = incomingData.ReadByte
+    MaxInventorySlots = Reader.ReadInt8
 
 End Sub
 
@@ -3816,10 +3287,6 @@ Private Sub HandleStopWorking()
 '
 '***************************************************
 
-  
-
-    Call incomingData.ReadByte
-    
     With FontTypes(FontTypeNames.FONTTYPE_INFO)
         Call ShowConsoleMsg("¡Has terminado de trabajar!", .red, .green, .blue, .bold, .italic)
     End With
@@ -3836,19 +3303,11 @@ Private Sub HandleCancelOfferItem()
 'Last Modification: 05/03/10
 '
 '***************************************************
-'Check if the packet is complete
 
-  
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
     Dim slot As Byte
     Dim Amount As Long
-    
-    Call incomingData.ReadByte
-    
-    slot = incomingData.ReadByte
+
+    slot = Reader.ReadInt8
     
     With InvOfferComUsu(0)
         Amount = .Amount(slot)
@@ -3883,26 +3342,17 @@ Private Sub HandleChangeBankSlot()
 '
 '***************************************************
 
-  
-    If incomingData.length < 7 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    ' Remove packet
-    Call incomingData.ReadByte
-    
     Dim slot As Byte
-    slot = incomingData.ReadByte()
+    slot = Reader.ReadInt8()
     
     Dim ObjIndex As Integer
-    ObjIndex = incomingData.ReadInteger()
+    ObjIndex = Reader.ReadInt16()
     
     Dim Amount As Integer
-    Amount = incomingData.ReadInteger()
+    Amount = Reader.ReadInt16()
     
     Dim canUse As Boolean
-    canUse = incomingData.ReadBoolean()
+    canUse = Reader.ReadBool()
     
     If slot = 0 Then
         ReDim UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
@@ -3944,18 +3394,6 @@ Private Sub HandleChangeQuestInventorySlot()
 '
 '***************************************************
 
-    If incomingData.length < 11 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim OldName As String
     Dim oldObjIndex As Integer
     
@@ -3966,15 +3404,12 @@ Private Sub HandleChangeQuestInventorySlot()
     Dim grhIndex As Integer
     Dim OBJType As Byte
     
-    slot = buffer.ReadByte()
-    ObjIndex = buffer.ReadInteger()
-    Name = buffer.ReadASCIIString()
-    Amount = buffer.ReadInteger()
-    grhIndex = buffer.ReadInteger()
-    OBJType = buffer.ReadByte()
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
+    slot = Reader.ReadInt8()
+    ObjIndex = Reader.ReadInt16()
+    Name = Reader.ReadUTF8()
+    Amount = Reader.ReadInt16()
+    grhIndex = Reader.ReadInt16()
+    OBJType = Reader.ReadInt8()
 
     With UserQuestInventory(slot)
         
@@ -4014,30 +3449,15 @@ Private Sub HandleChangeSpellSlot()
 '
 '***************************************************
 
-
-    If incomingData.length < 6 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim slot As Byte
     Dim tmpString As String
     
-    slot = buffer.ReadByte()
+    slot = Reader.ReadInt8()
     
-    UserHechizos(slot) = buffer.ReadInteger()
+    UserHechizos(slot) = Reader.ReadInt16()
     
-    tmpString = buffer.ReadASCIIString()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    tmpString = Reader.ReadUTF8()
+
     If slot <= frmMain.hlst.ListCount Then
         frmMain.hlst.List(slot - 1) = tmpString
     Else
@@ -4056,19 +3476,10 @@ Private Sub HandleAtributes()
 '
 '***************************************************
 
-  
-    If incomingData.length < 1 + NUMATRIBUTES Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim I As Long
     
     For I = 1 To NUMATRIBUTES
-        UserAtributos(I) = incomingData.ReadByte()
+        UserAtributos(I) = Reader.ReadInt8()
     Next I
 
 End Sub
@@ -4083,47 +3494,32 @@ Private Sub HandleBlacksmithWeapons()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
     Dim IsInitialized As Boolean
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
+
     Dim Count As Integer
     Dim MatCount As Integer
     Dim I As Long
     Dim J As Long
     Dim k As Long
     
-    Count = buffer.ReadInteger()
+    Count = Reader.ReadInt16()
     
     ReDim ArmasHerrero(Count) As tItemsConstruibles
 
     For I = 1 To Count
         With ArmasHerrero(I)
-            .StationRecipeIndex = buffer.ReadInteger()
-            .ObjIndex = buffer.ReadInteger()
+            .StationRecipeIndex = Reader.ReadInt16()
+            .ObjIndex = Reader.ReadInt16()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
-            MatCount = buffer.ReadInteger()
+            MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
-                .CraftItem(k).ObjIndex = buffer.ReadInteger()
-                .CraftItem(k).Amount = buffer.ReadInteger()
+                .CraftItem(k).ObjIndex = Reader.ReadInt16()
+                .CraftItem(k).Amount = Reader.ReadInt16()
             Next k
         End With
     Next I
-        
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -4137,47 +3533,30 @@ Private Sub HandleBlacksmithArmors()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim Count As Integer
     Dim MatCount As Integer
     Dim I As Long
     Dim J As Long
     Dim k As Long
     
-    Count = buffer.ReadInteger()
+    Count = Reader.ReadInt16()
     
     ReDim ArmadurasHerrero(Count) As tItemsConstruibles
     
     For I = 1 To Count
         With ArmadurasHerrero(I)
-            .StationRecipeIndex = buffer.ReadInteger()
-            .ObjIndex = buffer.ReadInteger()
+            .StationRecipeIndex = Reader.ReadInt16()
+            .ObjIndex = Reader.ReadInt16()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
-            MatCount = buffer.ReadInteger()
+            MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
-                .CraftItem(k).ObjIndex = buffer.ReadInteger()
-                .CraftItem(k).Amount = buffer.ReadInteger()
+                .CraftItem(k).ObjIndex = Reader.ReadInt16()
+                .CraftItem(k).Amount = Reader.ReadInt16()
             Next k
         End With
     Next I
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -4193,47 +3572,31 @@ Private Sub HandleCarpenterObjects()
 Dim IsInitialized As Boolean
 
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim Count As Integer
     Dim MatCount As Integer
     Dim I As Long
     Dim J As Long
     Dim k As Long
     
-    Count = buffer.ReadInteger()
+    Count = Reader.ReadInt16()
     
     ReDim ObjCarpintero(Count) As tItemsConstruibles
 
     For I = 1 To Count
         With ObjCarpintero(I)
-            .StationRecipeIndex = buffer.ReadInteger()
-            .ObjIndex = buffer.ReadInteger()
+            .StationRecipeIndex = Reader.ReadInt16()
+            .ObjIndex = Reader.ReadInt16()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
-            MatCount = buffer.ReadInteger()
+            MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
-                .CraftItem(k).ObjIndex = buffer.ReadInteger()
-                .CraftItem(k).Amount = buffer.ReadInteger()
+                .CraftItem(k).ObjIndex = Reader.ReadInt16()
+                .CraftItem(k).Amount = Reader.ReadInt16()
             Next k
         End With
     Next I
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-  
+
 End Sub
 
 ''
@@ -4245,11 +3608,7 @@ Private Sub HandleRestOK()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     UserDescansar = Not UserDescansar
  
 End Sub
@@ -4264,26 +3623,11 @@ Private Sub HandleErrorMessage()
 '
 '***************************************************
 
-
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim bCloseConnection As Boolean
     
-    Call MsgBox(buffer.ReadASCIIString())
-    bCloseConnection = buffer.ReadBoolean()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    Call MsgBox(Reader.ReadUTF8())
+    bCloseConnection = Reader.ReadBool()
+
     If bCloseConnection And frmConnect.Visible And (Not frmCrearPersonaje.Visible) Then
 
     frmMain.Disconnect
@@ -4301,11 +3645,7 @@ Private Sub HandleBlind()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     UserCiego = True
   
 End Sub
@@ -4319,11 +3659,7 @@ Private Sub HandleDumb()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     UserEstupido = True
     Call CancelAutorun
 
@@ -4339,26 +3675,10 @@ Private Sub HandleShowSignal()
 '
 '***************************************************
 
-
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim tmp As String
-    tmp = buffer.ReadASCIIString()
+    tmp = Reader.ReadUTF8()
     
-    Call InitCartel(tmp, buffer.ReadInteger())
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
+    Call InitCartel(tmp, Reader.ReadInt16())
 
 End Sub
 
@@ -4372,29 +3692,20 @@ Private Sub HandleChangeNPCInventorySlot()
 '
 '***************************************************
 
-  
-    If incomingData.length < 11 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim slot As Byte
-    slot = incomingData.ReadByte()
+    slot = Reader.ReadInt8()
     
     Dim Amount As Integer
-    Amount = incomingData.ReadInteger()
+    Amount = Reader.ReadInt16()
     
     Dim Price As Single
-    Price = incomingData.ReadSingle()
+    Price = Reader.ReadFloat32()
     
     Dim ObjIndex As Integer
-    ObjIndex = incomingData.ReadInteger()
+    ObjIndex = Reader.ReadInt16()
     
     Dim canUse As Boolean
-    canUse = incomingData.ReadBoolean()
+    canUse = Reader.ReadBool()
     
     ' Clear
     If slot = 0 Then
@@ -4443,19 +3754,10 @@ Private Sub HandleUpdateHungerAndThirst()
 '
 '***************************************************
 
-  
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    UserMaxAGU = incomingData.ReadByte()
-    UserMinAGU = incomingData.ReadByte()
-    UserMaxHAM = incomingData.ReadByte()
-    UserMinHAM = incomingData.ReadByte()
+    UserMaxAGU = Reader.ReadInt8()
+    UserMinAGU = Reader.ReadInt8()
+    UserMaxHAM = Reader.ReadInt8()
+    UserMinHAM = Reader.ReadInt8()
     frmMain.lblHambre = UserMinHAM & "/" & UserMaxHAM
     frmMain.lblSed = UserMinAGU & "/" & UserMaxAGU
 
@@ -4488,23 +3790,14 @@ Private Sub HandleFame()
 '
 '***************************************************
 
-  
-    If incomingData.length < 57 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     With UserReputacion
-        .AsesinoRep = incomingData.ReadLong()
-        .BandidoRep = incomingData.ReadLong()
-        .BurguesRep = incomingData.ReadLong()
-        .LadronesRep = incomingData.ReadLong()
-        .NobleRep = incomingData.ReadLong()
-        .PlebeRep = incomingData.ReadLong()
-        .Promedio = incomingData.ReadLong()
+        .AsesinoRep = Reader.ReadInt32()
+        .BandidoRep = Reader.ReadInt32()
+        .BurguesRep = Reader.ReadInt32()
+        .LadronesRep = Reader.ReadInt32()
+        .NobleRep = Reader.ReadInt32()
+        .PlebeRep = Reader.ReadInt32()
+        .Promedio = Reader.ReadInt32()
     End With
  
 End Sub
@@ -4519,26 +3812,16 @@ Private Sub HandleMiniStats()
 '
 '***************************************************
 
-  
-    If incomingData.length < 22 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
     Dim ClassType As Byte
-    
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     With UserEstadisticas
-        .CiudadanosMatados = incomingData.ReadLong()
-        .CriminalesMatados = incomingData.ReadLong()
-        .UsuariosMatados = incomingData.ReadLong()
-        .NpcsMatados = incomingData.ReadLong()
+        .CiudadanosMatados = Reader.ReadInt32()
+        .CriminalesMatados = Reader.ReadInt32()
+        .UsuariosMatados = Reader.ReadInt32()
+        .NpcsMatados = Reader.ReadInt32()
         
-        ClassType = incomingData.ReadByte()
-        .PenaCarcel = incomingData.ReadLong()
+        ClassType = Reader.ReadInt8()
+        .PenaCarcel = Reader.ReadInt32()
         
         .Clase = ListaClases(ClassType)
     End With
@@ -4555,16 +3838,7 @@ Private Sub HandleLevelUp()
 '
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    SkillPoints = SkillPoints + incomingData.ReadInteger()
+    SkillPoints = SkillPoints + Reader.ReadInt16()
     
     Call frmMain.LightSkillStar(True)
 
@@ -4580,32 +3854,17 @@ Private Sub HandleAddForumMessage()
 '
 '***************************************************
 
-
-    If incomingData.length < 8 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim ForumType As eForumMsgType
     Dim Title As String
     Dim Message As String
     Dim Author As String
     
-    ForumType = buffer.ReadByte
+    ForumType = Reader.ReadInt8
     
-    Title = buffer.ReadASCIIString()
-    Author = buffer.ReadASCIIString()
-    Message = buffer.ReadASCIIString()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    Title = Reader.ReadUTF8()
+    Author = Reader.ReadUTF8()
+    Message = Reader.ReadUTF8()
+
     If Not frmForo.ForoLimpio Then
         clsForos.ClearForums
         frmForo.ForoLimpio = True
@@ -4625,17 +3884,8 @@ Private Sub HandleShowForumForm()
 '
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    frmForo.Privilegios = incomingData.ReadByte
-    frmForo.CanPostSticky = incomingData.ReadByte
+    frmForo.Privilegios = Reader.ReadInt8
+    frmForo.CanPostSticky = Reader.ReadInt8
     
     If Not MirandoForo Then
         frmForo.Show , frmMain
@@ -4653,27 +3903,18 @@ Private Sub HandleSetInvisible()
 '
 '***************************************************
 
-  
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim CharIndex As Integer
     
-    CharIndex = incomingData.ReadInteger()
+    CharIndex = Reader.ReadInt16()
     
 #If SeguridadAlkon Then
-    If incomingData.ReadBoolean() Then
+    If Reader.ReadBool() Then
         Call MI(CualMI).SetInvisible(CharIndex)
     Else
         Call MI(CualMI).ResetInvisible(CharIndex)
     End If
 #Else
-    charlist(CharIndex).invisible = incomingData.ReadBoolean()
+    charlist(CharIndex).invisible = Reader.ReadBool()
 #End If
 
 End Sub
@@ -4687,11 +3928,7 @@ Private Sub HandleMeditateToggle()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     UserMeditar = Not UserMeditar
 
 End Sub
@@ -4705,11 +3942,7 @@ Private Sub HandleBlindNoMore()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     UserCiego = False
 
 End Sub
@@ -4723,11 +3956,7 @@ Private Sub HandleDumbNoMore()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     UserEstupido = False
 
 End Sub
@@ -4743,21 +3972,12 @@ Private Sub HandleSendSkills()
 '28/04/2015: D'Artagnan - Read both natural and assigned skills.
 '***************************************************
 
-  
-    If incomingData.length < 1 + NUMSKILLS * 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim I As Long
 
     For I = 1 To NUMSKILLS
-        UserSkills(I).Natural = incomingData.ReadByte()
-        UserSkills(I).Assigned = incomingData.ReadByte()
-        PorcentajeSkills(I) = incomingData.ReadByte()
+        UserSkills(I).Natural = Reader.ReadInt8()
+        UserSkills(I).Assigned = Reader.ReadInt8()
+        PorcentajeSkills(I) = Reader.ReadInt8()
     Next I
     
     If OrigenSkills = eOrigenSkills.ieAsignacion Then
@@ -4780,25 +4000,11 @@ Private Sub HandleTrainerCreatureList()
 '***************************************************
 
 
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim creatures() As String
     Dim I As Long
     
-    creatures = Split(buffer.ReadASCIIString(), SEPARATOR)
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    creatures = Split(Reader.ReadUTF8(), SEPARATOR)
+
     For I = 0 To UBound(creatures())
         Call frmEntrenador.lstCriaturas.AddItem(creatures(I))
     Next I
@@ -4816,28 +4022,15 @@ Private Sub HandleGuildNews()
 '11/19/09: Pato - Is optional show the frmGuildNews form
 '***************************************************
 
-
-    If incomingData.length < 7 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim guildList() As String
     Dim I As Long
     Dim sTemp As String
     
     'Get news' string
-    frmGuildNews.news = buffer.ReadASCIIString()
+    frmGuildNews.news = Reader.ReadUTF8()
     
     'Get Enemy guilds list
-    guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
+    guildList = Split(Reader.ReadUTF8(), SEPARATOR)
     
     For I = 0 To UBound(guildList)
         sTemp = frmGuildNews.txtClanesGuerra.text
@@ -4845,10 +4038,8 @@ Private Sub HandleGuildNews()
     Next I
     
     'Get Allied guilds list
-    guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    guildList = Split(Reader.ReadUTF8(), SEPARATOR)
+
     For I = 0 To UBound(guildList)
         sTemp = frmGuildNews.txtClanesAliados.text
         frmGuildNews.txtClanesAliados.text = sTemp & guildList(I) & vbCrLf
@@ -4868,23 +4059,7 @@ Private Sub HandleOfferDetails()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    Call frmUserRequest.recievePeticion(buffer.ReadASCIIString())
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
+    Call frmUserRequest.recievePeticion(Reader.ReadUTF8())
 
 End Sub
 
@@ -4898,23 +4073,10 @@ Private Sub HandleAlianceProposalsList()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim vsGuildList() As String
     Dim I As Long
     
-    vsGuildList = Split(buffer.ReadASCIIString(), SEPARATOR)
+    vsGuildList = Split(Reader.ReadUTF8(), SEPARATOR)
     
     Call frmPeaceProp.lista.Clear
     For I = 0 To UBound(vsGuildList())
@@ -4923,9 +4085,6 @@ Private Sub HandleAlianceProposalsList()
     
     frmPeaceProp.ProposalType = TIPO_PROPUESTA.ALIANZA
     Call frmPeaceProp.Show(vbModeless, frmMain)
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -4940,25 +4099,11 @@ Private Sub HandlePeaceProposalsList()
 '***************************************************
 
 
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim guildList() As String
     Dim I As Long
     
-    guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    guildList = Split(Reader.ReadUTF8(), SEPARATOR)
+
     Call frmPeaceProp.lista.Clear
     For I = 0 To UBound(guildList())
         Call frmPeaceProp.lista.AddItem(guildList(I))
@@ -4980,19 +4125,6 @@ Private Sub HandleCharacterInfo()
 '
 '***************************************************
 
-
-    If incomingData.length < 39 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     With frmCharInfo
         If .frmType = CharInfoFrmType.frmMembers Then
             .imgRechazar.Visible = False
@@ -5006,36 +4138,36 @@ Private Sub HandleCharacterInfo()
             .imgPeticion.Visible = True
         End If
         
-        .Nombre.Caption = buffer.ReadASCIIString()
-        .Raza.Caption = ListaRazas(buffer.ReadByte())
-        .Clase.Caption = ListaClases(buffer.ReadByte())
+        .Nombre.Caption = Reader.ReadUTF8()
+        .Raza.Caption = ListaRazas(Reader.ReadInt8())
+        .Clase.Caption = ListaClases(Reader.ReadInt8())
         
-        If buffer.ReadByte() = 1 Then
+        If Reader.ReadInt8() = 1 Then
             .Genero.Caption = "Hombre"
         Else
             .Genero.Caption = "Mujer"
         End If
         
-        .Nivel.Caption = buffer.ReadByte()
-        .Oro.Caption = buffer.ReadLong()
-        .Banco.Caption = buffer.ReadLong()
+        .Nivel.Caption = Reader.ReadInt8()
+        .Oro.Caption = Reader.ReadInt32()
+        .Banco.Caption = Reader.ReadInt32()
         
         Dim reputation As Long
-        reputation = buffer.ReadLong()
+        reputation = Reader.ReadInt32()
         
         .reputacion.Caption = reputation
         
-        .txtPeticiones.text = buffer.ReadASCIIString()
-        .guildactual.Caption = buffer.ReadASCIIString()
-        .txtMiembro.text = buffer.ReadASCIIString()
-        .txtPeticiones.text = Replace(Replace(buffer.ReadASCIIString(), ",", vbCrLf), " ", vbNullString)
+        .txtPeticiones.text = Reader.ReadUTF8()
+        .guildactual.Caption = Reader.ReadUTF8()
+        .txtMiembro.text = Reader.ReadUTF8()
+        .txtPeticiones.text = Replace(Replace(Reader.ReadUTF8(), ",", vbCrLf), " ", vbNullString)
         'thesword: txtPeticiones se esta cargando dos veces porque habia una lista para cargar con el historico de las peticiones pero nunca se uso
         
         Dim armada As Boolean
         Dim Caos As Boolean
         
-        armada = buffer.ReadBoolean()
-        Caos = buffer.ReadBoolean()
+        armada = Reader.ReadBool()
+        Caos = Reader.ReadBool()
         
         If armada Then
             .ejercito.Caption = "Armada Real"
@@ -5043,8 +4175,8 @@ Private Sub HandleCharacterInfo()
             .ejercito.Caption = "Legión Oscura"
         End If
         
-        .Ciudadanos.Caption = CStr(buffer.ReadLong())
-        .criminales.Caption = CStr(buffer.ReadLong())
+        .Ciudadanos.Caption = CStr(Reader.ReadInt32())
+        .criminales.Caption = CStr(Reader.ReadInt32())
         
         If reputation > 0 Then
             .status.Caption = " Ciudadano"
@@ -5055,10 +4187,8 @@ Private Sub HandleCharacterInfo()
         End If
         
         ' Player Points
-        .lblPuntosJugador.Caption = CStr(buffer.ReadLong())
-        
-        Call incomingData.CopyBuffer(buffer)
-        
+        .lblPuntosJugador.Caption = CStr(Reader.ReadInt32())
+  
         Call .Show(vbModeless, frmMain)
     End With
 
@@ -5074,19 +4204,6 @@ Private Sub HandleGuildLeaderInfo()
 '
 '***************************************************
 
-
-    If incomingData.length < 9 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim I As Long
     Dim List() As String
     Dim guildListString As String
@@ -5097,10 +4214,10 @@ Private Sub HandleGuildLeaderInfo()
     With frmGuildLeader
         
         'Get list of existing guilds
-        guildListString = buffer.ReadASCIIString()
-        guildMembersString = buffer.ReadASCIIString()
-        guildNews = buffer.ReadASCIIString()
-        applicantRequestList = buffer.ReadASCIIString()
+        guildListString = Reader.ReadUTF8()
+        guildMembersString = Reader.ReadUTF8()
+        guildNews = Reader.ReadUTF8()
+        applicantRequestList = Reader.ReadUTF8()
         
         'Empty the list
         Call .guildslist.Clear
@@ -5127,9 +4244,7 @@ Private Sub HandleGuildLeaderInfo()
         
         'Get list of join requests
         List = Split(applicantRequestList, SEPARATOR)
-        
-        Call incomingData.CopyBuffer(buffer)
-        
+
         'Empty the list
         Call .solicitudes.Clear
         
@@ -5152,57 +4267,41 @@ Private Sub HandleGuildDetails()
 '
 '***************************************************
 
-
-    If incomingData.length < 26 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     With frmGuildBrief
         .imgDeclararGuerra.Visible = .EsLeader
         .imgOfrecerAlianza.Visible = .EsLeader
         .imgOfrecerPaz.Visible = .EsLeader
         
-        .Nombre.Caption = buffer.ReadASCIIString()
-        .fundador.Caption = buffer.ReadASCIIString()
-        .creacion.Caption = buffer.ReadASCIIString()
-        .lider.Caption = buffer.ReadASCIIString()
-        .web.Caption = buffer.ReadASCIIString()
-        .Miembros.Caption = buffer.ReadASCIIString()
+        .Nombre.Caption = Reader.ReadUTF8()
+        .fundador.Caption = Reader.ReadUTF8()
+        .creacion.Caption = Reader.ReadUTF8()
+        .lider.Caption = Reader.ReadUTF8()
+        .web.Caption = Reader.ReadUTF8()
+        .Miembros.Caption = Reader.ReadUTF8()
         
-        If buffer.ReadBoolean() Then
+        If Reader.ReadBool() Then
             .eleccion.Caption = "ABIERTAS"
         Else
             .eleccion.Caption = "CERRADAS"
         End If
         
-        .lblAlineacion.Caption = buffer.ReadASCIIString()
-        .Enemigos.Caption = buffer.ReadInteger()
-        .Aliados.Caption = buffer.ReadInteger()
-        .antifaccion.Caption = buffer.ReadASCIIString()
+        .lblAlineacion.Caption = Reader.ReadUTF8()
+        .Enemigos.Caption = Reader.ReadInt16()
+        .Aliados.Caption = Reader.ReadInt16()
+        .antifaccion.Caption = Reader.ReadUTF8()
         
         Dim codexStr() As String
         Dim I As Long
         
-        codexStr = Split(buffer.ReadASCIIString(), SEPARATOR)
+        codexStr = Split(Reader.ReadUTF8(), SEPARATOR)
         
         For I = 0 To 7
             .Codex(I).Caption = codexStr(I)
         Next I
         
-        .Desc.text = buffer.ReadASCIIString()
+        .Desc.text = Reader.ReadUTF8()
     End With
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-    
+
     frmGuildBrief.Show vbModeless, frmMain
     
 End Sub
@@ -5216,11 +4315,7 @@ Private Sub HandleShowGuildAlign()
 'Last Modification: 14/12/2009
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     frmEligeAlineacion.Show vbModeless, frmMain
 
 End Sub
@@ -5234,11 +4329,7 @@ Private Sub HandleShowGuildFundationForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     CreandoClan = True
     frmGuildFoundation.Show , frmMain
 
@@ -5253,11 +4344,7 @@ Private Sub HandleParalizeOK()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     UserParalizado = Not UserParalizado
 
 End Sub
@@ -5272,24 +4359,8 @@ Private Sub HandleShowUserRequest()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    Call frmUserRequest.recievePeticion(buffer.ReadASCIIString())
+    Call frmUserRequest.recievePeticion(Reader.ReadUTF8())
     Call frmUserRequest.Show(vbModeless, frmMain)
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -5302,11 +4373,7 @@ Private Sub HandleTradeOK()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     If frmComerciar.Visible Then
         Dim I As Long
         
@@ -5355,11 +4422,7 @@ Private Sub HandleBankOK()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     Dim I As Long
     
     If frmBancoObj.Visible Then
@@ -5395,26 +4458,17 @@ Private Sub HandleChangeUserTradeSlot()
 '
 '***************************************************
 
-  
-    If incomingData.length < 9 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-        
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim OfferSlot As Byte
-    OfferSlot = incomingData.ReadByte
+    OfferSlot = Reader.ReadInt8
     
     Dim ObjIndex As Integer
-    ObjIndex = incomingData.ReadInteger
+    ObjIndex = Reader.ReadInt16
     
     Dim Amount As Long
-    Amount = incomingData.ReadLong
+    Amount = Reader.ReadInt32
     
     Dim canUse As Boolean
-    canUse = incomingData.ReadBoolean
+    canUse = Reader.ReadBool
     
     Dim tempInventory As clsGraphicalInventory
     If OfferSlot = GOLD_OFFER_SLOT Then
@@ -5453,17 +4507,8 @@ Private Sub HandleSendNight()
 '
 '***************************************************
 
-  
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
     Dim tBool As Boolean 'CHECK, este handle no hace nada con lo que recibe.. porque, ehmm.. no hay noche?.. o si?
-    tBool = incomingData.ReadBoolean()
+    tBool = Reader.ReadBool()
 
 End Sub
 
@@ -5476,31 +4521,16 @@ Private Sub HandleSpawnList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
 
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim creatureList() As String
     Dim I As Long
     
-    creatureList = Split(buffer.ReadASCIIString(), SEPARATOR)
+    creatureList = Split(Reader.ReadUTF8(), SEPARATOR)
     
     For I = 0 To UBound(creatureList())
         Call frmSpawnList.lstCriaturas.AddItem(creatureList(I))
     Next I
     frmSpawnList.Show , frmMain
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -5514,32 +4544,16 @@ Private Sub HandleShowSOSForm()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim sosList() As String
     Dim I As Long
     
-    sosList = Split(buffer.ReadASCIIString(), SEPARATOR)
+    sosList = Split(Reader.ReadUTF8(), SEPARATOR)
     
     For I = 0 To UBound(sosList())
         Call frmMSG.List1.AddItem(sosList(I))
     Next I
     
     frmMSG.Show , frmMain
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -5553,26 +4567,11 @@ Private Sub HandleShowDenounces()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim DenounceList() As String
     Dim DenounceIndex As Long
     
-    DenounceList = Split(buffer.ReadASCIIString(), SEPARATOR)
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    DenounceList = Split(Reader.ReadUTF8(), SEPARATOR)
+
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
         For DenounceIndex = 0 To UBound(DenounceList())
             Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.Info)
@@ -5592,31 +4591,16 @@ Private Sub HandleShowPartyForm()
 '***************************************************
 
 
-    If incomingData.length < 8 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
     
     Dim MembersStr As String
     Dim TotalExp As Long
     Dim members() As String
     Dim I As Long
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    
-    EsPartyLeader = CBool(buffer.ReadByte())
-    MembersStr = buffer.ReadASCIIString()
-    TotalExp = buffer.ReadLong
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-       
+
+    EsPartyLeader = CBool(Reader.ReadInt8())
+    MembersStr = Reader.ReadUTF8()
+    TotalExp = Reader.ReadInt32
+
     members = Split(MembersStr, SEPARATOR)
     
     frmParty.lstMembers.Clear
@@ -5643,24 +4627,9 @@ Private Sub HandleShowMOTDEditionForm()
 '
 '*************************************Su**************
 
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    frmCambiaMotd.txtMotd.text = buffer.ReadASCIIString()
+    frmCambiaMotd.txtMotd.text = Reader.ReadUTF8()
     frmCambiaMotd.Show , frmMain
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-    
+
 End Sub
 
 ''
@@ -5672,11 +4641,7 @@ Private Sub HandleShowGMPanelForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     frmPanelGm.Show vbModeless, frmMain
 
 End Sub
@@ -5691,22 +4656,10 @@ Private Sub HandleUserNameList()
 '
 '***************************************************
 
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim userList() As String
     Dim I As Long
     
-    userList = Split(buffer.ReadASCIIString(), SEPARATOR)
+    userList = Split(Reader.ReadUTF8(), SEPARATOR)
     
     If frmPanelGm.Visible Then
         frmPanelGm.cboListaUsus.Clear
@@ -5715,9 +4668,6 @@ Private Sub HandleUserNameList()
         Next I
         If frmPanelGm.cboListaUsus.ListCount > 0 Then frmPanelGm.cboListaUsus.ListIndex = 0
     End If
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -5731,9 +4681,6 @@ Private Sub HandlePong()
 '
 '***************************************************
 
-  
-    Call incomingData.ReadByte
-    
     Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.Info)
     
     pingTime = 0
@@ -5750,24 +4697,9 @@ Private Sub HandleGuildMemberInfo()
 '
 '***************************************************
 
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
-    GuildMembers = Split(buffer.ReadASCIIString(), SEPARATOR)
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-    
+    GuildNames = Split(Reader.ReadUTF8(), SEPARATOR)
+    GuildMembers = Split(Reader.ReadUTF8(), SEPARATOR)
+
     With frmGuildMember
         'Clear guild's list
         .lstClanes.Clear
@@ -5802,28 +4734,14 @@ Private Sub HandleUpdateTagAndStatus()
 '
 '***************************************************
 
-    If incomingData.length < 6 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim CharIndex As Integer
     Dim NickColor As Byte
     Dim UserTag As String
     
-    CharIndex = buffer.ReadInteger()
-    NickColor = buffer.ReadByte()
-    UserTag = buffer.ReadASCIIString()
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    CharIndex = Reader.ReadInt16()
+    NickColor = Reader.ReadInt8()
+    UserTag = Reader.ReadUTF8()
+
     'Update char status adn tag!
     With charlist(CharIndex)
         If (NickColor And eNickColor.ieCriminal) <> 0 Then
@@ -5841,26 +4759,17 @@ End Sub
 
 Private Sub HandleShowQuestProgress()
 
-  
-    If incomingData.length < 13 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Leemos el id del paquete
-    Call incomingData.ReadByte
-    
     Dim ciudaKilled As Integer
     Dim crimiKilled As Integer
     Dim armyKilled As Integer
     Dim caosKilled As Integer
     
-    UserActiveQuest = incomingData.ReadInteger
-    UserActiveStage = incomingData.ReadInteger
-    ciudaKilled = incomingData.ReadInteger
-    crimiKilled = incomingData.ReadInteger
-    armyKilled = incomingData.ReadInteger
-    caosKilled = incomingData.ReadInteger
+    UserActiveQuest = Reader.ReadInt16
+    UserActiveStage = Reader.ReadInt16
+    ciudaKilled = Reader.ReadInt16
+    crimiKilled = Reader.ReadInt16
+    armyKilled = Reader.ReadInt16
+    caosKilled = Reader.ReadInt16
     
     frmQuestActive.Show , frmMain
     MirandoPanelQuest = True
@@ -5875,18 +4784,10 @@ Private Sub HandleShowNpcQuestList()
 '25/01/2011: ZaMa - Sincronizo el paquete acorde a lo modficado en el server
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Leemos el id del paquete
-    Call incomingData.ReadByte
-    
+
     Dim IsQuestStarted As Boolean
     Dim NpcIndex As Integer
-    NpcIndex = incomingData.ReadInteger
+    NpcIndex = Reader.ReadInt16
     
     ReDim UserCompletedQuests(1 To 3)
     UserCompletedQuests(1) = 1
@@ -5907,21 +4808,11 @@ Private Sub HandleChangeQuestSlotInfo()
 '20/05/2012: ZaMa - Rewritten so tha client handles all dat's info
 '***************************************************
 
-  
-
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Leemos el id del paquete
-    Call incomingData.ReadByte
-'
     Dim QuestIndex As Integer
-    QuestIndex = incomingData.ReadInteger
+    QuestIndex = Reader.ReadInt16
 
     Dim StageSlot As Integer
-    StageSlot = incomingData.ReadByte
+    StageSlot = Reader.ReadInt8
 
     Dim sMain As String
     sMain = "QUEST" & QuestIndex
@@ -6018,32 +4909,23 @@ End Sub
 ''Last modified: 26/01/2011 by ZaMa
 ''Recibe y maneja el paquete UpdateStageSlotProgress del servidor.
 ''***************************************************
-'    If incomingData.length < 5 Then
-'        Err.Raise incomingData.NotEnoughDataErrCode
-'        Exit Sub
-'    End If
-'
 '    Dim ParamType As Byte
 '    Dim Param As Long
 '    Dim Index As Byte
 '    Dim NumStages As Integer
-'
-'    'Leemos el id del paquete
-'    Call incomingData.ReadByte
-'
 '    Dim QuestSlot As Byte
-'    QuestSlot = incomingData.ReadByte
+'    QuestSlot = Reader.ReadInt8
 '    NumStages = UBound(QuestList(QuestSlot).NumStages)
 '
 '    With QuestList(QuestSlot).Stages(NumStages)
 '
-'        ParamType = incomingData.ReadByte
-'        Param = incomingData.ReadLong
+'        ParamType = Reader.ReadInt8
+'        Param = Reader.ReadInt32
 '
 '        Select Case ParamType
 '
 '            Case eQuestUpdateInfo.ieNpCs
-'                Index = incomingData.ReadByte
+'                Index = Reader.ReadInt8
 '                .RequiredNpc(Index).Stat.Obtained = Param
 '
 '            Case eQuestUpdateInfo.ieCitizens
@@ -6082,15 +4964,9 @@ Private Sub HandleClearQuestSlot()
 ''Last modified: 26/01/2011 by ZaMa
 ''Recibe y maneja el paquete ClearQuestSlot del servidor.
 ''***************************************************
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
 
-    'Leemos el id del paquete
-    Call incomingData.ReadByte
     Dim QuestSlot As Byte
-    QuestSlot = incomingData.ReadByte
+    QuestSlot = Reader.ReadInt8
 
     'Call modQuests.ClearQuestSlot(QuestSlot)
 
@@ -6108,23 +4984,23 @@ End Sub
 ''Last modified: 29/01/2011 by ZaMa
 ''Recibe y maneja el paquete OpenQuestPanel del servidor.
 ''***************************************************
-'    If incomingData.length < 2 Then
-'        Err.Raise incomingData.NotEnoughDataErrCode
+'    If Reader.length < 2 Then
+'        Err.Raise Reader.NotEnoughDataErrCode
 '        Exit Sub
 '    End If
 '
 '    'Leemos el id del paquete
-'    With incomingData
-'        Call incomingData.ReadByte
+'    With Reader
+'        Call Reader.ReadInt8
 '
 '        Dim QuestSlot As Byte
-'        QuestSlot = incomingData.ReadByte
+'        QuestSlot = Reader.ReadInt8
 '
 '        While QuestSlot <> MAX_USER_QUESTS + 1
-'            QuestList(QuestSlot).Time.Obtained = incomingData.ReadLong
-'            QuestList(QuestSlot).Stages(QuestList(QuestSlot).NumStages).Time.Obtained = incomingData.ReadLong
+'            QuestList(QuestSlot).Time.Obtained = Reader.ReadInt32
+'            QuestList(QuestSlot).Stages(QuestList(QuestSlot).NumStages).Time.Obtained = Reader.ReadInt32
 '
-'            QuestSlot = incomingData.ReadByte
+'            QuestSlot = Reader.ReadInt8
 '        Wend
 '
 '    End With
@@ -6160,32 +5036,17 @@ Private Sub HandleRecordList()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
 
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim NumRecords As Byte
     Dim I As Long
     
-    NumRecords = buffer.ReadByte
+    NumRecords = Reader.ReadInt8
     
     'Se limpia el ListBox y se agregan los usuarios
     frmPanelGm.lstUsers.Clear
     For I = 1 To NumRecords
-        frmPanelGm.lstUsers.AddItem buffer.ReadASCIIString
+        frmPanelGm.lstUsers.AddItem Reader.ReadUTF8
     Next I
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -6198,26 +5059,15 @@ Private Sub HandleRecordDetails()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.length < 12 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
 
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Dim tmpStr As String
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-       
+
     With frmPanelGm
-        .txtCreador.text = buffer.ReadASCIIString
-        .txtDescrip.text = buffer.ReadASCIIString
+        .txtCreador.text = Reader.ReadUTF8
+        .txtDescrip.text = Reader.ReadUTF8
         
         'Status del pj
-        If buffer.ReadBoolean Then
+        If Reader.ReadBool Then
             .lblEstado.ForeColor = vbGreen
             .lblEstado.Caption = "ONLINE"
         Else
@@ -6226,7 +5076,7 @@ Private Sub HandleRecordDetails()
         End If
         
         'IP del personaje
-        tmpStr = buffer.ReadASCIIString
+        tmpStr = Reader.ReadUTF8
         If LenB(tmpStr) Then
             .txtIP.text = tmpStr
         Else
@@ -6234,7 +5084,7 @@ Private Sub HandleRecordDetails()
         End If
         
         'Tiempo online
-        tmpStr = buffer.ReadASCIIString
+        tmpStr = Reader.ReadUTF8
         If LenB(tmpStr) Then
             .txtTimeOn.text = tmpStr
         Else
@@ -6242,16 +5092,13 @@ Private Sub HandleRecordDetails()
         End If
         
         'Observaciones
-        tmpStr = buffer.ReadASCIIString
+        tmpStr = Reader.ReadUTF8
         If LenB(tmpStr) Then
             .txtObs.text = tmpStr
         Else
             .txtObs.text = "Sin observaciones"
         End If
     End With
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -6268,15 +5115,8 @@ Private Sub HandleShowMenu()
 
     
     ' [WGL -> TODO] REMOVE THIS PACKET PLEASE
-    
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    incomingData.ReadByte
+
+    Reader.ReadInt8
 
 End Sub
 
@@ -6289,10 +5129,7 @@ Private Sub HandleStrDextRunningOut()
 'Last Modification: 01/12/2014
 '01/12/2014: D'Artagnan - Text changed.
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
     Call ShowConsoleMsg("¡Tus atributos están próximos a regresar a su estado original!", 255, 130, 170, True)
     frmMain.tmrBlink.Enabled = True
 
@@ -6307,20 +5144,11 @@ Private Sub HandleCharacterAttackMovement()
 'Last Modification: 24/05/2010
 '
 '***************************************************
-'Check if the packet is complete
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
 Dim CharIndex As Integer
 
-    With incomingData
-        'Remove packet ID
-        Call .ReadByte
-        
-        CharIndex = .ReadInteger
+
+        CharIndex = Reader.ReadInt16
         
         With charlist(CharIndex)
             Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, , False)
@@ -6328,7 +5156,6 @@ Dim CharIndex As Integer
             .UsandoArma = True
         End With
         
-    End With
 
 End Sub
 
@@ -6341,27 +5168,12 @@ Private Sub HandleTournamentCompetitorList()
 'Last Modification: 07/06/2012
 '
 '***************************************************
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
 
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    Tournament.CompetitorsList = Split(buffer.ReadASCIIString(), SEPARATOR)
+    Tournament.CompetitorsList = Split(Reader.ReadUTF8(), SEPARATOR)
     
     ' Update list
     frmTournament.Load_lstCompetitors
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-    
+
 End Sub
 
 ''
@@ -6374,62 +5186,52 @@ Private Sub HandleTournamentConfig()
 '
 '***************************************************
 
-  
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim lTemp As Long
     With Tournament
         ' General
-        .MinLevel = buffer.ReadByte
-        .MaxLevel = buffer.ReadByte
-        .MaxCompetitors = buffer.ReadByte
-        .NumRoundsToWin = buffer.ReadByte
-        .RequiredGold = buffer.ReadLong
-        .KillAfterLoose = buffer.ReadByte
+        .MinLevel = Reader.ReadInt8
+        .MaxLevel = Reader.ReadInt8
+        .MaxCompetitors = Reader.ReadInt8
+        .NumRoundsToWin = Reader.ReadInt8
+        .RequiredGold = Reader.ReadInt32
+        .KillAfterLoose = Reader.ReadInt8
         
         ' Classes
-        .NumPermitedClass = buffer.ReadByte
+        .NumPermitedClass = Reader.ReadInt8
         
         If .NumPermitedClass <> 0 Then ReDim .PermitedClass(1 To .NumPermitedClass)
         For lTemp = 1 To .NumPermitedClass
-            .PermitedClass(lTemp) = buffer.ReadByte
+            .PermitedClass(lTemp) = Reader.ReadInt8
         Next lTemp
         
         ' Items
-        .NumForbiddenItems = buffer.ReadByte
+        .NumForbiddenItems = Reader.ReadInt8
         
         If .NumForbiddenItems <> 0 Then ReDim .ForbiddenItem(1 To .NumForbiddenItems)
         For lTemp = 1 To .NumForbiddenItems
-            .ForbiddenItem(lTemp) = buffer.ReadInteger
+            .ForbiddenItem(lTemp) = Reader.ReadInt16
         Next lTemp
     
         ' Maps
-        .WaitingMap.Map = buffer.ReadInteger
-        .WaitingMap.X = buffer.ReadByte
-        .WaitingMap.Y = buffer.ReadByte
+        .WaitingMap.Map = Reader.ReadInt16
+        .WaitingMap.X = Reader.ReadInt8
+        .WaitingMap.Y = Reader.ReadInt8
         
-        .FinalMap.Map = buffer.ReadInteger
-        .FinalMap.X = buffer.ReadByte
-        .FinalMap.Y = buffer.ReadByte
+        .FinalMap.Map = Reader.ReadInt16
+        .FinalMap.X = Reader.ReadInt8
+        .FinalMap.Y = Reader.ReadInt8
         
         For lTemp = 1 To MAX_ARENAS
-            .Arenas(lTemp).Map = buffer.ReadInteger
+            .Arenas(lTemp).Map = Reader.ReadInt16
             
-            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
-            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos1.X = Reader.ReadInt8
+            .Arenas(lTemp).UserPos1.X = Reader.ReadInt8
             
-            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
-            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos2.X = Reader.ReadInt8
+            .Arenas(lTemp).UserPos2.X = Reader.ReadInt8
         Next lTemp
     End With
-    
-    Call incomingData.CopyBuffer(buffer)
+
     ' Update screen
     frmTournament.UpdateConfig
 
@@ -6440,35 +5242,30 @@ Private Sub HandleAccountPersonaje()
     '
     ' @ Agrega un personaje.
      
-    Dim buffer      As New clsByteQueue
+
     Dim i_Slot      As Byte
     Dim temp_Data   As modAccount.tAccChars
-    
-    
-    
-    Call buffer.CopyBuffer(incomingData)
-     
+
     With temp_Data
-        Call buffer.ReadByte
-        
+
         'Cargo el slot.
-        i_Slot = buffer.ReadByte()
+        i_Slot = Reader.ReadInt8()
         
         'Busco el nombre.
-        .Char_Name = buffer.ReadASCIIString()
+        .Char_Name = Reader.ReadUTF8()
         
-        .Char_Map_Name = buffer.ReadASCIIString()
-        .Char_Muerto = buffer.ReadBoolean()
-        .bSailing = buffer.ReadBoolean()
-        .Char_Nivel = buffer.ReadByte()
+        .Char_Map_Name = Reader.ReadUTF8()
+        .Char_Muerto = Reader.ReadBool()
+        .bSailing = Reader.ReadBool()
+        .Char_Nivel = Reader.ReadInt8()
         
         'Cargo los datos del char.
         With .Char_Character
-            .Body = buffer.ReadInteger()
-            .Head = buffer.ReadInteger()
-            .Arma = buffer.ReadInteger()
-            .Escudo = buffer.ReadInteger()
-            .Casco = buffer.ReadInteger()
+            .Body = Reader.ReadInt16()
+            .Head = Reader.ReadInt16()
+            .Arma = Reader.ReadInt16()
+            .Escudo = Reader.ReadInt16()
+            .Casco = Reader.ReadInt16()
         End With
         
         If .Char_Name <> vbNullString Then
@@ -6482,9 +5279,7 @@ Private Sub HandleAccountPersonaje()
         End If
         
     End With
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+
 End Sub
 
 Private Sub HandleAccountRemoveChar()
@@ -6496,18 +5291,8 @@ Private Sub HandleAccountRemoveChar()
 '***************************************************
 'Check if the packet is complete
 
-  
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    With incomingData
-        ' Remove packet ID.
-        Call .ReadByte
-        ' Read char slot and remove it.
-        Call AccountRemoveCharacter(.ReadByte())
-    End With
-      
+        Call AccountRemoveCharacter(Reader.ReadInt8())
+
     If (frmAccount.Visible) Then frmAccount.Refresh
 
 End Sub
@@ -6516,7 +5301,6 @@ Private Sub HandleAccountShow()
 '
 ' @ Muestra la cuenta.
 '
-    Call incomingData.ReadByte
 
     ' Logging in account.
     If frmAccountCreate.Visible Then
@@ -6533,31 +5317,15 @@ Private Sub HandleAccountShow()
     'frmAccount.cmdLog.Enabled = CBool(Acc_Data.Acc_Char_Selected)
     frmAccount.Visible = True
     frmAccount.SetFocus
-    
-    frmMain.Winsock1.Close
-    
+
 End Sub
  
 Private Sub HandleAccountQuestion()
 
     ' TODO: Nightw - I think this function can be removed. I'll leave it there just for now.
 
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
- 
-    Dim buffer As New clsByteQueue
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-     
-    'Remove packetID
-    buffer.ReadByte
-     
     'Guarda la pregunta.
-    buffer.ReadASCIIString
-
-    Call incomingData.CopyBuffer(buffer)
+    Reader.ReadUTF8
 
 End Sub
 
@@ -6568,34 +5336,22 @@ Private Sub HandleGetPunishmentTypeList()
     Dim amountOfRules As Integer
     
     Dim I As Integer, J As Integer
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-  
-    
-    With buffer
-        'Remove the packet id
-        Call .ReadByte
-        frmPunishmentAdm.punishmentType = .ReadByte()
-        frmPunishmentAdm.userToPunish = .ReadASCIIString()
+
+        frmPunishmentAdm.punishmentType = Reader.ReadInt8()
+        frmPunishmentAdm.userToPunish = Reader.ReadUTF8()
         
         'Get the amount of punishment types
-        amountOfTypes = .ReadInteger
+        amountOfTypes = Reader.ReadInt16
                 
         ReDim ModPunishments.punishmentList(amountOfTypes)
         
         For I = 0 To amountOfTypes
-            ModPunishments.punishmentList(I).ID = .ReadInteger()
-            ModPunishments.punishmentList(I).Name = .ReadASCIIString()
+            ModPunishments.punishmentList(I).ID = Reader.ReadInt16()
+            ModPunishments.punishmentList(I).Name = Reader.ReadUTF8()
             ModPunishments.punishmentList(I).BaseType = frmPunishmentAdm.punishmentType
         Next I
-        
-        Call incomingData.CopyBuffer(buffer)
-        
+
         frmPunishmentAdm.Show
-        
-    End With
 
 End Sub
 
@@ -6603,7 +5359,6 @@ End Sub
 Private Sub HandleShowLoginScreen()
 
   
-    Call incomingData.ReadByte
     frmConnect.Show
     
 
@@ -6620,19 +5375,9 @@ Private Sub HandleCloseForm()
   
     Dim sFormName As String
     Dim frmForm As Form
-    Dim buffer As New clsByteQueue
- 
-'Copia el buffer.
-Call buffer.CopyBuffer(incomingData)
-  
-    With buffer
-        ' Remove packet ID.
-        Call .ReadByte
-        
-        sFormName = .ReadASCIIString()
-        
-        Call incomingData.CopyBuffer(buffer)
-        
+
+        sFormName = Reader.ReadUTF8()
+
         ' Find target.
         For Each frmForm In Forms
             If frmForm.Name = sFormName Then
@@ -6645,7 +5390,6 @@ Call buffer.CopyBuffer(incomingData)
         If sFormName = "frmAccount" Then
             frmConnect.Visible = True
         End If
-    End With
 
 End Sub
 
@@ -6654,44 +5398,29 @@ Private Sub HandleEnableBerserker()
 
   
     ' [WGL -> TODO] Remove this packet PLEASE!!!!
-    
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
 
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    incomingData.ReadBoolean
+    Reader.ReadBool
 
 End Sub
 
 
 Private Sub HandleStartLightTransition()
 
-  
-    If incomingData.length < 12 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
+
     Dim endR As Byte
     Dim endG As Byte
     Dim endB As Byte
     Dim duration As Long
     Dim currentServerTick As Long
     Dim fromTick As Long
+
+    endR = Reader.ReadInt8
+    endG = Reader.ReadInt8
+    endB = Reader.ReadInt8
     
-    Call incomingData.ReadByte
-    
-    endR = incomingData.ReadByte
-    endG = incomingData.ReadByte
-    endB = incomingData.ReadByte
-    
-    duration = incomingData.ReadLong
-    fromTick = incomingData.ReadLong
-    'currentServerTick = incomingData.ReadLong
+    duration = Reader.ReadInt32
+    fromTick = Reader.ReadInt32
+    'currentServerTick = Reader.ReadInt32
     
     ' Get the current light
     'currentLight = DayLightAnimation.GetColor
@@ -6715,18 +5444,6 @@ End Sub
 
 Private Sub HandleMensajeDuelo()
 
-
-    If incomingData.length < 9 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-    
-    Call buffer.ReadByte
-    
     Dim Mode As Byte
     Dim MyTeam(1 To 3) As String
     Dim EnemyTeam(1 To 4) As String
@@ -6735,24 +5452,24 @@ Private Sub HandleMensajeDuelo()
     Dim Bet As Long
     Dim TeamMate As Boolean
 
-    Mode = buffer.ReadByte
+    Mode = Reader.ReadInt8
     Select Case Mode
         Case 0 'vs1
-            EnemyTeam(1) = buffer.ReadASCIIString
+            EnemyTeam(1) = Reader.ReadUTF8
             
-            Bet = buffer.ReadLong
-            Drop = buffer.ReadBoolean
+            Bet = Reader.ReadInt32
+            Drop = Reader.ReadBool
 
             Call AddtoRichTextBox(frmMain.RecTxt(0), EnemyTeam(1) & " te ha desafio a un duelo por " & Bet & " monedas de oro", 65, 190, 156, 1, 0)
         Case 1 'vs2
-            MyTeam(1) = buffer.ReadASCIIString
-            EnemyTeam(1) = buffer.ReadASCIIString
-            EnemyTeam(2) = buffer.ReadASCIIString
+            MyTeam(1) = Reader.ReadUTF8
+            EnemyTeam(1) = Reader.ReadUTF8
+            EnemyTeam(2) = Reader.ReadUTF8
             
-            Bet = buffer.ReadLong
-            Drop = buffer.ReadBoolean
-            Resucitar = buffer.ReadBoolean
-            TeamMate = buffer.ReadBoolean
+            Bet = Reader.ReadInt32
+            Drop = Reader.ReadBool
+            Resucitar = Reader.ReadBool
+            TeamMate = Reader.ReadBool
             
             If TeamMate Then
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MyTeam(1) & " te ha invitado a pelear con el en un duelo 2vs2 contra " & EnemyTeam(1) & " y " & EnemyTeam(2) & " por " & Bet & " monedas de oro", 65, 190, 156, 1, 0)
@@ -6760,16 +5477,16 @@ Private Sub HandleMensajeDuelo()
                 Call AddtoRichTextBox(frmMain.RecTxt(0), EnemyTeam(1) & " y " & EnemyTeam(2) & " los han desafiado a ti y a " & MyTeam(1) & " a un duelo 2vs2 por " & Bet & " monedas de oro", 65, 190, 156, 1, 0)
             End If
         Case 2 'vs3
-            MyTeam(1) = buffer.ReadASCIIString
-            MyTeam(2) = buffer.ReadASCIIString
-            EnemyTeam(1) = buffer.ReadASCIIString
-            EnemyTeam(2) = buffer.ReadASCIIString
-            EnemyTeam(3) = buffer.ReadASCIIString
+            MyTeam(1) = Reader.ReadUTF8
+            MyTeam(2) = Reader.ReadUTF8
+            EnemyTeam(1) = Reader.ReadUTF8
+            EnemyTeam(2) = Reader.ReadUTF8
+            EnemyTeam(3) = Reader.ReadUTF8
             
-            Bet = buffer.ReadLong
-            Drop = buffer.ReadBoolean
-            Resucitar = buffer.ReadBoolean
-            TeamMate = buffer.ReadBoolean
+            Bet = Reader.ReadInt32
+            Drop = Reader.ReadBool
+            Resucitar = Reader.ReadBool
+            TeamMate = Reader.ReadBool
             
             If TeamMate Then
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MyTeam(1) & " te ha invitado a pelear con el y con " & MyTeam(2) & " en un duelo 3vs3 contra " & EnemyTeam(1) & ", " & EnemyTeam(2) & " y " & EnemyTeam(3) & " por " & Bet & " monedas de oro", 65, 190, 156, 1, 0)
@@ -6777,18 +5494,18 @@ Private Sub HandleMensajeDuelo()
                 Call AddtoRichTextBox(frmMain.RecTxt(0), EnemyTeam(1) & ", " & EnemyTeam(2) & " y " & EnemyTeam(3) & " los han desafiado a ti, a " & MyTeam(1) & " y a " & MyTeam(2) & " a un duelo 3vs3 por " & Bet & " monedas de oro", 65, 190, 156, 1, 0)
             End If
         Case 3 'vs4
-            MyTeam(1) = buffer.ReadASCIIString
-            MyTeam(2) = buffer.ReadASCIIString
-            MyTeam(3) = buffer.ReadASCIIString
-            EnemyTeam(1) = buffer.ReadASCIIString
-            EnemyTeam(2) = buffer.ReadASCIIString
-            EnemyTeam(3) = buffer.ReadASCIIString
-            EnemyTeam(4) = buffer.ReadASCIIString
+            MyTeam(1) = Reader.ReadUTF8
+            MyTeam(2) = Reader.ReadUTF8
+            MyTeam(3) = Reader.ReadUTF8
+            EnemyTeam(1) = Reader.ReadUTF8
+            EnemyTeam(2) = Reader.ReadUTF8
+            EnemyTeam(3) = Reader.ReadUTF8
+            EnemyTeam(4) = Reader.ReadUTF8
             
-            Bet = buffer.ReadLong
-            Drop = buffer.ReadBoolean
-            Resucitar = buffer.ReadBoolean
-            TeamMate = buffer.ReadBoolean
+            Bet = Reader.ReadInt32
+            Drop = Reader.ReadBool
+            Resucitar = Reader.ReadBool
+            TeamMate = Reader.ReadBool
             
             If TeamMate Then
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MyTeam(1) & " te ha invitado a pelear con el, con " & MyTeam(2) & " y con " & MyTeam(3) & " en un duelo 4vs4 contra " & EnemyTeam(1) & ", " & EnemyTeam(2) & ", " & EnemyTeam(3) & " y " & EnemyTeam(4) & " por " & Bet & " monedas de oro", 65, 190, 156, 1, 0)
@@ -6797,9 +5514,7 @@ Private Sub HandleMensajeDuelo()
             End If
     End Select
     
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-    
+
     If Mode = 2 Or Mode = 3 Then
         If Drop Then
             Call AddtoRichTextBox(frmMain.RecTxt(0), " con drop, ", 255, 0, 0, 1, 0, 0)
@@ -6822,8 +5537,6 @@ End Sub
 
 Private Sub HandleRetar()
 
-  
-    Call incomingData.ReadByte
     frmDuelos.Show , frmMain
 
 End Sub
@@ -6835,10 +5548,6 @@ Private Sub HandleOkDueloPublico()
 ' Date      : 20/08/2016
 ' Purpose   : Abre la ventana de espera del duelo.
 '---------------------------------------------------------------------------------------
-    'Remove packet ID
-
-  
-    Call incomingData.ReadByte
 
     If frmEsperandoDuelo.Visible = False Then
         frmEsperandoDuelo.Show vbModeless, frmMain
@@ -6856,26 +5565,17 @@ Private Sub HandleAccBankChangeSlot()
 'Actualiza el slot de la boveda de cuenta.
 '***************************************************
 
-  
-    If incomingData.length < 7 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    ' Remove packet
-    Call incomingData.ReadByte
-    
     Dim slot As Byte
-    slot = incomingData.ReadByte()
+    slot = Reader.ReadInt8()
     
     Dim ObjIndex As Integer
-    ObjIndex = incomingData.ReadInteger()
+    ObjIndex = Reader.ReadInt16()
     
     Dim Amount As Integer
-    Amount = incomingData.ReadInteger()
+    Amount = Reader.ReadInt16()
     
     Dim canUse As Boolean
-    canUse = incomingData.ReadBoolean()
+    canUse = Reader.ReadBool()
     
     If slot = 0 Then
         ReDim AccBankInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
@@ -6917,14 +5617,11 @@ Private Sub HandleAccBankInit()
   
     Dim I As Long
     Dim AccBankGold As Long
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     Set AccBank(0) = New clsGraphicalInventory
     Set AccBank(1) = New clsGraphicalInventory
     
-    AccBankGold = incomingData.ReadLong
+    AccBankGold = Reader.ReadInt32
     Call AccBank(0).Initialize(frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, AccBank(1))
 
@@ -6965,18 +5662,8 @@ Private Sub HandleAccBankUpdateGold()
 'Last Modification: 21/08/06
 'Actualiza el oro de la boveda de cuenta
 '***************************************************
-    'Check packet is complete
-
-  
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    frmBancoAcc.lblUserGld.Caption = incomingData.ReadLong
+ 
+    frmBancoAcc.lblUserGld.Caption = Reader.ReadInt32
     If frmBancoAcc.Visible = False Then
         Unload frmBancoAcc
     End If
@@ -6989,11 +5676,7 @@ Private Sub HandleAccBankEnd()
 'Last Modification: 21/08/06
 'Termina la transaccion con la boveda de cuenta
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     Set AccBank(0) = Nothing
     Set AccBank(1) = Nothing
     
@@ -7010,11 +5693,7 @@ Private Sub HandleAccBankRequestPass()
 'Last Modification: 21/08/06
 'Solicita la contraseña de la boveda
 '***************************************************
-    'Remove packet ID
 
-  
-    Call incomingData.ReadByte
-    
     frmBancoAccPass.Show , frmMain
 
 End Sub
@@ -7032,19 +5711,11 @@ Private Sub HandleSendFriendChat()
     Dim Room As Byte
     Dim FriendIndex As Integer
     Dim chat As String
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    Room = buffer.ReadByte
-    FriendIndex = buffer.ReadInteger
-    chat = buffer.ReadASCIIString
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+
+    Room = Reader.ReadInt8
+    FriendIndex = Reader.ReadInt16
+    chat = Reader.ReadUTF8
+
     If Room > UBound(ChatRoom) Then
         Call WriteWrongChat(FriendIndex)
         Exit Sub
@@ -7074,20 +5745,11 @@ Private Sub HandleRemoveFriend()
 'Remueve al amigo de la lista.
 '***************************************************
 
-  
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
     Dim FriendIndex As Byte
     Dim FriendState As Byte
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    FriendIndex = incomingData.ReadByte
-    FriendState = incomingData.ReadByte
+
+    FriendIndex = Reader.ReadInt8
+    FriendState = Reader.ReadInt8
     
     If FriendIndex > 0 Then
         Call RemoverAmigo(FriendIndex, FriendState)
@@ -7101,22 +5763,12 @@ Private Sub HandleFriendRetires()
 'El amigo se retira de la sala
 '***************************************************
 
-  
-    
-    'Check if the packet is complete
-    If incomingData.length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
+
     Dim Room As Byte
     Dim FriendIndex As Integer
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    FriendIndex = incomingData.ReadInteger
-    Room = incomingData.ReadByte
+
+    FriendIndex = Reader.ReadInt16
+    Room = Reader.ReadInt8
     
     If Room > UBound(ChatRoom) Then
         Exit Sub
@@ -7152,18 +5804,11 @@ Private Sub HandleSendRoom()
     Dim FriendName() As String
     Dim RepeatedRoom As Boolean
     Dim I As Byte
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    OwnerIndex = buffer.ReadInteger
-    OwnerRoom = buffer.ReadByte
-    OwnerName = buffer.ReadASCIIString
-    FriendAmount = buffer.ReadByte
+
+    OwnerIndex = Reader.ReadInt16
+    OwnerRoom = Reader.ReadInt8
+    OwnerName = Reader.ReadUTF8
+    FriendAmount = Reader.ReadInt8
     
     If FriendAmount > 0 Then
         ReDim FriendIndex(1 To FriendAmount) As Integer
@@ -7171,22 +5816,19 @@ Private Sub HandleSendRoom()
         ReDim FriendName(1 To FriendAmount) As String
         
         For I = 1 To FriendAmount
-            FriendIndex(I) = buffer.ReadInteger
-            FriendRoom(I) = buffer.ReadByte
-            FriendName(I) = buffer.ReadASCIIString
+            FriendIndex(I) = Reader.ReadInt16
+            FriendRoom(I) = Reader.ReadInt8
+            FriendName(I) = Reader.ReadUTF8
             If FriendIndex(I) = UserIndex Then RepeatedRoom = True
         Next I
     Else
         Room = SingleChatIndex(OwnerName)
         
         If Room > 0 Then
-            Call incomingData.CopyBuffer(buffer)
             Exit Sub
         End If
     End If
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+
     If RepeatedRoom = True Then Exit Sub
     
     Room = NewChatRoom
@@ -7217,32 +5859,16 @@ Private Sub HandleFriendEnters()
 'Un usuario ingresa a la sala de chat.
 '***************************************************
 
-  
-    If incomingData.length < 7 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
     Dim Room As Byte
     Dim FriendIndex As Integer
     Dim FriendRoom As Byte
     Dim FriendName As String
 
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    Room = buffer.ReadByte
-    FriendIndex = buffer.ReadInteger
-    FriendRoom = buffer.ReadByte
-    FriendName = buffer.ReadASCIIString
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+    Room = Reader.ReadInt8
+    FriendIndex = Reader.ReadInt16
+    FriendRoom = Reader.ReadInt8
+    FriendName = Reader.ReadUTF8
+
     If Room > UBound(ChatRoom) Then
         Call WriteWrongChat(FriendIndex)
         Exit Sub
@@ -7266,26 +5892,15 @@ Private Sub HandleSendFriend()
 'Recibe el amigo para agregar a la lista.
 '***************************************************
 
-  
-Dim buffer As New clsByteQueue
- 
-'Copia el buffer.
-Call buffer.CopyBuffer(incomingData)
-  
-  
+
     Dim FriendIndex As Byte
     Dim FriendName As String
     Dim FriendState As Byte
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    FriendIndex = buffer.ReadByte
-    FriendName = buffer.ReadASCIIString
-    FriendState = buffer.ReadByte
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+
+    FriendIndex = Reader.ReadInt8
+    FriendName = Reader.ReadUTF8
+    FriendState = Reader.ReadInt8
+
     If FriendIndex > 0 Then
         Call AgregarAmigo(FriendIndex, FriendName, FriendState)
     End If
@@ -7300,21 +5915,13 @@ Private Sub HandleSendPetList()
 'Last Modification: 18/09/2016
 'Receive the list of pets tammed by the user
 '***************************************************
-     If incomingData.length < 7 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
 
     Dim I As Integer
-        
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
+
     HasPets = False
 
     For I = 1 To 3
-        PetList(I) = incomingData.ReadInteger
+        PetList(I) = Reader.ReadInt16
 
         If PetList(I) > 0 Then
             HasPets = True
@@ -7345,16 +5952,9 @@ Private Sub HandleSetOnlineFriend()
   
     Dim FriendIndex As Byte
     Dim Online As Boolean
-    
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    FriendIndex = incomingData.ReadByte
-    Online = incomingData.ReadBoolean
+
+    FriendIndex = Reader.ReadInt8
+    Online = Reader.ReadBool
 
     If FriendIndex > 0 And FriendIndex <= UBound(Amigos) Then
         Call SetOnlineStateFriend(FriendIndex, Online)
@@ -7374,21 +5974,11 @@ Private Sub HandleUpdateProfileName()
     Dim Name As String
     Dim MyFriendIndex As Byte
     Dim FriendUserIndex As Integer
-    
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-  
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    FriendIndex = buffer.ReadByte
-    Name = buffer.ReadASCIIString
-    FriendUserIndex = buffer.ReadInteger
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+
+    FriendIndex = Reader.ReadInt8
+    Name = Reader.ReadUTF8
+    FriendUserIndex = Reader.ReadInt16
+
     If FriendIndex = 0 Then 'Es mi nombre de perfil
         ProfileName = Name
         
@@ -7417,47 +6007,31 @@ Private Sub HandleBlacksmithUpgrades()
 '***************************************************
 
 
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim Count As Integer
     Dim MatCount As Integer
     Dim I As Long
     Dim J As Long
     Dim k As Long
     
-    Count = buffer.ReadInteger()
+    Count = Reader.ReadInt16()
     
     ReDim UpgradeHerrero(Count) As tItemsConstruibles
     
     For I = 1 To Count
         With UpgradeHerrero(I)
-            .StationRecipeIndex = buffer.ReadInteger()
-            .ObjIndex = buffer.ReadInteger()
+            .StationRecipeIndex = Reader.ReadInt16()
+            .ObjIndex = Reader.ReadInt16()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
-            MatCount = buffer.ReadInteger()
+            MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
-                .CraftItem(k).ObjIndex = buffer.ReadInteger()
-                .CraftItem(k).Amount = buffer.ReadInteger()
+                .CraftItem(k).ObjIndex = Reader.ReadInt16()
+                .CraftItem(k).Amount = Reader.ReadInt16()
             Next k
         End With
     Next I
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-    
+
 End Sub
 
 
@@ -7468,47 +6042,30 @@ Private Sub HandleCarpenterUpgrades()
 '
 '***************************************************
 
-
-    If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(incomingData)
-
-    
-    'Remove packet ID
-    Call buffer.ReadByte
-    
     Dim Count As Integer
     Dim MatCount As Integer
     Dim I As Long
     Dim J As Long
     Dim k As Long
     
-    Count = buffer.ReadInteger()
+    Count = Reader.ReadInt16()
     
     ReDim UpgradeCarpintero(Count) As tItemsConstruibles
     
     For I = 1 To Count
         With UpgradeCarpintero(I)
-            .StationRecipeIndex = buffer.ReadInteger()
-            .ObjIndex = buffer.ReadInteger()
+            .StationRecipeIndex = Reader.ReadInt16()
+            .ObjIndex = Reader.ReadInt16()
             .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
-            MatCount = buffer.ReadInteger()
+            MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
-                .CraftItem(k).ObjIndex = buffer.ReadInteger()
-                .CraftItem(k).Amount = buffer.ReadInteger()
+                .CraftItem(k).ObjIndex = Reader.ReadInt16()
+                .CraftItem(k).Amount = Reader.ReadInt16()
             Next k
         End With
     Next I
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
 
 End Sub
 
@@ -7524,21 +6081,11 @@ Private Sub HandleSendPetSelection()
     Dim Name As String
     Dim MyFriendIndex As Byte
     Dim FriendUserIndex As Integer
-    
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-  
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    FriendIndex = buffer.ReadByte
-    Name = buffer.ReadASCIIString
-    FriendUserIndex = buffer.ReadInteger
-    
-    Call incomingData.CopyBuffer(buffer)
-    
+
+    FriendIndex = Reader.ReadInt8
+    Name = Reader.ReadUTF8
+    FriendUserIndex = Reader.ReadInt16
+
     If FriendIndex = 0 Then 'Es mi nombre de perfil
         ProfileName = Name
         
@@ -7560,21 +6107,9 @@ Private Sub HandleSendPetSelection()
 End Sub
 
 Public Sub HandleSendSessionToken()
-    Dim buffer As New clsByteQueue
- 
-    'Copia el buffer.
-    Call buffer.CopyBuffer(incomingData)
-  
-    'Remove packet ID
-    Call buffer.ReadByte
-    
-    Acc_Data.Acc_Token = buffer.ReadASCIIString
-    
-    Call incomingData.CopyBuffer(buffer)
-    
-    Exit Sub
-    
-    
+
+    Acc_Data.Acc_Token = Reader.ReadUTF8
+
 End Sub
 
 
@@ -7591,29 +6126,25 @@ Public Sub WriteLoginExistingChar()
 '***************************************************
 On Error GoTo ErrHandler
   
-    
-    With outgoingData
-        Call .WriteByte(ClientPacketID.LoginExistingChar)
+    Call Writer.WriteInt8(ClientPacketID.LoginExistingChar)
         
-        If UserName <> uName Then UserName = UserName & vbNullChar & uName
-        Call .WriteASCIIString(UserName)
+    If UserName <> uName Then UserName = UserName & vbNullChar & uName
+    Call Writer.WriteUTF8(UserName)
+    Call Writer.WriteUTF8(UserPassword)
         
-        Call .WriteASCIIStringFixed(UserPassword)
-        
-        Call .WriteByte(App.Major)
-        Call .WriteByte(App.Minor)
-        Call .WriteByte(App.Revision)
+    Call Writer.WriteInt8(App.Major)
+    Call Writer.WriteInt8(App.Minor)
+    Call Writer.WriteInt8(App.Revision)
         
 #If SeguridadAlkon Then
-        Call .WriteASCIIStringFixed(MD5HushYo)
+    Call Writer.WriteUTF8(MD5HushYo)
 #End If
 
 #If SeguridadTesteo Then
-        Call .WriteASCIIString(getCode)
+    Call Writer.WriteUTF8(getCode)
 #End If
-    End With
-  
-  Exit Sub
+
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLoginExistingChar de Protocol.bas")
@@ -7631,37 +6162,33 @@ Public Sub WriteLoginNewChar()
 'Writes the "LoginNewChar" message to the outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-  
-    
-    With outgoingData
-        Call .WriteByte(ClientPacketID.LoginNewChar)
+
+        Call Writer.WriteInt8(ClientPacketID.LoginNewChar)
         
-        Call .WriteASCIIString(UserName)
+        Call Writer.WriteUTF8(UserName)
         
-        Call .WriteASCIIStringFixed(UserPassword)
+        Call Writer.WriteUTF8(UserPassword)
         
-        Call .WriteByte(App.Major)
-        Call .WriteByte(App.Minor)
-        Call .WriteByte(App.Revision)
+        Call Writer.WriteInt8(App.Major)
+        Call Writer.WriteInt8(App.Minor)
+        Call Writer.WriteInt8(App.Revision)
         
 #If SeguridadAlkon Then
-        Call .WriteASCIIStringFixed(MD5HushYo)
+        Call Writer.WriteUTF8(MD5HushYo)
 #End If
-        Call .WriteByte(UserRaza)
-        Call .WriteByte(UserSexo)
-        Call .WriteByte(UserClase)
-        Call .WriteInteger(UserHead)
+        Call Writer.WriteInt8(UserRaza)
+        Call Writer.WriteInt8(UserSexo)
+        Call Writer.WriteInt8(UserClase)
+        Call Writer.WriteInt16(UserHead)
         
-        Call .WriteASCIIString(UserEmail)
+        Call Writer.WriteUTF8(UserEmail)
         
-        Call .WriteByte(UserHogar)
+        Call Writer.WriteInt8(UserHogar)
         
 #If SeguridadTesteo Then
-        Call .WriteASCIIString(getCode)
+        Call Writer.WriteUTF8(getCode)
 #End If
 
-    End With
-  
   Exit Sub
   
 ErrHandler:
@@ -7682,12 +6209,10 @@ Public Sub WriteTalk(ByVal chat As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Talk)
+        Call Writer.WriteInt8(ClientPacketID.Talk)
         
-        Call .WriteASCIIString(chat)
-    End With
-  
+        Call Writer.WriteUTF8(chat)
+
   Exit Sub
   
 ErrHandler:
@@ -7708,12 +6233,10 @@ Public Sub WriteYell(ByVal chat As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Yell)
+        Call Writer.WriteInt8(ClientPacketID.Yell)
         
-        Call .WriteASCIIString(chat)
-    End With
-  
+        Call Writer.WriteUTF8(chat)
+
   Exit Sub
   
 ErrHandler:
@@ -7736,14 +6259,12 @@ Public Sub WriteWhisper(ByVal CharName As String, ByVal chat As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Whisper)
+        Call Writer.WriteInt8(ClientPacketID.Whisper)
         
-        Call .WriteASCIIString(CharName)
+        Call Writer.WriteUTF8(CharName)
         
-        Call .WriteASCIIString(chat)
-    End With
-  
+        Call Writer.WriteUTF8(chat)
+
   Exit Sub
   
 ErrHandler:
@@ -7764,12 +6285,10 @@ Public Sub WriteWalk(ByVal Heading As E_Heading)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Walk)
+        Call Writer.WriteInt8(ClientPacketID.Walk)
         
-        Call .WriteByte(Heading)
-    End With
-  
+        Call Writer.WriteInt8(Heading)
+
   Exit Sub
   
 ErrHandler:
@@ -7789,7 +6308,7 @@ Public Sub WriteRequestPositionUpdate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestPositionUpdate)
+    Call Writer.WriteInt8(ClientPacketID.RequestPositionUpdate)
   
   Exit Sub
   
@@ -7810,7 +6329,7 @@ Public Sub WriteAttack()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Attack)
+    Call Writer.WriteInt8(ClientPacketID.Attack)
   
   Exit Sub
   
@@ -7831,7 +6350,7 @@ Public Sub WritePickUp()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.PickUp)
+    Call Writer.WriteInt8(ClientPacketID.PickUp)
   
   Exit Sub
   
@@ -7852,7 +6371,7 @@ Public Sub WriteSafeToggle()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.SafeToggle)
+    Call Writer.WriteInt8(ClientPacketID.SafeToggle)
   
   Exit Sub
   
@@ -7873,7 +6392,7 @@ Public Sub WriteResuscitationToggle()
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.ResuscitationSafeToggle)
+    Call Writer.WriteInt8(ClientPacketID.ResuscitationSafeToggle)
   
   Exit Sub
   
@@ -7894,7 +6413,7 @@ Public Sub WriteRequestGuildLeaderInfo()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestGuildLeaderInfo)
+    Call Writer.WriteInt8(ClientPacketID.RequestGuildLeaderInfo)
   
   Exit Sub
   
@@ -7910,7 +6429,7 @@ Public Sub WriteRequestPartyForm()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestPartyForm)
+    Call Writer.WriteInt8(ClientPacketID.RequestPartyForm)
 
   
   Exit Sub
@@ -7933,8 +6452,8 @@ Public Sub WriteItemUpgrade(ByVal ItemIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.ItemUpgrade)
-    Call outgoingData.WriteInteger(ItemIndex)
+    Call Writer.WriteInt8(ClientPacketID.ItemUpgrade)
+    Call Writer.WriteInt16(ItemIndex)
   
   Exit Sub
   
@@ -7955,7 +6474,7 @@ Public Sub WriteRequestStadictis()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestStadictis)
+    Call Writer.WriteInt8(ClientPacketID.RequestStadictis)
   
   Exit Sub
   
@@ -7976,7 +6495,7 @@ Public Sub WriteRequestSkills()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestSkills)
+    Call Writer.WriteInt8(ClientPacketID.RequestSkills)
   
   Exit Sub
   
@@ -7997,7 +6516,7 @@ Public Sub WriteCommerceEnd()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.CommerceEnd)
+    Call Writer.WriteInt8(ClientPacketID.CommerceEnd)
   
   Exit Sub
   
@@ -8018,7 +6537,7 @@ Public Sub WriteUserCommerceEnd()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.UserCommerceEnd)
+    Call Writer.WriteInt8(ClientPacketID.UserCommerceEnd)
   
   Exit Sub
   
@@ -8039,7 +6558,7 @@ Public Sub WriteUserCommerceConfirm()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.UserCommerceConfirm)
+    Call Writer.WriteInt8(ClientPacketID.UserCommerceConfirm)
   
   Exit Sub
   
@@ -8060,7 +6579,7 @@ Public Sub WriteBankEnd()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.BankEnd)
+    Call Writer.WriteInt8(ClientPacketID.BankEnd)
   
   Exit Sub
   
@@ -8081,7 +6600,7 @@ Public Sub WriteUserCommerceOk()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.UserCommerceOk)
+    Call Writer.WriteInt8(ClientPacketID.UserCommerceOk)
   
   Exit Sub
   
@@ -8102,7 +6621,7 @@ Public Sub WriteUserCommerceReject()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.UserCommerceReject)
+    Call Writer.WriteInt8(ClientPacketID.UserCommerceReject)
   
   Exit Sub
   
@@ -8125,15 +6644,13 @@ Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.DropXY)
+        Call Writer.WriteInt8(ClientPacketID.DropXY)
         
-        Call .WriteByte(slot)
-        Call .WriteInteger(Amount)
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt16(Amount)
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+
   Exit Sub
   
 ErrHandler:
@@ -8148,13 +6665,11 @@ Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Drop)
+        Call Writer.WriteInt8(ClientPacketID.Drop)
         
-        Call .WriteByte(slot)
-        Call .WriteInteger(Amount)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt16(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -8175,12 +6690,10 @@ Public Sub WriteCastSpell(ByVal slot As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CastSpell)
+        Call Writer.WriteInt8(ClientPacketID.CastSpell)
         
-        Call .WriteByte(slot)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+
   Exit Sub
   
 ErrHandler:
@@ -8202,13 +6715,11 @@ Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.LeftClick)
+        Call Writer.WriteInt8(ClientPacketID.LeftClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
-    End With
-  
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+
   Exit Sub
   
 ErrHandler:
@@ -8230,13 +6741,11 @@ Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.RightClick)
+        Call Writer.WriteInt8(ClientPacketID.RightClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
-    End With
-  
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+
   Exit Sub
   
 ErrHandler:
@@ -8258,13 +6767,11 @@ Public Sub WriteDoubleClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.DoubleClick)
+        Call Writer.WriteInt8(ClientPacketID.DoubleClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
-    End With
-  
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+
   Exit Sub
   
 ErrHandler:
@@ -8285,12 +6792,10 @@ Public Sub WriteWork(ByVal Skill As eSkill)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Work)
+        Call Writer.WriteInt8(ClientPacketID.Work)
         
-        Call .WriteByte(Skill)
-    End With
-  
+        Call Writer.WriteInt8(Skill)
+
   Exit Sub
   
 ErrHandler:
@@ -8310,7 +6815,7 @@ Public Sub WriteUseSpellMacro()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.UseSpellMacro)
+    Call Writer.WriteInt8(ClientPacketID.UseSpellMacro)
   
   Exit Sub
   
@@ -8332,12 +6837,10 @@ Public Sub WriteUseItem(ByVal slot As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.UseItem)
+        Call Writer.WriteInt8(ClientPacketID.UseItem)
         
-        Call .WriteByte(slot)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+
   Exit Sub
   
 ErrHandler:
@@ -8358,12 +6861,10 @@ Public Sub WriteCraftBlacksmith(ByVal Item As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CraftBlacksmith)
+        Call Writer.WriteInt8(ClientPacketID.CraftBlacksmith)
         
-        Call .WriteInteger(Item)
-    End With
-  
+        Call Writer.WriteInt16(Item)
+
   Exit Sub
   
 ErrHandler:
@@ -8384,12 +6885,10 @@ Public Sub WriteCraftCarpenter(ByVal Item As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CraftCarpenter)
+        Call Writer.WriteInt8(ClientPacketID.CraftCarpenter)
         
-        Call .WriteInteger(Item)
-    End With
-  
+        Call Writer.WriteInt16(Item)
+
   Exit Sub
   
 ErrHandler:
@@ -8409,7 +6908,7 @@ Public Sub WriteShowGuildNews()
 On Error GoTo ErrHandler
   
  
-     outgoingData.WriteByte (ClientPacketID.ShowGuildNews)
+     Writer.WriteInt8 (ClientPacketID.ShowGuildNews)
   
   Exit Sub
   
@@ -8434,15 +6933,13 @@ Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As e
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.WorkLeftClick)
+        Call Writer.WriteInt8(ClientPacketID.WorkLeftClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
         
-        Call .WriteByte(Skill)
-    End With
-  
+        Call Writer.WriteInt8(Skill)
+
   Exit Sub
   
 ErrHandler:
@@ -8469,13 +6966,12 @@ On Error GoTo ErrHandler
     Dim Temp As String
     Dim I As Long
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CreateNewGuild)
+        Call Writer.WriteInt8(ClientPacketID.CreateNewGuild)
         
-        Call .WriteASCIIString(Desc)
+        Call Writer.WriteUTF8(Desc)
         If Name <> secName Then Name = Name & vbNullChar & secName
-        Call .WriteASCIIString(Name)
-        Call .WriteASCIIString(Site)
+        Call Writer.WriteUTF8(Name)
+        Call Writer.WriteUTF8(Site)
         
         For I = LBound(Codex()) To UBound(Codex())
             Temp = Temp & Codex(I) & SEPARATOR
@@ -8484,9 +6980,8 @@ On Error GoTo ErrHandler
         If Len(Temp) Then _
             Temp = Left$(Temp, Len(Temp) - 1)
         
-        Call .WriteASCIIString(Temp)
-    End With
-  
+        Call Writer.WriteUTF8(Temp)
+
   Exit Sub
   
 ErrHandler:
@@ -8507,12 +7002,11 @@ Public Sub WriteSpellInfo(ByVal slot As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.SpellInfo)
+    
+        Call Writer.WriteInt8(ClientPacketID.SpellInfo)
         
-        Call .WriteByte(slot)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+
   Exit Sub
   
 ErrHandler:
@@ -8533,12 +7027,11 @@ Public Sub WriteEquipItem(ByVal slot As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.EquipItem)
+    
+        Call Writer.WriteInt8(ClientPacketID.EquipItem)
         
-        Call .WriteByte(slot)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+
   Exit Sub
   
 ErrHandler:
@@ -8559,12 +7052,11 @@ Public Sub WriteChangeHeading(ByVal Heading As E_Heading)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.ChangeHeading)
+    
+        Call Writer.WriteInt8(ClientPacketID.ChangeHeading)
         
-        Call .WriteByte(Heading)
-    End With
-  
+        Call Writer.WriteInt8(Heading)
+
   Exit Sub
   
 ErrHandler:
@@ -8587,14 +7079,13 @@ On Error GoTo ErrHandler
   
     Dim I As Long
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.ModifySkills)
+    
+        Call Writer.WriteInt8(ClientPacketID.ModifySkills)
         
         For I = 1 To NUMSKILLS
-            Call .WriteByte(skillEdt(I))
+            Call Writer.WriteInt8(skillEdt(I))
         Next I
-    End With
-  
+
   Exit Sub
   
 ErrHandler:
@@ -8615,12 +7106,11 @@ Public Sub WriteTrain(ByVal creature As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Train)
+    
+        Call Writer.WriteInt8(ClientPacketID.Train)
         
-        Call .WriteByte(creature)
-    End With
-  
+        Call Writer.WriteInt8(creature)
+
   Exit Sub
   
 ErrHandler:
@@ -8642,13 +7132,12 @@ Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CommerceBuy)
+    
+        Call Writer.WriteInt8(ClientPacketID.CommerceBuy)
         
-        Call .WriteByte(slot)
-        Call .WriteInteger(Amount)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt16(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -8670,13 +7159,12 @@ Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.BankExtractItem)
+    
+        Call Writer.WriteInt8(ClientPacketID.BankExtractItem)
         
-        Call .WriteByte(slot)
-        Call .WriteInteger(Amount)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt16(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -8698,13 +7186,12 @@ Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CommerceSell)
+    
+        Call Writer.WriteInt8(ClientPacketID.CommerceSell)
         
-        Call .WriteByte(slot)
-        Call .WriteInteger(Amount)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt16(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -8726,13 +7213,12 @@ Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.BankDeposit)
+    
+        Call Writer.WriteInt8(ClientPacketID.BankDeposit)
         
-        Call .WriteByte(slot)
-        Call .WriteInteger(Amount)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt16(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -8754,14 +7240,13 @@ Public Sub WriteForumPost(ByVal Title As String, ByVal Message As String, ByVal 
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.ForumPost)
+    
+        Call Writer.WriteInt8(ClientPacketID.ForumPost)
         
-        Call .WriteByte(ForumMsgType)
-        Call .WriteASCIIString(Title)
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteInt8(ForumMsgType)
+        Call Writer.WriteUTF8(Title)
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -8783,13 +7268,12 @@ Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.MoveSpell)
+    
+        Call Writer.WriteInt8(ClientPacketID.MoveSpell)
         
-        Call .WriteBoolean(upwards)
-        Call .WriteByte(slot)
-    End With
-  
+        Call Writer.WriteBool(upwards)
+        Call Writer.WriteInt8(slot)
+
   Exit Sub
   
 ErrHandler:
@@ -8811,13 +7295,12 @@ Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.MoveBank)
+    
+        Call Writer.WriteInt8(ClientPacketID.MoveBank)
         
-        Call .WriteBoolean(upwards)
-        Call .WriteByte(slot)
-    End With
-  
+        Call Writer.WriteBool(upwards)
+        Call Writer.WriteInt8(slot)
+
   Exit Sub
   
 ErrHandler:
@@ -8842,10 +7325,9 @@ On Error GoTo ErrHandler
     Dim Temp As String
     Dim I As Long
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.ClanCodexUpdate)
+        Call Writer.WriteInt8(ClientPacketID.ClanCodexUpdate)
         
-        Call .WriteASCIIString(Desc)
+        Call Writer.WriteUTF8(Desc)
         
         For I = LBound(Codex()) To UBound(Codex())
             Temp = Temp & Codex(I) & SEPARATOR
@@ -8854,9 +7336,8 @@ On Error GoTo ErrHandler
         If Len(Temp) Then _
             Temp = Left$(Temp, Len(Temp) - 1)
         
-        Call .WriteASCIIString(Temp)
-    End With
-  
+        Call Writer.WriteUTF8(Temp)
+
   Exit Sub
   
 ErrHandler:
@@ -8878,14 +7359,12 @@ Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVa
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.UserCommerceOffer)
+        Call Writer.WriteInt8(ClientPacketID.UserCommerceOffer)
         
-        Call .WriteByte(slot)
-        Call .WriteLong(Amount)
-        Call .WriteByte(OfferSlot)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt32(Amount)
+        Call Writer.WriteInt8(OfferSlot)
+
   Exit Sub
   
 ErrHandler:
@@ -8900,12 +7379,10 @@ Public Sub WriteCommerceChat(ByVal chat As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CommerceChat)
+        Call Writer.WriteInt8(ClientPacketID.CommerceChat)
         
-        Call .WriteASCIIString(chat)
-    End With
-  
+        Call Writer.WriteUTF8(chat)
+
   Exit Sub
   
 ErrHandler:
@@ -8927,12 +7404,10 @@ Public Sub WriteGuildAcceptPeace(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildAcceptPeace)
+        Call Writer.WriteInt8(ClientPacketID.GuildAcceptPeace)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -8953,12 +7428,10 @@ Public Sub WriteGuildRejectAlliance(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildRejectAlliance)
+        Call Writer.WriteInt8(ClientPacketID.GuildRejectAlliance)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -8979,12 +7452,10 @@ Public Sub WriteGuildRejectPeace(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildRejectPeace)
+        Call Writer.WriteInt8(ClientPacketID.GuildRejectPeace)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -9005,12 +7476,10 @@ Public Sub WriteGuildAcceptAlliance(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildAcceptAlliance)
+        Call Writer.WriteInt8(ClientPacketID.GuildAcceptAlliance)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -9032,13 +7501,11 @@ Public Sub WriteGuildOfferPeace(ByVal Guild As String, ByVal proposal As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildOfferPeace)
+        Call Writer.WriteInt8(ClientPacketID.GuildOfferPeace)
         
-        Call .WriteASCIIString(Guild)
-        Call .WriteASCIIString(proposal)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+        Call Writer.WriteUTF8(proposal)
+
   Exit Sub
   
 ErrHandler:
@@ -9060,13 +7527,11 @@ Public Sub WriteGuildOfferAlliance(ByVal Guild As String, ByVal proposal As Stri
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildOfferAlliance)
+        Call Writer.WriteInt8(ClientPacketID.GuildOfferAlliance)
         
-        Call .WriteASCIIString(Guild)
-        Call .WriteASCIIString(proposal)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+        Call Writer.WriteUTF8(proposal)
+
   Exit Sub
   
 ErrHandler:
@@ -9087,12 +7552,10 @@ Public Sub WriteGuildAllianceDetails(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildAllianceDetails)
+        Call Writer.WriteInt8(ClientPacketID.GuildAllianceDetails)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -9113,12 +7576,10 @@ Public Sub WriteGuildPeaceDetails(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildPeaceDetails)
+        Call Writer.WriteInt8(ClientPacketID.GuildPeaceDetails)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -9139,12 +7600,10 @@ Public Sub WriteGuildRequestJoinerInfo(ByVal UserName As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildRequestJoinerInfo)
+        Call Writer.WriteInt8(ClientPacketID.GuildRequestJoinerInfo)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -9164,7 +7623,7 @@ Public Sub WriteGuildAlliancePropList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GuildAlliancePropList)
+    Call Writer.WriteInt8(ClientPacketID.GuildAlliancePropList)
   
   Exit Sub
   
@@ -9185,7 +7644,7 @@ Public Sub WriteGuildPeacePropList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GuildPeacePropList)
+    Call Writer.WriteInt8(ClientPacketID.GuildPeacePropList)
   
   Exit Sub
   
@@ -9205,11 +7664,11 @@ Public Sub WriteGuildDeclareWar(ByVal Guild As String)
 'Last Modification: 05/17/06
 'Writes the "GuildDeclareWar" message to the outgoing data buffer
 '***************************************************
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildDeclareWar)
+
+        Call Writer.WriteInt8(ClientPacketID.GuildDeclareWar)
         
-        Call .WriteASCIIString(Guild)
-    End With
+        Call Writer.WriteUTF8(Guild)
+
 End Sub
 
 ''
@@ -9226,12 +7685,10 @@ Public Sub WriteGuildNewWebsite(ByVal URL As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildNewWebsite)
+        Call Writer.WriteInt8(ClientPacketID.GuildNewWebsite)
         
-        Call .WriteASCIIString(URL)
-    End With
-  
+        Call Writer.WriteUTF8(URL)
+
   Exit Sub
   
 ErrHandler:
@@ -9252,12 +7709,10 @@ Public Sub WriteGuildAcceptNewMember(ByVal UserName As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildAcceptNewMember)
+        Call Writer.WriteInt8(ClientPacketID.GuildAcceptNewMember)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -9279,13 +7734,11 @@ Public Sub WriteGuildRejectNewMember(ByVal UserName As String, ByVal Reason As S
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildRejectNewMember)
+        Call Writer.WriteInt8(ClientPacketID.GuildRejectNewMember)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(Reason)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(Reason)
+
   Exit Sub
   
 ErrHandler:
@@ -9306,12 +7759,10 @@ Public Sub WriteGuildKickMember(ByVal UserName As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildKickMember)
+        Call Writer.WriteInt8(ClientPacketID.GuildKickMember)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -9332,12 +7783,10 @@ Public Sub WriteGuildUpdateNews(ByVal news As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildUpdateNews)
+        Call Writer.WriteInt8(ClientPacketID.GuildUpdateNews)
         
-        Call .WriteASCIIString(news)
-    End With
-  
+        Call Writer.WriteUTF8(news)
+
   Exit Sub
   
 ErrHandler:
@@ -9358,12 +7807,10 @@ Public Sub WriteGuildMemberInfo(ByVal UserName As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildMemberInfo)
+        Call Writer.WriteInt8(ClientPacketID.GuildMemberInfo)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -9383,7 +7830,7 @@ Public Sub WriteGuildOpenElections()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GuildOpenElections)
+    Call Writer.WriteInt8(ClientPacketID.GuildOpenElections)
   
   Exit Sub
   
@@ -9406,13 +7853,11 @@ Public Sub WriteGuildRequestMembership(ByVal Guild As String, ByVal Application 
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildRequestMembership)
+        Call Writer.WriteInt8(ClientPacketID.GuildRequestMembership)
         
-        Call .WriteASCIIString(Guild)
-        Call .WriteASCIIString(Application)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+        Call Writer.WriteUTF8(Application)
+
   Exit Sub
   
 ErrHandler:
@@ -9433,12 +7878,10 @@ Public Sub WriteGuildRequestDetails(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildRequestDetails)
+        Call Writer.WriteInt8(ClientPacketID.GuildRequestDetails)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -9458,7 +7901,7 @@ Public Sub WriteOnline()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Online)
+    Call Writer.WriteInt8(ClientPacketID.Online)
   
   Exit Sub
   
@@ -9479,7 +7922,7 @@ Public Sub WriteQuit()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Quit)
+    Call Writer.WriteInt8(ClientPacketID.Quit)
   
   Exit Sub
   
@@ -9500,7 +7943,7 @@ Public Sub WriteGuildLeave()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GuildLeave)
+    Call Writer.WriteInt8(ClientPacketID.GuildLeave)
   
   Exit Sub
   
@@ -9521,7 +7964,7 @@ Public Sub WriteRequestAccountState()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestAccountState)
+    Call Writer.WriteInt8(ClientPacketID.RequestAccountState)
   
   Exit Sub
   
@@ -9542,7 +7985,7 @@ Public Sub WritePetStand()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.PetStand)
+    Call Writer.WriteInt8(ClientPacketID.PetStand)
   
   Exit Sub
   
@@ -9563,7 +8006,7 @@ Public Sub WritePetFollow()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.PetFollow)
+    Call Writer.WriteInt8(ClientPacketID.PetFollow)
   
   Exit Sub
   
@@ -9584,9 +8027,9 @@ Public Sub WriteReleasePet(ByVal fromForm As Boolean, Optional ByVal petSlot As 
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.ReleasePet)
-    Call outgoingData.WriteBoolean(fromForm)
-    Call outgoingData.WriteByte(petSlot)
+    Call Writer.WriteInt8(ClientPacketID.ReleasePet)
+    Call Writer.WriteBool(fromForm)
+    Call Writer.WriteInt8(petSlot)
   Exit Sub
   
 ErrHandler:
@@ -9606,7 +8049,7 @@ Public Sub WriteReleaseTammedPet(ByVal petIndex As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.ReleasePet)
+    Call Writer.WriteInt8(ClientPacketID.ReleasePet)
     
   Exit Sub
   
@@ -9628,7 +8071,7 @@ Public Sub WriteTrainList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.TrainList)
+    Call Writer.WriteInt8(ClientPacketID.TrainList)
   
   Exit Sub
   
@@ -9649,7 +8092,7 @@ Public Sub WriteRest()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Rest)
+    Call Writer.WriteInt8(ClientPacketID.Rest)
   
   Exit Sub
   
@@ -9670,7 +8113,7 @@ Public Sub WriteMeditate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Meditate)
+    Call Writer.WriteInt8(ClientPacketID.Meditate)
   
   Exit Sub
   
@@ -9691,7 +8134,7 @@ Public Sub WriteResucitate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Resucitate)
+    Call Writer.WriteInt8(ClientPacketID.Resucitate)
   
   Exit Sub
   
@@ -9712,7 +8155,7 @@ Public Sub WriteConsultation()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Consultation)
+    Call Writer.WriteInt8(ClientPacketID.Consultation)
 
   
   Exit Sub
@@ -9734,7 +8177,7 @@ Public Sub WriteHeal()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Heal)
+    Call Writer.WriteInt8(ClientPacketID.Heal)
   
   Exit Sub
   
@@ -9755,7 +8198,7 @@ Public Sub WriteHelp()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Help)
+    Call Writer.WriteInt8(ClientPacketID.Help)
   
   Exit Sub
   
@@ -9776,7 +8219,7 @@ Public Sub WriteRequestStats()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestStats)
+    Call Writer.WriteInt8(ClientPacketID.RequestStats)
   
   Exit Sub
   
@@ -9797,7 +8240,7 @@ Public Sub WriteCommerceStart()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.CommerceStart)
+    Call Writer.WriteInt8(ClientPacketID.CommerceStart)
   
   Exit Sub
   
@@ -9818,7 +8261,7 @@ Public Sub WriteBankStart()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.BankStart)
+    Call Writer.WriteInt8(ClientPacketID.BankStart)
   
   Exit Sub
   
@@ -9839,7 +8282,7 @@ Public Sub WriteEnlist()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Enlist)
+    Call Writer.WriteInt8(ClientPacketID.Enlist)
   
   Exit Sub
   
@@ -9860,7 +8303,7 @@ Public Sub WriteInformation()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Information)
+    Call Writer.WriteInt8(ClientPacketID.Information)
   
   Exit Sub
   
@@ -9881,7 +8324,7 @@ Public Sub WriteReward()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Reward)
+    Call Writer.WriteInt8(ClientPacketID.Reward)
   
   Exit Sub
   
@@ -9902,7 +8345,7 @@ Public Sub WriteRequestMOTD()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestMOTD)
+    Call Writer.WriteInt8(ClientPacketID.RequestMOTD)
   
   Exit Sub
   
@@ -9923,7 +8366,7 @@ Public Sub WriteUpTime()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.UpTime)
+    Call Writer.WriteInt8(ClientPacketID.UpTime)
   
   Exit Sub
   
@@ -9944,7 +8387,7 @@ Public Sub WritePartyLeave()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.PartyLeave)
+    Call Writer.WriteInt8(ClientPacketID.PartyLeave)
   
   Exit Sub
   
@@ -9965,7 +8408,7 @@ Public Sub WritePartyCreate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.PartyCreate)
+    Call Writer.WriteInt8(ClientPacketID.PartyCreate)
   
   Exit Sub
   
@@ -9986,7 +8429,7 @@ Public Sub WritePartyJoin()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.PartyJoin)
+    Call Writer.WriteInt8(ClientPacketID.PartyJoin)
   
   Exit Sub
   
@@ -10007,7 +8450,7 @@ Public Sub WriteInquiry()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Inquiry)
+    Call Writer.WriteInt8(ClientPacketID.Inquiry)
   
   Exit Sub
   
@@ -10029,12 +8472,10 @@ Public Sub WriteGuildMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildMessage)
+        Call Writer.WriteInt8(ClientPacketID.GuildMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -10055,12 +8496,10 @@ Public Sub WritePartyMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.PartyMessage)
+        Call Writer.WriteInt8(ClientPacketID.PartyMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -10081,12 +8520,10 @@ Public Sub WriteCentinelReport(ByVal Number As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CentinelReport)
+        Call Writer.WriteInt8(ClientPacketID.CentinelReport)
         
-        Call .WriteInteger(Number)
-    End With
-  
+        Call Writer.WriteInt16(Number)
+
   Exit Sub
   
 ErrHandler:
@@ -10106,7 +8543,7 @@ Public Sub WriteGuildOnline()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GuildOnline)
+    Call Writer.WriteInt8(ClientPacketID.GuildOnline)
   
   Exit Sub
   
@@ -10127,7 +8564,7 @@ Public Sub WritePartyOnline()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.PartyOnline)
+    Call Writer.WriteInt8(ClientPacketID.PartyOnline)
   
   Exit Sub
   
@@ -10149,12 +8586,11 @@ Public Sub WriteCouncilMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CouncilMessage)
+    
+        Call Writer.WriteInt8(ClientPacketID.CouncilMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -10175,12 +8611,11 @@ Public Sub WriteRoleMasterRequest(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.RoleMasterRequest)
+    
+        Call Writer.WriteInt8(ClientPacketID.RoleMasterRequest)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -10200,7 +8635,7 @@ Public Sub WriteGMRequest()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMRequest)
+    Call Writer.WriteInt8(ClientPacketID.GMRequest)
   
   Exit Sub
   
@@ -10222,12 +8657,10 @@ Public Sub WriteBugReport(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.bugReport)
+        Call Writer.WriteInt8(ClientPacketID.bugReport)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -10248,12 +8681,11 @@ Public Sub WriteChangeDescription(ByVal Desc As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.ChangeDescription)
+    
+        Call Writer.WriteInt8(ClientPacketID.ChangeDescription)
         
-        Call .WriteASCIIString(Desc)
-    End With
-  
+        Call Writer.WriteUTF8(Desc)
+
   Exit Sub
   
 ErrHandler:
@@ -10274,12 +8706,11 @@ Public Sub WriteGuildVote(ByVal UserName As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildVote)
+    
+        Call Writer.WriteInt8(ClientPacketID.GuildVote)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -10303,12 +8734,11 @@ On Error GoTo ErrHandler
 
     UserName = complexNameToSimple(UserName, True)
 
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Punishments)
+    
+        Call Writer.WriteInt8(ClientPacketID.Punishments)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -10329,12 +8759,11 @@ Public Sub WriteGamble(ByVal Amount As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Gamble)
+    
+        Call Writer.WriteInt8(ClientPacketID.Gamble)
         
-        Call .WriteInteger(Amount)
-    End With
-  
+        Call Writer.WriteInt16(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -10355,12 +8784,11 @@ Public Sub WriteInquiryVote(ByVal opt As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.InquiryVote)
+    
+        Call Writer.WriteInt8(ClientPacketID.InquiryVote)
         
-        Call .WriteByte(opt)
-    End With
-  
+        Call Writer.WriteInt8(opt)
+
   Exit Sub
   
 ErrHandler:
@@ -10380,7 +8808,7 @@ Public Sub WriteLeaveFaction()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.LeaveFaction)
+    Call Writer.WriteInt8(ClientPacketID.LeaveFaction)
   
   Exit Sub
   
@@ -10402,12 +8830,11 @@ Public Sub WriteBankExtractGold(ByVal Amount As Long)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.BankExtractGold)
+    
+        Call Writer.WriteInt8(ClientPacketID.BankExtractGold)
         
-        Call .WriteLong(Amount)
-    End With
-  
+        Call Writer.WriteInt32(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -10428,12 +8855,11 @@ Public Sub WriteBankDepositGold(ByVal Amount As Long)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.BankDepositGold)
+    
+        Call Writer.WriteInt8(ClientPacketID.BankDepositGold)
         
-        Call .WriteLong(Amount)
-    End With
-  
+        Call Writer.WriteInt32(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -10454,12 +8880,11 @@ Public Sub WriteDenounce(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Denounce)
+    
+        Call Writer.WriteInt8(ClientPacketID.Denounce)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -10481,7 +8906,7 @@ Public Sub WriteGuildFundate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GuildFundate)
+    Call Writer.WriteInt8(ClientPacketID.GuildFundate)
   
   Exit Sub
   
@@ -10503,12 +8928,11 @@ Public Sub WriteGuildFundation(ByVal clanType As eClanType)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GuildFundation)
+    
+        Call Writer.WriteInt8(ClientPacketID.GuildFundation)
         
-        Call .WriteByte(clanType)
-    End With
-  
+        Call Writer.WriteInt8(clanType)
+
   Exit Sub
   
 ErrHandler:
@@ -10531,12 +8955,11 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.PartyKick)
+    
+        Call Writer.WriteInt8(ClientPacketID.PartyKick)
             
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -10559,12 +8982,11 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.PartySetLeader)
+    
+        Call Writer.WriteInt8(ClientPacketID.PartySetLeader)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -10587,12 +9009,11 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.PartyAcceptMember)
+    
+        Call Writer.WriteInt8(ClientPacketID.PartyAcceptMember)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -10613,13 +9034,12 @@ Public Sub WriteGuildMemberList(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.GuildMemberList)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.GuildMemberList)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -10634,14 +9054,13 @@ Public Sub WriteAdminChangeGuildAlign(ByVal GuildName As String, ByVal NewAlignm
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.AdminChangeGuildAlign)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.AdminChangeGuildAlign)
         
-        Call .WriteASCIIString(GuildName)
-        Call .WriteByte(NewAlignment)
-    End With
-  
+        Call Writer.WriteUTF8(GuildName)
+        Call Writer.WriteInt8(NewAlignment)
+
   Exit Sub
   
 ErrHandler:
@@ -10661,12 +9080,11 @@ Public Sub WriteInitCrafting(ByVal cantidad As Long)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.InitCrafting)
-        Call .WriteLong(cantidad)
+    
+        Call Writer.WriteInt8(ClientPacketID.InitCrafting)
+        Call Writer.WriteInt32(cantidad)
         
-    End With
-  
+
   Exit Sub
   
 ErrHandler:
@@ -10684,10 +9102,8 @@ Public Sub WriteHome()
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Home)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.Home)
+
   Exit Sub
   
 ErrHandler:
@@ -10710,12 +9126,11 @@ Public Sub WriteGMMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.GMMessage)
-        Call .WriteASCIIString(Message)
-    End With
-  
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.GMMessage)
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -10735,8 +9150,8 @@ Public Sub WriteShowName()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.showName)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.showName)
   
   Exit Sub
   
@@ -10757,8 +9172,8 @@ Public Sub WriteOnlineRoyalArmy()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.OnlineRoyalArmy)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.OnlineRoyalArmy)
   
   Exit Sub
   
@@ -10779,8 +9194,8 @@ Public Sub WriteOnlineChaosLegion()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.OnlineChaosLegion)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.OnlineChaosLegion)
   
   Exit Sub
   
@@ -10804,13 +9219,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.GoNearby)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.GoNearby)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -10831,13 +9245,12 @@ Public Sub WriteComment(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Comment)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Comment)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -10857,8 +9270,8 @@ Public Sub WriteServerTime()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.serverTime)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.serverTime)
   
   Exit Sub
   
@@ -10882,13 +9295,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Where)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Where)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -10909,13 +9321,12 @@ Public Sub WriteCreaturesInMap(ByVal Map As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CreaturesInMap)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CreaturesInMap)
         
-        Call .WriteInteger(Map)
-    End With
-  
+        Call Writer.WriteInt16(Map)
+
   Exit Sub
   
 ErrHandler:
@@ -10935,8 +9346,8 @@ Public Sub WriteWarpMeToTarget()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.WarpMeToTarget)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.WarpMeToTarget)
   
   Exit Sub
   
@@ -10963,18 +9374,17 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.WarpChar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.WarpChar)
         
-        Call .WriteASCIIString(UserName)
+        Call Writer.WriteUTF8(UserName)
         
-        Call .WriteInteger(Map)
+        Call Writer.WriteInt16(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
-    End With
-  
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+
   Exit Sub
   
 ErrHandler:
@@ -10997,13 +9407,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Silence)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Silence)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11023,8 +9432,8 @@ Public Sub WriteSOSShowList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.SOSShowList)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.SOSShowList)
   
   Exit Sub
   
@@ -11046,13 +9455,12 @@ Public Sub WriteSOSRemove(ByVal UserName As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SOSRemove)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SOSRemove)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11075,13 +9483,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.GoToChar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.GoToChar)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11101,8 +9508,8 @@ Public Sub WriteInvisible()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.invisible)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.invisible)
   
   Exit Sub
   
@@ -11123,8 +9530,8 @@ Public Sub WriteGMPanel()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.GMPanel)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.GMPanel)
   
   Exit Sub
   
@@ -11145,8 +9552,8 @@ Public Sub WriteRequestUserList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.RequestUserList)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.RequestUserList)
   
   Exit Sub
   
@@ -11167,8 +9574,8 @@ Public Sub WriteWorking()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.Working)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.Working)
   
   Exit Sub
   
@@ -11189,8 +9596,8 @@ Public Sub WriteHiding()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.Hiding)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.Hiding)
   
   Exit Sub
   
@@ -11216,20 +9623,19 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Jail)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Jail)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(Reason)
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(Reason)
         
-        'Call .WriteByte(Time)
+        'Call Writer.WriteInt8(Time)
         
-        Call .WriteInteger(punishmentID) ' Punishment ID
+        Call Writer.WriteInt16(punishmentID) ' Punishment ID
         
-        Call .WriteASCIIString(AdminNotes) ' AdminNotes
-    End With
-  
+        Call Writer.WriteUTF8(AdminNotes) ' AdminNotes
+
   Exit Sub
   
 ErrHandler:
@@ -11249,8 +9655,8 @@ Public Sub WriteKillNPC()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.KillNPC)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.KillNPC)
   
   Exit Sub
   
@@ -11275,14 +9681,13 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.WarnUser)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.WarnUser)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(Reason)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(Reason)
+
   Exit Sub
   
 ErrHandler:
@@ -11308,18 +9713,17 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.EditChar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.EditChar)
         
-        Call .WriteASCIIString(UserName)
+        Call Writer.WriteUTF8(UserName)
         
-        Call .WriteByte(EditOption)
+        Call Writer.WriteInt8(EditOption)
         
-        Call .WriteASCIIString(Arg1)
-        Call .WriteASCIIString(arg2)
-    End With
-  
+        Call Writer.WriteUTF8(Arg1)
+        Call Writer.WriteUTF8(arg2)
+
   Exit Sub
   
 ErrHandler:
@@ -11342,13 +9746,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestCharInfo)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestCharInfo)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11371,13 +9774,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestCharStats)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestCharStats)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11400,13 +9802,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestCharGold)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestCharGold)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11429,13 +9830,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestCharInventory)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestCharInventory)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11458,13 +9858,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestCharBank)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestCharBank)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11487,13 +9886,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestCharSkills)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestCharSkills)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11516,13 +9914,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ReviveChar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ReviveChar)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11542,8 +9939,8 @@ Public Sub WriteOnlineGM()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.OnlineGM)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.OnlineGM)
   
   Exit Sub
   
@@ -11565,13 +9962,12 @@ Public Sub WriteOnlineMap(ByVal Map As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.OnlineMap)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.OnlineMap)
         
-        Call .WriteInteger(Map)
-    End With
-  
+        Call Writer.WriteInt16(Map)
+
   Exit Sub
   
 ErrHandler:
@@ -11594,13 +9990,11 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Forgive)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Forgive)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11623,13 +10017,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Kick)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Kick)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11652,13 +10045,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Execute)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Execute)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11682,15 +10074,14 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.banChar)
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(Reason)
-        Call .WriteASCIIString(AdminNotes)
-        Call .WriteInteger(PunishmentTypeId)
-    End With
-  
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.banChar)
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(Reason)
+        Call Writer.WriteUTF8(AdminNotes)
+        Call Writer.WriteInt16(PunishmentTypeId)
+
   Exit Sub
   
 ErrHandler:
@@ -11714,15 +10105,14 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.banChar)
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(Reason)
-        Call .WriteASCIIString(AdminNotes)
-        Call .WriteInteger(PunishmentTypeId)
-    End With
-  
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.banChar)
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(Reason)
+        Call Writer.WriteUTF8(AdminNotes)
+        Call Writer.WriteInt16(PunishmentTypeId)
+
   Exit Sub
   
 ErrHandler:
@@ -11745,13 +10135,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.UnbanChar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.UnbanChar)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11771,8 +10160,8 @@ Public Sub WriteNPCFollow()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.NPCFollow)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.NPCFollow)
   
   Exit Sub
   
@@ -11796,13 +10185,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, False)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SummonChar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SummonChar)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -11822,8 +10210,8 @@ Public Sub WriteSpawnListRequest()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.SpawnListRequest)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.SpawnListRequest)
   
   Exit Sub
   
@@ -11845,13 +10233,12 @@ Public Sub WriteSpawnCreature(ByVal creatureIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SpawnCreature)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SpawnCreature)
         
-        Call .WriteInteger(creatureIndex)
-    End With
-  
+        Call Writer.WriteInt16(creatureIndex)
+
   Exit Sub
   
 ErrHandler:
@@ -11871,8 +10258,8 @@ Public Sub WriteResetNPCInventory()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ResetNPCInventory)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ResetNPCInventory)
   
   Exit Sub
   
@@ -11893,8 +10280,8 @@ Public Sub WriteCleanWorld()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.CleanWorld)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.CleanWorld)
   
   Exit Sub
   
@@ -11916,13 +10303,12 @@ Public Sub WriteServerMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ServerMessage)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ServerMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -11942,13 +10328,12 @@ Public Sub WriteMapMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.MapMessage)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.MapMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -11971,13 +10356,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.nickToIP)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.nickToIP)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -12002,15 +10386,14 @@ On Error GoTo ErrHandler
     
     Dim I As Long
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.IPToNick)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.IPToNick)
         
         For I = LBound(Ip()) To UBound(Ip())
-            Call .WriteByte(Ip(I))
+            Call Writer.WriteInt8(Ip(I))
         Next I
-    End With
-  
+
   Exit Sub
   
 ErrHandler:
@@ -12031,13 +10414,12 @@ Public Sub WriteGuildOnlineMembers(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.GuildOnlineMembers)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.GuildOnlineMembers)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -12060,17 +10442,16 @@ Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-            Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TeleportCreate)
+    
+            Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TeleportCreate)
         
-        Call .WriteInteger(Map)
+        Call Writer.WriteInt16(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
         
-        Call .WriteByte(Radio)
-    End With
+        Call Writer.WriteInt8(Radio)
   
   Exit Sub
   
@@ -12091,8 +10472,8 @@ Public Sub WriteTeleportDestroy()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.TeleportDestroy)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.TeleportDestroy)
   
   Exit Sub
   
@@ -12113,8 +10494,8 @@ Public Sub WriteRainToggle()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.RainToggle)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.RainToggle)
   
   Exit Sub
   
@@ -12136,13 +10517,12 @@ Public Sub WriteSetCharDescription(ByVal Desc As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SetCharDescription)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SetCharDescription)
         
-        Call .WriteASCIIString(Desc)
-    End With
-  
+        Call Writer.WriteUTF8(Desc)
+
   Exit Sub
   
 ErrHandler:
@@ -12164,15 +10544,14 @@ Public Sub WriteForceMIDIToMap(ByVal midiID As Byte, ByVal Map As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ForceMIDIToMap)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ForceMIDIToMap)
         
-        Call .WriteByte(midiID)
+        Call Writer.WriteInt8(midiID)
         
-        Call .WriteInteger(Map)
-    End With
-  
+        Call Writer.WriteInt16(Map)
+
   Exit Sub
   
 ErrHandler:
@@ -12196,18 +10575,17 @@ Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ForceWAVEToMap)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ForceWAVEToMap)
         
-        Call .WriteByte(waveID)
+        Call Writer.WriteInt8(waveID)
         
-        Call .WriteInteger(Map)
+        Call Writer.WriteInt16(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
-    End With
-  
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+
   Exit Sub
   
 ErrHandler:
@@ -12228,13 +10606,12 @@ Public Sub WriteRoyalArmyMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RoyalArmyMessage)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RoyalArmyMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -12255,13 +10632,12 @@ Public Sub WriteChaosLegionMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChaosLegionMessage)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChaosLegionMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -12282,13 +10658,12 @@ Public Sub WriteCitizenMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CitizenMessage)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CitizenMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -12309,13 +10684,12 @@ Public Sub WriteCriminalMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CriminalMessage)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CriminalMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -12336,13 +10710,12 @@ Public Sub WriteTalkAsNPC(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TalkAsNPC)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TalkAsNPC)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -12362,8 +10735,8 @@ Public Sub WriteDestroyAllItemsInArea()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.DestroyAllItemsInArea)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.DestroyAllItemsInArea)
   
   Exit Sub
   
@@ -12387,13 +10760,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.AcceptRoyalCouncilMember)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.AcceptRoyalCouncilMember)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -12416,13 +10788,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.AcceptChaosCouncilMember)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.AcceptChaosCouncilMember)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -12442,8 +10813,8 @@ Public Sub WriteItemsInTheFloor()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ItemsInTheFloor)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ItemsInTheFloor)
   
   Exit Sub
   
@@ -12467,13 +10838,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.MakeDumb)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.MakeDumb)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -12496,13 +10866,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.MakeDumbNoMore)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.MakeDumbNoMore)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -12522,8 +10891,8 @@ Public Sub WriteDumpIPTables()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.dumpIPTables)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.dumpIPTables)
   
   Exit Sub
   
@@ -12547,13 +10916,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CouncilKick)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CouncilKick)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -12574,13 +10942,12 @@ Public Sub WriteSetTrigger(ByVal Trigger As eTrigger)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SetTrigger)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SetTrigger)
         
-        Call .WriteByte(Trigger)
-    End With
-  
+        Call Writer.WriteInt8(Trigger)
+
   Exit Sub
   
 ErrHandler:
@@ -12600,8 +10967,8 @@ Public Sub WriteAskTrigger()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.AskTrigger)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.AskTrigger)
   
   Exit Sub
   
@@ -12622,8 +10989,8 @@ Public Sub WriteBannedIPList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.BannedIPList)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.BannedIPList)
   
   Exit Sub
   
@@ -12644,8 +11011,8 @@ Public Sub WriteBannedIPReload()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.BannedIPReload)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.BannedIPReload)
   
   Exit Sub
   
@@ -12667,13 +11034,12 @@ Public Sub WriteGuildBan(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.GuildBan)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.GuildBan)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -12702,23 +11068,22 @@ On Error GoTo ErrHandler
     
     Dim I As Long
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.BanIP)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.BanIP)
         
-        Call .WriteBoolean(byIp)
+        Call Writer.WriteBool(byIp)
         
         If byIp Then
             For I = LBound(Ip()) To UBound(Ip())
-                Call .WriteByte(Ip(I))
+                Call Writer.WriteInt8(Ip(I))
             Next I
         Else
-            Call .WriteASCIIString(Nick)
+            Call Writer.WriteUTF8(Nick)
         End If
         
-        Call .WriteASCIIString(Reason)
-    End With
-  
+        Call Writer.WriteUTF8(Reason)
+
   Exit Sub
   
 ErrHandler:
@@ -12743,15 +11108,14 @@ On Error GoTo ErrHandler
     
     Dim I As Long
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.UnbanIP)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.UnbanIP)
         
         For I = LBound(Ip()) To UBound(Ip())
-            Call .WriteByte(Ip(I))
+            Call Writer.WriteInt8(Ip(I))
         Next I
-    End With
-  
+
   Exit Sub
   
 ErrHandler:
@@ -12772,12 +11136,11 @@ Public Sub WriteCreateItem(ByVal ItemIndex As Long)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CreateItem)
-        Call .WriteInteger(ItemIndex)
-    End With
-  
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CreateItem)
+        Call Writer.WriteInt16(ItemIndex)
+
   Exit Sub
   
 ErrHandler:
@@ -12797,8 +11160,8 @@ Public Sub WriteDestroyItems()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.DestroyItems)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.DestroyItems)
   
   Exit Sub
   
@@ -12823,14 +11186,13 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChaosLegionKick)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChaosLegionKick)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(Reason)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(Reason)
+
   Exit Sub
   
 ErrHandler:
@@ -12854,14 +11216,13 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RoyalArmyKick)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RoyalArmyKick)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(Reason)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(Reason)
+
   Exit Sub
   
 ErrHandler:
@@ -12882,13 +11243,11 @@ Public Sub WriteForceMIDIAll(ByVal midiID As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ForceMIDIAll)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ForceMIDIAll)
         
-        Call .WriteByte(midiID)
-    End With
-  
+        Call Writer.WriteInt8(midiID)
+
   Exit Sub
   
 ErrHandler:
@@ -12909,13 +11268,11 @@ Public Sub WriteForceWAVEAll(ByVal waveID As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ForceWAVEAll)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ForceWAVEAll)
         
-        Call .WriteByte(waveID)
-    End With
-  
+        Call Writer.WriteInt8(waveID)
+
   Exit Sub
   
 ErrHandler:
@@ -12939,15 +11296,14 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RemovePunishment)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RemovePunishment)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteByte(punishment)
-        Call .WriteASCIIString(NewText)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteInt8(punishment)
+        Call Writer.WriteUTF8(NewText)
+
   Exit Sub
   
 ErrHandler:
@@ -12967,8 +11323,8 @@ Public Sub WriteTileBlockedToggle()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.TileBlockedToggle)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.TileBlockedToggle)
   
   Exit Sub
   
@@ -12989,8 +11345,8 @@ Public Sub WriteKillNPCNoRespawn()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.KillNPCNoRespawn)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.KillNPCNoRespawn)
   
   Exit Sub
   
@@ -13011,8 +11367,8 @@ Public Sub WriteKillAllNearbyNPCs()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.KillAllNearbyNPCs)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.KillAllNearbyNPCs)
   
   Exit Sub
   
@@ -13036,13 +11392,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.LastIP)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.LastIP)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+
   Exit Sub
   
 ErrHandler:
@@ -13062,8 +11417,8 @@ Public Sub WriteChangeMOTD()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ChangeMOTD)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ChangeMOTD)
   
   Exit Sub
   
@@ -13085,13 +11440,12 @@ Public Sub WriteSetMOTD(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SetMOTD)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SetMOTD)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -13112,13 +11466,12 @@ Public Sub WriteSystemMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SystemMessage)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SystemMessage)
         
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(Message)
+    
   Exit Sub
   
 ErrHandler:
@@ -13139,13 +11492,12 @@ Public Sub WriteCreateNPC(ByVal NpcIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CreateNPC)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CreateNPC)
         
-        Call .WriteInteger(NpcIndex)
-    End With
-  
+        Call Writer.WriteInt16(NpcIndex)
+    
   Exit Sub
   
 ErrHandler:
@@ -13166,13 +11518,12 @@ Public Sub WriteCreateNPCWithRespawn(ByVal NpcIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CreateNPCWithRespawn)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CreateNPCWithRespawn)
         
-        Call .WriteInteger(NpcIndex)
-    End With
-  
+        Call Writer.WriteInt16(NpcIndex)
+    
   Exit Sub
   
 ErrHandler:
@@ -13194,15 +11545,14 @@ Public Sub WriteImperialArmour(ByVal armourIndex As Byte, ByVal objectIndex As I
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ImperialArmour)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ImperialArmour)
         
-        Call .WriteByte(armourIndex)
+        Call Writer.WriteInt8(armourIndex)
         
-        Call .WriteInteger(objectIndex)
-    End With
-  
+        Call Writer.WriteInt16(objectIndex)
+    
   Exit Sub
   
 ErrHandler:
@@ -13224,15 +11574,14 @@ Public Sub WriteChaosArmour(ByVal armourIndex As Byte, ByVal objectIndex As Inte
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChaosArmour)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChaosArmour)
         
-        Call .WriteByte(armourIndex)
+        Call Writer.WriteInt8(armourIndex)
         
-        Call .WriteInteger(objectIndex)
-    End With
-  
+        Call Writer.WriteInt16(objectIndex)
+    
   Exit Sub
   
 ErrHandler:
@@ -13252,8 +11601,8 @@ Public Sub WriteNavigateToggle()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.NavigateToggle)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.NavigateToggle)
   
   Exit Sub
   
@@ -13274,8 +11623,8 @@ Public Sub WriteServerOpenToUsersToggle()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ServerOpenToUsersToggle)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ServerOpenToUsersToggle)
   
   Exit Sub
   
@@ -13296,8 +11645,8 @@ Public Sub WriteTurnOffServer()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.TurnOffServer)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.TurnOffServer)
   
   Exit Sub
   
@@ -13321,13 +11670,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TurnCriminal)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TurnCriminal)
         
-        Call .WriteASCIIString(UserName)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+    
   Exit Sub
   
 ErrHandler:
@@ -13350,12 +11698,11 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ResetFactions)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ResetFactions)
         
-        Call .WriteASCIIString(UserName)
-    End With
+        Call Writer.WriteUTF8(UserName)
+
   
   Exit Sub
   
@@ -13379,12 +11726,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RemoveCharFromGuild)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RemoveCharFromGuild)
         
-        Call .WriteASCIIString(UserName)
-    End With
+        Call Writer.WriteUTF8(UserName)
+
   
   Exit Sub
   
@@ -13408,12 +11755,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestCharMail)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestCharMail)
         
-        Call .WriteASCIIString(UserName)
-    End With
+        Call Writer.WriteUTF8(UserName)
+
   
   Exit Sub
   
@@ -13438,14 +11785,14 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.AlterPassword)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.AlterPassword)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIStringFixed(MD5.GetMD5String(sNewPassword))
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(MD5.GetMD5String(sNewPassword))
         Call MD5.MD5Reset
-    End With
+
   
   Exit Sub
   
@@ -13470,13 +11817,13 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.AlterMail)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.AlterMail)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(newMail)
-    End With
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(newMail)
+
   
   Exit Sub
   
@@ -13501,13 +11848,13 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.AlterName)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.AlterName)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(newName)
-    End With
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(newName)
+
   
   Exit Sub
   
@@ -13523,13 +11870,13 @@ Public Sub WriteAlterGuildName(ByVal GuildName As String, ByVal newGuildName As 
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.AlterGuildName)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.AlterGuildName)
         
-        Call .WriteASCIIString(GuildName)
-        Call .WriteASCIIString(newGuildName)
-    End With
+        Call Writer.WriteUTF8(GuildName)
+        Call Writer.WriteUTF8(newGuildName)
+
   
   Exit Sub
   
@@ -13550,8 +11897,8 @@ Public Sub WriteToggleCentinelActivated()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ToggleCentinelActivated)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ToggleCentinelActivated)
   
   Exit Sub
   
@@ -13572,8 +11919,8 @@ Public Sub WriteDoBackup()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.DoBackUp)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.DoBackUp)
   
   Exit Sub
   
@@ -13595,13 +11942,12 @@ Public Sub WriteShowGuildMessages(ByVal Guild As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ShowGuildMessages)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ShowGuildMessages)
         
-        Call .WriteASCIIString(Guild)
-    End With
-  
+        Call Writer.WriteUTF8(Guild)
+
   Exit Sub
   
 ErrHandler:
@@ -13621,8 +11967,8 @@ Public Sub WriteSaveMap()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.SaveMap)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.SaveMap)
   
   Exit Sub
   
@@ -13644,12 +11990,12 @@ Public Sub WriteChangeMapInfoPK(ByVal isPK As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoPK)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoPK)
         
-        Call .WriteBoolean(isPK)
-    End With
+        Call Writer.WriteBool(isPK)
+
   
   Exit Sub
   
@@ -13671,12 +12017,12 @@ Public Sub WriteChangeMapInfoNoOcultar(ByVal PermitirOcultar As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoNoOcultar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoNoOcultar)
         
-        Call .WriteBoolean(PermitirOcultar)
-    End With
+        Call Writer.WriteBool(PermitirOcultar)
+
   
   Exit Sub
   
@@ -13698,12 +12044,12 @@ Public Sub WriteChangeMapInfoNoInvocar(ByVal PermitirInvocar As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoNoInvocar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoNoInvocar)
         
-        Call .WriteBoolean(PermitirInvocar)
-    End With
+        Call Writer.WriteBool(PermitirInvocar)
+
   
   Exit Sub
   
@@ -13725,12 +12071,12 @@ Public Sub WriteChangeMapInfoBackup(ByVal backup As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoBackup)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoBackup)
         
-        Call .WriteBoolean(backup)
-    End With
+        Call Writer.WriteBool(backup)
+
   
   Exit Sub
   
@@ -13752,12 +12098,12 @@ Public Sub WriteChangeMapInfoRestricted(ByVal restrict As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoRestricted)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoRestricted)
         
-        Call .WriteASCIIString(restrict)
-    End With
+        Call Writer.WriteUTF8(restrict)
+
   
   Exit Sub
   
@@ -13779,13 +12125,12 @@ Public Sub WriteChangeMapInfoNoMagic(ByVal nomagic As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoNoMagic)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoNoMagic)
         
-        Call .WriteBoolean(nomagic)
-    End With
-  
+        Call Writer.WriteBool(nomagic)
+
   Exit Sub
   
 ErrHandler:
@@ -13806,12 +12151,12 @@ Public Sub WriteChangeMapInfoNoInvi(ByVal noinvi As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoNoInvi)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoNoInvi)
         
-        Call .WriteBoolean(noinvi)
-    End With
+        Call Writer.WriteBool(noinvi)
+
   
   Exit Sub
   
@@ -13832,14 +12177,12 @@ Public Sub WriteChangeMapInfoNoResu(ByVal noresu As Boolean)
 'Writes the "ChangeMapInfoNoResu" message to the outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-  
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoNoResu)
+
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoNoResu)
         
-        Call .WriteBoolean(noresu)
-    End With
-  
+        Call Writer.WriteBool(noresu)
+
   Exit Sub
   
 ErrHandler:
@@ -13860,13 +12203,12 @@ Public Sub WriteChangeMapInfoLand(ByVal land As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoLand)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoLand)
         
-        Call .WriteASCIIString(land)
-    End With
-  
+        Call Writer.WriteUTF8(land)
+   
   Exit Sub
   
 ErrHandler:
@@ -13887,13 +12229,12 @@ Public Sub WriteChangeMapInfoZone(ByVal zone As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoZone)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoZone)
         
-        Call .WriteASCIIString(zone)
-    End With
-  
+        Call Writer.WriteUTF8(zone)
+    
   Exit Sub
   
 ErrHandler:
@@ -13914,13 +12255,12 @@ Public Sub WriteChangeMapInfoStealNpc(ByVal forbid As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoStealNpc)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoStealNpc)
         
-        Call .WriteBoolean(forbid)
-    End With
-  
+        Call Writer.WriteBool(forbid)
+    
   Exit Sub
   
 ErrHandler:
@@ -13940,8 +12280,8 @@ Public Sub WriteSaveChars()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.SaveChars)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.SaveChars)
   
   Exit Sub
   
@@ -13962,8 +12302,8 @@ Public Sub WriteCleanSOS()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.CleanSOS)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.CleanSOS)
   
   Exit Sub
   
@@ -13984,8 +12324,8 @@ Public Sub WriteShowServerForm()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ShowServerForm)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ShowServerForm)
   
   Exit Sub
   
@@ -14006,8 +12346,8 @@ Public Sub WriteShowDenouncesList()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ShowDenouncesList)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ShowDenouncesList)
   
   Exit Sub
   
@@ -14028,8 +12368,8 @@ Public Sub WriteEnableDenounces()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.EnableDenounces)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.EnableDenounces)
   
   Exit Sub
   
@@ -14050,8 +12390,8 @@ Public Sub WriteNight()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.night)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.night)
   
   Exit Sub
   
@@ -14072,8 +12412,8 @@ Public Sub WriteKickAllChars()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.KickAllChars)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.KickAllChars)
   
   Exit Sub
   
@@ -14094,8 +12434,8 @@ Public Sub WriteReloadNPCs()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ReloadNPCs)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ReloadNPCs)
   
   Exit Sub
   
@@ -14116,8 +12456,8 @@ Public Sub WriteReloadServerIni()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ReloadServerIni)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ReloadServerIni)
   
   Exit Sub
   
@@ -14138,8 +12478,8 @@ Public Sub WriteReloadSpells()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ReloadSpells)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ReloadSpells)
   
   Exit Sub
   
@@ -14160,8 +12500,8 @@ Public Sub WriteReloadObjects()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ReloadObjects)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ReloadObjects)
   
   Exit Sub
   
@@ -14182,8 +12522,8 @@ Public Sub WriteRestart()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.Restart)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.Restart)
   
   Exit Sub
   
@@ -14204,8 +12544,8 @@ Public Sub WriteResetAutoUpdate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.ResetAutoUpdate)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ResetAutoUpdate)
   
   Exit Sub
   
@@ -14229,15 +12569,14 @@ Public Sub WriteChatColor(ByVal r As Byte, ByVal g As Byte, ByVal b As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChatColor)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChatColor)
         
-        Call .WriteByte(r)
-        Call .WriteByte(g)
-        Call .WriteByte(b)
-    End With
-  
+        Call Writer.WriteInt8(r)
+        Call Writer.WriteInt8(g)
+        Call Writer.WriteInt8(b)
+    
   Exit Sub
   
 ErrHandler:
@@ -14257,8 +12596,8 @@ Public Sub WriteIgnored()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.Ignored)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.Ignored)
   
   Exit Sub
   
@@ -14283,13 +12622,12 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CheckSlot)
-        Call .WriteASCIIString(UserName)
-        Call .WriteByte(slot)
-    End With
-  
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CheckSlot)
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteInt8(slot)
+    
   Exit Sub
   
 ErrHandler:
@@ -14312,11 +12650,11 @@ On Error GoTo ErrHandler
   
     If pingTime <> 0 Then Exit Sub
     
-    Call outgoingData.WriteByte(ClientPacketID.Ping)
+    Call Writer.WriteInt8(ClientPacketID.Ping)
     
     ' Avoid computing errors due to frame rate
     Call FlushBuffer
-    DoEvents
+    AuroraIO.Poll 100
     
     pingTime = GetTickCount
   
@@ -14339,7 +12677,7 @@ Public Sub WriteShareNpc()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.ShareNpc)
+    Call Writer.WriteInt8(ClientPacketID.ShareNpc)
   
   Exit Sub
   
@@ -14360,7 +12698,7 @@ Public Sub WriteStopSharingNpc()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.StopSharingNpc)
+    Call Writer.WriteInt8(ClientPacketID.StopSharingNpc)
   
   Exit Sub
   
@@ -14384,15 +12722,14 @@ Public Sub WriteSetIniVar(ByRef sLlave As String, ByRef sClave As String, ByRef 
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SetIniVar)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SetIniVar)
         
-        Call .WriteASCIIString(sLlave)
-        Call .WriteASCIIString(sClave)
-        Call .WriteASCIIString(sValor)
-    End With
-  
+        Call Writer.WriteUTF8(sLlave)
+        Call Writer.WriteUTF8(sClave)
+        Call Writer.WriteUTF8(sValor)
+    
   Exit Sub
   
 ErrHandler:
@@ -14415,14 +12752,13 @@ Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CreatePretorianClan)
-        Call .WriteInteger(Map)
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
-    End With
-  
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CreatePretorianClan)
+        Call Writer.WriteInt16(Map)
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+    
   Exit Sub
   
 ErrHandler:
@@ -14443,12 +12779,11 @@ Public Sub WriteDeletePretorianClan(ByVal Map As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RemovePretorianClan)
-        Call .WriteInteger(Map)
-    End With
-  
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RemovePretorianClan)
+        Call Writer.WriteInt16(Map)
+    
   Exit Sub
   
 ErrHandler:
@@ -14463,7 +12798,7 @@ Public Sub WriteQuest()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Quest)
+    Call Writer.WriteInt8(ClientPacketID.Quest)
   
   Exit Sub
   
@@ -14479,8 +12814,8 @@ Public Sub WriteQuestAccept(ByVal QuestIndex As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.QuestAccept)
-    Call outgoingData.WriteByte(QuestIndex)
+    Call Writer.WriteInt8(ClientPacketID.QuestAccept)
+    Call Writer.WriteInt8(QuestIndex)
 
   
   Exit Sub
@@ -14498,10 +12833,10 @@ Public Sub WriteQuestAbandon(ByVal QuestSlot As Byte)
     'Escribe el ID del paquete.
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.QuestAbandon)
+    Call Writer.WriteInt8(ClientPacketID.QuestAbandon)
     
     'Escribe el Slot de Quest.
-    Call outgoingData.WriteByte(QuestSlot)
+    Call Writer.WriteInt8(QuestSlot)
   
   Exit Sub
   
@@ -14518,7 +12853,7 @@ Public Sub WriteOpenQuestPanel()
     'Escribe el ID del paquete.
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.OpenQuestPanel)
+    Call Writer.WriteInt8(ClientPacketID.OpenQuestPanel)
   
   Exit Sub
   
@@ -14535,8 +12870,8 @@ Public Sub WriteRequestQuestReward(ByVal QuestSlot As Byte)
     'Escribe el ID del paquete.
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestQuestReward)
-    Call outgoingData.WriteByte(QuestSlot)
+    Call Writer.WriteInt8(ClientPacketID.RequestQuestReward)
+    Call Writer.WriteInt8(QuestSlot)
   
   Exit Sub
   
@@ -14557,33 +12892,13 @@ Public Sub FlushBuffer()
 'Sends all data existing in the buffer
 '***************************************************
 On Error GoTo ErrHandler
-
-    With outgoingData
-        If (frmMain.Winsock1.State <> sckConnected) Or .length = 0 Then Exit Sub
     
-        Dim Bytes() As Byte
-        ReDim Bytes(0 To .length - 1) As Byte
-        Call .ReadBlock(Bytes, .length)
-        
-If SavingPackets Then
-        Dim Temp As String
-        Dim I    As Long
-        For I = 0 To UBound(Bytes)
-            Temp = Temp & Bytes(I) & " "
-        Next I
+    If Writer.GetRemaining = 0 Or Not Session.IsConnected Then Exit Sub
     
-        SavedPackets(UBound(SavedPackets)).data = Temp
-        SavedPackets(UBound(SavedPackets)).Time = Time
-        ReDim Preserve SavedPackets(1 To UBound(SavedPackets) + 1) As tSavedPackets
-End If
-
-#If SeguridadAlkon Then
-        Call DataSent(Bytes)
-#End If
+    Session.Send Writer
+    Session.Flush
     
-        'Send data!
-        Call frmMain.Winsock1.SendData(Bytes)
-    End With
+    Writer.Clear
     
     Exit Sub
 ErrHandler:
@@ -14604,12 +12919,12 @@ Public Sub WriteSetDialog(ByVal dialog As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SetDialog)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SetDialog)
         
-        Call .WriteASCIIString(dialog)
-    End With
+        Call Writer.WriteUTF8(dialog)
+
   
   Exit Sub
   
@@ -14630,8 +12945,8 @@ Public Sub WriteImpersonate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.Impersonate)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.Impersonate)
   
   Exit Sub
   
@@ -14652,8 +12967,8 @@ Public Sub WriteImitate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.Imitate)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.Imitate)
   
   Exit Sub
   
@@ -14674,13 +12989,13 @@ Public Sub WriteRecordAddObs(ByVal RecordIndex As Byte, ByVal Observation As Str
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RecordAddObs)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RecordAddObs)
         
-        Call .WriteByte(RecordIndex)
-        Call .WriteASCIIString(Observation)
-    End With
+        Call Writer.WriteInt8(RecordIndex)
+        Call Writer.WriteUTF8(Observation)
+
   
   Exit Sub
   
@@ -14701,13 +13016,13 @@ Public Sub WriteRecordAdd(ByVal Nickname As String, ByVal Reason As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RecordAdd)
+    
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RecordAdd)
         
-        Call .WriteASCIIString(Nickname)
-        Call .WriteASCIIString(Reason)
-    End With
+        Call Writer.WriteUTF8(Nickname)
+        Call Writer.WriteUTF8(Reason)
+
   
   Exit Sub
   
@@ -14728,13 +13043,11 @@ Public Sub WriteRecordRemove(ByVal RecordIndex As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RecordRemove)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RecordRemove)
         
-        Call .WriteByte(RecordIndex)
-    End With
-  
+        Call Writer.WriteInt8(RecordIndex)
+
   Exit Sub
   
 ErrHandler:
@@ -14754,8 +13067,8 @@ Public Sub WriteRecordListRequest()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.GMCommands)
-    Call outgoingData.WriteByte(eGMCommands.RecordListRequest)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.RecordListRequest)
   
   Exit Sub
   
@@ -14776,12 +13089,11 @@ Public Sub WriteRecordDetailsRequest(ByVal RecordIndex As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RecordDetailsRequest)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RecordDetailsRequest)
         
-        Call .WriteByte(RecordIndex)
-    End With
+        Call Writer.WriteInt8(RecordIndex)
+
   
   Exit Sub
   
@@ -14801,13 +13113,11 @@ Public Sub WriteMoveItem(ByVal originalSlot As Integer, ByVal newSlot As Integer
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.moveItem)
-        Call .WriteByte(originalSlot)
-        Call .WriteByte(newSlot)
-        Call .WriteByte(moveType)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.moveItem)
+        Call Writer.WriteInt8(originalSlot)
+        Call Writer.WriteInt8(newSlot)
+        Call Writer.WriteInt8(moveType)
+
   Exit Sub
   
 ErrHandler:
@@ -14829,9 +13139,8 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.PMSend)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.PMSend)
 
         If (InStrB(UserName, "+") <> 0) Then
             UserName = Replace$(UserName, "+", " ")
@@ -14839,10 +13148,9 @@ On Error GoTo ErrHandler
         
         UserName = UCase$(UserName)
         
-        Call .WriteASCIIString(UserName)
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -14863,7 +13171,7 @@ Public Sub WritePMList()
 On Error GoTo ErrHandler
   
 
-    Call outgoingData.WriteByte(ClientPacketID.PMList)
+    Call Writer.WriteInt8(ClientPacketID.PMList)
   
   Exit Sub
   
@@ -14885,7 +13193,7 @@ Public Sub WritePMDeleteList()
 On Error GoTo ErrHandler
   
 
-    Call outgoingData.WriteByte(ClientPacketID.PMDeleteList)
+    Call Writer.WriteInt8(ClientPacketID.PMDeleteList)
   
   Exit Sub
   
@@ -14908,9 +13216,8 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.PMDeleteUser)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.PMDeleteUser)
         
         If (InStrB(UserName, "+") <> 0) Then
             UserName = Replace$(UserName, "+", " ")
@@ -14918,10 +13225,9 @@ On Error GoTo ErrHandler
         
         UserName = UCase$(UserName)
 
-        Call .WriteASCIIString(UserName)
-        Call .WriteByte(PMIndex)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteInt8(PMIndex)
+
   Exit Sub
   
 ErrHandler:
@@ -14943,9 +13249,8 @@ On Error GoTo ErrHandler
   
     UserName = complexNameToSimple(UserName, True)
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.PMListUser)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.PMListUser)
         
         If (InStrB(UserName, "+") <> 0) Then
             UserName = Replace$(UserName, "+", " ")
@@ -14953,10 +13258,9 @@ On Error GoTo ErrHandler
         
         UserName = UCase$(UserName)
 
-        Call .WriteASCIIString(UserName)
-        Call .WriteByte(PMIndex)
-    End With
-  
+        Call Writer.WriteUTF8(UserName)
+        Call Writer.WriteInt8(PMIndex)
+
   Exit Sub
   
 ErrHandler:
@@ -14974,11 +13278,10 @@ Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal slot As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.MenuAction)
-        Call .WriteInteger(iAction)
-        Call .WriteByte(slot)
-    End With
+        Call Writer.WriteInt8(ClientPacketID.MenuAction)
+        Call Writer.WriteInt16(iAction)
+        Call Writer.WriteInt8(slot)
+
   
   Exit Sub
   
@@ -14994,10 +13297,8 @@ Public Sub WriteTournamentParticipate()
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Participar)
-    End With
- 
+        Call Writer.WriteInt8(ClientPacketID.Participar)
+
   
   Exit Sub
   
@@ -15013,10 +13314,9 @@ Public Sub WriteRequestTournamentCompetitors()
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestTournamentCompetitors)
-    End With
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestTournamentCompetitors)
+
   
   Exit Sub
   
@@ -15032,12 +13332,10 @@ Public Sub WriteTournamentDisqualify(ByRef Participante As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Descalificar)
-        Call .WriteASCIIString(Participante)
-    End With
- 
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Descalificar)
+        Call Writer.WriteUTF8(Participante)
+
   
   Exit Sub
   
@@ -15053,14 +13351,12 @@ Public Sub WriteTournamentFight(ByRef Participante1 As String, ByRef Participant
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.Pelea)
-        Call .WriteASCIIString(Participante1)
-        Call .WriteASCIIString(Participante2)
-        Call .WriteInteger(ArenaIndex)
-    End With
- 
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.Pelea)
+        Call Writer.WriteUTF8(Participante1)
+        Call Writer.WriteUTF8(Participante2)
+        Call Writer.WriteInt16(ArenaIndex)
+
   
   Exit Sub
   
@@ -15076,12 +13372,9 @@ Public Sub WriteTorunamentCancel()
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.CerrarTorneo)
-    End With
- 
-  
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.CerrarTorneo)
+
   Exit Sub
   
 ErrHandler:
@@ -15096,11 +13389,9 @@ Public Sub WriteTorunamentBegin()
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.IniciarTorneo)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.IniciarTorneo)
+
   Exit Sub
   
 ErrHandler:
@@ -15123,12 +13414,11 @@ On Error GoTo ErrHandler
 'ieNumRoundsToWin
 'ieKillAfterLoose
 
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TorunamentEdit)
-        Call .WriteByte(EditOption)
-        Call .WriteByte(NewValue)
-    End With
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
+        Call Writer.WriteInt8(EditOption)
+        Call Writer.WriteInt8(NewValue)
+
   
   Exit Sub
   
@@ -15144,13 +13434,10 @@ Public Sub WriteTorunamentEdit_SaveConfig()
 '***************************************************
 On Error GoTo ErrHandler
   
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
+        Call Writer.WriteInt8(eTournamentEdit.ieSaveConfig)
 
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TorunamentEdit)
-        Call .WriteByte(eTournamentEdit.ieSaveConfig)
-    End With
-  
   Exit Sub
   
 ErrHandler:
@@ -15165,14 +13452,11 @@ Public Sub WriteTorunamentEdit_RequiredGold(ByVal Gold As Long)
 '***************************************************
 On Error GoTo ErrHandler
   
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
+        Call Writer.WriteInt8(eTournamentEdit.ieSaveConfig)
+        Call Writer.WriteInt32(Gold)
 
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TorunamentEdit)
-        Call .WriteByte(eTournamentEdit.ieSaveConfig)
-        Call .WriteLong(Gold)
-    End With
-  
   Exit Sub
   
 ErrHandler:
@@ -15187,20 +13471,17 @@ Public Sub WriteTorunamentEdit_ForbiddenItems(ByVal NumItems As Byte, ByRef Item
 '***************************************************
 On Error GoTo ErrHandler
   
-
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TorunamentEdit)
-        Call .WriteByte(eTournamentEdit.ieForbiddenItems)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
+        Call Writer.WriteInt8(eTournamentEdit.ieForbiddenItems)
         
-        Call .WriteByte(NumItems)
+        Call Writer.WriteInt8(NumItems)
         
         Dim lItem As Long
         For lItem = 1 To NumItems
-            Call .WriteInteger(ItemList(lItem))
+            Call Writer.WriteInt16(ItemList(lItem))
         Next lItem
-    End With
-  
+
   Exit Sub
   
 ErrHandler:
@@ -15215,20 +13496,17 @@ Public Sub WriteTorunamentEdit_PermitedClass(ByVal NumClases As Byte, ByRef Clas
 '***************************************************
 On Error GoTo ErrHandler
   
-
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TorunamentEdit)
-        Call .WriteByte(eTournamentEdit.iePermitedClass)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
+        Call Writer.WriteInt8(eTournamentEdit.iePermitedClass)
         
-        Call .WriteByte(NumClases)
+        Call Writer.WriteInt8(NumClases)
         
         Dim lClass As Long
         For lClass = 1 To NumClases
-            Call .WriteByte(ClassList(lClass))
+            Call Writer.WriteInt8(ClassList(lClass))
         Next lClass
-    End With
-  
+
   Exit Sub
   
 ErrHandler:
@@ -15248,16 +13526,14 @@ On Error GoTo ErrHandler
 'ieWaitingMap
 'ieFinalMap
 
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TorunamentEdit)
-        Call .WriteByte(EditOption)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
+        Call Writer.WriteInt8(EditOption)
         
-        Call .WriteInteger(Map)
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
-    End With
-  
+        Call Writer.WriteInt16(Map)
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+
   Exit Sub
   
 ErrHandler:
@@ -15278,19 +13554,17 @@ On Error GoTo ErrHandler
 'ieWaitingMap
 'ieFinalMap
 
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.TorunamentEdit)
-        Call .WriteByte(eTournamentEdit.ieArenaPosition)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.TorunamentEdit)
+        Call Writer.WriteInt8(eTournamentEdit.ieArenaPosition)
         
-        Call .WriteByte(ArenaIndex)
-        Call .WriteInteger(Map)
-        Call .WriteByte(User1_X)
-        Call .WriteByte(User1_Y)
-        Call .WriteByte(User2_X)
-        Call .WriteByte(User2_Y)
-    End With
-  
+        Call Writer.WriteInt8(ArenaIndex)
+        Call Writer.WriteInt16(Map)
+        Call Writer.WriteInt8(User1_X)
+        Call Writer.WriteInt8(User1_Y)
+        Call Writer.WriteInt8(User2_X)
+        Call Writer.WriteInt8(User2_Y)
+
   Exit Sub
   
 ErrHandler:
@@ -15306,11 +13580,9 @@ Public Sub WriteRequestTournamentConfig()
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.RequestTournamentConfig)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.RequestTournamentConfig)
+
   Exit Sub
   
 ErrHandler:
@@ -15331,12 +13603,10 @@ Public Sub WriteHigherAdminsMessage(ByVal Message As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.HigherAdminsMessage)
-        Call .WriteASCIIString(Message)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.HigherAdminsMessage)
+        Call Writer.WriteUTF8(Message)
+
   Exit Sub
   
 ErrHandler:
@@ -15349,25 +13619,24 @@ On Error GoTo ErrHandler
 '
 ' @ Conecta la cuenta
 
-    With outgoingData
-        
-        Call .WriteByte(ClientPacketID.AccountLogin)
-        Call .WriteASCIIString(Acc_Data.Acc_Name)
-    
-        Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
 
-        Call .WriteASCIIString(AccountGetToken())
-        Call .WriteASCIIString(RandomClientToken)
         
-        Call .WriteByte(App.Major)
-        Call .WriteByte(App.Minor)
-        Call .WriteByte(App.Revision)
+        Call Writer.WriteInt8(ClientPacketID.AccountLogin)
+        Call Writer.WriteUTF8(Acc_Data.Acc_Name)
+    
+        Call Writer.WriteUTF8(Acc_Data.Acc_Password)
+
+        Call Writer.WriteUTF8(AccountGetToken())
+        Call Writer.WriteUTF8(RandomClientToken)
+        
+        Call Writer.WriteInt8(App.Major)
+        Call Writer.WriteInt8(App.Minor)
+        Call Writer.WriteInt8(App.Revision)
         
     #If SeguridadAlkon Then
-        Call .WriteASCIIStringFixed(MD5HushYo)
+        Call Writer.WriteUTF8(MD5HushYo)
     #End If
-    End With
- 
+
   
   Exit Sub
   
@@ -15382,18 +13651,15 @@ On Error GoTo ErrHandler
 '
 ' @ Conecta un personaje de la cuenta.
  
-    With outgoingData
-         
-         Call .WriteByte(ClientPacketID.AccountLoginChar)
-         Call .WriteByte(Acc_Data.Acc_Char_Selected)
-         Call .WriteByte(App.Major)
-         Call .WriteByte(App.Minor)
-         Call .WriteByte(App.Revision)
-         Call .WriteASCIIString(AccountGetToken())
-         Call .WriteASCIIString(RandomClientToken)
- 
-    End With
- 
+
+         Call Writer.WriteInt8(ClientPacketID.AccountLoginChar)
+         Call Writer.WriteInt8(Acc_Data.Acc_Char_Selected)
+         Call Writer.WriteInt8(App.Major)
+         Call Writer.WriteInt8(App.Minor)
+         Call Writer.WriteInt8(App.Revision)
+         Call Writer.WriteUTF8(AccountGetToken())
+         Call Writer.WriteUTF8(RandomClientToken)
+
   
   Exit Sub
   
@@ -15408,26 +13674,23 @@ On Error GoTo ErrHandler
 '
 ' @ Crea un personaje .
  
-    With outgoingData
- 
-        Call .WriteByte(ClientPacketID.AccountCreateChar)
+
+        Call Writer.WriteInt8(ClientPacketID.AccountCreateChar)
        
-        Call .WriteASCIIString(Trim(UserName))
-        Call .WriteByte(UserRaza)
-        Call .WriteByte(UserSexo)
-        Call .WriteByte(UserClase)
-        Call .WriteInteger(UserHead)
-        Call .WriteByte(UserHogar)
-        Call .WriteByte(App.Major)
-        Call .WriteByte(App.Minor)
-        Call .WriteByte(App.Revision)
-        Call .WriteASCIIString(AccountGetToken())
-        Call .WriteASCIIString(RandomClientToken)
+        Call Writer.WriteUTF8(Trim(UserName))
+        Call Writer.WriteInt8(UserRaza)
+        Call Writer.WriteInt8(UserSexo)
+        Call Writer.WriteInt8(UserClase)
+        Call Writer.WriteInt16(UserHead)
+        Call Writer.WriteInt8(UserHogar)
+        Call Writer.WriteInt8(App.Major)
+        Call Writer.WriteInt8(App.Minor)
+        Call Writer.WriteInt8(App.Revision)
+        Call Writer.WriteUTF8(AccountGetToken())
+        Call Writer.WriteUTF8(RandomClientToken)
         
         Acc_Data.Acc_Waiting_CharName = UserName
-                 
-    End With
- 
+
   
   Exit Sub
   
@@ -15442,23 +13705,21 @@ On Error GoTo ErrHandler
 '
 ' @ Crea la cuenta.
  
-    With outgoingData
-    
-        Call .WriteByte(ClientPacketID.AccountCreate)
-        Call .WriteASCIIString(Acc_Data.Acc_Name)
 
-        Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
+        Call Writer.WriteInt8(ClientPacketID.AccountCreate)
+        Call Writer.WriteUTF8(Acc_Data.Acc_Name)
 
-        Call .WriteASCIIString(Acc_Data.Acc_Email)
-        Call .WriteASCIIString(Acc_Data.Acc_Pregunta)
-        Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
-        Call .WriteByte(App.Major)
-        Call .WriteByte(App.Minor)
-        Call .WriteByte(App.Revision)
-        Call .WriteASCIIString(RandomClientToken)
+        Call Writer.WriteUTF8(Acc_Data.Acc_Password)
+
+        Call Writer.WriteUTF8(Acc_Data.Acc_Email)
+        Call Writer.WriteUTF8(Acc_Data.Acc_Pregunta)
+        Call Writer.WriteUTF8(Acc_Data.Acc_Respuesta)
+        Call Writer.WriteInt8(App.Major)
+        Call Writer.WriteInt8(App.Minor)
+        Call Writer.WriteInt8(App.Revision)
+        Call Writer.WriteUTF8(RandomClientToken)
         
-    End With
- 
+
   
   Exit Sub
   
@@ -15473,18 +13734,16 @@ On Error GoTo ErrHandler
 '
 ' @ Borra un personaje.
  
-    With outgoingData
-         
-         Call .WriteByte(ClientPacketID.AccountDeleteChar)
-         Call .WriteByte(Acc_Data.Acc_Char_Selected)
-         Call .WriteByte(App.Major)
-         Call .WriteByte(App.Minor)
-         Call .WriteByte(App.Revision)
-         Call .WriteASCIIString(AccountGetToken())
-         Call .WriteASCIIString(RandomClientToken)
-         Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
-    End With
- 
+
+         Call Writer.WriteInt8(ClientPacketID.AccountDeleteChar)
+         Call Writer.WriteInt8(Acc_Data.Acc_Char_Selected)
+         Call Writer.WriteInt8(App.Major)
+         Call Writer.WriteInt8(App.Minor)
+         Call Writer.WriteInt8(App.Revision)
+         Call Writer.WriteUTF8(AccountGetToken())
+         Call Writer.WriteUTF8(RandomClientToken)
+         Call Writer.WriteUTF8(Acc_Data.Acc_Respuesta)
+
   
   Exit Sub
   
@@ -15499,19 +13758,17 @@ On Error GoTo ErrHandler
 '
 ' @ Recupera cuenta *
  
-    With outgoingData
-   
-        Call .WriteByte(ClientPacketID.AccountRecover)
-        Call .WriteASCIIString(Acc_Data.Acc_Name)
-        Call .WriteASCIIString(Acc_Data.Acc_Token)
+
+        Call Writer.WriteInt8(ClientPacketID.AccountRecover)
+        Call Writer.WriteUTF8(Acc_Data.Acc_Name)
+        Call Writer.WriteUTF8(Acc_Data.Acc_Token)
         
-        Call .WriteByte(App.Major)
-        Call .WriteByte(App.Minor)
-        Call .WriteByte(App.Revision)
+        Call Writer.WriteInt8(App.Major)
+        Call Writer.WriteInt8(App.Minor)
+        Call Writer.WriteInt8(App.Revision)
         
-        Call .WriteASCIIString(RandomClientToken)
-    End With
- 
+        Call Writer.WriteUTF8(RandomClientToken)
+
   
   Exit Sub
   
@@ -15522,16 +13779,14 @@ End Sub
 Public Sub WriteAccountChangePassword()
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.AccountChangePassword)
+        Call Writer.WriteInt8(ClientPacketID.AccountChangePassword)
 
-        Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
-        Call .WriteASCIIStringFixed(Acc_Data.Acc_New_Password)
+        Call Writer.WriteUTF8(Acc_Data.Acc_Password)
+        Call Writer.WriteUTF8(Acc_Data.Acc_New_Password)
         
-        Call .WriteASCIIString(AccountGetToken())
-        Call .WriteASCIIString(RandomClientToken)
-    End With
-  
+        Call Writer.WriteUTF8(AccountGetToken())
+        Call Writer.WriteUTF8(RandomClientToken)
+
   Exit Sub
   
 ErrHandler:
@@ -15539,13 +13794,12 @@ ErrHandler:
 End Sub
  
 Public Sub WriteGuildDesafio(ByVal Guild_desafio As String)
-    With outgoingData
+
 On Error GoTo ErrHandler
   
-        Call .WriteByte(ClientPacketID.Guild_desafio)
-        Call .WriteASCIIString(Guild_desafio)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.Guild_desafio)
+        Call Writer.WriteUTF8(Guild_desafio)
+
   Exit Sub
   
 ErrHandler:
@@ -15555,11 +13809,9 @@ End Sub
 Public Sub WriteChatDesafio(ByVal Texto As String)
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Chat_desafio)
-        Call .WriteASCIIString(Texto)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.Chat_desafio)
+        Call Writer.WriteUTF8(Texto)
+
   Exit Sub
   
 ErrHandler:
@@ -15568,7 +13820,7 @@ End Sub
   
 Public Sub WriteCancel_desafio()
 On Error GoTo ErrHandler
-    Call outgoingData.WriteByte(ClientPacketID.Cancel_desafio)
+    Call Writer.WriteInt8(ClientPacketID.Cancel_desafio)
   
   Exit Sub
   
@@ -15577,12 +13829,11 @@ ErrHandler:
 End Sub
 
 Public Sub WriteAccept_desafio()
-    With outgoingData
+
 On Error GoTo ErrHandler
   
-        Call .WriteByte(ClientPacketID.Accept_desafio)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.Accept_desafio)
+
   Exit Sub
   
 ErrHandler:
@@ -15593,20 +13844,17 @@ Public Sub WriteEnviardatos_desafio(ByVal Oro As Long, ByVal Dead As Byte, ByVal
 ByVal Mapa As Byte, ByVal Invisibilidad As Byte, ByVal Resucitar As Byte, ByVal Elementales As Byte)
 On Error GoTo ErrHandler
   
-    
-    With outgoingData
-        Call .WriteByte(ClientPacketID.Enviardatos_desafio)
+        Call Writer.WriteInt8(ClientPacketID.Enviardatos_desafio)
         
-        Call .WriteLong(Oro)
-        Call .WriteByte(Dead)
-        Call .WriteByte(Time)
-        Call .WriteByte(StarTime)
-        Call .WriteByte(Mapa)
-        Call .WriteByte(Invisibilidad)
-        Call .WriteByte(Resucitar)
-        Call .WriteByte(Elementales)
-    End With
-  
+        Call Writer.WriteInt32(Oro)
+        Call Writer.WriteInt8(Dead)
+        Call Writer.WriteInt8(Time)
+        Call Writer.WriteInt8(StarTime)
+        Call Writer.WriteInt8(Mapa)
+        Call Writer.WriteInt8(Invisibilidad)
+        Call Writer.WriteInt8(Resucitar)
+        Call Writer.WriteInt8(Elementales)
+
   Exit Sub
   
 ErrHandler:
@@ -15616,14 +13864,11 @@ End Sub
 Public Sub WriteGetPunishmentTypeList(ByRef userToPunish As String, ByVal punishmentType As Byte)
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.GetPunishmentTypeList)
-        Call .WriteByte(punishmentType)
-        Call .WriteASCIIString(userToPunish)
-    
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.GetPunishmentTypeList)
+        Call Writer.WriteInt8(punishmentType)
+        Call Writer.WriteUTF8(userToPunish)
+
   Exit Sub
   
 ErrHandler:
@@ -15633,10 +13878,8 @@ End Sub
 Public Sub WriteRequestPacketSaving()
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.RequestPacketSaving)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.RequestPacketSaving)
+
   Exit Sub
   
 ErrHandler:
@@ -15646,7 +13889,7 @@ End Sub
 Public Sub WriteCancelarDuelo()
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.CancelarElDuelo)
+    Call Writer.WriteInt8(ClientPacketID.CancelarElDuelo)
   
   Exit Sub
   
@@ -15660,21 +13903,21 @@ Public Sub WriteRetar(ByVal vs As Byte, ByVal Oro As Long, ByVal Drop As Boolean
                         Optional ByVal Nick5 As String, Optional ByVal Nick6 As String, Optional ByVal Nick7 As String)
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Retar)
-    Call outgoingData.WriteByte(vs)
-    Call outgoingData.WriteLong(Oro)
-    Call outgoingData.WriteBoolean(Drop)
-    Call outgoingData.WriteASCIIString(Nick1)
+    Call Writer.WriteInt8(ClientPacketID.Retar)
+    Call Writer.WriteInt8(vs)
+    Call Writer.WriteInt32(Oro)
+    Call Writer.WriteBool(Drop)
+    Call Writer.WriteUTF8(Nick1)
     If Not vs = 1 Then
-        Call outgoingData.WriteASCIIString(Nick2)
-        Call outgoingData.WriteASCIIString(Nick3)
-        Call outgoingData.WriteBoolean(Resucitar)
+        Call Writer.WriteUTF8(Nick2)
+        Call Writer.WriteUTF8(Nick3)
+        Call Writer.WriteBool(Resucitar)
         If Not vs = 2 Then
-            Call outgoingData.WriteASCIIString(Nick4)
-            Call outgoingData.WriteASCIIString(Nick5)
+            Call Writer.WriteUTF8(Nick4)
+            Call Writer.WriteUTF8(Nick5)
             If Not vs = 3 Then
-                Call outgoingData.WriteASCIIString(Nick6)
-                Call outgoingData.WriteASCIIString(Nick7)
+                Call Writer.WriteUTF8(Nick6)
+                Call Writer.WriteUTF8(Nick7)
             End If
         End If
     End If
@@ -15688,7 +13931,7 @@ End Sub
 Public Sub WriteDuelos()
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.Duelos)
+    Call Writer.WriteInt8(ClientPacketID.Duelos)
   
   Exit Sub
   
@@ -15699,7 +13942,7 @@ End Sub
 Public Sub WriteAceptarDuelo()
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.AceptarDuelo)
+    Call Writer.WriteInt8(ClientPacketID.AceptarDuelo)
   
   Exit Sub
   
@@ -15710,7 +13953,7 @@ End Sub
 Public Sub WriteRechazarDuelo()
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RechazarDuelo)
+    Call Writer.WriteInt8(ClientPacketID.RechazarDuelo)
   
   Exit Sub
   
@@ -15727,10 +13970,8 @@ Public Sub WriteDueloPublico()
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.DueloPublico)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.DueloPublico)
+
   Exit Sub
   
 ErrHandler:
@@ -15745,11 +13986,9 @@ Public Sub WriteCancelarEspera()
 ' Purpose   : Cancela la espera de duelo.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-  
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CancelarEspera)
-    End With
-  
+
+        Call Writer.WriteInt8(ClientPacketID.CancelarEspera)
+
   Exit Sub
   
 ErrHandler:
@@ -15764,12 +14003,10 @@ Public Sub WriteAccBankExtractGold(ByVal Amount As Long)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.AccBankExtractGold)
+        Call Writer.WriteInt8(ClientPacketID.AccBankExtractGold)
         
-        Call .WriteLong(Amount)
-    End With
-  
+        Call Writer.WriteInt32(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -15785,12 +14022,10 @@ Public Sub WriteAccBankDepositGold(ByVal Amount As Long)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.AccBankDepositGold)
+        Call Writer.WriteInt8(ClientPacketID.AccBankDepositGold)
         
-        Call .WriteLong(Amount)
-    End With
-  
+        Call Writer.WriteInt32(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -15805,13 +14040,11 @@ Public Sub WriteAccBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.AccBankExtractItem)
+        Call Writer.WriteInt8(ClientPacketID.AccBankExtractItem)
         
-        Call .WriteByte(slot)
-        Call .WriteInteger(Amount)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt16(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -15826,13 +14059,11 @@ Public Sub WriteAccBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.AccBankDepositItem)
+        Call Writer.WriteInt8(ClientPacketID.AccBankDepositItem)
         
-        Call .WriteByte(slot)
-        Call .WriteInteger(Amount)
-    End With
-  
+        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt16(Amount)
+
   Exit Sub
   
 ErrHandler:
@@ -15847,8 +14078,8 @@ Public Sub WriteAccBankStart(ByVal Password As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.AccBankStart)
-    Call outgoingData.WriteASCIIString(Password)
+    Call Writer.WriteInt8(ClientPacketID.AccBankStart)
+    Call Writer.WriteUTF8(Password)
   
   Exit Sub
   
@@ -15864,7 +14095,7 @@ Public Sub WriteAccBankEnd()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.AccBankEnd)
+    Call Writer.WriteInt8(ClientPacketID.AccBankEnd)
   
   Exit Sub
   
@@ -15880,9 +14111,9 @@ Public Sub WriteAccBankChangePass(ByVal Token As String, ByVal Password As Strin
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.AccBankChangePass)
-    Call outgoingData.WriteASCIIString(Token)
-    Call outgoingData.WriteASCIIString(Password)
+    Call Writer.WriteInt8(ClientPacketID.AccBankChangePass)
+    Call Writer.WriteUTF8(Token)
+    Call Writer.WriteUTF8(Password)
   
   Exit Sub
   
@@ -15898,12 +14129,11 @@ Public Sub WriteChangeMapInfoNoInmo(ByVal NoInmo As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoNoInmo)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoNoInmo)
         
-        Call .WriteBoolean(NoInmo)
-    End With
+        Call Writer.WriteBool(NoInmo)
+
   
   Exit Sub
   
@@ -15919,13 +14149,11 @@ Public Sub WriteChangeMapInfoMismoBando(ByVal MismoBando As Boolean)
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.ChangeMapInfoMismoBando)
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.ChangeMapInfoMismoBando)
         
-        Call .WriteBoolean(MismoBando)
-    End With
-  
+        Call Writer.WriteBool(MismoBando)
+
   Exit Sub
   
 ErrHandler:
@@ -15940,18 +14168,16 @@ Public Sub WriteFriendMessage(ByVal MessageType As Byte, ByVal FriendName As Str
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.FriendMessage)
-        Call .WriteByte(MessageType)
+        Call Writer.WriteInt8(ClientPacketID.FriendMessage)
+        Call Writer.WriteInt8(MessageType)
         
         If MessageType = 0 Then
-            Call .WriteASCIIString(FriendName)
-            Call .WriteByte(NameType)
+            Call Writer.WriteUTF8(FriendName)
+            Call Writer.WriteInt8(NameType)
         Else
-            Call .WriteByte(FriendIndex)
+            Call Writer.WriteInt8(FriendIndex)
         End If
-    End With
-  
+
   Exit Sub
   
 ErrHandler:
@@ -15968,17 +14194,15 @@ On Error GoTo ErrHandler
   
     Dim I As Byte
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.FriendChat)
-        Call .WriteByte(FriendAmount)
-        Call .WriteASCIIString(chat)
+        Call Writer.WriteInt8(ClientPacketID.FriendChat)
+        Call Writer.WriteInt8(FriendAmount)
+        Call Writer.WriteUTF8(chat)
         
         For I = 1 To FriendAmount
-            Call .WriteInteger(FriendIndex(I))
-            Call .WriteByte(FriendRoom(I))
+            Call Writer.WriteInt16(FriendIndex(I))
+            Call Writer.WriteInt8(FriendRoom(I))
         Next I
-    End With
-  
+
   Exit Sub
   
 ErrHandler:
@@ -15996,20 +14220,19 @@ On Error GoTo ErrHandler
   
     Dim I As Byte
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.AddToRoom)
-        Call .WriteByte(Room)
-        Call .WriteByte(NewFriendIndex)
-        Call .WriteByte(FriendAmount)
+        Call Writer.WriteInt8(ClientPacketID.AddToRoom)
+        Call Writer.WriteInt8(Room)
+        Call Writer.WriteInt8(NewFriendIndex)
+        Call Writer.WriteInt8(FriendAmount)
         
         If FriendAmount > 0 Then
             For I = 1 To FriendAmount
-                Call .WriteInteger(FriendIndex(I))
-                Call .WriteByte(FriendRoom(I))
-                Call .WriteASCIIString(FriendName(I))
+                Call Writer.WriteInt16(FriendIndex(I))
+                Call Writer.WriteInt8(FriendRoom(I))
+                Call Writer.WriteUTF8(FriendName(I))
             Next I
         End If
-    End With
+
   
   Exit Sub
   
@@ -16027,18 +14250,17 @@ On Error GoTo ErrHandler
   
     Dim I As Byte
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.SendOwnRoom)
-        Call .WriteByte(Room)
-        Call .WriteByte(FriendAmount)
+        Call Writer.WriteInt8(ClientPacketID.SendOwnRoom)
+        Call Writer.WriteInt8(Room)
+        Call Writer.WriteInt8(FriendAmount)
         
         If FriendAmount > 0 Then
             For I = 1 To FriendAmount
-                Call .WriteInteger(FriendIndex(I))
-                Call .WriteByte(FriendRoom(I))
+                Call Writer.WriteInt16(FriendIndex(I))
+                Call Writer.WriteInt8(FriendRoom(I))
             Next I
         End If
-    End With
+
   
   Exit Sub
   
@@ -16056,18 +14278,17 @@ On Error GoTo ErrHandler
   
     Dim I As Byte
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.LeaveChat)
-        Call .WriteByte(Room)
-        Call .WriteByte(FriendAmount)
+        Call Writer.WriteInt8(ClientPacketID.LeaveChat)
+        Call Writer.WriteInt8(Room)
+        Call Writer.WriteInt8(FriendAmount)
         
         If FriendAmount > 0 Then
             For I = 1 To FriendAmount
-                Call .WriteInteger(FriendIndex(I))
-                Call .WriteByte(FriendRoom(I))
+                Call Writer.WriteInt16(FriendIndex(I))
+                Call Writer.WriteInt8(FriendRoom(I))
             Next I
         End If
-    End With
+
   
   Exit Sub
   
@@ -16082,14 +14303,10 @@ Public Sub WriteWrongChat(ByVal FriendIndex As Integer)
 'El mensaje fue enviado a un usuario anterior, asi que hay que avisarle que esta mal.
 '***************************************************
 On Error GoTo ErrHandler
-  
-    Dim I As Byte
-    
-    With outgoingData
-        Call .WriteByte(ClientPacketID.WrongChat)
-        Call .WriteInteger(FriendIndex)
-    End With
-  
+
+        Call Writer.WriteInt8(ClientPacketID.WrongChat)
+        Call Writer.WriteInt16(FriendIndex)
+
   Exit Sub
   
 ErrHandler:
@@ -16106,11 +14323,9 @@ On Error GoTo ErrHandler
   
     Dim I As Byte
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.ChangeProfileName)
-        Call .WriteASCIIString(Name)
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.ChangeProfileName)
+        Call Writer.WriteUTF8(Name)
+
   Exit Sub
   
 ErrHandler:
@@ -16127,12 +14342,10 @@ On Error GoTo ErrHandler
   
     If Val(BossID) < 1 Or Val(BossID) > 255 Then Exit Sub
     
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.SpawnBoss)
-        Call .WriteByte(Val(BossID))
-    End With
-  
+        Call Writer.WriteInt8(ClientPacketID.GMCommands)
+        Call Writer.WriteInt8(eGMCommands.SpawnBoss)
+        Call Writer.WriteInt8(Val(BossID))
+
   Exit Sub
   
 ErrHandler:
@@ -16147,11 +14360,10 @@ Public Sub WriteCraftItem(ByVal Station As Byte, ByVal StationRecipeIndex As Int
 '***************************************************
 On Error GoTo ErrHandler
   
-    With outgoingData
-        Call .WriteByte(ClientPacketID.CraftItem)
-        Call .WriteByte(Station)
-        Call .WriteInteger(StationRecipeIndex)
-    End With
+        Call Writer.WriteInt8(ClientPacketID.CraftItem)
+        Call Writer.WriteInt8(Station)
+        Call Writer.WriteInt16(StationRecipeIndex)
+
   Exit Sub
   
 ErrHandler:
@@ -16166,8 +14378,8 @@ Public Sub WriteSelectPet(ByVal petIndex As Byte)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.SelectPet)
-    Call outgoingData.WriteByte(petIndex)
+    Call Writer.WriteInt8(ClientPacketID.SelectPet)
+    Call Writer.WriteInt8(petIndex)
     
   Exit Sub
   
@@ -16183,7 +14395,7 @@ Public Sub WriteRequestPetSelection()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call outgoingData.WriteByte(ClientPacketID.RequestPetSelection)
+    Call Writer.WriteInt8(ClientPacketID.RequestPetSelection)
     
   Exit Sub
   

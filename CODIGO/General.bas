@@ -1277,8 +1277,9 @@ Public Sub StartGame()
            Mod_TileEngine.FPS = Mod_TileEngine.FPS + 1
         End If
     
-        ' If there is anything to be sent, we send it
+        ' If there is anything to be sent, we send it and poll all network events
         Call FlushBuffer
+        Call AuroraIO.Poll(100)
 
     Loop
     
@@ -1339,10 +1340,6 @@ On Error GoTo ErrHandler
 
     Set CustomMessages = New clsCustomMessages
 
-    Set incomingData = New clsByteQueue
-
-    Set outgoingData = New clsByteQueue
-
     Set MainTimer = New clsTimer
 
     Set clsForos = New clsForum
@@ -1351,6 +1348,10 @@ On Error GoTo ErrHandler
 
     Set DirectX = New DirectX7
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
+    
+    
+    Set Session = New cSession
+    Set Writer = New AuroraIO.Container
     
     '#######
     ' DATS
@@ -1861,8 +1862,6 @@ On Error GoTo ErrHandler
     Set Audio = Nothing
     Set Inventario = Nothing
     Set MainTimer = Nothing
-    Set incomingData = Nothing
-    Set outgoingData = Nothing
 
     Call UnloadAllForms
 
@@ -2008,7 +2007,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ForumAlignment de General.bas")
 End Function
 
-Public Sub ResetAllInfo(Byval CloseAll as Boolean)
+Public Sub ResetAllInfo(ByVal CloseAll As Boolean)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 14/06/2011
@@ -2026,7 +2025,7 @@ On Error GoTo ErrHandler
     Connected = False
     
     'Unload all forms except frmMain, frmConnect and frmCrearPersonaje
-    if (CloseAll) Then
+    If (CloseAll) Then
         Dim frm As Form
         For Each frm In Forms
             If frm.Name <> frmMain.Name And frm.Name <> frmConnect.Name And _
@@ -2151,7 +2150,6 @@ On Error GoTo ErrHandler
     ' Connection screen midi
     Call Audio.PlayMIDI("2.mid", -1, 1)
 
-  
   Exit Sub
   
 ErrHandler:
@@ -2492,11 +2490,11 @@ On Error GoTo ErrHandler
     Dim I As Integer
 
     If slot = UBound(SavedPackets) Then
-        SavedPackets(slot).data = vbNullString
+        SavedPackets(slot).Data = vbNullString
         Exit Sub
     End If
     For I = slot To UBound(SavedPackets) - 1
-        SavedPackets(I).data = SavedPackets(I + 1).data
+        SavedPackets(I).Data = SavedPackets(I + 1).Data
         SavedPackets(I).Time = SavedPackets(I + 1).Time
     Next I
     ReDim Preserve SavedPackets(1 To UBound(SavedPackets) - 1) As tSavedPackets
@@ -2536,8 +2534,8 @@ On Error GoTo ErrHandler
     
     Open fileName For Output As #oFile
         For I = 1 To UBound(SavedPackets)
-            If SavedPackets(I).data <> vbNullString Then
-                Print #oFile, "Hora: " & SavedPackets(I).Time & " - Bytes: " & SavedPackets(I).data
+            If SavedPackets(I).Data <> vbNullString Then
+                Print #oFile, "Hora: " & SavedPackets(I).Time & " - Bytes: " & SavedPackets(I).Data
             End If
         Next I
     Close #oFile
@@ -2622,8 +2620,5 @@ Err:
 End Sub
 
 Public Sub Invalidate(ByVal hwnd As Long)
-    Dim udtRect As RECT
-
-    Call GetClientRect(hwnd, udtRect)
-    Call InvalidateRect(hwnd, udtRect, 1)
+    Call PostMessage(hwnd, &HF, ByVal 0, ByVal 0) ' Hack: Call OnPaint() by sending WM_PAINT
 End Sub

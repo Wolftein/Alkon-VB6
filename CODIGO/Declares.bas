@@ -38,7 +38,7 @@ Public SavingPackets As Byte
 Public GuardandoPaquetes As Boolean
 
 Public Type tSavedPackets
-    data As String
+    Data As String
     Time As Date
 End Type
 
@@ -75,8 +75,7 @@ Public InvCraftMaterial(1 To 8) As clsGraphicalInventory
 Public CustomKeys As clsCustomKeys
 Public CustomMessages As clsCustomMessages
 
-Public incomingData As clsByteQueue
-Public outgoingData As clsByteQueue
+Public Session As cSession
 
 ''
 'The main timer of the game.
@@ -1149,14 +1148,11 @@ End Enum
 Public EstadoLogin As E_MODO
    
 'GDI->WGL
-Public Type RECT
-    Left As Long
-    Top As Long
-    Right As Long
-    Bottom As Long
-End Type
-
-Public Declare Function InvalidateRect Lib "User32" (ByVal hwnd As Long, lpRect As RECT, ByVal bErase As Long) As Long
-Public Declare Function GetClientRect Lib "User32" (ByVal hwnd As Long, lpRect As RECT) As Long
+Public Declare Function PostMessage Lib "User32" Alias "PostMessageA" _
+    (ByVal hwnd As Long, _
+     ByVal wMsg As Long, _
+     ByVal wParam As Long, _
+     ByRef lParam As Any) _
+    As Long
 
 Public MD5 As clsMD5

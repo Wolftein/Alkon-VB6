@@ -31,8 +31,6 @@ Attribute VB_Name = "Mod_TileEngine"
 'Código Postal 1900
 'Pablo Ignacio Márquez
 
-
-
 Option Explicit
 
 Public Const ENGINE_SPEED As Single = 0.018
@@ -91,6 +89,7 @@ End Type
 Public Type Grh
     grhIndex As Integer
     FrameCounter As Single
+    FrameTimer As Single
     Speed As Single
     Started As Byte
     Loops As Integer
@@ -293,6 +292,7 @@ Public ScrollPixelsPerFrameX As Integer
 Public ScrollPixelsPerFrameY As Integer
 
 Dim timerEngine        As Currency
+Dim timerElapsedTime   As Single
 Dim timerTicksPerFrame As Single
 
 
@@ -729,7 +729,8 @@ On Error GoTo ErrHandler
         Grh.Loops = 0
     End If
     
-    Grh.FrameCounter = timerEngine
+    Grh.FrameCounter = 1
+    Grh.FrameTimer = timerEngine
     Grh.Speed = GrhData(Grh.grhIndex).Speed
   
   Exit Sub
@@ -1229,10 +1230,12 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
 
     If Animate Then
         If Grh.Started = 1 Then
-            CurrentFrame = ((timerEngine - Grh.FrameCounter) * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
+            Grh.FrameCounter = Grh.FrameCounter + ((timerEngine - Grh.FrameTimer) * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
+            Grh.FrameTimer = timerEngine
+
             
-            If CurrentFrame > GrhData(Grh.grhIndex).NumFrames Then
-                CurrentFrame = (CurrentFrame Mod GrhData(Grh.grhIndex).NumFrames) + 1
+            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
+                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
                 
                 If Grh.Loops <> INFINITE_LOOPS Then
                     If Grh.Loops > 0 Then
@@ -1241,16 +1244,13 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
                         Grh.Started = 0
                         If killAtEnd Then Exit Sub
                     End If
-                Else
-                    Grh.FrameCounter = timerEngine
                 End If
             End If
         End If
     End If
-    If (CurrentFrame = 0) Then CurrentFrame = 1
-    
+
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(CurrentFrame)
+    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
 
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
@@ -1636,12 +1636,11 @@ Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                     End If
  
                     Call wGL_Graphic_Renderer.Flush
-   
+
         'Get timing info
-        Dim Elapsed As Currency
-        Elapsed = GetElapsedTime()
-        timerTicksPerFrame = Elapsed * ENGINE_SPEED
-        timerEngine = timerEngine + Elapsed
+        timerElapsedTime = GetElapsedTime()
+        timerTicksPerFrame = timerElapsedTime * ENGINE_SPEED
+        timerEngine = timerEngine + timerElapsedTime
 
     End If
 
@@ -1685,9 +1684,7 @@ On Error GoTo ErrHandler
     GetElapsedTime = (start_time - end_time) / timer_freq * 1000
     
     'Get next end time
-    end_time = start_time
-    
-    'Call QueryPerformanceCounter(end_time)
+    Call QueryPerformanceCounter(end_time)
   
   Exit Function
   
@@ -1751,15 +1748,21 @@ On Error GoTo ErrHandler
         'If done moving stop animation
         If Not moved Then
             .Body.Walk(.Heading).Started = 0
+            .Body.Walk(.Heading).FrameCounter = 1
+            .Body.Walk(.Heading).FrameTimer = timerEngine
             
             If Not attacked Then
                 .Arma.WeaponWalk(.Heading).Started = 0
-                
+                .Arma.WeaponWalk(.Heading).FrameCounter = 1
+                .Arma.WeaponWalk(.Heading).FrameTimer = timerEngine
+            
                 .UsandoArma = False
             End If
             
             .Escudo.ShieldWalk(.Heading).Started = 0
-            
+            .Escudo.ShieldWalk(.Heading).FrameCounter = 1
+            .Escudo.ShieldWalk(.Heading).FrameTimer = timerEngine
+                
             .Moving = False
         End If
         
@@ -1881,14 +1884,7 @@ End Sub
 Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal PixelOffsetY As Integer, ByVal TilePixelHeight As Integer) As Integer
 
     With charlist(CharIndex)
-        If (.Casco.Head(.Heading).grhIndex) Then
-            ' If the user has a helmet, then we set the text offset based on it's size instead of the head size.
-            ' This is new starting from the wGL implementation, so if the users don't like this approach then we can remove
-            ' the next 3 lines
-            With GrhData(.Casco.Head(.Heading).grhIndex)
-                GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y + OFFSET_HEAD) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-            End With
-        ElseIf (.Head.Head(.Heading).grhIndex) Then
+       If (.Head.Head(.Heading).grhIndex) Then
             ' Set the offset for the chat overhead
             With GrhData(.Head.Head(.Heading).grhIndex)
                 GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
@@ -1896,7 +1892,7 @@ Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal Pixe
         Else
             ' If the user has no head, then we set the text offset chat overhead to be based on the body size.
             With GrhData(.Body.Walk(.Heading).grhIndex)
-                GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+                GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) ' - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
             End With
         End If
     End With
@@ -2110,7 +2106,8 @@ End Sub
 Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX As Single, ByRef RangeY As Single)
     Dim I As Long
     
-    Dim BestRange As Long
+    Dim BestX As Long
+    Dim BestY As Long
             
     With charlist(CharIndex)
     
@@ -2133,25 +2130,41 @@ Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX A
                 If (GrhData(.Head.Head(I).grhIndex).TileWidth > RangeX) Then
                     RangeX = GrhData(.Head.Head(I).grhIndex).TileWidth
                 End If
-            Next I
-            For I = 1 To 4
-                If (GrhData(.Head.Head(I).grhIndex).TileHeight > BestRange) Then
-                    BestRange = GrhData(.Head.Head(I).grhIndex).TileHeight
+                If (GrhData(.Head.Head(I).grhIndex).TileHeight > BestY) Then
+                    BestY = GrhData(.Head.Head(I).grhIndex).TileHeight
                 End If
             Next I
 
-            RangeY = RangeY + BestRange
+            RangeY = RangeY + BestY
         End If
             
         If (.Nombre <> vbNullString) Then
             RangeY = RangeY + 1
             
-            BestRange = Len(GetRawName(.Nombre)) * FuentesJuego.NickNpcs.Tamanio / 32
-            If (BestRange > RangeX) Then RangeX = BestRange
+            BestX = Len(GetRawName(.Nombre)) * FuentesJuego.NickNpcs.Tamanio / 32
+            If (BestX > RangeX) Then RangeX = BestX
         End If
         
-    End With
+            
+        ' FX Too!
+        BestX = 0
+        BestY = 0
+        
+        For I = 0 To 9
+            If (.Fx(I).FxIndex <> 0) Then
+                If (GrhData(.Fx(I).FxGrh.grhIndex).TileWidth > BestX) Then
+                    BestX = GrhData(.Fx(I).FxGrh.grhIndex).TileWidth
+                End If
+                If (GrhData(.Fx(I).FxGrh.grhIndex).TileHeight > BestY) Then
+                    BestY = GrhData(.Fx(I).FxGrh.grhIndex).TileHeight
+                End If
+            End If
+        Next I
+        
+        If (RangeX < BestX) Then RangeX = BestX
+        If (RangeY < BestY) Then RangeY = BestY
 
+    End With
 
 End Function
 

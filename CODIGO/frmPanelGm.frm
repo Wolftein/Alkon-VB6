@@ -1228,16 +1228,16 @@ ErrHandler:
 End Sub
 
 Private Sub cmdAddFollow_Click()
-Dim I As Long
+Dim i As Long
 On Error GoTo ErrHandler
   
 
-    For I = 0 To lstUsers.ListCount
-        If UCase$(lstUsers.List(I)) = UCase$(txtNuevoUsuario.text) Then
+    For i = 0 To lstUsers.ListCount
+        If UCase$(lstUsers.List(i)) = UCase$(txtNuevoUsuario.text) Then
             Call MsgBox("¡El usuario ya está en la lista!", vbOKOnly + vbExclamation)
             Exit Sub
         End If
-    Next I
+    Next i
             
     If LenB(txtNuevoUsuario.text) = 0 Then
         Call MsgBox("¡Escribe el nombre de un usuario!", vbOKOnly + vbExclamation)
@@ -2502,8 +2502,7 @@ Private Sub cmdActualiza_Click()
 On Error GoTo ErrHandler
   
     Call WriteRequestUserList
-    Call FlushBuffer
-  
+
   Exit Sub
   
 ErrHandler:
@@ -2538,7 +2537,7 @@ Private Sub lstUsers_MouseUp(Button As Integer, Shift As Integer, X As Single, Y
 On Error GoTo ErrHandler
   
     If Button = vbRightButton Then
-        PopUpMenu mnuSeguimientos
+        PopupMenu mnuSeguimientos
     Else
         If lstUsers.ListIndex <> -1 Then
             Call ClearRecordDetails
@@ -2620,17 +2619,17 @@ ErrHandler:
 End Sub
 
 Private Sub TabStrip_Click()
-    Call showTab(TabStrip.SelectedItem.Index)
+    Call showTab(TabStrip.SelectedItem.index)
 End Sub
 
 Private Sub showTab(TabId As Byte)
 On Error GoTo ErrHandler
   
-    Dim I As Byte
+    Dim i As Byte
     
-    For I = 1 To Frame.UBound
-        Frame(I).Visible = (I = TabId)
-    Next I
+    For i = 1 To Frame.UBound
+        Frame(i).Visible = (i = TabId)
+    Next i
     
     With Frame(TabId)
         frmPanelGm.Height = .Height + 1280
