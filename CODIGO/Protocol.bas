@@ -8506,29 +8506,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyMessage de Protocol.bas")
 End Sub
 
-''
-' Writes the "CentinelReport" message to the outgoing data buffer.
-'
-' @param    number The number to report to the centinel.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteCentinelReport(ByVal Number As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "CentinelReport" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.CentinelReport)
-        
-        Call Writer.WriteInt16(Number)
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCentinelReport de Protocol.bas")
-End Sub
 
 ''
 ' Writes the "GuildOnline" message to the outgoing data buffer.
@@ -9561,49 +9538,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestUserList de Protocol.bas")
 End Sub
 
-''
-' Writes the "Working" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteWorking()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "Working" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GMCommands)
-    Call Writer.WriteInt8(eGMCommands.Working)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWorking de Protocol.bas")
-End Sub
-
-''
-' Writes the "Hiding" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteHiding()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "Hiding" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GMCommands)
-    Call Writer.WriteInt8(eGMCommands.Hiding)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteHiding de Protocol.bas")
-End Sub
 
 ''
 ' Writes the "Jail" message to the outgoing data buffer.
@@ -11882,28 +11816,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAlterGuildName de Protocol.bas")
-End Sub
-
-''
-' Writes the "ToggleCentinelActivated" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteToggleCentinelActivated()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "ToggleCentinelActivated" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GMCommands)
-    Call Writer.WriteInt8(eGMCommands.ToggleCentinelActivated)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteToggleCentinelActivated de Protocol.bas")
 End Sub
 
 ''
