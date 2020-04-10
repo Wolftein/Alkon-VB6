@@ -687,7 +687,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(UserIndex)
-                Call Protocol.FlushBuffer(OtroUserIndex)
+                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
         End If
         
@@ -743,7 +743,7 @@ Public Sub DoFundir(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 Dim I As Integer
-Dim num As Integer
+Dim Num As Integer
 Dim Slot As Byte
 Dim Lingotes(2) As Integer
 Dim OtroUserIndex As Integer
@@ -758,7 +758,7 @@ Dim ItemIndex As Integer
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(UserIndex)
-                Call Protocol.FlushBuffer(OtroUserIndex)
+                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
         End If
         
@@ -769,11 +769,11 @@ Dim ItemIndex As Integer
         
         Call QuitarUserInvItem(UserIndex, Slot, 1)
         
-        num = RandomNumber(10, 25)
+        Num = RandomNumber(10, 25)
         
-        Lingotes(0) = Int((ObjData(.flags.TargetObjInvIndex).LingH * num) * 0.01)
-        Lingotes(1) = Int((ObjData(.flags.TargetObjInvIndex).LingP * num) * 0.01)
-        Lingotes(2) = Int((ObjData(.flags.TargetObjInvIndex).LingO * num) * 0.01)
+        Lingotes(0) = Int((ObjData(.flags.TargetObjInvIndex).LingH * Num) * 0.01)
+        Lingotes(1) = Int((ObjData(.flags.TargetObjInvIndex).LingP * Num) * 0.01)
+        Lingotes(2) = Int((ObjData(.flags.TargetObjInvIndex).LingO * Num) * 0.01)
     
         Dim MiObj(2) As Obj
         
@@ -788,7 +788,7 @@ Dim ItemIndex As Integer
             End If
         Next I
         
-        Call WriteConsoleMsg(UserIndex, "¡Has obtenido el " & num & "% de los lingotes utilizados para la construcción del objeto!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¡Has obtenido el " & Num & "% de los lingotes utilizados para la construcción del objeto!", FontTypeNames.FONTTYPE_INFO)
         
         If ItemIndex > 0 Then
             If ObjData(ItemIndex).Log = 1 Then _
@@ -1138,7 +1138,7 @@ On Error GoTo ErrHandler
             .Char.head = 0
             
             ' Solo el admin sabe que se hace invi
-            Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
+            Call SendData(ToUser, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
             'Le mandamos el mensaje para que borre el personaje a los clientes que estén cerca
             Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
         Else
@@ -1150,9 +1150,9 @@ On Error GoTo ErrHandler
             .Char.head = .flags.OldHead
             
             ' Solo el admin sabe que se hace visible
-            Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
+            Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
             .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim, .flags.Navegando, .flags.Muerto = 1))
-            Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
+            Call SendData(ToUser, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
             'Le mandamos el mensaje para crear el personaje a los clientes que estén cerca
             Call MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y, True)
@@ -1556,7 +1556,7 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                         
                         Call LimpiarComercioSeguro(VictimaIndex)
-                        Call Protocol.FlushBuffer(OtroUserIndex)
+                        'Call Protocol.FlushBuffer(OtroUserIndex)
                     End If
                 End If
                
@@ -1591,7 +1591,7 @@ On Error GoTo ErrHandler
                         Call WriteUpdateGold(LadrOnIndex) 'Le actualizamos la billetera al ladron
                         
                         Call WriteUpdateGold(VictimaIndex) 'Le actualizamos la billetera a la victima
-                        Call FlushBuffer(VictimaIndex)
+                        'Call FlushBuffer(VictimaIndex)
                     Else
                         Call WriteConsoleMsg(LadrOnIndex, UserList(VictimaIndex).Name & " no tiene oro.", FontTypeNames.FONTTYPE_INFO)
                     End If
@@ -1599,7 +1599,7 @@ On Error GoTo ErrHandler
             Else
                 Call WriteConsoleMsg(LadrOnIndex, "¡No has logrado robar nada!", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(VictimaIndex, "¡" & .Name & " ha intentado robarte!", FontTypeNames.FONTTYPE_INFO)
-                Call FlushBuffer(VictimaIndex)
+                'Call FlushBuffer(VictimaIndex)
             End If
             
             Call SubirSkill(LadrOnIndex, eSkill.Robar, True)
@@ -1740,18 +1740,18 @@ With UserList(VictimaIndex)
     
     If flag Then
         Dim MiObj As Obj
-        Dim num As Integer
+        Dim Num As Integer
         Dim ObjAmount As Integer
         
         ObjAmount = .Invent.Object(I).Amount
         
         'Cantidad al azar entre el 5% y el 10% del total, con minimo 1.
-        num = MaximoInt(1, RandomNumber(ObjAmount * 0.05, ObjAmount * 0.1))
+        Num = MaximoInt(1, RandomNumber(ObjAmount * 0.05, ObjAmount * 0.1))
                                     
-        MiObj.Amount = num
+        MiObj.Amount = Num
         MiObj.ObjIndex = .Invent.Object(I).ObjIndex
         
-        Call QuitarUserInvItem(VictimaIndex, I, num)
+        Call QuitarUserInvItem(VictimaIndex, I, Num)
                     
         If Not MeterItemEnInventario(LadrOnIndex, MiObj) Then
             Call TirarItemAlPiso(UserList(LadrOnIndex).Pos, MiObj)
@@ -1839,7 +1839,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             End With
             
-            Call FlushBuffer(VictimUserIndex)
+            'Call FlushBuffer(VictimUserIndex)
         Else
             Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Int(daño * 2)
             Call WriteConsoleMsg(UserIndex, "Has apuñalado la criatura por " & Int(daño * 2), FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -2304,7 +2304,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el escudo!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
                 
-                Call FlushBuffer(VictimIndex)
+                'Call FlushBuffer(VictimIndex)
                 
                 Exit Sub
             End If
@@ -2327,7 +2327,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
                 
-                Call FlushBuffer(VictimIndex)
+                'Call FlushBuffer(VictimIndex)
                 
                 Exit Sub
             End If
@@ -2350,7 +2350,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el casco!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
                 
-                Call FlushBuffer(VictimIndex)
+                'Call FlushBuffer(VictimIndex)
                 
                 Exit Sub
             End If
@@ -2406,7 +2406,7 @@ If (res < 20) Then
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(VictimaIndex)
-                Call Protocol.FlushBuffer(OtroUserIndex)
+                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
         End If
                 
@@ -2531,7 +2531,7 @@ On Error GoTo ErrHandler
             If UserList(VictimIndex).Stats.ELV < 20 Then
                 Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
             End If
-            Call FlushBuffer(VictimIndex)
+            'Call FlushBuffer(VictimIndex)
         End If
     End With
     
@@ -2790,9 +2790,8 @@ On Error GoTo ErrHandler
                     End If
                     
                     ''FUISTE
-                    Call WriteErrorMsg(UserIndex, "Has sido expulsado por el sistema anti cheats.")
-                    Call FlushBuffer(UserIndex)
-                    Call CloseSocket(UserIndex)
+                    Call DisconnectWithMessage(UserIndex, "Has sido expulsado por el sistema anti cheats.")
+
                     Exit Function
                 End If
             Else

@@ -470,7 +470,7 @@ On Error GoTo ErrHandler
     For iUserIndex = 1 To LastUser
         With UserList(iUserIndex)
             'Conexion activa? y es un usuario loggeado?
-            If .ConnID <> -1 And .flags.UserLogged Then
+            If Not .conn Is Nothing And .flags.UserLogged Then
                 'Actualiza el contador de inactividad
                 If .flags.Traveling = 0 Then
                     If IdleOff = False Then .Counters.IdleCount = .Counters.IdleCount + 1
@@ -490,7 +490,7 @@ On Error GoTo ErrHandler
                                 If getTradingUser(tempUsu) = iUserIndex Then
                                     Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
                                     Call FinComerciarUsu(tempUsu)
-                                    Call FlushBuffer(tempUsu) 'flush the buffer to send the message right away
+                                    'Call FlushBuffer(tempUsu) 'flush the buffer to send the message right away
                                 End If
                             End If
                             Call FinComerciarUsu(iUserIndex)
@@ -689,6 +689,7 @@ Private Sub cmdCerrarServer_Click()
         "¿Desea hacerlo de todas maneras?", vbYesNo) = vbYes Then
 On Error GoTo ErrHandler
   
+        General.Running = True
         
         Dim N As Integer
         
@@ -722,8 +723,7 @@ On Error GoTo ErrHandler
 
     Dim I As Integer
     For I = 1 To MaxUsers
-        Call LogCriticEvent(I & ") ConnID: " & UserList(I).ConnID & _
-            ". ConnidValida: " & UserList(I).ConnIDValida & " Name: " & UserList(I).Name & _
+        Call LogCriticEvent(I & ") ConnidValida: " & UserList(I).ConnIDValida & " Name: " & UserList(I).Name & _
             " UserLogged: " & UserList(I).flags.UserLogged)
     Next I
     
@@ -846,12 +846,10 @@ Call Statistics.DumpStatistics
 
 Call QuitarIconoSystray
 
-Call LimpiaWsApi
-
 Dim LoopC As Integer
 
 For LoopC = 1 To MaxUsers
-    If UserList(LoopC).ConnID <> -1 Then Call CloseSocket(LoopC)
+    If Not UserList(LoopC).conn Is Nothing Then Call CloseSocket(LoopC)
 Next
 
 'Log
@@ -897,7 +895,7 @@ On Error GoTo hayerror
     For iUserIndex = 1 To LastUser
         With UserList(iUserIndex)
            'Conexion activa?
-           If .ConnID <> -1 Then
+           If Not .conn Is Nothing Then
                 '¿User valido?
                 
                 If .ConnIDValida And .flags.UserLogged Then
@@ -1102,7 +1100,7 @@ On Error GoTo ErrHandler
     
     For UserIndex = 1 To LastUser
         With UserList(UserIndex)
-            If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
+            If Not .conn Is Nothing <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
                 If .SavedPackets(1).data <> vbNullString Then
                     If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
                         Call RemoveSavedPacket(UserIndex, 1)
@@ -1123,7 +1121,7 @@ On Error GoTo ErrHandler
 
     sckProxySender.Close
 
-    Call sckProxySender.accept(requestID)
+    Call sckProxySender.Accept(requestID)
     Debug.Print "Connection accepted: " & requestID
     
     Exit Sub
@@ -1157,7 +1155,7 @@ End Sub
 
 Private Sub sckProxySender_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
 sckProxySender.Close
-sckProxySender.listen
+sckProxySender.Listen
 End Sub
 
 Private Sub securityTimer_Timer()
@@ -1384,7 +1382,7 @@ On Error GoTo ErrHandler
     I = getFreeSocket()
         
     If I <> -1 Then
-        Call sckMQReceiver.Item(I).accept(requestID)
+        Call sckMQReceiver.Item(I).Accept(requestID)
         Debug.Print "Connection accepted: " & requestID & "(" & CStr(I) & ")"
     End If
   
@@ -1499,7 +1497,7 @@ Public Sub ListenMQ()
 On Error GoTo ErrHandler
   
     sckMQListener.LocalPort = 9999
-    sckMQListener.listen
+    sckMQListener.Listen
     
     Load sckMQReceiver(1)
   
@@ -1519,7 +1517,7 @@ On Error GoTo Err:
     
     sckProxySender.Close
     
-    Call sckProxySender.listen
+    Call sckProxySender.Listen
     
     Exit Sub
     

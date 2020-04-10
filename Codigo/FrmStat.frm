@@ -18,7 +18,7 @@ Begin VB.Form FrmStat
    ScaleWidth      =   375
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin ComctlLib.ProgressBar ProgressBar1 
+   Begin MSComctlLib.ProgressBar ProgressBar1 
       Height          =   255
       Left            =   240
       TabIndex        =   1

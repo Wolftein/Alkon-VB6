@@ -131,9 +131,9 @@ On Error GoTo ErrHandler
     End With
     
     ' Flush user buffer
-    If FlushAfterCheck Then
-        If UserIndex <> 0 Then Call FlushBuffer(UserIndex)
-    End If
+    'If FlushAfterCheck Then
+    '    If UserIndex <> 0 Then Call FlushBuffer(UserIndex)
+    'End If
   
   Exit Sub
   

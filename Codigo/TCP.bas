@@ -29,6 +29,7 @@ Attribute VB_Name = "TCP"
 
 Option Explicit
 
+Public Listener As cSessionListener
 
 Sub DarCuerpo(ByVal UserIndex As Integer)
 '*************************************************
@@ -283,7 +284,7 @@ With UserList(UserIndex)
     End If
     
     If UserList(UserIndex).flags.UserLogged Then
-        Call LogCheating("El usuario " & UserList(UserIndex).Name & " ha intentado crear a " & Name & " desde la IP " & UserList(UserIndex).ip)
+        Call LogCheating("El usuario " & UserList(UserIndex).Name & " ha intentado crear a " & Name & " desde la IP " & UserList(UserIndex).IP)
         
         'Kick player ( and leave character inside :D )!
         Call CloseSocketSL(UserIndex)
@@ -300,7 +301,7 @@ With UserList(UserIndex)
     End If
     
     If Not ValidarCabeza(UserRaza, UserSexo, head) Then
-        Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & head & " desde la IP " & .ip)
+        Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & head & " desde la IP " & .IP)
         
         Call WriteErrorMsg(UserIndex, "Cabeza inválida, elija una cabeza seleccionable.")
         Exit Function
@@ -352,7 +353,7 @@ With UserList(UserIndex)
     .Genero = UserSexo
     .Email = vbNullString
     .Hogar = Hogar
-    .AccountId = nAccountID
+    .accountId = nAccountID
     
     '[Pablo (Toxic Waste) 9/01/08]
     .Stats.UserAtributos(eAtributos.Fuerza) = 18 + ModRaza(UserRaza).Fuerza
@@ -529,12 +530,12 @@ With UserList(UserIndex)
 #End If
 
     ' Crea la boveda de cuenta si no existe
-    .flags.AccountBank = GetAccBankIndex(.AccountId)
+    .flags.AccountBank = GetAccBankIndex(.accountId)
     If .flags.AccountBank = 0 Then
         Call LoadAccountBankDB(UserIndex)
     End If
     
-    .ProfileName = GetProfileName(.AccountId)
+    .ProfileName = GetProfileName(.accountId)
     Call LoadAccountFriendsDB(UserIndex)
     Call RearrangeFriendList(UserIndex)
 End With
@@ -595,7 +596,7 @@ Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As 
 '***************************************************
 On Error GoTo ErrHandler
   
-    Call WriteErrorMsg(nUserIndex, sMessage)
+    Call WriteErrorMsg(nUserIndex, sMessage, True)
     Call FlushBuffer(nUserIndex)
     Call CloseSocket(nUserIndex)
   
@@ -614,9 +615,9 @@ Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean 
 
 On Error GoTo ErrHandler
     With UserList(UserIndex)
-        Call SecurityIp.IpRestarConexion(GetLongIp(.ip))
-        
-        If .ConnID <> -1 Then
+        Call SecurityIp.IpRestarConexion(GetLongIp(.IP))
+         
+        If Not .conn Is Nothing Then
             Call CloseSocketSL(UserIndex)
         End If
                 
@@ -630,7 +631,7 @@ On Error GoTo ErrHandler
                 If getTradingUser(tempUsu) = UserIndex Then
                     Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario", FontTypeNames.FONTTYPE_TALK)
                     Call FinComerciarUsu(tempUsu)
-                    Call FlushBuffer(tempUsu)
+                    'Call FlushBuffer(tempUsu)
                 End If
             End If
         End If
@@ -639,10 +640,7 @@ On Error GoTo ErrHandler
         If .flags.TournamentState <> eTournamentState.ieNone Then
             Call TournamentUserExpell(UserIndex, eTournamentExpellMotive.ieAbandon)
         End If
-        
-        'Empty buffer for reuse
-        Call .incomingData.ReadASCIIStringFixed(.incomingData.length)
-        
+
         If .flags.UserLogged Then
             Call CloseUser(UserIndex, bSaveUser)
         Else
@@ -671,8 +669,8 @@ Sub CloseSocketSL(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-If UserList(UserIndex).ConnID <> -1 And UserList(UserIndex).ConnIDValida Then
-    Call WSApiCloseSocket(UserList(UserIndex).ConnID, UserIndex)
+If Not UserList(UserIndex).conn Is Nothing And UserList(UserIndex).ConnIDValida Then
+    'Set UserList(UserIndex).conn = Nothing
     UserList(UserIndex).ConnIDValida = False
     
     If UserList(UserIndex).flags.SavingPackets Then
@@ -686,56 +684,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseSocketSL de TCP.bas")
 End Sub
 
-''
-' Send an string to a Slot
-'
-' @param userIndex The index of the User
-' @param Datos The string that will be send
-
-Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As String) As Long
-'***************************************************
-'Author: Unknown
-'Last Modification: 01/10/07
-'Last Modified By: Lucas Tavolaro Ortiz (Tavo)
-'Now it uses the clsByteQueue class and don`t make a FIFO Queue of String
-'***************************************************
-    On Error GoTo Err
-    
-    Dim ret As Long
-    
-    With UserList(UserIndex)
-        If .flags.SavingPackets Then
-            Dim data() As Byte
-            Dim Tmp As String
-            Dim I As Integer
-    
-            data = StrConv(Datos, vbFromUnicode)
-            
-            If UBound(.SavedPackets) < 30000 Then
-                For I = 0 To UBound(data)
-                    Tmp = Tmp & data(I) & " "
-                Next I
-                .SavedPackets(UBound(.SavedPackets)).data = Tmp
-            .SavedPackets(UBound(.SavedPackets)).Time = Time
-                ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) + 1) As tSavedPackets
-            Else
-                Call LogPackets(UserIndex)
-                ReDim .SavedPackets(1 To 1) As tSavedPackets
-        End If
-        End If
-    End With
-    
-    ret = WsApiEnviar(UserIndex, Datos)
-    
-    If ret <> 0 And ret <> WSAEWOULDBLOCK Then
-        ' Close the socket avoiding any critical error
-        Call CloseSocketSL(UserIndex)
-        Call Cerrar_Usuario(UserIndex)
-    End If
-Exit Function
-    
-Err:
-End Function
 
 Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
 '***************************************************
@@ -863,7 +811,7 @@ Dim I As Integer
 
 With UserList(UserIndex)
     If .flags.UserLogged Then
-        Call LogCheating("El usuario " & .Name & " ha intentado loguear a " & Name & " desde la IP " & .ip)
+        Call LogCheating("El usuario " & .Name & " ha intentado loguear a " & Name & " desde la IP " & .IP)
         'Kick player ( and leave character inside :D )!
         Call CloseSocketSL(UserIndex)
         Call Cerrar_Usuario(UserIndex)
@@ -880,18 +828,14 @@ With UserList(UserIndex)
         
     'Controlamos no pasar el maximo de usuarios
     If NumUsers >= MaxUsers Then
-        Call WriteErrorMsg(UserIndex, "El servidor ha alcanzado el mñximo de usuarios soportado, por favor vuelva a intertarlo mñs tarde.")
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
+        Call DisconnectWithMessage(UserIndex, "El servidor ha alcanzado el mñximo de usuarios soportado, por favor vuelva a intertarlo mñs tarde.")
         Exit Function
     End If
     
     'ñEste IP ya esta conectado?
     If AllowMultiLogins = 0 Then
-        If CheckForSameIP(UserIndex, .ip) = True Then
-            Call WriteErrorMsg(UserIndex, "No es posible usar más de un personaje al mismo tiempo.")
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
+        If CheckForSameIP(UserIndex, .IP) = True Then
+            Call DisconnectWithMessage(UserIndex, "No es posible usar más de un personaje al mismo tiempo.")
             Exit Function
         End If
     End If
@@ -908,9 +852,7 @@ With UserList(UserIndex)
         Dim BannedDB As Boolean
         
         If Not GetCharInfoByCharId(UserID, BannedDB) Then
-            Call WriteErrorMsg(UserIndex, "El personaje no existe.")
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
+            Call DisconnectWithMessage(UserIndex, "El personaje no existe.")
             Exit Function
         End If
         
@@ -926,12 +868,10 @@ With UserList(UserIndex)
                 Call UnBan(Name, .Name)
                 Call AddPunishmentDB(UserID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
             Else
-                Call WriteErrorMsg(UserIndex, _
+                Call DisconnectWithMessage(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
                 "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
                 vbNewLine & vbNewLine & "Motivo: " & sDesc & "." & vbNewLine & "Sanción aplicada por: " & sAdminName & ".")
-                Call FlushBuffer(UserIndex)
-                Call CloseSocket(UserIndex)
                 Exit Function
             End If
             
@@ -941,13 +881,10 @@ With UserList(UserIndex)
         '¿Ya esta conectado el personaje?
         If CheckForSameName(Name) Then
             If UserList(NameIndex(Name)).Counters.Saliendo Then
-                Call WriteErrorMsg(UserIndex, "El usuario está saliendo.")
+                Call DisconnectWithMessage(UserIndex, "El usuario está saliendo.")
             Else
-                Call WriteErrorMsg(UserIndex, "El personaje está conectado.")
+                Call DisconnectWithMessage(UserIndex, "El personaje está conectado.")
             End If
-            
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
             Exit Function
         End If
     End If
@@ -958,19 +895,19 @@ With UserList(UserIndex)
     'Vemos que clase de user es (se lo usa para setear los privilegios al loguear el PJ)
     If EsAdmin(Name) Then
         .flags.Privilegios = .flags.Privilegios Or PlayerType.Admin
-        Call LogGM(Name, "Se conecto con ip:" & .ip)
+        Call LogGM(Name, "Se conecto con ip:" & .IP)
     ElseIf EsDios(Name) Then
         .flags.Privilegios = .flags.Privilegios Or PlayerType.Dios
-        Call LogGM(Name, "Se conecto con ip:" & .ip)
+        Call LogGM(Name, "Se conecto con ip:" & .IP)
     ElseIf EsSemiDios(Name) Then
         .flags.Privilegios = .flags.Privilegios Or PlayerType.SemiDios
         
         .flags.PrivEspecial = EsGmEspecial(Name)
         
-        Call LogGM(Name, "Se conecto con ip:" & .ip)
+        Call LogGM(Name, "Se conecto con ip:" & .IP)
     ElseIf EsConsejero(Name) Then
         .flags.Privilegios = .flags.Privilegios Or PlayerType.Consejero
-        Call LogGM(Name, "Se conecto con ip:" & .ip)
+        Call LogGM(Name, "Se conecto con ip:" & .IP)
     Else
         .flags.Privilegios = .flags.Privilegios Or PlayerType.User
         .flags.AdminPerseguible = True
@@ -983,9 +920,7 @@ With UserList(UserIndex)
     
     If ServerSoloGMs > 0 Then
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)) = 0 Then
-            Call WriteErrorMsg(UserIndex, "Servidor restringido a administradores. Por favor reintente en unos momentos.")
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
+            Call DisconnectWithMessage(UserIndex, "Servidor restringido a administradores. Por favor reintente en unos momentos.")
             Exit Function
         End If
     End If
@@ -994,14 +929,14 @@ With UserList(UserIndex)
     Call LoadCharFromDB(UserIndex, UserID)
     
     'Carga la boveda de cuenta
-    .flags.AccountBank = GetAccBankIndex(.AccountId)
+    .flags.AccountBank = GetAccBankIndex(.accountId)
     If .flags.AccountBank = 0 Then
         Call LoadAccountBankDB(UserIndex)
     End If
     
     If IsAccountOn(UserIndex) = False Then
         'Profile Name de la cuenta
-        .ProfileName = GetProfileName(.AccountId)
+        .ProfileName = GetProfileName(.accountId)
         
         'Envia el nombre de perfil
         Call WriteUpdateProfileName(UserIndex, .ProfileName, 0, UserIndex)
@@ -1029,9 +964,7 @@ With UserList(UserIndex)
     End If
 
     If Not Validatechr(UserIndex) Then
-        Call WriteErrorMsg(UserIndex, "El personaje no pudo ser cargado. Contacte a los administradores para solucionar este inconveniente.")
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
+        Call DisconnectWithMessage(UserIndex, "El personaje no pudo ser cargado. Contacte a los administradores para solucionar este inconveniente.")
         Exit Function
     End If
     
@@ -1136,7 +1069,7 @@ With UserList(UserIndex)
                     If UserList(tempUsu).flags.UserLogged Then
                         Call FinComerciarUsu(tempUsu)
                         Call WriteConsoleMsg(tempUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
-                        Call FlushBuffer(tempUsu)
+                        'Call FlushBuffer(tempUsu)
                     End If
                     
                     tempUsu = MapData(mapa, .Pos.X, .Pos.Y).UserIndex
@@ -1145,7 +1078,7 @@ With UserList(UserIndex)
                     If UserList(tempUsu).flags.UserLogged Then
                         Call FinComerciarUsu(tempUsu)
                         Call WriteErrorMsg(tempUsu, "Alguien se ha conectado donde te encontrabas, por favor reconéctate...")
-                        Call FlushBuffer(tempUsu)
+                        'Call FlushBuffer(tempUsu)
                     End If
                 End If
                 
@@ -1248,9 +1181,7 @@ With UserList(UserIndex)
     End If
     
     If EnTesting And .Stats.ELV >= 18 Then
-        Call WriteErrorMsg(UserIndex, "Servidor en Testing por unos minutos, conectese con PJs de nivel menor a 18. No se conecte con Pjs que puedan resultar importantes por ahora pues pueden arruinarse.")
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
+        Call DisconnectWithMessage(UserIndex, "Servidor en Testing por unos minutos, conectese con PJs de nivel menor a 18. No se conecte con Pjs que puedan resultar importantes por ahora pues pueden arruinarse.")
         Exit Function
     End If
     
@@ -1338,7 +1269,7 @@ With UserList(UserIndex)
     Print #N, NumUsers
     Close #N
     
-    Call SaveUserConnectEventDB(.Name, .ID, "Ha entrado al juego.", .ip)
+    Call SaveUserConnectEventDB(.Name, .ID, "Ha entrado al juego.", .IP)
     
     ConnectUser = True
     
@@ -1574,7 +1505,6 @@ On Error GoTo ErrHandler
         .Pos.Map = 0
         .Pos.X = 0
         .Pos.Y = 0
-        .ip = vbNullString
         .clase = 0
         .Email = vbNullString
         .Genero = 0
@@ -1888,10 +1818,10 @@ On Error GoTo ErrHandler
 Dim I As Long
 
 UserList(UserIndex).ConnIDValida = False
-UserList(UserIndex).ConnID = -1
-UserList(UserIndex).AccountName = vbNullString
+Set UserList(UserIndex).conn = Nothing
+UserList(UserIndex).accountName = vbNullString
 UserList(UserIndex).StringPacketBuffer = vbNullString
-UserList(UserIndex).AccountId = 0
+UserList(UserIndex).accountId = 0
 UserList(UserIndex).ClientTempCode = vbNullString
 UserList(UserIndex).nSessionId = -1
 
@@ -1909,8 +1839,6 @@ Call ResetUserPets(UserIndex)
 Call ResetUserBanco(UserIndex)
 Call ResetQuestStats(UserIndex)
 Call LimpiarMensajes(UserIndex)
-
-Call UserList(UserIndex).incomingData.ReadASCIIStringFixed(UserList(UserIndex).incomingData.length)
 
 With UserList(UserIndex).ComUsu
     .Acepto = False
@@ -2073,7 +2001,7 @@ With UserList(UserIndex)
     
     Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
-    Call SaveUserConnectEventDB(Name, .ID, "Ha dejado el juego.", .ip)
+    Call SaveUserConnectEventDB(Name, .ID, "Ha dejado el juego.", .IP)
 End With
 
 Exit Sub
@@ -2085,29 +2013,6 @@ ErrHandler:
 
     Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description & _
         ".User: " & UserName & "(" & UserIndex & "). Map: " & Map)
-End Sub
-
-Sub ReloadSokcet()
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-    Call LogApiSock("ReloadSokcet() " & NumUsers & " " & LastUser & " " & MaxUsers)
-    
-    If NumUsers <= 0 Then
-        Call WSApiReiniciarSockets
-    Else
-'       Call apiclosesocket(SockListen)
-'       SockListen = ListenForConnect(Puerto, hWndMsg, "")
-    End If
-
-Exit Sub
-ErrHandler:
-    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
-
 End Sub
 
 Public Sub EnviarNoche(ByVal UserIndex As Integer)
@@ -2140,7 +2045,7 @@ On Error GoTo ErrHandler
     Dim LoopC As Long
     
     For LoopC = 1 To LastUser
-        If UserList(LoopC).flags.UserLogged And UserList(LoopC).ConnID >= 0 And UserList(LoopC).ConnIDValida Then
+        If UserList(LoopC).flags.UserLogged And Not UserList(LoopC).conn Is Nothing And UserList(LoopC).ConnIDValida Then
             If UserList(LoopC).flags.Privilegios And PlayerType.User Then
                 Call CloseSocket(LoopC)
             End If
@@ -2153,3 +2058,25 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EcharPjsNoPrivilegiados de TCP.bas")
 End Sub
+
+Public Function GetLongIp(IPAddress As String) As Long
+    Dim arrTemp As Variant
+    Dim I       As Integer
+    Dim lngTemp As Double
+    
+    arrTemp = Split(IPAddress, ".")
+    
+    For I = 0 To UBound(arrTemp)
+        lngTemp = lngTemp + CLng(arrTemp(I)) * (256 ^ (3 - I))
+    Next
+
+    GetLongIp = UnsignedLongToSigned(lngTemp)
+End Function
+
+Public Function UnsignedLongToSigned(ByVal value As Double) As Long
+    If value <= 2147483647 Then
+        UnsignedLongToSigned = value
+    Else
+        UnsignedLongToSigned = value - 4294967296#
+    End If
+End Function

@@ -18,7 +18,7 @@ Begin VB.Form frmCargando
    ScaleWidth      =   430
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
-   Begin ComctlLib.ProgressBar cargar 
+   Begin MSComctlLib.ProgressBar cargar 
       Height          =   255
       Left            =   120
       TabIndex        =   3

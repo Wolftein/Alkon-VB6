@@ -1322,7 +1322,7 @@ On Error GoTo ErrHandler
                                     .Loops = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellLoops" & Counter)))
                                     If .Loops = 0 Then .Loops = Hechizos(.index).Loops
                                     
-                                    .Interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
+                                    .interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
                                     
                                     .MinHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMinHit" & Counter)))
                                     If .MinHit = 0 Then .MinHit = Hechizos(.index).MinHp
@@ -2769,17 +2769,17 @@ Sub SaveUser(ByVal UserIndex As Integer, ByVal UserFile As String, Optional ByVa
 '
 '    'First time around?
 '    If Manager.GetValue("INIT", "LastIP1") = vbNullString Then
-'        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
+'        Call Manager.ChangeValue("INIT", "LastIP1", .IP & " - " & Date & ":" & Time)
 '    'Is it a different ip from last time?
-'    ElseIf .ip <> Left$(Manager.GetValue("INIT", "LastIP1"), InStr(1, Manager.GetValue("INIT", "LastIP1"), " ") - 1) Then
+'    ElseIf .IP <> Left$(Manager.GetValue("INIT", "LastIP1"), InStr(1, Manager.GetValue("INIT", "LastIP1"), " ") - 1) Then
 '        Dim i As Integer
 '        For i = 5 To 2 Step -1
 '            Call Manager.ChangeValue("INIT", "LastIP" & i, Manager.GetValue("INIT", "LastIP" & CStr(i - 1)))
 '        Next i
-'        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
+'        Call Manager.ChangeValue("INIT", "LastIP1", .IP & " - " & Date & ":" & Time)
 '    'Same ip, just update the date
 '    Else
-'        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
+'        Call Manager.ChangeValue("INIT", "LastIP1", .IP & " - " & Date & ":" & Time)
 '    End If
 '
 '

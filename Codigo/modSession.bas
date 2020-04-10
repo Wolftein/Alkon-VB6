@@ -27,7 +27,7 @@ Private Const TOKEN_CODE_SIZE As Byte = 6
 
 
 Public Type SessionCharacter
-    CharName As String
+    charName As String
     CharId As Long
 End Type
 
@@ -110,7 +110,7 @@ On Error GoTo ErrHandler
             
                 Call modSession.CleanSessionSlot(I)
             
-                .ClientIP = UserList(UserIndex).ip
+                .ClientIP = UserList(UserIndex).IP
                 .ClientTempCode = ClientTempCode
                 .ServerTempCode = RandomString(TOKEN_CODE_SIZE)
                 .sAccountName = accountName
@@ -145,7 +145,7 @@ Public Function IsTokenValid(ByRef sToken As String, ByVal UserIndex As Integer,
 On Error GoTo ErrHandler:
 
     Dim SessionId As Integer
-    Dim ip As String
+    Dim IP As String
     Dim Token As String
     Dim ClientTempCode As String
     Dim ServerTempCode As String
@@ -160,7 +160,7 @@ On Error GoTo ErrHandler:
     
     ' Get the data from inside the token.
     SessionId = Val(data(0))
-    ip = data(1)
+    IP = data(1)
     ClientTempCode = data(2)
     ServerTempCode = data(3)
         
@@ -175,7 +175,7 @@ On Error GoTo ErrHandler:
         ' * The ClientTempCode and ServerTempCode received matches the one stored in the session.
         ' * The IP address in the session is the same as the one from the connected user.
         
-        IsTokenValid = (.ClientIP = ip) And (.ClientIP = UserList(UserIndex).ip) And (.ServerTempCode = ServerTempCode) And (.ClientTempCode = ClientTempCode)
+        IsTokenValid = (.ClientIP = IP) And (.ClientIP = UserList(UserIndex).IP) And (.ServerTempCode = ServerTempCode) And (.ClientTempCode = ClientTempCode)
                 
     End With
             
@@ -216,7 +216,7 @@ Public Sub CleanCharactersFromSession(ByVal SessionIndex As Integer)
     With aActiveSessions(SessionIndex)
         For I = 1 To MAX_ACCOUNT_CHARS
             .asAccountCharNames(I).CharId = 0
-            .asAccountCharNames(I).CharName = vbNullString
+            .asAccountCharNames(I).charName = vbNullString
         Next I
     End With
 End Sub
@@ -233,7 +233,7 @@ On Error GoTo ErrHandler:
         
         For I = 1 To MAX_ACCOUNT_CHARS
             .asAccountCharNames(I).CharId = 0
-            .asAccountCharNames(I).CharName = vbNullString
+            .asAccountCharNames(I).charName = vbNullString
         Next I
         
         .ClientIP = vbNullString
@@ -321,9 +321,9 @@ On Error GoTo ErrHandler
             ' Get character data at the current slot.
             SessionCharacter = aActiveSessions(nSessionId).asAccountCharNames(I)
             
-            If SessionCharacter.CharName <> vbNullString Then
+            If SessionCharacter.charName <> vbNullString Then
                 ' Store it in the previous slot.
-                Call SessionSetAccountCharacterData(nSessionId, I - 1, SessionCharacter.CharName, SessionCharacter.CharId)
+                Call SessionSetAccountCharacterData(nSessionId, I - 1, SessionCharacter.charName, SessionCharacter.CharId)
                 ' Delete remaining slot.
                 Call SessionSetAccountCharacterData(nSessionId, I, vbNullString, -1)
             End If
@@ -374,7 +374,7 @@ On Error GoTo ErrHandler
         If LenB(sCharName) > 0 And nCharSlot > .nCharCount Then
             .nCharCount = nCharSlot
         End If
-        .asAccountCharNames(nCharSlot).CharName = sCharName
+        .asAccountCharNames(nCharSlot).charName = sCharName
         .asAccountCharNames(nCharSlot).CharId = CharId
     End With
   

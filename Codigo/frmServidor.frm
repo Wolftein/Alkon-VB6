@@ -523,7 +523,8 @@ On Error Resume Next
     If FileExist(App.Path & "\logs\Resurrecciones.log", vbNormal) Then Kill App.Path & "\logs\Resurrecciones.log"
     If FileExist(App.Path & "\logs\Teleports.Log", vbNormal) Then Kill App.Path & "\logs\Teleports.Log"
 
-    Call apiclosesocket(SockListen)
+    'WOLFTEIN
+    'Call apiclosesocket(SockListen)
     
     Dim LoopC As Integer
     
@@ -541,7 +542,8 @@ On Error Resume Next
     Call CargarBackUp
     Call LoadOBJData
     
-    SockListen = ListenForConnect(Puerto, hWndMsg, "")
+    'WOLFTEIN
+    'SockListen = ListenForConnect(Puerto, hWndMsg, "")
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
   
@@ -643,10 +645,12 @@ Private Sub cmdResetListen_Click()
     'Cierra el socket de escucha
 On Error GoTo ErrHandler
   
-    If SockListen >= 0 Then Call apiclosesocket(SockListen)
+    'WOLFTEIN
+    'If SockListen >= 0 Then Call apiclosesocket(SockListen)
     
     'Inicia el socket de escucha
-    SockListen = ListenForConnect(Puerto, hWndMsg, "")
+    'WOLFTEIN
+    'SockListen = ListenForConnect(Puerto, hWndMsg, "")
   
   Exit Sub
   
@@ -658,7 +662,8 @@ Private Sub cmdResetSockets_Click()
     If MsgBox("¿Está seguro que desea reiniciar los sockets? Se cerrarán todas las conexiones activas.", vbYesNo, "Reiniciar Sockets") = vbYes Then
 On Error GoTo ErrHandler
   
-        Call WSApiReiniciarSockets
+        'WOLFTEIN
+    'Call WSApiReiniciarSockets
     End If
   
   Exit Sub

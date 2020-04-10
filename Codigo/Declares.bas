@@ -1947,10 +1947,13 @@ Public Type User
     
     Pos As WorldPos
     VolverDueloPos As WorldPos
-
-    ConnIDValida As Boolean
-    ConnID As Long 'ID
     
+    'Outgoing and incoming messages
+    conn         As cSession
+    ConnIDValida As Boolean
+    IP           As String
+    
+
     '[KEVIN]
     BancoInvent As BancoInventario
     '[/KEVIN]
@@ -1993,8 +1996,6 @@ Public Type User
     UpTime As Long
 #End If
 
-    ip As String
-    
     ComUsu As tCOmercioUsuario
     Challenge As t_challenge
     
@@ -2010,11 +2011,7 @@ Public Type User
     KeyCrypt As Integer
     
     AreasInfo As AreaInfo
-    
-    'Outgoing and incoming messages
-    outgoingData As clsByteQueue
-    incomingData As clsByteQueue
-    
+
     ' Quest
     QuestStats As tQuestStats
     
@@ -3073,6 +3070,7 @@ Public Enum ClientPresentEffects
     BossAppears = 0
     ENUMSIZE
 End Enum
+
 
 
 

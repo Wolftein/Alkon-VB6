@@ -863,7 +863,7 @@ On Error GoTo ErrHandler
     
     For LoopC = 1 To LastUser
         If UserList(LoopC).flags.UserLogged = True Then
-            If UserList(LoopC).ip = UserIP And UserIndex <> LoopC Then
+            If UserList(LoopC).IP = UserIP And UserIndex <> LoopC Then
                 CheckForSameIP = True
                 Exit Function
             End If
@@ -1114,14 +1114,14 @@ On Error GoTo ErrHandler
                     If UserList(tempUsu).flags.UserLogged Then
                         Call FinComerciarUsu(tempUsu)
                         Call WriteConsoleMsg(tempUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
-                        Call FlushBuffer(tempUsu)
+                        'Call FlushBuffer(tempUsu)
                     End If
                     
                     'Lo sacamos.
                     If UserList(OtherUserIndex).flags.UserLogged Then
                         Call FinComerciarUsu(OtherUserIndex)
                         Call WriteErrorMsg(OtherUserIndex, "Alguien se ha conectado donde te encontrabas, por favor reconéctate...")
-                        Call FlushBuffer(OtherUserIndex)
+                        'Call FlushBuffer(OtherUserIndex)
                     End If
                 End If
             

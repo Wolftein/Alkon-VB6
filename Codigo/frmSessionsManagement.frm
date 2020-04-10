@@ -131,7 +131,7 @@ Begin VB.Form frmSessionsManagement
       TabIndex        =   0
       Top             =   120
       Width           =   5415
-      Begin ComctlLib.ListView lstSessions 
+      Begin MSComctlLib.ListView lstSessions 
          Height          =   3255
          Left            =   240
          TabIndex        =   3

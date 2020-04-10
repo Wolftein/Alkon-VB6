@@ -1690,7 +1690,7 @@ On Error GoTo ErrHandler
                             If .MaestroUser > 0 Then
                                 If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
                                     Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
-                                    Call FlushBuffer(.MaestroUser)
+                                    'Call FlushBuffer(.MaestroUser)
                                     .flags.AttackedBy = vbNullString
                                     Exit Sub
                                 End If
@@ -1737,7 +1737,7 @@ On Error GoTo ErrHandler
                             If .MaestroUser > 0 Then
                                 If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
                                     Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
-                                    Call FlushBuffer(.MaestroUser)
+                                    'Call FlushBuffer(.MaestroUser)
                                     .flags.AttackedBy = vbNullString
                                     Call FollowAmo(NpcIndex)
                                     Exit Sub

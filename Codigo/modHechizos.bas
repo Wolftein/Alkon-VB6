@@ -1880,7 +1880,7 @@ With UserList(UserIndex)
             If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
                 Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo paralizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call FlushBuffer(TargetIndex)
+                'Call FlushBuffer(TargetIndex)
                 Exit Sub
             End If
        End If
@@ -1896,14 +1896,14 @@ With UserList(UserIndex)
                 If HasPassiveEnabled(TargetIndex, Berserk) Then
                     Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call FlushBuffer(TargetIndex)
+                    'Call FlushBuffer(TargetIndex)
                     Exit Sub
                 End If
                 
                 If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
                     HechizoCasteado = False
                     Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call FlushBuffer(UserIndex)
+                    'Call FlushBuffer(UserIndex)
                     Exit Sub
                 End If
                 
@@ -1915,7 +1915,7 @@ With UserList(UserIndex)
                 If ObjData(AnilloObjIndex).ImpideParalizar <> 0 Then
                     Call WriteConsoleMsg(TargetIndex, "Tu anillo rechaza los efectos de la paralisis.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call FlushBuffer(TargetIndex)
+                    'Call FlushBuffer(TargetIndex)
                     Exit Sub
                 End If
             End If
@@ -1931,7 +1931,7 @@ With UserList(UserIndex)
                         UserList(TargetIndex).flags.Inmovilizado = 0
                         Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
                         Call WriteConsoleMsg(UserIndex, "El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                        Call FlushBuffer(TargetIndex)
+                        'Call FlushBuffer(TargetIndex)
                         Exit Sub
                     End If
                 End If
@@ -1944,7 +1944,7 @@ With UserList(UserIndex)
             UserList(TargetIndex).flags.ParalizedBy = UserList(UserIndex).Name
             
             Call WriteParalizeOK(TargetIndex)
-            Call FlushBuffer(TargetIndex)
+            'Call FlushBuffer(TargetIndex)
         End If
     End If
     
@@ -1983,7 +1983,7 @@ With UserList(UserIndex)
         
             'no need to crypt this
             Call WriteDumbNoMore(TargetIndex)
-            Call FlushBuffer(TargetIndex)
+            'Call FlushBuffer(TargetIndex)
             Call InfoHechizo(UserIndex)
         
         End If
@@ -2141,7 +2141,7 @@ With UserList(UserIndex)
             If ObjData(AnilloObjIndex).ImpideCegar <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la ceguera.", FontTypeNames.FONTTYPE_FIGHT)
                 Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                Call FlushBuffer(TargetIndex)
+                'Call FlushBuffer(TargetIndex)
                 Exit Sub
             End If
         End If
@@ -2150,7 +2150,7 @@ With UserList(UserIndex)
         UserList(TargetIndex).Counters.Ceguera = IntervaloParalizado / 3
 
         Call WriteBlind(TargetIndex)
-        Call FlushBuffer(TargetIndex)
+        'Call FlushBuffer(TargetIndex)
         
     End If
     
@@ -2174,7 +2174,7 @@ With UserList(UserIndex)
             If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbación.", FontTypeNames.FONTTYPE_FIGHT)
                 Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                Call FlushBuffer(TargetIndex)
+                'Call FlushBuffer(TargetIndex)
                 Exit Sub
             End If
         End If
@@ -2183,7 +2183,7 @@ With UserList(UserIndex)
             HechizoCasteado = False
             Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo aturdidor de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-            Call FlushBuffer(TargetIndex)
+            'Call FlushBuffer(TargetIndex)
             Exit Sub
         End If
 
@@ -2197,7 +2197,7 @@ With UserList(UserIndex)
         End If
         
         Call WriteDumb(TargetIndex)
-        Call FlushBuffer(TargetIndex)
+        'Call FlushBuffer(TargetIndex)
 
         
     End If
@@ -2338,7 +2338,7 @@ With Npclist(NpcIndex)
     
         If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call FlushBuffer(UserIndex)
+            'Call FlushBuffer(UserIndex)
             Exit Sub
         End If
         
@@ -2524,8 +2524,8 @@ On Error GoTo ErrHandler
             ' Los admins invisibles no producen sonidos ni fx's
             If .flags.AdminInvisible = 1 And UserIndex = tUser Then
              
-                Call EnviarDatosASlot(UserIndex, PrepareMessageCreateFX(UserList(tUser).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-                Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(tUser).Pos.X, UserList(tUser).Pos.Y))
+                Call SendData(ToUser, UserIndex, PrepareMessageCreateFX(UserList(tUser).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
+                Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(tUser).Pos.X, UserList(tUser).Pos.Y))
             Else
               
                 Call SendData(SendTarget.ToPCArea, tUser, PrepareMessageCreateFX(UserList(tUser).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
@@ -3042,7 +3042,7 @@ End With
 
 HechizoPropUsuario = True
 
-Call FlushBuffer(TargetIndex)
+'Call FlushBuffer(TargetIndex)
 
   
   Exit Function

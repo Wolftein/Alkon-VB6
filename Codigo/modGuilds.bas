@@ -1386,8 +1386,8 @@ On Error GoTo ErrHandler
     For index = 1 To NumOnlineMembers
         UserIndex = OnlineMembers(index)
         
-        If (UserList(UserIndex).ConnID <> -1) Then
-            Call EnviarDatosASlot(UserIndex, sndData)
+        If (Not UserList(UserIndex).Conn Is Nothing) Then
+            Call SendData(ToUser, UserIndex, sndData)
         End If
     Next index
         
@@ -1415,8 +1415,8 @@ On Error GoTo ErrHandler
     For index = 1 To NumOnlineAdmins
         UserIndex = OnlineAdmins(index)
         
-        If (UserList(UserIndex).ConnID <> -1) Then
-            Call EnviarDatosASlot(UserIndex, sndData)
+        If (Not UserList(UserIndex).Conn Is Nothing) Then
+            Call SendData(ToUser, UserIndex, sndData)
         End If
     Next index
     
@@ -2815,7 +2815,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RejectApplicantChar de modGuilds.bas")
 End Sub
 
-Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String)
+Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef CharName As String)
 '***************************************************
 'Autor: ZaMa
 'Last Modification: 14/03/2011
@@ -2843,18 +2843,18 @@ On Error GoTo ErrHandler
     End If
     
     ' Remove invalid chars
-    charName = UCase$(charName)
-    If InStrB(charName, "\") <> 0 Then charName = Replace$(charName, "\", vbNullString)
-    If InStrB(charName, "/") <> 0 Then charName = Replace$(charName, "/", vbNullString)
-    If InStrB(charName, ".") <> 0 Then charName = Replace$(charName, ".", vbNullString)
+    CharName = UCase$(CharName)
+    If InStrB(CharName, "\") <> 0 Then CharName = Replace$(CharName, "\", vbNullString)
+    If InStrB(CharName, "/") <> 0 Then CharName = Replace$(CharName, "/", vbNullString)
+    If InStrB(CharName, ".") <> 0 Then CharName = Replace$(CharName, ".", vbNullString)
     
     With Guilds(GuildIndex)
         
         ' Is applicant?
-        NumApplicant = .GetApplicantIndex(charName)
+        NumApplicant = .GetApplicantIndex(CharName)
         If NumApplicant = 0 Then
             ' Is member?
-            If Not .IsMember(charName) Then
+            If Not .IsMember(CharName) Then
                 Call Protocol.WriteConsoleMsg(UserIndex, "El personaje no es ni aspirante ni miembro del clan.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -2862,9 +2862,9 @@ On Error GoTo ErrHandler
     End With
     
     Dim userID As Long
-    userID = GetUserID(charName)
+    userID = GetUserID(CharName)
     
-    Call SendCharsDetailsDB(UserIndex, userID, charName)
+    Call SendCharsDetailsDB(UserIndex, userID, CharName)
 
     Exit Sub
     
@@ -2872,14 +2872,14 @@ ErrHandler:
 
     If userID = 0 Then
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
-                    " ) ha pedido los detalles del personaje " & charName & " que no se encuentra." & _
+                    " ) ha pedido los detalles del personaje " & CharName & " que no se encuentra." & _
                     "Solicitud eliminada.")
 On Error Resume Next
-        If NumApplicant > 0 Then Call Guilds(GuildIndex).RemoveApplicant(charName, NumApplicant)
+        If NumApplicant > 0 Then Call Guilds(GuildIndex).RemoveApplicant(CharName, NumApplicant)
  
     Else
         Call LogError("[" & Err.Number & "] " & Err.Description & " En la rutina SendCharsDetails, por el usuario " & _
-                    UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & charName)
+                    UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & CharName)
     End If
 End Sub
 

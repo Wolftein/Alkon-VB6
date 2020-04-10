@@ -89,7 +89,7 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
         
     End If
     
-    Call FlushBuffer(Destino)
+    'Call FlushBuffer(Destino)
     
     Exit Sub
 ErrHandler:
@@ -125,7 +125,7 @@ On Error GoTo ErrHandler
     End With
    
     Call WriteChangeUserTradeSlot(UserIndex, OfferSlot, ObjIndex, ObjAmount, CanUse)
-    Call FlushBuffer(UserIndex)
+    'Call FlushBuffer(UserIndex)
     
     Exit Sub
 
@@ -206,7 +206,7 @@ On Error GoTo ErrHandler
         
         Call FinComerciarUsu(UserIndex)
         Call FinComerciarUsu(OtroUserIndex)
-        Call Protocol.FlushBuffer(OtroUserIndex)
+        'Call Protocol.FlushBuffer(OtroUserIndex)
         
         Exit Sub
         
@@ -217,7 +217,7 @@ On Error GoTo ErrHandler
         
         Call FinComerciarUsu(UserIndex)
         Call FinComerciarUsu(OtroUserIndex)
-        Call Protocol.FlushBuffer(OtroUserIndex)
+        'Call Protocol.FlushBuffer(OtroUserIndex)
         
         Exit Sub
         
@@ -327,7 +327,7 @@ On Error GoTo ErrHandler
     ' End Trade
     Call FinComerciarUsu(UserIndex)
     Call FinComerciarUsu(OtroUserIndex)
-    Call Protocol.FlushBuffer(OtroUserIndex)
+    'Call Protocol.FlushBuffer(OtroUserIndex)
     
   
   Exit Sub
@@ -434,7 +434,7 @@ On Error GoTo ErrHandler
             
             If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
                 Call FinComerciarUsu(OtroUserIndex)
-                Call Protocol.FlushBuffer(OtroUserIndex)
+                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
             
             Exit Function

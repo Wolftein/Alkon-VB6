@@ -1378,7 +1378,7 @@ On Error GoTo ErrHandler
             Call SubirSkill(AtacanteIndex, skill, False)
         End If
         
-        Call FlushBuffer(VictimaIndex)
+        'Call FlushBuffer(VictimaIndex)
     End With
     
     Exit Function
@@ -1449,7 +1449,7 @@ On Error GoTo ErrHandler
                     
             ' Invisible admins doesn't make sound to other clients except itself
             If .flags.AdminInvisible = 1 Then
-                Call EnviarDatosASlot(AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+                Call SendData(ToUser, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
             Else
                 'Send animation
                 Call SendCharacterSwing(AtacanteIndex)
@@ -1657,7 +1657,7 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    Call FlushBuffer(VictimaIndex)
+    'Call FlushBuffer(VictimaIndex)
     
     Exit Sub
     
@@ -1739,7 +1739,7 @@ On Error GoTo ErrHandler
     
     'Si la victima esta saliendo se cancela la salida
     Call CancelExit(VictimIndex)
-    Call FlushBuffer(VictimIndex)
+    'Call FlushBuffer(VictimIndex)
   
   Exit Sub
   
@@ -2535,7 +2535,7 @@ On Error GoTo ErrHandler
         End If
     End If
     
-    Call FlushBuffer(VictimaIndex)
+    'Call FlushBuffer(VictimaIndex)
   
   Exit Sub
   

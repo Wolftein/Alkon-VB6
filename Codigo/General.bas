@@ -29,6 +29,8 @@ Attribute VB_Name = "General"
 
 Option Explicit
 
+Public Running As Boolean
+
 Sub DarCuerpoDesnudo(ByVal UserIndex As Integer, Optional ByVal Mimetizado As Boolean = False)
 '***************************************************
 'Autor: Nacho (Integer)
@@ -430,6 +432,15 @@ On Error Resume Next
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
     
+        
+    Running = True
+    
+    While (Running)
+        DoEvents
+
+        Call AuroraIO.Poll(0)
+    Wend
+
   Exit Sub
   
 ErrHandler:
@@ -880,10 +891,8 @@ On Error Resume Next
 
     Dim LoopC As Long
     For LoopC = 1 To MaxUsers
-        UserList(LoopC).ConnID = -1
+        Set UserList(LoopC).conn = Nothing
         UserList(LoopC).ConnIDValida = False
-        Set UserList(LoopC).incomingData = New clsByteQueue
-        Set UserList(LoopC).outgoingData = New clsByteQueue
     Next LoopC
     
   
@@ -967,8 +976,8 @@ On Error Resume Next
 
     Call SecurityIp.InitIpTables(1000)
     
-    Call IniciaWsApi(frmMain.hWnd)
-    SockListen = ListenForConnect(Puerto, hWndMsg, "")
+    Set TCP.Listener = New cSessionListener
+    TCP.Listener.Listen "0.0.0.0", CStr(Puerto)
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
   
@@ -1516,27 +1525,21 @@ On Error Resume Next
     Dim LoopC As Long
     
     'Cierra el socket de escucha
-    If SockListen >= 0 Then Call apiclosesocket(SockListen)
+    Set TCP.Listener = Nothing
     
     'Inicia el socket de escucha
-    SockListen = ListenForConnect(Puerto, hWndMsg, "")
-
+    Set TCP.Listener = New cSessionListener
+    TCP.Listener.Listen "0.0.0.0", CStr(Puerto)
+    
     For LoopC = 1 To MaxUsers
         Call CloseSocket(LoopC)
     Next
-    
-    For LoopC = 1 To UBound(UserList())
-        Set UserList(LoopC).incomingData = Nothing
-        Set UserList(LoopC).outgoingData = Nothing
-    Next LoopC
-    
+
     ReDim UserList(1 To MaxUsers) As User
     
     For LoopC = 1 To MaxUsers
-        UserList(LoopC).ConnID = -1
+        Set UserList(LoopC).conn = Nothing
         UserList(LoopC).ConnIDValida = False
-        Set UserList(LoopC).incomingData = New clsByteQueue
-        Set UserList(LoopC).outgoingData = New clsByteQueue
     Next LoopC
     
     LastUser = 0
@@ -1623,7 +1626,7 @@ On Error GoTo ErrHandler
             Dim modifi As Long
             modifi = Porcentaje(UserList(UserIndex).Stats.MaxSta, 3)
             Call QuitarSta(UserIndex, modifi)
-            Call FlushBuffer(UserIndex)
+            'Call FlushBuffer(UserIndex)
         End If
     End If
     

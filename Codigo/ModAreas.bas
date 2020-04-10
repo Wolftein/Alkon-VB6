@@ -262,7 +262,7 @@ On Error GoTo ErrHandler
                             End If
                         End If
                         
-                        Call FlushBuffer(TempInt)
+                        'Call FlushBuffer(TempInt)
                     
                     ElseIf head = USER_NUEVO Then
                         If Not ButIndex Then

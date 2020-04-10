@@ -49,7 +49,7 @@ On Error GoTo ErrHandler
     Dim I As Long
 
     For I = 1 To m_coleccion.Count
-        If m_coleccion.Item(I).ip = sIp Then
+        If m_coleccion.Item(I).IP = sIp Then
             m_coleccion.Item(I).PersonajesCreados = m_coleccion.Item(I).PersonajesCreados + 1
             MaxPersonajes = (m_coleccion.Item(I).PersonajesCreados > MaximoPersonajesPorIP)
             If MaxPersonajes Then m_coleccion.Item(I).PersonajesCreados = 16
@@ -60,7 +60,7 @@ On Error GoTo ErrHandler
 #If SeguridadAlkon Then
     Dim oIp As UserIpAdress
     Set oIp = New UserIpAdress
-    oIp.ip = sIp
+    oIp.IP = sIp
     oIp.PersonajesCreados = 1
     m_coleccion.Add oIp
 #End If

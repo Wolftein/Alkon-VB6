@@ -201,7 +201,7 @@ On Error GoTo ErrHandler
   
 
 For LoopC = 1 To MaxUsers
-    If UserList(LoopC).ConnID <> -1 And Not UserList(LoopC).flags.UserLogged Then
+    If Not UserList(LoopC).Conn Is Nothing And Not UserList(LoopC).flags.UserLogged Then
         Call CloseSocket(LoopC)
     End If
 Next LoopC
@@ -224,7 +224,6 @@ If List1.ListIndex <> -1 Then
         With UserList(UserIndex)
             Text1.Text = "UserLogged: " & .flags.UserLogged & vbCrLf
             Text1.Text = Text1.Text & "IdleCount: " & .Counters.IdleCount & vbCrLf
-            Text1.Text = Text1.Text & "ConnId: " & .ConnID & vbCrLf
             Text1.Text = Text1.Text & "ConnIDValida: " & .ConnIDValida & vbCrLf
         End With
     End If

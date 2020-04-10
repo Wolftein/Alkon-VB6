@@ -655,7 +655,7 @@ On Error GoTo ErrHandler:
                     CStr(.Char.ShieldAnim) & "','" & _
                     CStr(.Char.CascoAnim) & "','" & _
                     CStr(.UpTime) & "','" & _
-                    CStr(.ip) & "','" & _
+                    CStr(.IP) & "','" & _
                     CStr(.Pos.Map & "-" & .Pos.X & "-" & .Pos.Y) & "','"
             Sql = Sql & _
                     CStr(.Invent.WeaponEqpSlot) & "','" & _
@@ -702,7 +702,7 @@ On Error GoTo ErrHandler:
                     "SHIELD_ANIM ='" & CStr(.Char.ShieldAnim) & "', " & _
                     "HELMET_ANIM ='" & CStr(.Char.CascoAnim) & "', " & _
                     "UP_TIME ='" & CStr(.UpTime) & "', " & _
-                    "LAST_IP ='" & CStr(.ip) & "', " & _
+                    "LAST_IP ='" & CStr(.IP) & "', " & _
                     "LAST_POS ='" & CStr(.Pos.Map & "-" & .Pos.X & "-" & .Pos.Y) & "', " & _
                     "WEAPON_SLOT ='" & CStr(.Invent.WeaponEqpSlot) & "', " & _
                     "ARMOUR_SLOT ='" & CStr(.Invent.ArmourEqpSlot) & "', " & _

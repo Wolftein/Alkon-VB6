@@ -412,7 +412,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(UserIndex)
-                Call Protocol.FlushBuffer(OtroUserIndex)
+                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
         End If
             

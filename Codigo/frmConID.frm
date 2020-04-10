@@ -152,12 +152,12 @@ On Error GoTo ErrHandler
 List1.Clear
 
 Dim c As Integer
-Dim I As Integer
+Dim i As Integer
 
-For I = 1 To MaxUsers
-    List1.AddItem "UserIndex " & I & " -- " & UserList(I).ConnID
-    If UserList(I).ConnID <> -1 Then c = c + 1
-Next I
+For i = 1 To MaxUsers
+    List1.AddItem "UserIndex " & i
+    If Not UserList(i).Conn Is Nothing Then c = c + 1
+Next i
 
 If c = MaxUsers Then
     Label1.Caption = "¡No hay slots vacios!"
@@ -173,13 +173,13 @@ ErrHandler:
 End Sub
 
 Private Sub Command3_Click()
-Dim I As Integer
+Dim i As Integer
 On Error GoTo ErrHandler
   
 
-For I = 1 To MaxUsers
-    If UserList(I).ConnID <> -1 And UserList(I).ConnIDValida And Not UserList(I).flags.UserLogged Then Call CloseSocket(I)
-Next I
+For i = 1 To MaxUsers
+    If Not UserList(i).Conn Is Nothing And UserList(i).ConnIDValida And Not UserList(i).flags.UserLogged Then Call CloseSocket(i)
+Next i
 
   
   Exit Sub

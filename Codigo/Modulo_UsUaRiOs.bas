@@ -86,8 +86,8 @@ On Error GoTo ErrHandler
         Call WriteMultiMessage(AttackerIndex, eMessages.HaveKilledUser, VictimIndex, VictimELV)
         Call WriteMultiMessage(VictimIndex, eMessages.UserKill, AttackerIndex)
         
-        Call FlushBuffer(AttackerIndex)
-        Call FlushBuffer(VictimIndex)
+        'Call FlushBuffer(AttackerIndex)
+        'Call FlushBuffer(VictimIndex)
         
         'Log
         Call LogAsesinato(.Name & " asesino a " & UserList(VictimIndex).Name)
@@ -378,7 +378,7 @@ On Error GoTo ErrorHandler
             
             ' Si esta invisible, solo el sabe de su propia existencia, es innecesario borrarlo en los demas clientes
             If IsAdminInvisible Then
-                Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
+                Call SendData(ToUser, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
             Else
                 'Le mandamos el mensaje para que borre el personaje a los clientes que estén cerca
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
@@ -548,12 +548,12 @@ On Error GoTo ErrHandler
                         End If
                     End If
                 End If
-                
+
                 Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, _
                                           .Char.CharIndex, X, Y, .Char.WeaponAnim, .Char.ShieldAnim, _
-                                          0, 999, .Char.CascoAnim, UserName, NickColor, Privileges, _
+                                          .Char.FX, INFINITE_LOOPS, .Char.CascoAnim, UserName, NickColor, Privileges, _
                                           False, False, CBool(.flags.Navegando))
-                
+            
             Else
                 'Hide the name and clan - set privs as normal user
                  Call AgregarUser(UserIndex, .Pos.Map, ButIndex)
@@ -1149,7 +1149,7 @@ On Error GoTo ErrHandler
     
     For LoopC = 1 To MaxUsers + 1
         If LoopC > MaxUsers Then Exit For
-        If (UserList(LoopC).ConnID = -1 And UserList(LoopC).flags.UserLogged = False) Then Exit For
+        If (UserList(LoopC).conn Is Nothing And UserList(LoopC).flags.UserLogged = False) Then Exit For
     Next LoopC
     
     NextOpenUser = LoopC
@@ -1167,13 +1167,10 @@ Public Sub FreeSlot(ByVal UserIndex As Integer)
 '
 '***************************************************
 On Error GoTo ErrHandler
-  
-UserList(UserIndex).ConnID = -1
-UserList(UserIndex).ConnIDValida = False
 
 If UserIndex = LastUser Then
     Do While (LastUser > 0)
-        If (UserList(LastUser).ConnID <> -1) Then Exit Do
+        If (Not UserList(LastUser).conn Is Nothing) Then Exit Do
         LastUser = LastUser - 1
     Loop
 End If
@@ -1183,38 +1180,6 @@ End If
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FreeSlot de Modulo_UsUaRiOs.bas")
 End Sub
-
-Public Function CanReceiveData(ByVal UserIndex As Integer) As Boolean
-'***************************************************
-'Author: Torres Patricio (Pato)
-'Last Modification: 01/10/2012
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-CanReceiveData = UserList(UserIndex).ConnIDValida
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanReceiveData de Modulo_UsUaRiOs.bas")
-End Function
-
-Public Function isSlotFree(ByVal UserIndex As Integer) As Boolean
-'***************************************************
-'Author: Torres Patricio (Pato)
-'Last Modification: 01/10/2012
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-isSlotFree = (UserList(UserIndex).ConnID = -1)
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isSlotFree de Modulo_UsUaRiOs.bas")
-End Function
 
 Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 '***************************************************
@@ -1458,11 +1423,11 @@ On Error GoTo ErrHandler
     Dim ObjInd As Long
     Dim ObjCant As Long
     
-    Dim UserID As Long
-    UserID = GetUserID(charName)
+    Dim userID As Long
+    userID = GetUserID(charName)
     
-    If UserID <> 0 Then
-        Call SendUserInvTxtFromDB(sendIndex, UserID, charName)
+    If userID <> 0 Then
+        Call SendUserInvTxtFromDB(sendIndex, userID, charName)
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
@@ -2334,7 +2299,7 @@ On Error GoTo ErrHandler
         Call CheckTriggerActivation(UserIndex, 0, Map, X, Y, False)
         
         'Force a flush, so user index is in there before it's destroyed for teleporting
-        Call FlushBuffer(UserIndex)
+        'Call FlushBuffer(UserIndex)
         
         'Seguis invisible al pasar de mapa, excepto si es mapa de desafio
         If (.flags.invisible = 1 Or .flags.Oculto = 1) And (Not .flags.AdminInvisible = 1) Then
@@ -2913,12 +2878,12 @@ On Error GoTo ErrHandler
   
 
     Dim dOro As Double
-    Dim UserID As Long
+    Dim userID As Long
     
-    UserID = GetUserID(charName)
+    userID = GetUserID(charName)
     
-    If UserID <> 0 Then
-        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", UserID))
+    If userID <> 0 Then
+        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", userID))
     
         Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
@@ -3592,7 +3557,7 @@ Public Function GetHomeArrivalTime(ByVal UserIndex As Integer) As Long
 On Error GoTo ErrHandler
   
     Dim TActual As Long
-    
+
     TActual = GetTickCount()
     
     With UserList(UserIndex)

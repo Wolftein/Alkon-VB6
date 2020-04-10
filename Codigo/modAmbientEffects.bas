@@ -109,7 +109,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CleanStartedLights de modAmbientEffects.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanStartedLights de modAmbientEffects.bas")
 End Sub
 
 
@@ -123,17 +123,17 @@ On Error GoTo ErrHandler
     If MapInfo(UserList(UserIndex).Pos.Map).Zona <> zone_dungeon Then
         Call WriteStartLightTransition(UserIndex, transition, transition.duration)
         'Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
-        Call FlushBuffer(UserIndex)
+        'Call FlushBuffer(UserIndex)
     Else
         Call WriteStartLightTransition(UserIndex, DefaultLight, DefaultLight.duration)
        'Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
-        Call FlushBuffer(UserIndex)
+        'Call FlushBuffer(UserIndex)
     End If
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendCurrentLightToUser de modAmbientEffects.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCurrentLightToUser de modAmbientEffects.bas")
 End Sub
 
 
@@ -164,7 +164,7 @@ On Error GoTo ErrHandler:
 
                 Call WriteStartLightTransition(I, transition, startFromTick)
                 'Call WriteConsoleMsg(I, "Cambio de luz", FONTTYPE_CONSE)
-                Call FlushBuffer(I)
+                'Call FlushBuffer(I)
             End If
         End If
 

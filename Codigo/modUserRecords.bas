@@ -39,7 +39,7 @@ On Error GoTo ErrHandler
   
 Dim Reader As clsIniManager
 Dim tmpStr As String
-Dim i As Long
+Dim I As Long
 Dim j As Long
 
     Set Reader = New clsIniManager
@@ -53,30 +53,30 @@ Dim j As Long
     NumRecords = Reader.GetValue("INIT", "NumRecords")
     If NumRecords Then ReDim Records(1 To NumRecords)
     
-    For i = 1 To NumRecords
-        With Records(i)
-            .Usuario = Reader.GetValue("RECORD" & i, "Usuario")
-            .Creador = Reader.GetValue("RECORD" & i, "Creador")
-            .Fecha = Reader.GetValue("RECORD" & i, "Fecha")
-            .Motivo = Reader.GetValue("RECORD" & i, "Motivo")
+    For I = 1 To NumRecords
+        With Records(I)
+            .Usuario = Reader.GetValue("RECORD" & I, "Usuario")
+            .Creador = Reader.GetValue("RECORD" & I, "Creador")
+            .Fecha = Reader.GetValue("RECORD" & I, "Fecha")
+            .Motivo = Reader.GetValue("RECORD" & I, "Motivo")
 
-            .NumObs = Val(Reader.GetValue("RECORD" & i, "NumObs"))
+            .NumObs = Val(Reader.GetValue("RECORD" & I, "NumObs"))
             If .NumObs Then ReDim .Obs(1 To .NumObs)
             
             For j = 1 To .NumObs
-                tmpStr = Reader.GetValue("RECORD" & i, "Obs" & j)
+                tmpStr = Reader.GetValue("RECORD" & I, "Obs" & j)
                 
                 .Obs(j).Creador = ReadField(1, tmpStr, 45)
                 .Obs(j).Fecha = ReadField(2, tmpStr, 45)
                 .Obs(j).Detalles = ReadField(3, tmpStr, 45)
             Next j
         End With
-    Next i
+    Next I
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadRecords de modUserRecords.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadRecords de modUserRecords.bas")
 End Sub
 
 Public Sub SaveRecords()
@@ -89,35 +89,35 @@ On Error GoTo ErrHandler
   
 Dim Writer As clsIniManager
 Dim tmpStr As String
-Dim i As Long
+Dim I As Long
 Dim j As Long
 
     Set Writer = New clsIniManager
 
     Call Writer.ChangeValue("INIT", "NumRecords", NumRecords)
     
-    For i = 1 To NumRecords
-        With Records(i)
-            Call Writer.ChangeValue("RECORD" & i, "Usuario", .Usuario)
-            Call Writer.ChangeValue("RECORD" & i, "Creador", .Creador)
-            Call Writer.ChangeValue("RECORD" & i, "Fecha", .Fecha)
-            Call Writer.ChangeValue("RECORD" & i, "Motivo", .Motivo)
+    For I = 1 To NumRecords
+        With Records(I)
+            Call Writer.ChangeValue("RECORD" & I, "Usuario", .Usuario)
+            Call Writer.ChangeValue("RECORD" & I, "Creador", .Creador)
+            Call Writer.ChangeValue("RECORD" & I, "Fecha", .Fecha)
+            Call Writer.ChangeValue("RECORD" & I, "Motivo", .Motivo)
             
-            Call Writer.ChangeValue("RECORD" & i, "NumObs", .NumObs)
+            Call Writer.ChangeValue("RECORD" & I, "NumObs", .NumObs)
             
             For j = 1 To .NumObs
                 tmpStr = .Obs(j).Creador & "-" & .Obs(j).Fecha & "-" & .Obs(j).Detalles
-                Call Writer.ChangeValue("RECORD" & i, "Obs" & j, tmpStr)
+                Call Writer.ChangeValue("RECORD" & I, "Obs" & j, tmpStr)
             Next j
         End With
-    Next i
+    Next I
     
     Call Writer.DumpFile(DatPath & "RECORDS.DAT")
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveRecords de modUserRecords.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveRecords de modUserRecords.bas")
 End Sub
 
 Public Sub AddRecord(ByVal UserIndex As Integer, ByVal Nickname As String, ByVal Reason As String)
@@ -142,7 +142,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddRecord de modUserRecords.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddRecord de modUserRecords.bas")
 End Sub
 
 Public Sub AddObs(ByVal UserIndex As Integer, ByVal RecordIndex As Integer, ByVal Obs As String)
@@ -165,7 +165,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddObs de modUserRecords.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddObs de modUserRecords.bas")
 End Sub
 
 Public Sub RemoveRecord(ByVal RecordIndex As Integer)
@@ -176,7 +176,7 @@ Public Sub RemoveRecord(ByVal RecordIndex As Integer)
 '**************************************************************
 On Error GoTo ErrHandler
   
-Dim i As Long
+Dim I As Long
     
     If RecordIndex = NumRecords Then
         NumRecords = NumRecords - 1
@@ -185,9 +185,9 @@ Dim i As Long
         End If
     Else
         NumRecords = NumRecords - 1
-        For i = RecordIndex To NumRecords
-            Records(i) = Records(i + 1)
-        Next i
+        For I = RecordIndex To NumRecords
+            Records(I) = Records(I + 1)
+        Next I
 
         ReDim Preserve Records(1 To NumRecords)
     End If
@@ -195,7 +195,7 @@ Dim i As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveRecord de modUserRecords.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveRecord de modUserRecords.bas")
 End Sub
 
 Public Sub CreateRecordsFile()
@@ -218,7 +218,7 @@ Dim intFile As Integer
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CreateRecordsFile de modUserRecords.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateRecordsFile de modUserRecords.bas")
 End Sub
 
 Public Sub CheckIsBeingFollowed(ByVal UserIndex As Integer)
@@ -236,7 +236,7 @@ On Error GoTo ErrHandler
     Dim lCounter As Long
     For lCounter = 1 To NumRecords
         If Records(lCounter).Usuario = UserName Then
-            Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("SEGUIMIENTO> " & UserName & " se conectó con ip: " & UserList(UserIndex).ip, FontTypeNames.FONTTYPE_FIGHT))
+            Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("SEGUIMIENTO> " & UserName & " se conectó con ip: " & UserList(UserIndex).IP, FontTypeNames.FONTTYPE_FIGHT))
             Exit Sub
         End If
     Next lCounter
@@ -245,5 +245,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckIsBeingFollowed de modUserRecords.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckIsBeingFollowed de modUserRecords.bas")
 End Sub

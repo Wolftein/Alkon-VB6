@@ -135,16 +135,6 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private Sub cboPjs_Change()
-    Call ActualizaPjInfo
-
-End Sub
-
-Private Sub cboPjs_Click()
-    Call ActualizaPjInfo
-
-End Sub
-
 Private Sub Command1_Click()
     Dim tIndex As Long
 On Error GoTo ErrHandler
@@ -172,7 +162,7 @@ On Error GoTo ErrHandler
         .Clear
         
         For LoopC = 1 To LastUser
-            If UserList(LoopC).flags.UserLogged And UserList(LoopC).ConnID >= 0 And UserList(LoopC).ConnIDValida Then
+            If UserList(LoopC).flags.UserLogged And Not UserList(LoopC).Conn Is Nothing And UserList(LoopC).ConnIDValida Then
                 If UserList(LoopC).flags.Privilegios And PlayerType.User Then
                     .AddItem UserList(LoopC).Name
                     .ItemData(.NewIndex) = LoopC
@@ -191,23 +181,4 @@ End Sub
 Private Sub Command3_Click()
     Call EcharPjsNoPrivilegiados
 
-End Sub
-
-Private Sub ActualizaPjInfo()
-On Error GoTo ErrHandler
-  
-    Dim tIndex As Long
-    
-    tIndex = NameIndex(cboPjs.Text)
-    If tIndex > 0 Then
-        With UserList(tIndex)
-            Text1.Text = .outgoingData.length & " elementos en cola." & vbCrLf
-        End With
-    End If
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActualizaPjInfo de frmAdmin.frm")
 End Sub
