@@ -601,7 +601,7 @@ On Error GoTo ErrHandler:
 
     Call WriteBlacksmithWeapons(UserIndex)
     Call WriteBlacksmithArmors(UserIndex)
-    Call WriteBlacksmithUpgrades(UserIndex)
+    'Call WriteBlacksmithUpgrades(UserIndex)
     Call WriteShowBlacksmithForm(UserIndex)
     
     Exit Sub
@@ -619,7 +619,7 @@ Public Sub SendCarpenterStation(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler:
 
     Call WriteCarpenterObjects(UserIndex)
-    Call WriteCarpenterUpgrades(UserIndex)
+    'Call WriteCarpenterUpgrades(UserIndex)
     Call WriteShowCarpenterForm(UserIndex)
     
     Exit Sub

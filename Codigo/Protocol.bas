@@ -3408,7 +3408,7 @@ On Error GoTo ErrHandler
                 
                 'Check interval
                 If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-                                
+                 
                 DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
  
                 If DummyInt = 0 Then
@@ -3418,6 +3418,12 @@ On Error GoTo ErrHandler
                 
                 ProfessionIndex = ObjData(DummyInt).ProfessionType
                 If ProfessionIndex = 0 Then Exit Sub 'Bad Configuration
+                
+                'Che if the distance against the resource is between the configured values.
+                If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > Professions(ProfessionIndex).MaxDistanceFromObjective Then
+                    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
                 
                 If Not Professions(ProfessionIndex).Enabled Then
                     Call WriteConsoleMsg(UserIndex, "La profesión se encuentra deshabilitada temporalmente.", FontTypeNames.FONTTYPE_INFO)
@@ -3435,18 +3441,13 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "La herramienta utilizada no es la adecuada para este recurso.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
-
-               'Che if the distance against the resource is between the configured values.
-                If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > Professions(ProfessionIndex).MaxDistanceFromObjective Then
-                    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+                
+                ' Is the resource depleted?
+                If MapData(.Pos.Map, X, Y).ObjInfo.PendingQty <= 0 Then
+                    Call WriteConsoleMsg(UserIndex, "Este recurso se encuentra agotado.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
-                
-                If .Pos.X = X And .Pos.Y = Y Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes trabajar desde allí.", FontTypeNames.FONTTYPE_INFO)
-                    Exit Sub
-                End If
-                
+                                
                 Dim Pos As WorldPos
                 Pos.X = X
                 Pos.Y = Y
