@@ -1699,7 +1699,7 @@ On Error GoTo ErrHandler
                 End If
                 
                 ' Let's exhaust all the exp and give all the appropiate skills to the user.
-                While .ExpSkills(skill) >= .EluSkills(skill) And NaturalSkillsAvailable(UserIndex, skill)
+                While GetSkills(UserIndex, skill) < MAXSKILLPOINTS And .ExpSkills(skill) >= .EluSkills(skill) And NaturalSkillsAvailable(UserIndex, skill)
                     
                     Call AddNaturalSkills(UserIndex, skill, 1)
                     
