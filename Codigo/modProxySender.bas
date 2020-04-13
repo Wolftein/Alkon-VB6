@@ -134,6 +134,7 @@ Public Sub DamageOverTimeTick(ByVal userID As Long, ByVal UserIndex As Integer, 
     End If
 
     With Hechizos(SpellNumber)
+        Call CancelExit(UserIndex)
         ' Sound & fx
         Call modTriggers.SendSpellEffects(UserIndex, 0, .WAV, .FXgrh, .Loops, 0, 0)
         ' Cast and damage user.
