@@ -1084,6 +1084,9 @@ On Error GoTo ErrHandler
             .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & index, "RequiredStaminaWorker"))
             .RequiredStaminaOther = Val(Leer.GetValue("Profession" & index, "RequiredStaminaOther"))
             .MaxDistanceFromObjective = Val(Leer.GetValue("Profession" & index, "MaxDistanceFromObjective"))
+            .MinRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MinRemovableResourcesPercent"))
+            .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MaxRemovableResourcesPercent"))
+            .EnabledInSafeZone = Val(Leer.GetValue("Profession" & index, "EnabledInSafeZone"))
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1

@@ -1022,6 +1022,9 @@ Public Type tProfession
     MaxDistanceFromObjective As Byte
     RequiredStaminaWorker As Byte
     RequiredStaminaOther As Byte
+    MinRemovableResourcesPercent As Byte
+    MaxRemovableResourcesPercent As Byte
+    EnabledInSafeZone As Boolean
 End Type
 
 'Recursos
