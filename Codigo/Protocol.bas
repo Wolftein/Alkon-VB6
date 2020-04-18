@@ -3430,6 +3430,11 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
+                If Not Professions(ProfessionIndex).EnabledInSafeZone And MapInfo(.Pos.Map).Pk = False Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes extraer este recurso en zona segura", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
                 WeaponIndex = .Invent.WeaponEqpObjIndex
                 
                 If WeaponIndex = 0 Then

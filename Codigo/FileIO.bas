@@ -1084,6 +1084,9 @@ On Error GoTo ErrHandler
             .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & index, "RequiredStaminaWorker"))
             .RequiredStaminaOther = Val(Leer.GetValue("Profession" & index, "RequiredStaminaOther"))
             .MaxDistanceFromObjective = Val(Leer.GetValue("Profession" & index, "MaxDistanceFromObjective"))
+            .MinRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MinRemovableResourcesPercent"))
+            .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MaxRemovableResourcesPercent"))
+            .EnabledInSafeZone = Val(Leer.GetValue("Profession" & index, "EnabledInSafeZone"))
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1
@@ -2176,13 +2179,26 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
     Dim I As Integer
     Dim j As Integer
     Dim ResourcesToRemoveQty As Integer
+    Dim MinToRemove As Integer
+    Dim MaxToRemove As Integer
+    Dim Profession As Integer
     
     With MapInfo(Map).MapResources
         For I = 1 To .ResourceGroupQty
             If .ResourceGroup(I).ResourceQty > 0 Then
+                Profession = ObjData(.ResourceGroup(I).ObjNumber).ProfessionType
+                
                 ' How many resources do we need to remove?
                 If .ResourceGroup(I).ResourceQty > 1 Then
-                    ResourcesToRemoveQty = RandomNumber(1, Int(.ResourceGroup(I).ResourceQty / 2))
+                    MinToRemove = Int((.ResourceGroup(I).ResourceQty / 100) * Professions(Profession).MinRemovableResourcesPercent)
+                    MaxToRemove = Int((.ResourceGroup(I).ResourceQty / 100) * Professions(Profession).MaxRemovableResourcesPercent)
+                    
+                    MinToRemove = IIf(MinToRemove > 0, MinToRemove, 1)
+                    MaxToRemove = IIf(MaxToRemove > 0, MaxToRemove, 1)
+                    
+                    Debug.Print (MinToRemove & "-" & MaxToRemove)
+                
+                    ResourcesToRemoveQty = RandomNumber(MinToRemove, MaxToRemove)
                 Else
                     ResourcesToRemoveQty = 0
                 End If

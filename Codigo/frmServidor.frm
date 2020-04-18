@@ -21,6 +21,16 @@ Begin VB.Form frmServidor
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   440
    StartUpPosition =   2  'CenterScreen
+   Begin VB.CommandButton cmdReloadProfessions 
+      BackColor       =   &H00FFC0C0&
+      Caption         =   "Professions.dat"
+      Height          =   375
+      Left            =   3360
+      Style           =   1  'Graphical
+      TabIndex        =   34
+      Top             =   960
+      Width           =   1455
+   End
    Begin VB.CommandButton cmdSessionsMenu 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Sesiones"
@@ -261,19 +271,19 @@ Begin VB.Form frmServidor
       End
       Begin VB.CommandButton cmdRecargarAdministradores 
          BackColor       =   &H0080C0FF&
-         Caption         =   "Administradores"
+         Caption         =   "Adminis"
          Height          =   375
-         Left            =   1680
+         Left            =   4800
          Style           =   1  'Graphical
          TabIndex        =   29
-         Top             =   1320
+         Top             =   1800
          Width           =   1455
       End
       Begin VB.CommandButton cmdRecargarGuardiasPosOrig 
          BackColor       =   &H00FFC0C0&
          Caption         =   "Guardias en pos originales"
          Height          =   375
-         Left            =   3240
+         Left            =   1680
          Style           =   1  'Graphical
          TabIndex        =   9
          Top             =   1320
@@ -313,10 +323,10 @@ Begin VB.Form frmServidor
          BackColor       =   &H00FFC0C0&
          Caption         =   "NombresInvalidos.txt"
          Height          =   375
-         Left            =   3240
+         Left            =   1680
          Style           =   1  'Graphical
          TabIndex        =   5
-         Top             =   840
+         Top             =   1800
          Width           =   3015
       End
       Begin VB.CommandButton cmdRecargarNPCs 
@@ -398,7 +408,6 @@ Option Explicit
 
 Private Sub cmdGuildMenu_Click()
     frmGuildManagement.Show
-
 End Sub
 
 Private Sub cmdReloadGuilds_Click()
@@ -406,14 +415,22 @@ Private Sub cmdReloadGuilds_Click()
   
 End Sub
 
+Private Sub cmdReloadProfessions_Click()
+On Error GoTo ErrHandler
+  
+    Call LoadProfessions
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdReloadProfessions_Click de frmServidor.frm")
+End Sub
+
 Private Sub cmdSessionsMenu_Click()
     Call frmSessionsManagement.Show
-    
 End Sub
 
 Private Sub cmdSocketStatus_Click()
     frmSocketStatus.Show
-
 End Sub
 
 Private Sub Form_Load()
