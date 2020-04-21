@@ -1321,7 +1321,7 @@ With UserList(UserIndex)
                     IgnoreMessage = (ObjData(.TargetObj).Trigger.CanDetect = 0)
                 End If
                 
-                If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).OBJType = otResource And MapData(Map, X, Y).ObjInfo.PendingQty = 0 Then
+                If ObjData(.TargetObj).OBJType = otResource And MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.PendingQty = 0 Then
                     AdditionalData = " - Agotado"
                 End If
                 
