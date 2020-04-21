@@ -1205,6 +1205,12 @@ Public Type ObjData
     ProfessionType As Byte 'Profession index
     ToolPower As Byte 'For tools, determines the power to extract certain resources.
     ' /Resource Extraction System
+    
+    MaxStaRecoveryPerc As Byte ' Maximum stamina recovery percentage. Used by campfires
+    DisappearTimeInSec As Integer ' Time that is considered by the state server to remove the object after it was created. Used by campfires
+    
+    CampfireObj As Integer ' Object to be used when spawning a new campfire.
+
 End Type
 
 Public Type Obj

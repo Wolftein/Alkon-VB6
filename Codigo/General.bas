@@ -2073,7 +2073,22 @@ On Error GoTo ErrHandler
                 If .flags.Desnudo Then Exit Sub 'Desnudo no sube energía. (ToxicWaste)
                 
                 EnviarStats = True
-                massta = RandomNumber(1, Porcentaje(.Stats.MaxSta, 5))
+                
+                ' If the user is resting, then it should be next to a campfire
+                ' Use the campfire properties to determine what's the percentage of recovery configured
+                If .flags.Descansar Then
+                    
+                    Dim CampfireObj As Integer
+                    CampfireObj = MapData(.RestObjectCoords.Map, .RestObjectCoords.X, .RestObjectCoords.Y).ObjInfo.ObjIndex
+                    
+                    If ObjData(CampfireObj).OBJType = otFogata Then
+                        massta = RandomNumber(1, Porcentaje(.Stats.MaxSta, ObjData(CampfireObj).MaxStaRecoveryPerc))
+                    End If
+                    
+                Else
+                    massta = RandomNumber(1, Porcentaje(.Stats.MaxSta, 2))
+                End If
+                
                 .Stats.MinSta = .Stats.MinSta + massta
                 If .Stats.MinSta > .Stats.MaxSta Then
                     .Stats.MinSta = .Stats.MaxSta

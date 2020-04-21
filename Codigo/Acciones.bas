@@ -324,7 +324,7 @@ On Error Resume Next
 
 Dim Suerte As Byte
 Dim exito As Byte
-Dim Obj As Obj
+Dim ObjToSpawn As Obj
 
 Dim SkillSupervivencia As Byte
 
@@ -366,42 +366,20 @@ With UserList(UserIndex)
     If exito = 1 Then
         If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
             
-            If MapData(Map, X, Y).ObjInfo.ObjIndex = ConstantesItems.RamitaElfica Then
-                ' Set an elfic campfire as the spawn object
-                Obj.ObjIndex = ConstantesItems.FogataElfica
-                
-                ' TODO: Nightw - Make this campfire to dissapear after N seconds from creation depending on the survival skills of the user.
-                ' We control this in a separate process to prevent having multiple timers checking for second-by-second actions
-                If IsStateServerOnline Then
-                    Call SendAddCampfire(Map, X, Y, Constantes.ElfCampfireDuration)
-                End If
-                
-                Call WriteConsoleMsg(UserIndex, "Has encendido la fogata élfica. Sus propiedades divinas ayudarán otros usuarios", FontTypeNames.FONTTYPE_INFO)
-            Else
-                ' Set an normal campfire as the spawn object
-                Obj.ObjIndex = ConstantesItems.Fogata
-                
-                ' Normal campfires should dissapear
-                
-                Call SendAddCampfire(Map, X, Y, Constantes.NormalCampfireDuration)
-                
-                'Dim Fogatita As cGarbage
-                'Set Fogatita = New cGarbage
-                'Fogatita.Map = Map
-                'Fogatita.X = X
-                'Fogatita.Y = Y
-                'Call TrashCollector.Add(Fogatita)
-                
-                Call WriteConsoleMsg(UserIndex, "Has encendido la fogata.", FontTypeNames.FONTTYPE_INFO)
-            End If
-            
-            Obj.Amount = 1
+            ObjToSpawn.ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).CampfireObj
+            ObjToSpawn.Amount = 1
             
             ' Spawn object
-            Call MakeObj(Obj, Map, X, Y)
+            Call MakeObj(ObjToSpawn, Map, X, Y)
+            
+            Call WriteConsoleMsg(UserIndex, "Has encendido una fogata.", FontTypeNames.FONTTYPE_INFO)
                 
             ' Raise survival skill
             Call SubirSkill(UserIndex, eSkill.Supervivencia, True)
+            
+            ' Send a message to the state server to make the campfire disappear
+            Call SendAddCampfire(Map, X, Y, ObjData(ObjToSpawn.ObjIndex).DisappearTimeInSec)
+            
         Else
             Call WriteConsoleMsg(UserIndex, "La ley impide realizar fogatas en las ciudades.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub

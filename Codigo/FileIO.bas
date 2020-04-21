@@ -1419,6 +1419,10 @@ On Error GoTo ErrHandler
                     .ToolPower = CByte(Val(Leer.GetValue("OBJ" & Object, "ToolPower")))
                     .SoundNumber = CLng(Val(Leer.GetValue("OBJ" & Object, "SoundNumber")))
                     
+                Case eOBJType.otFogata
+                    .MaxStaRecoveryPerc = CByte(Val(Leer.GetValue("OBJ" & Object, "MaxStaRecoveryPerc")))
+                    .DisappearTimeInSec = CByte(Val(Leer.GetValue("OBJ" & Object, "DisappearTimeInSec")))
+                    
             End Select
             
             ' Menues desplegables p/objeto
@@ -1516,6 +1520,8 @@ On Error GoTo ErrHandler
             .ImpideCegar = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideCegar")))
 
             .Upgrade = Val(Leer.GetValue("OBJ" & Object, "Upgrade"))
+            
+            .CampfireObj = Val(Leer.GetValue("OBJ" & Object, "CampfireObj"))
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
         End With
@@ -2196,8 +2202,6 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
                     MinToRemove = IIf(MinToRemove > 0, MinToRemove, 1)
                     MaxToRemove = IIf(MaxToRemove > 0, MaxToRemove, 1)
                     
-                    Debug.Print (MinToRemove & "-" & MaxToRemove)
-                
                     ResourcesToRemoveQty = RandomNumber(MinToRemove, MaxToRemove)
                 Else
                     ResourcesToRemoveQty = 0
