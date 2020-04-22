@@ -387,9 +387,13 @@ With UserList(UserIndex)
     MiInt = RandomNumber(1, .Stats.UserAtributos(eAtributos.Agilidad) \ 6)
     If MiInt = 1 Then MiInt = 2
     
+    If UserClase = eClass.Worker Then
+        .Stats.MaxSta = 210
+        .Stats.MinSta = 210
+    Else
     .Stats.MaxSta = 20 * MiInt
     .Stats.MinSta = 20 * MiInt
-    
+    End If
     
     .Stats.MaxAGU = 100
     .Stats.MinAGU = 100
