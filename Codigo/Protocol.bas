@@ -3420,7 +3420,7 @@ On Error GoTo ErrHandler
                 If ProfessionIndex = 0 Then Exit Sub 'Bad Configuration
                 
                 'Che if the distance against the resource is between the configured values.
-                If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > Professions(ProfessionIndex).MaxDistanceFromObjective Then
+                If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > ObjData(.Invent.WeaponEqpObjIndex).MaxDistanceFromTarget Then
                     Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If

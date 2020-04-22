@@ -1083,7 +1083,6 @@ On Error GoTo ErrHandler
             .SkillExpFailure = Val(Leer.GetValue("Profession" & index, "SkillExpFailure"))
             .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & index, "RequiredStaminaWorker"))
             .RequiredStaminaOther = Val(Leer.GetValue("Profession" & index, "RequiredStaminaOther"))
-            .MaxDistanceFromObjective = Val(Leer.GetValue("Profession" & index, "MaxDistanceFromObjective"))
             .MinRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MinRemovableResourcesPercent"))
             .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MaxRemovableResourcesPercent"))
             .EnabledInSafeZone = Val(Leer.GetValue("Profession" & index, "EnabledInSafeZone"))
@@ -1522,6 +1521,7 @@ On Error GoTo ErrHandler
             .Upgrade = Val(Leer.GetValue("OBJ" & Object, "Upgrade"))
             
             .CampfireObj = Val(Leer.GetValue("OBJ" & Object, "CampfireObj"))
+            .MaxDistanceFromTarget = CByte(Val(Leer.GetValue("OBJ" & Object, "MaxDistanceFromTarget")))
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
         End With

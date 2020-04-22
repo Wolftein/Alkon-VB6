@@ -2018,7 +2018,7 @@ With UserList(UserIndex)
                 End If
                 
                 ' Calculate the probability
-                If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability * 100) _
+                If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability) _
                     And .Resources(ResourceIndex).MaxAvailableQuantity > 0 _
                     And ObjData(ToolIndex).ToolPower >= .Resources(ResourceIndex).MinToolPower _
                 Then

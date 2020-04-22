@@ -1019,7 +1019,6 @@ Public Type tProfession
     SkillNumber As Byte
     SkillExpSuccess As Byte
     SkillExpFailure As Byte
-    MaxDistanceFromObjective As Byte
     RequiredStaminaWorker As Byte
     RequiredStaminaOther As Byte
     MinRemovableResourcesPercent As Byte
@@ -1210,6 +1209,8 @@ Public Type ObjData
     DisappearTimeInSec As Integer ' Time that is considered by the state server to remove the object after it was created. Used by campfires
     
     CampfireObj As Integer ' Object to be used when spawning a new campfire.
+    
+    MaxDistanceFromTarget As Byte
 
 End Type
 
