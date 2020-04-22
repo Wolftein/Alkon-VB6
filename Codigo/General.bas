@@ -296,6 +296,10 @@ On Error Resume Next
     ' Server.ini & Apuestas.dat
     frmCargando.Label1(2).Caption = "Cargando Server.ini"
     Call LoadSini
+    
+    ' Gameserver intervals
+    Call LoadIntervals
+    
     Call CargaApuestas
     
     'Professions.dat

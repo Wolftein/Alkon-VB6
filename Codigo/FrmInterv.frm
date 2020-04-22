@@ -13,11 +13,11 @@ Begin VB.Form FrmInterv
    ScaleHeight     =   5445
    ScaleWidth      =   7650
    StartUpPosition =   2  'CenterScreen
-   Begin VB.CommandButton Command2 
+   Begin VB.CommandButton cmdReloadIntervals 
       BackColor       =   &H00FFC0C0&
-      Caption         =   "Guardar Intervalos"
+      Caption         =   "Recargar Intervalos"
       BeginProperty Font 
-         Name            =   "MS Sans Serif"
+         Name            =   "Arial"
          Size            =   9.75
          Charset         =   0
          Weight          =   700
@@ -28,34 +28,15 @@ Begin VB.Form FrmInterv
       Height          =   375
       Left            =   4680
       Style           =   1  'Graphical
-      TabIndex        =   36
+      TabIndex        =   35
       Top             =   4920
       Width           =   2895
-   End
-   Begin VB.CommandButton Command1 
-      BackColor       =   &H00FFC0C0&
-      Caption         =   "Aplicar"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   9.75
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   375
-      Left            =   2880
-      Style           =   1  'Graphical
-      TabIndex        =   0
-      Top             =   4920
-      Width           =   1695
    End
    Begin VB.Frame Frame11 
       BackColor       =   &H00FFC0C0&
       Caption         =   "NPCs"
       BeginProperty Font 
-         Name            =   "MS Sans Serif"
+         Name            =   "Arial"
          Size            =   9.75
          Charset         =   0
          Weight          =   700
@@ -65,14 +46,14 @@ Begin VB.Form FrmInterv
       EndProperty
       Height          =   2055
       Left            =   2880
-      TabIndex        =   49
+      TabIndex        =   48
       Top             =   2760
       Width           =   1695
       Begin VB.Frame Frame4 
          BackColor       =   &H00FFC0C0&
          Caption         =   "A.I"
          BeginProperty Font 
-            Name            =   "MS Sans Serif"
+            Name            =   "Arial"
             Size            =   8.25
             Charset         =   0
             Weight          =   700
@@ -82,13 +63,13 @@ Begin VB.Form FrmInterv
          EndProperty
          Height          =   1575
          Left            =   150
-         TabIndex        =   50
+         TabIndex        =   49
          Top             =   240
          Width           =   1365
          Begin VB.TextBox txtAI 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -98,7 +79,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   285
             Left            =   150
-            TabIndex        =   52
+            TabIndex        =   51
             Text            =   "0"
             Top             =   1080
             Width           =   1050
@@ -106,7 +87,7 @@ Begin VB.Form FrmInterv
          Begin VB.TextBox txtNPCPuedeAtacar 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -116,7 +97,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   285
             Left            =   135
-            TabIndex        =   51
+            TabIndex        =   50
             Text            =   "0"
             Top             =   510
             Width           =   1050
@@ -126,7 +107,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "AI"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -136,7 +117,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   165
-            TabIndex        =   54
+            TabIndex        =   53
             Top             =   840
             Width           =   195
          End
@@ -145,7 +126,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "Puede atacar"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -155,7 +136,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   150
-            TabIndex        =   53
+            TabIndex        =   52
             Top             =   255
             Width           =   1155
          End
@@ -165,7 +146,7 @@ Begin VB.Form FrmInterv
       BackColor       =   &H00FFC0C0&
       Caption         =   "Clima && Ambiente"
       BeginProperty Font 
-         Name            =   "MS Sans Serif"
+         Name            =   "Arial"
          Size            =   9.75
          Charset         =   0
          Weight          =   700
@@ -175,14 +156,14 @@ Begin VB.Form FrmInterv
       EndProperty
       Height          =   2055
       Left            =   4680
-      TabIndex        =   39
+      TabIndex        =   38
       Top             =   2760
       Width           =   2865
       Begin VB.Frame Frame7 
          BackColor       =   &H00FFC0C0&
          Caption         =   "Frio y Fx Ambientales"
          BeginProperty Font 
-            Name            =   "MS Sans Serif"
+            Name            =   "Arial"
             Size            =   8.25
             Charset         =   0
             Weight          =   700
@@ -192,13 +173,13 @@ Begin VB.Form FrmInterv
          EndProperty
          Height          =   1650
          Left            =   120
-         TabIndex        =   40
+         TabIndex        =   39
          Top             =   240
          Width           =   2625
          Begin VB.TextBox txtCmdExec 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -208,7 +189,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   285
             Left            =   1320
-            TabIndex        =   44
+            TabIndex        =   43
             Text            =   "0"
             Top             =   1110
             Width           =   915
@@ -216,7 +197,7 @@ Begin VB.Form FrmInterv
          Begin VB.TextBox txtIntervaloPerdidaStaminaLluvia 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -226,7 +207,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   300
             Left            =   1320
-            TabIndex        =   43
+            TabIndex        =   42
             Text            =   "0"
             Top             =   480
             Width           =   930
@@ -234,7 +215,7 @@ Begin VB.Form FrmInterv
          Begin VB.TextBox txtIntervaloWAVFX 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -244,7 +225,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   300
             Left            =   150
-            TabIndex        =   42
+            TabIndex        =   41
             Text            =   "0"
             Top             =   480
             Width           =   930
@@ -252,7 +233,7 @@ Begin VB.Form FrmInterv
          Begin VB.TextBox txtIntervaloFrio 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -262,7 +243,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   285
             Left            =   150
-            TabIndex        =   41
+            TabIndex        =   40
             Text            =   "0"
             Top             =   1080
             Width           =   915
@@ -272,26 +253,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "TimerExec"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   195
-            Left            =   1320
-            TabIndex        =   48
-            Top             =   840
-            Width           =   900
-         End
-         Begin VB.Label Label19 
-            AutoSize        =   -1  'True
-            BackStyle       =   0  'Transparent
-            Caption         =   "Stamina Lluvia"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -302,6 +264,25 @@ Begin VB.Form FrmInterv
             Height          =   195
             Left            =   1320
             TabIndex        =   47
+            Top             =   840
+            Width           =   900
+         End
+         Begin VB.Label Label19 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Stamina Lluvia"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   1320
+            TabIndex        =   46
             Top             =   270
             Width           =   1260
          End
@@ -310,7 +291,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "FxS"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -320,7 +301,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   180
-            TabIndex        =   46
+            TabIndex        =   45
             Top             =   270
             Width           =   330
          End
@@ -329,7 +310,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "Frío"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -339,7 +320,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   195
-            TabIndex        =   45
+            TabIndex        =   44
             Top             =   840
             Width           =   345
          End
@@ -349,7 +330,7 @@ Begin VB.Form FrmInterv
       BackColor       =   &H00FFC0C0&
       Caption         =   "Usuarios"
       BeginProperty Font 
-         Name            =   "MS Sans Serif"
+         Name            =   "Arial"
          Size            =   9.75
          Charset         =   0
          Weight          =   700
@@ -359,14 +340,14 @@ Begin VB.Form FrmInterv
       EndProperty
       Height          =   2655
       Left            =   120
-      TabIndex        =   3
+      TabIndex        =   2
       Top             =   0
       Width           =   7455
       Begin VB.Frame Frame9 
          BackColor       =   &H00FFC0C0&
          Caption         =   "Otros"
          BeginProperty Font 
-            Name            =   "MS Sans Serif"
+            Name            =   "Arial"
             Size            =   8.25
             Charset         =   0
             Weight          =   700
@@ -376,13 +357,13 @@ Begin VB.Form FrmInterv
          EndProperty
          Height          =   2310
          Left            =   90
-         TabIndex        =   24
+         TabIndex        =   23
          Top             =   210
          Width           =   1410
          Begin VB.TextBox txtIntervaloOcultar 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -392,7 +373,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   300
             Left            =   240
-            TabIndex        =   55
+            TabIndex        =   54
             Text            =   "0"
             Top             =   1900
             Width           =   930
@@ -400,25 +381,7 @@ Begin VB.Form FrmInterv
          Begin VB.TextBox txtIntervaloParaConexion 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   300
-            Left            =   240
-            TabIndex        =   26
-            Text            =   "0"
-            Top             =   480
-            Width           =   930
-         End
-         Begin VB.TextBox txtTrabajo 
-            BackColor       =   &H00C0FFFF&
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -430,6 +393,24 @@ Begin VB.Form FrmInterv
             Left            =   240
             TabIndex        =   25
             Text            =   "0"
+            Top             =   480
+            Width           =   930
+         End
+         Begin VB.TextBox txtTrabajo 
+            BackColor       =   &H00C0FFFF&
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   300
+            Left            =   240
+            TabIndex        =   24
+            Text            =   "0"
             Top             =   1200
             Width           =   930
          End
@@ -438,7 +419,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "Ocultar"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -448,7 +429,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   240
-            TabIndex        =   56
+            TabIndex        =   55
             Top             =   1680
             Width           =   630
          End
@@ -457,26 +438,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "IntervaloCon"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   195
-            Left            =   240
-            TabIndex        =   28
-            Top             =   270
-            Width           =   1095
-         End
-         Begin VB.Label Label16 
-            AutoSize        =   -1  'True
-            BackStyle       =   0  'Transparent
-            Caption         =   "Trabajo"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -487,6 +449,25 @@ Begin VB.Form FrmInterv
             Height          =   195
             Left            =   240
             TabIndex        =   27
+            Top             =   270
+            Width           =   1095
+         End
+         Begin VB.Label Label16 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Trabajo"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   240
+            TabIndex        =   26
             Top             =   960
             Width           =   660
          End
@@ -495,7 +476,7 @@ Begin VB.Form FrmInterv
          BackColor       =   &H00FFC0C0&
          Caption         =   "Combate"
          BeginProperty Font 
-            Name            =   "MS Sans Serif"
+            Name            =   "Arial"
             Size            =   8.25
             Charset         =   0
             Weight          =   700
@@ -505,13 +486,13 @@ Begin VB.Form FrmInterv
          EndProperty
          Height          =   2310
          Left            =   1545
-         TabIndex        =   19
+         TabIndex        =   18
          Top             =   210
          Width           =   1410
          Begin VB.TextBox txtPuedeAtacar 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -521,7 +502,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   300
             Left            =   135
-            TabIndex        =   22
+            TabIndex        =   21
             Text            =   "0"
             Top             =   1200
             Width           =   930
@@ -529,7 +510,7 @@ Begin VB.Form FrmInterv
          Begin VB.TextBox txtIntervaloLanzaHechizo 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -539,7 +520,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   300
             Left            =   120
-            TabIndex        =   20
+            TabIndex        =   19
             Text            =   "0"
             Top             =   480
             Width           =   930
@@ -549,7 +530,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "Puede Atacar"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -559,7 +540,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   135
-            TabIndex        =   23
+            TabIndex        =   22
             Top             =   930
             Width           =   1170
          End
@@ -568,7 +549,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "Lanza Spell"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -578,7 +559,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   150
-            TabIndex        =   21
+            TabIndex        =   20
             Top             =   285
             Width           =   1005
          End
@@ -587,7 +568,7 @@ Begin VB.Form FrmInterv
          BackColor       =   &H00FFC0C0&
          Caption         =   "Hambre y sed"
          BeginProperty Font 
-            Name            =   "MS Sans Serif"
+            Name            =   "Arial"
             Size            =   8.25
             Charset         =   0
             Weight          =   700
@@ -597,31 +578,13 @@ Begin VB.Form FrmInterv
          EndProperty
          Height          =   2310
          Left            =   5925
-         TabIndex        =   14
+         TabIndex        =   13
          Top             =   210
          Width           =   1410
          Begin VB.TextBox txtIntervaloHambre 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   285
-            Left            =   150
-            TabIndex        =   16
-            Text            =   "0"
-            Top             =   510
-            Width           =   1050
-         End
-         Begin VB.TextBox txtIntervaloSed 
-            BackColor       =   &H00C0FFFF&
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -633,69 +596,13 @@ Begin VB.Form FrmInterv
             Left            =   150
             TabIndex        =   15
             Text            =   "0"
-            Top             =   1185
+            Top             =   510
             Width           =   1050
          End
-         Begin VB.Label Label5 
-            AutoSize        =   -1  'True
-            BackStyle       =   0  'Transparent
-            Caption         =   "Hambre"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   195
-            Left            =   180
-            TabIndex        =   18
-            Top             =   255
-            Width           =   660
-         End
-         Begin VB.Label Label6 
-            AutoSize        =   -1  'True
-            BackStyle       =   0  'Transparent
-            Caption         =   "Sed"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   195
-            Left            =   165
-            TabIndex        =   17
-            Top             =   930
-            Width           =   345
-         End
-      End
-      Begin VB.Frame Frame1 
-         BackColor       =   &H00FFC0C0&
-         Caption         =   "Sanar"
-         BeginProperty Font 
-            Name            =   "MS Sans Serif"
-            Size            =   8.25
-            Charset         =   0
-            Weight          =   700
-            Underline       =   0   'False
-            Italic          =   0   'False
-            Strikethrough   =   0   'False
-         EndProperty
-         Height          =   2310
-         Left            =   4470
-         TabIndex        =   9
-         Top             =   210
-         Width           =   1410
-         Begin VB.TextBox txtSanaIntervaloDescansar 
+         Begin VB.TextBox txtIntervaloSed 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -705,15 +612,71 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   285
             Left            =   150
-            TabIndex        =   11
+            TabIndex        =   14
             Text            =   "0"
-            Top             =   480
+            Top             =   1185
             Width           =   1050
          End
-         Begin VB.TextBox txtSanaIntervaloSinDescansar 
+         Begin VB.Label Label5 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Hambre"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   180
+            TabIndex        =   17
+            Top             =   255
+            Width           =   660
+         End
+         Begin VB.Label Label6 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Sed"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   165
+            TabIndex        =   16
+            Top             =   930
+            Width           =   345
+         End
+      End
+      Begin VB.Frame Frame1 
+         BackColor       =   &H00FFC0C0&
+         Caption         =   "Sanar"
+         BeginProperty Font 
+            Name            =   "Arial"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         Height          =   2310
+         Left            =   4470
+         TabIndex        =   8
+         Top             =   210
+         Width           =   1410
+         Begin VB.TextBox txtSanaIntervaloDescansar 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -725,69 +688,13 @@ Begin VB.Form FrmInterv
             Left            =   150
             TabIndex        =   10
             Text            =   "0"
-            Top             =   1185
+            Top             =   480
             Width           =   1050
          End
-         Begin VB.Label Label3 
-            AutoSize        =   -1  'True
-            BackStyle       =   0  'Transparent
-            Caption         =   "Descansando"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   195
-            Left            =   180
-            TabIndex        =   13
-            Top             =   255
-            Width           =   1170
-         End
-         Begin VB.Label Label1 
-            AutoSize        =   -1  'True
-            BackStyle       =   0  'Transparent
-            Caption         =   "Sin descansar"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   195
-            Left            =   165
-            TabIndex        =   12
-            Top             =   930
-            Width           =   1215
-         End
-      End
-      Begin VB.Frame Frame2 
-         BackColor       =   &H00FFC0C0&
-         Caption         =   "Stamina"
-         BeginProperty Font 
-            Name            =   "MS Sans Serif"
-            Size            =   8.25
-            Charset         =   0
-            Weight          =   700
-            Underline       =   0   'False
-            Italic          =   0   'False
-            Strikethrough   =   0   'False
-         EndProperty
-         Height          =   2310
-         Left            =   3015
-         TabIndex        =   4
-         Top             =   210
-         Width           =   1410
-         Begin VB.TextBox txtStaminaIntervaloSinDescansar 
+         Begin VB.TextBox txtSanaIntervaloSinDescansar 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -797,54 +704,17 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   285
             Left            =   150
-            TabIndex        =   6
+            TabIndex        =   9
             Text            =   "0"
             Top             =   1185
             Width           =   1050
          End
-         Begin VB.TextBox txtStaminaIntervaloDescansar 
-            BackColor       =   &H00C0FFFF&
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   285
-            Left            =   165
-            TabIndex        =   5
-            Text            =   "0"
-            Top             =   480
-            Width           =   1050
-         End
-         Begin VB.Label Label2 
-            AutoSize        =   -1  'True
-            BackStyle       =   0  'Transparent
-            Caption         =   "Sin descansar"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   195
-            Left            =   165
-            TabIndex        =   8
-            Top             =   930
-            Width           =   1215
-         End
-         Begin VB.Label Label4 
+         Begin VB.Label Label3 
             AutoSize        =   -1  'True
             BackStyle       =   0  'Transparent
             Caption         =   "Descansando"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -854,7 +724,118 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   180
+            TabIndex        =   12
+            Top             =   255
+            Width           =   1170
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Sin descansar"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   165
+            TabIndex        =   11
+            Top             =   930
+            Width           =   1215
+         End
+      End
+      Begin VB.Frame Frame2 
+         BackColor       =   &H00FFC0C0&
+         Caption         =   "Stamina"
+         BeginProperty Font 
+            Name            =   "Arial"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         Height          =   2310
+         Left            =   3015
+         TabIndex        =   3
+         Top             =   210
+         Width           =   1410
+         Begin VB.TextBox txtStaminaIntervaloSinDescansar 
+            BackColor       =   &H00C0FFFF&
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   285
+            Left            =   150
+            TabIndex        =   5
+            Text            =   "0"
+            Top             =   1185
+            Width           =   1050
+         End
+         Begin VB.TextBox txtStaminaIntervaloDescansar 
+            BackColor       =   &H00C0FFFF&
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   285
+            Left            =   165
+            TabIndex        =   4
+            Text            =   "0"
+            Top             =   480
+            Width           =   1050
+         End
+         Begin VB.Label Label2 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Sin descansar"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   165
             TabIndex        =   7
+            Top             =   930
+            Width           =   1215
+         End
+         Begin VB.Label Label4 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Descansando"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   180
+            TabIndex        =   6
             Top             =   255
             Width           =   1170
          End
@@ -864,7 +845,7 @@ Begin VB.Form FrmInterv
       BackColor       =   &H00FFC0C0&
       Caption         =   "Magia"
       BeginProperty Font 
-         Name            =   "MS Sans Serif"
+         Name            =   "Arial"
          Size            =   9.75
          Charset         =   0
          Weight          =   700
@@ -874,14 +855,14 @@ Begin VB.Form FrmInterv
       EndProperty
       Height          =   2055
       Left            =   120
-      TabIndex        =   2
+      TabIndex        =   1
       Top             =   2760
       Width           =   2655
       Begin VB.Frame Frame10 
          BackColor       =   &H00FFC0C0&
          Caption         =   "Duracion Spells"
          BeginProperty Font 
-            Name            =   "MS Sans Serif"
+            Name            =   "Arial"
             Size            =   8.25
             Charset         =   0
             Weight          =   700
@@ -891,13 +872,13 @@ Begin VB.Form FrmInterv
          EndProperty
          Height          =   1650
          Left            =   135
-         TabIndex        =   29
+         TabIndex        =   28
          Top             =   270
          Width           =   2400
          Begin VB.TextBox txtInvocacion 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -907,7 +888,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   300
             Left            =   1170
-            TabIndex        =   37
+            TabIndex        =   36
             Text            =   "0"
             Top             =   1170
             Width           =   900
@@ -915,7 +896,7 @@ Begin VB.Form FrmInterv
          Begin VB.TextBox txtIntervaloInvisible 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -925,7 +906,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   300
             Left            =   1170
-            TabIndex        =   34
+            TabIndex        =   33
             Text            =   "0"
             Top             =   510
             Width           =   900
@@ -933,25 +914,7 @@ Begin VB.Form FrmInterv
          Begin VB.TextBox txtIntervaloParalizado 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   300
-            Left            =   195
-            TabIndex        =   31
-            Text            =   "0"
-            Top             =   1170
-            Width           =   795
-         End
-         Begin VB.TextBox txtIntervaloVeneno 
-            BackColor       =   &H00C0FFFF&
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -963,6 +926,24 @@ Begin VB.Form FrmInterv
             Left            =   195
             TabIndex        =   30
             Text            =   "0"
+            Top             =   1170
+            Width           =   795
+         End
+         Begin VB.TextBox txtIntervaloVeneno 
+            BackColor       =   &H00C0FFFF&
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   300
+            Left            =   195
+            TabIndex        =   29
+            Text            =   "0"
             Top             =   510
             Width           =   795
          End
@@ -971,7 +952,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "Invocación"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -981,7 +962,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   1170
-            TabIndex        =   38
+            TabIndex        =   37
             Top             =   960
             Width           =   945
          End
@@ -990,7 +971,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "Invisible"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -1000,7 +981,7 @@ Begin VB.Form FrmInterv
             EndProperty
             Height          =   195
             Left            =   1170
-            TabIndex        =   35
+            TabIndex        =   34
             Top             =   285
             Width           =   720
          End
@@ -1009,26 +990,7 @@ Begin VB.Form FrmInterv
             BackStyle       =   0  'Transparent
             Caption         =   "Paralizado"
             BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   700
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
-            Height          =   195
-            Left            =   225
-            TabIndex        =   33
-            Top             =   960
-            Width           =   900
-         End
-         Begin VB.Label Label8 
-            AutoSize        =   -1  'True
-            BackStyle       =   0  'Transparent
-            Caption         =   "Veneno"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
+               Name            =   "Arial"
                Size            =   8.25
                Charset         =   0
                Weight          =   700
@@ -1039,6 +1001,25 @@ Begin VB.Form FrmInterv
             Height          =   195
             Left            =   225
             TabIndex        =   32
+            Top             =   960
+            Width           =   900
+         End
+         Begin VB.Label Label8 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Veneno"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   225
+            TabIndex        =   31
             Top             =   300
             Width           =   660
          End
@@ -1049,7 +1030,7 @@ Begin VB.Form FrmInterv
       Cancel          =   -1  'True
       Caption         =   "Salir (Esc)"
       BeginProperty Font 
-         Name            =   "MS Sans Serif"
+         Name            =   "Arial"
          Size            =   9.75
          Charset         =   0
          Weight          =   700
@@ -1060,7 +1041,7 @@ Begin VB.Form FrmInterv
       Height          =   375
       Left            =   120
       Style           =   1  'Graphical
-      TabIndex        =   1
+      TabIndex        =   0
       Top             =   4920
       Width           =   1695
    End
@@ -1100,92 +1081,10 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Public Sub AplicarIntervalos()
-On Error GoTo ErrHandler
-  
-
-'¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿ Intervalos del main loop ¿?¿?¿?¿?¿?¿?¿?¿?¿
-SanaIntervaloSinDescansar = Val(txtSanaIntervaloSinDescansar.Text)
-StaminaIntervaloSinDescansar = Val(txtStaminaIntervaloSinDescansar.Text)
-SanaIntervaloDescansar = Val(txtSanaIntervaloDescansar.Text)
-StaminaIntervaloDescansar = Val(txtStaminaIntervaloDescansar.Text)
-IntervaloSed = Val(txtIntervaloSed.Text)
-IntervaloHambre = Val(txtIntervaloHambre.Text)
-IntervaloVeneno = Val(txtIntervaloVeneno.Text)
-IntervaloParalizado = Val(txtIntervaloParalizado.Text)
-IntervaloInvisible = Val(txtIntervaloInvisible.Text)
-IntervaloFrio = Val(txtIntervaloFrio.Text)
-IntervaloWavFx = Val(txtIntervaloWAVFX.Text)
-IntervaloInvocacion = Val(txtInvocacion.Text)
-IntervaloParaConexion = Val(txtIntervaloParaConexion.Text)
-IntervaloOcultar = Val(txtIntervaloOcultar.Text)
-
-'///////////////// TIMERS \\\\\\\\\\\\\\\\\\\
-
-IntervaloUserPuedeCastear = Val(txtIntervaloLanzaHechizo.Text)
-frmMain.npcataca.Interval = Val(txtNPCPuedeAtacar.Text)
-frmMain.TIMER_AI.Interval = Val(txtAI.Text)
-IntervaloUserPuedeTrabajar = Val(txtTrabajo.Text)
-IntervaloUserPuedeAtacar = Val(txtPuedeAtacar.Text)
-frmMain.tLluvia.Interval = Val(txtIntervaloPerdidaStaminaLluvia.Text)
 
 
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AplicarIntervalos de FrmInterv.frm")
-End Sub
-
-Private Sub Command1_Click()
-On Error Resume Next
-On Error GoTo ErrHandler
-  
-Call AplicarIntervalos
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de FrmInterv.frm")
-End Sub
-
-Private Sub Command2_Click()
-
-On Error GoTo Err
-
-'Intervalos
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "SanaIntervaloSinDescansar", str(SanaIntervaloSinDescansar))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "StaminaIntervaloSinDescansar", str(StaminaIntervaloSinDescansar))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "SanaIntervaloDescansar", str(SanaIntervaloDescansar))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "StaminaIntervaloDescansar", str(StaminaIntervaloDescansar))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloSed", str(IntervaloSed))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloHambre", str(IntervaloHambre))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloVeneno", str(IntervaloVeneno))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParalizado", str(IntervaloParalizado))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvisible", str(IntervaloInvisible))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloFrio", str(IntervaloFrio))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWAVFX", str(IntervaloWavFx))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvocacion", str(IntervaloInvocacion))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParaConexion", str(IntervaloParaConexion))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloOcultar", str(IntervaloOcultar))
-
-'&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
-
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo", str(IntervaloUserPuedeCastear))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI", frmMain.TIMER_AI.Interval)
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar", frmMain.npcataca.Interval)
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo", str(IntervaloUserPuedeTrabajar))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeAtacar", str(IntervaloUserPuedeAtacar))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia", frmMain.tLluvia.Interval)
-
-
-MsgBox "Los intervalos se han guardado sin problemas."
-
-Exit Sub
-Err:
-    MsgBox "Error al intentar grabar los intervalos"
+Private Sub cmdReloadIntervals_Click()
+    Call LoadIntervals
 End Sub
 
 Private Sub ok_Click()

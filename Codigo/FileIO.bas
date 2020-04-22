@@ -1541,6 +1541,111 @@ ErrHandler:
 
 End Sub
 
+
+Sub LoadIntervals()
+On Error GoTo ErrHandler
+
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+        
+    Call Leer.Initialize(DatPath & "Intervals.dat")
+    
+    'Intervalos
+    SanaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloSinDescansar"))
+    FrmInterv.txtSanaIntervaloSinDescansar.Text = SanaIntervaloSinDescansar
+    
+    StaminaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloSinDescansar"))
+    FrmInterv.txtStaminaIntervaloSinDescansar.Text = StaminaIntervaloSinDescansar
+    
+    SanaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloDescansar"))
+    FrmInterv.txtSanaIntervaloDescansar.Text = SanaIntervaloDescansar
+    
+    StaminaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloDescansar"))
+    FrmInterv.txtStaminaIntervaloDescansar.Text = StaminaIntervaloDescansar
+    
+    IntervaloSed = Val(Leer.GetValue("INTERVALS", "IntervaloSed"))
+    FrmInterv.txtIntervaloSed.Text = IntervaloSed
+    
+    IntervaloHambre = Val(Leer.GetValue("INTERVALS", "IntervaloHambre"))
+    FrmInterv.txtIntervaloHambre.Text = IntervaloHambre
+    
+    IntervaloVeneno = Val(Leer.GetValue("INTERVALS", "IntervaloVeneno"))
+    FrmInterv.txtIntervaloVeneno.Text = IntervaloVeneno
+    
+    IntervaloParalizado = Val(Leer.GetValue("INTERVALS", "IntervaloParalizado"))
+    FrmInterv.txtIntervaloParalizado.Text = IntervaloParalizado
+    
+    IntervaloInvisible = Val(Leer.GetValue("INTERVALS", "IntervaloInvisible"))
+    FrmInterv.txtIntervaloInvisible.Text = IntervaloInvisible
+    
+    IntervaloFrio = Val(Leer.GetValue("INTERVALS", "IntervaloFrio"))
+    FrmInterv.txtIntervaloFrio.Text = IntervaloFrio
+    
+    IntervaloWavFx = Val(Leer.GetValue("INTERVALS", "IntervaloWAVFX"))
+    FrmInterv.txtIntervaloWAVFX.Text = IntervaloWavFx
+    
+    IntervaloInvocacion = Val(Leer.GetValue("INTERVALS", "IntervaloInvocacion"))
+    FrmInterv.txtInvocacion.Text = IntervaloInvocacion
+    
+    IntervaloParaConexion = Val(Leer.GetValue("INTERVALS", "IntervaloParaConexion"))
+    FrmInterv.txtIntervaloParaConexion.Text = IntervaloParaConexion
+    
+    IntervaloOcultar = Val(Leer.GetValue("INTERVALS", "IntervaloOcultar"))
+    FrmInterv.txtIntervaloOcultar.Text = IntervaloOcultar
+    
+    '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
+    
+    IntervaloPuedeSerAtacado = 5000 ' Cargar desde balance.dat
+    IntervaloAtacable = 60000 ' Cargar desde balance.dat
+    IntervaloOwnedNpc = 18000 ' Cargar desde balance.dat
+    
+    IntervaloUserPuedeCastear = Val(Leer.GetValue("INTERVALS", "IntervaloLanzaHechizo"))
+    FrmInterv.txtIntervaloLanzaHechizo.Text = IntervaloUserPuedeCastear
+    
+    frmMain.TIMER_AI.Interval = Val(Leer.GetValue("INTERVALS", "IntervaloNpcAI"))
+    FrmInterv.txtAI.Text = frmMain.TIMER_AI.Interval
+    
+    frmMain.npcataca.Interval = Val(Leer.GetValue("INTERVALS", "IntervaloNpcPuedeAtacar"))
+    FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.Interval
+    
+    IntervaloUserPuedeTrabajar = Val(Leer.GetValue("INTERVALS", "IntervaloTrabajo"))
+    FrmInterv.txtTrabajo.Text = IntervaloUserPuedeTrabajar
+    
+    IntervaloUserPuedeAtacar = Val(Leer.GetValue("INTERVALS", "IntervaloUserPuedeAtacar"))
+    FrmInterv.txtPuedeAtacar.Text = IntervaloUserPuedeAtacar
+    
+    'TODO : Agregar estos intervalos al form!!!
+    IntervaloMagiaGolpe = Val(Leer.GetValue("INTERVALS", "IntervaloMagiaGolpe"))
+    IntervaloGolpeMagia = Val(Leer.GetValue("INTERVALS", "IntervaloGolpeMagia"))
+    IntervaloGolpeUsar = Val(Leer.GetValue("INTERVALS", "IntervaloGolpeUsar"))
+    
+    frmMain.tLluvia.Interval = Val(Leer.GetValue("INTERVALS", "IntervaloPerdidaStaminaLluvia"))
+    FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.Interval
+    
+    MinutosWs = Val(Leer.GetValue("INTERVALS", "IntervaloWS"))
+    If MinutosWs < 60 Then MinutosWs = 180
+    
+    MinutosMotd = Val(Leer.GetValue("INTERVALS", "MinutosMotd"))
+    If MinutosMotd < 20 Then MinutosMotd = 20
+
+    MinutosGuardarUsuarios = (Val(Leer.GetValue("INTERVALS", "IntervaloGuardarUsuarios")) / 1000)
+    
+    IntervaloCerrarConexion = Val(Leer.GetValue("INTERVALS", "IntervaloCerrarConexion"))
+    IntervaloUserPuedeUsar = Val(Leer.GetValue("INTERVALS", "IntervaloUserPuedeUsar"))
+    IntervaloFlechasCazadores = Val(Leer.GetValue("INTERVALS", "IntervaloFlechasCazadores"))
+    
+    IntervaloOculto = Val(Leer.GetValue("INTERVALS", "IntervaloOculto"))
+    
+    '&&&&&&&&&&&&&&&&&&&&& FIN TIMERS &&&&&&&&&&&&&&&&&&&&&&&
+    
+    
+    Exit Sub
+
+ErrHandler:
+    MsgBox "Error cargando intervalos. " & Err.Number & ": " & Err.Description
+    
+End Sub
+
 Sub LoadUserStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
 '*************************************************
 'Author: Unknown
@@ -2457,94 +2562,6 @@ On Error GoTo ErrHandler
     MAPA_PRETORIANO = Val(GetVar(IniPath & "Server.ini", "INIT", "MapaPretoriano"))
     
     EnTesting = Val(GetVar(IniPath & "Server.ini", "INIT", "Testing"))
-    
-    'Intervalos
-    SanaIntervaloSinDescansar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "SanaIntervaloSinDescansar"))
-    FrmInterv.txtSanaIntervaloSinDescansar.Text = SanaIntervaloSinDescansar
-    
-    StaminaIntervaloSinDescansar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "StaminaIntervaloSinDescansar"))
-    FrmInterv.txtStaminaIntervaloSinDescansar.Text = StaminaIntervaloSinDescansar
-    
-    SanaIntervaloDescansar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "SanaIntervaloDescansar"))
-    FrmInterv.txtSanaIntervaloDescansar.Text = SanaIntervaloDescansar
-    
-    StaminaIntervaloDescansar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "StaminaIntervaloDescansar"))
-    FrmInterv.txtStaminaIntervaloDescansar.Text = StaminaIntervaloDescansar
-    
-    IntervaloSed = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloSed"))
-    FrmInterv.txtIntervaloSed.Text = IntervaloSed
-    
-    IntervaloHambre = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloHambre"))
-    FrmInterv.txtIntervaloHambre.Text = IntervaloHambre
-    
-    IntervaloVeneno = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloVeneno"))
-    FrmInterv.txtIntervaloVeneno.Text = IntervaloVeneno
-    
-    IntervaloParalizado = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParalizado"))
-    FrmInterv.txtIntervaloParalizado.Text = IntervaloParalizado
-    
-    IntervaloInvisible = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvisible"))
-    FrmInterv.txtIntervaloInvisible.Text = IntervaloInvisible
-    
-    IntervaloFrio = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloFrio"))
-    FrmInterv.txtIntervaloFrio.Text = IntervaloFrio
-    
-    IntervaloWavFx = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWAVFX"))
-    FrmInterv.txtIntervaloWAVFX.Text = IntervaloWavFx
-    
-    IntervaloInvocacion = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvocacion"))
-    FrmInterv.txtInvocacion.Text = IntervaloInvocacion
-    
-    IntervaloParaConexion = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParaConexion"))
-    FrmInterv.txtIntervaloParaConexion.Text = IntervaloParaConexion
-    
-    IntervaloOcultar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloOcultar"))
-    FrmInterv.txtIntervaloOcultar.Text = IntervaloOcultar
-    
-    '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
-    
-    IntervaloPuedeSerAtacado = 5000 ' Cargar desde balance.dat
-    IntervaloAtacable = 60000 ' Cargar desde balance.dat
-    IntervaloOwnedNpc = 18000 ' Cargar desde balance.dat
-    
-    IntervaloUserPuedeCastear = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo"))
-    FrmInterv.txtIntervaloLanzaHechizo.Text = IntervaloUserPuedeCastear
-    
-    frmMain.TIMER_AI.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
-    FrmInterv.txtAI.Text = frmMain.TIMER_AI.Interval
-    
-    frmMain.npcataca.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
-    FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.Interval
-    
-    IntervaloUserPuedeTrabajar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo"))
-    FrmInterv.txtTrabajo.Text = IntervaloUserPuedeTrabajar
-    
-    IntervaloUserPuedeAtacar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeAtacar"))
-    FrmInterv.txtPuedeAtacar.Text = IntervaloUserPuedeAtacar
-    
-    'TODO : Agregar estos intervalos al form!!!
-    IntervaloMagiaGolpe = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloMagiaGolpe"))
-    IntervaloGolpeMagia = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeMagia"))
-    IntervaloGolpeUsar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeUsar"))
-    
-    frmMain.tLluvia.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
-    FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.Interval
-    
-    MinutosWs = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWS"))
-    If MinutosWs < 60 Then MinutosWs = 180
-    
-    MinutosMotd = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "MinutosMotd"))
-    If MinutosMotd < 20 Then MinutosMotd = 20
-
-    MinutosGuardarUsuarios = (Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGuardarUsuarios")) / 1000)
-    
-    IntervaloCerrarConexion = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloCerrarConexion"))
-    IntervaloUserPuedeUsar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeUsar"))
-    IntervaloFlechasCazadores = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloFlechasCazadores"))
-    
-    IntervaloOculto = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloOculto"))
-    
-    '&&&&&&&&&&&&&&&&&&&&& FIN TIMERS &&&&&&&&&&&&&&&&&&&&&&&
       
     RECORDusuarios = Val(GetVar(IniPath & "Server.ini", "INIT", "RECORD"))
       
