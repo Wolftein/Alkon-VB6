@@ -103,7 +103,7 @@ Public Const SND_LLUVIAOUTEND As String = "lluviaoutend.wav"
 
 ' Constantes de intervalo
 Public Const INT_MACRO_HECHIS As Integer = 2788
-Public Const INT_MACRO_TRABAJO As Integer = 900
+Public Const INT_MACRO_TRABAJO As Integer = 1010
 
 Public Const INT_ACTION As Integer = 1000
 Public Const INT_ATTACK As Integer = 1500
