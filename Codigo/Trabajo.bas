@@ -1980,6 +1980,7 @@ On Error GoTo ErrHandler
 
 Dim ModClass, Probability As Double
 Dim ObjIndex, res, skill, MinQty, MaxQty, SkillNumber As Integer
+Dim CanExtractFromResource As Boolean
 Dim HasExtracted As Boolean
 
 HasExtracted = False
@@ -2013,15 +2014,13 @@ With UserList(UserIndex)
             For ResourceIndex = 1 To UBound(.Resources)
                 Dim MiObj As Obj
                 
-                If .PendingQty <= 0 Then
-                    Exit For
-                End If
+                
+                CanExtractFromResource = (ObjData(ObjIndex).Resources(ResourceIndex).UnlimitedResource) Or _
+                                        (Not ObjData(ObjIndex).Resources(ResourceIndex).UnlimitedResource And .Resources(ResourceIndex).MaxAvailableQuantity > 0) And _
+                                        ObjData(ToolIndex).ToolPower >= .Resources(ResourceIndex).MinToolPower
                 
                 ' Calculate the probability
-                If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability) _
-                    And .Resources(ResourceIndex).MaxAvailableQuantity > 0 _
-                    And ObjData(ToolIndex).ToolPower >= .Resources(ResourceIndex).MinToolPower _
-                Then
+                If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability) And CanExtractFromResource Then
                     
                     If UserList(UserIndex).clase = eClass.Worker Then
                         MinQty = .Resources(ResourceIndex).MinPerTickWorker
@@ -2924,17 +2923,21 @@ On Error GoTo ErrHandler
 
     With MapData(Pos.Map, Pos.X, Pos.Y).ObjInfo
                         
-        If Amount > .Resources(ResourceIndex).MaxAvailableQuantity Then
+        If ObjData(.ObjIndex).Resources(ResourceIndex).MaxAvailableQuantity > 0 Then
+            If .Resources(ResourceIndex).MaxAvailableQuantity < Amount Then
             Amount = .Resources(ResourceIndex).MaxAvailableQuantity
         End If
+            ' Substact the extacted amount from this specific resource available cuantity
+            .Resources(ResourceIndex).MaxAvailableQuantity = .Resources(ResourceIndex).MaxAvailableQuantity - Amount
+        End If
         
-        If Amount > .PendingQty Then
+        ' Substract the extracted amount from the Extraction Point available quantity
+        
+        If .PendingQty < Amount Then
             Amount = .PendingQty
         End If
     
         .PendingQty = .PendingQty - Amount
-        .Resources(ResourceIndex).MaxAvailableQuantity = .Resources(ResourceIndex).MaxAvailableQuantity - Amount
-                
     End With
     
     Exit Sub

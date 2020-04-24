@@ -1036,6 +1036,7 @@ Public Type tResource
     MinPerTickOther As Integer
     MaxPerTickOther As Integer
     MaxAvailableQuantity As Integer
+    UnlimitedResource As Boolean
     MinToolPower As Byte
 End Type
 
