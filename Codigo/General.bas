@@ -414,6 +414,8 @@ On Error Resume Next
     'Call frmMain.ConnectToWebOutboundSocket
 #End If
 
+    Call frmMain.ListenForRemoteTools
+
     
     ' End loading..
     Unload frmCargando
@@ -3030,17 +3032,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GenerateRandomCode de General.bas")
 End Function
 
-Public Sub ReconnectStateServer()
-On Error GoTo ErrHandler
-  
-    Call frmMain.sckStateServer.Close
-    Call frmMain.sckStateServer.connect
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReconnectStateServer de General.bas")
-End Sub
+
 
 Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
 On Error GoTo ErrHandler

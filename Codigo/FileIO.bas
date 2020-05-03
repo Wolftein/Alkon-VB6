@@ -2626,10 +2626,12 @@ On Error GoTo ErrHandler
     
     ' %%%%%%%%%%%%%%%% REMOTE SERVERS %%%%%%%%%%%%%%%%
     
-    frmMain.sckStateServer.Close
-    frmMain.sckStateServer.RemoteHost = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerIP"))
-    frmMain.sckStateServer.RemotePort = CLng(Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerPort")))
-    Call frmMain.sckStateServer.connect
+    With ServerConfiguration.ExternalTools
+        .StateServer.Enabled = Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerEnabled"))
+        .StateServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerListenPort"))
+        .StateServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerExeFullPath"))
+        
+    End With
     
 
 #If SeguridadAlkon Then

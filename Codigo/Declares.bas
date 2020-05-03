@@ -3083,6 +3083,26 @@ Public Enum ClientPresentEffects
 End Enum
 
 
+' Configuration
+
+Public Type ExternalToolConfigurationPreperties
+    Enabled As Boolean
+    ListenPort As Long
+    ExePath As String
+End Type
+
+Public Type ExternalToolsConfiguration
+    StateServer As ExternalToolConfigurationPreperties
+End Type
+
+
+Public Type ServerConfigurationType
+    ExternalTools As ExternalToolsConfiguration
+End Type
+
+
+Public ServerConfiguration As ServerConfigurationType
+
 
 
 '''' QPT

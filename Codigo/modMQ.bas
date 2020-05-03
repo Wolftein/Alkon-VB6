@@ -17,6 +17,7 @@ Attribute VB_Name = "modMQ"
 Option Explicit
 
 Public MQReceivedDataBuffer As New clsByteQueue
+Public StateServerReceivedDataBuffer As New clsByteQueue
 
 Public Enum eStateServerRequestCodes
     ADD_CAMPFIRE = 0
@@ -41,65 +42,84 @@ End Enum
 'Last Modification: -
 'Handles all the messages from RabbitMQ.
 '***************************************************
-Public Function HandleMQMessage(ByRef buffer As clsByteQueue, ByVal socketIndex As Integer) As Boolean
+Public Function HandleStateServerMessage(ByRef Buffer As clsByteQueue) As Boolean
 On Error GoTo ErrHandler
-    Dim msgSpltd() As String
-    
-    Dim msgType As Byte
-    msgType = buffer.PeekByte
-    'msgSpltd = Split(message, "@")
-    
-    Select Case msgType
+
+    Select Case Buffer.PeekByte
         Case eStateServerResponseCodes.REMOVE_CAMPFIRE ' Remove Campfire
-            If buffer.length < 5 Then
-                HandleMQMessage = False
+            If Buffer.length < 5 Then
                 Exit Function
             End If
                 
-            Call buffer.ReadByte
+            Call Buffer.ReadByte
             
-            Call RemoveCampfire(buffer.ReadInteger(), buffer.ReadByte(), buffer.ReadByte())
+            Call RemoveCampfire(Buffer.ReadInteger(), Buffer.ReadByte(), Buffer.ReadByte())
        Case eStateServerResponseCodes.DOT_TICK  ' Damage over time tick
-            If buffer.length < 9 Then
+            If Buffer.length < 9 Then
                 Exit Function
             End If
        
-            Call buffer.ReadByte
+            Call Buffer.ReadByte
             
-            Call DamageOverTimeTick(buffer.ReadLong(), buffer.ReadInteger(), buffer.ReadInteger())
+            Call DamageOverTimeTick(Buffer.ReadLong(), Buffer.ReadInteger(), Buffer.ReadInteger())
         Case eStateServerResponseCodes.RESOURCE_RESPAWN 'Resource respawn
-            Call buffer.ReadByte
+            Call Buffer.ReadByte
 
-            Call ResourceRespawn(buffer.ReadInteger(), buffer.ReadByte(), buffer.ReadByte(), buffer.ReadInteger())
-        
-        'Case "KU" ' Kick a char
-        '    Call HandleKick(CInt(msgSpltd(1)))
-        'Case "CH" ' Change Head
-        '    Call HandleChangeHead(msgSpltd(1), msgSpltd(2))
-        'Case "CG" ' Change Gender
-        '    Call HandleChangeGender(msgSpltd(1), msgSpltd(2))
-        'Case "CS" ' Closes the socket connection by request
-        '    Call CloseConnection(socketIndex)
-        
+            Call ResourceRespawn(Buffer.ReadInteger(), Buffer.ReadByte(), Buffer.ReadByte(), Buffer.ReadInteger())
     End Select
     
-    HandleMQMessage = buffer.length <> 0
+    HandleStateServerMessage = Buffer.length <> 0
     
     Exit Function
     
 ErrHandler:
-    Debug.Print ("")
-    'Call LogError("Error en HandleMQMessage. Message: " & message & " -> Error: " & Err.Number & " - " & Err.Description)
+    Call LogError("Error en HandleStateServerMessage. " & Err.Number & " - " & Err.Description)
 End Function
 
-Private Sub CloseConnection(ByVal socketIndex As Integer)
+Public Function HandleMQReceiverMessage(ByRef Buffer As clsByteQueue) As Boolean
+
+
+    Select Case Buffer.PeekByte
+        Case eStateServerResponseCodes.KICK_CHAR ' Kick character from the game
+            Call Buffer.ReadByte
+            
+            ' TODO: Place the logic here
+            'Call HandleKick(CInt(msgSpltd(1)))
+       Case eStateServerResponseCodes.CHANGE_HEAD  ' Change character Head
+            
+            Call Buffer.ReadByte
+            
+            ' TODO: Place the logic here
+            'Call HandleChangeHead(msgSpltd(1), msgSpltd(2))
+        Case eStateServerResponseCodes.CHANGE_GENDER 'Change Character Gender
+            Call Buffer.ReadByte
+            
+            ' TODO: Place the logic here
+            'Call HandleChangeGender(msgSpltd(1), msgSpltd(2))
+    End Select
+    
+    HandleMQReceiverMessage = Buffer.length <> 0
+    
+        'Case "KU" ' Kick a char
+        
+        'Case "CH" ' Change Head
+        
+        'Case "CG" ' Change Gender
+
+        'Case "CS" ' Closes the socket connection by request
+        '    Call CloseConnection(socketIndex)
+
+End Function
+
+
+Private Sub CloseConnection(ByVal SocketIndex As Integer)
 '***************************************************
 'Author: Sergio Alejandro Masolini (Nightw)
 'Last Modification: -
 '***************************************************
 On Error GoTo ErrHandler
   
-    frmMain.sckMQReceiver(socketIndex).Close
+    frmMain.sckMQReceiver(SocketIndex).Close
   
   Exit Sub
   

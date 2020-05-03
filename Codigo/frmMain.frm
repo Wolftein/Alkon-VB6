@@ -1396,7 +1396,7 @@ Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long
 
     On Error GoTo ErrHandler:
     
-    Call ProcessMQSocketData(bytesTotal, index)
+    Call ProcessMQSocketData(bytesTotal)
     
     Exit Sub
     
@@ -1404,7 +1404,7 @@ ErrHandler:
     Call LogError("Error en sckMQReceiver_DataArrival. Err: " & Err.Number & " - " & Err.Description)
 End Sub
 
-Private Function ProcessMQSocketData(ByVal bytesTotal, ByVal socketIndex As Integer) As Boolean
+Private Function ProcessMQSocketData(ByVal bytesTotal) As Boolean
     
     Dim strData As String
     Dim receivedData() As Byte
@@ -1425,34 +1425,48 @@ Private Function ProcessMQSocketData(ByVal bytesTotal, ByVal socketIndex As Inte
         
     Do
     
-        keepProcessing = modMQ.HandleMQMessage(modMQ.MQReceivedDataBuffer, socketIndex)
+        keepProcessing = modMQ.HandleMQReceiverMessage(modMQ.MQReceivedDataBuffer)
     
     Loop Until keepProcessing = False
-    
-    
-    
 
 End Function
 
-Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
-    Dim strData As String
+Private Sub sckStateServer_ConnectionRequest(ByVal requestID As Long)
 On Error GoTo ErrHandler
-  
-  
-    Call ProcessMQSocketData(bytesTotal, 0)
+
+    Dim I As Integer
     
-    'sckStateServer.GetData strData
-   '
-   ' Dim msgSpltd() As String
-   ' msgSpltd = Split(strData, "<EOF>")
-   '
-   ' Dim I As Integer
-   ' For I = 0 To UBound(msgSpltd) - 1
-   '     Call modMQ.HandleMQMessage(msgSpltd(I), 0)
-   ' Next I
-   '
-   ' 'Call modMQ.HandleMQMessage(strData, 0)
+    Call sckStateServer.Close
+    Call sckStateServer.Accept(requestID)
   
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckMQListener_ConnectionRequest de frmMain.frm")
+End Sub
+
+
+Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
+On Error GoTo ErrHandler
+
+    Dim strData As String
+    Dim receivedData() As Byte
+    
+    ReDim receivedData(0 To bytesTotal - 1)
+    ' Get the received data as a byte array
+    sckStateServer.GetData receivedData
+    
+    ' Insert the received data into the MQ Received buffer
+    Call modMQ.StateServerReceivedDataBuffer.WriteBlock(receivedData)
+
+    Dim keepProcessing As Boolean: keepProcessing = False
+        
+    Do
+        keepProcessing = modMQ.HandleStateServerMessage(modMQ.StateServerReceivedDataBuffer)
+    Loop Until keepProcessing = False
+
+  
+     
   Exit Sub
   
 ErrHandler:
@@ -1561,4 +1575,22 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetSocketStatusLabels de frmMain.frm")
+End Sub
+
+
+Public Sub ListenForRemoteTools()
+    
+    With ServerConfiguration.ExternalTools
+        
+        If ServerConfiguration.ExternalTools.StateServer.Enabled Then
+            frmMain.sckStateServer.Close
+            
+            sckStateServer.LocalPort = ServerConfiguration.ExternalTools.StateServer.ListenPort
+            sckStateServer.Protocol = sckTCPProtocol
+            
+            Call sckStateServer.Listen
+        End If
+
+    End With
+    
 End Sub

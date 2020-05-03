@@ -1,13 +1,13 @@
 VERSION 5.00
 Begin VB.Form frmSocketStatus 
-   ClientHeight    =   2880
+   ClientHeight    =   2685
    ClientLeft      =   60
    ClientTop       =   405
-   ClientWidth     =   3630
+   ClientWidth     =   2565
    Icon            =   "frmSocketStatus.frx":0000
    LinkTopic       =   "Form1"
-   ScaleHeight     =   2880
-   ScaleWidth      =   3630
+   ScaleHeight     =   2685
+   ScaleWidth      =   2565
    StartUpPosition =   3  'Windows Default
    Begin VB.Frame Frame1 
       Caption         =   "Estado de los sockets"
@@ -15,43 +15,18 @@ Begin VB.Form frmSocketStatus
       Left            =   120
       TabIndex        =   0
       Top             =   120
-      Width           =   3375
-      Begin VB.CommandButton cmdReconectarProxySever 
-         Caption         =   "Reconectar"
-         Enabled         =   0   'False
-         Height          =   375
-         Left            =   2040
-         TabIndex        =   8
-         Top             =   1440
-         Width           =   975
-      End
+      Width           =   2295
       Begin VB.Timer tmrSocketStatus 
          Enabled         =   0   'False
          Interval        =   1000
          Left            =   0
          Top             =   0
       End
-      Begin VB.CommandButton cmdReconnectMQServer 
-         Caption         =   "Reconectar"
-         Height          =   375
-         Left            =   2040
-         TabIndex        =   3
-         Top             =   960
-         Width           =   975
-      End
-      Begin VB.CommandButton cmdReconnectStateServer 
-         Caption         =   "Reconectar"
-         Height          =   375
-         Left            =   2040
-         TabIndex        =   2
-         Top             =   360
-         Width           =   975
-      End
       Begin VB.Label Label5 
          Caption         =   "Proxy Server:"
          Height          =   255
          Left            =   120
-         TabIndex        =   10
+         TabIndex        =   7
          Top             =   1560
          Width           =   975
       End
@@ -59,7 +34,7 @@ Begin VB.Form frmSocketStatus
          BackColor       =   &H0000C000&
          Height          =   255
          Left            =   1320
-         TabIndex        =   9
+         TabIndex        =   6
          Top             =   1560
          Width           =   495
       End
@@ -68,7 +43,7 @@ Begin VB.Form frmSocketStatus
          Caption         =   "         "
          Height          =   255
          Left            =   1320
-         TabIndex        =   7
+         TabIndex        =   5
          Top             =   960
          Width           =   495
       End
@@ -77,7 +52,7 @@ Begin VB.Form frmSocketStatus
          Caption         =   "         "
          Height          =   255
          Left            =   1320
-         TabIndex        =   5
+         TabIndex        =   3
          Top             =   480
          Width           =   495
       End
@@ -86,7 +61,7 @@ Begin VB.Form frmSocketStatus
          Caption         =   "MQ Server:"
          Height          =   195
          Left            =   240
-         TabIndex        =   4
+         TabIndex        =   2
          Top             =   960
          Width           =   810
       End
@@ -105,7 +80,7 @@ Begin VB.Form frmSocketStatus
       Caption         =   "         "
       Height          =   255
       Left            =   1440
-      TabIndex        =   6
+      TabIndex        =   4
       Top             =   1200
       Width           =   495
    End
@@ -115,11 +90,6 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-Private Sub cmdReconnectStateServer_Click()
-    Call ReconnectStateServer
-
-End Sub
-
 Private Sub Form_Load()
     tmrSocketStatus.Enabled = True
 

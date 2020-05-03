@@ -140,9 +140,9 @@ Md5Aceptado1=TEST
 
 [REMOTESERVERS]
 'State server
-StateServerIP=127.0.0.1
-StateServerPort=45060
-StateServerAutoConnect=1
+StateServerEnabled=1
+StateServerListenPort=45060
+StateServerExeFullPath=
 
 
 [DATABASE]
