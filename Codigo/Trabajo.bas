@@ -2015,10 +2015,10 @@ With UserList(UserIndex)
                 Dim MiObj As Obj
                 
                 
-                CanExtractFromResource = (ObjData(ObjIndex).Resources(ResourceIndex).UnlimitedResource) Or _
-                                        (Not ObjData(ObjIndex).Resources(ResourceIndex).UnlimitedResource And .Resources(ResourceIndex).MaxAvailableQuantity > 0) And _
+                CanExtractFromResource = ((ObjData(ObjIndex).Resources(ResourceIndex).UnlimitedResource) Or _
+                                        (Not ObjData(ObjIndex).Resources(ResourceIndex).UnlimitedResource And .Resources(ResourceIndex).MaxAvailableQuantity > 0)) And _
                                         ObjData(ToolIndex).ToolPower >= .Resources(ResourceIndex).MinToolPower
-                
+                                        
                 ' Calculate the probability
                 If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability) And CanExtractFromResource Then
                     
