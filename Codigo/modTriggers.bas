@@ -274,18 +274,22 @@ On Error GoTo ErrHandler
                 
                 ' Health (-)
                 ElseIf Hechizos(SpellIndex).SubeHP = 2 Then
-                
-                    'cascos antimagia
-                    If (.Invent.CascoEqpObjIndex > 0) Then
-                        Danio = Danio - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
-                    End If
                     
-                    'anillos
-                    If (.Invent.AnilloEqpObjIndex > 0) Then
-                        Danio = Danio - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
-                    End If
+                    If Hechizos(SpellIndex).IgnoreMagicDefense = False Then
                     
-                    If Danio < 0 Then Danio = 0
+                        'cascos antimagia
+                        If (.Invent.CascoEqpObjIndex > 0) Then
+                            Danio = Danio - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
+                        End If
+                        
+                        'anillos
+                        If (.Invent.AnilloEqpObjIndex > 0) Then
+                            Danio = Danio - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                        End If
+                        
+                        If Danio < 0 Then Danio = 0
+                        
+                    End If
                     
                     .Stats.MinHp = .Stats.MinHp - Danio
                     

@@ -528,6 +528,7 @@ On Error GoTo ErrHandler
             .DamageOverTime.TickInterval = CLng(Val(Leer.GetValue("Hechizo" & Hechizo, "DotTickInterval")))
             .DamageOverTime.WaitForFirstTick = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "DotWaitForFirstTick")))
             
+            .IgnoreMagicDefense = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "IgnoreMagicDefense")))
         End With
     Next Hechizo
     
