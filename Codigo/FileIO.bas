@@ -1235,6 +1235,8 @@ On Error GoTo ErrHandler
                     .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
                     
                     .WeaponRazaEnanaAnim = Val(Leer.GetValue("OBJ" & Object, "RazaEnanaAnim"))
+                    .RequiredStamina = Val(Leer.GetValue("OBJ" & Object, "RequiredStamina"))
+                    
                 
                 Case eOBJType.otInstrumentos
                     .Snd1 = Val(Leer.GetValue("OBJ" & Object, "SND1"))

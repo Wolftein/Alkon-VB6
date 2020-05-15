@@ -1172,7 +1172,7 @@ On Error GoTo ErrHandler
     End If
     
     'Quitamos stamina
-    Call QuitarSta(UserIndex, RandomNumber(1, 10))
+    Call QuitarSta(UserIndex, GetStaminaRequiredToAttack(UserIndex))
     
     ' Reveló su condición de usuario al atacar, los npcs lo van a atacar
     UserList(UserIndex).flags.Ignorado = False
@@ -1216,13 +1216,12 @@ On Error GoTo ErrHandler
     End If
     
     With UserList(UserIndex)
-        'Chequeamos que tenga por lo menos 10 de stamina.
-        If .Stats.MinSta < 10 Then
-            If .Genero = eGenero.Hombre Then
-                Call WriteConsoleMsg(UserIndex, "Estás muy cansado para luchar.", FontTypeNames.FONTTYPE_INFO)
-            Else
-                Call WriteConsoleMsg(UserIndex, "Estás muy cansada para luchar.", FontTypeNames.FONTTYPE_INFO)
-            End If
+        Dim RequiredStamina As Integer
+        RequiredStamina = GetStaminaRequiredToAttack(UserIndex)
+    
+        'Chequeamos que tenga la energía necesaria para atacar
+        If .Stats.MinSta < RequiredStamina Then
+            Call WriteConsoleMsg(UserIndex, "No tenés suficiente energía para luchar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -1265,7 +1264,7 @@ On Error GoTo ErrHandler
             Exit Sub
         ' Ataca al aire
         Else
-            Call QuitarSta(UserIndex, RandomNumber(1, 10))
+            Call QuitarSta(UserIndex, RequiredStamina)
         End If
         
         'Send animation
@@ -1414,8 +1413,8 @@ On Error GoTo ErrHandler
            Exit Function
         End If
         
-        ' Quito stamina
-        Call QuitarSta(AtacanteIndex, RandomNumber(1, 10))
+        ' Substract the stamina required for attacking
+        Call QuitarSta(AtacanteIndex, GetStaminaRequiredToAttack(AtacanteIndex))
         
         Call UsuarioAtacadoPorUsuario(AtacanteIndex, VictimaIndex)
         
@@ -2621,18 +2620,17 @@ On Error GoTo ErrHandler
             Call Desequipar(UserIndex, MunicionSlot, True)
             Exit Sub
         End If
+        
+        Dim RequiredStamina As Integer
+        RequiredStamina = GetStaminaRequiredToAttack(UserIndex)
     
-        'Quitamos stamina
-        If .Stats.MinSta >= 10 Then
-            Call QuitarSta(UserIndex, RandomNumber(1, 10))
-        Else
-            If .Genero = eGenero.Hombre Then
-                Call WriteConsoleMsg(UserIndex, "Estás muy cansado para luchar.", FontTypeNames.FONTTYPE_INFO)
-            Else
-                Call WriteConsoleMsg(UserIndex, "Estás muy cansada para luchar.", FontTypeNames.FONTTYPE_INFO)
-            End If
+        ' Substract the stamina required for attacking
+        If .Stats.MinSta < RequiredStamina Then
+            Call WriteConsoleMsg(UserIndex, "No tenés suficiente energía para luchar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
+        
+        Call QuitarSta(UserIndex, RequiredStamina)
         
         ' Saling?
         If .flags.Navegando = 1 Then
@@ -2740,3 +2738,13 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCharacterSwing de SistemaCombate.bas")
 End Sub
+
+Public Function GetStaminaRequiredToAttack(ByVal UserIndex As Integer) As Integer
+    ' Consumes energy based on the weapon stamina requirement.
+    If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
+        GetStaminaRequiredToAttack = ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).RequiredStamina
+    Else
+        ' Melee attacks require 2 stamina points.
+        GetStaminaRequiredToAttack = 2
+    End If
+End Function

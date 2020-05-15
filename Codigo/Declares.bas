@@ -1213,6 +1213,7 @@ Public Type ObjData
     CampfireObj As Integer ' Object to be used when spawning a new campfire.
     
     MaxDistanceFromTarget As Byte
+    RequiredStamina As Integer
 
 End Type
 
