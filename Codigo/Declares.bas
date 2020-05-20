@@ -988,8 +988,8 @@ Private Type tTriggerData
     CanDisarm As Byte ' Can be Disarm?
     CanTake As Byte ' Can be taken in order to use it again.
     
-    AffectNpc As Byte
-    AffectUser As Byte
+    AffectNpc As Boolean
+    AffectUser As Boolean
     
     ActivationMessage As String
     
@@ -1223,6 +1223,7 @@ Public Type Obj
     
     PendingQty As Long 'Pending qty, decreased when workers use the resource
     Resources() As tResource 'Resources that can be extracted from this object
+    ActivatedByUser As Integer 'Hunter who active
 End Type
 
 '''''''
@@ -2034,6 +2035,8 @@ Public Type User
     
     Mensajes() As tUserMensaje
     UltimoMensaje As Byte
+    
+    InstanceId As Long 'unique identifier for user
 End Type
 
 
@@ -2117,6 +2120,8 @@ Public Type NPCFlags
     Snd1 As Integer
     Snd2 As Integer
     Snd3 As Integer
+    
+    isAffectedByDOT As Boolean
 End Type
 
 Public Type tCriaturasEntrenador
@@ -2256,6 +2261,8 @@ Public Type npc
     level As Byte
     OffsetReducedExp As Byte
     OffsetModificator As Single
+    
+    InstanceId As Long 'unique identifier for npc
 End Type
 
 '**********************************************************
@@ -3105,7 +3112,10 @@ End Type
 
 Public ServerConfiguration As ServerConfigurationType
 
-
+Public Enum eTypeTarget
+    isUser = 1
+    isNpc
+End Enum
 
 '''' QPT
 

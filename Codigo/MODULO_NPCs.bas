@@ -135,6 +135,11 @@ On Error GoTo ErrHandler
       
     'Invocacion e invocador
     With Npclist(NpcIndex)
+    
+        If .flags.isAffectedByDOT Then
+            Call SendDamageOverTimeRemoveMessage(eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId)
+        End If
+        
         If .flags.Invocador > 0 Then
             For I = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
                 If Npclist(.flags.Invocador).flags.Invocacion(I) = NpcIndex Then
@@ -371,6 +376,7 @@ On Error GoTo ErrHandler
         .Snd2 = 0
         .Snd3 = 0
         .TierraInvalida = 0
+        .isAffectedByDOT = False
     End With
   
   Exit Sub
@@ -939,6 +945,8 @@ On Error GoTo ErrHandler
     Else
         Call AgregarNpc(NpcIndex)
     End If
+  
+    Npclist(NpcIndex).InstanceId = GetTickCount()
   
   Exit Sub
   

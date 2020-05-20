@@ -451,6 +451,7 @@ On Error GoTo ErrHandler
         
         Obj.ObjIndex = ObjData(ObjIndex).TrapActivatedObject
         Obj.Amount = 1
+        Obj.ActivatedByUser = UserList(UserIndex).ID
         
         ' Create the trigger item in the same position
         Call MakeObj(Obj, Map, X, Y)

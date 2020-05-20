@@ -61,7 +61,7 @@ On Error GoTo ErrHandler
        
             Call Buffer.ReadByte
             
-            Call DamageOverTimeTick(Buffer.ReadLong(), Buffer.ReadInteger(), Buffer.ReadInteger())
+            Call DamageOverTimeTick(Buffer.ReadByte, Buffer.ReadLong(), Buffer.ReadLong(), Buffer.ReadByte, Buffer.ReadLong(), Buffer.ReadLong(), Buffer.ReadInteger(), Buffer.ReadBoolean())
         Case eStateServerResponseCodes.RESOURCE_RESPAWN 'Resource respawn
             Call Buffer.ReadByte
 

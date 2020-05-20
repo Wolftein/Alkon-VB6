@@ -1305,8 +1305,8 @@ On Error GoTo ErrHandler
                         .CanDetect = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDetect")))
                         .CanDisarm = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDisarm")))
                         .CanTake = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerCanTake")))
-                        .AffectNpc = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerAffectNpc")))
-                        .AffectUser = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerAffectUser")))
+                        .AffectNpc = CBool(Val(Leer.GetValue("OBJ" & Object, "TriggerAffectNpc")))
+                        .AffectUser = CBool(Val(Leer.GetValue("OBJ" & Object, "TriggerAffectUser")))
                         
                         .ActivationMessage = Leer.GetValue("OBJ" & Object, "TriggerMessage")
                         

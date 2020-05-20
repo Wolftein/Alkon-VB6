@@ -69,15 +69,24 @@ ErrHandler:
     Call LogError("Error en IsStateServerOnline. Error: : " & Err.Number & ": " & Err.Description)
 End Function
 
-Public Sub SendDamageOverTimeMessage(ByVal IdUser As Long, ByVal UserIndex As Integer, ByRef UserName As String, ByVal TickCount As Integer, _
-                                    ByVal TickInterval As Integer, ByVal SpellNumber As Integer)
+Public Sub SendDamageOverTimeMessage(ByVal OriginType As eTypeTarget, ByVal OriginId As Long, ByVal OriginInstanceId As Long, ByRef OriginName As String, _
+                                     ByVal TargetType As eTypeTarget, ByVal TargetId As Long, ByVal TargetInstanceId As Long, ByRef TargetName As String, _
+                                     ByVal TickCount As Integer, ByVal TickInterval As Integer, ByVal SpellNumber As Integer)
     On Error GoTo ErrHandler:
 
     
-    Call outboundByteQueue.WriteByte(1) ' Packet ID: 0=CAMPFIRE
-    Call outboundByteQueue.WriteLong(IdUser)
-    Call outboundByteQueue.WriteInteger(UserIndex)
-    Call outboundByteQueue.WriteASCIIString(UserName)
+    Call outboundByteQueue.WriteByte(eStateServerRequestCodes.DOT_ADD) ' Packet ID: 0=CAMPFIRE
+    'origin dot
+    Call outboundByteQueue.WriteByte(OriginType)
+    Call outboundByteQueue.WriteLong(OriginId)
+    Call outboundByteQueue.WriteLong(OriginInstanceId)
+    Call outboundByteQueue.WriteASCIIString(OriginName)
+    'target dot
+    Call outboundByteQueue.WriteByte(TargetType)
+    Call outboundByteQueue.WriteLong(TargetId)
+    Call outboundByteQueue.WriteLong(TargetInstanceId)
+    Call outboundByteQueue.WriteASCIIString(TargetName)
+    'spell info
     Call outboundByteQueue.WriteInteger(TickCount)
     Call outboundByteQueue.WriteInteger(TickInterval)
     Call outboundByteQueue.WriteInteger(SpellNumber)
@@ -86,20 +95,21 @@ Public Sub SendDamageOverTimeMessage(ByVal IdUser As Long, ByVal UserIndex As In
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en SendDamageOverTimeMessage. User / Spell:( " & UserName & " / " & SpellNumber & "). Error: : " & Err.Number & ": " & Err.Description)
+    Call LogError("Error en SendDamageOverTimeMessage. User / Spell:( " & TargetName & " / " & SpellNumber & "). Error: : " & Err.Number & ": " & Err.Description)
 End Sub
 
-Public Sub SendDamageOverTimeRemoveMessage(ByVal IdUser As Long)
+Public Sub SendDamageOverTimeRemoveMessage(ByVal TargetType As eTypeTarget, ByVal TargetId As Long, ByVal TargetInstanceId As Long)
     On Error GoTo ErrHandler:
     
     Call outboundByteQueue.WriteByte(eStateServerRequestCodes.DOT_REMOVE)
-    Call outboundByteQueue.WriteLong(IdUser)
-       
+    Call outboundByteQueue.WriteByte(TargetType)
+    Call outboundByteQueue.WriteLong(TargetId)
+    Call outboundByteQueue.WriteLong(TargetInstanceId)
     Call SendStateServerData(outboundByteQueue)
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en SendDamageOverTimeRemoveMessage. IdUSer: " & IdUser & "). Error: : " & Err.Number & ": " & Err.Description)
+    Call LogError("Error en SendDamageOverTimeRemoveMessage. IdUSer: " & TargetId & "). Error: : " & Err.Number & ": " & Err.Description)
 End Sub
 
 Public Function SendAddCampfire(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal duration As Long)
@@ -119,27 +129,21 @@ ErrHandler:
 End Function
 
 
-Public Sub DamageOverTimeTick(ByVal userID As Long, ByVal UserIndex As Integer, ByVal SpellNumber As Integer)
-    On Error GoTo ErrHandler:
+Public Sub DamageOverTimeTick(ByVal OriginType As eTypeTarget, ByVal OriginId As Long, ByVal OriginInstanceId As Long, ByVal TargetType As eTypeTarget, ByVal TargetId As Long, ByVal TargetInstanceId As Long, ByVal SpellNumber As Integer, ByVal isLastTick As Boolean)
+On Error GoTo ErrHandler:
     
     ' TODO: Check if user index passed is online. If not, then send a message to the state server
     ' to stop the DoT effect.
-    If UserList(UserIndex).ID <> userID Then
-        Exit Sub
-    End If
     
-    If UserList(UserIndex).Stats.MinHp <= 0 Then
-        Call SendDamageOverTimeRemoveMessage(userID)
-        Exit Sub
+    If TargetType = eTypeTarget.isUser Then
+        Call TickUser(TargetId, GetUserIndexFromUserId(TargetId), SpellNumber)
+    Else
+        If Npclist(TargetId).InstanceId <> TargetInstanceId Then
+            Call SendDamageOverTimeRemoveMessage(TargetType, TargetId, TargetInstanceId)
+        Else
+            Call TickNpc(TargetId, GetUserIndexFromUserId(OriginId), SpellNumber, isLastTick)
+        End If
     End If
-
-    With Hechizos(SpellNumber)
-        Call CancelExit(UserIndex)
-        ' Sound & fx
-        Call modTriggers.SendSpellEffects(UserIndex, 0, .WAV, .FXgrh, .Loops, 0, 0)
-        ' Cast and damage user.
-        Call CastSpellUser(UserIndex, SpellNumber, 0, 10, 15, False)
-    End With
 
     Exit Sub
             
@@ -312,3 +316,54 @@ Private Function RemoveItemFromArray(ByVal indexToRemove As Integer, intSrc() As
   'return the result
   RemoveItemFromArray = intDest
 End Function
+
+Public Sub TickNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer, ByVal isLastTick as Boolean)
+On Error GoTo ErrHandler:
+        
+
+    Npclist(NpcIndex).flags.isAffectedByDOT = Not isLastTick
+
+    If Npclist(NpcIndex).Stats.MinHp <= 0 Then
+        Call SendDamageOverTimeRemoveMessage(eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId)
+        Exit Sub
+    End If
+    
+    With Hechizos(SpellNumber)
+        ' Sound & fx
+        Call modTriggers.SendSpellEffects(0, NpcIndex, .WAV, .FXgrh, .Loops, 0, 0)
+        ' Cast and damage Npc.
+        Call modTriggers.CastSpellNpc(NpcIndex, SpellNumber, 0, 10, 15, False, UserIndex)
+
+    End With
+
+ErrHandler:
+    Call LogError("Error en TickNpc. Error: : " & Err.Number & ": " & Err.Description)
+End Sub
+
+Public Sub TickUser(ByVal userID As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer)
+On Error GoTo ErrHandler:
+    
+    With Hechizos(SpellNumber)
+        If UserList(UserIndex).ID <> userID Then
+            Exit Sub
+        End If
+        
+        If UserList(UserIndex).Stats.MinHp <= 0 Then
+            Call SendDamageOverTimeRemoveMessage(eTypeTarget.isUser, UserId, UserList(UserIndex).InstanceId)
+            Exit Sub
+        End If
+        
+        Call CancelExit(UserIndex)
+        ' Sound & fx
+        Call modTriggers.SendSpellEffects(UserIndex, 0, .WAV, .FXgrh, .Loops, 0, 0)
+        ' Cast and damage user.
+        Call CastSpellUser(UserIndex, SpellNumber, 0, 10, 15, False)
+    End With
+
+ErrHandler:
+    Call LogError("Error en TickNpc. Error: : " & Err.Number & ": " & Err.Description)
+End Sub
+
+
+ 
+            

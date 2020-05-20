@@ -923,3 +923,23 @@ On Error GoTo ErrHandler
 ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function IsAccountOn del Módulo modAmigos")
 End Function
+
+
+Public Function GetUserIndexFromUserId(ByVal UserId As Long) As Integer
+On Error GoTo ErrHandler
+    Dim i As Integer
+    
+    For i = 1 To LastUser
+        If UserList(i).flags.ForeverAlone = 0 Then
+            If UserList(i).ID = UserId Then
+                GetUserIndexFromUserId = i
+                Exit Function
+            End If
+        End If
+    Next i
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromUserId del Módulo modAmigos")
+End Function

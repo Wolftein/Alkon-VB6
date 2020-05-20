@@ -1275,6 +1275,8 @@ With UserList(UserIndex)
     
     Call SaveUserConnectEventDB(.Name, .ID, "Ha entrado al juego.", .IP)
     
+    .InstanceId = GetTickCount()
+    
     ConnectUser = True
     
 End With
@@ -1903,7 +1905,7 @@ With UserList(UserIndex)
     End If
     
     ' Remove the DamageOverTime effect from the state server.
-    Call SendDamageOverTimeRemoveMessage(UserList(UserIndex).ID)
+    Call SendDamageOverTimeRemoveMessage(eTypeTarget.isUser, UserList(UserIndex).ID, UserList(UserIndex).InstanceId)
     
     .StringPacketBuffer = vbNullString
     

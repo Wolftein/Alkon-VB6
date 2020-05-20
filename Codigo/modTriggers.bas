@@ -48,7 +48,10 @@ On Error GoTo ErrHandler
     
     ' Pos has trigger Item?
     Dim ObjIndex As Integer
+    Dim TrapActivedBy As Long
+    Dim OriginIndex As Integer
     ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
+    TrapActivedBy = MapData(Map, X, Y).ObjInfo.ActivatedByUser
     
     ' Check if the object configured is a valid obj index
     If ObjIndex < 1 Or ObjIndex > NumObjDatas Then Exit Sub
@@ -56,16 +59,17 @@ On Error GoTo ErrHandler
     ' Check if the object type is a trigger or a trap ('cause both can be activated as traps).
     If ObjData(ObjIndex).OBJType <> eOBJType.otTrigger And ObjData(ObjIndex).OBJType <> eOBJType.otTrampa Then Exit Sub
          
+    OriginIndex = GetUserIndexFromUserId(TrapActivedBy)
+         
     With ObjData(ObjIndex).Trigger
-        
         ' Affects npc?
         If NpcIndex <> 0 Then
-            If .AffectNpc = 0 Then Exit Sub
+            If .AffectNpc = False Then Exit Sub
         
         ' Special user message?
         Else
             ' Affects users?
-            If .AffectUser = 0 Then Exit Sub
+            If .AffectUser = False Then Exit Sub
             
             If LenB(.ActivationMessage) <> 0 Then
                 Call WriteConsoleMsg(UserIndex, .ActivationMessage, FontTypeNames.FONTTYPE_VENENO)
@@ -91,7 +95,7 @@ On Error GoTo ErrHandler
                         If UserIndex <> 0 Then
                             Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died)
                         Else
-                            Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died)
+                            Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
                         End If
                     End If
                     
@@ -105,15 +109,29 @@ On Error GoTo ErrHandler
                     tmpPos.Y = Y
                     Call SpawnNpc(.InvokeNpcIndex, tmpPos, True, False)
                 End If
-                
-                ' Damage over time
-                If Not UserList(UserIndex).flags.Muerto And .DamageOverTime.IsDot Then
-                
-                    ' If the tick count or tick interval is 0 or less, exit
-                    If Hechizos(.index).DamageOverTime.TickCount <= 0 Or Hechizos(.index).DamageOverTime.TickInterval <= 0 Then Exit Sub
+                If UserIndex <> 0 Then
+                    ' Damage over time
+                    If Not UserList(UserIndex).flags.Muerto And .DamageOverTime.IsDot Then
                     
-                    ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
-                    Call SendDamageOverTimeMessage(UserList(UserIndex).ID, UserIndex, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
+                        ' If the tick count or tick interval is 0 or less, exit
+                        If Hechizos(.index).DamageOverTime.TickCount <= 0 Or Hechizos(.index).DamageOverTime.TickInterval <= 0 Then Exit Sub
+                        
+                        ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
+                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, UserList(OriginIndex).InstanceId, UserList(OriginIndex).Name, eTypeTarget.isUser, UserList(UserIndex).ID, UserList(UserIndex).InstanceId, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
+                    End If
+                Else
+                    ' Damage over time Npc
+                    If Npclist(NpcIndex).flags.NPCActive And .DamageOverTime.IsDot Then
+                    
+                        ' If the tick count or tick interval is 0 or less, exit
+                        If Hechizos(.index).DamageOverTime.TickCount <= 0 Or Hechizos(.index).DamageOverTime.TickInterval <= 0 Then Exit Sub
+                        
+                        ' marks the npc that it has an active dot to remove it from the stateServer at the time of its death
+                        Npclist(NpcIndex).flags.isAffectedByDOT = True
+                            
+                        ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
+                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, UserList(OriginIndex).InstanceId, UserList(OriginIndex).Name, eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId, Npclist(NpcIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
+                    End If
                 End If
                 
             End With
@@ -141,9 +159,9 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckTriggerActivation de modTriggers.bas")
 End Sub
 
-Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
+Public Sub CastSpellNpc(ByVal NpcIndex As Integer, _
     ByVal SpellIndex As Integer, ByVal SpellInterval As Long, _
-    ByVal MinHit As Integer, ByVal MaxHit As Integer, ByRef NpcDied As Boolean)
+    ByVal MinHit As Integer, ByVal MaxHit As Integer, ByRef NpcDied As Boolean, ByVal UserIndex As Integer)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 20/10/2012
@@ -153,6 +171,7 @@ On Error GoTo ErrHandler
   
     
     Dim Danio As Integer
+    Dim Accion As String
     
     With Npclist(NpcIndex)
     
@@ -161,23 +180,27 @@ On Error GoTo ErrHandler
         ' Spell deals damage??
         If Hechizos(SpellIndex).SubeHP = 2 Then
             
-            Danio = RandomNumber(MinHit, MaxHit)
+            Danio = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
             
             ' Deal damage
             .Stats.MinHp = .Stats.MinHp - Danio
             
+            Accion = "quitado"
+            
             ' Muere?
-            If .Stats.MinHp < 1 Then .Stats.MinHp = 0
+            If .Stats.MinHp < 1 Then
+                .Stats.MinHp = 0
             
-            ' Pet?
-            If .MaestroUser > 0 Then
-                Call MuereNpc(NpcIndex, .MaestroUser)
-            Else
-                Call MuereNpc(NpcIndex, 0)
+                ' Pet?
+                If .MaestroUser > 0 Then
+                    Call MuereNpc(NpcIndex, .MaestroUser)
+                Else
+                    Call MuereNpc(NpcIndex, 0)
+                End If
+                
+                NpcDied = True
+                
             End If
-            
-            NpcDied = True
-            
         ' Spell recovers health??
         ElseIf Hechizos(SpellIndex).SubeHP = 1 Then
             
@@ -189,7 +212,7 @@ On Error GoTo ErrHandler
             If .Stats.MinHp > .Stats.MaxHp Then
                 .Stats.MinHp = .Stats.MaxHp
             End If
-
+            Accion = "restaurado"
         End If
         
         ' Spell Adds/Removes poison?
@@ -229,8 +252,9 @@ On Error GoTo ErrHandler
         End If
     
     End With
-
-  
+    
+    Call WriteConsoleMsg(UserIndex, "Has " & Accion & " " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
   Exit Sub
   
 ErrHandler:
