@@ -1265,16 +1265,13 @@ error:
 End Sub
 
 Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: 18/11/2009
-'18/11/2009: ZaMa - Optimizacion de codigo.
-'***************************************************
 On Error GoTo ErrHandler
   
-    
     Dim HechizoCasteado As Boolean
     Dim ManaRequerida As Integer
+    
+    ' Energy should be substracted even if the target was not hit
+    Call SubstractStamina(UserIndex, Hechizos(SpellIndex).StaRequerido, False)
     
     Select Case Hechizos(SpellIndex).Tipo
         Case TipoHechizo.uInvocacion
@@ -1334,15 +1331,12 @@ On Error GoTo ErrHandler
             ' Quito la mana requerida
             .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
             If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
-            
-            ' Quito la estamina requerida
-            .Stats.MinSta = .Stats.MinSta - Hechizos(SpellIndex).StaRequerido
-            If .Stats.MinSta < 0 Then .Stats.MinSta = 0
-            
-            ' Update user stats
-            Call WriteUpdateUserStats(UserIndex)
+                        
         End With
     End If
+    
+    ' Update user stats
+    Call WriteUpdateUserStats(UserIndex)
     
   
   Exit Sub
@@ -1362,60 +1356,55 @@ Sub HandleHechizoUsuario(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
 On Error GoTo Err:
     Dim HechizoCasteado As Boolean
     Dim ManaRequerida As Integer
-    
-    Dim line As Integer
-    line = 0
-    
-    Select Case Hechizos(SpellIndex).Tipo
-        Case TipoHechizo.uEstado
-            ' Afectan estados (por ejem : Envenenamiento)
-            line = 1
-            Call HechizoEstadoUsuario(UserIndex, HechizoCasteado)
-            line = 2
         
-        Case TipoHechizo.uPropiedades
-            ' Afectan HP,MANA,STAMINA,ETC
-            line = 3
-            HechizoCasteado = HechizoPropUsuario(UserIndex)
-            line = 4
-        Case TipoHechizo.uInvocacion
-            If Hechizos(SpellIndex).Revivir = Pet Then
-                HechizoCasteado = RevivePet(UserIndex)
-            End If
-    End Select
-    line = 5
-    If HechizoCasteado Then
-        With UserList(UserIndex)
-            line = 10
+    ' Energy should be substracted even if the target was not hit
+    Call SubstractStamina(UserIndex, Hechizos(SpellIndex).StaRequerido, False)
+
+    With UserList(UserIndex)
+           
+        ' If we coudln't cast because of a validation issue, then we send send the update of the Stats
+        ' to the client and exit, because we substracted energy at the start of the method.
+        If Not HandleHechizoUsuarioValidate(UserIndex) Then
+            Call WriteUpdateUserStats(UserIndex)
+            Exit Sub
+        End If
+        
+        Select Case Hechizos(SpellIndex).Tipo
+            Case TipoHechizo.uEstado
+                ' Afectan estados (por ejem : Envenenamiento)
+                Call HechizoEstadoUsuario(UserIndex, HechizoCasteado)
+            
+            Case TipoHechizo.uPropiedades
+                ' Afectan HP,MANA,STAMINA,ETC
+                HechizoCasteado = HechizoPropUsuario(UserIndex)
+            Case TipoHechizo.uInvocacion
+                If Hechizos(SpellIndex).Revivir = Pet Then
+                    HechizoCasteado = RevivePet(UserIndex)
+                End If
+        End Select
+
+        If HechizoCasteado Then
             Call SubirSkill(UserIndex, eSkill.Magia, True)
-            line = 11
             ' 53 = Full attributes
             If SpellIndex <> 53 Then
-            
-
                 ManaRequerida = Hechizos(SpellIndex).ManaRequerido
                 
-                line = 20
                 ' Bonificaciones para druida
                 If .clase = eClass.Druid Then
                     ' Solo con flauta magica
-                    line = 30
                     If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                         If Hechizos(SpellIndex).Mimetiza = 1 Then
-                            line = 40
                             ' 50% menos de mana para mimetismo
                             ManaRequerida = ManaRequerida * 0.5
-                            line = 42
                         ElseIf SpellIndex <> ConstantesHechizos.Apocalipsis Then
                             ' 10% menos de mana para todo menos apoca y descarga
-                            line = 43
                             ManaRequerida = ManaRequerida * 0.9
-                            line = 44
+
                         End If
                     End If
-                    line = 31
+
                 End If
-                line = 21
+
             Else
                 ' Requires 50% of the maximum manna.
                 ManaRequerida = FullAttributesRequiredManna(UserIndex)
@@ -1424,30 +1413,26 @@ On Error GoTo Err:
             If Hechizos(SpellIndex).RequireFullMana = 1 Then
                 ManaRequerida = .Stats.MaxMan
             End If
-            line = 12
+
             ' Quito la mana requerida
             .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
             If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
             
-            line = 13
-            ' Quito la estamina requerida
-            .Stats.MinSta = .Stats.MinSta - Hechizos(SpellIndex).StaRequerido
-            If .Stats.MinSta < 0 Then .Stats.MinSta = 0
-            line = 14
-            ' Update user stats
-            Call WriteUpdateUserStats(UserIndex)
-            line = 15
+            ' Update the stats of the target
             Call WriteUpdateUserStats(.flags.TargetUser)
-            line = 16
             .flags.TargetUser = 0
-        End With
-    End If
-
+        End If
+        
+        ' Update the stats of the caster.
+        Call WriteUpdateUserStats(UserIndex)
+        
+    End With
+    
     Exit Sub
 Err:
     Call LogError("Error en HandleHechizoUsuario. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
-        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetUser: " & UserList(UserList(UserIndex).flags.TargetUser).Name & "(" & UserList(UserIndex).flags.TargetUser & ") Line: " & line & ".")
+        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetUser: " & UserList(UserList(UserIndex).flags.TargetUser).Name & "(" & UserList(UserIndex).flags.TargetUser & ")")
 End Sub
 
 Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
@@ -1464,6 +1449,16 @@ On Error GoTo ErrHandler
     Dim HechizoCasteado As Boolean
     Dim ManaRequerida As Long
     
+    ' Energy should be substracted even if the target was not hit
+    Call SubstractStamina(UserIndex, Hechizos(HechizoIndex).StaRequerido, False)
+    
+    ' If we coudln't cast because of a validation issue, then we send send the update of the Stats
+    ' to the client and exit, because we substracted energy at the start of the method.
+    If Not HandleHechizoNpcValidate(UserIndex) Then
+        Call WriteUpdateUserStats(UserIndex)
+        Exit Sub
+    End If
+
     With UserList(UserIndex)
         Select Case Hechizos(HechizoIndex).Tipo
             Case TipoHechizo.uEstado
@@ -1474,7 +1469,6 @@ On Error GoTo ErrHandler
                 ' Afectan HP,MANA,STAMINA,ETC
                 Call HechizoPropNPC(HechizoIndex, .flags.TargetNPC, UserIndex, HechizoCasteado)
         End Select
-        
         
         If HechizoCasteado Then
             Call SubirSkill(UserIndex, eSkill.Magia, True)
@@ -1508,15 +1502,11 @@ On Error GoTo ErrHandler
             ' Quito la mana requerida
             .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
             If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
-            
-            ' Quito la estamina requerida
-            .Stats.MinSta = .Stats.MinSta - Hechizos(HechizoIndex).StaRequerido
-            If .Stats.MinSta < 0 Then .Stats.MinSta = 0
-            
-            ' Update user stats
-            Call WriteUpdateUserStats(UserIndex)
-            .flags.TargetNPC = 0
         End If
+        
+        ' Update user stats
+        Call WriteUpdateUserStats(UserIndex)
+        .flags.TargetNPC = 0
     End With
   
   Exit Sub
@@ -1525,7 +1515,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoNPC de modHechizos.bas")
 End Sub
 
-Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
+Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Lex
 'Last Modification: 25/08/2012
@@ -1535,9 +1525,20 @@ On Error GoTo ErrHandler
     Dim HechizoCasteado As Boolean
     Dim ManaRequerida As Long
     
+    ' Energy should be substracted even if the target was not hit
+    Call SubstractStamina(UserIndex, Hechizos(HechizoIndex).StaRequerido, False)
+    
     With UserList(UserIndex)
-        Call HechizoEstadoObj(.flags.TargetObj, HechizoIndex, HechizoCasteado, UserIndex)
         
+        ' If we coudln't cast because of a validation issue, then we send send the update of the Stats
+        ' to the client and exit, because we substracted energy at the start of the method.
+        If Not HandleHechizoObjValidate(UserIndex, X, Y) Then
+            Call WriteUpdateUserStats(UserIndex)
+            Exit Sub
+        End If
+
+        Call HechizoEstadoObj(.flags.TargetObj, HechizoIndex, HechizoCasteado, UserIndex)
+            
         If HechizoCasteado Then
             Call SubirSkill(UserIndex, eSkill.Magia, True)
             
@@ -1567,16 +1568,13 @@ On Error GoTo ErrHandler
             ' Quito la mana requerida
             .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
             If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
-            
-            ' Quito la estamina requerida
-            .Stats.MinSta = .Stats.MinSta - Hechizos(HechizoIndex).StaRequerido
-            If .Stats.MinSta < 0 Then .Stats.MinSta = 0
-            
-            ' Update user stats
-            Call WriteUpdateUserStats(UserIndex)
+                       
             .flags.TargetNPC = 0
         End If
     End With
+    
+    ' Update user stats
+    Call WriteUpdateUserStats(UserIndex)
   
   Exit Sub
   
@@ -1584,6 +1582,63 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoObj de modHechizos.bas")
 End Sub
 
+Public Function HandleHechizoNpcValidate(ByVal UserIndex As Integer) As Boolean
+    
+    With UserList(UserIndex)
+        If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
+            Exit Function
+        End If
+        
+        If .flags.TargetNPC = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Este hechizo sólo afecta a los npcs.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Function
+        End If
+    End With
+    
+    HandleHechizoNpcValidate = True
+    
+End Function
+
+Public Function HandleHechizoUsuarioValidate(ByVal UserIndex As Integer) As Boolean
+    With UserList(UserIndex)
+        If .flags.TargetUser <= 0 Then
+            Call WriteConsoleMsg(UserIndex, "Este hechizo actúa sólo sobre usuarios.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Function
+        End If
+            
+        If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
+            Exit Function
+        End If
+    End With
+    
+    HandleHechizoUsuarioValidate = True
+
+End Function
+
+Public Function HandleHechizoObjValidate(ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
+    With UserList(UserIndex)
+        ' This only works on objects
+        If .flags.TargetObj = 0 Then
+            Exit Function
+        End If
+    
+        ' Validation: Out of range
+        If Abs(Y - .Pos.Y) > RANGO_VISION_Y Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
+            Exit Function
+        End If
+        
+        ' The spell only works with Trees
+        If (ObjData(.flags.TargetObj).OBJType <> otArboles) And (ObjData(.flags.TargetObj).OBJType <> otArbolElfico) Then
+            Exit Function
+        End If
+    End With
+    
+    HandleHechizoObjValidate = True
+End Function
+  
 
 Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
@@ -1597,84 +1652,34 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 On Error GoTo ErrHandler
 
 With UserList(UserIndex)
-    Dim I As Integer
-    
-    I = 0
     If PuedeLanzar(UserIndex, SpellIndex) Then
-        I = 1
+            
         Select Case Hechizos(SpellIndex).Target
             Case TargetType.uUsuarios
-                If .flags.TargetUser > 0 Then
-                    I = 2
-                    ' Pet-revival spell only applicable to myself.
-                    
-                    If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        Call HandleHechizoUsuario(UserIndex, SpellIndex)
-                        I = 3
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-                        I = 5
-                    End If
-                    I = 4
-                Else
-                    Call WriteConsoleMsg(UserIndex, "Este hechizo actúa sólo sobre usuarios.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-                End If
-            
+                Call HandleHechizoUsuario(UserIndex, SpellIndex)
+        
             Case TargetType.uNPC
-                I = 10
-                If .flags.TargetNPC > 0 Then
-                    If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        I = 11
-                        Call HandleHechizoNPC(UserIndex, SpellIndex)
-                        I = 12
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-                    End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, "Este hechizo sólo afecta a los npcs.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-                End If
-            
+                Call HandleHechizoNPC(UserIndex, SpellIndex)
+                            
             Case TargetType.uUsuariosYnpc
-                I = 20
                 If .flags.TargetUser > 0 Then
-                    I = 21
-                    If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        I = 22
-                        Call HandleHechizoUsuario(UserIndex, SpellIndex)
-                        I = 23
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-                    End If
+                    Call HandleHechizoUsuario(UserIndex, SpellIndex)
                 ElseIf .flags.TargetNPC > 0 Then
-                    I = 30
-                    If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        I = 31
-                        Call HandleHechizoNPC(UserIndex, SpellIndex)
-                        I = 32
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-                    End If
+                    Call HandleHechizoNPC(UserIndex, SpellIndex)
+
                 ElseIf .flags.TargetObj > 0 Then
-                    I = 40
-                    If (ObjData(.flags.TargetObj).OBJType = otArboles) Or (ObjData(.flags.TargetObj).OBJType = otArbolElfico) Then
-                        I = 41
-                        If Abs(Y - .Pos.Y) <= RANGO_VISION_Y Then
-                            I = 42
-                            Call HandleHechizoObj(UserIndex, SpellIndex)
-                            I = 43
-                        Else
-                            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-                        End If
-                    End If
+                    Call HandleHechizoObj(UserIndex, SpellIndex, X, Y)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "Target inválido.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                    'Substract energy anyways because no valid target was found
+                    Call SubstractStamina(UserIndex, Hechizos(SpellIndex).StaRequerido, True)
+                    Call WriteConsoleMsg(UserIndex, "Tu hechizo no tuvo efecto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 End If
             
             Case TargetType.uTerreno
-                I = 50
                 Call HandleHechizoTerreno(UserIndex, SpellIndex)
-                I = 51
+
         End Select
+
         
     End If
 
@@ -1686,7 +1691,7 @@ Exit Sub
 ErrHandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
-        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & I & ".")
+        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target)
     
 End Sub
 
@@ -3656,3 +3661,19 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PetInvocationRequiredManna de modHechizos.bas")
 End Function
+
+Private Sub SubstractStamina(ByVal UserIndex As Integer, ByVal QtyToSubstract As Integer, ByVal WriteTobuffer As Boolean)
+
+    With UserList(UserIndex)
+    
+        If .Stats.MinSta < QtyToSubstract Then
+            .Stats.MinSta = 0
+        Else
+            .Stats.MinSta = .Stats.MinSta - QtyToSubstract
+        End If
+        
+        ' Update the stats of the caster.
+        If WriteTobuffer Then Call WriteUpdateUserStats(UserIndex)
+        
+    End With
+End Sub
