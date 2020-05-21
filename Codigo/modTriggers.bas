@@ -275,6 +275,9 @@ On Error GoTo ErrHandler
     
     Dim Danio As Integer
     Dim Accion As String
+    Dim ReduceMagicDamage As Integer
+    
+    ReduceMagicDamage = 0
     
     With UserList(UserIndex)
         
@@ -299,28 +302,32 @@ On Error GoTo ErrHandler
                 ' Health (-)
                 ElseIf Hechizos(SpellIndex).SubeHP = 2 Then
                     
-                    If Hechizos(SpellIndex).IgnoreMagicDefense = False Then
-                    
-                        'cascos antimagia
-                        If (.Invent.CascoEqpObjIndex > 0) Then
-                            Danio = Danio - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
-                        End If
-                        
-                        'anillos
-                        If (.Invent.AnilloEqpObjIndex > 0) Then
-                            Danio = Danio - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
-                        End If
-                        
-                        If Danio < 0 Then Danio = 0
-                        
+                    'cascos antimagia
+                    If (.Invent.CascoEqpObjIndex > 0) Then
+                       ReduceMagicDamage = ReduceMagicDamage + RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
                     End If
+                    
+                    'anillos
+                    If (.Invent.AnilloEqpObjIndex > 0) Then
+                        ReduceMagicDamage = ReduceMagicDamage + RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                    End If
+                    
+                    ReduceMagicDamage = Fix(ReduceMagicDamage * (1 - (Hechizos(SpellIndex).IgnoreMagicDefensePerc / 100))
+                    
+                    If ReduceMagicDamage > Danio Then ReduceMagicDamage = Danio 'maximum magic reduction equal to damage
+                    
+                    Danio = Danio - ReduceMagicDamage
+                    
+                    If Danio < 0 Then Danio = 0
+                    
                     
                     .Stats.MinHp = .Stats.MinHp - Danio
                     
                     Accion = "quitado"
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                'Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 Call WriteUpdateHP(UserIndex)
                 

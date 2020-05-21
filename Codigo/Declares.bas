@@ -888,7 +888,7 @@ Public Type tHechizo
     MinLevel As Byte
     
     DamageOverTime As tDamagerOverTimeData
-    IgnoreMagicDefense As Boolean
+    IgnoreMagicDefensePerc As Byte
 End Type
 
 Public Type LevelSkill
