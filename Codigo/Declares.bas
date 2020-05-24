@@ -1127,12 +1127,6 @@ Public Type ObjData
     IndexCerrada As Integer
     IndexCerradaLlave As Integer
     
-    RazaEnana As Byte
-    RazaDrow As Byte
-    RazaElfa As Byte
-    RazaGnoma As Byte
-    RazaHumana As Byte
-    
     Mujer As Byte
     Hombre As Byte
     
@@ -1159,6 +1153,8 @@ Public Type ObjData
     
     'Clases que no tienen permitido usar este obj
     ClaseProhibida(1 To NUMCLASES) As eClass
+    
+    RazaProhibida(1 To NUMRAZAS) As eRaza
     
     Snd1 As Integer
     Snd2 As Integer

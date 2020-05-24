@@ -1333,22 +1333,20 @@ Public Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Intege
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        'Verifica si la raza puede usar la ropa
-        If .raza = eRaza.Humano Or _
-           .raza = eRaza.Elfo Or _
-           .raza = eRaza.Drow Then
-                CheckRazaUsaRopa = (ObjData(ItemIndex).RazaEnana = 0)
-        Else
-                CheckRazaUsaRopa = (ObjData(ItemIndex).RazaEnana = 1)
-        End If
-        
-        'Solo se habilita la ropa exclusiva para Drows por ahora. Pablo (ToxicWaste)
-        If (.raza <> eRaza.Drow) And ObjData(ItemIndex).RazaDrow Then
-            CheckRazaUsaRopa = False
-        End If
-    End With
     
-    If Not CheckRazaUsaRopa Then sMotivo = "Tu raza no puede usar este objeto."
+    
+        If ObjData(ItemIndex).RazaProhibida(1) <> 0 Then
+            Dim I As Integer
+            For I = 1 To NUMRAZAS
+                If ObjData(ItemIndex).RazaProhibida(I) = .raza Then
+                    CheckRazaUsaRopa = False
+                    sMotivo = "Tu raza no puede usar este objeto."
+                    Exit Function
+                End If
+            Next I
+        End If
+        CheckRazaUsaRopa = True
+    End With
     
     Exit Function
     

@@ -1451,12 +1451,6 @@ On Error GoTo ErrHandler
             .MaxDef = Val(Leer.GetValue("OBJ" & Object, "MAXDEF"))
             .def = (.MinDef + .MaxDef) / 2
             
-            .RazaEnana = Val(Leer.GetValue("OBJ" & Object, "RazaEnana"))
-            .RazaDrow = Val(Leer.GetValue("OBJ" & Object, "RazaDrow"))
-            .RazaElfa = Val(Leer.GetValue("OBJ" & Object, "RazaElfa"))
-            .RazaGnoma = Val(Leer.GetValue("OBJ" & Object, "RazaGnoma"))
-            .RazaHumana = Val(Leer.GetValue("OBJ" & Object, "RazaHumana"))
-            
             .Valor = Val(Leer.GetValue("OBJ" & Object, "Valor"))
             
             .Crucial = Val(Leer.GetValue("OBJ" & Object, "Crucial"))
@@ -1490,6 +1484,16 @@ On Error GoTo ErrHandler
                     N = N + 1
                 Loop
                 .ClaseProhibida(I) = IIf(LenB(S) > 0, N, 0)
+            Next I
+            
+            
+            For I = 1 To NUMRAZAS
+                S = UCase$(Leer.GetValue("OBJ" & Object, "RP" & I))
+                N = 1
+                 Do While LenB(S) > 0 And UCase$(ListaRazas(N)) <> S
+                    N = N + 1
+                Loop
+                .RazaProhibida(I) = IIf(LenB(S) > 0, N, 0)
             Next I
             
             .DefensaMagicaMax = Val(Leer.GetValue("OBJ" & Object, "DefensaMagicaMax"))
