@@ -50,6 +50,8 @@ On Error GoTo ErrHandler
     Dim ObjIndex As Integer
     Dim TrapActivedBy As Long
     Dim OriginIndex As Integer
+    Dim UserName As String
+    Dim InstanceId As Long
     ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
     TrapActivedBy = MapData(Map, X, Y).ObjInfo.ActivatedByUser
     
@@ -60,7 +62,17 @@ On Error GoTo ErrHandler
     If ObjData(ObjIndex).OBJType <> eOBJType.otTrigger And ObjData(ObjIndex).OBJType <> eOBJType.otTrampa Then Exit Sub
          
     OriginIndex = GetUserIndexFromUserId(TrapActivedBy)
-         
+    ' Check if origin user is online
+    If OriginIndex > 0 Then
+        UserName = UserList(OriginIndex).Name
+        InstanceId = UserList(OriginIndex).InstanceId
+    Else
+        ' The owner of the trap is disconnected.
+        ' As this should never happen in a happy path, let's destroy the trap and end here.
+        Call EraseObj(MapData(Map, X, Y).ObjInfo.Amount, Map, X, Y)
+        Exit Sub
+    End If
+    
     With ObjData(ObjIndex).Trigger
         ' Affects npc?
         If NpcIndex <> 0 Then
@@ -117,7 +129,7 @@ On Error GoTo ErrHandler
                         If Hechizos(.index).DamageOverTime.TickCount <= 0 Or Hechizos(.index).DamageOverTime.TickInterval <= 0 Then Exit Sub
                         
                         ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
-                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, UserList(OriginIndex).InstanceId, UserList(OriginIndex).Name, eTypeTarget.isUser, UserList(UserIndex).ID, UserList(UserIndex).InstanceId, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
+                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isUser, UserList(UserIndex).ID, UserList(UserIndex).InstanceId, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
                     End If
                 Else
                     ' Damage over time Npc
@@ -130,7 +142,7 @@ On Error GoTo ErrHandler
                         Npclist(NpcIndex).flags.isAffectedByDOT = True
                             
                         ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
-                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, UserList(OriginIndex).InstanceId, UserList(OriginIndex).Name, eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId, Npclist(NpcIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
+                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId, Npclist(NpcIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
                     End If
                 End If
                 
@@ -147,12 +159,7 @@ On Error GoTo ErrHandler
         End If
 
     End With
-    
-    ' Flush user buffer
-    'If FlushAfterCheck Then
-    '    If UserIndex <> 0 Then Call FlushBuffer(UserIndex)
-    'End If
-  
+
   Exit Sub
   
 ErrHandler:
@@ -253,8 +260,10 @@ On Error GoTo ErrHandler
     
     End With
     
-    Call WriteConsoleMsg(UserIndex, "Has " & Accion & " " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                
+    If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
+        Call WriteConsoleMsg(UserIndex, "Has " & Accion & " " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+    End If
+    
   Exit Sub
   
 ErrHandler:
