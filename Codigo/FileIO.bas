@@ -1432,6 +1432,16 @@ On Error GoTo ErrHandler
             End If
             
             .Ropaje = Val(Leer.GetValue("OBJ" & Object, "NumRopaje"))
+            
+            .NumRopajeGenerico = Val(Leer.GetValue("OBJ" & Object, "NumRopajeGenerico"))
+            .NumRopajeMujerAlto = Val(Leer.GetValue("OBJ" & Object, "NumRopajeMujerAlto"))
+            .NumRopajeHombreAlto = Val(Leer.GetValue("OBJ" & Object, "NumRopajeHombreAlto"))
+            .NumRopajeMujerBajo = Val(Leer.GetValue("OBJ" & Object, "NumRopajeMujerBajo"))
+            .NumRopajeHombreBajo = Val(Leer.GetValue("OBJ" & Object, "NumRopajeHombreBajo"))
+            .NumRopajeMujerDrow = Val(Leer.GetValue("OBJ" & Object, "NumRopajeMujerDrow"))
+            .NumRopajeHombreDrow = Val(Leer.GetValue("OBJ" & Object, "NumRopajeHombreDrow"))
+
+            
             .HechizoIndex = Val(Leer.GetValue("OBJ" & Object, "HechizoIndex"))
             
             .LingoteIndex = Val(Leer.GetValue("OBJ" & Object, "LingoteIndex"))

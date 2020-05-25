@@ -1105,6 +1105,14 @@ Public Type ObjData
     
     Ropaje As Integer 'Indice del grafico del ropaje
     
+    NumRopajeGenerico As Integer
+    NumRopajeMujerAlto As Integer
+    NumRopajeHombreAlto As Integer
+    NumRopajeMujerBajo As Integer
+    NumRopajeHombreBajo As Integer
+    NumRopajeMujerDrow As Integer
+    NumRopajeHombreDrow As Integer
+    
     WeaponAnim As Integer ' Apunta a una anim de armas
     WeaponRazaEnanaAnim As Integer
     ShieldAnim As Integer ' Apunta a una anim de escudo

@@ -789,9 +789,9 @@ On Error GoTo ErrHandler
                         .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieAlta)) Then
                         
                         If .flags.Mimetizado Then
-                            .OrigChar.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
+                            .OrigChar.body = GetBodyForUser(UserIndex, .Invent.ArmourEqpObjIndex)
                         Else
-                            .Char.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
+                            .Char.body = GetBodyForUser(UserIndex, .Invent.ArmourEqpObjIndex)
                             
                             With .Char
                                 Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -1167,10 +1167,10 @@ On Error GoTo ErrHandler
                            .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieAlta) Then
                         
                             If .flags.Mimetizado Then
-                                .OrigChar.body = Obj.Ropaje
+                                .OrigChar.body = GetBodyForUser(UserIndex, ObjIndex)
                             Else
                                 If .flags.Navegando = 0 Then
-                                    .Char.body = Obj.Ropaje
+                                    .Char.body = GetBodyForUser(UserIndex, ObjIndex)
                                     Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                                 End If
                             End If
@@ -1187,10 +1187,10 @@ On Error GoTo ErrHandler
                         .Invent.ArmourEqpSlot = Slot
                         
                         If .flags.Mimetizado Then
-                            .OrigChar.body = Obj.Ropaje
+                            .OrigChar.body = GetBodyForUser(UserIndex, ObjIndex)
                         Else
                             If .flags.Navegando = 0 Then
-                                .Char.body = Obj.Ropaje
+                                .Char.body = GetBodyForUser(UserIndex, ObjIndex)
                                 Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                             End If
                         End If
@@ -1322,6 +1322,49 @@ On Error GoTo ErrHandler
 ErrHandler:
     Call LogError("EquiparInvItem Slot:" & Slot & " - Error: " & Err.Number & " - Error Description : " & Err.Description)
 End Sub
+
+Public Function GetBodyForUser(ByVal UserIndex As Integer, ByVal ObjIndex As Integer)
+    On Error GoTo ErrHandler
+    If ObjData(ObjIndex).NumRopajeGenerico = 0 Then
+        With UserList(UserIndex)
+            Select Case .Genero
+                Case eGenero.Hombre
+                    Select Case .raza
+                        Case eRaza.Humano
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreAlto
+                        Case eRaza.Drow
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreDrow
+                        Case eRaza.Elfo
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreAlto
+                        Case eRaza.Gnomo
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreBajo
+                        Case eRaza.Enano
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreBajo
+                    End Select
+                Case eGenero.Mujer
+                    Select Case .raza
+                        Case eRaza.Humano
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerAlto
+                        Case eRaza.Drow
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerDrow
+                        Case eRaza.Elfo
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerAlto
+                        Case eRaza.Gnomo
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerBajo
+                        Case eRaza.Enano
+                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerBajo
+                End Select
+            End Select
+        End With
+    Else
+        GetBodyForUser = ObjData(ObjIndex).NumRopajeGenerico
+    End If
+    
+    Exit Function
+ErrHandler:
+    Call LogError("Error GetBodyForUser ItemIndex:" & ObjIndex & " and UserIndex: " & UserIndex)
+    
+End Function
 
 Public Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Integer, Optional ByRef sMotivo As String) As Boolean
 '***************************************************
