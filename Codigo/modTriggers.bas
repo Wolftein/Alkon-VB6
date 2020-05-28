@@ -202,7 +202,7 @@ On Error GoTo ErrHandler
                 If .MaestroUser > 0 Then
                     Call MuereNpc(NpcIndex, .MaestroUser)
                 Else
-                    Call MuereNpc(NpcIndex, 0)
+                    Call MuereNpc(NpcIndex, UserIndex)
                 End If
                 
                 NpcDied = True

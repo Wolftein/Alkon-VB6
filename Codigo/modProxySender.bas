@@ -336,6 +336,8 @@ On Error GoTo ErrHandler:
 
     End With
 
+    Exit Sub
+
 ErrHandler:
     Call LogError("Error en TickNpc. Error: : " & Err.Number & ": " & Err.Description)
 End Sub
@@ -360,6 +362,8 @@ On Error GoTo ErrHandler:
         Call CastSpellUser(UserIndex, SpellNumber, 0, 10, 15, False)
     End With
 
+    Exit Sub
+    
 ErrHandler:
     Call LogError("Error en TickNpc. Error: : " & Err.Number & ": " & Err.Description)
 End Sub
