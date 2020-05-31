@@ -1415,6 +1415,7 @@ On Error GoTo ErrHandler
                     .ProfessionType = CByte(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
                     .ToolPower = CByte(Val(Leer.GetValue("OBJ" & Object, "ToolPower")))
                     .SoundNumber = CLng(Val(Leer.GetValue("OBJ" & Object, "SoundNumber")))
+                    .RequiredStamina = Leer.GetValue("OBJ" & Object, "RequiredStamina")
                     
                 Case eOBJType.otFogata
                     .MaxStaRecoveryPerc = CByte(Val(Leer.GetValue("OBJ" & Object, "MaxStaRecoveryPerc")))
