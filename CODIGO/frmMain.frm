@@ -168,11 +168,11 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      BorderStyle     =   0
       Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
-      DisableNoScroll =   -1  'True
-      AutoVerbMenu    =   -1  'True
+      Appearance      =   0
       TextRTF         =   $"frmMain.frx":030A
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
@@ -185,9 +185,10 @@ Begin VB.Form frmMain
       EndProperty
    End
    Begin VB.ListBox hlst 
+      Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       ForeColor       =   &H00FFFFFF&
-      Height          =   2790
+      Height          =   2760
       Left            =   8880
       TabIndex        =   17
       TabStop         =   0   'False
