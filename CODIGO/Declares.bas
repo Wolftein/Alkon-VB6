@@ -292,6 +292,7 @@ Public Enum eClass
     Bandit      'Bandido
     Paladin     'Paladín
     Worker      'Trabajador
+    Hunter      'Cazador
 End Enum
 
 Public Enum eCiudad
@@ -829,7 +830,7 @@ Public UserEmail As String
 Public Const NUMCIUDADES As Byte = 5
 Public Const NUMSKILLS As Byte = 17
 Public Const NUMATRIBUTOS As Byte = 5
-Public Const NumClases As Byte = 10
+Public Const NumClases As Byte = 11
 Public Const NUMRAZAS As Byte = 5
 
 Public UserSkills(1 To NUMSKILLS) As clsSkill

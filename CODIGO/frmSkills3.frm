@@ -1448,7 +1448,7 @@ On Error GoTo ErrHandler
     bPuedeCombateDistancia = True
 
     Select Case UserClase
-        Case eClass.Warrior, eClass.Worker, eClass.Thief
+        Case eClass.Warrior, eClass.Worker, eClass.Thief, eClass.Hunter
             bPuedeMagia = False
             bPuedeMeditar = False
         
