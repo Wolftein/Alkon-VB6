@@ -446,11 +446,13 @@ With UserList(UserIndex)
         If ObjData(.Invent.Object(I).ObjIndex).OBJType = otWeapon And .Invent.Object(I).Equipped And .Invent.WeaponEqpObjIndex = 0 Then
             .Invent.WeaponEqpObjIndex = .Invent.Object(I).ObjIndex
             .Invent.WeaponEqpSlot = I
+            .Char.WeaponAnim = GetWeaponAnim(UserIndex, .Invent.WeaponEqpObjIndex)
         End If
         
         If ObjData(.Invent.Object(I).ObjIndex).OBJType = otArmadura And .Invent.Object(I).Equipped And .Invent.ArmourEqpObjIndex = 0 Then
             .Invent.ArmourEqpObjIndex = .Invent.Object(I).ObjIndex
             .Invent.ArmourEqpSlot = I
+            .Char.body = GetBodyForUser(UserIndex, .Invent.ArmourEqpObjIndex)
         End If
         
         If ObjData(.Invent.Object(I).ObjIndex).OBJType = otFlechas And .Invent.Object(I).Equipped And .Invent.MunicionEqpObjIndex = 0 Then
@@ -459,10 +461,6 @@ With UserList(UserIndex)
         End If
         
     Next I
-    
-    ' Assign equiped weapon and armor anims
-    .Char.WeaponAnim = GetWeaponAnim(UserIndex, .Invent.WeaponEqpObjIndex)
-    .Char.body = GetBodyForUser(UserIndex, .Invent.ArmourEqpObjIndex)
     
     .Invent.NroItems = Classes(.clase).StartingItemsQty
 
