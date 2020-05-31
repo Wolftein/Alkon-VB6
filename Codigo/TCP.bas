@@ -437,97 +437,35 @@ With UserList(UserIndex)
     .Stats.ELV = 1
     
     '============ INVENTARIO ============
-    Dim Slot As Byte
-    Dim IsPaladin As Boolean
+    For I = 1 To Classes(.clase).StartingItemsQty
+        .Invent.Object(I).ObjIndex = Classes(.clase).StartingItems(I).ItemNumber
+        .Invent.Object(I).Amount = Classes(.clase).StartingItems(I).Quantity
+        .Invent.Object(I).Equipped = Classes(.clase).StartingItems(I).Equipped
+        
+        ' Equip the first weapon from the list.
+        If ObjData(.Invent.Object(I).ObjIndex).OBJType = otWeapon And .Invent.Object(I).Equipped And .Invent.WeaponEqpObjIndex = 0 Then
+            .Invent.WeaponEqpObjIndex = .Invent.Object(I).ObjIndex
+            .Invent.WeaponEqpSlot = I
+        End If
+        
+        If ObjData(.Invent.Object(I).ObjIndex).OBJType = otArmadura And .Invent.Object(I).Equipped And .Invent.ArmourEqpObjIndex = 0 Then
+            .Invent.ArmourEqpObjIndex = .Invent.Object(I).ObjIndex
+            .Invent.ArmourEqpSlot = I
+        End If
+        
+        If ObjData(.Invent.Object(I).ObjIndex).OBJType = otFlechas And .Invent.Object(I).Equipped And .Invent.MunicionEqpObjIndex = 0 Then
+            .Invent.MunicionEqpObjIndex = .Invent.Object(I).ObjIndex
+            .Invent.MunicionEqpSlot = I
+        End If
+        
+    Next I
     
-    IsPaladin = (UserClase = eClass.Paladin)
-    
-    'Pociones Rojas (Newbie)
-    Slot = 1
-    .Invent.Object(Slot).ObjIndex = 857
-    .Invent.Object(Slot).Amount = 200
-    
-    'Pociones azules (Newbie)
-    If .Stats.MaxMan > 0 Or IsPaladin Then
-        Slot = Slot + 1
-        .Invent.Object(Slot).ObjIndex = 856
-        .Invent.Object(Slot).Amount = 200
-    
-    Else
-        'Pociones amarillas (Newbie)
-        Slot = Slot + 1
-        .Invent.Object(Slot).ObjIndex = 855
-        .Invent.Object(Slot).Amount = 100
-    
-        'Pociones verdes (Newbie)
-        Slot = Slot + 1
-        .Invent.Object(Slot).ObjIndex = 858
-        .Invent.Object(Slot).Amount = 50
-    
-    End If
-    
-    ' Ropa (Newbie)
-    Slot = Slot + 1
-    Select Case UserRaza
-        Case eRaza.Humano
-            .Invent.Object(Slot).ObjIndex = 463
-        Case eRaza.Elfo
-            .Invent.Object(Slot).ObjIndex = 464
-        Case eRaza.Drow
-            .Invent.Object(Slot).ObjIndex = 465
-        Case eRaza.Enano
-            .Invent.Object(Slot).ObjIndex = 466
-        Case eRaza.Gnomo
-            .Invent.Object(Slot).ObjIndex = 466
-    End Select
-    
-    ' Equipo ropa
-    .Invent.Object(Slot).Amount = 1
-    .Invent.Object(Slot).Equipped = 1
-    
-    .Invent.ArmourEqpSlot = Slot
-    .Invent.ArmourEqpObjIndex = .Invent.Object(Slot).ObjIndex
-
-    'Arma (Newbie)
-    Slot = Slot + 1
-    Select Case UserClase
-        Case eClass.Worker
-            ' Herramienta (Newbie)
-            .Invent.Object(Slot).ObjIndex = RandomNumber(561, 565)
-        Case eClass.Mage
-            'Baston de Mago (Newbie)
-            .Invent.Object(Slot).ObjIndex = 862
-        Case Else
-            ' Daga (Newbie)
-            .Invent.Object(Slot).ObjIndex = 460
-    End Select
-    
-    ' Equipo arma
-    .Invent.Object(Slot).Amount = 1
-    .Invent.Object(Slot).Equipped = 1
-    
-    .Invent.WeaponEqpObjIndex = .Invent.Object(Slot).ObjIndex
-    .Invent.WeaponEqpSlot = Slot
-    
+    ' Assign equiped weapon and armor anims
     .Char.WeaponAnim = GetWeaponAnim(UserIndex, .Invent.WeaponEqpObjIndex)
+    .Char.body = GetBodyForUser(UserIndex, .Invent.ArmourEqpObjIndex)
+    
+    .Invent.NroItems = Classes(.clase).StartingItemsQty
 
-    ' Manzanas (Newbie)
-    Slot = Slot + 1
-    .Invent.Object(Slot).ObjIndex = 467
-    .Invent.Object(Slot).Amount = 100
-    
-    ' Jugos (Nwbie)
-    Slot = Slot + 1
-    .Invent.Object(Slot).ObjIndex = 468
-    .Invent.Object(Slot).Amount = 100
-    
-    ' Sin casco y escudo
-    .Char.ShieldAnim = ConstantesGRH.NingunEscudo
-    .Char.CascoAnim = ConstantesGRH.NingunCasco
-    
-    ' Total Items
-    .Invent.NroItems = Slot
-    
 #If ConUpTime Then
     .LogOnTime = Now
     .UpTime = 0
