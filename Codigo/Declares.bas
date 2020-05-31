@@ -1449,6 +1449,8 @@ Public Type ModClase
     DañoProyectiles As Double
     DañoWrestling As Double
     Escudo As Double
+    DistanceDmgReduction As Double
+    DistanceDamageReductionStart As Byte
 End Type
 
 Public Type ModRaza
@@ -3120,6 +3122,24 @@ Public Enum eTypeTarget
     isUser = 1
     isNpc
 End Enum
+
+Public Type eTypeClassStartingItem
+    ItemNumber As Integer
+    Quantity As Integer
+    Equipped As Boolean
+End Type
+
+Public Type eTypeClassConfiguration
+    Name As String
+    Enabled As Boolean
+    
+    StartingItemsQty As Integer
+    StartingItems() As eTypeClassStartingItem
+    
+    ClassMods As ModClase 'We should move the old class mods here
+End Type
+
+Public Classes() As eTypeClassConfiguration
 
 '''' QPT
 

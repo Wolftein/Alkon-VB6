@@ -3480,3 +3480,67 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadAnimations de FileIO.bas")
 End Sub
+
+Sub LoadClasses()
+'***************************************************
+On Error GoTo ErrHandler
+
+    If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando clases."
+    
+    '*****************************************************************
+    'Carga la lista de objetos
+    '*****************************************************************
+    Dim index As Integer
+    Dim j As Integer
+    Dim Leer As clsIniManager
+    Dim ClassesQty As Integer
+    Set Leer = New clsIniManager
+    
+    Call Leer.Initialize(DatPath & "Classes.dat")
+    
+    
+    ClassesQty = Val(Leer.GetValue("INIT", "Classes"))
+    
+    frmCargando.cargar.min = 0
+    frmCargando.cargar.max = ClassesQty
+    frmCargando.cargar.value = 0
+    
+    
+    ReDim Preserve Classes(1 To ClassesQty) As eTypeClassConfiguration
+    
+    
+    Dim StartingItem As String
+    For index = 1 To ClassesQty
+
+        With Classes(index)
+            .Name = Leer.GetValue("CLASS" & index, "Name")
+            .Enabled = Val(Leer.GetValue("CLASS" & index, "Enabled"))
+            .StartingItemsQty = Val(Leer.GetValue("CLASS" & index, "StartingItems"))
+            
+            ReDim Preserve .StartingItems(1 To .StartingItemsQty) As eTypeClassStartingItem
+            
+            For j = 1 To .StartingItemsQty
+                StartingItem = Leer.GetValue("CLASS" & index, "StartingItem" & j)
+                
+                .StartingItems(j).ItemNumber = Val(ReadField(1, StartingItem, 45))
+                .StartingItems(j).Quantity = Val(ReadField(2, StartingItem, 45))
+                .StartingItems(j).Equipped = Val(ReadField(3, StartingItem, 45))
+            Next j
+            
+            .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & index, "DistanceDmgReduction"))
+            .ClassMods.DistanceDamageReductionStart = CByte(Val(Leer.GetValue("CLASS" & index, "DistanceDamageReductionStart")))
+            
+        End With
+        
+        frmCargando.cargar.value = frmCargando.cargar.value + 1
+    Next index
+    
+    
+    Set Leer = Nothing
+
+    Exit Sub
+
+ErrHandler:
+    MsgBox "error cargando profesion " & index & ": " & Err.Number & ": " & Err.Description
+End Sub
+

@@ -345,7 +345,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NpcImpacto de SistemaCombate.bas")
 End Function
 
-Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex As Integer = 0) As Long
+Public Function CalcularDanio(ByVal UserIndex As Integer, Optional ByVal NpcIndex As Integer = 0) As Long
 '***************************************************
 'Author: Unknown
 'Last Modification: 01/04/2010 (ZaMa)
@@ -363,7 +363,9 @@ On Error GoTo ErrHandler
     Dim DañoMinArma As Long
     Dim ObjIndex As Integer
     Dim RangedMod As Double
+    Dim DistToTarget As Byte
     
+    DistToTarget = 1
     RangedMod = 1
     
     ''sacar esto si no queremos q la matadracos mate el Dragon si o si
@@ -377,6 +379,7 @@ On Error GoTo ErrHandler
             ' Ataca a un npc?
             If NpcIndex > 0 Then
                 If Arma.proyectil = 1 Then
+                    DistToTarget = Distancia(.Pos, Npclist(NpcIndex).Pos)
                     ModifClase = ModClase(.clase).DañoProyectiles
                     DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
                     DañoMaxArma = Arma.MaxHit
@@ -405,46 +408,9 @@ On Error GoTo ErrHandler
                     End If
                 End If
             Else ' Ataca usuario
-                If Arma.proyectil = 1 Then
-                    ModifClase = ModClase(.clase).DañoProyectiles
-                    DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
-                    DañoMaxArma = Arma.MaxHit
-                     
-                    If Arma.Municion = 1 Then
-                        proyectil = ObjData(.Invent.MunicionEqpObjIndex)
-                        DañoArma = DañoArma + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
-                        
-                        Dim distToTarget As Byte
-                        distToTarget = Distancia(.Pos, UserList(.flags.TargetUser).Pos)
-                        
-                        Debug.Print "Distancia: " & CStr(distToTarget)
-                        
-                        If .clase = Hunter Then
-                            RangedMod = 1
-                        Else
-                            Select Case distToTarget
-                                Case Is <= 3
-                                    RangedMod = 1
-                                Case 4
-                                    RangedMod = 0.95
-                                Case 5
-                                    RangedMod = 0.9
-                                Case 6
-                                    RangedMod = 0.85
-                                Case 7
-                                    RangedMod = 0.8
-                                Case 8
-                                    RangedMod = 0.75
-                            End Select
-                        End If
-
-                        Debug.Print "Calculated RangedMod for distance (" & distToTarget & "): " & RangedMod
-                        
-                        
-                        ' For some reason this isn't done...
-                        'DañoMaxArma = DañoMaxArma + proyectil.MaxHIT
-                    End If
-                Else
+            
+                If Arma.proyectil <> 1 Then
+                    
                     ModifClase = ModClase(.clase).DañoArmas
                     
                     If .Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then
@@ -455,9 +421,37 @@ On Error GoTo ErrHandler
                         DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
                         DañoMaxArma = Arma.MaxHit
                     End If
+                Else
+                    DistToTarget = Distancia(.Pos, UserList(.flags.TargetUser).Pos)
+                End If
+                
+            End If
+                
+            If Arma.proyectil = 1 Then
+                ModifClase = ModClase(.clase).DañoProyectiles
+                DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
+                DañoMaxArma = Arma.MaxHit
+                 
+                If Arma.Municion = 1 Then
+                    proyectil = ObjData(.Invent.MunicionEqpObjIndex)
+                    DañoArma = DañoArma + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
+                    
+                    Dim ClassDamageReduction As Byte
+                    ClassDamageReduction = Classes(.clase).ClassMods.DistanceDmgReduction
+                    
+                    ' Calculate the ranged mod
+                    If ClassDamageReduction = 0 Or (ClassDamageReduction > 0 And DistToTarget < 3) Then
+                        RangedMod = 1
+                    Else
+                        RangedMod = 1 - IIf(ClassDamageReduction = 0, 1, (DistToTarget - 3) * (0.01 * ClassDamageReduction))
+                    End If
+                    
                 End If
             End If
+            
         Else
+            ' The user is Wrestling (hitting without a weapon)
+            
             ModifClase = ModClase(.clase).DañoWrestling
             
             ' Daño sin guantes
@@ -481,32 +475,32 @@ On Error GoTo ErrHandler
         
         ''sacar esto si no queremos q la matadracos mate el Dragon si o si
         If matoDragon Then
-            CalcularDaño = Npclist(NpcIndex).Stats.MinHp + Npclist(NpcIndex).Stats.def
+            CalcularDanio = Npclist(NpcIndex).Stats.MinHp + Npclist(NpcIndex).Stats.def
         Else
-            CalcularDaño = ((3 * DañoArma + ((DañoMaxArma / 5) * MaximoInt(0, .Stats.UserAtributos(eAtributos.Fuerza) - 15)) + DañoUsuario) * ModifClase) * RangedMod
+            CalcularDanio = ((3 * DañoArma + ((DañoMaxArma / 5) * MaximoInt(0, .Stats.UserAtributos(eAtributos.Fuerza) - 15)) + DañoUsuario) * ModifClase) * RangedMod
         End If
     End With
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CalcularDaño de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CalcularDanio de SistemaCombate.bas")
 End Function
 
-Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+Public Sub UserDanioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 07/04/2010 (Pato)
 '25/01/2010: ZaMa - Agrego poder acuchillar npcs.
-'07/04/2010: ZaMa - Los asesinos apuñalan acorde al daño base sin descontar la defensa del npc.
+'07/04/2010: ZaMa - Los asesinos apuñalan acorde al Danio base sin descontar la defensa del npc.
 '07/04/2010: Pato - Si se mata al dragón en party se loguean los miembros de la misma.
 '11/07/2010: ZaMa - Ahora la defensa es solo ignorada para asesinos.
 '***************************************************
 On Error GoTo ErrHandler
   
 
-    Dim daño As Long
-    Dim DañoBase As Long
+    Dim Danio As Long
+    Dim DanioBase As Long
     Dim PI As Integer
     Dim MembersOnline() As Integer
     ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
@@ -515,25 +509,25 @@ On Error GoTo ErrHandler
     
     Dim BoatIndex As Integer
     
-    DañoBase = CalcularDaño(UserIndex, NpcIndex)
+    DanioBase = CalcularDanio(UserIndex, NpcIndex)
     
-    'esta navegando? si es asi le sumamos el daño del barco
+    'esta navegando? si es asi le sumamos el Danio del barco
     If UserList(UserIndex).flags.Navegando = 1 Then
     
         BoatIndex = UserList(UserIndex).Invent.BarcoObjIndex
         If BoatIndex > 0 Then
-            DañoBase = DañoBase + RandomNumber(ObjData(BoatIndex).MinHit, ObjData(BoatIndex).MaxHit)
+            DanioBase = DanioBase + RandomNumber(ObjData(BoatIndex).MinHit, ObjData(BoatIndex).MaxHit)
         End If
     End If
     
     With Npclist(NpcIndex)
-        daño = DañoBase - .Stats.def
+        Danio = DanioBase - .Stats.def
         
-        If daño < 0 Then daño = 0
+        If Danio < 0 Then Danio = 0
         
-        Call WriteMultiMessage(UserIndex, eMessages.UserHitNPC, daño)
-        Call CalcularDarExp(UserIndex, NpcIndex, daño)
-        .Stats.MinHp = .Stats.MinHp - daño
+        Call WriteMultiMessage(UserIndex, eMessages.UserHitNPC, Danio)
+        Call CalcularDarExp(UserIndex, NpcIndex, Danio)
+        .Stats.MinHp = .Stats.MinHp - Danio
         
        'Flecha en NPC
         If UserList(UserIndex).Invent.WeaponEqpObjIndex <> 0 Then
@@ -568,18 +562,18 @@ On Error GoTo ErrHandler
                 
                 ' La defensa se ignora solo en asesinos
                 If UserList(UserIndex).clase <> eClass.Assasin Then
-                    DañoBase = daño
+                    DanioBase = Danio
                 End If
                 
-                Call DoApuñalar(UserIndex, NpcIndex, 0, DañoBase)
+                Call DoApuñalar(UserIndex, NpcIndex, 0, DanioBase)
                 
             End If
 
             'trata de dar golpe crítico
-            Call DoGolpeCritico(UserIndex, NpcIndex, 0, daño)
+            Call DoGolpeCritico(UserIndex, NpcIndex, 0, Danio)
             
             If PuedeAcuchillar(UserIndex) Then
-                Call DoAcuchillar(UserIndex, NpcIndex, 0, daño)
+                Call DoAcuchillar(UserIndex, NpcIndex, 0, Danio)
             End If
         End If
         
@@ -651,10 +645,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDañoNpc de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDanioNpc de SistemaCombate.bas")
 End Sub
 
-Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
+Public Sub NpcDanio(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/06/2011 (Amraphen)
@@ -664,7 +658,7 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim daño As Integer
+    Dim Daño As Integer
     Dim Lugar As Integer
     Dim Obj As ObjData
     
@@ -677,14 +671,14 @@ On Error GoTo ErrHandler
     Dim ArmourIndex As Integer
     Dim ShieldIndex As Integer
     
-    daño = RandomNumber(Npclist(NpcIndex).Stats.MinHit, Npclist(NpcIndex).Stats.MaxHit)
+    Daño = RandomNumber(Npclist(NpcIndex).Stats.MinHit, Npclist(NpcIndex).Stats.MaxHit)
     
     With Npclist(NpcIndex)
         If .Movement = TipoAI.BossDI Then
             If .Stats.MinHp < (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then 'Si tiene dos tercio de vida
-                daño = daño * 3
+                Daño = Daño * 3
             ElseIf .Stats.MinHp < (.Stats.MaxHp - (.Stats.MaxHp / 3)) Then  'Si tiene un tercios de vida
-                daño = daño * 2
+                Daño = Daño * 2
             End If
         End If
     End With
@@ -745,15 +739,15 @@ On Error GoTo ErrHandler
         End Select
         
         ' Daño final
-        daño = daño - HeadDefense - BodyDefense - BoatDefense
-        If daño < 1 Then daño = 1
+        Daño = Daño - HeadDefense - BodyDefense - BoatDefense
+        If Daño < 1 Then Daño = 1
         
-        Call WriteMultiMessage(UserIndex, eMessages.NPCHitUser, Lugar, daño)
+        Call WriteMultiMessage(UserIndex, eMessages.NPCHitUser, Lugar, Daño)
         
-        If .flags.Privilegios And PlayerType.User Then .Stats.MinHp = .Stats.MinHp - daño
+        If .flags.Privilegios And PlayerType.User Then .Stats.MinHp = .Stats.MinHp - Daño
         
         If .flags.Meditando Then
-            If daño > Fix(.Stats.MinHp / 100 * .Stats.UserAtributos(eAtributos.Inteligencia) * _
+            If Daño > Fix(.Stats.MinHp / 100 * .Stats.UserAtributos(eAtributos.Inteligencia) * _
                GetSkills(UserIndex, eSkill.Meditar) / 100 * 12 / (RandomNumber(0, 5) + 7)) Then
                 .flags.Meditando = False
                 Call WriteMeditateToggle(UserIndex)
@@ -803,7 +797,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcDaño de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcDanio de SistemaCombate.bas")
 End Sub
 
 Public Sub RestarCriminalidad(ByVal UserIndex As Integer)
@@ -962,7 +956,7 @@ On Error GoTo ErrHandler
                 End If
             End If
             
-            Call NpcDaño(NpcIndex, UserIndex)
+            Call NpcDanio(NpcIndex, UserIndex)
             Call WriteUpdateHP(UserIndex)
             
             '¿Puede envenenar?
@@ -1011,7 +1005,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NpcImpactoNpc de SistemaCombate.bas")
 End Function
 
-Public Sub NpcDañoNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
+Public Sub NpcDanioNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1020,12 +1014,12 @@ Public Sub NpcDañoNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim daño As Integer
+    Dim Daño As Integer
     Dim MasterIndex As Integer
     
     With Npclist(Atacante)
-        daño = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
-        Npclist(Victima).Stats.MinHp = Npclist(Victima).Stats.MinHp - daño
+        Daño = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
+        Npclist(Victima).Stats.MinHp = Npclist(Victima).Stats.MinHp - Daño
         
         If Npclist(Victima).Stats.MinHp < 1 Then
             .Movement = .flags.OldMovement
@@ -1046,7 +1040,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcDañoNpc de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcDanioNpc de SistemaCombate.bas")
 End Sub
 
 Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Optional ByVal cambiarMOvimiento As Boolean = True)
@@ -1107,7 +1101,7 @@ On Error GoTo ErrHandler
                 Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
             End If
             
-            Call NpcDañoNpc(Atacante, Victima)
+            Call NpcDanioNpc(Atacante, Victima)
         Else
             If MasterIndex > 0 Then
                 
@@ -1156,7 +1150,7 @@ On Error GoTo ErrHandler
             Call DoHandInmoNpc(UserIndex, NpcIndex)
         End If
             
-        Call UserDañoNpc(UserIndex, NpcIndex)
+        Call UserDanioNpc(UserIndex, NpcIndex)
     Else
         ' Si no impacta, apuñalar sube como fallido
         If PuedeApuñalar(UserIndex) Then
@@ -1438,7 +1432,7 @@ On Error GoTo ErrHandler
             End If
             
             Call SubirSkill(VictimaIndex, eSkill.Tacticas, False)
-            Call UserDañoUser(AtacanteIndex, VictimaIndex)
+            Call UserDanioUser(AtacanteIndex, VictimaIndex)
         Else
             
             ' Si apuñala sube como fallido
@@ -1475,7 +1469,7 @@ ErrHandler:
     Call LogError("Error en UsuarioAtacaUsuario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
-Public Sub UserDañoUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer)
+Public Sub UserDanioUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/06/2011 (Amraphen)
@@ -1487,7 +1481,7 @@ Public Sub UserDañoUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As In
     
 On Error GoTo ErrHandler
 
-    Dim daño As Long
+    Dim Danio As Long
     Dim Lugar As Byte
     Dim Obj As ObjData
     
@@ -1502,20 +1496,20 @@ On Error GoTo ErrHandler
     Dim ArmourIndex As Integer
     Dim ShieldIndex As Integer
     
-    daño = CalcularDaño(AtacanteIndex)
+    Danio = CalcularDanio(AtacanteIndex)
     
     Call UserEnvenena(AtacanteIndex, VictimaIndex)
     
     With UserList(AtacanteIndex)
         
-        ' Aumento de daño por barca (atacante)
+        ' Aumento de danio por barca (atacante)
         If .flags.Navegando = 1 Then
             
             BoatIndex = .Invent.BarcoObjIndex
             
             If BoatIndex > 0 Then
                 Obj = ObjData(BoatIndex)
-                daño = daño + RandomNumber(Obj.MinHit, Obj.MaxHit)
+                Danio = Danio + RandomNumber(Obj.MinHit, Obj.MaxHit)
             End If
             
         End If
@@ -1582,13 +1576,13 @@ On Error GoTo ErrHandler
                 
         End Select
         
-        daño = daño + WeaponBoost - HeadDefense - BodyDefense - BoatDefense
-        If daño < 0 Then daño = 1
+        Danio = Danio + WeaponBoost - HeadDefense - BodyDefense - BoatDefense
+        If Danio < 0 Then Danio = 1
         
-        Call WriteMultiMessage(AtacanteIndex, eMessages.UserHittedUser, UserList(VictimaIndex).Char.CharIndex, Lugar, daño)
-        Call WriteMultiMessage(VictimaIndex, eMessages.UserHittedByUser, .Char.CharIndex, Lugar, daño)
+        Call WriteMultiMessage(AtacanteIndex, eMessages.UserHittedUser, UserList(VictimaIndex).Char.CharIndex, Lugar, Danio)
+        Call WriteMultiMessage(VictimaIndex, eMessages.UserHittedByUser, .Char.CharIndex, Lugar, Danio)
         
-        UserList(VictimaIndex).Stats.MinHp = UserList(VictimaIndex).Stats.MinHp - daño
+        UserList(VictimaIndex).Stats.MinHp = UserList(VictimaIndex).Stats.MinHp - Danio
         
         If .flags.Hambre = 0 And .flags.Sed = 0 Then
             'Si usa un arma quizas suba "Combate con armas"
@@ -1599,7 +1593,7 @@ On Error GoTo ErrHandler
                     
                     ' Si acuchilla
                     If PuedeAcuchillar(AtacanteIndex) Then
-                        Call DoAcuchillar(AtacanteIndex, 0, VictimaIndex, daño)
+                        Call DoAcuchillar(AtacanteIndex, 0, VictimaIndex, Danio)
                     End If
                 Else
                     'Sube combate con armas.
@@ -1612,10 +1606,10 @@ On Error GoTo ErrHandler
                     
             'Trata de apuñalar por la espalda al enemigo
             If PuedeApuñalar(AtacanteIndex) Then
-                Call DoApuñalar(AtacanteIndex, 0, VictimaIndex, daño, (Lugar = PartesCuerpo.bCabeza))
+                Call DoApuñalar(AtacanteIndex, 0, VictimaIndex, Danio, (Lugar = PartesCuerpo.bCabeza))
             End If
             'e intenta dar un golpe crítico [Pablo (ToxicWaste)]
-            Call DoGolpeCritico(AtacanteIndex, 0, VictimaIndex, daño)
+            Call DoGolpeCritico(AtacanteIndex, 0, VictimaIndex, Danio)
         End If
         
         If UserList(VictimaIndex).Stats.MinHp <= 0 Then
@@ -1667,7 +1661,7 @@ ErrHandler:
     If AtacanteIndex > 0 Then AtacanteNick = UserList(AtacanteIndex).Name
     If VictimaIndex > 0 Then VictimaNick = UserList(VictimaIndex).Name
     
-    Call LogError("Error en UserDañoUser. Error " & Err.Number & " : " & Err.Description & " AtacanteIndex: " & _
+    Call LogError("Error en UserDanioUser. Error " & Err.Number & " : " & Err.Description & " AtacanteIndex: " & _
              AtacanteIndex & " Nick: " & AtacanteNick & " VictimaIndex: " & VictimaIndex & " Nick: " & VictimaNick)
 End Sub
 
