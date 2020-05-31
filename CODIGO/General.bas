@@ -1729,6 +1729,7 @@ On Error GoTo ErrHandler
     ListaClases(eClass.Bandit) = "Bandido"
     ListaClases(eClass.Paladin) = "Paladin"
     ListaClases(eClass.Worker) = "Trabajador"
+    ListaClases(eClass.Hunter) = "Cazador"
     
     SkillsNames(eSkill.Magia) = "Magia"
     SkillsNames(eSkill.Robar) = "Robar"
@@ -2373,6 +2374,8 @@ ElseIf UCase$(sClase) = "PALADIN" Then
     UpdateUserClass = eClass.Paladin
 ElseIf UCase$(sClase) = "TRABAJADOR" Then
     UpdateUserClass = eClass.Worker
+ElseIf UCase$(sClase) = "CAZADOR" Then
+    UpdateUserClass = eClass.Hunter
 End If
 
   

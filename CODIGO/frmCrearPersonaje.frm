@@ -987,6 +987,7 @@ On Error GoTo ErrHandler
     vEspecialidades(eClass.Mage) = "Hechicería"
     vEspecialidades(eClass.Warrior) = "Durabilidad y Armas"
     vEspecialidades(eClass.Paladin) = "Combate Con Armas"
+    vEspecialidades(eClass.Hunter) = "Combate Con Arcos"
     
   
   Exit Sub
