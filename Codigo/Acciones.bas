@@ -116,8 +116,11 @@ On Error Resume Next
                                         
                 End If
                 
-            '¿Es un obj?
-            ElseIf MapData(Map, X, Y).ObjInfo.ObjIndex > 0 Then
+            
+            End If
+            
+            'Hay un obj?
+            If MapData(Map, X, Y).ObjInfo.ObjIndex > 0 Then
                 tempIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
                 
                 .flags.TargetObj = tempIndex
