@@ -2211,7 +2211,7 @@ On Error GoTo errh
                     'If the obj is a tree, set the max resource qty's and save it in the resource list
                     If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
                         Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)
-                        
+        
                         'Max resource qty
                         '.ObjInfo.TotalQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
                         .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
@@ -2306,12 +2306,17 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
     Dim MinToRemove As Integer
     Dim MaxToRemove As Integer
     Dim Profession As Integer
+    Dim CanExtractInMap As Boolean
     
     With MapInfo(Map).MapResources
         For I = 1 To .ResourceGroupQty
-            If .ResourceGroup(I).ResourceQty > 0 Then
-                Profession = ObjData(.ResourceGroup(I).ObjNumber).ProfessionType
+            Profession = ObjData(.ResourceGroup(I).ObjNumber).ProfessionType
+            CanExtractInMap = MapInfo(Map).Pk = True Or (MapInfo(Map).Pk = False And Professions(Profession).EnabledInSafeZone)
+            
+            ' If the profession is disabled in safe zones and the map is safe, then we skip this
+            If .ResourceGroup(I).ResourceQty > 0 And CanExtractInMap Then
                 
+
                 ' How many resources do we need to remove?
                 If .ResourceGroup(I).ResourceQty > 1 Then
                     MinToRemove = Int((.ResourceGroup(I).ResourceQty / 100) * Professions(Profession).MinRemovableResourcesPercent)
