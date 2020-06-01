@@ -3126,7 +3126,7 @@ End Enum
 Public Type eTypeClassStartingItem
     ItemNumber As Integer
     Quantity As Integer
-    Equipped As Boolean
+    Equipped As Byte
 End Type
 
 Public Type eTypeClassConfiguration

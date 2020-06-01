@@ -3523,9 +3523,9 @@ On Error GoTo ErrHandler
             For j = 1 To .StartingItemsQty
                 StartingItem = Leer.GetValue("CLASS" & index, "StartingItem" & j)
                 
-                .StartingItems(j).ItemNumber = Val(ReadField(1, StartingItem, 45))
-                .StartingItems(j).Quantity = Val(ReadField(2, StartingItem, 45))
-                .StartingItems(j).Equipped = Val(ReadField(3, StartingItem, 45))
+                .StartingItems(j).ItemNumber = CInt(Val(ReadField(1, StartingItem, 45)))
+                .StartingItems(j).Quantity = CInt(Val(ReadField(2, StartingItem, 45)))
+                .StartingItems(j).Equipped = CByte(Val(ReadField(3, StartingItem, 45)))
             Next j
             
             .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & index, "DistanceDmgReduction"))
