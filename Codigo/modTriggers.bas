@@ -60,18 +60,6 @@ On Error GoTo ErrHandler
     
     ' Check if the object type is a trigger or a trap ('cause both can be activated as traps).
     If ObjData(ObjIndex).OBJType <> eOBJType.otTrigger And ObjData(ObjIndex).OBJType <> eOBJType.otTrampa Then Exit Sub
-         
-    OriginIndex = GetUserIndexFromUserId(TrapActivedBy)
-    ' Check if origin user is online
-    If OriginIndex > 0 Then
-        UserName = UserList(OriginIndex).Name
-        InstanceId = UserList(OriginIndex).InstanceId
-    Else
-        ' The owner of the trap is disconnected.
-        ' As this should never happen in a happy path, let's destroy the trap and end here.
-        Call EraseObj(MapData(Map, X, Y).ObjInfo.Amount, Map, X, Y)
-        Exit Sub
-    End If
     
     With ObjData(ObjIndex).Trigger
         ' Affects npc?
@@ -86,6 +74,18 @@ On Error GoTo ErrHandler
             If LenB(.ActivationMessage) <> 0 Then
                 Call WriteConsoleMsg(UserIndex, .ActivationMessage, FontTypeNames.FONTTYPE_VENENO)
             End If
+        End If
+        
+         OriginIndex = GetUserIndexFromUserId(TrapActivedBy)
+        ' Check if origin user is online
+        If OriginIndex > 0 Then
+            UserName = UserList(OriginIndex).Name
+            InstanceId = UserList(OriginIndex).InstanceId
+        Else
+            ' The owner of the trap is disconnected.
+            ' As this should never happen in a happy path, let's destroy the trap and end here.
+            Call EraseObj(MapData(Map, X, Y).ObjInfo.Amount, Map, X, Y)
+            Exit Sub
         End If
         
         Dim Died As Boolean
