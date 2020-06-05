@@ -1226,6 +1226,7 @@ On Error GoTo ErrHandler
                     .StaffPower = Val(Leer.GetValue("OBJ" & Object, "StaffPower"))
                     .StaffDamageBonus = Val(Leer.GetValue("OBJ" & Object, "StaffDamageBonus"))
                     .Refuerzo = Val(Leer.GetValue("OBJ" & Object, "Refuerzo"))
+                    .TwoHanded = Val(Leer.GetValue("OBJ" & Object, "TwoHanded"))
                     
                     .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
                     .LingP = Val(Leer.GetValue("OBJ" & Object, "LingP"))

@@ -1038,9 +1038,12 @@ On Error GoTo ErrHandler
                     'Quitamos el elemento anterior
                     If .Invent.WeaponEqpObjIndex > 0 Then
                         Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
-                    Else
-                        
                     End If
+                    
+                    If Obj.TwoHanded = 1 And .Invent.EscudoEqpObjIndex > 0 Then
+                        Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
+                    End If
+                    
                     
                     .Invent.Object(Slot).Equipped = 1
                     .Invent.WeaponEqpObjIndex = ObjIndex
@@ -1267,7 +1270,13 @@ On Error GoTo ErrHandler
                      If .Invent.EscudoEqpObjIndex > 0 Then
                          Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
                      End If
-             
+                    
+                    If .Invent.WeaponEqpObjIndex > 0 Then
+                        If ObjData(.Invent.WeaponEqpObjIndex).TwoHanded = 1 Then
+                            Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
+                        End If
+                    End If
+                    
                     'Lo equipa
                     .Invent.Object(Slot).Equipped = 1
                     .Invent.EscudoEqpObjIndex = ObjIndex
