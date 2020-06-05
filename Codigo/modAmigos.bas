@@ -930,11 +930,9 @@ On Error GoTo ErrHandler
     Dim i As Integer
     
     For i = 1 To LastUser
-        If UserList(i).flags.ForeverAlone = 0 Then
-            If UserList(i).ID = UserId Then
-                GetUserIndexFromUserId = i
-                Exit Function
-            End If
+        If UserList(i).ID = UserId Then
+            GetUserIndexFromUserId = i
+            Exit Function
         End If
     Next i
     

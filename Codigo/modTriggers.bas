@@ -105,7 +105,7 @@ On Error GoTo ErrHandler
                     
                         ' Chars effects
                         If UserIndex <> 0 Then
-                            Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died)
+                            Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
                         Else
                             Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
                         End If
@@ -194,6 +194,10 @@ On Error GoTo ErrHandler
             
             Accion = "quitado"
             
+            If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
+                Call WriteConsoleMsg(UserIndex, "Has " & Accion & " " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            End If
+            
             ' Muere?
             If .Stats.MinHp < 1 Then
                 .Stats.MinHp = 0
@@ -220,6 +224,10 @@ On Error GoTo ErrHandler
                 .Stats.MinHp = .Stats.MaxHp
             End If
             Accion = "restaurado"
+        End If
+        
+        If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
+            Call WriteConsoleMsg(UserIndex, "Has " & Accion & " " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         ' Spell Adds/Removes poison?
@@ -260,10 +268,6 @@ On Error GoTo ErrHandler
     
     End With
     
-    If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
-        Call WriteConsoleMsg(UserIndex, "Has " & Accion & " " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-    End If
-    
   Exit Sub
   
 ErrHandler:
@@ -273,7 +277,7 @@ End Sub
 Public Sub CastSpellUser(ByVal UserIndex As Integer, _
     ByVal SpellIndex As Integer, ByVal SpellInterval As Long, _
     ByVal MinHit As Integer, ByVal MaxHit As Integer, _
-    ByRef UserDied As Boolean)
+    ByRef UserDied As Boolean, ByVal OriginIndex As Integer)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 20/10/2012
@@ -336,8 +340,9 @@ On Error GoTo ErrHandler
                 End If
                 
                 'Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                
+                Call WriteConsoleMsg(UserIndex, UserList(OriginIndex).Name + " te ha " & Accion & " " & Danio & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(OriginIndex, "Has " & Accion & " " & Danio & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida a " + .Name, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                 
                 Call WriteUpdateHP(UserIndex)
                 
                 ' Die?

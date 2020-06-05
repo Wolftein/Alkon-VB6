@@ -136,7 +136,7 @@ On Error GoTo ErrHandler:
     ' to stop the DoT effect.
     
     If TargetType = eTypeTarget.isUser Then
-        Call TickUser(TargetId, GetUserIndexFromUserId(TargetId), SpellNumber)
+        Call TickUser(TargetId, GetUserIndexFromUserId(TargetId), SpellNumber, GetUserIndexFromUserId(OriginId))
     Else
         If Npclist(TargetId).InstanceId <> TargetInstanceId Then
             Call SendDamageOverTimeRemoveMessage(TargetType, TargetId, TargetInstanceId)
@@ -317,7 +317,7 @@ Private Function RemoveItemFromArray(ByVal indexToRemove As Integer, intSrc() As
   RemoveItemFromArray = intDest
 End Function
 
-Public Sub TickNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer, ByVal isLastTick as Boolean)
+Public Sub TickNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer, ByVal isLastTick As Boolean)
 On Error GoTo ErrHandler:
         
 
@@ -342,7 +342,7 @@ ErrHandler:
     Call LogError("Error en TickNpc. Error: : " & Err.Number & ": " & Err.Description)
 End Sub
 
-Public Sub TickUser(ByVal userID As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer)
+Public Sub TickUser(ByVal userID As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer, ByVal OriginIndex As Integer)
 On Error GoTo ErrHandler:
     
     With Hechizos(SpellNumber)
@@ -359,13 +359,13 @@ On Error GoTo ErrHandler:
         ' Sound & fx
         Call modTriggers.SendSpellEffects(UserIndex, 0, .WAV, .FXgrh, .Loops, 0, 0)
         ' Cast and damage user.
-        Call CastSpellUser(UserIndex, SpellNumber, 0, 10, 15, False)
+        Call CastSpellUser(UserIndex, SpellNumber, 0, 10, 15, False, OriginIndex)
     End With
 
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en TickNpc. Error: : " & Err.Number & ": " & Err.Description)
+    Call LogError("Error en TickUser. Error: : " & Err.Number & ": " & Err.Description)
 End Sub
 
 
