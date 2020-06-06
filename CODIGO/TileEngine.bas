@@ -1911,6 +1911,7 @@ On Error GoTo ErrHandler
   
     Dim I As Byte
     Dim MyIndex As Byte
+    Dim cantFx As Byte
     
     With charlist(CharIndex)
         If slot = 255 Then
@@ -1932,7 +1933,26 @@ On Error GoTo ErrHandler
                 End If
             End If
         Else
-            MyIndex = slot
+            cantFx = UBound(.Fx)
+            If slot = 0 And Fx = 0 Then
+                'reset all fx
+                For i = 0 To cantFx
+                        .Fx(i).FxGrh.FrameTimer = 0
+                        .Fx(i).FxGrh.FrameCounter = 0
+                        .Fx(i).FxGrh.grhIndex = 0
+                        .Fx(i).FxGrh.Loops = 0
+                        .Fx(i).FxGrh.Speed = 0
+                        .Fx(i).FxGrh.Started = 0
+                        .Fx(i).FxIndex = 0
+                Next i
+                .LastFx = 0
+            End If
+            'check for ilegal access
+            If slot <= cantFx Then
+                MyIndex = slot
+            Else
+                Exit Sub
+            End If
         End If
         
         .Fx(MyIndex).FxIndex = Fx
