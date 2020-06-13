@@ -1440,6 +1440,7 @@ On Error GoTo ErrHandler
     Dim LoopC As Byte
 
     With UserList(UserIndex)
+        .ID = 0
         .Name = vbNullString
         .secName = vbNullString
         .desc = vbNullString
