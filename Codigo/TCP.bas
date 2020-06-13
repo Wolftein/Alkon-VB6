@@ -489,6 +489,7 @@ End With
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateCharacter de TCP.bas")
+  Err.Raise Err.Number
 End Sub
 
 Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
@@ -526,6 +527,7 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConnectNewUser de TCP.bas")
+  Err.Raise Err.Number
 End Sub
 
 Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As String)

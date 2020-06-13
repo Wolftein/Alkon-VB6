@@ -19208,7 +19208,13 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
+
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
+
+    Call WriteErrorMsg(UserIndex, "Se produjo un error al crear el personaje. Intente denuevo más tarde", False)
+    Call WriteCloseForm(UserIndex, "frmCrearPersonaje")
+    Call FlushBuffer(UserIndex)
+    Call CloseSocket(UserIndex)
 End Sub
  
 Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
