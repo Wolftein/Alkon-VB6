@@ -164,6 +164,7 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConectarNuevoPersonaje de modAccount.bas")
+  Err.Raise Err.Number
 End Function
  
 Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) As Boolean
@@ -374,8 +375,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal SessionId As I
 
 ErrHandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
-    Account_AddChar = False
-    
+    Err.Raise Err.Number
 End Function
  
 Public Sub SendCharList(ByVal UserIndex As Integer, ByVal SessionIndex As Integer, ByVal accountId As Long)

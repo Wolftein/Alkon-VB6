@@ -580,7 +580,7 @@ On Error Resume Next
         
         Case ClientPacketID.Walk                    'M
             Call HandleWalk(UserIndex)
-        
+            
         Case ClientPacketID.RequestPositionUpdate   'RPU
             Call HandleRequestPositionUpdate(UserIndex)
         
@@ -19208,7 +19208,13 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
+
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
+
+    Call WriteErrorMsg(UserIndex, "Se produjo un error al crear el personaje. Intente denuevo más tarde", False)
+    Call WriteCloseForm(UserIndex, "frmCrearPersonaje")
+    Call FlushBuffer(UserIndex)
+    Call CloseSocket(UserIndex)
 End Sub
  
 Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
@@ -19377,6 +19383,7 @@ On Error GoTo ErrHandler
         If Not modSession.IsTokenValid(SessionToken, UserIndex, SessionIndex) Then
             Call WriteCloseForm(UserIndex, "frmAccount")
             Call DisconnectWithMessage(UserIndex, "Su sesión es inválida. Por favor vuelva a ingresar.")
+            Exit Sub
         End If
         
         ' Check if the session expired
@@ -19384,12 +19391,14 @@ On Error GoTo ErrHandler
             Call WriteCloseForm(UserIndex, "frmAccount")
             Call modSession.CleanSessionSlot(SessionIndex)
             Call DisconnectWithMessage(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")
+            Exit Sub
         End If
         
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
         Call modAccount.AccountChar_Delete(UserIndex, SessionIndex, CharSlot, accToken)
+        Call modSession.ExtendSessionLifetime(SessionIndex)
     End With
  
     Exit Sub
