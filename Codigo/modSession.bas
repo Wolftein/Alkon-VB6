@@ -45,13 +45,15 @@ Private Type Session
     Token As String
 End Type
 
-Public aActiveSessions(ACTIVE_SESSIONS_LIMIT) As Session
+Public aActiveSessions() As Session
 
 Public Function GetMaxAllowedSessions() As Integer
-    GetMaxAllowedSessions = ACTIVE_SESSIONS_LIMIT
+    GetMaxAllowedSessions = ServerConfiguration.Session.MaxQuantity
 End Function
 
-
+Public Sub InitializeSessionSystem()
+    ReDim aActiveSessions(0 To ServerConfiguration.Session.MaxQuantity) As Session
+End Sub
 
 Public Function SessionExpired(ByVal nSessionId As Integer) As Boolean
 '******************************************
@@ -62,7 +64,7 @@ Public Function SessionExpired(ByVal nSessionId As Integer) As Boolean
 '******************************************
 On Error GoTo ErrHandler
   
-    SessionExpired = (GetTickCount() - aActiveSessions(nSessionId).TokenGeneratedAtTick) > SESSION_LIFE_TIME
+    SessionExpired = (GetTickCount() - aActiveSessions(nSessionId).TokenGeneratedAtTick) > ServerConfiguration.Session.Lifetime
   
   Exit Function
   
@@ -70,7 +72,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SessionExpired de modSession.bas")
 End Function
 
-Private Function RandomString(cb As Integer) As String
+Private Function RandomString(ByVal cb As Integer) As String
 '******************************************
 'Author: Nightw
 'Date: 24/01/2016
@@ -103,7 +105,7 @@ On Error GoTo ErrHandler
     
     SessionPreviousID = -1
     
-    For I = 0 To ACTIVE_SESSIONS_LIMIT
+    For I = 0 To GetMaxAllowedSessions()
         With aActiveSessions(I)
             ' Only get expired tokens
             If modSession.SessionExpired(I) Or .TokenGeneratedAtTick = 0 Then
@@ -112,7 +114,7 @@ On Error GoTo ErrHandler
             
                 .ClientIP = UserList(UserIndex).IP
                 .ClientTempCode = ClientTempCode
-                .ServerTempCode = RandomString(TOKEN_CODE_SIZE)
+                .ServerTempCode = RandomString(ServerConfiguration.Session.TokenSize)
                 .sAccountName = accountName
                 .TokenGeneratedAtTick = GetTickCount()
                 
@@ -190,7 +192,7 @@ Public Function RegenerateSessionServerCode(ByVal SessionIndex As Integer) As St
 On Error GoTo ErrHandler:
 
     ' Assign the new token to the session.
-    aActiveSessions(SessionIndex).ServerTempCode = RandomString(TOKEN_CODE_SIZE)
+    aActiveSessions(SessionIndex).ServerTempCode = RandomString(ServerConfiguration.Session.TokenSize)
     
     ' Return the new token
     RegenerateSessionServerCode = aActiveSessions(SessionIndex).ServerTempCode
@@ -227,7 +229,7 @@ On Error GoTo ErrHandler:
     Dim I As Integer
     
     ' Validate if the index is between the bounds of session list array
-    If SessionIndex < 0 Or SessionIndex > ACTIVE_SESSIONS_LIMIT Then Exit Sub
+    If SessionIndex < 0 Or SessionIndex > GetMaxAllowedSessions() Then Exit Sub
     
     With aActiveSessions(SessionIndex)
         
@@ -348,7 +350,7 @@ On Error GoTo ErrHandler
   
     Dim I As Integer
     
-    For I = 0 To ACTIVE_SESSIONS_LIMIT
+    For I = 0 To GetMaxAllowedSessions()
         If aActiveSessions(I).TokenGeneratedAtTick > 0 And modSession.SessionExpired(I) Then
             Call modSession.CleanSessionSlot(I)
             'Call SessionRemove(I, True)

@@ -296,7 +296,7 @@ On Error Resume Next
     ' Server.ini & Apuestas.dat
     frmCargando.Label1(2).Caption = "Cargando Server.ini"
     Call LoadSini
-    
+        
     ' Gameserver intervals
     Call LoadIntervals
     
@@ -442,7 +442,9 @@ On Error Resume Next
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
     
-        
+    ' Account Session System
+    Call InitSessionSystem
+            
     Running = True
     
     While (Running)
@@ -3129,6 +3131,15 @@ Public Function checkCanUseItem(ByVal UserIndex As Integer, ByVal ObjIndex As In
     
     checkCanUseItem = True
 End Function
+
+Public Sub InitSessionSystem()
+    If ServerConfiguration.Session.Lifetime <= 0 Or ServerConfiguration.Session.MaxQuantity <= 0 Or ServerConfiguration.Session.TokenSize <= 1 Then
+        Call MsgBox("La configuración del sistema de sesiones de cuenta posee valores invalidos")
+        End
+    End If
+
+    Call modSession.InitializeSessionSystem
+End Sub
 
 Public Function GetTickCount() As Long
     GetTickCount = GetRealTickCount() And &H7FFFFFFF

@@ -88,6 +88,10 @@ logdir=logs
 ;directorio charfiles usado por CAutoDeleteUsers
 chardir=charfile
 
+[ACCOUNTSESSIONS]
+Lifetime=600000
+MaxQuantity=1000
+TokenSize=6
 
 [INTERVALOS]
 SanaIntervaloSinDescansar= 1600

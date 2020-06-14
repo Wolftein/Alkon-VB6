@@ -2647,15 +2647,19 @@ On Error GoTo ErrHandler
     Set ConsultaPopular = New ConsultasPopulares
     Call ConsultaPopular.LoadData
     
-    
+    With ServerConfiguration
     ' %%%%%%%%%%%%%%%% REMOTE SERVERS %%%%%%%%%%%%%%%%
-    
-    With ServerConfiguration.ExternalTools
-        .StateServer.Enabled = Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerEnabled"))
-        .StateServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerListenPort"))
-        .StateServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerExeFullPath"))
+        .ExternalTools.StateServer.Enabled = Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerEnabled"))
+        .ExternalTools.StateServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerListenPort"))
+        .ExternalTools.StateServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerExeFullPath"))
         
+        ' %%%%%%%%%%%%%%%% SESSIONS %%%%%%%%%%%%%%%%
+        .Session.Lifetime = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "Lifetime"))
+        .Session.MaxQuantity = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "MaxQuantity"))
+        .Session.TokenSize = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "TokenSize"))
     End With
+    
+        
     
 
 #If SeguridadAlkon Then

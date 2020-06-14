@@ -3111,11 +3111,16 @@ Public Type ExternalToolsConfiguration
     StateServer As ExternalToolConfigurationPreperties
 End Type
 
+Public Type AccountSessionConfigType
+    Lifetime As Long
+    MaxQuantity As Integer
+    TokenSize As Byte
+End Type
 
 Public Type ServerConfigurationType
     ExternalTools As ExternalToolsConfiguration
+    Session As AccountSessionConfigType
 End Type
-
 
 Public ServerConfiguration As ServerConfigurationType
 
