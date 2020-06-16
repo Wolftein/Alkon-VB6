@@ -276,7 +276,6 @@ With UserList(UserIndex)
     ' TODO: Dejo esta variable por ahora, pero con chequear las reenlistadas deberia ser suficiente :S
     If .Faccion.RecibioArmaduraReal = 0 Then
         
-        Call GiveFactionArmours(UserIndex, False)
         Call GiveExpReward(UserIndex, 0)
         
         .Faccion.RecibioArmaduraReal = 1
@@ -453,7 +452,6 @@ With UserList(UserIndex)
     Call WriteChatOverHead(UserIndex, "¡¡¡Aquí tienes tu recompensa " & TituloReal(UserIndex) & "!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
 
     ' Recompensas de armaduras y exp
-    Call GiveFactionArmours(UserIndex, False)
     Call GiveExpReward(UserIndex, .Faccion.RecompensasReal)
 
 End With
@@ -738,7 +736,6 @@ With UserList(UserIndex)
     
     If .Faccion.RecibioArmaduraCaos = 0 Then
                 
-        Call GiveFactionArmours(UserIndex, True)
         Call GiveExpReward(UserIndex, 0)
         
         .Faccion.RecibioArmaduraCaos = 1
@@ -895,7 +892,6 @@ With UserList(UserIndex)
     Call WriteChatOverHead(UserIndex, "¡¡¡Bien hecho " & TituloCaos(UserIndex) & ", aquí tienes tu recompensa!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
     
     ' Recompensas de armaduras y exp
-    Call GiveFactionArmours(UserIndex, True)
     Call GiveExpReward(UserIndex, .Faccion.RecompensasCaos)
     
 End With
