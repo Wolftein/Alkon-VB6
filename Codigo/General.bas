@@ -1184,21 +1184,10 @@ ErrHandler:
 End Sub
 
 Public Sub LogError(desc As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-On Error GoTo ErrHandler
 
     desc = "AO: " & desc
     Call OutputDebugString(desc)
     'Call SaveErrorDB(desc)
-
-    Exit Sub
-
-ErrHandler:
 
 End Sub
 
