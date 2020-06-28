@@ -188,6 +188,20 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeselectItem de clsGrapchicalInventory.cls")
 End Sub
 
+Public Sub ChangeSlotItemPrice(ByVal slot As Byte, ByVal Price As Long)
+On Error GoTo ErrHandler
+  
+    Inventory(slot).Valor = Price
+    
+    'Update Price
+    Call Invalidate(InventoryWindow.hwnd)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ChangeSlotItemPrice de clsGrapchicalInventory.cls")
+End Sub
+
 Public Sub ChangeSlotItemAmount(ByVal slot As Byte, ByVal Amount As Long)
 '***************************************************
 'Author: ZaMa

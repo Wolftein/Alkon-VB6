@@ -145,6 +145,7 @@ Private Enum ServerPacketID
     Dumb                    ' DUMB
     ShowSignal              ' MCAR
     ChangeNPCInventorySlot  ' NPCI
+    SetUserSalePrice
     UpdateHungerAndThirst   ' EHYS
     Fame                    ' FAMA
     MiniStats               ' MEST
@@ -878,6 +879,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.ChangeNPCInventorySlot  ' NPCI
             Call HandleChangeNPCInventorySlot
+            
+        Case ServerPacketID.SetUserSalePrice
+            Call HandleSetUserSalePrice
         
         Case ServerPacketID.UpdateHungerAndThirst   ' EHYS
             Call HandleUpdateHungerAndThirst
@@ -3136,10 +3140,10 @@ Private Sub HandleChangeInventorySlot()
     Dim MinHit As Integer
     Dim MaxDef As Integer
     Dim MinDef As Integer
-    Dim value As Single
     Dim nPrimaryArmourMinDef As Integer
     Dim nPrimaryArmourMaxDef As Integer
     Dim canUse As Boolean
+    Dim SalePrice As Long
     
     Dim tempInventory As clsGraphicalInventory
 
@@ -3176,7 +3180,6 @@ Private Sub HandleChangeInventorySlot()
                 MinHit = CInt(Val(.GetValue(sMain, "MinHit")))
                 MaxDef = CInt(Val(.GetValue(sMain, "MaxDef")))
                 MinDef = CInt(Val(.GetValue(sMain, "MinDef")))
-                value = CSng(Val(.GetValue(sMain, "Valor")) / REDUCTOR_PRECIOVENTA)
                 
                 If OBJType = eObjType.otArmadura And IsSecondaryArmour(ObjIndex) And _
                    UserArmourEqpSlot > 0 Then
@@ -3238,9 +3241,10 @@ Private Sub HandleChangeInventorySlot()
         
         OldName = Inventario.ItemName(slot)
         oldObjIndex = Inventario.ObjIndex(slot)
+        SalePrice = Inventario.Valor(slot)
         
         Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
-            MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
+            MaxHit, MinHit, MaxDef, MinDef, SalePrice, Name, 0, canUse)
     
         If Not (InvBanco(1) Is Nothing) Then
             Set tempInventory = InvBanco(1)
@@ -3252,7 +3256,7 @@ Private Sub HandleChangeInventorySlot()
 
         If Not (tempInventory Is Nothing) Then
             Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
-                MaxHit, MinHit, MaxDef, MinDef, value, Name, 0, canUse)
+                MaxHit, MinHit, MaxDef, MinDef, 0, Name, 0, canUse)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
         
@@ -3741,6 +3745,20 @@ Private Sub HandleChangeNPCInventorySlot()
             End If
         End With
     End If
+
+End Sub
+
+''
+' Handles the SetUserSalePrice message.
+Private Sub HandleSetUserSalePrice()
+
+    Dim slot As Byte
+    Dim SalePrice As Long
+    
+    slot = Reader.ReadInt8()
+    SalePrice = Reader.ReadInt32()
+    
+    Call Inventario.ChangeSlotItemPrice(slot, SalePrice)
 
 End Sub
 
@@ -4489,7 +4507,7 @@ Private Sub HandleChangeUserTradeSlot()
             CInt(Val(.GetValue(sMain, "MinHit"))), _
             CInt(Val(.GetValue(sMain, "MaxDef"))), _
             CInt(Val(.GetValue(sMain, "MinDef"))), _
-            CSng(Val(.GetValue(sMain, "Valor")) / REDUCTOR_PRECIOVENTA), _
+            0, _
             .GetValue(sMain, "Name"), 0, canUse)
     End With
     

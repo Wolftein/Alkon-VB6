@@ -1109,8 +1109,6 @@ Public Const CAR_COMUNES_CLANES = "    "
 Public Const DAT_PATH As String = "\DAT\"
 Public Const INIT_PATH As String = "\INIT\"
 
-Public Const REDUCTOR_PRECIOVENTA As Single = 1.5
-
 'Modificador de defensa para armaduras de segunda jerarquía.
 Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
 
