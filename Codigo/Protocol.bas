@@ -120,6 +120,7 @@ Private Enum ServerPacketID
     Dumb                    ' DUMB
     ShowSignal              ' MCAR
     ChangeNPCInventorySlot  ' NPCI
+    SetUserSalePrice
     UpdateHungerAndThirst   ' EHYS
     Fame                    ' FAMA
     MiniStats               ' MEST
@@ -15879,6 +15880,16 @@ Public Sub WriteChangeNPCInventorySlot(ByVal UserIndex As Integer, ByVal Slot As
     
 End Sub
 
+Public Sub WriteSetUserSalePrice(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Price As Long)
+
+        Call Writer.WriteInt8(ServerPacketID.SetUserSalePrice)
+        Call Writer.WriteInt8(Slot)
+        Call Writer.WriteInt32(Price)
+    
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+End Sub
+
 ''
 ' Writes the "UpdateHungerAndThirst" message to the given user's outgoing data buffer.
 '
@@ -16619,7 +16630,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, _
-                                                                      ByVal Amount As Long, ByVal CanUse As Boolean)
+                                    ByVal Amount As Long, ByVal CanUse As Boolean, ByVal SalePrice As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
@@ -16636,6 +16647,7 @@ Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot 
         Call Writer.WriteInt16(ObjIndex)
         Call Writer.WriteInt32(Amount)
         Call Writer.WriteBool(CanUse)
+        
     Call SendData(ToUser, UserIndex, vbNullString)
     
 End Sub

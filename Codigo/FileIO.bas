@@ -1466,6 +1466,7 @@ On Error GoTo ErrHandler
             .def = (.MinDef + .MaxDef) / 2
             
             .Valor = Val(Leer.GetValue("OBJ" & Object, "Valor"))
+            .SalePrice = Val(Leer.GetValue("OBJ" & Object, "SalePrice"))
             
             .Crucial = Val(Leer.GetValue("OBJ" & Object, "Crucial"))
             

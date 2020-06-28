@@ -346,6 +346,7 @@ On Error GoTo ErrHandler
     Dim Amount As Integer
     Dim Equipped As Byte
     Dim CanUse As Boolean
+    Dim SalePrice As Long
     
     Dim LoopC As Long
     

@@ -28,7 +28,6 @@ Enum eModoComercio
     Venta = 2
 End Enum
 
-Public Const REDUCTOR_PRECIOVENTA As Single = 1.5
 
 ''
 ' Makes a trade. (Buy or Sell)
@@ -160,8 +159,7 @@ On Error GoTo ErrHandler
         
         Call QuitarUserInvItem(UserIndex, Slot, Cantidad)
         
-        'Precio = Round(ObjData(Objeto.ObjIndex).valor / REDUCTOR_PRECIOVENTA * Cantidad, 0)
-        Precio = Fix(SalePrice(Objeto.ObjIndex) * Cantidad)
+        Precio = ObjData(Objeto.ObjIndex).SalePrice * Cantidad
         UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD + Precio
         
         If UserList(UserIndex).Stats.GLD > ConstantesBalance.MaxOro Then _
@@ -211,6 +209,7 @@ On Error GoTo ErrHandler
   
     Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
     UserList(UserIndex).flags.Comerciando = UserList(UserIndex).flags.TargetNPC
+    Call EnviarUserInvPrices(UserIndex)
     Call WriteCommerceInit(UserIndex)
   
   Exit Sub
@@ -298,6 +297,27 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarNpcInv de Comercio.bas")
 End Sub
 
+
+Private Sub EnviarUserInvPrices(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+    
+    Dim Slot As Integer
+    Dim ObjIndex As Integer
+    Dim SalePrice As Long
+    
+    With UserList(UserIndex)
+        For Slot = 1 To .CurrentInventorySlots
+            ObjIndex = .Invent.Object(Slot).ObjIndex
+            SalePrice = ObjData(ObjIndex).SalePrice
+            Call WriteSetUserSalePrice(UserIndex, Slot, SalePrice)
+        Next Slot
+    End With
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarUserInvPrices de Comercio.bas")
+End Sub
+
 Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
 '*************************************************
 'Author: Torres Patricio (Pato)
@@ -345,26 +365,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateNpcInv de Comercio.bas")
 End Sub
-
-''
-' Devuelve el valor de venta del objeto
-'
-' @param ObjIndex  El número de objeto al cual le calculamos el precio de venta
-
-Public Function SalePrice(ByVal ObjIndex As Integer) As Single
-'*************************************************
-'Author: Nicolás (NicoNZ)
-'
-'*************************************************
-On Error GoTo ErrHandler
-  
-    If ObjIndex < 1 Or ObjIndex > UBound(ObjData) Then Exit Function
-    If ItemNewbie(ObjIndex) Then Exit Function
-    
-    SalePrice = ObjData(ObjIndex).Valor / REDUCTOR_PRECIOVENTA
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SalePrice de Comercio.bas")
-End Function

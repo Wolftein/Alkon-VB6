@@ -1119,6 +1119,7 @@ Public Type ObjData
     CascoAnim As Integer
     
     Valor As Long     ' Precio
+    SalePrice As Long ' Precio de venta
     
     Cerrada As Integer
     Llave As Byte
