@@ -943,6 +943,24 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HeadtoPos de GameLogic.bas")
 End Sub
 
+
+Public Function HeadToPosLateral(ByVal heading As Integer, ByVal MovementAmount As Integer, ByRef Pos As WorldPos) As WorldPos
+    
+On Error GoTo ErrHandler
+    HeadToPosLateral = Pos
+    Select Case heading
+        Case eHeading.NORTH, eHeading.SOUTH
+            HeadToPosLateral.X = Pos.X + MovementAmount
+        Case eHeading.EAST, eHeading.WEST
+            HeadToPosLateral.Y = Pos.Y + MovementAmount
+    End Select
+    
+    Exit Function
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HeadToPosLateral de GameLogic.bas")
+End Function
+
 Function LegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal PuedeAgua As Boolean = False, Optional ByVal PuedeTierra As Boolean = True, Optional ByVal CheckExitTile As Boolean = False, Optional ByVal CheckPortals As Boolean = True) As Boolean
 '***************************************************
 'Autor: Pablo (ToxicWaste) & Unknown (orginal version)

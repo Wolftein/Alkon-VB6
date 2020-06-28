@@ -1238,6 +1238,8 @@ On Error GoTo ErrHandler
                     .WeaponRazaEnanaAnim = Val(Leer.GetValue("OBJ" & Object, "RazaEnanaAnim"))
                     .RequiredStamina = Val(Leer.GetValue("OBJ" & Object, "RequiredStamina"))
                     
+                    .SplashDamage = CBool(Val(Leer.GetValue("OBJ" & Object, "SplashDamage")))
+                    .SplashDamageType = Val(Leer.GetValue("OBJ" & Object, "SplashDamageType"))
                 
                 Case eOBJType.otInstrumentos
                     .Snd1 = Val(Leer.GetValue("OBJ" & Object, "SND1"))

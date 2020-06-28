@@ -1219,6 +1219,9 @@ Public Type ObjData
     
     MaxDistanceFromTarget As Byte
     RequiredStamina As Integer
+    
+    SplashDamage As Boolean
+    SplashDamageType As Byte
 
 End Type
 
@@ -3144,6 +3147,13 @@ Public Type eTypeClassConfiguration
     
     ClassMods As ModClase 'We should move the old class mods here
 End Type
+
+Public Enum eSplashDamageType
+    None = 0
+    Swing
+    Lance
+    Pike
+End Enum
 
 Public Classes() As eTypeClassConfiguration
 

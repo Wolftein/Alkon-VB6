@@ -1193,10 +1193,6 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
 '24/05/2011: Amraphen - Ahora se envía la animación del pj al golpear.
 '***************************************************
 On Error GoTo ErrHandler
-  
-
-    Dim index As Integer
-    Dim AttackPos As WorldPos
     
     'Check bow's interval
     If Not IntervaloPermiteUsarArcos(UserIndex, False) Then Exit Sub
@@ -1209,58 +1205,63 @@ On Error GoTo ErrHandler
         End If
     End If
     
+    Dim TargetIndex As Integer
+    Dim AttackPos As WorldPos
+        
     With UserList(UserIndex)
         Dim RequiredStamina As Integer
         RequiredStamina = GetStaminaRequiredToAttack(UserIndex)
-    
+        
         'Chequeamos que tenga la energía necesaria para atacar
         If .Stats.MinSta < RequiredStamina Then
             Call WriteConsoleMsg(UserIndex, "No tenés suficiente energía para luchar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
+    
+        Dim AttackVector() As WorldPos
+        AttackVector = GetAttackVector(UserIndex, .Char.heading, .Invent.WeaponEqpObjIndex)
         
-        AttackPos = .Pos
-        Call HeadtoPos(.Char.heading, AttackPos)
+        Dim I As Integer
+        Dim CanHitToTarget As Boolean
+        Dim AttackSucceeded As Boolean
         
-        'Exit if not legal
-        If AttackPos.X < XMinMapSize Or AttackPos.X > XMaxMapSize Or AttackPos.Y <= YMinMapSize Or AttackPos.Y > YMaxMapSize Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
-            Exit Sub
-        End If
-        
-        index = MapData(AttackPos.Map, AttackPos.X, AttackPos.Y).UserIndex
-        
-        'Look for user
-        If index > 0 Then
-            Call UsuarioAtacaUsuario(UserIndex, index)
-            Call WriteUpdateUserStats(UserIndex)
-            Call WriteUpdateUserStats(index)
-            Exit Sub
-        End If
-        
-        index = MapData(AttackPos.Map, AttackPos.X, AttackPos.Y).NpcIndex
-        
-        'Look for NPC
-        If index > 0 Then
-            If Npclist(index).Attackable Then
-                If Npclist(index).MaestroUser > 0 And MapInfo(Npclist(index).Pos.Map).Pk = False Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes atacar mascotas en zona segura.", FontTypeNames.FONTTYPE_FIGHT)
-                    Exit Sub
-                End If
-                
-                Call UsuarioAtacaNpc(UserIndex, index)
-            Else
-                Call WriteConsoleMsg(UserIndex, "No puedes atacar a este NPC.", FontTypeNames.FONTTYPE_FIGHT)
+        For I = 1 To UBound(AttackVector)
+            CanHitToTarget = True
+            
+            AttackPos = AttackVector(I)
+            
+            If AttackPos.X < XMinMapSize Or AttackPos.X > XMaxMapSize Or AttackPos.Y <= YMinMapSize Or AttackPos.Y > YMaxMapSize Then
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+                CanHitToTarget = False
             End If
             
-            Call WriteUpdateUserStats(UserIndex)
+            If CanHitToTarget Then
             
-            Exit Sub
-        ' Ataca al aire
-        Else
-            Call QuitarSta(UserIndex, RequiredStamina)
-        End If
+                TargetIndex = MapData(AttackPos.Map, AttackPos.X, AttackPos.Y).UserIndex
+                
+                'Look for user
+                If TargetIndex > 0 Then
+                    Call UsuarioAtacaUsuario(UserIndex, TargetIndex)
+                    Call WriteUpdateUserStats(TargetIndex)
+                    
+                    AttackSucceeded = True
+                    'Exit Sub
+                End If
+                
+                TargetIndex = MapData(AttackPos.Map, AttackPos.X, AttackPos.Y).NpcIndex
+                
+                 'Look for NPC
+                If TargetIndex > 0 Then
+                    If Npclist(TargetIndex).Attackable And (Npclist(TargetIndex).MaestroUser <= 0 And MapInfo(Npclist(TargetIndex).Pos.Map).Pk = True) Then
+                        AttackSucceeded = True
+                        Call UsuarioAtacaNpc(UserIndex, TargetIndex)
+                    End If
+                End If
+            End If
+        Next I
         
+        Call QuitarSta(UserIndex, RequiredStamina)
+                
         'Send animation
         Call SendCharacterSwing(UserIndex)
         
@@ -2742,3 +2743,78 @@ Public Function GetStaminaRequiredToAttack(ByVal UserIndex As Integer) As Intege
         GetStaminaRequiredToAttack = 2
     End If
 End Function
+
+
+Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal heading As eHeading, ByVal WeaponIndex As Integer) As WorldPos()
+'***************************************************
+' Generate a vector of different attack positions
+' if the weapon can generate a splash damage
+'***************************************************
+    Dim AttackVector() As WorldPos
+    Dim BaseAttackPos As WorldPos
+    Dim SplashDamage As Boolean
+    Dim SplashDamageType As Byte
+    
+    SplashDamage = True
+    
+    BaseAttackPos = UserList(UserIndex).Pos
+    Call HeadtoPos(heading, BaseAttackPos)
+    
+    ' Check if the user is hitting with its bare hand, or using a weapon
+    ' If it's using a weapon, then take the splash damage values
+    If WeaponIndex = 0 Or WeaponIndex > UBound(ObjData) Then
+        SplashDamage = False
+        SplashDamageType = eSplashDamageType.None
+    Else
+        SplashDamage = ObjData(WeaponIndex).SplashDamage
+        SplashDamageType = ObjData(WeaponIndex).SplashDamageType
+    End If
+    
+    ' Splash damage Attack.
+    Select Case SplashDamageType
+        Case eSplashDamageType.Swing
+            ' This example shows how the vector will be calculated if the user is heading to
+            ' the East, where X is the attacker and 1, 2 and 3 will be the target positions
+            '   O 2
+            '   X 1
+            '   O 3
+            '
+            ReDim AttackVector(1 To 3) As WorldPos
+            AttackVector(1) = BaseAttackPos
+            
+            AttackVector(2) = HeadToPosLateral(heading, -1, BaseAttackPos)
+            AttackVector(3) = HeadToPosLateral(heading, 1, BaseAttackPos)
+        Case eSplashDamageType.Lance
+            ReDim AttackVector(1 To 2) As WorldPos
+            ' This example shows how the vector will be calculated if the user is heading to
+            ' the East, where X is the attacker and 1 and 2 will be the target positions
+            '   O O O
+            '   X 1 2
+            '   O O O
+            AttackVector(1) = BaseAttackPos
+            AttackVector(2) = BaseAttackPos
+            
+            Call HeadtoPos(heading, AttackVector(2))
+        Case eSplashDamageType.Pike
+            ' This example shows how the vector will be calculated if the user is heading to
+            ' the East, where X is the attacker and 1, 2, 3 and 4 will be the target positions
+            '   O 2 O
+            '   X 1 4
+            '   O 3 O
+            ReDim AttackVector(1 To 4) As WorldPos
+            AttackVector(1) = BaseAttackPos
+            AttackVector(2) = HeadToPosLateral(heading, -1, BaseAttackPos)
+            AttackVector(3) = HeadToPosLateral(heading, 1, BaseAttackPos)
+            AttackVector(4) = BaseAttackPos
+            Call HeadtoPos(heading, AttackVector(4))
+        Case Else
+            ' No splash damage, so we are going to hit only to the base target
+            ReDim AttackVector(1 To 1) As WorldPos
+            AttackVector(1) = BaseAttackPos
+            
+    End Select
+
+    
+    GetAttackVector = AttackVector
+End Function
+
