@@ -16630,7 +16630,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, _
-                                    ByVal Amount As Long, ByVal CanUse As Boolean, ByVal SalePrice As Long)
+                                    ByVal Amount As Long, ByVal CanUse As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
