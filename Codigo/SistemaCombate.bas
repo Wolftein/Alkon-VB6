@@ -108,7 +108,10 @@ Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
 '***************************************************
 On Error GoTo ErrHandler
   
-    PoderEvasionEscudo = (GetSkills(UserIndex, eSkill.Defensa) * ModClase(UserList(UserIndex).clase).Escudo) / 2
+    With UserList(UserIndex)
+        PoderEvasionEscudo = (GetSkills(UserIndex, eSkill.Defensa) + _
+            GetSkills(UserIndex, eSkill.Defensa) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).Escudo
+    End With
   
   Exit Function
   
