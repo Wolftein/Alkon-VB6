@@ -1252,7 +1252,7 @@ On Error GoTo ErrHandler
                 
                  'Look for NPC
                 If TargetIndex > 0 Then
-                    If Npclist(TargetIndex).Attackable And (Npclist(TargetIndex).MaestroUser <= 0 And MapInfo(Npclist(TargetIndex).Pos.Map).Pk = True) Then
+                    If Npclist(TargetIndex).Attackable And (Npclist(TargetIndex).MaestroUser = 0 Or (Npclist(TargetIndex).MaestroUser > 0 And MapInfo(Npclist(TargetIndex).Pos.Map).Pk = True)) Then
                         AttackSucceeded = True
                         Call UsuarioAtacaNpc(UserIndex, TargetIndex)
                     End If
