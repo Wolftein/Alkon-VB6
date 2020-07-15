@@ -346,7 +346,6 @@ On Error GoTo ErrHandler
     Dim Amount As Integer
     Dim Equipped As Byte
     Dim CanUse As Boolean
-    Dim SalePrice As Long
     
     Dim LoopC As Long
     
@@ -632,6 +631,28 @@ On Error GoTo ErrHandler
     Exit Function
 ErrHandler:
     Call LogError("Error en MeterItemEnInventario. Error " & Err.Number & " : " & Err.Description)
+End Function
+
+
+Function GetObjPosition(ByVal UserIndex As Integer, ByVal ObjIndex As Integer) As Integer
+On Error GoTo ErrHandler
+
+    Dim Slot As Byte
+    
+    With UserList(UserIndex)
+        For Slot = 1 To MAX_INVENTORY_SLOTS
+            If .Invent.Object(Slot).ObjIndex = ObjIndex Then
+                GetObjPosition = Slot
+                Exit Function
+            End If
+        Next Slot
+    End With
+    
+    GetObjPosition = 0
+           
+    Exit Function
+ErrHandler:
+    Call LogError("Error en GetObjPosition. Error " & Err.Number & " : " & Err.Description)
 End Function
 
 Sub GetObj(ByVal UserIndex As Integer)

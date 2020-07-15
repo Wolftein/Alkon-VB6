@@ -51,6 +51,8 @@ On Error GoTo ErrHandler
   
     Dim Precio As Long
     Dim Objeto As Obj
+    Dim SalePrice As Long
+    Dim UserSlot As Byte
     
     If Cantidad < 1 Or Slot < 1 Then Exit Sub
     
@@ -85,8 +87,11 @@ On Error GoTo ErrHandler
             'Call WriteTradeOK(UserIndex)
             Exit Sub
         End If
-        
         UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD - Precio
+        
+        SalePrice = ObjData(Objeto.ObjIndex).SalePrice
+        UserSlot = GetObjPosition(UserIndex, Objeto.ObjIndex)
+        Call WriteSetUserSalePrice(UserIndex, UserSlot, SalePrice)
         
         Call QuitarNpcInvItem(NpcIndex, CByte(Slot), Cantidad)
         Call UpdateNpcInv(NpcIndex, CByte(Slot))
@@ -306,10 +311,12 @@ On Error GoTo ErrHandler
     Dim SalePrice As Long
     
     With UserList(UserIndex)
-        For Slot = 1 To .CurrentInventorySlots
+        For Slot = 1 To MAX_INVENTORY_SLOTS
             ObjIndex = .Invent.Object(Slot).ObjIndex
-            SalePrice = ObjData(ObjIndex).SalePrice
-            Call WriteSetUserSalePrice(UserIndex, Slot, SalePrice)
+            If ObjIndex > 0 Then
+                SalePrice = ObjData(ObjIndex).SalePrice
+                Call WriteSetUserSalePrice(UserIndex, Slot, SalePrice)
+            End If
         Next Slot
     End With
   Exit Sub
