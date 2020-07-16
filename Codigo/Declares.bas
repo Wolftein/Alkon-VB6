@@ -1931,6 +1931,13 @@ Public Type tAccountData
     BankPassword As String
 End Type
 
+Public Type tUserPunishment
+    ID As Long
+    Punisher As String
+    Reason As String
+    EndDate As Date
+End Type
+
 'Tipo de los Usuarios
 Public Type User
     Name As String
@@ -2048,6 +2055,10 @@ Public Type User
     UltimoMensaje As Byte
     
     InstanceId As Long 'unique identifier for user
+    
+    Punishment As tUserPunishment
+    
+    DbConnectionEventId As Long
 End Type
 
 

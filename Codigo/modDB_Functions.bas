@@ -79,15 +79,10 @@ On Error GoTo ErrHandler
         
         ' Remove mimic
         If .flags.Mimetizado <> 0 Then Call EndMimic(UserIndex, False, False)
+    
+        ' Header
+        Call SaveUserHeaderDB(UserIndex, NewChar, SaveTimeOnline)
         
-        ' Info
-        Call SaveUserInfoDB(UserIndex, NewChar, SaveTimeOnline, Password)
-        ' Flags
-        Call SaveUserFlagsDB(UserIndex, .ID, NewChar)
-        ' Stats
-        Call SaveUserStatsDB(UserIndex, .ID, NewChar)
-        ' Factions
-        Call SaveUserFactionsDB(UserIndex, .ID, NewChar)
         ' Skills
         Call SaveUserSkillsDB(UserIndex, .ID, NewChar)
         ' Quest info
@@ -100,18 +95,18 @@ On Error GoTo ErrHandler
         Call SaveUserSpellsDB(UserIndex, .ID, NewChar)
         ' Pets
         Call SaveUserPetsDB(UserIndex, .ID, NewChar)
-        ' Reputation
-        Call SaveUserReputationDB(UserIndex, .ID, NewChar)
+        
         ' Attributes
         Call SaveUserAttributesDB(UserIndex, NewChar)
         ' Account Bank
         Call SaveAccountBankDB(UserIndex, NewChar)
-        ' Friends
-        If .flags.ForeverAlone = 0 Then 'No se guarda nada si no estoy usando el sistema de chat
-            Call SaveAccountFriendsDB(UserIndex)
-            ' Profile Name
-            Call SaveProfileNameDB(.accountId, .ProfileName)
-        End If
+        
+1        ' Friends
+        'If .flags.ForeverAlone = 0 Then 'No se guarda nada si no estoy usando el sistema de chat
+        '    Call SaveAccountFriendsDB(UserIndex)
+        '    ' Profile Name
+        '    Call SaveProfileNameDB(.accountId, .ProfileName)
+        'End If
         
         If Not NewChar Then
             ' Private Messages
@@ -130,193 +125,6 @@ ErrHandler:
     Call LogError("Error en SaveUserDB. Error" & Err.Description)
 End Sub
 
-Private Sub SaveUserFlagsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/06/2012
-'Last Modification: -
-'Saves user flags into DB
-'***************************************************
-On Error GoTo ErrHandler:
-
-    With UserList(UserIndex).flags
-                
-        Dim Sql As String
-        
-        If NewChar Then
-            Sql = _
-                "INSERT INTO USER_FLAGS VALUES ('" & _
-                    CStr(ID) & "','" & _
-                    CStr(.Muerto) & "','" & _
-                    CStr(.Escondido) & "','" & _
-                    CStr(.Hambre) & "','" & _
-                    CStr(.Sed) & "','" & _
-                    CStr(.Desnudo) & "','" & _
-                    CStr(.Ban) & "','" & _
-                    CStr(.Navegando) & "','" & _
-                    CStr(.Envenenado) & "','" & _
-                    CStr(.Paralizado) & "','" & _
-                    CStr(.lastMap) & "','" & _
-                    CStr(.LastTamedPet) & "'" & _
-                ")"
-        Else
-            Sql = _
-                "UPDATE USER_FLAGS SET " & _
-                    "MUERTO = '" & CStr(.Muerto) & "', " & _
-                    "ESCONDIDO = '" & CStr(.Escondido) & "', " & _
-                    "HAMBRE = '" & CStr(.Hambre) & "', " & _
-                    "SED = '" & CStr(.Sed) & "', " & _
-                    "DESNUDO = '" & CStr(.Desnudo) & "', " & _
-                    "BAN = '" & CStr(.Ban) & "', " & _
-                    "NAVEGANDO = '" & CStr(.Navegando) & "', " & _
-                    "ENVENENADO = '" & CStr(.Envenenado) & "', " & _
-                    "PARALIZADO = '" & CStr(.Paralizado) & "', " & _
-                    "LAST_MAP = '" & CStr(.lastMap) & "', " & _
-                    "LAST_TAMED_PET = '" & CStr(.LastTamedPet) & "' " & _
-                "WHERE ID_USER = '" & CStr(ID) & "' "
-        End If
-        
-        Call ExecuteSql(Sql)
-    End With
-    
-    Exit Sub
-    
-ErrHandler:
-    LogError ("Error en SaveUserInfoDB: " & Err.Description)
-End Sub
-
-Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/06/2012
-'Last Modification: -
-'Saves user stats into DB
-'***************************************************
-On Error GoTo ErrHandler:
-
-    With UserList(UserIndex).Stats
-                
-        Dim Sql As String
-       
-        If NewChar Then
-            Sql = _
-                "INSERT INTO USER_STATS VALUES ('" & _
-                    CStr(ID) & "','" & _
-                    CStr(.GLD) & "','" & _
-                    CStr(.Banco) & "','" & _
-                    CStr(.MaxHp) & "','" & CStr(.MinHp) & "','" & _
-                    CStr(.MaxSta) & "','" & CStr(.MinSta) & "','" & _
-                    CStr(.MaxMan) & "','" & CStr(.MinMAN) & "','" & _
-                    CStr(.MaxHit) & "','" & CStr(.MinHit) & "','" & _
-                    CStr(.MaxAGU) & "','" & CStr(.MinAGU) & "','" & _
-                    CStr(.MaxHam) & "','" & CStr(.MinHam) & "','" & _
-                    CStr(.SkillPts) & "','" & _
-                    CStr(.Exp) & "','" & _
-                    CStr(.ELV) & "','" & _
-                    CStr(.ELU) & "','" & _
-                    CStr(.UsuariosMatados) & "','" & _
-                    CStr(.NPCsMuertos) & "','" & _
-                    CStr(.PlayerPoints) & "','" & CStr(.MasteryPoints) & "','" & _
-                    CStr(.DuelosGanados) & "','" & CStr(.DuelosPerdidos) & "','" & _
-                    CStr(.OroDuelos) & "'" & _
-                ")"
-        Else
-            Sql = _
-                "UPDATE USER_STATS SET " & _
-                    "ORO = '" & CStr(.GLD) & "', " & _
-                    "ORO_BANCO = '" & CStr(.Banco) & "', " & _
-                    "HP_MAX = '" & CStr(.MaxHp) & "', " & "HP_MIN = '" & CStr(.MinHp) & "', " & _
-                    "STAMINA_MAX = '" & CStr(.MaxSta) & "', " & "STAMINA_MIN = '" & CStr(.MinSta) & "', " & _
-                    "MANA_MAX = '" & CStr(.MaxMan) & "', " & "MANA_MIN = '" & CStr(.MinMAN) & "', " & _
-                    "HIT_MAX = '" & CStr(.MaxHit) & "', " & "HIT_MIN = '" & CStr(.MinHit) & "', " & _
-                    "AGUA_MAX = '" & CStr(.MaxAGU) & "', " & "AGUA_MIN = '" & CStr(.MinAGU) & "', " & _
-                    "HAMBRE_MAX = '" & CStr(.MaxHam) & "', " & "HAMBRE_MIN = '" & CStr(.MinHam) & "', " & _
-                    "SKILLS = '" & CStr(.SkillPts) & "', " & _
-                    "EXP = '" & CStr(.Exp) & "', " & _
-                    "NIVEL = '" & CStr(.ELV) & "', " & _
-                    "EXP_NEXT = '" & CStr(.ELU) & "', " & _
-                    "USERS_KILLED = '" & CStr(.UsuariosMatados) & "', " & _
-                    "NPCS_KILLED = '" & CStr(.NPCsMuertos) & "', " & _
-                    "PLAYER_POINTS = '" & CStr(.PlayerPoints) & "', " & "MASTERY_POINTS = '" & CStr(.MasteryPoints) & "', " & _
-                    "DUELOS_GANADOS = '" & CStr(.DuelosGanados) & "', " & "DUELOS_PERDIDOS = '" & CStr(.DuelosPerdidos) & "', " & _
-                    "ORO_DUELOS = '" & CStr(.OroDuelos) & "' " & _
-                "WHERE ID_USER = '" & CStr(ID) & "' "
-        End If
-        
-        Call ExecuteSql(Sql)
-    End With
-    
-    Exit Sub
-ErrHandler:
-    LogError ("Error en SaveUserStatsDB: " & Err.Description)
-End Sub
-
-Private Sub SaveUserFactionsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/06/2012
-'Last Modification: -
-'Saves user factions into DB
-'***************************************************
-On Error GoTo ErrHandler:
-
-    With UserList(UserIndex).Faccion
-                
-        Dim Sql As String
-                
-        If NewChar Then
-            Sql = _
-                "INSERT INTO USER_FACTION VALUES ('" & _
-                    CStr(ID) & "','" & _
-                    CStr(.ArmadaReal) & "','" & _
-                    CStr(.FuerzasCaos) & "','" & _
-                    CStr(.CiudadanosMatados) & "','" & _
-                    CStr(.CriminalesMatados) & "','" & _
-                    CStr(.RecibioArmaduraCaos) & "','" & _
-                    CStr(.RecibioArmaduraReal) & "','" & _
-                    CStr(.RecibioExpInicialCaos) & "','" & _
-                    CStr(.RecibioExpInicialReal) & "','" & _
-                    CStr(.RecompensasCaos) & "','" & _
-                    CStr(.RecompensasReal) & "','" & _
-                    CStr(.Reenlistadas) & "','" & _
-                    CStr(.NivelIngreso) & "'," & _
-                    "NULL,'" & _
-                    CStr(.MatadosIngreso) & "','" & _
-                    CStr(.NextRecompensa) & "','" & _
-                    CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0")) & "','" & _
-                    CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.ChaosCouncil, "1", "0")) & "', " & _
-                    "'' " & _
-                ")"
-        Else
-            Sql = _
-                "UPDATE USER_FACTION SET " & _
-                    "ARMY = '" & CStr(.ArmadaReal) & "', " & _
-                    "CHAOS = '" & CStr(.FuerzasCaos) & "', " & _
-                    "CITY_KILLED = '" & CStr(.CiudadanosMatados) & "', " & _
-                    "CRI_KILLED = '" & CStr(.CriminalesMatados) & "', " & _
-                    "CHAOS_ARMOUR_GIVEN = '" & CStr(.RecibioArmaduraCaos) & "', " & _
-                    "ARMY_ARMOUR_GIVEN = '" & CStr(.RecibioArmaduraReal) & "', " & _
-                    "CHAOS_EXP_GIVEN = '" & CStr(.RecibioExpInicialCaos) & "', " & _
-                    "ARMY_EXP_GIVEN = '" & CStr(.RecibioExpInicialReal) & "', " & _
-                    "CHAOS_REWARD_GIVEN = '" & CStr(.RecompensasCaos) & "', " & _
-                    "ARMY_REWARD_GIVEN = '" & CStr(.RecompensasReal) & "', " & _
-                    "NUM_SIGNS = '" & CStr(.Reenlistadas) & "', " & _
-                    "SIGNING_LEVEL = '" & CStr(.NivelIngreso) & "', " & _
-                    "SIGNING_DATE = " & IIf(.FechaIngreso = 0, "NULL", "'" & Format$(.FechaIngreso, "yyyy-mm-dd h:mm:ss") & "'") & "," & _
-                    "SIGNING_KILLED = '" & CStr(.MatadosIngreso) & "', " & _
-                    "NEXT_REWARD = '" & CStr(.NextRecompensa) & "', " & _
-                    "ROYAL_COUNCIL = '" & CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0")) & "', " & _
-                    "CHAOS_COUNCIL = '" & CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.ChaosCouncil, "1", "0")) & "' " & _
-                "WHERE ID_USER = '" & CStr(ID) & "' "
-        End If
-        
-        Call ExecuteSql(Sql)
-    End With
-    
-    Exit Sub
-ErrHandler:
-    LogError ("Error en SaveUserFactionsDB: " & Err.Description)
-End Sub
 
 Private Sub SaveUserInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
 '***************************************************
@@ -342,12 +150,22 @@ On Error GoTo ErrHandler:
         
         ' Store actual
         Dim Slot As Long
+        Dim ProcessedCount As Byte
+        ProcessedCount = 0
+        
+        Sql = "INSERT INTO USER_INVENTORY VALUES "
+        
         For Slot = 1 To MAX_INVENTORY_SLOTS
             
             With .Object(Slot)
                 If .ObjIndex <> 0 Then
-                    Sql = _
-                        "INSERT INTO USER_INVENTORY VALUES ('" & _
+                
+                    If ProcessedCount > 0 Then
+                        Sql = Sql & ","
+                    End If
+                    
+                    Sql = Sql & _
+                        "('" & _
                             CStr(ID) & "','" & _
                             CStr(Slot) & "','" & _
                             CStr(.ObjIndex) & "','" & _
@@ -355,11 +173,14 @@ On Error GoTo ErrHandler:
                             CStr(.Equipped) & "' " & _
                         ")"
                     
-                    Call ExecuteSql(Sql)
+                    ProcessedCount = ProcessedCount + 1
+
                 End If
             End With
         Next Slot
     End With
+    
+    If ProcessedCount > 0 Then Call ExecuteSql(Sql)
     
     Exit Sub
 ErrHandler:
@@ -389,24 +210,35 @@ On Error GoTo ErrHandler:
         End If
         
         ' Store actual
+        
+        Sql = "INSERT INTO USER_BANK VALUES "
+        
         Dim Slot As Long
+        Dim ProcessedCount As Byte
+        ProcessedCount = 0
         For Slot = 1 To MAX_BANCOINVENTORY_SLOTS
-            
             With .Object(Slot)
                 If .ObjIndex <> 0 Then
-                    Sql = _
-                        "INSERT INTO USER_BANK VALUES ('" & _
+                
+                    If ProcessedCount > 0 Then
+                        Sql = Sql & ","
+                    End If
+                
+                    Sql = Sql & _
+                        "('" & _
                             CStr(ID) & "','" & _
                             CStr(Slot) & "','" & _
                             CStr(.ObjIndex) & "','" & _
                             CStr(.Amount) & "' " & _
                         ")"
                     
-                    Call ExecuteSql(Sql)
+                    ProcessedCount = ProcessedCount + 1
                 End If
             End With
         Next Slot
     End With
+    
+    If ProcessedCount > 0 Then Call ExecuteSql(Sql)
     
     Exit Sub
 ErrHandler:
@@ -435,21 +267,36 @@ On Error GoTo ErrHandler:
             Call ExecuteSql(Sql)
         End If
         
+        
+        
+        
         ' Store actual
         Dim Slot As Long
+        Dim ProcessedCount As Byte
+        ProcessedCount = 0
+        
+        Sql = "INSERT INTO USER_SPELLS VALUES"
+        
         For Slot = 1 To MAXUSERHECHIZOS
             If .UserHechizos(Slot) <> 0 Then
-                Sql = _
-                    "INSERT INTO USER_SPELLS VALUES ('" & _
+            
+                If ProcessedCount > 0 Then
+                    Sql = Sql & ","
+                End If
+            
+                Sql = Sql & _
+                    "('" & _
                         CStr(ID) & "','" & _
                         CStr(Slot) & "','" & _
                         CStr(.UserHechizos(Slot)) & "' " & _
                     ")"
                 
-                Call ExecuteSql(Sql)
+                ProcessedCount = ProcessedCount + 1
             End If
         Next Slot
     End With
+    
+    If ProcessedCount > 0 Then Call ExecuteSql(Sql)
     
     Exit Sub
 ErrHandler:
@@ -478,13 +325,22 @@ On Error GoTo ErrHandler:
             Call ExecuteSql(Sql)
         End If
         
+
         ' Store actual
         Dim skill As Long
+        Dim ProcessedCount As Byte
+        ProcessedCount = 0
+        
+        Sql = "INSERT INTO USER_SKILLS VALUES "
         For skill = 1 To NUMSKILLS
             If (GetSkills(UserIndex, skill) <> 0) Or (.ExpSkills(skill) <> 0) Or (.EluSkills(skill) <> 0) Then
-
-                Sql = _
-                    "INSERT INTO USER_SKILLS VALUES ('" & _
+            
+                If ProcessedCount > 0 Then
+                    Sql = Sql & ","
+                End If
+                
+                Sql = Sql & _
+                    "('" & _
                         CStr(ID) & "','" & _
                         CStr(skill) & "','" & _
                         CStr(GetNaturalSkills(UserIndex, skill)) & "','" & _
@@ -492,11 +348,15 @@ On Error GoTo ErrHandler:
                         CStr(.EluSkills(skill)) & "','" & _
                         CStr(.ExpSkills(skill)) & "' " & _
                     ")"
+                          
+                ProcessedCount = ProcessedCount + 1
                 
-                Call ExecuteSql(Sql)
             End If
         Next skill
     End With
+    
+    If ProcessedCount > 0 Then Call ExecuteSql(Sql)
+    
     Exit Sub
     
 ErrHandler:
@@ -528,6 +388,10 @@ On Error GoTo ErrHandler:
             ' Store actual
             Dim index As Long
             Dim StorePet As Boolean
+            Dim ProcessedCount As Byte
+            ProcessedCount = 0
+            
+            Sql = "INSERT INTO USER_PETS VALUES "
             For index = 1 To ConstantesBalance.MaxMascotas
                 
                 StorePet = False
@@ -540,8 +404,13 @@ On Error GoTo ErrHandler:
                 
                 ' TODO: Eliminar NpcIndex de la db, no tiene sentido la columna
                 If StorePet Then
+                
+                    If ProcessedCount > 0 Then
+                        Sql = Sql & ","
+                    End If
+                
                     Sql = _
-                        "INSERT INTO USER_PETS VALUES ('" & _
+                        "('" & _
                             CStr(ID) & "','" & _
                             CStr(index) & "','" & _
                             "0','" & _
@@ -549,194 +418,310 @@ On Error GoTo ErrHandler:
                             CStr(.TammedPets(index).RemainingLife) & "' " & _
                         ")"
                         
-                    Call ExecuteSql(Sql)
+                    ProcessedCount = ProcessedCount + 1
                 End If
             Next index
             
         End If
     End With
     
+    If ProcessedCount > 0 Then Call ExecuteSql(Sql)
+    
     Exit Sub
 ErrHandler:
     LogError ("Error en SaveUserPetsDB: " & Err.Description)
 End Sub
 
-Private Sub SaveUserReputationDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/06/2012
-'Last Modification: -
-'Saves user reputation into DB
-'***************************************************
+Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean, _
+                                  ByVal SaveTimeOnline As Boolean) As Long
 
-On Error GoTo ErrHandler:
-
-    With UserList(UserIndex).Reputacion
-                
-        Dim Sql As String
+    Dim rs As Recordset
+    Dim Cmd As ADODB.Command
+    Set Cmd = New ADODB.Command
         
-        If NewChar Then
-            Sql = _
-                "INSERT INTO USER_REPUTATION VALUES ('" & _
-                    CStr(ID) & "','" & _
-                    CStr(.AsesinoRep) & "','" & _
-                    CStr(.BandidoRep) & "','" & _
-                    CStr(.BurguesRep) & "','" & _
-                    CStr(.LadronesRep) & "','" & _
-                    CStr(.NobleRep) & "','" & _
-                    CStr(.PlebeRep) & "' " & _
-                ")"
-        Else
-            Sql = _
-                "UPDATE USER_REPUTATION SET " & _
-                    "ASSASIN ='" & CStr(.AsesinoRep) & "', " & _
-                    "BANDIT ='" & CStr(.BandidoRep) & "', " & _
-                    "BOURGEOIS ='" & CStr(.BurguesRep) & "', " & _
-                    "THIEF ='" & CStr(.LadronesRep) & "', " & _
-                    "NOBLE ='" & CStr(.NobleRep) & "', " & _
-                    "RABBLE ='" & CStr(.PlebeRep) & "' " & _
-                "WHERE ID_USER = '" & CStr(ID) & "' "
-        End If
-        
-        Call ExecuteSql(Sql)
-    End With
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_SaveCharacterHeader"
     
-    Exit Sub
+    Dim BodyToSave As Integer
     
-ErrHandler:
-    LogError ("Error en SaveUserReputationDB: " & Err.Description)
-End Sub
-
-Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean, _
-    ByVal SaveTimeOnline As Boolean, ByRef Password As String)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/06/2012
-'Last Modification: -
-'Saves user info into DB
-'***************************************************
-On Error GoTo ErrHandler:
-
+    
     With UserList(UserIndex)
-    
-#If ConUpTime Then
-        If SaveTimeOnline Then
-            Dim TempDate As Date
-            TempDate = Now - .LogOnTime
-            .LogOnTime = Now
-            .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + minute(TempDate) * 60 + second(TempDate)
-        End If
-#End If
-
-        Dim Sql As String
-        
-        ' Remove the extra characters from all the fields.
-        .Name = Left(.Name, 30)
-        .Email = Left(.Email, 50)
-        Password = Left(Password, 32)
-        .desc = Left(.desc, 50)
-        
-
-        If NewChar Then
-            Sql = _
-                "INSERT INTO USER_INFO VALUES ('" & _
-                    "0','" & _
-                    .Name & "','" & _
-                    CStr(.Genero) & "','" & _
-                    CStr(.raza) & "','" & _
-                    CStr(.clase) & "','" & _
-                    CStr(.Hogar) & "','" & _
-                    .desc & "','" & _
-                    CStr(.Counters.Pena) & "','" & _
-                    CStr(.Char.heading) & "','" & _
-                    CStr(.OrigChar.head) & "','" & _
-                    CStr(.Char.body) & "','" & _
-                    CStr(.Char.WeaponAnim) & "','" & _
-                    CStr(.Char.ShieldAnim) & "','" & _
-                    CStr(.Char.CascoAnim) & "','" & _
-                    CStr(.UpTime) & "','" & _
-                    CStr(.IP) & "','" & _
-                    CStr(.Pos.Map & "-" & .Pos.X & "-" & .Pos.Y) & "','"
-            Sql = Sql & _
-                    CStr(.Invent.WeaponEqpSlot) & "','" & _
-                    CStr(.Invent.ArmourEqpSlot) & "','" & _
-                    CStr(.Invent.CascoEqpSlot) & "','" & _
-                    CStr(.Invent.EscudoEqpSlot) & "','" & _
-                    CStr(.Invent.BarcoSlot) & "','" & _
-                    CStr(.Invent.MunicionEqpSlot) & "','" & _
-                    CStr(.Invent.MochilaEqpSlot) & "','" & _
-                    CStr(.Invent.AnilloEqpSlot) & "'," & _
-                    "0,'" & _
-                    "0" & "', '" & _
-                    "" & "', '" & _
-                    "0" & "', " & _
-                    "NULL,'" & _
-                    "1" & "', '" & _
-                    "0" & "', '" & _
-                    CStr(.accountId) & "', " & _
-                    "'0','" & _
-                    Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
-                ")"
-        Else
-            Sql = _
-                "UPDATE USER_INFO SET " & _
-                    "NAME ='" & .Name & "', " & _
-                    "GENDER ='" & CStr(.Genero) & "', " & _
-                    "RACE ='" & CStr(.raza) & "', " & _
-                    "CLASS ='" & CStr(.clase) & "', " & _
-                    "HOME ='" & CStr(.Hogar) & "', " & _
-                    "DESCRIP ='" & .desc & "', " & _
-                    "PUNISHMENT ='" & CStr(.Counters.Pena) & "', " & _
-                    "HEADING ='" & CStr(.Char.heading) & "', " & _
-                    "HEAD ='" & CStr(.OrigChar.head) & "', "
-                    
-            If .flags.Muerto = 0 Then
-                If .Char.body <> 0 Then
-                    Sql = Sql & _
-                        "BODY ='" & CStr(.Char.body) & "', "
-                End If
+       
+        #If ConUpTime Then
+            If SaveTimeOnline Then
+                Dim TempDate As Date
+                TempDate = Now - .LogOnTime
+                .LogOnTime = Now
+                .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + minute(TempDate) * 60 + second(TempDate)
             End If
-                    
-            Sql = Sql & _
-                    "WEAPON_ANIM ='" & CStr(.Char.WeaponAnim) & "', " & _
-                    "SHIELD_ANIM ='" & CStr(.Char.ShieldAnim) & "', " & _
-                    "HELMET_ANIM ='" & CStr(.Char.CascoAnim) & "', " & _
-                    "UP_TIME ='" & CStr(.UpTime) & "', " & _
-                    "LAST_IP ='" & CStr(.IP) & "', " & _
-                    "LAST_POS ='" & CStr(.Pos.Map & "-" & .Pos.X & "-" & .Pos.Y) & "', " & _
-                    "WEAPON_SLOT ='" & CStr(.Invent.WeaponEqpSlot) & "', " & _
-                    "ARMOUR_SLOT ='" & CStr(.Invent.ArmourEqpSlot) & "', " & _
-                    "HELMET_SLOT ='" & CStr(.Invent.CascoEqpSlot) & "', " & _
-                    "SHIELD_SLOT ='" & CStr(.Invent.EscudoEqpSlot) & "', " & _
-                    "BOAT_SLOT ='" & CStr(.Invent.BarcoSlot) & "', " & _
-                    "MUNITION_SLOT ='" & CStr(.Invent.MunicionEqpSlot) & "', " & _
-                    "SACKPACK_SLOT ='" & CStr(.Invent.MochilaEqpSlot) & "', " & _
-                    "RING_SLOT ='" & CStr(.Invent.AnilloEqpSlot) & "', " & _
-                    "TRAINNING_TIME ='" & CStr(.trainningData.trainningTime) & "', " & _
-                    "GUILD_INDEX ='" & CStr(.GuildIndex) & "', " & _
-                    "REQUESTING_GUILD ='" & CStr(.AspiranteA) & "', " & _
-                    "BANNED ='" & CStr(.flags.Ban) & "' " & _
-                "WHERE ID_USER = '" & CStr(.ID) & "' "
-        End If
-
-        Call ExecuteSql(Sql)
+        #End If
         
-        ' Retrieve user_id
-        If NewChar Then
-            Sql = _
-                "SELECT MAX(ID_USER) FROM USER_INFO LIMIT 1 "
-                
-            Dim rs As Recordset
-            Set rs = ExecuteSql(Sql)
+
+        
+           
+        ' USER_INFO
+        Cmd.Parameters.Append Cmd.CreateParameter("UserID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, .ID)
+        Cmd.Parameters.Append Cmd.CreateParameter("UserName", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, .Name)
+        Cmd.Parameters.Append Cmd.CreateParameter("Gender", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Genero)
+        Cmd.Parameters.Append Cmd.CreateParameter("Race", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .raza)
+        Cmd.Parameters.Append Cmd.CreateParameter("Class", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .clase)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("Home", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Hogar)
+        Cmd.Parameters.Append Cmd.CreateParameter("CharDescription", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, .desc)
+        Cmd.Parameters.Append Cmd.CreateParameter("Punishment", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Counters.Pena)
+        Cmd.Parameters.Append Cmd.CreateParameter("Heading", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Char.heading)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("Head", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .OrigChar.head)
+        Cmd.Parameters.Append Cmd.CreateParameter("Body", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, _
+                                                        IIf(.flags.Muerto = 0 And .Char.body <> 0, .Char.body, .OrigChar.body))
             
-            .ID = CLng(rs.Fields(0))
-        End If
-    End With
-    Exit Sub
+        Cmd.Parameters.Append Cmd.CreateParameter("WeaponAnim", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .Char.WeaponAnim)
+        Cmd.Parameters.Append Cmd.CreateParameter("ShieldAnim", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .Char.ShieldAnim)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("HelmetAnim", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .Char.CascoAnim)
+        Cmd.Parameters.Append Cmd.CreateParameter("Uptime", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, .UpTime)
+        Cmd.Parameters.Append Cmd.CreateParameter("LastIP", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, .IP)
+        Cmd.Parameters.Append Cmd.CreateParameter("LastPoss", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, .Pos.Map & "-" & .Pos.X & "-" & .Pos.Y)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("WeaponSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.WeaponEqpSlot)
+        Cmd.Parameters.Append Cmd.CreateParameter("ArmorSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.ArmourEqpSlot)
+        Cmd.Parameters.Append Cmd.CreateParameter("HelmetSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.CascoEqpSlot)
+        Cmd.Parameters.Append Cmd.CreateParameter("ShieldSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.EscudoEqpSlot)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("BoatSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.BarcoSlot)
+        Cmd.Parameters.Append Cmd.CreateParameter("AmmoSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.MunicionEqpSlot)
+        Cmd.Parameters.Append Cmd.CreateParameter("BackpackSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.MochilaEqpSlot)
+        Cmd.Parameters.Append Cmd.CreateParameter("RingSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.AnilloEqpSlot)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .GuildIndex)
+        Cmd.Parameters.Append Cmd.CreateParameter("RequestingGuild", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .AspiranteA)
+        Cmd.Parameters.Append Cmd.CreateParameter("IsBanned", DataTypeEnum.adTinyInt, adParamInput, 1, .flags.Ban)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("LastPunishmentId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, .Punishment.ID)
+        Cmd.Parameters.Append Cmd.CreateParameter("TrainingTime", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, .trainningData.trainningTime)
+        Cmd.Parameters.Append Cmd.CreateParameter("AccountId", DataTypeEnum.adInteger, adParamInput, 1, .accountId)
     
-ErrHandler:
-    LogError ("Error en SaveUserInfoDB: " & Err.Description)
-End Sub
+        ' USER_FLAGS
+        Cmd.Parameters.Append Cmd.CreateParameter("IsDead", DataTypeEnum.adTinyInt, adParamInput, 1, .flags.Muerto)
+        Cmd.Parameters.Append Cmd.CreateParameter("IsHidding", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .flags.Escondido)
+        Cmd.Parameters.Append Cmd.CreateParameter("Hunger", DataTypeEnum.adUnsignedTinyInt, ParameterDirectionEnum.adParamInput, 1, .flags.Hambre)
+        Cmd.Parameters.Append Cmd.CreateParameter("Thirst", DataTypeEnum.adUnsignedTinyInt, adParamInput, 1, .flags.Sed)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("Naked", DataTypeEnum.adTinyInt, adParamInput, 1, .flags.Desnudo)
+        Cmd.Parameters.Append Cmd.CreateParameter("Sailing", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .flags.Navegando)
+        Cmd.Parameters.Append Cmd.CreateParameter("Poisoned", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .flags.Envenenado)
+        Cmd.Parameters.Append Cmd.CreateParameter("Paralized", DataTypeEnum.adTinyInt, adParamInput, 1, .flags.Paralizado)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("LastMap", DataTypeEnum.adSmallInt, adParamInput, 1, .flags.lastMap)
+        Cmd.Parameters.Append Cmd.CreateParameter("LastTammedPet", DataTypeEnum.adBigInt, ParameterDirectionEnum.adParamInput, 1, .flags.LastTamedPet)
+        
+        
+        ' USER_STATS
+        Cmd.Parameters.Append Cmd.CreateParameter("Gold", DataTypeEnum.adInteger, adParamInput, 1, .Stats.GLD)
+        Cmd.Parameters.Append Cmd.CreateParameter("GoldBank", DataTypeEnum.adInteger, adParamInput, 1, .Stats.GLD)
+        Cmd.Parameters.Append Cmd.CreateParameter("HpMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxHp)
+        Cmd.Parameters.Append Cmd.CreateParameter("HpMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinHp)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("StaminaMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxSta)
+        Cmd.Parameters.Append Cmd.CreateParameter("StaminaMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinSta)
+        Cmd.Parameters.Append Cmd.CreateParameter("ManaMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxMan)
+        Cmd.Parameters.Append Cmd.CreateParameter("ManaMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinMAN)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("HitMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxHit)
+        Cmd.Parameters.Append Cmd.CreateParameter("HitMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinHit)
+        Cmd.Parameters.Append Cmd.CreateParameter("ThirstMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxAGU)
+        Cmd.Parameters.Append Cmd.CreateParameter("ThirstMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinAGU)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("HungerMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxHam)
+        Cmd.Parameters.Append Cmd.CreateParameter("HungerMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinHam)
+        Cmd.Parameters.Append Cmd.CreateParameter("Skills", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.SkillPts)
+        Cmd.Parameters.Append Cmd.CreateParameter("Exp", DataTypeEnum.adBigInt, adParamInput, 1, .Stats.Exp)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("Level", DataTypeEnum.adTinyInt, adParamInput, 1, .Stats.ELV)
+        Cmd.Parameters.Append Cmd.CreateParameter("ExpNextLevel", DataTypeEnum.adInteger, adParamInput, 1, .Stats.ELU)
+        Cmd.Parameters.Append Cmd.CreateParameter("UsersKilled", DataTypeEnum.adInteger, adParamInput, 1, .Stats.UsuariosMatados)
+        Cmd.Parameters.Append Cmd.CreateParameter("NpcsKilled", DataTypeEnum.adInteger, adParamInput, 1, .Stats.NPCsMuertos)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("PlayerPoints", DataTypeEnum.adInteger, adParamInput, 1, .Stats.PlayerPoints)
+        Cmd.Parameters.Append Cmd.CreateParameter("MasteryPoints", DataTypeEnum.adInteger, adParamInput, 1, .Stats.MasteryPoints)
+        Cmd.Parameters.Append Cmd.CreateParameter("DuelsWon", DataTypeEnum.adInteger, adParamInput, 1, .Stats.DuelosGanados)
+        Cmd.Parameters.Append Cmd.CreateParameter("DuelsLost", DataTypeEnum.adInteger, adParamInput, 1, .Stats.DuelosPerdidos)
+        Cmd.Parameters.Append Cmd.CreateParameter("DuelsGoldWon", DataTypeEnum.adInteger, adParamInput, 1, .Stats.OroDuelos)
+        
+        ' USER_FACTION
+        Cmd.Parameters.Append Cmd.CreateParameter("IsArmy", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.ArmadaReal)
+        Cmd.Parameters.Append Cmd.CreateParameter("IsChaos", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.FuerzasCaos)
+        Cmd.Parameters.Append Cmd.CreateParameter("CitizensKilled", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.CiudadanosMatados)
+        Cmd.Parameters.Append Cmd.CreateParameter("CriminalsKilled", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.CriminalesMatados)
+        Cmd.Parameters.Append Cmd.CreateParameter("ChaosArmorGiven", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.RecibioArmaduraCaos)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("ArmyArmorGiven", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.RecibioArmaduraReal)
+        Cmd.Parameters.Append Cmd.CreateParameter("ChaosExpGiven", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.RecibioExpInicialCaos)
+        Cmd.Parameters.Append Cmd.CreateParameter("ArmyExpGiven", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.RecibioExpInicialReal)
+        Cmd.Parameters.Append Cmd.CreateParameter("ChaosRewardGiven", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.RecompensasCaos)
+        Cmd.Parameters.Append Cmd.CreateParameter("ArmyRewardGiven", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.RecompensasReal)
+        Cmd.Parameters.Append Cmd.CreateParameter("NumSigns", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.Reenlistadas)
+        Cmd.Parameters.Append Cmd.CreateParameter("SigningLevel", DataTypeEnum.adTinyInt, adParamInput, 1, .Faccion.NivelIngreso)
+        
+        Cmd.Parameters.Append Cmd.CreateParameter("SigningDate", DataTypeEnum.adDate, adParamInput, 1, IIf(.Faccion.FechaIngreso = 0, vbNull, Format$(.Faccion.FechaIngreso, "yyyy-mm-dd h:mm:ss")))
+        Cmd.Parameters.Append Cmd.CreateParameter("SigningKilled", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.MatadosIngreso)
+        Cmd.Parameters.Append Cmd.CreateParameter("NextReward", DataTypeEnum.adInteger, adParamInput, 1, .Faccion.NextRecompensa)
+        Cmd.Parameters.Append Cmd.CreateParameter("IsRoyalCouncil", DataTypeEnum.adTinyInt, adParamInput, 1, IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0"))
+        Cmd.Parameters.Append Cmd.CreateParameter("IsChaosCouncil", DataTypeEnum.adTinyInt, adParamInput, 1, IIf(UserList(UserIndex).flags.Privilegios And PlayerType.ChaosCouncil, "1", "0"))
+        
+        ' USER_REPUTATION
+        Cmd.Parameters.Append Cmd.CreateParameter("AssassinReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.AsesinoRep)
+        Cmd.Parameters.Append Cmd.CreateParameter("BanditReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.BandidoRep)
+        Cmd.Parameters.Append Cmd.CreateParameter("BourgeoisReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.BurguesRep)
+        Cmd.Parameters.Append Cmd.CreateParameter("ThiefReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.LadronesRep)
+        Cmd.Parameters.Append Cmd.CreateParameter("NobleReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.NobleRep)
+        Cmd.Parameters.Append Cmd.CreateParameter("PlebReputation", DataTypeEnum.adInteger, adParamInput, 1, .Reputacion.PlebeRep)
+       
+
+    End With
+
+    Set rs = ExecuteSqlCommand(Cmd)
+    
+    If NewChar Then
+        UserList(UserIndex).ID = CLng(rs.Fields("ID_USER"))
+    End If
+    
+    
+    SaveUserHeaderDB = UserList(UserIndex).ID
+
+    
+End Function
+
+'Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean, _
+'    ByVal SaveTimeOnline As Boolean, ByRef Password As String)
+''***************************************************
+''Author: ZaMa
+''Creation Date: 09/06/2012
+''Last Modification: -
+''Saves user info into DB
+''***************************************************
+'On Error GoTo ErrHandler:
+'
+'    With UserList(UserIndex)
+'
+'#If ConUpTime Then
+'        If SaveTimeOnline Then
+'            Dim TempDate As Date
+'            TempDate = Now - .LogOnTime
+'            .LogOnTime = Now
+'            .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + minute(TempDate) * 60 + second(TempDate)
+'        End If
+'#End If
+'
+'        Dim Sql As String
+'
+'        ' Remove the extra characters from all the fields.
+'        .Name = Left(.Name, 30)
+'        .Email = Left(.Email, 50)
+'        Password = Left(Password, 32)
+'        .desc = Left(.desc, 50)
+'
+'
+'        If NewChar Then
+'            Sql = _
+'                "INSERT INTO USER_INFO VALUES ('" & _
+'                    "0','" & _
+'                    .Name & "','" & _
+'                    CStr(.Genero) & "','" & _
+'                    CStr(.raza) & "','" & _
+'                    CStr(.clase) & "','" & _
+'                    CStr(.Hogar) & "','" & _
+'                    .desc & "','" & _
+'                    CStr(.Counters.Pena) & "','" & _
+'                    CStr(.Char.heading) & "','" & _
+'                    CStr(.OrigChar.head) & "','" & _
+'                    CStr(.Char.body) & "','" & _
+'                    CStr(.Char.WeaponAnim) & "','" & _
+'                    CStr(.Char.ShieldAnim) & "','" & _
+'                    CStr(.Char.CascoAnim) & "','" & _
+'                    CStr(.UpTime) & "','" & _
+'                    CStr(.IP) & "','" & _
+'                    CStr(.Pos.Map & "-" & .Pos.X & "-" & .Pos.Y) & "','"
+'            Sql = Sql & _
+'                    CStr(.Invent.WeaponEqpSlot) & "','" & _
+'                    CStr(.Invent.ArmourEqpSlot) & "','" & _
+'                    CStr(.Invent.CascoEqpSlot) & "','" & _
+'                    CStr(.Invent.EscudoEqpSlot) & "','" & _
+'                    CStr(.Invent.BarcoSlot) & "','" & _
+'                    CStr(.Invent.MunicionEqpSlot) & "','" & _
+'                    CStr(.Invent.MochilaEqpSlot) & "','" & _
+'                    CStr(.Invent.AnilloEqpSlot) & "'," & _
+'                    "0,'" & _
+'                    "0" & "', '" & _
+'                    "" & "', '" & _
+'                    "0" & "', " & _
+'                    "NULL,'" & _
+'                    "1" & "', '" & _
+'                    "0" & "', '" & _
+'                    CStr(.accountId) & "', " & _
+'                    "'0','" & _
+'                    Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
+'                ")"
+'        Else
+'            Sql = _
+'                "UPDATE USER_INFO SET " & _
+'                    "NAME ='" & .Name & "', " & _
+'                    "GENDER ='" & CStr(.Genero) & "', " & _
+'                    "RACE ='" & CStr(.raza) & "', " & _
+'                    "CLASS ='" & CStr(.clase) & "', " & _
+'                    "HOME ='" & CStr(.Hogar) & "', " & _
+'                    "DESCRIP ='" & .desc & "', " & _
+'                    "PUNISHMENT ='" & CStr(.Counters.Pena) & "', " & _
+'                    "HEADING ='" & CStr(.Char.heading) & "', " & _
+'                    "HEAD ='" & CStr(.OrigChar.head) & "', "
+'
+'            If .flags.Muerto = 0 Then
+'                If .Char.body <> 0 Then
+'                    Sql = Sql & _
+'                        "BODY ='" & CStr(.Char.body) & "', "
+'                End If
+'            End If
+'
+'            Sql = Sql & _
+'                    "WEAPON_ANIM ='" & CStr(.Char.WeaponAnim) & "', " & _
+'                    "SHIELD_ANIM ='" & CStr(.Char.ShieldAnim) & "', " & _
+'                    "HELMET_ANIM ='" & CStr(.Char.CascoAnim) & "', " & _
+'                    "UP_TIME ='" & CStr(.UpTime) & "', " & _
+'                    "LAST_IP ='" & CStr(.IP) & "', " & _
+'                    "LAST_POS ='" & CStr(.Pos.Map & "-" & .Pos.X & "-" & .Pos.Y) & "', " & _
+'                    "WEAPON_SLOT ='" & CStr(.Invent.WeaponEqpSlot) & "', " & _
+'                    "ARMOUR_SLOT ='" & CStr(.Invent.ArmourEqpSlot) & "', " & _
+'                    "HELMET_SLOT ='" & CStr(.Invent.CascoEqpSlot) & "', " & _
+'                    "SHIELD_SLOT ='" & CStr(.Invent.EscudoEqpSlot) & "', " & _
+'                    "BOAT_SLOT ='" & CStr(.Invent.BarcoSlot) & "', " & _
+'                    "MUNITION_SLOT ='" & CStr(.Invent.MunicionEqpSlot) & "', " & _
+'                    "SACKPACK_SLOT ='" & CStr(.Invent.MochilaEqpSlot) & "', " & _
+'                    "RING_SLOT ='" & CStr(.Invent.AnilloEqpSlot) & "', " & _
+'                    "TRAINNING_TIME ='" & CStr(.trainningData.trainningTime) & "', " & _
+'                    "GUILD_INDEX ='" & CStr(.GuildIndex) & "', " & _
+'                    "REQUESTING_GUILD ='" & CStr(.AspiranteA) & "', " & _
+'                    "BANNED ='" & CStr(.flags.Ban) & "' " & _
+'                "WHERE ID_USER = '" & CStr(.ID) & "' "
+'        End If
+'
+'        Call ExecuteSql(Sql)
+'
+'        ' Retrieve user_id
+'        If NewChar Then
+'            Sql = _
+'                "SELECT MAX(ID_USER) FROM USER_INFO LIMIT 1 "
+'
+'            Dim rs As Recordset
+'            Set rs = ExecuteSql(Sql)
+'
+'            .ID = CLng(rs.Fields(0))
+'        End If
+'    End With
+'    Exit Sub
+'
+'ErrHandler:
+'    LogError ("Error en SaveUserInfoDB: " & Err.Description)
+'End Sub
 
 Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean)
 '***************************************************
@@ -911,33 +896,7 @@ ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserID As Long, ByRef sEvent As String, _
-    ByRef UserIP As String)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 29/08/2012
-'Last Modification: -
-'Saves user connection/disconnection event in DB.
-'***************************************************
-On Error GoTo ErrHandler
 
-    Dim Sql As String
-    Sql = _
-        "INSERT INTO USER_CONECTIONS (CONN_DATE,USER_NAME,USER_INDEX,DESCRIP,IP) VALUES ('" & _
-            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
-            Left$(UserName, 20) & "', '" & _
-            CStr(UserID) & "', '" & _
-            Left$(sEvent, 50) & "', '" & _
-            Left$(UserIP, 15) & "' " & _
-        ")"
-    
-    Call ExecuteSql(Sql)
-    
-    Exit Sub
-    
-ErrHandler:
-    Call LogErrorDB(Err.Description, Sql)
-End Sub
 
 Public Function GetCharInfoByCharId(ByRef UserID As Long, _
     ByRef Banned As Boolean) As Boolean
@@ -1011,29 +970,33 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
 End Function
 
-Public Sub SetUserLoggedStateDB(ByVal UserID As Long, ByVal State As Byte)
+Public Function SetUserLoggedStateDB(ByVal UserID As Long, ByVal Connection As Boolean, ByVal IP As String, ByVal PreviousConnectionEventId As Long) As Long
 '***************************************************
-'Author: ZaMa
-'Creation Date: 29/08/2012
-'Last Modification: -
-'Sets user logged state.
+'Sets the user logged state by calling the sp_setCharacterLoggedIn stored procedure
 '***************************************************
 On Error GoTo ErrHandler
-  
-    Dim Sql As String
-    Sql = _
-        "UPDATE USER_INFO SET " & _
-            "LOGGED = '" & CStr(State) & "' " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
-        
-    Call ExecuteSql(Sql)
+
+    Dim rs As Recordset
+    Dim Cmd As ADODB.Command
+    Set Cmd = New ADODB.Command
     
-  
-  Exit Sub
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_setCharacterLoggedIn"
+    
+    Cmd.Parameters.Append Cmd.CreateParameter("userID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, UserID)
+    Cmd.Parameters.Append Cmd.CreateParameter("userIP", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, IP)
+    Cmd.Parameters.Append Cmd.CreateParameter("isConnectionEvent", DataTypeEnum.adBoolean, ParameterDirectionEnum.adParamInput, 1, Connection)
+    Cmd.Parameters.Append Cmd.CreateParameter("currentConnectionEventId", DataTypeEnum.adInteger, adParamInput, 1, PreviousConnectionEventId)
+    
+    Set rs = ExecuteSqlCommand(Cmd)
+   
+    SetUserLoggedStateDB = CLng(rs.Fields("ID_EVENT"))
+
+  Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetUserLoggedStateDB de modDB_Functions.bas")
-End Sub
+End Function
 
 Public Function GetUserID(ByRef sUserName As String) As Long
 '***************************************************
@@ -2661,23 +2624,34 @@ On Error GoTo ErrHandler:
         
         ' Store actual
         Dim Slot As Long
+        Dim ProcessedCount As Byte
+        ProcessedCount = 0
+        
+        Sql = "INSERT INTO USER_QUEST_INVENTORY VALUES "
         For Slot = 1 To MAX_QUEST_INVENTORY_SLOTS
             
             With .QuestInvent(Slot)
                 If .ObjIndex <> 0 Then
+                
+                    If ProcessedCount > 0 Then
+                        Sql = Sql & ","
+                    End If
+                    
                     Sql = _
-                        "INSERT INTO USER_QUEST_INVENTORY VALUES ('" & _
+                        "('" & _
                             CStr(ID) & "','" & _
                             CStr(Slot) & "','" & _
                             CStr(.ObjIndex) & "','" & _
                             CStr(.Amount) & "' " & _
                         ")"
                     
-                    Call ExecuteSql(Sql)
+                    ProcessedCount = ProcessedCount + 1
                 End If
             End With
         Next Slot
     End With
+    
+    If ProcessedCount > 0 Then Call ExecuteSql(Sql)
     
     Exit Sub
 ErrHandler:

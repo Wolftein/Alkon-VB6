@@ -791,35 +791,6 @@ With UserList(UserIndex)
     
     '¿Existe el personaje?
     If Not IsNewChar Then
-        Dim BannedDB As Boolean
-        
-        If Not GetCharInfoByCharId(UserID, BannedDB) Then
-            Call DisconnectWithMessage(UserIndex, "El personaje no existe.")
-            Exit Function
-        End If
-        
-        ' Esta baneado?
-        If BannedDB Then
-            Dim sAdminName As String
-            Dim sDesc As String
-            Dim dEndDate As Date
-            
-            Call GetBanDetails(UserID, sAdminName, sDesc, dEndDate)
-            
-            If dEndDate <= Now And dEndDate > "0:00:00" Then
-                Call UnBan(Name, .Name)
-                Call AddPunishmentDB(UserID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
-            Else
-                Call DisconnectWithMessage(UserIndex, _
-                "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
-                "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
-                vbNewLine & vbNewLine & "Motivo: " & sDesc & "." & vbNewLine & "Sanción aplicada por: " & sAdminName & ".")
-                Exit Function
-            End If
-            
-            
-        End If
-                
         '¿Ya esta conectado el personaje?
         If CheckForSameName(Name) Then
             If UserList(NameIndex(Name)).Counters.Saliendo Then
@@ -870,40 +841,55 @@ With UserList(UserIndex)
     'Now we have userId
     Call LoadCharFromDB(UserIndex, UserID)
     
+    ' Is the user banned?
+    'Call GetBanDetails(UserId, sAdminName, sDesc, dEndDate)
+    If .Punishment.ID > 0 Then
+        If .Punishment.EndDate <= Now And .Punishment.EndDate > "0:00:00" Then
+            Call UnBan(Name, .Name)
+            Call AddPunishmentDB(UserID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
+        Else
+            Call DisconnectWithMessage(UserIndex, _
+            "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
+            "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
+            vbNewLine & vbNewLine & "Motivo: " & .Punishment.Reason & "." & vbNewLine & "Sanción aplicada por: " & .Punishment.Punisher & ".")
+            Exit Function
+        End If
+    End If
+    
     'Carga la boveda de cuenta
     .flags.AccountBank = GetAccBankIndex(.accountId)
     If .flags.AccountBank = 0 Then
         Call LoadAccountBankDB(UserIndex)
     End If
     
-    If IsAccountOn(UserIndex) = False Then
+    'If IsAccountOn(UserIndex) = False Then
         'Profile Name de la cuenta
-        .ProfileName = GetProfileName(.accountId)
+        '.ProfileName = GetProfileName(.accountId)
         
         'Envia el nombre de perfil
-        Call WriteUpdateProfileName(UserIndex, .ProfileName, 0, UserIndex)
+        'Call WriteUpdateProfileName(UserIndex, .ProfileName, 0, UserIndex)
         
         'Carga los amigos de la cuenta
-        Call LoadAccountFriendsDB(UserIndex)
+        'Call LoadAccountFriendsDB(UserIndex)
         
         'Limpia los slots que se vaciaron al estar offline
-        Call RearrangeFriendList(UserIndex)
+        'Call RearrangeFriendList(UserIndex)
         
         'Envia los amigos de la cuenta
-        For I = 1 To UBound(.Amigo)
-            If .Amigo(I).State <> eFriendState.NotFriends Then
-                Call WriteSendFriend(UserIndex, I, .Amigo(I).Name, .Amigo(I).State)
-            End If
-        Next I
+        'For i = 1 To UBound(.Amigo)
+        '    If .Amigo(i).State <> eFriendState.NotFriends Then
+        '        Call WriteSendFriend(UserIndex, i, .Amigo(i).Name, .Amigo(i).State)
+        '    End If
+        'Next i
         
         'Avisa a los amigos que esta online
-        Call SetOnlineFriends(UserIndex)
-    Else
-        .flags.ForeverAlone = 1
-        'Envia el nombre de perfil
-        .ProfileName = "NO"
-        Call WriteUpdateProfileName(UserIndex, "NO", 0, UserIndex)
-    End If
+    '    Call SetOnlineFriends(UserIndex)
+    'Else
+    '    .flags.ForeverAlone = 1
+    '    'Envia el nombre de perfil
+    '    .ProfileName = "NO"
+    '    Call WriteUpdateProfileName(UserIndex, "NO", 0, UserIndex)
+    'End If
 
     If Not Validatechr(UserIndex) Then
         Call DisconnectWithMessage(UserIndex, "El personaje no pudo ser cargado. Contacte a los administradores para solucionar este inconveniente.")
@@ -1136,7 +1122,7 @@ With UserList(UserIndex)
     NumUsers = NumUsers + 1
     .flags.UserLogged = True
     
-    Call SetUserLoggedStateDB(.ID, 1)
+    .DbConnectionEventId = SetUserLoggedStateDB(.ID, True, .IP, 0)
 
     'Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
@@ -1211,8 +1197,6 @@ With UserList(UserIndex)
     Print #N, NumUsers
     Close #N
     
-    Call SaveUserConnectEventDB(.Name, .ID, "Ha entrado al juego.", .IP)
-    
     .InstanceId = GetTickCount()
     
     ConnectUser = True
@@ -1260,35 +1244,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromFile de TCP.bas")
 End Sub
 
-Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByVal UserID As Long)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 09/09/2018
-'Loads char info from DB
-'IglorioN: Replaced multiple functions and query's with an stored procedure containing all of them.
-'***************************************************
-On Error GoTo ErrHandler
-            
-    Call LoadUserInfoDB(UserIndex, UserID)
 
-    '---REPLACED BY STORED PROCEDURE AND LoadUserInfoDB--
-    'Call LoadUserInfoDBOld(UserIndex, Name, userID)
-    'Call LoadUserBankDB(UserIndex, userID)
-    'Call LoadUserSpellsDB(UserIndex, userID)
-    'Call LoadUserSkillsDB(UserIndex, userID)
-    'Call LoadUserPetsDB(UserIndex, userID)
-    'Call LoadUserPassivesDB(UserIndex, userID)
-    
-    ' Quests
-    Call LoadUserQuestInfoDB(UserIndex, UserID)
-    Call LoadUserQuestInventoryDB(UserIndex, UserID)
-    Call LoadUserQuestRecordDB(UserIndex, UserID)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromDB de TCP.bas")
-End Sub
 
 Sub SendMOTD(ByVal UserIndex As Integer)
 '***************************************************
@@ -1762,13 +1718,24 @@ On Error GoTo ErrHandler
 
 Dim I As Long
 
-UserList(UserIndex).ConnIDValida = False
-Set UserList(UserIndex).conn = Nothing
-UserList(UserIndex).accountName = vbNullString
-UserList(UserIndex).StringPacketBuffer = vbNullString
-UserList(UserIndex).accountId = 0
-UserList(UserIndex).ClientTempCode = vbNullString
-UserList(UserIndex).nSessionId = -1
+
+With UserList(UserIndex)
+
+    .ConnIDValida = False
+    Set .conn = Nothing
+    .accountName = vbNullString
+    .StringPacketBuffer = vbNullString
+    .accountId = 0
+    .ClientTempCode = vbNullString
+    .nSessionId = -1
+    
+    .Punishment.ID = 0
+    .Punishment.Punisher = vbNullString
+    .Punishment.Reason = vbNullString
+    .Punishment.EndDate = DateSerial(1900, 1, 1)
+
+    .DbConnectionEventId = 0
+End With
 
 Call LimpiarComercioSeguro(UserIndex)
 Call ResetFacciones(UserIndex)
@@ -1891,15 +1858,15 @@ With UserList(UserIndex)
         Call SaveUserDB(UserIndex, True, False, "")
     End If
     
-    Call SetUserLoggedStateDB(.ID, 0)
+    Call SetUserLoggedStateDB(.ID, False, .IP, .DbConnectionEventId)
     
     Call CloseAccBank(UserList(UserIndex).flags.AccountBank)
     
-    'Envia un mensaje a los amigos de que se desconecto.
-    Call SetOfflineFriends(UserIndex)
+    ''Envia un mensaje a los amigos de que se desconecto.
+    'Call SetOfflineFriends(UserIndex)
     
     'Si hay otro personaje de la cuenta logeado le activamos el sistema.
-    Call SwitchFriendOwner(UserIndex)
+    'Call SwitchFriendOwner(UserIndex)
     
     'Quitar el dialogo
     'If MapInfo(Map).NumUsers > 0 Then
@@ -1946,7 +1913,6 @@ With UserList(UserIndex)
     
     Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
-    Call SaveUserConnectEventDB(Name, .ID, "Ha dejado el juego.", .IP)
 End With
 
 Exit Sub

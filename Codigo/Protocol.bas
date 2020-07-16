@@ -1683,6 +1683,9 @@ With UserList(UserIndex)
     End Select
 End With
 
+
+    Call UserList(UserIndex).conn.Send(Protocol.Writer)
+
 Exit Sub
 
 
@@ -8417,10 +8420,10 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     Dim UserID As Long
-                    Dim punishment As tPunishmentType
+                    Dim Punishment As tPunishmentType
                     
                     UserID = GetUserID(UserName)
-                    punishment = GetPunishmentEndDate(UserID, PunishmentTypeId)
+                    Punishment = GetPunishmentEndDate(UserID, PunishmentTypeId)
 
                     If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
                         Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
@@ -8435,10 +8438,10 @@ On Error GoTo ErrHandler
                         ' The user exists
                         If UserID <> 0 Then
                             'Call AddPunishmentDB2(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
-                            Call AddPunishmentDB(UserID, .ID, PunishmentTypeId, punishment.EndDate, Reason, AdminNotes)
+                            Call AddPunishmentDB(UserID, .ID, PunishmentTypeId, Punishment.EndDate, Reason, AdminNotes)
                         
-                            If punishment.AddBan = True Then
-                                Call BanCharacter(UserIndex, UserName, Reason, AdminNotes, punishment.NextPunishment)
+                            If Punishment.AddBan = True Then
+                                Call BanCharacter(UserIndex, UserName, Reason, AdminNotes, Punishment.NextPunishment)
                                 
                                 'Get the applied punishment id (The ban!)
                                 Dim banPunishmentID As Integer
@@ -8447,14 +8450,14 @@ On Error GoTo ErrHandler
                                 banPunishmentID = CLng(GetUserNameDataByID("USER_INFO", "ID_BAN_PUNISHMENT", UserID))
                                 
                                 ' newDate the new punishment date based on the severity of the base jail
-                                newDate = DateAdd("d", punishment.Rules(0).severity, Now)
+                                newDate = DateAdd("d", Punishment.Rules(0).severity, Now)
                                 
                                 'Update the ban date applied in the "BanCharacter" function call based on the jail rules.
                                 Call AdjustPunishmentEndDate(banPunishmentID, newDate)
                                 
                             Else
-                                If punishment.EndDate Then
-                                    jailTime = DateDiff("n", Now, punishment.EndDate)
+                                If Punishment.EndDate Then
+                                    jailTime = DateDiff("n", Now, Punishment.EndDate)
                                 Else
                                     jailTime = 0
                                 End If
@@ -11866,11 +11869,11 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim UserName As String
-        Dim punishment As Byte
+        Dim Punishment As Byte
         Dim NewText As String
         
         UserName = Reader.ReadUTF8()
-        punishment = Reader.ReadInt8
+        Punishment = Reader.ReadInt8
         NewText = Reader.ReadUTF8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
@@ -11885,10 +11888,10 @@ On Error GoTo ErrHandler
                     
                     Dim punishmentID As Long
                     Dim PunishmentDescrip As String
-                    punishmentID = GetUserPunishmentDB(UserID, punishment, PunishmentDescrip)
+                    punishmentID = GetUserPunishmentDB(UserID, Punishment, PunishmentDescrip)
                     
                     If punishmentID <> 0 Then
-                        Call LogGM(.Name, " borro la pena: " & punishment & "-" & _
+                        Call LogGM(.Name, " borro la pena: " & Punishment & "-" & _
                             PunishmentDescrip & " de " & UserName & " y la cambió por: " & NewText)
                       
                         Call UpdateUserPunishmentDB(UserID, punishmentID, NewText)
@@ -19116,8 +19119,8 @@ On Error GoTo ErrHandler
         End If
         
         .nSessionId = SessionIndex
-        .accountId = aActiveSessions(SessionIndex).nAccountID
-        .accountName = aActiveSessions(SessionIndex).sAccountName
+        .AccountId = aActiveSessions(SessionIndex).nAccountID
+        .AccountName = aActiveSessions(SessionIndex).sAccountName
         
         If modAccount.ConnectChar(UserIndex, CharSlot) Then
             ' Remove token once used.
@@ -19210,8 +19213,8 @@ On Error GoTo ErrHandler
         ' Assign the session data and clean the slot.
         With UserList(UserIndex)
             .nSessionId = SessionIndex
-            .accountId = aActiveSessions(SessionIndex).nAccountID
-            .accountName = aActiveSessions(SessionIndex).sAccountName
+            .AccountId = aActiveSessions(SessionIndex).nAccountID
+            .AccountName = aActiveSessions(SessionIndex).sAccountName
         End With
         ' Clean the session slot as it's not used anymore. The caracter will be logged in.
         Call modSession.CleanSessionSlot(SessionIndex)
@@ -19243,14 +19246,14 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
 
-        Dim accountName As String
+        Dim AccountName As String
         Dim Password As String
         Dim sPreviousToken As String
         Dim clientMD5 As String
         Dim version As String
         Dim sClientTempCode As String
 
-        accountName = Reader.ReadUTF8()
+        AccountName = Reader.ReadUTF8()
         Password = Reader.ReadUTF8()
         sPreviousToken = Reader.ReadUTF8()
         sClientTempCode = Reader.ReadUTF8
@@ -19281,7 +19284,7 @@ On Error GoTo ErrHandler
         If Len(sPreviousToken) = 1 Then sPreviousToken = vbNullString
         
         If isValidData Then
-            If modAccount.connect(UserIndex, accountName, Password, sPreviousToken, , sClientTempCode) Then
+            If modAccount.connect(UserIndex, AccountName, Password, sPreviousToken, , sClientTempCode) Then
                 ' If the user connected succesfully, then send the token.
                 Call SecurityIp.IpCleanConnectionInterval(GetLongIp(.IP))
                 
@@ -19319,14 +19322,14 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
 
-        Dim accountName As String
+        Dim AccountName As String
         Dim Password As String
         Dim Email As String
         Dim SecretQuestion As String
         Dim Answer As String
         Dim sVersion As String
 
-        accountName = Reader.ReadUTF8()
+        AccountName = Reader.ReadUTF8()
     
         Password = Reader.ReadUTF8()
 
@@ -19342,13 +19345,13 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If modAccount.CreateAccount(UserIndex, accountName, Password, SecretQuestion, Answer, Email) Then
+        If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
             ' Send data and show the account form
             #If USE_MQ Then
                 Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrónico fue enviado a su casilla de correo. Por favor, complete el proceso de verificación antes de ingresar al juego.", True)
                 Call WriteCloseForm(UserIndex, "frmAccountCreate")
             #Else
-                Call modAccount.connect(UserIndex, accountName, Password, vbNullString, True, .ClientTempCode)
+                Call modAccount.connect(UserIndex, AccountName, Password, vbNullString, True, .ClientTempCode)
             #End If
         End If
          
@@ -19433,10 +19436,10 @@ On Error GoTo ErrHandler
     Dim RequestingQuestion As Boolean
     Dim sVersion As String
        
-    Dim accountName As String
+    Dim AccountName As String
     Dim Email As String
     Dim UserToken As String
-    accountName = Reader.ReadUTF8()
+    AccountName = Reader.ReadUTF8()
 #If USE_MQ Then
     Email = Reader.ReadUTF8()
 #Else
@@ -19453,16 +19456,16 @@ On Error GoTo ErrHandler
         ' Account exists?
     Dim sSecretQuestion As String
     Dim sSecretAnswer As String
-    Dim accountId As Long
+    Dim AccountId As Long
     Dim accountEmail As String
     
 
-    accountId = GetAccountID(accountName, , accountEmail, sSecretQuestion, sSecretAnswer)
-    If accountId <> 0 Then
-        UserList(UserIndex).accountId = accountId
+    AccountId = GetAccountID(AccountName, , accountEmail, sSecretQuestion, sSecretAnswer)
+    If AccountId <> 0 Then
+        UserList(UserIndex).AccountId = AccountId
     
         'Call WriteAccountQuestion(UserIndex, sSecretQuestion)
-        UserList(UserIndex).accountName = accountName
+        UserList(UserIndex).AccountName = AccountName
         
     ' Invalid
     Else
@@ -19473,7 +19476,7 @@ On Error GoTo ErrHandler
     
     If Email = accountEmail Then
     'enviar a proxysender
-        If modAccount.RecoverAccount(UserIndex, accountId, accountName, Email) Then
+        If modAccount.RecoverAccount(UserIndex, AccountId, AccountName, Email) Then
             Call WriteCloseForm(UserIndex, "frmAccountRecoverMQ")
             Call DisconnectWithMessage(UserIndex, "Se ha enviado un mail a su casilla de correo, con los pasos para recuperar su contraseña.")
         End If
@@ -19493,10 +19496,10 @@ On Error GoTo ErrHandler
         NewPass = RandomNumber(1555, 6666)
         
         ' Update Password
-        Call UpdateAccountPassword(UserList(UserIndex).accountId, CStr(NewPass), False)
+        Call UpdateAccountPassword(UserList(UserIndex).AccountId, CStr(NewPass), False)
 
         Call WriteCloseForm(UserIndex, "frmAccountRecover")
-        Call DisconnectWithMessage(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).accountName & " es: " & CStr(NewPass) & ".")
+        Call DisconnectWithMessage(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
 
        
         'Ya procesamos los datos, cierra el sub.
@@ -19541,11 +19544,11 @@ On Error GoTo ErrHandler
         .ClientTempCode = Reader.ReadUTF8()
 
         ' Get account password.
-        Call GetAccountID(.accountName, sCurrentPassword)
+        Call GetAccountID(.AccountName, sCurrentPassword)
         
         ' Must match.
         If sCurrentPassword = sCurrentPasswordInput Then
-            Call UpdateAccountPassword(.accountId, sNewPassword, True)
+            Call UpdateAccountPassword(.AccountId, sNewPassword, True)
             
             Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
             Call DisconnectWithMessage(UserIndex, "La contraseña ha sido cambiada con éxito.")
@@ -19913,7 +19916,7 @@ On Error GoTo ErrHandler
     If (Not UserList(UserIndex).flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not UserList(UserIndex).flags.Privilegios And PlayerType.User) <> 0 Then
         
             'Is the user a semi, dios or admin?
-            Call Writer.WriteInt8(ServerPacketID.PunishmentTypeList)
+
             Dim I As Integer, j As Integer
             Dim list() As tPunishmentType
             
@@ -19924,6 +19927,8 @@ On Error GoTo ErrHandler
                     list = listJailTypes
             End Select
             
+            
+            Call Writer.WriteInt8(ServerPacketID.PunishmentTypeList)
             If UBound(list) >= 0 Then
                Call Writer.WriteInt8(PunishmentSubtype)
                Call Writer.WriteUTF8(UserName)
@@ -21084,12 +21089,12 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If UCase(Name) = UCase(UserList(UserIndex).accountName) Then
+        If UCase(Name) = UCase(UserList(UserIndex).AccountName) Then
             Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
 
-        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).accountId) Then
+        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).AccountId) Then
             Call WriteConsoleMsg(UserIndex, "El nombre de perfil ingresado es inválido o ya está siendo utilizado por otro usuario.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If

@@ -18,15 +18,9 @@ Attribute VB_Name = "modDB_CharLoad"
 Option Explicit
 
 
-Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadCharFromDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
-'Author: ZaMa
-'Last Modification: 25/08/2012
 'Loads general char info from DB
-'
-'Author: IglorioN
-'Last Modification: 09/09/2018
-'Replaced multiple functions and query's with an stored procedure containing all of them.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -48,6 +42,8 @@ On Error GoTo ErrHandler
             'UserID = CLng(rs.Fields("ID_USER"))
             .ID = UserID
             
+            
+            ' USER_FACTION
             With .Faccion
                 .ArmadaReal = CByte(rs.Fields("ARMY"))
                 .FuerzasCaos = CByte(rs.Fields("CHAOS"))
@@ -72,6 +68,7 @@ On Error GoTo ErrHandler
                 .NextRecompensa = CInt(rs.Fields("NEXT_REWARD"))
             End With
             
+            ' USER_FLAGS
             With .flags
                 .Muerto = CByte(rs.Fields("MUERTO"))
                 .Escondido = CByte(rs.Fields("ESCONDIDO"))
@@ -99,7 +96,17 @@ On Error GoTo ErrHandler
                 .Counters.Paralisis = IntervaloParalizado
             End If
             
+            ' Remaining time in jail
             .Counters.Pena = CLng(rs.Fields("PUNISHMENT"))
+            
+            ' Current ban
+            If Not IsNull(rs.Fields("ID_BAN_PUNISHMENT")) Then
+                .Punishment.ID = CLng(rs.Fields("ID_BAN_PUNISHMENT"))
+                .Punishment.Punisher = rs.Fields("PUNISHED_BY")
+                .Punishment.Reason = rs.Fields("PUNISHMENT_REASON")
+                .Punishment.EndDate = CDate(rs.Fields("PUNISHMENT_END_DATE"))
+            End If
+            
             .Genero = CByte(rs.Fields("GENDER"))
             .clase = CByte(rs.Fields("CLASS"))
             .raza = CByte(rs.Fields("RACE"))
@@ -173,59 +180,30 @@ On Error GoTo ErrHandler
                 .PlebeRep = CLng(rs.Fields("RABBLE"))
                 .Promedio = GetPromedioReputacion(.NobleRep, .BurguesRep, .PlebeRep, .LadronesRep, .BandidoRep, .AsesinoRep)
             End With
-            
-            Call LoadUserInventoryDB(UserIndex, UserID)
 
             'Obtiene el indice-objeto del arma
             .Invent.WeaponEqpSlot = CByte(rs.Fields("WEAPON_SLOT"))
-            If .Invent.WeaponEqpSlot > 0 Then
-                .Invent.WeaponEqpObjIndex = .Invent.Object(.Invent.WeaponEqpSlot).ObjIndex
-            End If
-
+            
             'Obtiene el indice-objeto del armadura
             .Invent.ArmourEqpSlot = CByte(rs.Fields("ARMOUR_SLOT"))
-            If .Invent.ArmourEqpSlot > 0 Then
-                .Invent.ArmourEqpObjIndex = .Invent.Object(.Invent.ArmourEqpSlot).ObjIndex
-                .flags.Desnudo = 0
-            Else
-                .flags.Desnudo = 1
-            End If
-
+            
             'Obtiene el indice-objeto del escudo
             .Invent.EscudoEqpSlot = CByte(rs.Fields("SHIELD_SLOT"))
-            If .Invent.EscudoEqpSlot > 0 Then
-                .Invent.EscudoEqpObjIndex = .Invent.Object(.Invent.EscudoEqpSlot).ObjIndex
-            End If
-
+            
             'Obtiene el indice-objeto del casco
             .Invent.CascoEqpSlot = CByte(rs.Fields("HELMET_SLOT"))
-            If .Invent.CascoEqpSlot > 0 Then
-                .Invent.CascoEqpObjIndex = .Invent.Object(.Invent.CascoEqpSlot).ObjIndex
-            End If
-
+            
             'Obtiene el indice-objeto barco
             .Invent.BarcoSlot = CByte(rs.Fields("BOAT_SLOT"))
-            If .Invent.BarcoSlot > 0 Then
-                .Invent.BarcoObjIndex = .Invent.Object(.Invent.BarcoSlot).ObjIndex
-            End If
-
+            
             'Obtiene el indice-objeto municion
             .Invent.MunicionEqpSlot = CByte(rs.Fields("MUNITION_SLOT"))
-            If .Invent.MunicionEqpSlot > 0 Then
-                .Invent.MunicionEqpObjIndex = .Invent.Object(.Invent.MunicionEqpSlot).ObjIndex
-            End If
-
-            '[Alejo]
+            
             'Obtiene el indice-objeto anilo
             .Invent.AnilloEqpSlot = CByte(rs.Fields("RING_SLOT"))
-            If .Invent.AnilloEqpSlot > 0 Then
-                .Invent.AnilloEqpObjIndex = .Invent.Object(.Invent.AnilloEqpSlot).ObjIndex
-            End If
-
+            
             .Invent.MochilaEqpSlot = CByte(rs.Fields("SACKPACK_SLOT"))
-            If .Invent.MochilaEqpSlot > 0 Then
-                .Invent.MochilaEqpObjIndex = .Invent.Object(.Invent.MochilaEqpSlot).ObjIndex
-            End If
+            
     
             ' STATS
             With .Stats
@@ -281,8 +259,53 @@ On Error GoTo ErrHandler
                 .UserAtributosBackUP(eAtributos.Constitucion) = .UserAtributos(eAtributos.Constitucion)
             End With
         End If
+        
+        ' If the user is banned, skip loading the rest of the tables,
+        ' as they're not going to be returned by the stored procedure
+        If .Punishment.ID <> 0 Then Exit Sub
+           
     End With
     
+    ' Load the inventory and assign the right properties in the user's Invent.
+    Set rs = rs.NextRecordset()
+    Call LoadUserInventoryDB(UserIndex, rs)
+    
+    With UserList(UserIndex)
+        If .Invent.WeaponEqpSlot > 0 Then
+            .Invent.WeaponEqpObjIndex = .Invent.Object(.Invent.WeaponEqpSlot).ObjIndex
+        End If
+
+        If .Invent.ArmourEqpSlot > 0 Then
+            .Invent.ArmourEqpObjIndex = .Invent.Object(.Invent.ArmourEqpSlot).ObjIndex
+            .flags.Desnudo = 0
+        Else
+            .flags.Desnudo = 1
+        End If
+        
+        If .Invent.EscudoEqpSlot > 0 Then
+            .Invent.EscudoEqpObjIndex = .Invent.Object(.Invent.EscudoEqpSlot).ObjIndex
+        End If
+    
+        If .Invent.CascoEqpSlot > 0 Then
+            .Invent.CascoEqpObjIndex = .Invent.Object(.Invent.CascoEqpSlot).ObjIndex
+        End If
+    
+        If .Invent.BarcoSlot > 0 Then
+            .Invent.BarcoObjIndex = .Invent.Object(.Invent.BarcoSlot).ObjIndex
+        End If
+    
+        If .Invent.MunicionEqpSlot > 0 Then
+            .Invent.MunicionEqpObjIndex = .Invent.Object(.Invent.MunicionEqpSlot).ObjIndex
+        End If
+    
+        If .Invent.AnilloEqpSlot > 0 Then
+            .Invent.AnilloEqpObjIndex = .Invent.Object(.Invent.AnilloEqpSlot).ObjIndex
+        End If
+    
+        If .Invent.MochilaEqpSlot > 0 Then
+            .Invent.MochilaEqpObjIndex = .Invent.Object(.Invent.MochilaEqpSlot).ObjIndex
+        End If
+    End With
     
     Set rs = rs.NextRecordset()
     
@@ -365,6 +388,20 @@ On Error GoTo ErrHandler
         Wend
     End With
     
+    
+
+    ' Quests
+    Set rs = rs.NextRecordset()
+    Call LoadUserQuestInfoDB(UserIndex, rs)
+    
+    Set rs = rs.NextRecordset()
+    Call LoadUserQuestInventoryDB(UserIndex, rs)
+    
+    Set rs = rs.NextRecordset()
+    Call LoadUserQuestRecordDB(UserIndex, rs)
+    
+    
+    ' Finish, close the connection and release the objects
     rs.Close
     Set rs = Nothing
     Set Cmd = Nothing
@@ -373,32 +410,16 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserInfoDB de modDB_CharLoad.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromDB de modDB_CharLoad.bas")
 End Sub
 
-Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByRef rs As Recordset)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads user inventory info from DB
 '***************************************************
 On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "SLOT, " & _
-            "OBJ_INDEX, " & _
-            "AMOUNT, " & _
-            "EQUIPPED " & _
-        "FROM " & _
-            "USER_INVENTORY " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-    
     Dim Slot As Byte
     
     With UserList(UserIndex).Invent
@@ -640,42 +661,15 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserMessagesDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserId As Long)
+Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByRef rs As Recordset)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
 'Loads user quest info from DB
 '***************************************************
 On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "SLOT, " & _
-            "QUEST_ID, " & _
-            "STAGE_ID, " & _
-            "QUEST_TIME, " & _
-            "STAGE_TIME, " & _
-            "QUEST_TIME_LIMIT, " & _
-            "STAGE_TIME_LIMIT, " & _
-            "CITIZENS_KILLED, " & _
-            "PKS_KILLED, " & _
-            "ARMIES_KILLED, " & _
-            "CHAOS_KILLED, " & _
-            "NPC_KILLED1, " & _
-            "NPC_KILLED2, " & _
-            "NPC_KILLED3, " & _
-            "NPC_KILLED4, " & _
-            "NPC_KILLED5, " & _
-            "EVENT_DATE " & _
-        "FROM " & _
-            "USER_QUEST_INFO " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-    
+
     Dim Slot As Byte
     
     Dim QuestIndex As Integer
@@ -788,27 +782,13 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserQuestInfoDB de modDB_CharLoad.bas")
 End Sub
-Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByRef rs As Recordset)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
 'Loads user quest inventory info from DB
 '***************************************************
 On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "SLOT, " & _
-            "OBJ_INDEX, " & _
-            "AMOUNT " & _
-        "FROM " & _
-            "USER_QUEST_INVENTORY " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
    
@@ -831,26 +811,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserQuestInventoryDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByRef rs As Recordset)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
 'Loads user quest history info from DB
 '***************************************************
 On Error GoTo ErrHandler
-  
     
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "QUEST_ID " & _
-        "FROM " & _
-            "USER_QUEST_RECORD " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-
     Dim NumQuestsDone As Integer
     With rs
         While Not .EOF

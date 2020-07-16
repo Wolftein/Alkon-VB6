@@ -1,14 +1,3 @@
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
 --
 -- Table structure for table `account_bank`
 --
@@ -442,19 +431,17 @@ CREATE TABLE `user_bank` (
 -- Table structure for table `user_conections`
 --
 
-DROP TABLE IF EXISTS `user_conections`;
+DROP TABLE IF EXISTS `user_connections`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_conections` (
+CREATE TABLE `user_connections` (
   `ID_EVENT` int(20) NOT NULL AUTO_INCREMENT,
-  `CONN_DATE` datetime DEFAULT NULL,
-  `USER_NAME` varchar(30) DEFAULT NULL,
-  `USER_INDEX` int(10) DEFAULT NULL,
-  `DESCRIP` varchar(100) DEFAULT NULL,
+  `ID_USER` int(10) DEFAULT NULL,
+  `CONNECTION_DATE` datetime DEFAULT NULL,
+  `DISCONNECTION_DATE` datetime DEFAULT NULL,
   `IP` varchar(15) DEFAULT NULL,
   PRIMARY KEY (`ID_EVENT`),
-  KEY `IND_USERID` (`USER_INDEX`),
-  FULLTEXT KEY `IND_NAME` (`USER_NAME`)
+  KEY `IND_USERID` (`ID_USER`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
