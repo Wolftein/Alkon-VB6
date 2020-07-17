@@ -1166,99 +1166,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoAdminInvisible de Trabajo.bas")
 End Sub
 
-Sub TratarDeHacerFogata(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-Dim Suerte As Byte
-Dim exito As Byte
-Dim Obj As Obj
-Dim posMadera As WorldPos
-
-If Not LegalPos(Map, X, Y) Then Exit Sub
-
-With posMadera
-    .Map = Map
-    .X = X
-    .Y = Y
-End With
-
-If MapData(Map, X, Y).ObjInfo.ObjIndex <> ConstantesItems.Leña And MapData(Map, X, Y).ObjInfo.ObjIndex <> ConstantesItems.LeñaElfica Then
-    Call WriteConsoleMsg(UserIndex, "Necesitas clickear sobre leña para hacer ramitas.", FontTypeNames.FONTTYPE_INFO)
-    Exit Sub
-End If
-
-If Distancia(posMadera, UserList(UserIndex).Pos) > 2 Then
-    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para prender la fogata.", FontTypeNames.FONTTYPE_INFO)
-    Exit Sub
-End If
-
-If UserList(UserIndex).flags.Muerto = 1 Then
-    Call WriteConsoleMsg(UserIndex, "No puedes hacer fogatas estando muerto.", FontTypeNames.FONTTYPE_INFO)
-    Exit Sub
-End If
-
-If MapData(Map, X, Y).ObjInfo.Amount < 3 Then
-    Call WriteConsoleMsg(UserIndex, "Necesitas por lo menos tres troncos para hacer una fogata.", FontTypeNames.FONTTYPE_INFO)
-    Exit Sub
-End If
-
-Dim SupervivenciaSkill As Byte
-
-SupervivenciaSkill = GetSkills(UserIndex, eSkill.Supervivencia)
-
-If SupervivenciaSkill < 6 Then
-    Suerte = 3
-ElseIf SupervivenciaSkill <= 34 Then
-    Suerte = 2
-Else
-    Suerte = 1
-End If
-
-exito = RandomNumber(1, Suerte)
-
-If exito = 1 Then
-    If MapData(Map, X, Y).ObjInfo.ObjIndex = ConstantesItems.Leña Then
-        Obj.ObjIndex = ConstantesItems.FogataApagada
-    Else
-        Obj.ObjIndex = ConstantesItems.RamitaElfica
-    End If
-    
-    Obj.Amount = MapData(Map, X, Y).ObjInfo.Amount \ 3
-    
-    Call WriteConsoleMsg(UserIndex, "Has hecho " & Obj.Amount & " fogata.", FontTypeNames.FONTTYPE_INFO)
-    
-    Call MakeObj(Obj, Map, X, Y)
-    
-    'Seteamos la fogata como el nuevo TargetObj del user
-    UserList(UserIndex).flags.TargetObj = ConstantesItems.FogataApagada
-    
-    Call SubirSkill(UserIndex, eSkill.Supervivencia, True)
-Else
-    '[CDT 17-02-2004]
-    If Not UserList(UserIndex).flags.UltimoMensaje = 10 Then
-        Call WriteConsoleMsg(UserIndex, "No has podido hacer la fogata.", FontTypeNames.FONTTYPE_INFO)
-        UserList(UserIndex).flags.UltimoMensaje = 10
-    End If
-    '[/CDT]
-    
-    Call SubirSkill(UserIndex, eSkill.Supervivencia, False)
-    
-    
-End If
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TratarDeHacerFogata de Trabajo.bas")
-End Sub
-
 Public Sub DoPescar(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
@@ -2670,11 +2577,6 @@ On Error GoTo ErrHandler
                     If CanTameNpc(UserIndex, NpcIndex) Then
                         Call DoDomar(UserIndex, NpcIndex)
                     End If
-                End If
-                
-            Case eMenuAction.ieMakeFireWood
-                If CanMakeFireWood(UserIndex, Slot) Then
-                    Call TratarDeHacerFogata(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                 End If
                 
             Case eMenuAction.ieLightFire
