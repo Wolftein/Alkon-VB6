@@ -1542,25 +1542,6 @@ On Error GoTo ErrHandler
                         Exit Sub
                     End If
                     Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Proyectiles)  'Call WriteWorkRequestTarget(UserIndex, Proyectiles)
-                ElseIf .flags.TargetObj = ConstantesItems.Leña Or .flags.TargetObj = ConstantesItems.LeñaElfica Then
-                    If .Invent.Object(Slot).ObjIndex = ConstantesItems.Daga Then
-                        If .Invent.Object(Slot).Equipped = 0 Then
-                            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
-                            Exit Sub
-                        End If
-                        
-                        If .flags.TargetObj = ConstantesItems.LeñaElfica And Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
-                            If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
-                                Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
-                            Else
-                                Call WriteConsoleMsg(UserIndex, "Tu clase no te permite crear ramitas élficas", FontTypeNames.FONTTYPE_INFO)
-                            End If
-                            Exit Sub
-                        End If
-                            
-                        Call TratarDeHacerFogata(.flags.TargetObjMap, _
-                            .flags.TargetObjX, .flags.TargetObjY, UserIndex)
-                    End If
                 Else
                     If Obj.OBJType = eOBJType.otTool Then
                         If .Invent.WeaponEqpObjIndex = ObjIndex Then
