@@ -348,22 +348,17 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NpcImpacto de SistemaCombate.bas")
 End Function
 
-Public Function CalcularDanio(ByVal UserIndex As Integer, Optional ByVal NpcIndex As Integer = 0) As Long
-'***************************************************
-'Author: Unknown
-'Last Modification: 01/04/2010 (ZaMa)
-'01/04/2010: ZaMa - Modifico el daño de wrestling.
-'01/04/2010: ZaMa - Agrego bonificadores de wrestling para los guantes.
-'***************************************************
+Public Function CalculateDamage(ByVal UserIndex As Integer, Optional ByVal NpcIndex As Integer = 0) As Long
+
 On Error GoTo ErrHandler
   
-    Dim DañoArma As Long
-    Dim DañoUsuario As Long
-    Dim Arma As ObjData
-    Dim ModifClase As Single
+    Dim WeaponDamage As Long
+    Dim UserDamage As Long
+    Dim Weapon As ObjData
+    Dim ClassModifier As Single
     Dim proyectil As ObjData
-    Dim DañoMaxArma As Long
-    Dim DañoMinArma As Long
+    Dim MaxWeaponDamage As Long
+    Dim MinWeaponDamage As Long
     Dim ObjIndex As Integer
     Dim RangedMod As Double
     Dim DistToTarget As Byte
@@ -371,58 +366,56 @@ On Error GoTo ErrHandler
     DistToTarget = 1
     RangedMod = 1
     
-    ''sacar esto si no queremos q la matadracos mate el Dragon si o si
-    Dim matoDragon As Boolean
-    matoDragon = False
+    ' Remove this if we want the dragon to be killed in one hit.
+    Dim OneShotKill As Boolean
+    OneShotKill = False
     
     With UserList(UserIndex)
         If .Invent.WeaponEqpObjIndex > 0 Then
-            Arma = ObjData(.Invent.WeaponEqpObjIndex)
-            
-            ' Ataca a un npc?
+            Weapon = ObjData(.Invent.WeaponEqpObjIndex)
+
             If NpcIndex > 0 Then
-                If Arma.proyectil = 1 Then
+                If Weapon.proyectil = 1 Then
                     DistToTarget = Distancia(.Pos, Npclist(NpcIndex).Pos)
-                    ModifClase = ModClase(.clase).DañoProyectiles
-                    DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
-                    DañoMaxArma = Arma.MaxHit
+                    ClassModifier = ModClase(.clase).DañoProyectiles
+                    WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
+                    MaxWeaponDamage = Weapon.MaxHit
                     
-                    If Arma.Municion = 1 Then
+                    If Weapon.Municion = 1 Then
                         proyectil = ObjData(.Invent.MunicionEqpObjIndex)
-                        DañoArma = DañoArma + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
-                        ' For some reason this isn't done...
-                        'DañoMaxArma = DañoMaxArma + proyectil.MaxHIT
+                        WeaponDamage = WeaponDamage + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
                     End If
                 Else
-                    ModifClase = ModClase(.clase).DañoArmas
+                    ClassModifier = ModClase(.clase).DañoArmas
                     
+                    ' The Great Dragon should be killed with one shot
                     If .Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then ' Usa la mata Dragones?
                         If Npclist(NpcIndex).NPCtype = DRAGON Then 'Ataca Dragon?
-                            DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
-                            DañoMaxArma = Arma.MaxHit
-                            matoDragon = True ''sacar esto si no queremos q la matadracos mate el Dragon si o si
-                        Else ' Sino es Dragon daño es 1
-                            DañoArma = 1
-                            DañoMaxArma = 1
+                            WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
+                            MaxWeaponDamage = Weapon.MaxHit
+                            OneShotKill = True
+                        Else
+                            WeaponDamage = 1
+                            MaxWeaponDamage = 1
                         End If
                     Else
-                        DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
-                        DañoMaxArma = Arma.MaxHit
+                        WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
+                        MaxWeaponDamage = Weapon.MaxHit
                     End If
                 End If
-            Else ' Ataca usuario
+            Else
             
-                If Arma.proyectil <> 1 Then
+                If Weapon.proyectil <> 1 Then
                     
-                    ModifClase = ModClase(.clase).DañoArmas
+                    ClassModifier = ModClase(.clase).DañoArmas
                     
                     If .Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then
-                        ModifClase = ModClase(.clase).DañoArmas
-                        DañoArma = 1 ' Si usa la espada mataDragones daño es 1
-                        DañoMaxArma = 1
+                        ClassModifier = ModClase(.clase).DañoArmas
+                        WeaponDamage = 1 ' Si usa la espada mataDragones daño es 1
+                        MaxWeaponDamage = 1
                     Else
-                        DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
-                        DañoMaxArma = Arma.MaxHit
+                        WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
+                        MaxWeaponDamage = Weapon.MaxHit
                     End If
                 Else
                     DistToTarget = Distancia(.Pos, UserList(.flags.TargetUser).Pos)
@@ -430,14 +423,14 @@ On Error GoTo ErrHandler
                 
             End If
                 
-            If Arma.proyectil = 1 Then
-                ModifClase = ModClase(.clase).DañoProyectiles
-                DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
-                DañoMaxArma = Arma.MaxHit
+            If Weapon.proyectil = 1 Then
+                ClassModifier = ModClase(.clase).DañoProyectiles
+                WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
+                MaxWeaponDamage = Weapon.MaxHit
                  
-                If Arma.Municion = 1 Then
+                If Weapon.Municion = 1 Then
                     proyectil = ObjData(.Invent.MunicionEqpObjIndex)
-                    DañoArma = DañoArma + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
+                    WeaponDamage = WeaponDamage + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
                     
                     Dim ClassDamageReduction As Byte
                     ClassDamageReduction = Classes(.clase).ClassMods.DistanceDmgReduction
@@ -455,39 +448,36 @@ On Error GoTo ErrHandler
         Else
             ' The user is Wrestling (hitting without a weapon)
             
-            ModifClase = ModClase(.clase).DañoWrestling
+            ClassModifier = ModClase(.clase).DañoWrestling
             
-            ' Daño sin guantes
-            DañoMinArma = 4
-            DañoMaxArma = 9
+            MinWeaponDamage = 4
+            MaxWeaponDamage = 9
             
-            ' Plus de guantes (en slot de anillo)
             ObjIndex = .Invent.AnilloEqpObjIndex
             If ObjIndex > 0 Then
                 If ObjData(ObjIndex).Guante = 1 Then
-                    DañoMinArma = DañoMinArma + ObjData(ObjIndex).MinHit
-                    DañoMaxArma = DañoMaxArma + ObjData(ObjIndex).MaxHit
+                    MinWeaponDamage = MinWeaponDamage + ObjData(ObjIndex).MinHit
+                    MaxWeaponDamage = MaxWeaponDamage + ObjData(ObjIndex).MaxHit
                 End If
             End If
             
-            DañoArma = RandomNumber(DañoMinArma, DañoMaxArma)
+            WeaponDamage = RandomNumber(MinWeaponDamage, MaxWeaponDamage)
             
         End If
         
-        DañoUsuario = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
+        UserDamage = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
         
-        ''sacar esto si no queremos q la matadracos mate el Dragon si o si
-        If matoDragon Then
-            CalcularDanio = Npclist(NpcIndex).Stats.MinHp + Npclist(NpcIndex).Stats.def
+        If OneShotKill Then
+            CalculateDamage = Npclist(NpcIndex).Stats.MinHp + Npclist(NpcIndex).Stats.def
         Else
-            CalcularDanio = ((3 * DañoArma + ((DañoMaxArma / 5) * MaximoInt(0, .Stats.UserAtributos(eAtributos.Fuerza) - 15)) + DañoUsuario) * ModifClase) * RangedMod
+            CalculateDamage = ((3 * WeaponDamage + ((MaxWeaponDamage / 5) * MaximoInt(0, .Stats.UserAtributos(eAtributos.Fuerza) - 15))) * ClassModifier + UserDamage) * RangedMod
         End If
     End With
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CalcularDanio de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CalculateDamage de SistemaCombate.bas")
 End Function
 
 Public Sub UserDanioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -512,7 +502,7 @@ On Error GoTo ErrHandler
     
     Dim BoatIndex As Integer
     
-    DanioBase = CalcularDanio(UserIndex, NpcIndex)
+    DanioBase = CalculateDamage(UserIndex, NpcIndex)
     
     'esta navegando? si es asi le sumamos el Danio del barco
     If UserList(UserIndex).flags.Navegando = 1 Then
@@ -1500,7 +1490,7 @@ On Error GoTo ErrHandler
     Dim ArmourIndex As Integer
     Dim ShieldIndex As Integer
     
-    Danio = CalcularDanio(AtacanteIndex)
+    Danio = CalculateDamage(AtacanteIndex)
     
     Call UserEnvenena(AtacanteIndex, VictimaIndex)
     
