@@ -3544,6 +3544,9 @@ On Error GoTo ErrHandler
             .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & index, "DistanceDmgReduction"))
             .ClassMods.DistanceDamageReductionStart = CByte(Val(Leer.GetValue("CLASS" & index, "DistanceDamageReductionStart")))
             
+            .ClassMods.StabChance = Val(Leer.GetValue("CLASS" & index, "StabChance"))
+            .ClassMods.StabDamageMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "StabDamageMultiplier")))
+            
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1

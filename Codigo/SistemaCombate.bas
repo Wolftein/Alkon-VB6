@@ -558,7 +558,7 @@ On Error GoTo ErrHandler
                     DanioBase = Danio
                 End If
                 
-                Call DoApuñalar(UserIndex, NpcIndex, 0, DanioBase)
+                Call DoStab(UserIndex, NpcIndex, 0, DanioBase)
                 
             End If
 
@@ -1600,7 +1600,7 @@ On Error GoTo ErrHandler
                     
             'Trata de apuñalar por la espalda al enemigo
             If PuedeApuñalar(AtacanteIndex) Then
-                Call DoApuñalar(AtacanteIndex, 0, VictimaIndex, Danio, (Lugar = PartesCuerpo.bCabeza))
+                Call DoStab(AtacanteIndex, 0, VictimaIndex, Danio, (Lugar = PartesCuerpo.bCabeza))
             End If
             'e intenta dar un golpe crítico [Pablo (ToxicWaste)]
             Call DoGolpeCritico(AtacanteIndex, 0, VictimaIndex, Danio)
@@ -2811,3 +2811,53 @@ Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal heading As eHe
     GetAttackVector = AttackVector
 End Function
 
+Public Sub DoStab(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal Damage As Long, Optional ByVal head As Byte = 0)
+On Error GoTo ErrHandler
+  
+    Dim StabChance As Integer
+    Dim skill As Integer
+    Dim TmpDamage As Integer
+    
+    skill = GetSkills(UserIndex, eSkill.Apuñalar)
+    
+    If VictimUserIndex <> 0 Then
+        StabChance = Int(skill * (Classes(UserList(UserIndex).clase).ClassMods.StabChance - 5) / 100 + 5)
+    Else
+        StabChance = Classes(UserList(UserIndex).clase).ClassMods.StabChance
+    End If
+    
+    If RandomNumber(0, 100) < StabChance Then
+        If VictimUserIndex <> 0 Then
+            
+            Damage = Round(Damage * Classes(UserList(UserIndex).clase).ClassMods.StabDamageMultiplier, 0)
+            
+            With UserList(VictimUserIndex)
+                If head = 0 Then
+                    If .Invent.EscudoEqpObjIndex > 0 Then
+                        Damage = Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu
+                    End If
+                End If
+                .Stats.MinHp = .Stats.MinHp - Damage
+                Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            End With
+            
+        Else
+            Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Int(Damage * 2)
+            Call WriteConsoleMsg(UserIndex, "Has apuñalado a la criatura por " & Int(Damage * 2), FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            '[Alejo]
+            Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage * 2)
+        End If
+        
+        Call SubirSkill(UserIndex, eSkill.Apuñalar, True)
+    Else
+        Call WriteConsoleMsg(UserIndex, "¡No has logrado apuñalar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
+    End If
+
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoStab de Trabajo.bas")
+End Sub

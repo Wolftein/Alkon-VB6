@@ -1456,6 +1456,9 @@ Public Type ModClase
     Escudo As Double
     DistanceDmgReduction As Double
     DistanceDamageReductionStart As Byte
+    
+    StabChance As Byte
+    StabDamageMultiplier As Double
 End Type
 
 Public Type ModRaza
