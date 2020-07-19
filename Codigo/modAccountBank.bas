@@ -1,10 +1,4 @@
 Attribute VB_Name = "modAccountBank"
-'---------------------------------------------------------------------------------------
-' Module    : modAccountBank
-' Author    : Anagrama
-' Date      : 21/08/2016
-' Purpose   : Metodos y propiedades de las bovedas de cuenta.
-'---------------------------------------------------------------------------------------
 Option Explicit
 
 Public Type tAccBank
@@ -283,7 +277,7 @@ On Error GoTo ErrHandler
     End If
     
     If Not AsciiValidos(Pass, False, True) Then
-        Call WriteConsoleMsg(UserIndex, "La contraseña no puede contener caracteres inválidos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+        Call WriteConsoleMsg(UserIndex, "La contraseña no puede contener caracteres inválidos.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
         

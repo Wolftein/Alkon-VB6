@@ -342,16 +342,16 @@ ErrHandler:
     Call LogError("Error en TickNpc. Error: : " & Err.Number & ": " & Err.Description)
 End Sub
 
-Public Sub TickUser(ByVal userID As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer, ByVal OriginIndex As Integer)
+Public Sub TickUser(ByVal UserID As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer, ByVal OriginIndex As Integer)
 On Error GoTo ErrHandler:
     
     With Hechizos(SpellNumber)
-        If UserList(UserIndex).ID <> userID Then
+        If UserList(UserIndex).ID <> UserID Then
             Exit Sub
         End If
         
         If UserList(UserIndex).Stats.MinHp <= 0 Then
-            Call SendDamageOverTimeRemoveMessage(eTypeTarget.isUser, UserId, UserList(UserIndex).InstanceId)
+            Call SendDamageOverTimeRemoveMessage(eTypeTarget.isUser, UserID, UserList(UserIndex).InstanceId)
             Exit Sub
         End If
         

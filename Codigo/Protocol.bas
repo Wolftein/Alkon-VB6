@@ -46,7 +46,6 @@ Public Enum eMessageType
     Combate = 4
     Trabajo = 5
     m_MOTD = 6
-    Amigos = 7
 End Enum
 
 ''
@@ -213,16 +212,6 @@ Private Enum ServerPacketID
     AccBankEnd
     AccBankRequestPass
 
-    'Amigos
-    SendFriend
-    RemoveFriend
-    SetOnlineFriend
-    SendFriendChat
-    FriendRetires
-    FriendEnters
-    SendRoom
-    UpdateProfileName
-    
     StartPresentEffect
     
     BlacksmithUpgrades
@@ -418,16 +407,7 @@ Private Enum ClientPacketID
     AccBankStart
     AccBankEnd
     AccBankChangePass
-    
-    'Amigos
-    FriendMessage
-    FriendChat
-    AddToRoom
-    SendOwnRoom
-    LeaveChat
-    WrongChat
-    ChangeProfileName
-    
+
     CraftItem
     SelectPet
     RequestPetSelection
@@ -1065,27 +1045,6 @@ On Error Resume Next
         
         Case ClientPacketID.AccBankChangePass
             Call HandleAccBankChangePass(UserIndex)
-            
-        Case ClientPacketID.AddToRoom
-            Call HandleAddToRoom(UserIndex)
-            
-        Case ClientPacketID.FriendMessage
-            Call HandleFriendMessage(UserIndex)
-            
-        Case ClientPacketID.FriendChat
-            Call HandleFriendChat(UserIndex)
-            
-        Case ClientPacketID.SendOwnRoom
-            Call HandleSendOwnRoom(UserIndex)
-            
-        Case ClientPacketID.LeaveChat
-            Call HandleLeaveChat(UserIndex)
-            
-        Case ClientPacketID.WrongChat
-            Call HandleWrongChat(UserIndex)
-            
-        Case ClientPacketID.ChangeProfileName
-            Call HandleChangeProfileName(UserIndex)
 
         Case ClientPacketID.CraftItem
             Call HandleCraftItem(UserIndex)
@@ -2200,12 +2159,12 @@ On Error GoTo ErrHandler
         'Prevent SpeedHack
         If .flags.TimesWalk >= 30 Then
             TempTick = GetTickCount()
-            dummy = getInterval(TempTick, .flags.StartWalk)
+            dummy = GetInterval(TempTick, .flags.StartWalk)
             
             ' 5800 is actually less than what would be needed in perfect conditions to take 30 steps
             '(it's about 193 ms per step against the over 200 needed in perfect conditions)
             If dummy < 5800 Then
-                If getInterval(TempTick, .flags.CountSH) > 30000 Then
+                If GetInterval(TempTick, .flags.CountSH) > 30000 Then
                     .flags.CountSH = 0
                 End If
                 
@@ -6152,7 +6111,7 @@ On Error GoTo ErrHandler
     Dim UpTimeStr As String
     
     'Get total time in seconds
-    Time = getInterval(GetTickCount(), tInicioServer) \ 1000
+    Time = GetInterval(GetTickCount(), tInicioServer) \ 1000
     
     'Get times in dd:hh:mm:ss format
     UpTimeStr = (Time Mod 60) & " segundos."
@@ -15059,7 +15018,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
-                                ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal weapon As Integer, ByVal shield As Integer, _
+                                ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal Weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
                                 ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0)
 '***************************************************
@@ -15071,7 +15030,7 @@ Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Intege
 
     Call SendData(ToUser, UserIndex, _
         PrepareMessageCharacterCreate( _
-            body, head, heading, CharIndex, X, Y, weapon, shield, FX, FXLoops, _
+            body, head, heading, CharIndex, X, Y, Weapon, shield, FX, FXLoops, _
             helmet, Name, NickColor, Privileges, bHostile, bMerchant, isSailing, NpcNumber _
         ) _
     )
@@ -15143,7 +15102,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
-                                ByVal CharIndex As Integer, ByVal weapon As Integer, ByVal shield As Integer, _
+                                ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal isDead As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -15151,7 +15110,7 @@ Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Intege
 'Writes the "CharacterChange" message to the given user's outgoing data buffer
 '***************************************************
 
-    Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(body, head, heading, CharIndex, weapon, shield, FX, FXLoops, helmet, isSailing, isDead))
+    Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(body, head, heading, CharIndex, Weapon, shield, FX, FXLoops, helmet, isSailing, isDead))
 
 End Sub
 
@@ -17565,7 +17524,7 @@ End Function
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
-                                ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal weapon As Integer, ByVal shield As Integer, _
+                                ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal Weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
                                 ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0) As String
 '***************************************************
@@ -17584,7 +17543,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(heading)
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
-        Call Writer.WriteInt16(weapon)
+        Call Writer.WriteInt16(Weapon)
         Call Writer.WriteInt16(shield)
         Call Writer.WriteInt16(helmet)
         Call Writer.WriteInt16(FX)
@@ -17619,7 +17578,7 @@ End Function
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
-                                ByVal CharIndex As Integer, ByVal weapon As Integer, ByVal shield As Integer, _
+                                ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal isDead As Boolean) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -17634,7 +17593,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt16(body)
         Call Writer.WriteInt16(head)
         Call Writer.WriteInt8(heading)
-        Call Writer.WriteInt16(weapon)
+        Call Writer.WriteInt16(Weapon)
         Call Writer.WriteInt16(shield)
         Call Writer.WriteInt16(helmet)
         Call Writer.WriteInt16(FX)
@@ -20672,469 +20631,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoMismoBando de Protocol.bas")
 End Sub
-
-Public Sub HandleFriendMessage(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Maneja en un solo paquete todas las acciones relacionadas a un solo amigo.
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim MessageType As Byte
-    Dim FriendName As String
-    Dim FriendIndex As Byte
-    Dim NameType As Byte
-    
-
-        MessageType = Reader.ReadInt8()
-        
-        Select Case MessageType
-            Case 0 'Add friend
-                FriendName = Reader.ReadUTF8()
-                NameType = Reader.ReadInt8()
-                Call AddFriend(UserIndex, FriendName, NameType)
-            Case 1 'Accept friend
-                FriendIndex = Reader.ReadInt8()
-                Call AcceptFriend(UserIndex, FriendIndex)
-            Case 2 'Reject friend
-                FriendIndex = Reader.ReadInt8()
-                Call RejectFriend(UserIndex, FriendIndex)
-            Case 3 'Delete friend
-                FriendIndex = Reader.ReadInt8()
-                Call DeleteFriend(UserIndex, FriendIndex)
-        End Select
-
-    Exit Sub
-    
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleFriendMessage del Módulo Protocol")
-End Sub
-
-Public Sub HandleFriendChat(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Recibe el chat para reenviar a la sala interna de cada amigo.
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim Chat As String
-    Dim FriendAmount As Byte
-    Dim FriendIndex As Integer
-    Dim FriendRoom As Byte
-    Dim I As Byte
-
-        FriendAmount = Reader.ReadInt8()
-        Chat = Reader.ReadUTF8()
-
-        For I = 1 To FriendAmount
-            FriendIndex = Reader.ReadInt16()
-            FriendRoom = Reader.ReadInt8()
-            
-            If FriendIndex > 0 And FriendIndex <= LastUser Then
-                If UserList(FriendIndex).flags.UserLogged = True Then
-                    If FriendRoom > 0 Then
-                        Call WriteSendFriendChat(FriendIndex, UserIndex, Chat, FriendRoom)
-                    End If
-                Else
-                    Call WriteFriendRetires(UserIndex, FriendIndex, FriendRoom)
-                End If
-            End If
-        Next I
-
-    Exit Sub
-    
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleFriendChat del Módulo Protocol")
-End Sub
-
-Public Sub WriteSendFriendChat(ByVal UserIndex As Integer, ByVal FriendIndex As Integer, ByVal Chat As String, ByVal Room As Byte)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Envia el chat a la sala indicada.
-'***************************************************
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-        Call Writer.WriteInt8(ServerPacketID.SendFriendChat)
-        Call Writer.WriteInt8(Room)
-        Call Writer.WriteInt16(FriendIndex)
-        Call Writer.WriteUTF8(Chat)
-    End With
-           
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-Exit Sub
-
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendFriendChat del Módulo Protocol")
-End Sub
-
-Public Sub WriteFriendRetires(ByVal UserIndex As Integer, ByVal FriendIndex As Integer, ByVal Room As Byte)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Envia el mensaje de que el amigo se retiro de la sala.
-'***************************************************
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-        Call Writer.WriteInt8(ServerPacketID.FriendRetires)
-        Call Writer.WriteInt16(FriendIndex)
-        Call Writer.WriteInt8(Room)
-    End With
-           
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-Exit Sub
-
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteFriendRetires del Módulo Protocol")
-End Sub
-
-Public Sub HandleAddToRoom(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Agrega a un amigo a la sala.
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim NewFriendIndex As Byte
-    Dim FriendIndex() As Integer
-    Dim FriendRoom() As Byte
-    Dim FriendName() As String
-    Dim tmpIndex As Integer
-    Dim FriendAmount As Byte
-    Dim FriendUserIndex As Integer
-    Dim Room As Byte
-    Dim I As Byte
-
-        Room = Reader.ReadInt8()
-        NewFriendIndex = Reader.ReadInt8()
-        FriendAmount = Reader.ReadInt8()
-
-        FriendUserIndex = UserList(UserIndex).Amigo(NewFriendIndex).UserIndex
-        
-        If FriendAmount > 0 Then
-            ReDim FriendIndex(1 To FriendAmount) As Integer
-            ReDim FriendRoom(1 To FriendAmount) As Byte
-            ReDim FriendName(1 To FriendAmount) As String
-            
-            For I = 1 To FriendAmount
-                tmpIndex = Reader.ReadInt16()
-                FriendRoom(I) = Reader.ReadInt8()
-                FriendName(I) = Reader.ReadUTF8()
-                
-                If tmpIndex > 0 And tmpIndex <= LastUser Then
-                    If UserList(tmpIndex).flags.UserLogged = True Then
-                        If FriendRoom(I) > 0 Then
-                            If FriendName(I) <> vbNullString Then
-                                FriendIndex(I) = tmpIndex
-                            End If
-                        End If
-                    End If
-                End If
-            Next I
-        End If
-        
-        Call WriteSendRoom(FriendUserIndex, UserIndex, Room, UserList(UserIndex).ProfileName, FriendAmount, FriendIndex, FriendRoom, FriendName)
-
-    Exit Sub
-    
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleAddToRoom del Módulo Protocol")
-End Sub
-
-Public Sub WriteSendRoom(ByVal UserIndex As Integer, ByVal OwnerIndex As Integer, _
-                            ByVal OwnerRoom As Byte, ByVal OwnerName As String, _
-                            ByVal FriendAmount As Byte, ByRef FriendIndex() As Integer, _
-                            ByRef FriendRoom() As Byte, ByRef FriendName() As String)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Envia el ingreso a la sala de un nuevo amigo con todos los participantes.
-'***************************************************
-On Error GoTo ErrHandler
-    Dim I As Byte
-    
-    With UserList(UserIndex)
-        Call Writer.WriteInt8(ServerPacketID.SendRoom)
-        Call Writer.WriteInt16(OwnerIndex)
-        Call Writer.WriteInt8(OwnerRoom)
-        Call Writer.WriteUTF8(OwnerName)
-        Call Writer.WriteInt8(FriendAmount)
-        If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                Call Writer.WriteInt16(FriendIndex(I))
-                Call Writer.WriteInt8(FriendRoom(I))
-                Call Writer.WriteUTF8(FriendName(I))
-            Next I
-        End If
-    End With
-           
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-Exit Sub
-
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendRoom del Módulo Protocol")
-End Sub
-
-Public Sub HandleSendOwnRoom(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Recibe la sala local del usuario en relacion a los demas participantes de la sala.
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim FriendIndex As Integer
-    Dim FriendRoom As Byte
-    Dim FriendAmount As Byte
-    Dim Room As Byte
-    Dim I As Byte
-
-        Room = Reader.ReadInt8()
-        FriendAmount = Reader.ReadInt8()
-        
-        If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                FriendIndex = Reader.ReadInt16()
-                FriendRoom = Reader.ReadInt8()
-
-                If FriendIndex > 0 And FriendIndex <= LastUser Then
-                    If UserList(FriendIndex).flags.UserLogged = True Then
-                        If FriendRoom > 0 Then
-                            Call WriteFriendEnters(FriendIndex, FriendRoom, UserIndex, Room, UserList(UserIndex).ProfileName)
-                        End If
-                    End If
-                End If
-            Next I
-        End If
-
-    Exit Sub
-    
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleSendOwnRoom del Módulo Protocol")
-End Sub
-
-Public Sub WriteFriendEnters(ByVal UserIndex As Integer, ByVal Room As Byte, ByVal FriendIndex As Integer, _
-                                ByVal FriendRoom As Byte, ByVal FriendName As String)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Envia a los participantes de la sala la informacion del amigo que ingresa.
-'***************************************************
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-        Call Writer.WriteInt8(ServerPacketID.FriendEnters)
-        Call Writer.WriteInt8(Room)
-        Call Writer.WriteInt16(FriendIndex)
-        Call Writer.WriteInt8(FriendRoom)
-        Call Writer.WriteUTF8(FriendName)
-    End With
-           
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-Exit Sub
-
-ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteFriendEnters del Módulo Protocol")
-End Sub
-
-Public Sub WriteSendFriend(ByVal UserIndex As Integer, ByVal FriendIndex As Byte, ByVal FriendName As String, ByVal FriendState As Byte)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Envia el amigo a la lista de amigos.
-'***************************************************
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-        Call Writer.WriteInt8(ServerPacketID.SendFriend)
-        Call Writer.WriteInt8(FriendIndex)
-        Call Writer.WriteUTF8(FriendName)
-        Call Writer.WriteInt8(FriendState)
-    End With
-           
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-Exit Sub
-
-ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendFriend del Módulo Protocol")
-End Sub
-
-Public Sub WriteRemoveFriend(ByVal UserIndex As Integer, ByVal FriendIndex As Byte, ByVal FriendState As Byte)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Remueve al amigo de la lista de amigos.
-'***************************************************
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-        Call Writer.WriteInt8(ServerPacketID.RemoveFriend)
-        Call Writer.WriteInt8(FriendIndex)
-        Call Writer.WriteInt8(FriendState)
-    End With
-           
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-Exit Sub
-
-ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteRemoveFriend del Módulo Protocol")
-End Sub
-
-Public Sub WriteSetOnlineFriend(ByVal UserIndex As Integer, ByVal FriendIndex As Byte, ByVal Online As Boolean)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Notifica al usuario que su amigo esta online/offline.
-'***************************************************
-
-    With UserList(UserIndex)
-        Call Writer.WriteInt8(ServerPacketID.SetOnlineFriend)
-        Call Writer.WriteInt8(FriendIndex)
-        Call Writer.WriteBool(Online)
-    End With
-       
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-End Sub
-
-Public Sub HandleLeaveChat(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'El amigo se retira de la sala de chat.
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim FriendIndex As Integer
-    Dim FriendRoom As Byte
-    Dim FriendAmount As Byte
-    Dim Room As Byte
-    Dim I As Byte
-
-        Room = Reader.ReadInt8()
-        FriendAmount = Reader.ReadInt8()
-
-        If FriendAmount > 0 Then
-
-            For I = 1 To FriendAmount
-                FriendIndex = Reader.ReadInt16()
-                FriendRoom = Reader.ReadInt8()
-
-                If FriendIndex > 0 And FriendIndex <= LastUser Then
-                    If UserList(FriendIndex).flags.UserLogged = True Then
-                        If FriendRoom > 0 Then
-                            Call WriteFriendRetires(FriendIndex, UserIndex, FriendRoom)
-                        End If
-                    End If
-                End If
-            Next I
-        End If
-
-    Exit Sub
-    
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleLeaveChat del Módulo Protocol")
-End Sub
-
-Public Sub HandleWrongChat(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'El amigo se retira de la sala de chat.
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim FriendIndex As Integer
-    
-        FriendIndex = Reader.ReadInt16()
-
-        Call WriteFriendRetires(FriendIndex, UserIndex, 0)
-
-    Exit Sub
-    
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleWrongChat del Módulo Protocol")
-End Sub
-
-Public Sub HandleChangeProfileName(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Solicita un cambio de nombre de perfil.
-'2018-06-09: IglorioN - Merged token validation with already used name and changed message to avoid security breach.
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim Name As String
-
-        Name = Reader.ReadUTF8()
-
-        If Len(Name) < 6 Or Len(Name) > 30 Then Exit Sub
-        
-        If Not AsciiValidos(Name, False, True) Then
-            Call WriteConsoleMsg(UserIndex, "El nombre de perfil contiene caracteres inválidos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-            Exit Sub
-        End If
-        
-        If UCase(Name) = UCase(UserList(UserIndex).AccountName) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-            Exit Sub
-        End If
-
-        If UsedProfileName(Name) Or Name = GetAccountAnswer(UserList(UserIndex).AccountId) Then
-            Call WriteConsoleMsg(UserIndex, "El nombre de perfil ingresado es inválido o ya está siendo utilizado por otro usuario.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-            Exit Sub
-        End If
-
-        UserList(UserIndex).ProfileName = Name
-        
-        Call WriteConsoleMsg(UserIndex, "Has cambiado tu nombre de perfil a " & Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-        Call WriteUpdateProfileName(UserIndex, Name, 0, UserIndex)
-        Call CheckUpdateProfileName(UserIndex)
-
-    Exit Sub
-    
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleChangeProfileName del Módulo Protocol")
-End Sub
-
-Public Sub WriteUpdateProfileName(ByVal UserIndex As Integer, ByVal Name As String, _
-                                    ByVal FriendIndex As Byte, ByVal FriendUserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 17/09/2016
-'Envia el nuevo nombre de perfil.
-'***************************************************
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-        Call Writer.WriteInt8(ServerPacketID.UpdateProfileName)
-        Call Writer.WriteInt8(FriendIndex)
-        Call Writer.WriteUTF8(Name)
-        Call Writer.WriteInt16(FriendUserIndex)
-    End With
-           
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-Exit Sub
-
-ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteUpdateProfileName del Módulo Protocol")
-
-End Sub
-
 
 ''
 ' Prepares the "StartEffect" message and returns it.

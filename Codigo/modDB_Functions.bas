@@ -100,14 +100,7 @@ On Error GoTo ErrHandler
         Call SaveUserAttributesDB(UserIndex, NewChar)
         ' Account Bank
         Call SaveAccountBankDB(UserIndex, NewChar)
-        
-1        ' Friends
-        'If .flags.ForeverAlone = 0 Then 'No se guarda nada si no estoy usando el sistema de chat
-        '    Call SaveAccountFriendsDB(UserIndex)
-        '    ' Profile Name
-        '    Call SaveProfileNameDB(.accountId, .ProfileName)
-        'End If
-        
+    
         If Not NewChar Then
             ' Private Messages
             Call SaveUserPrivateMsjDB(UserIndex, .ID)
@@ -499,7 +492,7 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
         
         Cmd.Parameters.Append Cmd.CreateParameter("LastPunishmentId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, .Punishment.ID)
         Cmd.Parameters.Append Cmd.CreateParameter("TrainingTime", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, .trainningData.trainningTime)
-        Cmd.Parameters.Append Cmd.CreateParameter("AccountId", DataTypeEnum.adInteger, adParamInput, 1, .accountId)
+        Cmd.Parameters.Append Cmd.CreateParameter("AccountId", DataTypeEnum.adInteger, adParamInput, 1, .AccountId)
     
         ' USER_FLAGS
         Cmd.Parameters.Append Cmd.CreateParameter("IsDead", DataTypeEnum.adTinyInt, adParamInput, 1, .flags.Muerto)
@@ -2953,7 +2946,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetUserPollInfo de modDB_Functions.bas")
 End Sub
 
-Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String, ByRef sEmail As String, _
+Public Function SaveAccountInfoDB(ByRef AccountId As Long, ByRef sName As String, ByRef sEmail As String, _
     ByRef sPassword As String, ByRef sSecretQuestion As String, ByRef sAnswer As String, _
     ByVal activationStatus As eAccountStatus) As Boolean
 '***************************************************
@@ -2982,7 +2975,6 @@ On Error GoTo ErrHandler
         "STATUS," & _
         "BAN_DETAIL," & _
         "CREATION_DATE," & _
-        "PROFILE_NAME," & _
         "BANK_GOLD," & _
         "BANK_PASSWORD) "
 
@@ -2995,8 +2987,7 @@ Sql = Sql & _
             EscapeString(sAnswer) & "','" & _
             CStr(activationStatus) & "','" & _
             vbNullString & "','" & _
-            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
-            vbNullString & "'," & _
+            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'," & _
             "0,'" & _
             vbNullString & "'" & _
         ")"
@@ -3009,7 +3000,7 @@ Sql = Sql & _
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
     
-    accountId = CLng(rs.Fields(0))
+    AccountId = CLng(rs.Fields(0))
     
     SaveAccountInfoDB = True
     
@@ -3095,7 +3086,7 @@ ErrHandler:
 End Function
 
 Public Function GetAccountData(ByRef sField As String, _
-    ByVal accountId As Long) As String
+    ByVal AccountId As Long) As String
 '***************************************************
 'Author: ZaMa
 'Creation Date: 24/01/2014
@@ -3111,7 +3102,7 @@ On Error GoTo ErrHandler
             sField & " " & _
         "FROM " & _
             "ACCOUNT_INFO " & _
-        "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
+        "WHERE ID_ACCOUNT ='" & CStr(AccountId) & "' "
 
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -3206,7 +3197,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharPassword de modDB_Functions.bas")
 End Sub
 
-Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As String, ByVal fromMd5Password As Boolean)
+Public Sub UpdateAccountPassword(ByVal AccountId As Long, ByRef sNewPassword As String, ByVal fromMd5Password As Boolean)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 25/01/2014
@@ -3225,7 +3216,7 @@ On Error GoTo ErrHandler
             "UPDATE " & _
                 "ACCOUNT_INFO " & _
             "SET PASSWORD = UPPER(MD5('" & sNewPassword & "')) " & _
-            "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
+            "WHERE ID_ACCOUNT ='" & CStr(AccountId) & "' "
     Else
         sNewPassword = Left(sNewPassword, 32)
         
@@ -3233,7 +3224,7 @@ On Error GoTo ErrHandler
         "UPDATE " & _
             "ACCOUNT_INFO " & _
         "SET PASSWORD = '" & sNewPassword & "' " & _
-        "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
+        "WHERE ID_ACCOUNT ='" & CStr(AccountId) & "' "
     End If
     
         

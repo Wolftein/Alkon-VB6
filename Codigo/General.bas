@@ -593,7 +593,6 @@ On Error Resume Next
         .GuildLevelMax = Val(Leer.GetValue("Misc", "GuildLevelMax"))
         .MinGuildMembers = Val(Leer.GetValue("Misc", "MinGuildMembers"))
         .MaxGuildMembers = Val(Leer.GetValue("Misc", "MaxGuildMembers"))
-        .MaxFriends = Val(Leer.GetValue("Misc", "MaxFriends"))
         .ElfCampfireDuration = Val(Leer.GetValue("Misc", "ElfCampfireDuration"))
         .NormalCampfireDuration = Val(Leer.GetValue("Misc", "NormalCampfireDuration"))
     End With
@@ -2114,7 +2113,7 @@ Public Sub EfectoPetrificado(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim daño As Integer
+    Dim Daño As Integer
     
     With UserList(UserIndex)
         If .Counters.Petrificado > 0 Then
@@ -2142,17 +2141,17 @@ Public Sub EfectoPutrefaccion(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim daño As Integer
+    Dim Daño As Integer
     
     With UserList(UserIndex)
         If .Counters.Putrefaccion > 0 Then
             .Counters.Putrefaccion = .Counters.Putrefaccion - 1
             
             If .Counters.Putrefaccion Mod 25 = 0 Then
-              daño = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
-              .Stats.MinHp = .Stats.MinHp - daño
+              Daño = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
+              .Stats.MinHp = .Stats.MinHp - Daño
             
-              Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & daño & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
+              Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & Daño & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
                                   eMessageType.Combate)
                                  
               If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
@@ -2678,7 +2677,7 @@ On Error GoTo ErrHandler
                             'If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
                             'Call SaveUserDB(I, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(I, .accountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(I)
                         End If
@@ -3133,3 +3132,21 @@ End Sub
 Public Function GetTickCount() As Long
     GetTickCount = GetRealTickCount() And &H7FFFFFFF
 End Function
+
+Public Function GetUserIndexFromUserId(ByVal UserID As Long) As Integer
+On Error GoTo ErrHandler
+    Dim I As Integer
+    
+    For I = 1 To LastUser
+        If UserList(I).ID = UserID Then
+            GetUserIndexFromUserId = I
+            Exit Function
+        End If
+    Next I
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromUserId del Módulo General")
+End Function
+

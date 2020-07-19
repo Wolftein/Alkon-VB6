@@ -475,9 +475,6 @@ With UserList(UserIndex)
         Call LoadAccountBankDB(UserIndex)
     End If
     
-    .ProfileName = GetProfileName(.accountId)
-    Call LoadAccountFriendsDB(UserIndex)
-    Call RearrangeFriendList(UserIndex)
 End With
     
     'Valores Default de facciones al Activar nuevo usuario
@@ -862,35 +859,6 @@ With UserList(UserIndex)
         Call LoadAccountBankDB(UserIndex)
     End If
     
-    'If IsAccountOn(UserIndex) = False Then
-        'Profile Name de la cuenta
-        '.ProfileName = GetProfileName(.accountId)
-        
-        'Envia el nombre de perfil
-        'Call WriteUpdateProfileName(UserIndex, .ProfileName, 0, UserIndex)
-        
-        'Carga los amigos de la cuenta
-        'Call LoadAccountFriendsDB(UserIndex)
-        
-        'Limpia los slots que se vaciaron al estar offline
-        'Call RearrangeFriendList(UserIndex)
-        
-        'Envia los amigos de la cuenta
-        'For i = 1 To UBound(.Amigo)
-        '    If .Amigo(i).State <> eFriendState.NotFriends Then
-        '        Call WriteSendFriend(UserIndex, i, .Amigo(i).Name, .Amigo(i).State)
-        '    End If
-        'Next i
-        
-        'Avisa a los amigos que esta online
-    '    Call SetOnlineFriends(UserIndex)
-    'Else
-    '    .flags.ForeverAlone = 1
-    '    'Envia el nombre de perfil
-    '    .ProfileName = "NO"
-    '    Call WriteUpdateProfileName(UserIndex, "NO", 0, UserIndex)
-    'End If
-
     If Not Validatechr(UserIndex) Then
         Call DisconnectWithMessage(UserIndex, "El personaje no pudo ser cargado. Contacte a los administradores para solucionar este inconveniente.")
         Exit Function
@@ -1523,7 +1491,6 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     With UserList(UserIndex).flags
-        .ForeverAlone = 0
         .Petrificado = 0
         .Putrefaccion = 0
         .DueloIndex = 0
@@ -1861,13 +1828,7 @@ With UserList(UserIndex)
     Call SetUserLoggedStateDB(.ID, False, .IP, .DbConnectionEventId)
     
     Call CloseAccBank(UserList(UserIndex).flags.AccountBank)
-    
-    ''Envia un mensaje a los amigos de que se desconecto.
-    'Call SetOfflineFriends(UserIndex)
-    
-    'Si hay otro personaje de la cuenta logeado le activamos el sistema.
-    'Call SwitchFriendOwner(UserIndex)
-    
+
     'Quitar el dialogo
     'If MapInfo(Map).NumUsers > 0 Then
     '    Call SendToUserArea(UserIndex, "QDL" & .Char.charindex)

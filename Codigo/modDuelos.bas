@@ -1,11 +1,4 @@
 Attribute VB_Name = "modDuelos"
-'---------------------------------------------------------------------------------------
-' Modulo       : modDuelos
-' Autor        : Anagrama - Basado en no recuerdo quien.
-' Fecha        : 19/08/2016
-' Proposito    : Guardar todos los procedimientos relacionados al sistema de Duelos.
-' Esto esta hecho hace mucho y la base no la hice yo, asi que hay cosas que ya ni recuerdo por que son asi.
-'---------------------------------------------------------------------------------------
 
 Option Explicit
 
@@ -148,16 +141,16 @@ ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadDuelData del Módulo modDuelos")
 End Sub
 
-Public Sub CancelarEsperaDuelo(ByVal userindex As Integer)
+Public Sub CancelarEsperaDuelo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
-    If UserList(userindex).flags.DueloPublico = 0 Then Exit Sub
+    If UserList(UserIndex).flags.DueloPublico = 0 Then Exit Sub
     
-    PublicDuel(UserList(userindex).flags.DueloPublico) = 0
-    UserList(userindex).flags.DueloPublico = 0
+    PublicDuel(UserList(UserIndex).flags.DueloPublico) = 0
+    UserList(UserIndex).flags.DueloPublico = 0
     
-    Call WriteOkDueloPublico(userindex)
-    Call WriteParalizeOK(userindex)
+    Call WriteOkDueloPublico(UserIndex)
+    Call WriteParalizeOK(UserIndex)
   
   Exit Sub
   
@@ -241,14 +234,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BuscarContrincante de modDuelos.bas")
 End Sub
 
-Public Sub IngresarDueloPublico(ByVal userindex As Integer)
+Public Sub IngresarDueloPublico(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
-    If PuedeDuelo(userindex, DuelData.MinGoldPublic) Then
-        Call WriteOkDueloPublico(userindex)
-        Call WriteParalizeOK(userindex)
-        UserList(userindex).flags.DueloPublico = NextOpenDuel(userindex)
-        Call BuscarContrincante(UserList(userindex).flags.DueloPublico)
+    If PuedeDuelo(UserIndex, DuelData.MinGoldPublic) Then
+        Call WriteOkDueloPublico(UserIndex)
+        Call WriteParalizeOK(UserIndex)
+        UserList(UserIndex).flags.DueloPublico = NextOpenDuel(UserIndex)
+        Call BuscarContrincante(UserList(UserIndex).flags.DueloPublico)
     End If
   
   Exit Sub
@@ -257,21 +250,21 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IngresarDueloPublico de modDuelos.bas")
 End Sub
 
-Public Function NextOpenDuel(ByVal userindex As Integer) As Integer
+Public Function NextOpenDuel(ByVal UserIndex As Integer) As Integer
 On Error GoTo ErrHandler
   
     Dim I As Byte
 
     For I = 1 To UBound(PublicDuel)
         If PublicDuel(I) = 0 Then
-            PublicDuel(I) = userindex
+            PublicDuel(I) = UserIndex
             NextOpenDuel = I
             Exit Function
         End If
     Next I
     
     ReDim Preserve PublicDuel(1 To UBound(PublicDuel) + 1) As Integer
-    PublicDuel(UBound(PublicDuel)) = userindex
+    PublicDuel(UBound(PublicDuel)) = UserIndex
     NextOpenDuel = UBound(PublicDuel)
   
   Exit Function
@@ -445,10 +438,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeAceptarDuelo de modDuelos.bas")
 End Function
 
-Function TieneOro(ByVal userindex As Integer, ByVal Oro As Long) As Boolean
+Function TieneOro(ByVal UserIndex As Integer, ByVal Oro As Long) As Boolean
 On Error GoTo ErrHandler
   
-    If Not UserList(userindex).Stats.GLD >= Oro Then
+    If Not UserList(UserIndex).Stats.GLD >= Oro Then
         TieneOro = False
         Exit Function
     End If
@@ -697,7 +690,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckDueloPlayers de modDuelos.bas")
 End Sub
 
-Function GetUserTeam(ByVal Slot As Byte, ByVal userindex As Integer) As Byte
+Function GetUserTeam(ByVal Slot As Byte, ByVal UserIndex As Integer) As Byte
 On Error GoTo ErrHandler
 
     If Not Slot > 0 Then Exit Function
@@ -705,46 +698,46 @@ On Error GoTo ErrHandler
     Dim I As Byte
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
         For I = 1 To 2
-            If DuelData.Duelo(Slot).Team(I).Player(1) = userindex Then
+            If DuelData.Duelo(Slot).Team(I).Player(1) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
             End If
         Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs2 Then
         For I = 1 To 2
-            If DuelData.Duelo(Slot).Team(I).Player(1) = userindex Then
+            If DuelData.Duelo(Slot).Team(I).Player(1) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = userindex Then
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
             End If
         Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs3 Then
         For I = 1 To 2
-            If DuelData.Duelo(Slot).Team(I).Player(1) = userindex Then
+            If DuelData.Duelo(Slot).Team(I).Player(1) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = userindex Then
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(I).Player(3) = userindex Then
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(3) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
             End If
         Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
         For I = 1 To 2
-            If DuelData.Duelo(Slot).Team(I).Player(1) = userindex Then
+            If DuelData.Duelo(Slot).Team(I).Player(1) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = userindex Then
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(I).Player(3) = userindex Then
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(3) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(I).Player(4) = userindex Then
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(4) = UserIndex Then
                 GetUserTeam = I
                 Exit Function
             End If
@@ -832,18 +825,18 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TerminarDueloTimeout de modDuelos.bas")
 End Sub
 
-Sub AbandonarDuelo(ByVal Slot As Byte, ByVal userindex As Integer)
+Sub AbandonarDuelo(ByVal Slot As Byte, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
 
     If Not Slot > 0 Then Exit Sub
     
     Dim TeamSlot As Byte
     Dim Team As Byte
-    Team = GetUserTeam(Slot, userindex)
+    Team = GetUserTeam(Slot, UserIndex)
     If Not GetTeamPlayers(Slot, Team) > 0 Then Exit Sub
     
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
-        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(userindex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
+        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
         If Team = 1 Then
             Call TerminoDuelo(Slot, 1)
         Else
@@ -851,16 +844,16 @@ On Error GoTo ErrHandler
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs2 Then
         If GetTeamPlayers(Slot, Team) = 2 Then
-            UserList(userindex).Stats.GLD = UserList(userindex).Stats.GLD - DuelData.Duelo(Slot).Oro
-            UserList(userindex).flags.DueloIndex = 0
-            UserList(userindex).flags.DueloTeam = 0
+            UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD - DuelData.Duelo(Slot).Oro
+            UserList(UserIndex).flags.DueloIndex = 0
+            UserList(UserIndex).flags.DueloTeam = 0
             If DuelData.Duelo(Slot).Drop Then
-                Call TirarTodosLosItems(userindex)
+                Call TirarTodosLosItems(UserIndex)
             End If
-            Call WriteUpdateGold(userindex)
-            Call WarpReturnDuelo(userindex)
-            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(userindex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
-            TeamSlot = GetTeamSlot(Slot, Team, userindex)
+            Call WriteUpdateGold(UserIndex)
+            Call WarpReturnDuelo(UserIndex)
+            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
+            TeamSlot = GetTeamSlot(Slot, Team, UserIndex)
             If TeamSlot = 1 Then
                 DuelData.Duelo(Slot).Team(Team).Player(1) = 0
                 DuelData.Duelo(Slot).Team(Team).Muerto(1) = True
@@ -869,7 +862,7 @@ On Error GoTo ErrHandler
                 DuelData.Duelo(Slot).Team(Team).Muerto(2) = True
             End If
         Else
-            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(userindex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
+            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
             If Team = 1 Then
                 Call TerminoDuelo(Slot, 1)
             Else
@@ -878,16 +871,16 @@ On Error GoTo ErrHandler
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs3 Then
         If GetTeamPlayers(Slot, Team) >= 2 Then
-            UserList(userindex).Stats.GLD = UserList(userindex).Stats.GLD - DuelData.Duelo(Slot).Oro
-            UserList(userindex).flags.DueloIndex = 0
-            UserList(userindex).flags.DueloTeam = 0
+            UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD - DuelData.Duelo(Slot).Oro
+            UserList(UserIndex).flags.DueloIndex = 0
+            UserList(UserIndex).flags.DueloTeam = 0
             If DuelData.Duelo(Slot).Drop Then
-                Call TirarTodosLosItems(userindex)
+                Call TirarTodosLosItems(UserIndex)
             End If
-            Call WriteUpdateGold(userindex)
-            Call WarpReturnDuelo(userindex)
-            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(userindex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
-            TeamSlot = GetTeamSlot(Slot, Team, userindex)
+            Call WriteUpdateGold(UserIndex)
+            Call WarpReturnDuelo(UserIndex)
+            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
+            TeamSlot = GetTeamSlot(Slot, Team, UserIndex)
             If TeamSlot = 1 Then
                 DuelData.Duelo(Slot).Team(Team).Player(1) = 0
                 DuelData.Duelo(Slot).Team(Team).Muerto(1) = True
@@ -899,7 +892,7 @@ On Error GoTo ErrHandler
                 DuelData.Duelo(Slot).Team(Team).Muerto(3) = 0
             End If
         Else
-            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(userindex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
+            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
             If Team = 1 Then
                 Call TerminoDuelo(Slot, 1)
             Else
@@ -908,16 +901,16 @@ On Error GoTo ErrHandler
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
         If GetTeamPlayers(Slot, Team) >= 2 Then
-            UserList(userindex).Stats.GLD = UserList(userindex).Stats.GLD - DuelData.Duelo(Slot).Oro
-            UserList(userindex).flags.DueloIndex = 0
-            UserList(userindex).flags.DueloTeam = 0
+            UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD - DuelData.Duelo(Slot).Oro
+            UserList(UserIndex).flags.DueloIndex = 0
+            UserList(UserIndex).flags.DueloTeam = 0
             If DuelData.Duelo(Slot).Drop Then
-                Call TirarTodosLosItems(userindex)
+                Call TirarTodosLosItems(UserIndex)
             End If
-            Call WriteUpdateGold(userindex)
-            Call WarpReturnDuelo(userindex)
-            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(userindex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
-            TeamSlot = GetTeamSlot(Slot, Team, userindex)
+            Call WriteUpdateGold(UserIndex)
+            Call WarpReturnDuelo(UserIndex)
+            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
+            TeamSlot = GetTeamSlot(Slot, Team, UserIndex)
             If TeamSlot = 1 Then
                 DuelData.Duelo(Slot).Team(Team).Player(1) = 0
                 DuelData.Duelo(Slot).Team(Team).Muerto(1) = True
@@ -932,7 +925,7 @@ On Error GoTo ErrHandler
                 DuelData.Duelo(Slot).Team(Team).Muerto(4) = True
             End If
         Else
-            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(userindex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
+            Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
             If Team = 1 Then
                 Call TerminoDuelo(Slot, 1)
             Else
@@ -994,47 +987,47 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetTeamPlayers de modDuelos.bas")
 End Function
 
-Function GetTeamSlot(ByVal Slot As Byte, ByVal Team As Byte, ByVal userindex As Integer) As Byte
+Function GetTeamSlot(ByVal Slot As Byte, ByVal Team As Byte, ByVal UserIndex As Integer) As Byte
 On Error GoTo ErrHandler
 
     If Not Slot > 0 Then Exit Function
     'If Not Team > 0 Then Exit Function
     
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
-        If DuelData.Duelo(Slot).Team(Team).Player(1) = userindex Then
+        If DuelData.Duelo(Slot).Team(Team).Player(1) = UserIndex Then
             GetTeamSlot = 1
             Exit Function
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs2 Then
-        If DuelData.Duelo(Slot).Team(Team).Player(1) = userindex Then
+        If DuelData.Duelo(Slot).Team(Team).Player(1) = UserIndex Then
             GetTeamSlot = 1
             Exit Function
-        ElseIf DuelData.Duelo(Slot).Team(Team).Player(2) = userindex Then
+        ElseIf DuelData.Duelo(Slot).Team(Team).Player(2) = UserIndex Then
             GetTeamSlot = 2
             Exit Function
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs3 Then
-        If DuelData.Duelo(Slot).Team(Team).Player(1) = userindex Then
+        If DuelData.Duelo(Slot).Team(Team).Player(1) = UserIndex Then
             GetTeamSlot = 1
             Exit Function
-        ElseIf DuelData.Duelo(Slot).Team(Team).Player(2) = userindex Then
+        ElseIf DuelData.Duelo(Slot).Team(Team).Player(2) = UserIndex Then
             GetTeamSlot = 2
             Exit Function
-        ElseIf DuelData.Duelo(Slot).Team(Team).Player(3) = userindex Then
+        ElseIf DuelData.Duelo(Slot).Team(Team).Player(3) = UserIndex Then
             GetTeamSlot = 3
             Exit Function
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
-        If DuelData.Duelo(Slot).Team(Team).Player(1) = userindex Then
+        If DuelData.Duelo(Slot).Team(Team).Player(1) = UserIndex Then
             GetTeamSlot = 1
             Exit Function
-        ElseIf DuelData.Duelo(Slot).Team(Team).Player(2) = userindex Then
+        ElseIf DuelData.Duelo(Slot).Team(Team).Player(2) = UserIndex Then
             GetTeamSlot = 2
             Exit Function
-        ElseIf DuelData.Duelo(Slot).Team(Team).Player(3) = userindex Then
+        ElseIf DuelData.Duelo(Slot).Team(Team).Player(3) = UserIndex Then
             GetTeamSlot = 3
             Exit Function
-        ElseIf DuelData.Duelo(Slot).Team(Team).Player(4) = userindex Then
+        ElseIf DuelData.Duelo(Slot).Team(Team).Player(4) = UserIndex Then
             GetTeamSlot = 4
             Exit Function
         End If
@@ -1434,13 +1427,13 @@ ErrHandler:
         Call LogError("Error en Sub LimpiarArenaItems. Slot: " & Slot & " " & Err.Description)
 End Sub
 
-Public Function EnMapaDuelos(ByVal userindex As Integer) As Boolean
+Public Function EnMapaDuelos(ByVal UserIndex As Integer) As Boolean
 On Error GoTo ErrHandler
   
     Dim I As Byte
     
     For I = LBound(MapArenas) To UBound(MapArenas)
-        If UserList(userindex).Pos.Map = MapArenas(I) Then
+        If UserList(UserIndex).Pos.Map = MapArenas(I) Then
             EnMapaDuelos = True
             Exit Function
         End If
@@ -1866,13 +1859,13 @@ ErrHandler:
         Call LogError("Error en Sub WarpArena. Slot: " & Slot & " " & Err.Description)
 End Sub
 
-Sub PeticionDuelo(ByVal userindex As Integer, ByVal vs As Byte, ByVal Oro As Long, ByVal Drop As Boolean, _
+Sub PeticionDuelo(ByVal UserIndex As Integer, ByVal vs As Byte, ByVal Oro As Long, ByVal Drop As Boolean, _
                     ByVal Nick1 As String, Optional ByVal Nick2 As String, Optional ByVal Nick3 As String, _
                     Optional ByVal Resucitar As Boolean = False, Optional ByVal Nick4 As String, _
                     Optional ByVal Nick5 As String, Optional ByVal Nick6 As String, Optional ByVal Nick7 As String)
 On Error GoTo ErrHandler
 
-    If Not PuedeDuelo(userindex, Oro) Then Exit Sub
+    If Not PuedeDuelo(UserIndex, Oro) Then Exit Sub
     Dim n1 As Integer
     n1 = NameIndex(Nick1)
     
@@ -1897,46 +1890,46 @@ On Error GoTo ErrHandler
     
     If Not Drop Then
         If Not Oro >= DuelData.MinGold Then
-            Call WriteConsoleMsg(userindex, "La apuesta mínima para duelos sin drop es de " & DuelData.MinGold & " Monedas de Oro.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "La apuesta mínima para duelos sin drop es de " & DuelData.MinGold & " Monedas de Oro.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
     
     If Not Oro >= 0 Then
-        Call WriteConsoleMsg(userindex, "¡No puedes apostar cantidades negativas!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¡No puedes apostar cantidades negativas!", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
     If Not NameIndex(Nick1) > 0 Then
-        Call WriteConsoleMsg(userindex, "El usuario " & Nick1 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El usuario " & Nick1 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
     If Not vs = 1 Then
         If Not NameIndex(Nick2) > 0 Then
-            Call WriteConsoleMsg(userindex, "El usuario " & Nick2 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El usuario " & Nick2 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         If Not NameIndex(Nick3) > 0 Then
-            Call WriteConsoleMsg(userindex, "El usuario " & Nick3 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El usuario " & Nick3 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         If Not vs = 2 Then
             If Not NameIndex(Nick4) > 0 Then
-                Call WriteConsoleMsg(userindex, "El usuario " & Nick4 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "El usuario " & Nick4 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             If Not NameIndex(Nick5) > 0 Then
-                Call WriteConsoleMsg(userindex, "El usuario " & Nick5 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "El usuario " & Nick5 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             If Not vs = 3 Then
                 If Not NameIndex(Nick6) > 0 Then
-                    Call WriteConsoleMsg(userindex, "El usuario " & Nick6 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "El usuario " & Nick6 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 If Not NameIndex(Nick7) > 0 Then
-                    Call WriteConsoleMsg(userindex, "El usuario " & Nick7 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "El usuario " & Nick7 & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
             End If
@@ -1944,96 +1937,96 @@ On Error GoTo ErrHandler
     End If
     
     
-    If userindex = n1 Then
-        Call WriteConsoleMsg(userindex, "No puedes anotarte a ti mismo.", FontTypeNames.FONTTYPE_INFO)
+    If UserIndex = n1 Then
+        Call WriteConsoleMsg(UserIndex, "No puedes anotarte a ti mismo.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
     If Not vs = 1 Then
-        If userindex = n2 Or userindex = n3 Then
-            Call WriteConsoleMsg(userindex, "No puedes anotarte a ti mismo.", FontTypeNames.FONTTYPE_INFO)
+        If UserIndex = n2 Or UserIndex = n3 Then
+            Call WriteConsoleMsg(UserIndex, "No puedes anotarte a ti mismo.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         If n1 = n2 Or n1 = n3 Or n2 = n3 Then
-            Call WriteConsoleMsg(userindex, "No puedes invitar varias veces a la misma persona.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes invitar varias veces a la misma persona.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         If Not vs = 2 Then
-            If userindex = n4 Or userindex = n5 Then
-                Call WriteConsoleMsg(userindex, "No puedes anotarte a ti mismo.", FontTypeNames.FONTTYPE_INFO)
+            If UserIndex = n4 Or UserIndex = n5 Then
+                Call WriteConsoleMsg(UserIndex, "No puedes anotarte a ti mismo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             If n1 = n4 Or n1 = n5 Or n2 = n4 Or n2 = n5 Or n3 = n4 Or n3 = n5 Or n4 = n5 Then
-                Call WriteConsoleMsg(userindex, "No puedes invitar varias veces a la misma persona.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No puedes invitar varias veces a la misma persona.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             If Not vs = 3 Then
-                If userindex = n6 Or userindex = n7 Then
-                    Call WriteConsoleMsg(userindex, "No puedes anotarte a ti mismo.", FontTypeNames.FONTTYPE_INFO)
+                If UserIndex = n6 Or UserIndex = n7 Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes anotarte a ti mismo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 If n1 = n6 Or n1 = n7 Or n2 = n6 Or n2 = n7 Or n3 = n6 Or n3 = n5 Or n4 = n6 Or n4 = n7 Or n5 = n6 Or n5 = n7 Or n6 = n7 Then
-                    Call WriteConsoleMsg(userindex, "No puedes invitar varias veces a la misma persona.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No puedes invitar varias veces a la misma persona.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
             End If
         End If
     End If
     
-    If UserList(userindex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-        Call WriteConsoleMsg(userindex, "Eeeh GM no te hagas el loco con los pibes.", FontTypeNames.FONTTYPE_INFO)
+    If UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
+        Call WriteConsoleMsg(UserIndex, "Eeeh GM no te hagas el loco con los pibes.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     If n1 > 0 Then
         If UserList(n1).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            Call WriteConsoleMsg(userindex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
     If n2 > 0 Then
         If UserList(n2).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            Call WriteConsoleMsg(userindex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
     If n3 > 0 Then
         If UserList(n3).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            Call WriteConsoleMsg(userindex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
     If n4 > 0 Then
         If UserList(n4).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            Call WriteConsoleMsg(userindex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
     If n5 > 0 Then
         If UserList(n5).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            Call WriteConsoleMsg(userindex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
     If n6 > 0 Then
         If UserList(n6).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            Call WriteConsoleMsg(userindex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
     If n7 > 0 Then
         If UserList(n7).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            Call WriteConsoleMsg(userindex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes retar a duelo a un GameMaster.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
-    If Not PuedeParticiparDuelo(userindex, n1, Oro) Then Exit Sub
+    If Not PuedeParticiparDuelo(UserIndex, n1, Oro) Then Exit Sub
     
     If Not vs = 1 Then
-        If Not PuedeParticiparDuelo(userindex, n2, Oro) Or Not PuedeParticiparDuelo(userindex, n3, Oro) Then Exit Sub
+        If Not PuedeParticiparDuelo(UserIndex, n2, Oro) Or Not PuedeParticiparDuelo(UserIndex, n3, Oro) Then Exit Sub
         If Not vs = 2 Then
-            If Not PuedeParticiparDuelo(userindex, n4, Oro) Or Not PuedeParticiparDuelo(userindex, n5, Oro) Then Exit Sub
+            If Not PuedeParticiparDuelo(UserIndex, n4, Oro) Or Not PuedeParticiparDuelo(UserIndex, n5, Oro) Then Exit Sub
             If Not vs = 3 Then
-                If Not PuedeParticiparDuelo(userindex, n6, Oro) Or Not PuedeParticiparDuelo(userindex, n7, Oro) Then Exit Sub
+                If Not PuedeParticiparDuelo(UserIndex, n6, Oro) Or Not PuedeParticiparDuelo(UserIndex, n7, Oro) Then Exit Sub
             End If
         End If
     End If
@@ -2042,48 +2035,48 @@ On Error GoTo ErrHandler
     If vs = 1 Then
         MySlot = GetNewDueloSlot(eDuelType.vs1)
         If Not MySlot > 0 Then
-            Call WriteConsoleMsg(userindex, "No se ha podido enviar las invitación, todas las arenas para duelos 1vs1 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitación, todas las arenas para duelos 1vs1 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-        Call GiveDueloSlot(eDuelType.vs1, MySlot, userindex)
+        Call GiveDueloSlot(eDuelType.vs1, MySlot, UserIndex)
         Call SetDueloConfig(MySlot, eDuelType.vs1, Drop, Resucitar, Oro)
     ElseIf vs = 2 Then
         MySlot = GetNewDueloSlot(eDuelType.vs2)
         If Not MySlot > 0 Then
-            Call WriteConsoleMsg(userindex, "No se ha podido enviar las invitación, todas las arenas para duelos 2vs2 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitación, todas las arenas para duelos 2vs2 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-        Call GiveDueloSlot(eDuelType.vs2, MySlot, userindex)
+        Call GiveDueloSlot(eDuelType.vs2, MySlot, UserIndex)
         Call SetDueloConfig(MySlot, eDuelType.vs2, Drop, Resucitar, Oro)
     ElseIf vs = 3 Then
         MySlot = GetNewDueloSlot(eDuelType.vs3)
         If Not MySlot > 0 Then
-            Call WriteConsoleMsg(userindex, "No se ha podido enviar las invitación, todas las arenas para duelos 3vs3 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitación, todas las arenas para duelos 3vs3 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-        Call GiveDueloSlot(eDuelType.vs3, MySlot, userindex)
+        Call GiveDueloSlot(eDuelType.vs3, MySlot, UserIndex)
         Call SetDueloConfig(MySlot, eDuelType.vs3, Drop, Resucitar, Oro)
     ElseIf vs = 4 Then
         MySlot = GetNewDueloSlot(eDuelType.vs4)
         If Not MySlot > 0 Then
-            Call WriteConsoleMsg(userindex, "No se ha podido enviar las invitación, todas las arenas para duelos 4vs4 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitación, todas las arenas para duelos 4vs4 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-        Call GiveDueloSlot(eDuelType.vs4, MySlot, userindex)
+        Call GiveDueloSlot(eDuelType.vs4, MySlot, UserIndex)
         Call SetDueloConfig(MySlot, eDuelType.vs4, Drop, Resucitar, Oro)
     End If
     
 
     If vs = 1 Then
-        Call WriteMensajeDuelo(n1, MySlot, False, UserList(userindex).Name)
+        Call WriteMensajeDuelo(n1, MySlot, False, UserList(UserIndex).Name)
         
         UserList(n1).flags.DueloIndex = MySlot
         UserList(n1).flags.DueloTeam = 2
-        Call WriteConsoleMsg(userindex, "La invitación ha sido enviada.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La invitación ha sido enviada.", FontTypeNames.FONTTYPE_INFO)
     ElseIf vs = 2 Then
-        Call WriteMensajeDuelo(n1, MySlot, True, UserList(userindex).Name, UserList(n2).Name, UserList(n3).Name)
-        Call WriteMensajeDuelo(n2, MySlot, False, UserList(n3).Name, UserList(userindex).Name, UserList(n1).Name)
-        Call WriteMensajeDuelo(n3, MySlot, False, UserList(n2).Name, UserList(userindex).Name, UserList(n1).Name)
+        Call WriteMensajeDuelo(n1, MySlot, True, UserList(UserIndex).Name, UserList(n2).Name, UserList(n3).Name)
+        Call WriteMensajeDuelo(n2, MySlot, False, UserList(n3).Name, UserList(UserIndex).Name, UserList(n1).Name)
+        Call WriteMensajeDuelo(n3, MySlot, False, UserList(n2).Name, UserList(UserIndex).Name, UserList(n1).Name)
         
         UserList(n1).flags.DueloIndex = MySlot
         UserList(n2).flags.DueloIndex = MySlot
@@ -2091,13 +2084,13 @@ On Error GoTo ErrHandler
         UserList(n1).flags.DueloTeam = 1
         UserList(n2).flags.DueloTeam = 2
         UserList(n3).flags.DueloTeam = 2
-        Call WriteConsoleMsg(userindex, "Las invitaciones han sido enviadas.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Las invitaciones han sido enviadas.", FontTypeNames.FONTTYPE_INFO)
     ElseIf vs = 3 Then
-        Call WriteMensajeDuelo(n1, MySlot, True, UserList(userindex).Name, UserList(n2).Name, UserList(n3).Name, UserList(n4).Name, UserList(n5).Name)
-        Call WriteMensajeDuelo(n2, MySlot, True, UserList(userindex).Name, UserList(n1).Name, UserList(n3).Name, UserList(n4).Name, UserList(n5).Name)
-        Call WriteMensajeDuelo(n3, MySlot, False, UserList(n4).Name, UserList(n5).Name, UserList(userindex).Name, UserList(n1).Name, UserList(n2).Name)
-        Call WriteMensajeDuelo(n4, MySlot, False, UserList(n3).Name, UserList(n5).Name, UserList(userindex).Name, UserList(n1).Name, UserList(n2).Name)
-        Call WriteMensajeDuelo(n5, MySlot, False, UserList(n3).Name, UserList(n4).Name, UserList(userindex).Name, UserList(n1).Name, UserList(n2).Name)
+        Call WriteMensajeDuelo(n1, MySlot, True, UserList(UserIndex).Name, UserList(n2).Name, UserList(n3).Name, UserList(n4).Name, UserList(n5).Name)
+        Call WriteMensajeDuelo(n2, MySlot, True, UserList(UserIndex).Name, UserList(n1).Name, UserList(n3).Name, UserList(n4).Name, UserList(n5).Name)
+        Call WriteMensajeDuelo(n3, MySlot, False, UserList(n4).Name, UserList(n5).Name, UserList(UserIndex).Name, UserList(n1).Name, UserList(n2).Name)
+        Call WriteMensajeDuelo(n4, MySlot, False, UserList(n3).Name, UserList(n5).Name, UserList(UserIndex).Name, UserList(n1).Name, UserList(n2).Name)
+        Call WriteMensajeDuelo(n5, MySlot, False, UserList(n3).Name, UserList(n4).Name, UserList(UserIndex).Name, UserList(n1).Name, UserList(n2).Name)
 
         UserList(n1).flags.DueloIndex = MySlot
         UserList(n2).flags.DueloIndex = MySlot
@@ -2109,15 +2102,15 @@ On Error GoTo ErrHandler
         UserList(n3).flags.DueloTeam = 2
         UserList(n4).flags.DueloTeam = 2
         UserList(n5).flags.DueloTeam = 2
-        Call WriteConsoleMsg(userindex, "Las invitaciones han sido enviadas.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Las invitaciones han sido enviadas.", FontTypeNames.FONTTYPE_INFO)
     ElseIf vs = 4 Then
-        Call WriteMensajeDuelo(n1, MySlot, True, UserList(userindex).Name, UserList(n2).Name, UserList(n3).Name, UserList(n4).Name, UserList(n5).Name, UserList(n6).Name, UserList(n7).Name)
-        Call WriteMensajeDuelo(n2, MySlot, True, UserList(userindex).Name, UserList(n1).Name, UserList(n3).Name, UserList(n4).Name, UserList(n5).Name, UserList(n6).Name, UserList(n7).Name)
-        Call WriteMensajeDuelo(n3, MySlot, True, UserList(userindex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n4).Name, UserList(n5).Name, UserList(n6).Name, UserList(n7).Name)
-        Call WriteMensajeDuelo(n4, MySlot, False, UserList(n5).Name, UserList(n6).Name, UserList(n7).Name, UserList(userindex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n3).Name)
-        Call WriteMensajeDuelo(n5, MySlot, False, UserList(n4).Name, UserList(n6).Name, UserList(n7).Name, UserList(userindex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n3).Name)
-        Call WriteMensajeDuelo(n6, MySlot, False, UserList(n4).Name, UserList(n5).Name, UserList(n7).Name, UserList(userindex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n3).Name)
-        Call WriteMensajeDuelo(n7, MySlot, False, UserList(n4).Name, UserList(n5).Name, UserList(n6).Name, UserList(userindex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n3).Name)
+        Call WriteMensajeDuelo(n1, MySlot, True, UserList(UserIndex).Name, UserList(n2).Name, UserList(n3).Name, UserList(n4).Name, UserList(n5).Name, UserList(n6).Name, UserList(n7).Name)
+        Call WriteMensajeDuelo(n2, MySlot, True, UserList(UserIndex).Name, UserList(n1).Name, UserList(n3).Name, UserList(n4).Name, UserList(n5).Name, UserList(n6).Name, UserList(n7).Name)
+        Call WriteMensajeDuelo(n3, MySlot, True, UserList(UserIndex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n4).Name, UserList(n5).Name, UserList(n6).Name, UserList(n7).Name)
+        Call WriteMensajeDuelo(n4, MySlot, False, UserList(n5).Name, UserList(n6).Name, UserList(n7).Name, UserList(UserIndex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n3).Name)
+        Call WriteMensajeDuelo(n5, MySlot, False, UserList(n4).Name, UserList(n6).Name, UserList(n7).Name, UserList(UserIndex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n3).Name)
+        Call WriteMensajeDuelo(n6, MySlot, False, UserList(n4).Name, UserList(n5).Name, UserList(n7).Name, UserList(UserIndex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n3).Name)
+        Call WriteMensajeDuelo(n7, MySlot, False, UserList(n4).Name, UserList(n5).Name, UserList(n6).Name, UserList(UserIndex).Name, UserList(n1).Name, UserList(n2).Name, UserList(n3).Name)
 
         UserList(n1).flags.DueloIndex = MySlot
         UserList(n2).flags.DueloIndex = MySlot
@@ -2133,7 +2126,7 @@ On Error GoTo ErrHandler
         UserList(n5).flags.DueloTeam = 2
         UserList(n6).flags.DueloTeam = 2
         UserList(n7).flags.DueloTeam = 2
-        Call WriteConsoleMsg(userindex, "Las invitaciones han sido enviadas.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Las invitaciones han sido enviadas.", FontTypeNames.FONTTYPE_INFO)
     End If
 Exit Sub
 
@@ -2170,11 +2163,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DueloIniciado de modDuelos.bas")
 End Function
 
-Public Function GetDueloFontColor(ByVal userindex As Integer) As FontTypeNames
+Public Function GetDueloFontColor(ByVal UserIndex As Integer) As FontTypeNames
 On Error GoTo ErrHandler
   
-    If UserList(userindex).flags.DueloIndex > 0 Then
-        If UserList(userindex).flags.DueloTeam = 1 Then
+    If UserList(UserIndex).flags.DueloIndex > 0 Then
+        If UserList(UserIndex).flags.DueloTeam = 1 Then
             GetDueloFontColor = FontTypeNames.FONTTYPE_INFO
             Exit Function
         Else
@@ -2210,14 +2203,14 @@ ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CerrarTodosLosDuelos del Módulo modDuelos")
 End Sub
 
-Public Sub WarpReturnDuelo(ByVal userindex As Integer)
+Public Sub WarpReturnDuelo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     Dim MiPos As WorldPos
     
-    MiPos = UserList(userindex).VolverDueloPos
+    MiPos = UserList(UserIndex).VolverDueloPos
     
-    Call WarpUserChar(userindex, MiPos.Map, MiPos.X, MiPos.Y, True)
+    Call WarpUserChar(UserIndex, MiPos.Map, MiPos.X, MiPos.Y, True)
   
   Exit Sub
   

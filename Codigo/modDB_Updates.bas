@@ -75,7 +75,6 @@ On Error GoTo ErrHandler
                     "BAN_DETAIL VARCHAR(100), " & _
                     "CREATION_DATE DATE, " & _
                     "CREATION_TIME VARCHAR(20), " & _
-                    "PROFILE_NAME VARCHAR(30), " & _
                     "PRIMARY KEY (ID_ACCOUNT)" & _
                 ")" & _
                 "ENGINE=InnoDB "

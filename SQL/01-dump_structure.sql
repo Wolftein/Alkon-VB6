@@ -33,22 +33,6 @@ CREATE TABLE `account_char_share` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Table structure for table `account_friends`
---
-
-DROP TABLE IF EXISTS `account_friends`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `account_friends` (
-  `ID_ACCOUNT` int(10) NOT NULL DEFAULT 0,
-  `FRIEND_AMOUNT` tinyint(3) DEFAULT 0,
-  `FRIEND_ID` int(10) NOT NULL DEFAULT 0,
-  `FRIEND_NAME` varchar(30) DEFAULT NULL,
-  `FRIEND_STATE` tinyint(1) DEFAULT 0,
-  PRIMARY KEY (`ID_ACCOUNT`,`FRIEND_ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Table structure for table `account_info`
@@ -68,7 +52,6 @@ CREATE TABLE `account_info` (
   `STATUS` tinyint(4) DEFAULT NULL,
   `BAN_DETAIL` varchar(100) DEFAULT NULL,
   `CREATION_DATE` datetime DEFAULT NULL,
-  `PROFILE_NAME` varchar(30) DEFAULT NULL,
   `BANK_GOLD` bigint(20) DEFAULT 0,
   `BANK_PASSWORD` varchar(32) DEFAULT NULL,
   PRIMARY KEY (`ID_ACCOUNT`)

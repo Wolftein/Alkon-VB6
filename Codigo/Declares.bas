@@ -1686,7 +1686,6 @@ End Type
 
 'Flags
 Public Type UserFlags
-    ForeverAlone As Byte 'Si ya hay un perosnaje de la cuenta conectado, no puede hablar con amigos :(.
     Muerto As Byte '¿Esta muerto?
     Escondido As Byte '¿Esta escondido?
     Comerciando As Integer   ' 4 Ops. 1) MAXNPCS +1 = Bank, 1) > 0 trading with npc, 3) < 0 trading with user, 4) = 0 no trading.
@@ -1929,7 +1928,6 @@ Public Type tAccountData
     Status As Byte
     BanDetail As String
     CreationDate As String
-    ProfileName As String
     BankGold As Long
     BankPassword As String
 End Type
@@ -1953,10 +1951,7 @@ Public Type User
     StringPacketBuffer As String
     
     RestObjectCoords As WorldPos
-    
-    Amigo() As tFriend
-    ProfileName As String
-    
+
     AccountName As String
     AccountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
@@ -2838,7 +2833,6 @@ Public Type tConstantes
     GuildLevelMax As Byte
     MinGuildMembers As Integer
     MaxGuildMembers As Integer
-    MaxFriends As Byte
     ElfCampfireDuration As Long
     NormalCampfireDuration As Long
 End Type
