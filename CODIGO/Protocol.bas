@@ -50,7 +50,6 @@ Public GuildMsg As Byte
 Public PartyMsg As Byte
 Public CombateMsg As Byte
 Public TrabajoMsg As Byte
-Public AmigosMsg As Byte
 
 Public Enum eMessageType
     None = -1
@@ -61,7 +60,6 @@ Public Enum eMessageType
     combate = 4
     Trabajo = 5
     m_MOTD = 6
-    Friends = 7
 End Enum
 
 Public Enum eConsoleType
@@ -69,7 +67,6 @@ Public Enum eConsoleType
     Acciones
     Agrupaciones
     Custom
-    Friends
     Last '4 (Used for redim)
 End Enum
 
@@ -237,16 +234,6 @@ Private Enum ServerPacketID
     AccBankUpdateGold
     AccBankEnd
     AccBankRequestPass
-    
-    'Amigos
-    SendFriend
-    RemoveFriend
-    SetOnlineFriend
-    SendFriendChat
-    FriendRetires
-    FriendEnters
-    SendRoom
-    UpdateProfileName
     
     StartPresentEffect
     
@@ -448,15 +435,6 @@ Private Enum ClientPacketID
     AccBankStart
     AccBankEnd
     AccBankChangePass
-    
-    'Amigos
-    FriendMessage
-    FriendChat
-    AddToRoom
-    SendOwnRoom
-    LeaveChat
-    WrongChat
-    ChangeProfileName
     
     CraftItem
     SelectPet
@@ -1111,31 +1089,7 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.AccBankRequestPass
             Call HandleAccBankRequestPass
-            
-        Case ServerPacketID.SendFriend
-            Call HandleSendFriend
-            
-        Case ServerPacketID.RemoveFriend
-            Call HandleRemoveFriend
-            
-        Case ServerPacketID.SetOnlineFriend
-            Call HandleSetOnlineFriend
-            
-        Case ServerPacketID.SendFriendChat
-            Call HandleSendFriendChat
-            
-        Case ServerPacketID.FriendRetires
-            Call HandleFriendRetires
-            
-        Case ServerPacketID.FriendEnters
-            Call HandleFriendEnters
-            
-        Case ServerPacketID.SendRoom
-            Call HandleSendRoom
-            
-        Case ServerPacketID.UpdateProfileName
-            Call HandleUpdateProfileName
-        
+ 
         Case ServerPacketID.StartPresentEffect
             Call HandleStartPresentEffect
 
@@ -1434,11 +1388,7 @@ Private Sub HandleLogged()
     
     ' Clean account session token.
     Acc_Data.Acc_Token = vbNullString
-    
-    'Reinicia el array de salas de chat
-    ReDim ChatRoom(1 To 1) As clsChatRoom
-    Set ChatRoom(1) = New clsChatRoom
-    
+
     'Set connected state
     Call SetConnected
     
@@ -4197,11 +4147,11 @@ Private Sub HandleCharacterInfo()
         .criminales.Caption = CStr(Reader.ReadInt32())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -5716,217 +5666,6 @@ Private Sub HandleAccBankRequestPass()
 
 End Sub
 
-Private Sub HandleSendFriendChat()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Recibe un mensaje de chat de amigos
-'PD: Yo no tengo amigos :(
-'***************************************************
-
-  
-
-    Dim Room As Byte
-    Dim FriendIndex As Integer
-    Dim chat As String
-
-    Room = Reader.ReadInt8
-    FriendIndex = Reader.ReadInt16
-    chat = Reader.ReadUTF8
-
-    If Room > UBound(ChatRoom) Then
-        Call WriteWrongChat(FriendIndex)
-        Exit Sub
-    End If
-    
-    If ChatRoom(Room).UsedRoom = False Then
-        Call WriteWrongChat(FriendIndex)
-        Exit Sub
-    End If
-    
-    Call ChatRoom(Room).AddChat(FriendIndex, chat)
-    
-    If frmAmigos.Visible = False Then
-        If ChatRoom(Room).ActiveRoom = False Then
-            If AmigosNuevoMensaje = 0 Then frmMain.ToggleBotonGrupo
-            AmigosNuevoMensaje = 1
-        End If
-    End If
- 
-End Sub
-
-
-Private Sub HandleRemoveFriend()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Remueve al amigo de la lista.
-'***************************************************
-
-    Dim FriendIndex As Byte
-    Dim FriendState As Byte
-
-    FriendIndex = Reader.ReadInt8
-    FriendState = Reader.ReadInt8
-    
-    If FriendIndex > 0 Then
-        Call RemoverAmigo(FriendIndex, FriendState)
-    End If
-    
-End Sub
-Private Sub HandleFriendRetires()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'El amigo se retira de la sala
-'***************************************************
-
-
-    Dim Room As Byte
-    Dim FriendIndex As Integer
-
-    FriendIndex = Reader.ReadInt16
-    Room = Reader.ReadInt8
-    
-    If Room > UBound(ChatRoom) Then
-        Exit Sub
-    End If
-    
-    If Room > 0 Then
-        If ChatRoom(Room).UsedRoom = False Then
-            Exit Sub
-        End If
-        
-        Call ChatRoom(Room).FriendRetires(FriendIndex)
-    Else
-        Call FriendLeavesChat(FriendIndex)
-    End If
-    
-End Sub
-
-Private Sub HandleSendRoom()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Ingresa a una nueva sala y la crea.
-'***************************************************
-
-  
-    Dim Room As Byte
-    Dim OwnerRoom As Byte
-    Dim OwnerIndex As Integer
-    Dim OwnerName As String
-    Dim FriendAmount As Byte
-    Dim FriendIndex() As Integer
-    Dim FriendRoom() As Byte
-    Dim FriendName() As String
-    Dim RepeatedRoom As Boolean
-    Dim I As Byte
-
-    OwnerIndex = Reader.ReadInt16
-    OwnerRoom = Reader.ReadInt8
-    OwnerName = Reader.ReadUTF8
-    FriendAmount = Reader.ReadInt8
-    
-    If FriendAmount > 0 Then
-        ReDim FriendIndex(1 To FriendAmount) As Integer
-        ReDim FriendRoom(1 To FriendAmount) As Byte
-        ReDim FriendName(1 To FriendAmount) As String
-        
-        For I = 1 To FriendAmount
-            FriendIndex(I) = Reader.ReadInt16
-            FriendRoom(I) = Reader.ReadInt8
-            FriendName(I) = Reader.ReadUTF8
-            If FriendIndex(I) = UserIndex Then RepeatedRoom = True
-        Next I
-    Else
-        Room = SingleChatIndex(OwnerName)
-        
-        If Room > 0 Then
-            Exit Sub
-        End If
-    End If
-
-    If RepeatedRoom = True Then Exit Sub
-    
-    Room = NewChatRoom
-    
-    If Room > 0 Then
-        Set ChatRoom(Room) = New clsChatRoom
-        Call ChatRoom(Room).Initialize(OwnerIndex, OwnerRoom, OwnerName, FriendAmount, FriendIndex, FriendRoom, FriendName)
-        Call frmAmigos.LoadChatList
-        FriendAmount = FriendAmount + 1
-        If FriendAmount > 1 Then
-            ReDim Preserve FriendIndex(1 To FriendAmount) As Integer
-            ReDim Preserve FriendRoom(1 To FriendAmount) As Byte
-        Else
-            ReDim FriendIndex(1 To FriendAmount) As Integer
-            ReDim FriendRoom(1 To FriendAmount) As Byte
-        End If
-        FriendIndex(FriendAmount) = OwnerIndex
-        FriendRoom(FriendAmount) = OwnerRoom
-        Call WriteSendOwnRoom(Room, FriendAmount, FriendIndex, FriendRoom)
-    End If
-  
-End Sub
-
-Private Sub HandleFriendEnters()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Un usuario ingresa a la sala de chat.
-'***************************************************
-
-    Dim Room As Byte
-    Dim FriendIndex As Integer
-    Dim FriendRoom As Byte
-    Dim FriendName As String
-
-    Room = Reader.ReadInt8
-    FriendIndex = Reader.ReadInt16
-    FriendRoom = Reader.ReadInt8
-    FriendName = Reader.ReadUTF8
-
-    If Room > UBound(ChatRoom) Then
-        Call WriteWrongChat(FriendIndex)
-        Exit Sub
-    End If
-    
-    If ChatRoom(Room).UsedRoom = False Then
-        Call WriteWrongChat(FriendIndex)
-        Exit Sub
-    End If
-    
-    If ChatRoom(Room).FriendAmount > RoomMaxFriends Then Exit Sub
-    
-    Call ChatRoom(Room).AddFriend(FriendIndex, FriendRoom, FriendName)
-
-End Sub
-
-Private Sub HandleSendFriend()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Recibe el amigo para agregar a la lista.
-'***************************************************
-
-
-    Dim FriendIndex As Byte
-    Dim FriendName As String
-    Dim FriendState As Byte
-
-    FriendIndex = Reader.ReadInt8
-    FriendName = Reader.ReadUTF8
-    FriendState = Reader.ReadInt8
-
-    If FriendIndex > 0 Then
-        Call AgregarAmigo(FriendIndex, FriendName, FriendState)
-    End If
-    
-End Sub
-
-
-
 Private Sub HandleSendPetList()
 '***************************************************
 'Author: Nightw
@@ -5960,62 +5699,6 @@ Private Sub HandleSendPetList()
 
 End Sub
 
-Private Sub HandleSetOnlineFriend()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Setea si el amigo esta online u offline.
-'***************************************************
-
-  
-    Dim FriendIndex As Byte
-    Dim Online As Boolean
-
-    FriendIndex = Reader.ReadInt8
-    Online = Reader.ReadBool
-
-    If FriendIndex > 0 And FriendIndex <= UBound(Amigos) Then
-        Call SetOnlineStateFriend(FriendIndex, Online)
-    End If
-
-End Sub
-
-Private Sub HandleUpdateProfileName()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Recibe el nombre de perfil de un amigo o el suyo.
-'***************************************************
-
-  
-    Dim FriendIndex As Byte
-    Dim Name As String
-    Dim MyFriendIndex As Byte
-    Dim FriendUserIndex As Integer
-
-    FriendIndex = Reader.ReadInt8
-    Name = Reader.ReadUTF8
-    FriendUserIndex = Reader.ReadInt16
-
-    If FriendIndex = 0 Then 'Es mi nombre de perfil
-        ProfileName = Name
-        
-        If frmAmigosPerfil.Visible = True Then
-            Unload frmAmigosPerfil
-            Call frmAmigos.Show(, frmMain)
-        End If
-        
-        frmAmigos.lblProfile = ProfileName
-    Else
-        MyFriendIndex = GetFriendSlot(FriendIndex)
-        
-        If MyFriendIndex > 0 Then
-            Amigos(MyFriendIndex).FriendName = Name
-            Call UpdateFriendProfile(MyFriendIndex, Name, FriendUserIndex)
-        End If
-    End If
-
-End Sub
 
 Private Sub HandleBlacksmithUpgrades()
 '***************************************************
@@ -6084,43 +5767,6 @@ Private Sub HandleCarpenterUpgrades()
             Next k
         End With
     Next I
-
-End Sub
-
-Private Sub HandleSendPetSelection()
-'***************************************************
-'Author: Anagrama
-'Last Modification: 12/08/2017
-'Recibe la mascota seleccionada y abre el formulario.
-'***************************************************
-
-  
-    Dim FriendIndex As Byte
-    Dim Name As String
-    Dim MyFriendIndex As Byte
-    Dim FriendUserIndex As Integer
-
-    FriendIndex = Reader.ReadInt8
-    Name = Reader.ReadUTF8
-    FriendUserIndex = Reader.ReadInt16
-
-    If FriendIndex = 0 Then 'Es mi nombre de perfil
-        ProfileName = Name
-        
-        If frmAmigosPerfil.Visible = True Then
-            Unload frmAmigosPerfil
-            Call frmAmigos.Show(, frmMain)
-        End If
-        
-        frmAmigos.lblProfile = ProfileName
-    Else
-        MyFriendIndex = GetFriendSlot(FriendIndex)
-        
-        If MyFriendIndex > 0 Then
-            Amigos(MyFriendIndex).FriendName = Name
-            Call UpdateFriendProfile(MyFriendIndex, Name, FriendUserIndex)
-        End If
-    End If
 
 End Sub
 
@@ -14088,178 +13734,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeMapInfoMismoBando de Protocol.bas")
-End Sub
-
-Public Sub WriteFriendMessage(ByVal MessageType As Byte, ByVal FriendName As String, ByVal NameType As Byte, ByVal FriendIndex As Byte)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Envia el mensaje para el manejo de los amigos.
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.FriendMessage)
-        Call Writer.WriteInt8(MessageType)
-        
-        If MessageType = 0 Then
-            Call Writer.WriteUTF8(FriendName)
-            Call Writer.WriteInt8(NameType)
-        Else
-            Call Writer.WriteInt8(FriendIndex)
-        End If
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteFriendMessage de Protocol.bas")
-End Sub
-
-Public Sub WriteFriendChat(ByVal chat As String, ByVal FriendAmount As Byte, ByRef FriendIndex() As Integer, ByRef FriendRoom() As Byte)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Envia un mensaje a los amigos de la sala.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Byte
-    
-        Call Writer.WriteInt8(ClientPacketID.FriendChat)
-        Call Writer.WriteInt8(FriendAmount)
-        Call Writer.WriteUTF8(chat)
-        
-        For I = 1 To FriendAmount
-            Call Writer.WriteInt16(FriendIndex(I))
-            Call Writer.WriteInt8(FriendRoom(I))
-        Next I
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteFriendChat de Protocol.bas")
-End Sub
- 
-Public Sub WriteAddToRoom(ByVal Room As Byte, ByVal NewFriendIndex As Byte, ByVal FriendAmount As Byte, _
-                            ByRef FriendIndex() As Integer, ByRef FriendRoom() As Byte, ByRef FriendName() As String)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Agrega a un usuario a la sala y le envia toda la informacion necesaria.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Byte
-    
-        Call Writer.WriteInt8(ClientPacketID.AddToRoom)
-        Call Writer.WriteInt8(Room)
-        Call Writer.WriteInt8(NewFriendIndex)
-        Call Writer.WriteInt8(FriendAmount)
-        
-        If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                Call Writer.WriteInt16(FriendIndex(I))
-                Call Writer.WriteInt8(FriendRoom(I))
-                Call Writer.WriteUTF8(FriendName(I))
-            Next I
-        End If
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAddToRoom de Protocol.bas")
-End Sub
-
-Public Sub WriteSendOwnRoom(ByVal Room As Byte, ByVal FriendAmount As Byte, ByRef FriendIndex() As Integer, ByRef FriendRoom() As Byte)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Envia la sala relativa a las salas de los demas participantes.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Byte
-    
-        Call Writer.WriteInt8(ClientPacketID.SendOwnRoom)
-        Call Writer.WriteInt8(Room)
-        Call Writer.WriteInt8(FriendAmount)
-        
-        If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                Call Writer.WriteInt16(FriendIndex(I))
-                Call Writer.WriteInt8(FriendRoom(I))
-            Next I
-        End If
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteSendOwnRoom de Protocol.bas")
-End Sub
-
-Public Sub WriteLeaveChat(ByVal Room As Byte, ByVal FriendAmount As Byte, ByRef FriendIndex() As Integer, ByRef FriendRoom() As Byte)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Envia la sala relativa a las salas de los demas participantes.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Byte
-    
-        Call Writer.WriteInt8(ClientPacketID.LeaveChat)
-        Call Writer.WriteInt8(Room)
-        Call Writer.WriteInt8(FriendAmount)
-        
-        If FriendAmount > 0 Then
-            For I = 1 To FriendAmount
-                Call Writer.WriteInt16(FriendIndex(I))
-                Call Writer.WriteInt8(FriendRoom(I))
-            Next I
-        End If
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLeaveChat de Protocol.bas")
-End Sub
-
-Public Sub WriteWrongChat(ByVal FriendIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'El mensaje fue enviado a un usuario anterior, asi que hay que avisarle que esta mal.
-'***************************************************
-On Error GoTo ErrHandler
-
-        Call Writer.WriteInt8(ClientPacketID.WrongChat)
-        Call Writer.WriteInt16(FriendIndex)
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteWrongChat de Protocol.bas")
-End Sub
-
-Public Sub WriteChangeProfileName(ByVal Name As String)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 18/09/2016
-'Envia un nuevo nombre de perfil.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim I As Byte
-    
-        Call Writer.WriteInt8(ClientPacketID.ChangeProfileName)
-        Call Writer.WriteUTF8(Name)
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeProfileName de Protocol.bas")
 End Sub
 
 Public Sub WriteSpawnBoss(ByVal BossID As String)

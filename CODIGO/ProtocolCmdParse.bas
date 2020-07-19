@@ -129,13 +129,6 @@ On Error GoTo ErrHandler
         ' Comando normal
         
         Select Case Comando
-            Case "/FMSG"
-                If notNullArguments Then
-                    Call SendActiveChat(ArgumentosRaw)
-                Else
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /FMSG <MENSAJE> .")
-                End If
-                
             Case "/DUELO"
                 Call WriteDuelos
                 

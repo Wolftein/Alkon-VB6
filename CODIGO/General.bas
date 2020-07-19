@@ -33,7 +33,6 @@ Attribute VB_Name = "Mod_General"
 
 Option Explicit
 
-
 Public bFogata As Boolean
 
 Public bLluvia() As Byte ' Array para determinar si
@@ -404,10 +403,7 @@ On Error Resume Next
                 Case eMessageType.Trabajo
                     vbConsoles(eConsoleType.Acciones) = True
                     vbConsoles(eConsoleType.Custom) = (TrabajoMsg = 1)
-                    
-                Case eMessageType.Friends
-                    vbConsoles(eConsoleType.Custom) = (AmigosMsg = 1)
-                    vbConsoles(eConsoleType.Friends) = True
+
             End Select
             
             Dim Index As Long
@@ -1140,13 +1136,6 @@ Sub Main()
     ' Load the game configuration from the UserConfig.ini file
     Call LoadGameConfig
     Call LoadClientSetup
-    
-    'Set the initial friends arrays to avoid errors.
-    ReDim Amigos(1 To 1) As tAmigos
-    ReDim AmigosPendientes(1 To 1) As tAmigos
-    ReDim AmigosSolicitados(1 To 1) As tAmigos
-    
-    ' The surface manager will be always dynamic.
 
 #If Testeo = 0 Then
     If FindPreviousInstance Then
@@ -2074,12 +2063,7 @@ On Error GoTo ErrHandler
     iLastBet = 0
     FogataBufferIndex = 0
     RainBufferIndex = 0 '
-    
-    If AmigosNuevoMensaje > 0 Then
-        frmMain.ToggleBotonGrupo
-        AmigosNuevoMensaje = 0
-    End If
-    
+
     MirandoAsignarSkills = False
     MirandoCarpinteria = False
     MirandoEstadisticas = False
@@ -2135,12 +2119,7 @@ On Error GoTo ErrHandler
     For I = 1 To NUMATRIBUTOS
         UserAtributos(I) = 0
     Next I
-    
-    ' Resize the friends arrays
-    ReDim Amigos(1 To 1) As tAmigos
-    ReDim AmigosPendientes(1 To 1) As tAmigos
-    ReDim AmigosSolicitados(1 To 1) As tAmigos
-    
+
     ' Clear inventory slots
     Inventario.ClearAllSlots
 
@@ -2339,8 +2318,7 @@ On Error GoTo ErrHandler
     CombateMsg = GetVar(App.path & CustomPath, "CONFIG", "Combate")
     TrabajoMsg = GetVar(App.path & CustomPath, "CONFIG", "Trabajo")
     InfoMsg = GetVar(App.path & CustomPath, "CONFIG", "Info")
-    AmigosMsg = GetVar(App.path & CustomPath, "CONFIG", "Amigos")
-  
+
   Exit Sub
   
 ErrHandler:

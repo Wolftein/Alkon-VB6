@@ -1197,7 +1197,7 @@ Private Sub LoadButtons()
 On Error GoTo ErrHandler
   
     Dim GrhPath As String
-    Dim i As Integer
+    Dim I As Integer
     
     GrhPath = DirInterfaces & SELECTED_UI
 
@@ -1279,9 +1279,9 @@ On Error GoTo ErrHandler
     Label4.MouseIcon = picMouseIcon
     
     
-    For i = 0 To 4
-        picSM(i).MouseIcon = picMouseIcon
-    Next i
+    For I = 0 To 4
+        picSM(I).MouseIcon = picMouseIcon
+    Next I
   
   Exit Sub
   
@@ -1339,17 +1339,7 @@ On Error GoTo ErrHandler
         Set imgPestania(eConsoleType.Custom) = .picNormal
         imgPestania(eConsoleType.Custom).MouseIcon = picMouseIcon
     End With
-    
-    With MainTabs(eConsoleType.Friends)
-        Set .picNormal = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosApagado.jpg")
-        Set .picSelected = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosSeleccionado.jpg")
-        Set .picNewMessages = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosMensajesNuevos.jpg")
-        Set .picRollover = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosRollover.jpg")
-        
-        Set imgPestania(eConsoleType.Friends) = .picNormal
-        imgPestania(eConsoleType.Friends).MouseIcon = picMouseIcon
-    End With
-    
+
     eeCurrentSelectedTab = eConsoleType.General
   
   Exit Sub
@@ -1443,33 +1433,33 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DesactivarMacroHechizos de frmMain.frm")
 End Sub
 
-Public Sub ControlSM(ByVal index As Byte, ByVal Mostrar As Boolean)
+Public Sub ControlSM(ByVal Index As Byte, ByVal Mostrar As Boolean)
 On Error GoTo ErrHandler
     
-    Select Case index
+    Select Case Index
         Case eSMType.sResucitation
                 
             If Mostrar Then
-                Images(index) = 4978
+                Images(Index) = 4978
                 
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
-                picSM(index).ToolTipText = "Seguro de resucitación activado."
+                picSM(Index).ToolTipText = "Seguro de resucitación activado."
             Else
-                Images(index) = 4982
+                Images(Index) = 4982
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
-                picSM(index).ToolTipText = "Seguro de resucitación desactivado."
+                picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
             End If
             
         Case eSMType.sSafemode
         
             If Mostrar Then
-                Images(index) = 4979
+                Images(Index) = 4979
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.Info)
-                picSM(index).ToolTipText = "Seguro activado."
+                picSM(Index).ToolTipText = "Seguro activado."
             Else
-                Images(index) = 4983
+                Images(Index) = 4983
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.Info)
-                picSM(index).ToolTipText = "Seguro desactivado."
+                picSM(Index).ToolTipText = "Seguro desactivado."
                 
                 If charlist(UserCharIndex).Criminal = 1 Then
                     Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ADVIERTE, _
@@ -1479,30 +1469,30 @@ On Error GoTo ErrHandler
             
         Case eSMType.mSpells
             If Mostrar Then
-                Images(index) = 4980
-                picSM(index).ToolTipText = "Macro de hechizos activado."
+                Images(Index) = 4980
+                picSM(Index).ToolTipText = "Macro de hechizos activado."
             Else
-                Images(index) = 4984
-                picSM(index).ToolTipText = "Macro de hechizos desactivado."
+                Images(Index) = 4984
+                picSM(Index).ToolTipText = "Macro de hechizos desactivado."
             End If
             
         Case eSMType.mWork
             If Mostrar Then
-                Images(index) = 4981
-                picSM(index).ToolTipText = "Macro de trabajo activado."
+                Images(Index) = 4981
+                picSM(Index).ToolTipText = "Macro de trabajo activado."
             Else
-                Images(index) = 4985
-                picSM(index).ToolTipText = "Macro de trabajo desactivado."
+                Images(Index) = 4985
+                picSM(Index).ToolTipText = "Macro de trabajo desactivado."
             End If
         Case eSMType.mPets
-            Images(index) = 26147
+            Images(Index) = 26147
             
-            picSM(index).ToolTipText = "Abrir ventana de mascotas"
+            picSM(Index).ToolTipText = "Abrir ventana de mascotas"
     End Select
 
-    SMStatus(index) = Mostrar
+    SMStatus(Index) = Mostrar
     
-    Call Invalidate(picSM(index).hwnd)
+    Call Invalidate(picSM(Index).hwnd)
     
   Exit Sub
   
@@ -2205,10 +2195,10 @@ Private Sub Coord_Click()
 
 End Sub
 
-Private Sub picSM_DblClick(index As Integer)
+Private Sub picSM_DblClick(Index As Integer)
 On Error GoTo ErrHandler
   
-Select Case index
+Select Case Index
 
     Case eSMType.sResucitation
         Call WriteResuscitationToggle
@@ -2257,19 +2247,19 @@ ErrHandler:
 End Sub
 
 
-Private Sub picSM_Paint(index As Integer)
+Private Sub picSM_Paint(Index As Integer)
     
-    Call wGL_Graphic.Use_Device(Devices(index))
+    Call wGL_Graphic.Use_Device(Devices(Index))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, picSM(index).ScaleWidth, picSM(index).ScaleHeight)
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, picSM(Index).ScaleWidth, picSM(Index).ScaleHeight)
     
-    Call DrawGrhIndex(Images(index), 0, 0, 0, 0)
+    Call DrawGrhIndex(Images(Index), 0, 0, 0, 0)
                 
     Call wGL_Graphic_Renderer.Flush
 
 End Sub
 
-Private Sub RecTxt_Change(index As Integer)
+Private Sub RecTxt_Change(Index As Integer)
 
 On Error Resume Next  'el .SetFocus causaba errores al salir y volver a entrar
 On Error GoTo ErrHandler
@@ -2300,7 +2290,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecTxt_Change de frmMain.frm")
 End Sub
 
-Private Sub RecTxt_KeyDown(index As Integer, KeyCode As Integer, Shift As Integer)
+Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
 If PicInv.Visible Then
 On Error GoTo ErrHandler
   
@@ -2315,7 +2305,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecTxt_KeyDown de frmMain.frm")
 End Sub
 
-Private Sub RecTxt_MouseMove(index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     StartCheckingLinks
 On Error GoTo ErrHandler
   
@@ -2951,21 +2941,21 @@ On Error GoTo ErrHandler
         stxtbuffer = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim i As Long
-        Dim temp As String
+        Dim I As Long
+        Dim Temp As String
         Dim CharAscii As Integer
         
-        For i = 1 To Len(SendTxt.text)
-            CharAscii = Asc(mid$(SendTxt.text, i, 1))
+        For I = 1 To Len(SendTxt.text)
+            CharAscii = Asc(mid$(SendTxt.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
-                temp = temp & Chr$(CharAscii)
+                Temp = Temp & Chr$(CharAscii)
             End If
-        Next i
+        Next I
 
-        If temp <> SendTxt.text Then
+        If Temp <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.text = temp
+            SendTxt.text = Temp
         End If
         
         stxtbuffer = SendTxt.text
@@ -3025,21 +3015,21 @@ On Error GoTo ErrHandler
         stxtbuffercmsg = "Soy un cheater, avisenle a un GM"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim i As Long
-        Dim temp As String
+        Dim I As Long
+        Dim Temp As String
         Dim CharAscii As Integer
         
-        For i = 1 To Len(SendCMSTXT.text)
-            CharAscii = Asc(mid$(SendCMSTXT.text, i, 1))
+        For I = 1 To Len(SendCMSTXT.text)
+            CharAscii = Asc(mid$(SendCMSTXT.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
-                temp = temp & Chr$(CharAscii)
+                Temp = Temp & Chr$(CharAscii)
             End If
-        Next i
+        Next I
 
-        If temp <> SendCMSTXT.text Then
+        If Temp <> SendCMSTXT.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendCMSTXT.text = temp
+            SendCMSTXT.text = Temp
         End If
         
         stxtbuffercmsg = SendCMSTXT.text
@@ -3069,11 +3059,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NewMessageMainTab de frmMain.frm")
 End Sub
 
-Private Sub imgPestania_Click(index As Integer)
+Private Sub imgPestania_Click(Index As Integer)
     
 On Error GoTo ErrHandler
   
-    If index = eeCurrentSelectedTab Then Exit Sub
+    If Index = eeCurrentSelectedTab Then Exit Sub
 
     ' Remove previous
     With MainTabs(eeCurrentSelectedTab)
@@ -3083,7 +3073,7 @@ On Error GoTo ErrHandler
     End With
     
     ' Update clicked one
-    eeCurrentSelectedTab = index
+    eeCurrentSelectedTab = Index
     With MainTabs(eeCurrentSelectedTab)
         Set imgPestania(eeCurrentSelectedTab).Picture = .picSelected
         RecTxt(eeCurrentSelectedTab).Visible = True
@@ -3094,7 +3084,7 @@ On Error GoTo ErrHandler
     
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
-    If index = eeCurrentRolloverTab Then _
+    If Index = eeCurrentRolloverTab Then _
         eeCurrentRolloverTab = eConsoleType.Last
         
     Call Audio.PlayWave(SND_CLICK)
@@ -3105,12 +3095,12 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgPestania_Click de frmMain.frm")
 End Sub
 
-Private Sub imgPestania_MouseMove(index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     
     ' No updates
 On Error GoTo ErrHandler
   
-    If index = eeCurrentRolloverTab Then Exit Sub
+    If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
     If eeCurrentRolloverTab <> eConsoleType.Last Then
@@ -3125,10 +3115,10 @@ On Error GoTo ErrHandler
         End With
     End If
     
-    If index <> eeCurrentSelectedTab Then
-        eeCurrentRolloverTab = index
-        With MainTabs(index)
-            Set imgPestania(index) = .picRollover
+    If Index <> eeCurrentSelectedTab Then
+        eeCurrentRolloverTab = Index
+        With MainTabs(Index)
+            Set imgPestania(Index) = .picRollover
             .Rollover = True
         End With
     Else
@@ -3215,16 +3205,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateHPBar de frmMain.frm")
 End Sub
-
-Public Sub ToggleBotonGrupo()
-On Error GoTo ErrHandler
-
-    Call cBotonGrupo.ToggleExtra
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateHPBar de frmMain.frm")
-End Sub
-
-

@@ -1122,8 +1122,6 @@ Public Type tCabecera 'Cabecera de los con
 End Type
 Public MiCabecera As tCabecera
 
-Public ChatRoom() As clsChatRoom
-
 Public Enum eOrigenSkills
     ieAsignacion = 1
     ieEstadisticas = 2
