@@ -701,49 +701,7 @@ On Error GoTo ErrHandler
                 Else
                     .Stats.ELU = .Stats.ELU * 2.1
                 End If
-                
-                'Calculo subida de vida
-                Promedio = ModVida(.clase) - (21 - .Stats.UserAtributos(eAtributos.Constitucion)) * 0.5
-                aux = RandomNumber(0, 100)
-                
-                If Promedio - Int(Promedio) = 0.5 Then
-                    'Es promedio semientero
-                    DistVida(1) = DistribucionSemienteraVida(1)
-                    DistVida(2) = DistVida(1) + DistribucionSemienteraVida(2)
-                    DistVida(3) = DistVida(2) + DistribucionSemienteraVida(3)
-                    DistVida(4) = DistVida(3) + DistribucionSemienteraVida(4)
-                    
-                    If aux <= DistVida(1) Then
-                        AumentoHP = Promedio + 1.5
-                    ElseIf aux <= DistVida(2) Then
-                        AumentoHP = Promedio + 0.5
-                    ElseIf aux <= DistVida(3) Then
-                        AumentoHP = Promedio - 0.5
-                    Else
-                        AumentoHP = Promedio - 1.5
-                    End If
-                Else
-                    'Es promedio entero
-                    DistVida(1) = DistribucionEnteraVida(1)
-                    DistVida(2) = DistVida(1) + DistribucionEnteraVida(2)
-                    DistVida(3) = DistVida(2) + DistribucionEnteraVida(3)
-                    DistVida(4) = DistVida(3) + DistribucionEnteraVida(4)
-                    DistVida(5) = DistVida(4) + DistribucionEnteraVida(5)
-                    
-                    If aux <= DistVida(1) Then
-                        AumentoHP = Promedio + 2
-                    ElseIf aux <= DistVida(2) Then
-                        AumentoHP = Promedio + 1
-                    ElseIf aux <= DistVida(3) Then
-                        AumentoHP = Promedio
-                    ElseIf aux <= DistVida(4) Then
-                        AumentoHP = Promedio - 1
-                    Else
-                        AumentoHP = Promedio - 2
-                    End If
-                    
-                End If
-            
+                   
                 Select Case .clase
                     Case eClass.Warrior
                         AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
@@ -790,8 +748,8 @@ On Error GoTo ErrHandler
                         AumentoSTA = ConstantesPersonajes.AumentoSTDef
                 End Select
                 
-                'Actualizamos HitPoints
-                .Stats.MaxHp = .Stats.MaxHp + AumentoHP
+                'Update the health
+                .Stats.MaxHp = .Stats.MaxHp + RandomNumber(Classes(.clase).ClassMods.HealthPerLevelMin, Classes(.clase).ClassMods.HealthPerLevelMax)
                 If .Stats.MaxHp > ConstantesBalance.MaxHp Then .Stats.MaxHp = ConstantesBalance.MaxHp
                 
                 'Actualizamos Stamina

@@ -379,10 +379,9 @@ With UserList(UserIndex)
     .OrigChar = .Char
     
     Dim MiInt As Long
-    MiInt = (.Stats.UserAtributos(eAtributos.Constitucion) \ 3)
-    
-    .Stats.MaxHp = 15 + MiInt
-    .Stats.MinHp = 15 + MiInt
+
+    .Stats.MaxHp = 40 + (.Stats.UserAtributos(eAtributos.Constitucion) - 18) * 20
+    .Stats.MinHp = .Stats.MaxHp
     
     MiInt = RandomNumber(1, .Stats.UserAtributos(eAtributos.Agilidad) \ 6)
     If MiInt = 1 Then MiInt = 2

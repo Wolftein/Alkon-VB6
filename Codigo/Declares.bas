@@ -1463,6 +1463,9 @@ Public Type ModClase
     ManaPerLevelMultiplier As Double
     ManaStarterMultiplier As Double
     
+    HealthPerLevelMin As Byte
+    HealthPerLevelMax As Byte
+    
 End Type
 
 Public Type ModRaza

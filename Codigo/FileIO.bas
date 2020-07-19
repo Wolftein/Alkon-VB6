@@ -3550,6 +3550,9 @@ On Error GoTo ErrHandler
             .ClassMods.ManaPerLevelMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "ManaPerLevelMultiplier")))
             .ClassMods.ManaStarterMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "ManaStarterMultiplier")))
             
+            .ClassMods.HealthPerLevelMin = CByte(Val(Leer.GetValue("CLASS" & index, "HealthPerLevelMin")))
+            .ClassMods.HealthPerLevelMax = CByte(Val(Leer.GetValue("CLASS" & index, "HealthPerLevelMax")))
+            
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1
