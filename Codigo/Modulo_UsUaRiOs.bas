@@ -751,7 +751,6 @@ On Error GoTo ErrHandler
                     
                     Case eClass.Paladin
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                        AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
                         AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Thief
@@ -760,7 +759,6 @@ On Error GoTo ErrHandler
                     
                     Case eClass.Mage
                         AumentoHIT = 1
-                        AumentoMANA = (3.74 * .Stats.UserAtributos(eAtributos.Inteligencia)) - 20
                         AumentoSTA = ConstantesPersonajes.AumentoSTMago
                     
                     Case eClass.Worker
@@ -769,27 +767,22 @@ On Error GoTo ErrHandler
                     
                     Case eClass.Cleric
                         AumentoHIT = 2
-                        AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
                         AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Druid
                         AumentoHIT = 2
-                        AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
                         AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Assasin
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                        AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
                         AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Bard
                         AumentoHIT = 2
-                        AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
                         AumentoSTA = ConstantesPersonajes.AumentoSTDef
                         
                     Case eClass.Bandit
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                        AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia) / 3 * 2
                         AumentoSTA = ConstantesPersonajes.AumentoStBandido
                     
                     Case Else
@@ -806,7 +799,7 @@ On Error GoTo ErrHandler
                 If .Stats.MaxSta > ConstantesBalance.MaxSta Then .Stats.MaxSta = ConstantesBalance.MaxSta
                 
                 'Actualizamos Mana
-                .Stats.MaxMan = .Stats.MaxMan + AumentoMANA
+                .Stats.MaxMan = .Stats.MaxMan + .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier
                 If .Stats.MaxMan > ConstantesBalance.MaxMan Then .Stats.MaxMan = ConstantesBalance.MaxMan
                 
                 'Actualizamos Golpe Máximo

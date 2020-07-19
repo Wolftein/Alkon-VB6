@@ -1459,6 +1459,10 @@ Public Type ModClase
     
     StabChance As Byte
     StabDamageMultiplier As Double
+    
+    ManaPerLevelMultiplier As Double
+    ManaStarterMultiplier As Double
+    
 End Type
 
 Public Type ModRaza

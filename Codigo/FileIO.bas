@@ -3547,6 +3547,9 @@ On Error GoTo ErrHandler
             .ClassMods.StabChance = Val(Leer.GetValue("CLASS" & index, "StabChance"))
             .ClassMods.StabDamageMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "StabDamageMultiplier")))
             
+            .ClassMods.ManaPerLevelMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "ManaPerLevelMultiplier")))
+            .ClassMods.ManaStarterMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "ManaStarterMultiplier")))
+            
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1

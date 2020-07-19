@@ -400,24 +400,10 @@ With UserList(UserIndex)
     
     .Stats.MaxHam = 100
     .Stats.MinHam = 100
-    
-    
-    '<-----------------MANA----------------------->
-    If UserClase = eClass.Mage Then 'Cambio en mana inicial (ToxicWaste)
-        .Stats.MaxMan = 70
-        .Stats.MinMAN = 70
-    ElseIf UserClase = eClass.Cleric Or UserClase = eClass.Druid _
-        Or UserClase = eClass.Bard Or UserClase = eClass.Assasin Then
-            .Stats.MaxMan = 50
-            .Stats.MinMAN = 50
-    ElseIf UserClase = eClass.Bandit Then 'Mana Inicial del Bandido (ToxicWaste)
-            .Stats.MaxMan = 50
-            .Stats.MinMAN = 50
-    Else
-        .Stats.MaxMan = 0
-        .Stats.MinMAN = 0
-    End If
-    
+        
+    .Stats.MaxMan = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaStarterMultiplier
+    .Stats.MinMAN = .Stats.MaxMan
+
     If UserClase = eClass.Mage Or UserClase = eClass.Cleric Or _
        UserClase = eClass.Druid Or UserClase = eClass.Bard Or _
        UserClase = eClass.Assasin Or UserClase = eClass.Paladin Then
