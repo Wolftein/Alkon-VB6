@@ -544,7 +544,7 @@ End Sub
 
 Private Sub imgRecuperar_Click()
 
-    Call ShellExecute(0, "Open", "http://pts.panel.comunidadargentum.com/password-recovery", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", ServersLst(CurServer).PanelPassRecoveryUrl, "", App.path, SW_SHOWNORMAL)
     
     'frmAccountRecover.Show , frmConnect
 

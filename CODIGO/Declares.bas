@@ -200,8 +200,9 @@ Public Type tServerInfo
     Puerto As Integer
     Desc As String
     PassRecPort As Integer
+    PanelPassRecoveryUrl As String
 End Type
-
+    
 Public ServersLst() As tServerInfo
 Public ServersRecibidos As Boolean
 

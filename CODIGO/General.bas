@@ -1037,6 +1037,7 @@ On Error GoTo errorH
         ServersLst(I).Ip = Trim$(GetVar(f, "S" & I, "Ip"))
         ServersLst(I).PassRecPort = CInt(GetVar(f, "S" & I, "P2"))
         ServersLst(I).Puerto = CInt(GetVar(f, "S" & I, "PJ"))
+        ServersLst(I).PanelPassRecoveryUrl = GetVar(f, "S" & I, "PanelPassRecoveryUrl")
         
         frmConnect.version = frmConnect.version & " - " & Replace(ServersLst(I).Ip, ".comunidadargentum.com", "", 1, 10, vbTextCompare)
     Next I

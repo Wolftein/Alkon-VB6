@@ -356,7 +356,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgCambiarContrasena_Click()
-    Call ShellExecute(0, "Open", "http://pts.panel.comunidadargentum.com/password-recovery", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", ServersLst(CurServer).PanelPassRecoveryUrl, "", App.path, SW_SHOWNORMAL)
     'Call frmAccountChangePassword.Show(, Me)
 End Sub
 
