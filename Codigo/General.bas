@@ -754,14 +754,6 @@ On Error Resume Next
         .Proleta = Val(Leer.GetValue("Reputacion", "Proleta"))
     End With
     
-    With ConstantesPersonajes
-        .AumentoSTDef = Val(Leer.GetValue("Personajes", "AumentoSTDef"))
-        .AumentoStBandido = Val(Leer.GetValue("Personajes", "AumentoSTBandido"))
-        .AumentoSTLadron = Val(Leer.GetValue("Personajes", "AumentoSTLadron"))
-        .AumentoSTMago = Val(Leer.GetValue("Personajes", "AumentoSTMago"))
-        .AumentoSTTrabajador = Val(Leer.GetValue("Personajes", "AumentoSTTrabajador"))
-    End With
-    
     With ConstantesSonidos
         .Swing = Val(Leer.GetValue("Sonidos", "Swing"))
         .Talar = Val(Leer.GetValue("Sonidos", "Talar"))

@@ -3553,6 +3553,9 @@ On Error GoTo ErrHandler
             .ClassMods.HealthPerLevelMin = CByte(Val(Leer.GetValue("CLASS" & index, "HealthPerLevelMin")))
             .ClassMods.HealthPerLevelMax = CByte(Val(Leer.GetValue("CLASS" & index, "HealthPerLevelMax")))
             
+            .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & index, "StaminaStarter")))
+            .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & index, "StaminaPerLevel")))
+            
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1

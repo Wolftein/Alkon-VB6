@@ -1466,6 +1466,9 @@ Public Type ModClase
     HealthPerLevelMin As Byte
     HealthPerLevelMax As Byte
     
+    StaminaPerLevel As Byte
+    StaminaStarter As Byte
+    
 End Type
 
 Public Type ModRaza
@@ -3046,16 +3049,6 @@ Public Type tConstantesReputacion
 End Type
 
 Public ConstantesReputacion As tConstantesReputacion
-
-Public Type tConstantesPersonajes
-    AumentoSTDef As Byte
-    AumentoStBandido As Byte
-    AumentoSTLadron As Byte
-    AumentoSTMago As Byte
-    AumentoSTTrabajador As Byte
-End Type
-
-Public ConstantesPersonajes As tConstantesPersonajes
 
 Public Type tConstantesSonidos
     Swing As Integer

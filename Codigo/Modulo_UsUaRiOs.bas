@@ -635,10 +635,11 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
 '21/02/2016: Nightw - Added the missing funcionallity for the mastery points after reaching lvl max.
 '*************************************************
     Dim Pts As Integer
+    Dim NewHp As Integer
+    Dim NewStamina As Integer
+    Dim NewMana As Integer
+    
     Dim AumentoHIT As Integer
-    Dim AumentoMANA As Integer
-    Dim AumentoSTA As Integer
-    Dim AumentoHP As Integer
     Dim WasNewbie As Boolean
     Dim Promedio As Double
     Dim aux As Integer
@@ -705,59 +706,52 @@ On Error GoTo ErrHandler
                 Select Case .clase
                     Case eClass.Warrior
                         AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
-                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Paladin
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Thief
                         AumentoHIT = 3
-                        AumentoSTA = ConstantesPersonajes.AumentoSTLadron
-                    
+
                     Case eClass.Mage
                         AumentoHIT = 1
-                        AumentoSTA = ConstantesPersonajes.AumentoSTMago
                     
                     Case eClass.Worker
                         AumentoHIT = 2
-                        AumentoSTA = ConstantesPersonajes.AumentoSTTrabajador
                     
                     Case eClass.Cleric
                         AumentoHIT = 2
-                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Druid
                         AumentoHIT = 2
-                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Assasin
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Bard
                         AumentoHIT = 2
-                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                         
                     Case eClass.Bandit
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                        AumentoSTA = ConstantesPersonajes.AumentoStBandido
                     
                     Case Else
                         AumentoHIT = 2
-                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                 End Select
                 
                 'Update the health
-                .Stats.MaxHp = .Stats.MaxHp + RandomNumber(Classes(.clase).ClassMods.HealthPerLevelMin, Classes(.clase).ClassMods.HealthPerLevelMax)
+                NewHp = RandomNumber(Classes(.clase).ClassMods.HealthPerLevelMin, Classes(.clase).ClassMods.HealthPerLevelMax)
+                .Stats.MaxHp = .Stats.MaxHp + NewHp
                 If .Stats.MaxHp > ConstantesBalance.MaxHp Then .Stats.MaxHp = ConstantesBalance.MaxHp
+                .Stats.MinHp = .Stats.MaxHp
                 
                 'Actualizamos Stamina
-                .Stats.MaxSta = .Stats.MaxSta + AumentoSTA
+                NewStamina = Classes(.clase).ClassMods.StaminaPerLevel
+                .Stats.MaxSta = .Stats.MaxSta + NewStamina
                 If .Stats.MaxSta > ConstantesBalance.MaxSta Then .Stats.MaxSta = ConstantesBalance.MaxSta
                 
                 'Actualizamos Mana
-                .Stats.MaxMan = .Stats.MaxMan + .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier
+                NewMana = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier
+                .Stats.MaxMan = .Stats.MaxMan + NewMana
                 If .Stats.MaxMan > ConstantesBalance.MaxMan Then .Stats.MaxMan = ConstantesBalance.MaxMan
                 
                 'Actualizamos Golpe Máximo
@@ -781,23 +775,19 @@ On Error GoTo ErrHandler
                 End If
                 
                 'Notificamos al user
-                If AumentoHP > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoHP & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
-                End If
-                If AumentoSTA > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoSTA & " puntos de energía.", FontTypeNames.FONTTYPE_INFO)
-                End If
-                If AumentoMANA > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoMANA & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
-                End If
+                If NewHp > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewHp & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
+                
+                If NewStamina > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewStamina & " puntos de energía.", FontTypeNames.FONTTYPE_INFO)
+
+                If NewMana > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewMana & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
+                
                 If AumentoHIT > 0 Then
                     Call WriteConsoleMsg(UserIndex, "Tu golpe máximo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
                     Call WriteConsoleMsg(UserIndex, "Tu golpe mínimo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
                 End If
                 
-                Call LogDesarrollo(.Name & " paso a nivel " & .Stats.ELV & " gano HP: " & AumentoHP)
+                Call LogDesarrollo(.Name & " paso a nivel " & .Stats.ELV & " gano HP: " & NewHp)
                 
-                .Stats.MinHp = .Stats.MaxHp
     
                 'If user is in a party, we modify the variable p_sumaniveleselevados
                 Call mdParty.ActualizarSumaNivelesElevados(UserIndex)
