@@ -639,7 +639,8 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim NewStamina As Integer
     Dim NewMana As Integer
     
-    Dim AumentoHIT As Integer
+    Dim NewMinHit As Integer
+    Dim NewMaxHit As Integer
     Dim WasNewbie As Boolean
     Dim Promedio As Double
     Dim aux As Integer
@@ -703,40 +704,7 @@ On Error GoTo ErrHandler
                     .Stats.ELU = .Stats.ELU * 2.1
                 End If
                    
-                Select Case .clase
-                    Case eClass.Warrior
-                        AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
-                    
-                    Case eClass.Paladin
-                        AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                    
-                    Case eClass.Thief
-                        AumentoHIT = 3
-
-                    Case eClass.Mage
-                        AumentoHIT = 1
-                    
-                    Case eClass.Worker
-                        AumentoHIT = 2
-                    
-                    Case eClass.Cleric
-                        AumentoHIT = 2
-                    
-                    Case eClass.Druid
-                        AumentoHIT = 2
-                    
-                    Case eClass.Assasin
-                        AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                    
-                    Case eClass.Bard
-                        AumentoHIT = 2
-                        
-                    Case eClass.Bandit
-                        AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                    
-                    Case Else
-                        AumentoHIT = 2
-                End Select
+               
                 
                 'Update the health
                 NewHp = RandomNumber(Classes(.clase).ClassMods.HealthPerLevelMin, Classes(.clase).ClassMods.HealthPerLevelMax)
@@ -754,26 +722,21 @@ On Error GoTo ErrHandler
                 .Stats.MaxMan = .Stats.MaxMan + NewMana
                 If .Stats.MaxMan > ConstantesBalance.MaxMan Then .Stats.MaxMan = ConstantesBalance.MaxMan
                 
-                'Actualizamos Golpe Máximo
-                .Stats.MaxHit = .Stats.MaxHit + AumentoHIT
-                If .Stats.ELV < 36 Then
-                    If .Stats.MaxHit > ConstantesBalance.MaxHitUnder36 Then _
-                        .Stats.MaxHit = ConstantesBalance.MaxHitUnder36
-                Else
-                    If .Stats.MaxHit > ConstantesBalance.MaxHitOver36 Then _
-                        .Stats.MaxHit = ConstantesBalance.MaxHitOver36
+                ' Update the MIN hit
+                NewMinHit = Classes(.clase).ClassMods.BaseDamagePerLevelMin
+                If .Stats.MinHit + NewMinHit > Classes(.clase).ClassMods.BaseDamageMaxValue Then
+                    NewMinHit = Classes(.clase).ClassMods.BaseDamagePerLevelMin - .Stats.MinHit
                 End If
+                .Stats.MinHit = .Stats.MinHit + NewMinHit
                 
-                'Actualizamos Golpe Mínimo
-                .Stats.MinHit = .Stats.MinHit + AumentoHIT
-                If .Stats.ELV < 36 Then
-                    If .Stats.MinHit > ConstantesBalance.MaxHitUnder36 Then _
-                        .Stats.MinHit = ConstantesBalance.MaxHitUnder36
-                Else
-                    If .Stats.MinHit > ConstantesBalance.MaxHitOver36 Then _
-                        .Stats.MinHit = ConstantesBalance.MaxHitOver36
+                ' Update the MAX hit
+                NewMaxHit = Classes(.clase).ClassMods.BaseDamagePerLevelMax
+                If .Stats.MaxHit + NewMaxHit > Classes(.clase).ClassMods.BaseDamageMaxValue Then
+                    NewMaxHit = Classes(.clase).ClassMods.BaseDamagePerLevelMax - .Stats.MaxHit
                 End If
-                
+                .Stats.MaxHit = .Stats.MaxHit + NewMaxHit
+               
+                                
                 'Notificamos al user
                 If NewHp > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewHp & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
                 
@@ -781,13 +744,11 @@ On Error GoTo ErrHandler
 
                 If NewMana > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewMana & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
                 
-                If AumentoHIT > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Tu golpe máximo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
-                    Call WriteConsoleMsg(UserIndex, "Tu golpe mínimo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
-                End If
+                If NewMinHit > 0 Then Call WriteConsoleMsg(UserIndex, "Tu golpe mínimo aumentó en " & NewMinHit & " puntos.", FontTypeNames.FONTTYPE_INFO)
                 
+                If NewMaxHit > 0 Then Call WriteConsoleMsg(UserIndex, "Tu golpe máximo aumentó en " & NewMaxHit & " puntos.", FontTypeNames.FONTTYPE_INFO)
+     
                 Call LogDesarrollo(.Name & " paso a nivel " & .Stats.ELV & " gano HP: " & NewHp)
-                
     
                 'If user is in a party, we modify the variable p_sumaniveleselevados
                 Call mdParty.ActualizarSumaNivelesElevados(UserIndex)

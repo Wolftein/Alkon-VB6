@@ -407,8 +407,8 @@ With UserList(UserIndex)
         If UserClase = eClass.Druid Then .Stats.UserHechizos(2) = 46
     End If
     
-    .Stats.MaxHit = 2
-    .Stats.MinHit = 1
+    .Stats.MaxHit = Classes(.clase).ClassMods.BaseDamageStarterMax
+    .Stats.MinHit = Classes(.clase).ClassMods.BaseDamageStarterMin
     
     .Stats.GLD = 0
     

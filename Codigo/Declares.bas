@@ -1469,6 +1469,12 @@ Public Type ModClase
     StaminaPerLevel As Byte
     StaminaStarter As Byte
     
+    BaseDamagePerLevelMin As Byte
+    BaseDamagePerLevelMax As Byte
+    BaseDamageStarterMin As Byte
+    BaseDamageStarterMax As Byte
+    BaseDamageMaxValue As Integer
+    
 End Type
 
 Public Type ModRaza
@@ -2862,8 +2868,6 @@ Public Type tConstantesBalance
     MaxHp As Integer
     MaxSta As Integer
     MaxMan As Integer
-    MaxHitUnder36 As Byte
-    MaxHitOver36 As Integer
     EluSkillInicial As Integer
     ExpAciertoSkill As Byte
     ExpFalloSkill As Byte

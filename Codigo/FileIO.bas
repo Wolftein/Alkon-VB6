@@ -884,8 +884,7 @@ On Error GoTo ErrHandler
         .MaxHp = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxHP"))
         .MaxSta = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxSta"))
         .MaxMan = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxMan"))
-        .MaxHitUnder36 = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxHitUnder36"))
-        .MaxHitOver36 = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxHitOver36"))
+        
         .EluSkillInicial = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "EluSkillInicial"))
         .ExpAciertoSkill = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ExpAciertoSkill"))
         .ExpFalloSkill = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ExpFalloSkill"))
@@ -3555,6 +3554,12 @@ On Error GoTo ErrHandler
             
             .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & index, "StaminaStarter")))
             .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & index, "StaminaPerLevel")))
+            
+            .ClassMods.BaseDamagePerLevelMin = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamagePerLevelMin")))
+            .ClassMods.BaseDamagePerLevelMax = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamagePerLevelMax")))
+            .ClassMods.BaseDamageStarterMin = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamageStarterMin")))
+            .ClassMods.BaseDamageStarterMax = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamageStarterMax")))
+            .ClassMods.BaseDamageMaxValue = CInt(Val(Leer.GetValue("CLASS" & index, "BaseDamageMaxValue")))
             
         End With
         
