@@ -882,8 +882,7 @@ Public Type tHechizo
 
     Target As TargetType
     
-    NeedStaff As Integer
-    StaffAffected As Boolean
+    MagicCastPowerRequired As Integer
     
     MinLevel As Byte
     
@@ -1178,8 +1177,9 @@ Public Type ObjData
     NoComerciable As Integer
     Intransferible As Integer
     
-    StaffPower As Integer
-    StaffDamageBonus As Integer
+    MagicCastPower As Integer
+    MagicDamageBonus As Integer
+    
     DefensaMagicaMax As Integer
     DefensaMagicaMin As Integer
     Refuerzo As Byte
@@ -1474,6 +1474,9 @@ Public Type ModClase
     BaseDamageStarterMin As Byte
     BaseDamageStarterMax As Byte
     BaseDamageMaxValue As Integer
+    
+    MagicDamageBonus As Integer
+    MagicCastPower As Integer
     
 End Type
 

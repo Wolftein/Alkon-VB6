@@ -517,8 +517,7 @@ On Error GoTo ErrHandler
             .Target = Val(Leer.GetValue("Hechizo" & Hechizo, "Target"))
             frmCargando.cargar.value = frmCargando.cargar.value + 1
             
-            .NeedStaff = Val(Leer.GetValue("Hechizo" & Hechizo, "NeedStaff"))
-            .StaffAffected = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "StaffAffected")))
+            .MagicCastPowerRequired = Val(Leer.GetValue("Hechizo" & Hechizo, "MagicCastPowerRequired"))
             
             .MinLevel = CByte(Val(Leer.GetValue("Hechizo" & Hechizo, "MinLevel")))
             
@@ -1222,8 +1221,8 @@ On Error GoTo ErrHandler
                     .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
                     .proyectil = Val(Leer.GetValue("OBJ" & Object, "Proyectil"))
                     .Municion = Val(Leer.GetValue("OBJ" & Object, "Municiones"))
-                    .StaffPower = Val(Leer.GetValue("OBJ" & Object, "StaffPower"))
-                    .StaffDamageBonus = Val(Leer.GetValue("OBJ" & Object, "StaffDamageBonus"))
+                    .MagicCastPower = Val(Leer.GetValue("OBJ" & Object, "MagicCastPower"))
+                    .MagicDamageBonus = Val(Leer.GetValue("OBJ" & Object, "MagicDamageBonus"))
                     .Refuerzo = Val(Leer.GetValue("OBJ" & Object, "Refuerzo"))
                     .TwoHanded = Val(Leer.GetValue("OBJ" & Object, "TwoHanded"))
                     
@@ -1280,6 +1279,8 @@ On Error GoTo ErrHandler
                     .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
                     .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
                     .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .MagicCastPower = Val(Leer.GetValue("OBJ" & Object, "MagicCastPower"))
+                    .MagicDamageBonus = Val(Leer.GetValue("OBJ" & Object, "MagicDamageBonus"))
                     
                 Case eOBJType.otTeleport
                     .Radio = Val(Leer.GetValue("OBJ" & Object, "Radio"))
@@ -3560,6 +3561,9 @@ On Error GoTo ErrHandler
             .ClassMods.BaseDamageStarterMin = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamageStarterMin")))
             .ClassMods.BaseDamageStarterMax = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamageStarterMax")))
             .ClassMods.BaseDamageMaxValue = CInt(Val(Leer.GetValue("CLASS" & index, "BaseDamageMaxValue")))
+            
+            .ClassMods.MagicDamageBonus = CInt(Val(Leer.GetValue("CLASS" & index, "MagicDamageBonus")))
+            .ClassMods.MagicCastPower = CInt(Val(Leer.GetValue("CLASS" & index, "MagicCastPower")))
             
         End With
         
