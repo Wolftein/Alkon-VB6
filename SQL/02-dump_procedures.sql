@@ -373,44 +373,6 @@ DELIMITER $$
 DELIMITER ;
 
 DELIMITER $$
-CREATE OR REPLACE PROCEDURE sp_SaveCharacterHeader(IN userID int, IN Gender tinyint, IN Race tinyint, IN Class tinyint,
-                                        IN Home tinyint, IN `Desc` VARCHAR(50), IN Punishment tinyint,
-                                        IN Heading tinyint, IN Head mediumint, IN Body mediumint,
-                                        IN WeaponAnim mediumint, IN ShieldAnim mediumint, IN HelmetAnim mediumint,
-                                        IN Uptime int, IN LastIP varchar(20), IN LastPoss varchar(11),
-                                        IN WeaponSlot tinyint, IN ArmorSlot tinyint, IN HelmetSlot tinyint,
-                                        IN ShieldSlot tinyint, IN BoatSlot tinyint, IN AmmoSlot tinyint,
-                                        IN BackpackSlot tinyint, IN RingSlot tinyint, IN GuildId mediumint,
-                                        IN RequestingGuild mediumint, IN GuildRejectionDetail varchar(100),
-                                        IN Banned tinyint, IN LastPunishmentId int, IN Logged tinyint,
-                                        IN TrainingTime int, IN AccountId int, IN IsDead tinyint, IN IsHidding tinyint,
-                                        IN Hunger tinyint, IN Thirst tinyint, IN Naked tinyint, IN Sailing tinyint,
-                                        IN Poisoned tinyint, IN Paralized tinyint, IN LastMap smallint,
-                                        IN LastTammedPet mediumint, IN Gold int, IN GoldBank int, IN HpMax smallint,
-                                        IN HpMin smallint, IN StaminaMax smallint, IN StaminaMin smallint,
-                                        IN ManaMax smallint, IN ManaMin smallint, IN HitMax smallint,
-                                        IN HitMin smallint, IN ThirstMax smallint, IN ThirstMin smallint,
-                                        IN HungerMax smallint, IN HungerMin smallint, IN Skills smallint, IN Exp bigint,
-                                        IN Level tinyint, IN ExpNextLevel bigint, IN UsersKilled mediumint,
-                                        IN NpcsKilled mediumint, IN PlayerPoints int, IN MasteryPoints int,
-                                        IN DuelsWon mediumint, IN DuelsLost mediumint, IN DuelsGoldWon int,
-                                        IN IsArmy tinyint, IN IsChaos tinyint, IN CitizensKilled mediumint,
-                                        IN CriminalsKilled mediumint, IN ChaosArmorGiven tinyint,
-                                        IN ArmyArmorGiven tinyint, IN ChaosExpGiven tinyint, IN ArmyExpGiven tinyint,
-                                        IN NumSigns int, IN SigningLevel tinyint, IN SigningDate datetime,
-                                        IN SigningKilled mediumint, IN NextReward int, IN IsRoyalCouncil tinyint,
-                                        IN IsChaosCouncil tinyint, IN Expeller VARCHAR(20))
-BEGIN
-
-
-    
-
-
-
-END$$
-DELIMITER ;
-
-DELIMITER $$
 CREATE OR REPLACE procedure sp_SaveCharacterHeader(IN UserID int, IN UserName varchar(30), IN Gender tinyint,
                                                         IN Race tinyint, IN Class tinyint, IN Home tinyint,
                                                         IN CharDescription varchar(50), IN Punishment tinyint,
