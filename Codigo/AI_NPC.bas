@@ -1548,9 +1548,9 @@ On Error GoTo ErrHandler
                     If Abs(UserList(OwnerIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
                         If Abs(UserList(OwnerIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                             
-                            ' va hacia el si o esta invi ni oculto
+                            ' va hacia el si no esta invi ni oculto
                             If UserList(OwnerIndex).flags.invisible = 0 And UserList(OwnerIndex).flags.Oculto = 0 And Not UserList(OwnerIndex).flags.HelpMode And Not UserList(OwnerIndex).flags.Ignorado Then
-                                If .flags.LanzaSpells <> 0 And Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) > 1 Then
+                                If .flags.LanzaSpells <> 0 And Abs(UserList(OwnerIndex).Pos.Y - .Pos.Y) + Abs(UserList(OwnerIndex).Pos.X - .Pos.X) > 1 Then
                                     If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
                                         Call NpcLanzaUnSpell(NpcIndex, OwnerIndex)
                                     End If
@@ -1616,7 +1616,7 @@ On Error GoTo ErrHandler
                 End If
             Next I
             
-            'Si llega aca es que no hab�a ning�n usuario cercano vivo.
+            'Si llega aca es que no habia ningun usuario cercano vivo.
             'A bailar. Pablo (ToxicWaste)
             If RandomNumber(0, 10) = 0 Then
                 Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
