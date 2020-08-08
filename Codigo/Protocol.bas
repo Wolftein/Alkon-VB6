@@ -10958,36 +10958,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
-        
-        ' Nightw
-        Dim Map As Integer
-        Map = UserList(UserIndex).Pos.Map
-        
-        Call LogError("Empty Resorce groups: " & MapInfo(Map).MapResources.ResourceGroupQty)
-        If MapInfo(Map).MapResources.ResourceGroupQty > 0 Then
-            Dim I As Integer
-            For I = 1 To MapInfo(Map).MapResources.ResourceGroupQty
-                Dim ObjNumber As Integer
-                ObjNumber = MapInfo(Map).MapResources.ResourceGroup(I).ObjNumber
-                
-                Call LogError("ResouceGroup for Object: " & ObjNumber & "(" & ObjData(ObjNumber).Name & ")")
-                
-                Call LogError("Empty spots qty: " & MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourceQty)
-                
-                If MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourceQty > 0 Then
-                    Dim j As Integer
-                    For j = 1 To MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourceQty
-                        'MapInfo(Map).MapResources.ResourceGroup(I).
-                        Call LogError("Position " & MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourcePositions(j).X & "-" & MapInfo(Map).MapResources.ResourceGroup(I).EmptyResourcePositions(j).Y)
-                    Next j
-                End If
-            Next I
-        End If
-        
-        Exit Sub
-        
-        ' / Nightw
-        
+
         Dim tObj As Integer
         Dim X As Long
         Dim Y As Long
