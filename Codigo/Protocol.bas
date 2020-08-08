@@ -11540,6 +11540,12 @@ On Error GoTo ErrHandler
         'Is the object not null?
         If LenB(ObjData(tObj).Name) = 0 Then Exit Sub
         
+        ' Resources can't be created manually
+        If ObjData(tObj).OBJType = otResource Then
+            Call WriteConsoleMsg(UserIndex, "No se pueden crear objetos del tipo Recurso.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
         Dim Objeto As Obj
         Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN: FUERON CREADOS ***100*** ÍTEMS, TIRE Y /DEST LOS QUE NO NECESITE!!", FontTypeNames.FONTTYPE_GUILD)
         
