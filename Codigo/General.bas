@@ -303,7 +303,7 @@ On Error Resume Next
     Call CargaApuestas
     
     ' Classes.dat
-    frmCargando.Label1(1).Caption = "Cargando Classes.dat"
+    frmCargando.Label1(2).Caption = "Cargando Classes.dat"
     Call LoadClasses
     
     'Professions.dat
