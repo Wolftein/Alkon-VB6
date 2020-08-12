@@ -281,7 +281,11 @@ On Error GoTo ErrHandler
         
     If (GameConfig.Extras.Name <> vbNullString) Then
         txtNombre = GameConfig.Extras.Name
-        Call txtPasswd.SetFocus
+        
+        If txtPasswd.Visible Then
+            Call txtPasswd.SetFocus
+        End If
+        
     Else
         Call txtNombre.SetFocus
     End If
