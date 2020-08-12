@@ -255,9 +255,9 @@ On Error GoTo ErrHandler
                 If .Invent.ArmourEqpObjIndex > 0 Then
                     ' Restore secondary armour.
                     If .Invent.FactionArmourEqpObjIndex > 0 Then
-                        .Char.body = ObjData(.Invent.FactionArmourEqpObjIndex).Ropaje
+                        .Char.body = GetBodyForUser(UserIndex, .Invent.FactionArmourEqpObjIndex)
                     Else
-                        .Char.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
+                        .Char.body = GetBodyForUser(UserIndex, .Invent.ArmourEqpObjIndex)
                     End If
                 Else
                     Call DarCuerpoDesnudo(UserIndex)
