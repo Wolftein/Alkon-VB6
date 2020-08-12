@@ -1015,16 +1015,29 @@ With UserList(UserIndex)
     ' Sometimes the head is visible even when sailing
     If .Char.head > 0 And .flags.Navegando Then _
         .Char.head = 0
+        
+    Dim IsAdminPlayer As Boolean
+    
+    IsAdminPlayer = (.flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster)) = 0
+    
+    'El Admin tiene que loguear invisible.
+    If IsAdminPlayer Then
+        .flags.AdminInvisible = 1
+        .flags.invisible = 1
+        .flags.Oculto = 1
+        .flags.OldBody = .Char.body
+        .flags.OldHead = .Char.head
+        .Char.body = 0
+        .Char.head = 0
+        .flags.SendDenounces = True
+    End If
     
     'Crea  el personaje del usuario
     If Not MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y) Then
         Exit Function
     End If
     
-    If (.flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster)) = 0 Then
-        Call DoAdminInvisible(UserIndex)
-        .flags.SendDenounces = True
-    Else
+    If Not IsAdminPlayer Then
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
             Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
         End If
