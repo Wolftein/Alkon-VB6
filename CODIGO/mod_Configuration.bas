@@ -48,6 +48,7 @@ Private Const INIT_PATH As String = "\INIT\"
     
     Public Type tExtraConfig
         Name As String
+        NameStyle As Byte               ' Nombres
         bRightClickEnabled As Boolean   'rightClickActivated
         bAskForResolutionChange As Boolean
     End Type
@@ -118,8 +119,9 @@ ErrHandler:
     
     Private Sub LoadExtrasConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
+        
         GameConfig.Extras.Name = iniMan.GetValueString("Extras", "Name", vbNullString)
-
+        GameConfig.Extras.NameStyle = iniMan.GetValueByte("Extras", "NameStyle", 2)
         GameConfig.Extras.bRightClickEnabled = iniMan.GetValueBoolean("Extras", "RightClickEnabled", True)
         GameConfig.Extras.bAskForResolutionChange = iniMan.GetValueBoolean("Extras", "AskForResolutionChange", True)
         
@@ -194,6 +196,7 @@ ErrHandler:
         
         
         Call iniMan.ChangeValue("Extras", "Name", GameConfig.Extras.Name)
+        Call iniMan.ChangeValue("Extras", "NameStyle", GameConfig.Extras.NameStyle)
         Call iniMan.ChangeValue("Extras", "RightClickEnabled", BooleanToNumber(GameConfig.Extras.bRightClickEnabled))
         Call iniMan.ChangeValue("Extras", "AskForResolutionChange", BooleanToNumber(GameConfig.Extras.bAskForResolutionChange))
         

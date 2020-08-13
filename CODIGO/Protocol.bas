@@ -1383,7 +1383,7 @@ Private Sub HandleLogged()
     ' Variable initialization
     UserClase = Reader.ReadInt8
     EngineRun = True
-    Nombres = eNombresView.Fixed
+    Nombres = GameConfig.Extras.NameStyle
     bRain = False
     
     ' Clean account session token.
