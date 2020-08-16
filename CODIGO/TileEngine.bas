@@ -1880,21 +1880,27 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
-
 Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal PixelOffsetY As Integer, ByVal TilePixelHeight As Integer) As Integer
 
+    Dim HeadGrhIndex As Long
+    Dim BodyGrhIndex As Long
+
     With charlist(CharIndex)
-       If (.Head.Head(.Heading).grhIndex) Then
+        HeadGrhIndex = .Head.Head(.Heading).grhIndex
+
+        If (HeadGrhIndex > 0) Then
             ' Set the offset for the chat overhead
-            With GrhData(.Head.Head(.Heading).grhIndex)
-                GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-            End With
+            GetChatOverheadTextOffset = (PixelOffsetY + .Body.HeadOffset.Y) - Int(GrhData(HeadGrhIndex).TileHeight * TilePixelHeight) + TilePixelHeight
         Else
-            ' If the user has no head, then we set the text offset chat overhead to be based on the body size.
-            With GrhData(.Body.Walk(.Heading).grhIndex)
-                GetChatOverheadTextOffset = (PixelOffsetY + charlist(CharIndex).Body.HeadOffset.Y) ' - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
-            End With
+            BodyGrhIndex = .Body.Walk(.Heading).grhIndex
+            
+            If BodyGrhIndex > 0 Then
+                ' If the user has no head, then we set the text offset chat overhead to be based on the body size.
+                GetChatOverheadTextOffset = (PixelOffsetY + .Body.HeadOffset.Y) '- Int(GrhData(BodyGrhIndex).TileHeight * TilePixelHeight) + TilePixelHeight
+                'GetChatOverheadTextOffset = (PixelOffsetY) - Int(GrhData(BodyGrhIndex).TileHeight * TilePixelHeight) + TilePixelHeight - .Body.HeadOffset.Y
+            End If
         End If
+
     End With
 
 End Function
@@ -1936,15 +1942,15 @@ On Error GoTo ErrHandler
             cantFx = UBound(.Fx)
             If slot = 0 And Fx = 0 Then
                 'reset all fx
-                For i = 0 To cantFx
-                        .Fx(i).FxGrh.FrameTimer = 0
-                        .Fx(i).FxGrh.FrameCounter = 0
-                        .Fx(i).FxGrh.grhIndex = 0
-                        .Fx(i).FxGrh.Loops = 0
-                        .Fx(i).FxGrh.Speed = 0
-                        .Fx(i).FxGrh.Started = 0
-                        .Fx(i).FxIndex = 0
-                Next i
+                For I = 0 To cantFx
+                        .Fx(I).FxGrh.FrameTimer = 0
+                        .Fx(I).FxGrh.FrameCounter = 0
+                        .Fx(I).FxGrh.grhIndex = 0
+                        .Fx(I).FxGrh.Loops = 0
+                        .Fx(I).FxGrh.Speed = 0
+                        .Fx(I).FxGrh.Started = 0
+                        .Fx(I).FxIndex = 0
+                Next I
                 .LastFx = 0
             End If
             'check for ilegal access
