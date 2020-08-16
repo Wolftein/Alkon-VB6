@@ -624,6 +624,7 @@ On Error GoTo ErrHandler
     Unload frmAccount
     Unload frmConnect
     
+    frmMain.Second.Enabled = True
     frmMain.lblName.Caption = UserName
     'Load main form
     Call TempClearForm

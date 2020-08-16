@@ -856,6 +856,7 @@ Public UsingSkill As Integer
 Public MD5HushYo As String * 16
 
 Public pingTime As Long
+Public HeartBeat As Boolean
 
 Public EsPartyLeader As Boolean
 

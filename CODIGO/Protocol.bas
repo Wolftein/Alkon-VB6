@@ -625,7 +625,7 @@ End Sub
 
 Public Function HandleLogin() As Boolean
 
-    frmMain.Second.Enabled = True
+    
 
     If EstadoLogin = E_MODO.Normal Then
         Call WriteLoginExistingChar
@@ -4648,8 +4648,10 @@ Private Sub HandlePong()
 'Last Modification: 05/17/06
 '
 '***************************************************
-
-    Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.Info)
+    
+    If Not HeartBeat Then
+        Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.Info)
+    End If
     
     pingTime = 0
 
@@ -12215,7 +12217,7 @@ End Sub
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WritePing()
+Public Sub WritePing(Optional ByVal tHeartBeat As Boolean = False)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 26/01/2007
@@ -12225,7 +12227,7 @@ Public Sub WritePing()
 On Error GoTo ErrHandler
   
     If pingTime <> 0 Then Exit Sub
-    
+    HeartBeat = tHeartBeat
     Call Writer.WriteInt8(ClientPacketID.Ping)
     
     ' Avoid computing errors due to frame rate

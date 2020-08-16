@@ -151,7 +151,8 @@ Begin VB.Form frmMain
       Top             =   240
    End
    Begin VB.Timer Second 
-      Interval        =   1050
+      Enabled         =   0   'False
+      Interval        =   1000
       Left            =   1320
       Top             =   240
    End
@@ -169,6 +170,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -209,6 +211,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -237,6 +240,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -265,6 +269,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -293,6 +298,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -2397,6 +2403,14 @@ End Sub
 
 Private Sub Second_Timer()
     If Not DialogosClanes Is Nothing Then DialogosClanes.PassTimer
+    Static HeartBeatTime As Integer
+    
+    HeartBeatTime = HeartBeatTime + 1
+    
+    If HeartBeatTime >= 5 Then
+        Call WritePing(True)
+        HeartBeatTime = 0
+    End If
 End Sub
 
 '[END]'
