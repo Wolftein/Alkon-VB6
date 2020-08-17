@@ -837,30 +837,43 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoFogataFx de TileEngine.bas")
 End Sub
 
+Private Function EstaPCarea(ByVal CharIndex As Integer) As Boolean
+
+    With charlist(CharIndex).Pos
+    
+        EstaPCarea = .X > UserPos.X - MinXBorder And .X < UserPos.X + MinXBorder And .Y > UserPos.Y - MinYBorder And .Y < UserPos.Y + MinYBorder
+
+    End With
+
+End Function
+
 Sub DoPasosFx(ByVal CharIndex As Integer)
-On Error GoTo ErrHandler
-  
-    If Not charlist(CharIndex).IsSailing Then
-        With charlist(CharIndex)
-            If Not .muerto And (.priv = 0 Or .priv > 5) Then
+
+    On Error GoTo ErrHandler
+
+    With charlist(CharIndex)
+
+        If Not .IsSailing Then
+
+            If Not .muerto And EstaPCarea(CharIndex) And (.priv = 0 Or .priv > 5) Then
                 .pie = Not .pie
-                
-                If .pie Then
-                    Call Audio.PlayWave(SND_PASOS1, .Pos.X, .Pos.Y)
-                Else
-                    Call Audio.PlayWave(SND_PASOS2, .Pos.X, .Pos.Y)
-                End If
+                Call Audio.PlayWave(IIf(.pie, SND_PASOS1, SND_PASOS2), .Pos.X, .Pos.Y)
+
             End If
-        End With
-    Else
-' TODO : Actually we would have to check if the CharIndex char is in the water or not....
-        Call Audio.PlayWave(SND_NAVEGANDO, charlist(CharIndex).Pos.X, charlist(CharIndex).Pos.Y)
-    End If
-  
-  Exit Sub
+
+        Else
+            ' TODO : Actually we would have to check if the CharIndex char is in the water or not....
+            Call Audio.PlayWave(SND_NAVEGANDO, .Pos.X, .Pos.Y)
+
+        End If
+
+    End With
+
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoPasosFx de TileEngine.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoPasosFx de TileEngine.bas")
+
 End Sub
 
 Sub MoveCharbyPos(ByVal CharIndex As Integer, ByVal nX As Integer, ByVal nY As Integer)
