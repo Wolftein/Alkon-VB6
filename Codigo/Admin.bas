@@ -164,8 +164,8 @@ On Error Resume Next
     
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Iniciando WorldSave", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
     
-    If Not FileExist(App.Path & "\WorldBackUp", vbDirectory) Then
-        Call MkDir(App.Path & "\WorldBackUp")
+    If Not FileExist(ServerConfiguration.ResourcesPaths.WorldBackup, vbDirectory) Then
+        Call MkDir(ServerConfiguration.ResourcesPaths.WorldBackup)
     End If
     
     #If SeguridadAlkon Then
@@ -188,7 +188,7 @@ On Error Resume Next
         'DoEvents
         
         If MapInfo(loopX).BackUp = 1 Then
-            Call GrabarMapa(loopX, App.Path & "\WorldBackUp\Mapa" & loopX)
+            Call GrabarMapa(loopX, ServerConfiguration.ResourcesPaths.WorldBackup & "Mapa" & loopX)
             FrmStat.ProgressBar1.value = FrmStat.ProgressBar1.value + 1
         End If
     
@@ -546,7 +546,7 @@ On Error GoTo ErrHandler
     Dim ArchN As Long
     Dim LoopC As Long
     
-    ArchivoBanIp = App.Path & "\Dat\BanIps.dat"
+    ArchivoBanIp = ServerConfiguration.ResourcesPaths.Dats & "BanIps.dat"
     
     ArchN = FreeFile()
     Open ArchivoBanIp For Output As #ArchN
@@ -577,7 +577,7 @@ On Error GoTo ErrHandler
     Dim Tmp As String
     Dim ArchivoBanIp As String
     
-    ArchivoBanIp = App.Path & "\Dat\BanIps.dat"
+    ArchivoBanIp = ServerConfiguration.ResourcesPaths.Dats & "BanIps.dat"
     
     Set BanIps = New Collection
     

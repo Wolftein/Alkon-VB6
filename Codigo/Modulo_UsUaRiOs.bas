@@ -1221,7 +1221,7 @@ On Error GoTo ErrHandler
     Dim Ban As String
     Dim BanDetailPath As String
     
-    BanDetailPath = App.Path & "\logs\" & "BanDetail.dat"
+    BanDetailPath = ServerConfiguration.ResourcesPaths.Logs & "BanDetail.dat"
     CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile) Then

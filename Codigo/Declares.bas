@@ -968,7 +968,7 @@ Private Type tTriggerSpell
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
     Loops As Byte       ' Overrides spell-Loops
-    Interval As Long    ' Overrides spell-interval
+    interval As Long    ' Overrides spell-interval
     MinHit As Integer   ' Overrides spell-MinHit
     MaxHit As Integer   ' Overrides spell-MaxHit
     
@@ -3136,9 +3136,17 @@ Public Type AccountSessionConfigType
     TokenSize As Byte
 End Type
 
+Public Type ResourcesPathsConfigType
+    Dats As String
+    Maps As String
+    Logs As String
+    WorldBackup As String
+End Type
+
 Public Type ServerConfigurationType
     ExternalTools As ExternalToolsConfiguration
     Session As AccountSessionConfigType
+    ResourcesPaths As ResourcesPathsConfigType
 End Type
 
 Public ServerConfiguration As ServerConfigurationType

@@ -1154,7 +1154,7 @@ With UserList(UserIndex)
     #End If
 
     N = FreeFile
-    Open App.Path & "\logs\numusers.log" For Output As N
+    Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output As N
     Print #N, NumUsers
     Close #N
     

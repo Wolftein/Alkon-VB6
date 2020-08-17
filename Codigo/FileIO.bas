@@ -37,13 +37,14 @@ Public Sub CargarSpawnList()
 '***************************************************
 On Error GoTo ErrHandler
   
-
+    Dim Path As String
+    Path = ServerConfiguration.ResourcesPaths.Dats
     Dim N As Integer, LoopC As Integer
-    N = Val(GetVar(App.Path & "\Dat\Invokar.dat", "INIT", "NumNPCs"))
+    N = Val(GetVar(Path & "Invokar.dat", "INIT", "NumNPCs"))
     ReDim Declaraciones.SpawnList(N) As tCriaturasEntrenador
     For LoopC = 1 To N
-        Declaraciones.SpawnList(LoopC).NpcIndex = Val(GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NI" & LoopC))
-        Declaraciones.SpawnList(LoopC).NpcName = GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NN" & LoopC)
+        Declaraciones.SpawnList(LoopC).NpcIndex = Val(GetVar(Path & "Invokar.dat", "LIST", "NI" & LoopC))
+        Declaraciones.SpawnList(LoopC).NpcName = GetVar(Path & "Invokar.dat", "LIST", "NN" & LoopC)
     Next LoopC
     
   
@@ -551,11 +552,11 @@ On Error GoTo ErrHandler
 
     Dim I As Integer
     
-    MaxLines = Val(GetVar(App.Path & "\Dat\Motd.ini", "INIT", "NumLines"))
+    MaxLines = Val(GetVar(ServerConfiguration.ResourcesPaths.Dats & "Motd.ini", "INIT", "NumLines"))
     
     ReDim MOTD(1 To MaxLines)
     For I = 1 To MaxLines
-        MOTD(I).texto = GetVar(App.Path & "\Dat\Motd.ini", "Motd", "Line" & I)
+        MOTD(I).texto = GetVar(ServerConfiguration.ResourcesPaths.Dats & "Motd.ini", "Motd", "Line" & I)
         MOTD(I).Formato = vbNullString
     Next I
 
@@ -610,7 +611,7 @@ On Error GoTo ErrHandler
     On Error Resume Next
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\BackUps.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "BackUps.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time
     Close #nfile
   
@@ -2016,21 +2017,20 @@ Sub CargarBackUp()
         frmCargando.cargar.max = NumMaps
         frmCargando.cargar.value = 0
         
-        MapPath = GetVar(DatPath & "Map.dat", "INIT", "MapPath")
-        
+        MapPath = ServerConfiguration.ResourcesPaths.Maps
         
         ReDim MapData(1 To NumMaps, XMinMapSize To XMaxMapSize, YMinMapSize To YMaxMapSize) As MapBlock
         ReDim MapInfo(1 To NumMaps) As MapInfo
         
         For Map = 1 To NumMaps
-            If Val(GetVar(App.Path & MapPath & "Mapa" & Map & ".Dat", "Mapa" & Map, "BackUp")) <> 0 Then
-                tFileName = App.Path & "\WorldBackUp\Mapa" & Map
+            If Val(GetVar(MapPath & "Mapa" & Map & ".Dat", "Mapa" & Map, "BackUp")) <> 0 Then
+                tFileName = ServerConfiguration.ResourcesPaths.WorldBackup & "\Mapa" & Map
                 
                 If Not FileExist(tFileName & ".*") Then 'Miramos que exista al menos uno de los 3 archivos, sino lo cargamos de la carpeta de los mapas
-                    tFileName = App.Path & MapPath & "Mapa" & Map
+                    tFileName = MapPath & "Mapa" & Map
                 End If
             Else
-                tFileName = App.Path & MapPath & "Mapa" & Map
+                tFileName = MapPath & "Mapa" & Map
             End If
             
             Call CargarMapa(Map, tFileName)
@@ -2068,7 +2068,7 @@ Sub LoadMapData()
         frmCargando.cargar.max = NumMaps
         frmCargando.cargar.value = 0
         
-        MapPath = GetVar(DatPath & "Map.dat", "INIT", "MapPath")
+        MapPath = ServerConfiguration.ResourcesPaths.Maps
         
         
         ReDim MapData(1 To NumMaps, XMinMapSize To XMaxMapSize, YMinMapSize To YMaxMapSize) As MapBlock
@@ -2076,7 +2076,7 @@ Sub LoadMapData()
           
         For Map = 1 To NumMaps
             
-            tFileName = App.Path & MapPath & "Mapa" & Map
+            tFileName = MapPath & "Mapa" & Map
             Call CargarMapa(Map, tFileName)
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
@@ -2521,7 +2521,8 @@ Sub LoadSini()
 '***************************************************
 On Error GoTo ErrHandler
   
-
+    IniPath = App.Path & "\"
+    
     Dim Temporal As Long
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando info de inicio del server."
@@ -2594,11 +2595,31 @@ On Error GoTo ErrHandler
         ReDim UserList(1 To MaxUsers) As User
     End If
     
-    '&&&&&&&&&&&&&&&&&&&&& BALANCE &&&&&&&&&&&&&&&&&&&&&&&
-    'Se agregó en LoadBalance y en el Balance.dat
-    'PorcentajeRecuperoMana = val(GetVar(IniPath & "Server.ini", "BALANCE", "PorcentajeRecuperoMana"))
+    With ServerConfiguration
+    ' %%%%%%%%%%%%%%%% REMOTE SERVERS %%%%%%%%%%%%%%%%
+        .ExternalTools.StateServer.Enabled = Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerEnabled"))
+        .ExternalTools.StateServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerListenPort"))
+        .ExternalTools.StateServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerExeFullPath"))
+        
+        ' %%%%%%%%%%%%%%%% SESSIONS %%%%%%%%%%%%%%%%
+        .Session.Lifetime = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "Lifetime"))
+        .Session.MaxQuantity = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "MaxQuantity"))
+        .Session.TokenSize = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "TokenSize"))
+        
+        ' %%%%%%%%%%%%%%%% RESOURCES PATHS %%%%%%%%%%%%%%%%
+        .ResourcesPaths.Dats = CStr(GetVar(IniPath & "Server.ini", "RECURSOS", "Dats"))
+        .ResourcesPaths.Maps = CStr(GetVar(IniPath & "Server.ini", "RECURSOS", "Maps"))
+        .ResourcesPaths.WorldBackup = CStr(GetVar(IniPath & "Server.ini", "RECURSOS", "WorldBackup"))
+        .ResourcesPaths.Logs = CStr(GetVar(IniPath & "Server.ini", "RECURSOS", "Logs"))
+    End With
     
-    ''&&&&&&&&&&&&&&&&&&&&& FIN BALANCE &&&&&&&&&&&&&&&&&&&&&&&
+    
+    If Not AreResourcesPathsSet Then
+        'cannot load next data
+        Exit Sub
+    End If
+    
+    DatPath = ServerConfiguration.ResourcesPaths.Dats
     
     Ullathorpe.Map = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "Mapa")
     Ullathorpe.X = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "X")
@@ -2650,21 +2671,6 @@ On Error GoTo ErrHandler
     Set ConsultaPopular = New ConsultasPopulares
     Call ConsultaPopular.LoadData
     
-    With ServerConfiguration
-    ' %%%%%%%%%%%%%%%% REMOTE SERVERS %%%%%%%%%%%%%%%%
-        .ExternalTools.StateServer.Enabled = Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerEnabled"))
-        .ExternalTools.StateServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerListenPort"))
-        .ExternalTools.StateServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerExeFullPath"))
-        
-        ' %%%%%%%%%%%%%%%% SESSIONS %%%%%%%%%%%%%%%%
-        .Session.Lifetime = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "Lifetime"))
-        .Session.MaxQuantity = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "MaxQuantity"))
-        .Session.TokenSize = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "TokenSize"))
-    End With
-    
-        
-    
-
 #If SeguridadAlkon Then
     Encriptacion.StringValidacion = Encriptacion.ArmarStringValidacion
 #End If
@@ -2681,6 +2687,18 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadSini de FileIO.bas")
+End Sub
+
+
+Sub InitResourcesPaths()
+On Error GoTo ErrHandler
+
+  frmResources.Show
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitResourcesPaths de FileIO.bas")
 End Sub
 
 Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, ByVal value As String)
@@ -3579,3 +3597,26 @@ ErrHandler:
     MsgBox "error cargando profesion " & index & ": " & Err.Number & ": " & Err.Description
 End Sub
 
+Public Function AreResourcesPathsSet() As Boolean
+    With ServerConfiguration.ResourcesPaths
+        If Not FileExist(.Dats, vbDirectory) Or Trim(.Dats) = "" Then
+            AreResourcesPathsSet = False
+            Exit Function
+        End If
+         If Not FileExist(.Maps, vbDirectory) Or Trim(.Maps) = "" Then
+            AreResourcesPathsSet = False
+            Exit Function
+        End If
+        If Not FileExist(.Logs, vbDirectory) Or Trim(.Logs) = "" Then
+            AreResourcesPathsSet = False
+            Exit Function
+        End If
+        If Not FileExist(.WorldBackup, vbDirectory) Or Trim(.WorldBackup) = "" Then
+            AreResourcesPathsSet = False
+            Exit Function
+        End If
+    End With
+        
+    AreResourcesPathsSet = True
+    Exit Function
+End Function

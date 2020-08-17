@@ -197,7 +197,7 @@ On Error GoTo ErrHandler
     Dim i As Long
     Dim j As Long
     
-    Open App.Path & "\logs\frags.txt" For Output As handle
+    Open ServerConfiguration.ResourcesPaths.Logs & "frags.txt" For Output As handle
     
     'Save lvl vs lvl frag matrix for each class - we use GNU Octave's ASCII file format
     
@@ -506,7 +506,7 @@ On Error GoTo ErrHandler
     'Dump Chat statistics
     handle = FreeFile()
     
-    Open App.Path & "\logs\huffman.log" For Output As handle
+    Open ServerConfiguration.ResourcesPaths.Logs & "huffman.log" For Output As handle
     
     Dim Total As Currency
     

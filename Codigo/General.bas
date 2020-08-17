@@ -260,6 +260,15 @@ On Error Resume Next
     ' Initialize the Rnd seed
     Call Randomize
     
+     ' Server.ini & Apuestas.dat
+    frmCargando.Label1(2).Caption = "Cargando Server.ini"
+    Call LoadSini
+    
+    If Not AreResourcesPathsSet Then
+        Call InitResourcesPaths
+        Exit Sub
+    End If
+    
     Call LoadMotd
     Call BanIpCargar
     
@@ -293,10 +302,6 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Iniciando Arrays..."
     Call LoadArrays
     
-    ' Server.ini & Apuestas.dat
-    frmCargando.Label1(2).Caption = "Cargando Server.ini"
-    Call LoadSini
-        
     ' Gameserver intervals
     Call LoadIntervals
     
@@ -476,8 +481,6 @@ On Error Resume Next
     Minutos = Format(Now, "Short Time")
     
     ' Paths
-    IniPath = App.Path & "\"
-    DatPath = App.Path & "\Dat\"
     CharPath = App.Path & "\Charfile\"
     
     ' Skills by level
@@ -840,8 +843,6 @@ On Error Resume Next
         .Y = 65
     End With
 
-    MaxUsers = 0
-
     ' Initialize classes
     Protocol.InitAuxiliarBuffer
 #If SeguridadAlkon Then
@@ -1000,7 +1001,7 @@ On Error GoTo ErrHandler
   
     Dim N As Integer
     N = FreeFile
-    Open App.Path & "\logs\Main.log" For Append Shared As #N
+    Open ServerConfiguration.ResourcesPaths.Logs & "Main.log" For Append Shared As #N
     Print #N, Date & " " & Time & " server iniciado " & App.Major & "."; App.Minor & "." & App.Revision
     Close #N
 
@@ -1122,7 +1123,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\EjercitoReal.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "EjercitoReal.log" For Append Shared As #nfile
     Print #nfile, desc
     Close #nfile
     
@@ -1143,7 +1144,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\EjercitoCaos.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "EjercitoCaos.log" For Append Shared As #nfile
     Print #nfile, desc
     Close #nfile
 
@@ -1164,7 +1165,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & index & ".log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
@@ -1193,7 +1194,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\Stats.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "Stats.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 
@@ -1214,7 +1215,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\erroresDB.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "erroresDB.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc & "; Sql: " & Sql
     Close #nfile
 
@@ -1235,7 +1236,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile(1) ' obtenemos un canal
-    Open App.Path & "\logs\haciendo.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "haciendo.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 
@@ -1257,7 +1258,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\clanes.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "clanes.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
@@ -1279,7 +1280,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\IP.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "IP.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
@@ -1301,7 +1302,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\desarrollo" & Month(Date) & Year(Date) & ".log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "desarrollo" & Month(Date) & Year(Date) & ".log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
@@ -1324,7 +1325,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     'Guardamos todo en el mismo lugar. Pablo (ToxicWaste) 18/05/07
-    Open App.Path & "\logs\" & Nombre & ".log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & Nombre & ".log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
@@ -1346,7 +1347,7 @@ On Error GoTo ErrHandler
     
     nfile = FreeFile ' obtenemos un canal
     
-    Open App.Path & "\logs\asesinatos.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "asesinatos.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
@@ -1368,7 +1369,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     
-    Open App.Path & "\logs\propiedades.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "propiedades.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
     Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
@@ -1390,7 +1391,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\HackAttemps.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "HackAttemps.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
     Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
@@ -1413,7 +1414,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\CH.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "CH.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
@@ -1435,7 +1436,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\CriticalHackAttemps.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "CriticalHackAttemps.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
     Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
@@ -1458,7 +1459,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\AntiCheat.log" For Append Shared As #nfile
+    Open ServerConfiguration.ResourcesPaths.Logs & "AntiCheat.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, ""
     Close #nfile
@@ -1556,7 +1557,7 @@ On Error Resume Next
     'Log it
     Dim N As Integer
     N = FreeFile
-    Open App.Path & "\logs\Main.log" For Append Shared As #N
+    Open ServerConfiguration.ResourcesPaths.Logs & "Main.log" For Append Shared As #N
     Print #N, Date & " " & Time & " servidor reiniciado."
     Close #N
     

@@ -474,7 +474,7 @@ On Error GoTo ErrHandler
     
     'Dejamos en 0 el contador de numusers.log
     N = FreeFile
-    Open App.Path & "\logs\numusers.log" For Output As N
+    Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output As N
     Print #N, 0
     Close #N
     
@@ -531,14 +531,17 @@ On Error Resume Next
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Reiniciando."
     
+    Dim LogPath As String
+    
+    LogPath = ServerConfiguration.ResourcesPaths.Logs
     FrmStat.Show
     
-    If FileExist(App.Path & "\logs\errores.log", vbNormal) Then Kill App.Path & "\logs\errores.log"
-    If FileExist(App.Path & "\logs\connect.log", vbNormal) Then Kill App.Path & "\logs\Connect.log"
-    If FileExist(App.Path & "\logs\HackAttemps.log", vbNormal) Then Kill App.Path & "\logs\HackAttemps.log"
-    If FileExist(App.Path & "\logs\Asesinatos.log", vbNormal) Then Kill App.Path & "\logs\Asesinatos.log"
-    If FileExist(App.Path & "\logs\Resurrecciones.log", vbNormal) Then Kill App.Path & "\logs\Resurrecciones.log"
-    If FileExist(App.Path & "\logs\Teleports.Log", vbNormal) Then Kill App.Path & "\logs\Teleports.Log"
+    If FileExist(LogPath & "errores.log", vbNormal) Then Kill LogPath & "errores.log"
+    If FileExist(LogPath & "connect.log", vbNormal) Then Kill LogPath & "Connect.log"
+    If FileExist(LogPath & "HackAttemps.log", vbNormal) Then Kill LogPath & "HackAttemps.log"
+    If FileExist(LogPath & "Asesinatos.log", vbNormal) Then Kill LogPath & "Asesinatos.log"
+    If FileExist(LogPath & "Resurrecciones.log", vbNormal) Then Kill LogPath & "Resurrecciones.log"
+    If FileExist(LogPath & "Teleports.Log", vbNormal) Then Kill LogPath & "Teleports.Log"
 
     'WOLFTEIN
     'Call apiclosesocket(SockListen)
@@ -708,7 +711,7 @@ On Error GoTo ErrHandler
     sENtrada = InputBox("Escribe ""estoy DE acuerdo"" entre comillas y con distinción de mayúsculas minúsculas para desbanear a todos los personajes.", "UnBan", "hola")
     If sENtrada = "estoy DE acuerdo" Then
     
-        Fn = App.Path & "\logs\GenteBanned.log"
+        Fn = ServerConfiguration.ResourcesPaths.Logs & "GenteBanned.log"
         
         If FileExist(Fn, vbNormal) Then
             N = FreeFile

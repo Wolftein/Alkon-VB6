@@ -80,7 +80,7 @@ On Error GoTo ErrHandler
     Dim Temps As String
     Dim MAPFILE As String
     
-    MAPFILE = App.Path & MapPath & "MAPA"
+    MAPFILE = ServerConfiguration.ResourcesPaths.Maps & "MAPA"
     
     'Usage of Val() prevents errors when dats are corrputed or incomplete. All invalid values are assumed to be zero.
     

@@ -650,7 +650,7 @@ Call modSession.RemoveExpiredSessions
 '<<<<<-------- Log the number of users online ------>>>
 Dim N As Integer
 N = FreeFile()
-Open App.Path & "\logs\numusers.log" For Output Shared As N
+Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output Shared As N
 Print #N, NumUsers
 Close #N
 '<<<<<-------- Log the number of users online ------>>>
@@ -695,7 +695,7 @@ On Error GoTo ErrHandler
         
         'Dejamos en 0 el contador de numusers.log
         N = FreeFile
-        Open App.Path & "\logs\numusers.log" For Output As N
+        Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output As N
         Print #N, 0
         Close #N
         
@@ -855,7 +855,7 @@ Next
 'Log
 Dim N As Integer
 N = FreeFile
-Open App.Path & "\logs\Main.log" For Append Shared As #N
+Open ServerConfiguration.ResourcesPaths.Logs & "Main.log" For Append Shared As #N
 Print #N, Date & " " & Time & " server cerrado."
 Close #N
 
@@ -1043,14 +1043,15 @@ End Sub
 Private Sub KillLog_Timer()
 On Error Resume Next
 On Error GoTo ErrHandler
-  
-If FileExist(App.Path & "\logs\connect.log", vbNormal) Then Kill App.Path & "\logs\connect.log"
-If FileExist(App.Path & "\logs\haciendo.log", vbNormal) Then Kill App.Path & "\logs\haciendo.log"
-If FileExist(App.Path & "\logs\stats.log", vbNormal) Then Kill App.Path & "\logs\stats.log"
-If FileExist(App.Path & "\logs\Asesinatos.log", vbNormal) Then Kill App.Path & "\logs\Asesinatos.log"
-If FileExist(App.Path & "\logs\HackAttemps.log", vbNormal) Then Kill App.Path & "\logs\HackAttemps.log"
-If Not FileExist(App.Path & "\logs\nokillwsapi.txt") Then
-    If FileExist(App.Path & "\logs\wsapi.log", vbNormal) Then Kill App.Path & "\logs\wsapi.log"
+  Dim LogPath As String
+  LogPath = ServerConfiguration.ResourcesPaths.Logs
+If FileExist(LogPath & "connect.log", vbNormal) Then Kill LogPath & "connect.log"
+If FileExist(LogPath & "haciendo.log", vbNormal) Then Kill LogPath & "haciendo.log"
+If FileExist(LogPath & "stats.log", vbNormal) Then Kill LogPath & "stats.log"
+If FileExist(LogPath & "Asesinatos.log", vbNormal) Then Kill LogPath & "Asesinatos.log"
+If FileExist(LogPath & "HackAttemps.log", vbNormal) Then Kill LogPath & "HackAttemps.log"
+If Not FileExist(LogPath & "nokillwsapi.txt") Then
+    If FileExist(LogPath & "wsapi.log", vbNormal) Then Kill LogPath & "wsapi.log"
 End If
 
   
