@@ -13849,8 +13849,7 @@ Public Sub HandlePing(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
 
-        Call WritePong(UserIndex)
-        Call FlushBuffer(UserIndex)
+        Call WritePong(UserIndex, Reader.ReadInt32())
         
   Exit Sub
   
@@ -16835,7 +16834,7 @@ End Sub
 ' @param    UserIndex User to which the message is intended.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WritePong(ByVal UserIndex As Integer)
+Public Sub WritePong(ByVal UserIndex As Integer, ByVal Tick As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -16843,8 +16842,11 @@ Public Sub WritePong(ByVal UserIndex As Integer)
 '***************************************************
 
     Call Writer.WriteInt8(ServerPacketID.Pong)
+    Call Writer.WriteInt32(Tick)
        
     Call SendData(ToUser, UserIndex, vbNullString)
+    
+    Call FlushBuffer(UserIndex)
     
 End Sub
 
