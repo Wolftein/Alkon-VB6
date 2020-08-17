@@ -317,16 +317,15 @@ On Error GoTo ErrHandler
           
     ' NIGHTW TODO END: Sessions
 
-    
-    ' Send char List
-    Call SendCharList(UserIndex, AccountSessionId, AccountId)
-    
-    
     ' Generate a new ServerCode and send it to the client
     Call modSession.SetAccountDataToSession(AccountSessionId, AccountId, AccountName)
     Call modSession.RegenerateSessionServerCode(AccountSessionId)
     Call modSession.RecreateToken(AccountSessionId)
     Call WriteSendSessionToken(UserIndex, AccountSessionId)
+    
+    ' Send char List
+    Call SendCharList(UserIndex, AccountSessionId, AccountId)
+    
     
     connect = True
     
