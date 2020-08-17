@@ -514,10 +514,8 @@ On Error GoTo ErrHandler
     End If
     
     With Npclist(NpcIndex)
-        Danio = DanioBase - .Stats.def
-        
-        If Danio < 0 Then Danio = 0
-        
+        Danio = Max(1, DanioBase - .Stats.def)
+                
         Call WriteMultiMessage(UserIndex, eMessages.UserHitNPC, Danio)
         Call CalcularDarExp(UserIndex, NpcIndex, Danio)
         .Stats.MinHp = .Stats.MinHp - Danio
@@ -732,8 +730,7 @@ On Error GoTo ErrHandler
         End Select
         
         ' Daño final
-        Daño = Daño - HeadDefense - BodyDefense - BoatDefense
-        If Daño < 1 Then Daño = 1
+        Daño = Max(1, Daño - HeadDefense - BodyDefense - BoatDefense)
         
         Call WriteMultiMessage(UserIndex, eMessages.NPCHitUser, Lugar, Daño)
         
@@ -1570,9 +1567,8 @@ On Error GoTo ErrHandler
                 
         End Select
         
-        Danio = Danio + WeaponBoost - HeadDefense - BodyDefense - BoatDefense
-        If Danio < 0 Then Danio = 1
-        
+        Danio = Max(1, Danio + WeaponBoost - HeadDefense - BodyDefense - BoatDefense)
+              
         Call WriteMultiMessage(AtacanteIndex, eMessages.UserHittedUser, UserList(VictimaIndex).Char.CharIndex, Lugar, Danio)
         Call WriteMultiMessage(VictimaIndex, eMessages.UserHittedByUser, .Char.CharIndex, Lugar, Danio)
         
@@ -2834,7 +2830,7 @@ On Error GoTo ErrHandler
             With UserList(VictimUserIndex)
                 If head = 0 Then
                     If .Invent.EscudoEqpObjIndex > 0 Then
-                        Damage = Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu
+                        Damage = Max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
                     End If
                 End If
                 .Stats.MinHp = .Stats.MinHp - Damage

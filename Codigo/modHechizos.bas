@@ -188,7 +188,7 @@ On Error GoTo ErrHandler
                                     daño = daño - RandomNumber(ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                                 End If
                                 
-                                If daño < 0 Then daño = 0
+                                daño = Max(1, daño)
                             
                                 UserList(UI).Stats.MinHp = UserList(UI).Stats.MinHp - daño
                                 
@@ -319,8 +319,8 @@ On Error GoTo ErrHandler
                             daño = daño - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                         End If
                         
-                        If daño < 0 Then daño = 0
-                    
+                        daño = Max(1, daño)
+                                            
                         UserList(UserTarget(I)).Stats.MinHp = UserList(UserTarget(I)).Stats.MinHp - daño
                         
                         If UserList(UserTarget(I)).Stats.MinHp < 0 Then UserList(UserTarget(I)).Stats.MinHp = 0
@@ -425,7 +425,7 @@ On Error GoTo ErrHandler
                     daño = daño - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                 End If
                 
-                If daño < 0 Then daño = 0
+                daño = Max(1, daño)
             
                 .Stats.MinHp = .Stats.MinHp - daño
                 
@@ -2312,9 +2312,8 @@ With Npclist(NpcIndex)
         End If
         
         'Quizas tenga defenza magica el NPC. Pablo (ToxicWaste)
-        Damage = Damage - .Stats.defM
-        If Damage < 0 Then Damage = 0
-        
+        Damage = Max(1, Damage - .Stats.defM)
+            
         .Stats.MinHp = .Stats.MinHp - Damage
         Call WriteConsoleMsg(UserIndex, "¡Le has quitado " & Damage & " puntos de vida a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Call CalcularDarExp(UserIndex, NpcIndex, Damage)
@@ -2777,7 +2776,7 @@ With UserList(TargetIndex)
             Damage = Damage - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
         End If
         
-        If Damage < 0 Then Damage = 0
+        Damage = Max(1, Damage)
         
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         

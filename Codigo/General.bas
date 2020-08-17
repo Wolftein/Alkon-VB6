@@ -1670,24 +1670,25 @@ ErrHandler:
 End Sub
 
 Public Sub EfectoFrio(ByVal UserIndex As Integer)
-'***************************************************
-'Autor: Unkonwn
-'Last Modification: 23/11/2009
-'If user is naked and it's in a cold map, take health points from him
-'23/11/2009: ZaMa - Optimizacion de codigo.
-'***************************************************
-On Error GoTo ErrHandler
+
+    '***************************************************
+    'Autor: Unkonwn
+    'Last Modification: 23/11/2009
+    'If user is naked and it's in a cold map, take health points from him
+    '23/11/2009: ZaMa - Optimizacion de codigo.
+    '***************************************************
+    On Error GoTo ErrHandler
   
-    Dim modifi As Integer
-    
     With UserList(UserIndex)
+
         If .Counters.Frio < IntervaloFrio Then
             .Counters.Frio = .Counters.Frio + 1
         Else
+
             If MapInfo(.Pos.Map).Terreno = eTerrainZone.terrain_nieve Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Estás muriendo de frío, abrigate o morirás!!", FontTypeNames.FONTTYPE_INFO)
-                 modifi = MinimoInt(Porcentaje(.Stats.MaxHp, 5), 15)
-                .Stats.MinHp = .Stats.MinHp - modifi
+       
+                .Stats.MinHp = .Stats.MinHp - MinimoInt(Porcentaje(.Stats.MaxHp, 5), 15)
                 
                 If .Stats.MinHp < 1 Then
                     Call WriteConsoleMsg(UserIndex, "¡¡Has muerto de frío!!", FontTypeNames.FONTTYPE_INFO)
@@ -1697,19 +1698,22 @@ On Error GoTo ErrHandler
                 
                 Call WriteUpdateHP(UserIndex)
             Else
-                modifi = Porcentaje(.Stats.MaxSta, 5)
-                Call QuitarSta(UserIndex, modifi)
+             
+                Call QuitarSta(UserIndex, Porcentaje(.Stats.MaxSta, 5))
                 Call WriteUpdateSta(UserIndex)
             End If
             
             .Counters.Frio = 0
+
         End If
+
     End With
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoFrio de General.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoFrio de General.bas")
+
 End Sub
 
 Public Sub EfectoLava(ByVal UserIndex As Integer)
@@ -2165,35 +2169,35 @@ ErrHandler:
 End Sub
 
 Public Sub EfectoVeneno(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
 
-    Dim N As Integer
+    '***************************************************
+    'Author: Unknown
+    'Last Modification: -
+    '
+    '***************************************************
+    On Error GoTo ErrHandler
     
     With UserList(UserIndex)
-        If .Counters.Veneno < IntervaloVeneno Then
-          .Counters.Veneno = .Counters.Veneno + 1
-        Else
-          Call WriteConsoleMsg(UserIndex, "Estás envenenado, si no te curas morirás.", FontTypeNames.FONTTYPE_VENENO, _
-                               eMessageType.Combate)
-          .Counters.Veneno = 0
-          N = RandomNumber(1, 5)
-          .Stats.MinHp = .Stats.MinHp - N
-          If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
-          Call WriteUpdateHP(UserIndex)
-        End If
-    End With
 
+        If .Counters.Veneno < IntervaloVeneno Then
+            .Counters.Veneno = .Counters.Veneno + 1
+        Else
+            Call WriteConsoleMsg(UserIndex, "Estás envenenado, si no te curas morirás.", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
+            .Counters.Veneno = 0
+            .Stats.MinHp = .Stats.MinHp - RandomNumber(1, 5)
+
+            If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
+            Call WriteUpdateHP(UserIndex)
+
+        End If
+
+    End With
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoVeneno de General.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoVeneno de General.bas")
+
 End Sub
 
 Public Sub DuracionPociones(ByVal UserIndex As Integer)

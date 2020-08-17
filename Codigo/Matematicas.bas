@@ -29,6 +29,16 @@ Attribute VB_Name = "Matematicas"
 
 Option Explicit
 
+Public Function Max(ByVal First As Long, ByVal Second As Long) As Long
+
+    If First >= Second Then
+        Max = First
+    Else
+        Max = Second
+    End If
+
+End Function
+
 Public Function Porcentaje(ByVal Total As Long, ByVal Porc As Long) As Long
 '***************************************************
 'Author: Unknown

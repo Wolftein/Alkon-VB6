@@ -329,11 +329,8 @@ On Error GoTo ErrHandler
                     
                     If ReduceMagicDamage > Danio Then ReduceMagicDamage = Danio 'maximum magic reduction equal to damage
                     
-                    Danio = Danio - ReduceMagicDamage
-                    
-                    If Danio < 0 Then Danio = 0
-                    
-                    
+                    Danio = Max(1, Danio - ReduceMagicDamage)
+                
                     .Stats.MinHp = .Stats.MinHp - Danio
                     
                     Accion = "quitado"
