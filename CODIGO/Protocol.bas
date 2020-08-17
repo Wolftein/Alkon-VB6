@@ -4649,11 +4649,7 @@ Private Sub HandlePong()
 '
 '***************************************************
     
-    If Not HeartBeat Then
-        Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.Info)
-    End If
-    
-    pingTime = 0
+    currentPingTime = timeGetTime - Reader.ReadInt32()
 
 End Sub
 
@@ -12217,29 +12213,28 @@ End Sub
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WritePing(Optional ByVal tHeartBeat As Boolean = False)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 26/01/2007
-'Writes the "Ping" message to the outgoing data buffer
-'***************************************************
-    'Prevent the timer from being cut
-On Error GoTo ErrHandler
-  
-    If pingTime <> 0 Then Exit Sub
-    HeartBeat = tHeartBeat
-    Call Writer.WriteInt8(ClientPacketID.Ping)
+Public Sub WritePing()
+
+    '***************************************************
+    'Author: Juan Martín Sotuyo Dodero (Maraxus)
+    'Last Modification: 26/01/2007
+    'Writes the "Ping" message to the outgoing data buffer
+    '***************************************************
     
-    ' Avoid computing errors due to frame rate
-    Call FlushBuffer
+    'Prevent the timer from being cut
+    On Error GoTo ErrHandler
+  
+    Call Writer.WriteInt8(ClientPacketID.Ping)
+    Call Writer.WriteInt32(timeGetTime)
+    
+    FlushBuffer
     AuroraIO.Poll 100
     
-    pingTime = GetTickCount
-  
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePing de Protocol.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePing de Protocol.bas")
+
 End Sub
 
 ''

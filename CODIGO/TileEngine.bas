@@ -1264,18 +1264,18 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
             End If
         End If
                     
-        Dim source As wGL_Rectangle, destination As wGL_Rectangle
+        Dim Source As wGL_Rectangle, Destination As wGL_Rectangle
     
-        source.X1 = .S0
-        source.Y1 = .T0
-        source.X2 = .S1
-        source.Y2 = .T1
-        destination.X1 = X
-        destination.Y1 = Y
-        destination.X2 = X + .pixelWidth
-        destination.Y2 = Y + .pixelHeight
+        Source.X1 = .S0
+        Source.Y1 = .T0
+        Source.X2 = .S1
+        Source.Y2 = .T1
+        Destination.X1 = X
+        Destination.Y1 = Y
+        Destination.X2 = X + .pixelWidth
+        Destination.Y2 = Y + .pixelHeight
         
-        Call Draw(destination, source, Z, Angle, color, .fileNum, Alpha)
+        Call Draw(Destination, Source, Z, Angle, color, .fileNum, Alpha)
  
     End With
 
@@ -1295,18 +1295,18 @@ Sub DrawGrhIndex(ByVal grhIndex As Integer, ByVal X As Integer, ByVal Y As Integ
             End If
         End If
                     
-        Dim source As wGL_Rectangle, destination As wGL_Rectangle
+        Dim Source As wGL_Rectangle, Destination As wGL_Rectangle
     
-        source.X1 = .S0
-        source.Y1 = .T0
-        source.X2 = .S1
-        source.Y2 = .T1
-        destination.X1 = X
-        destination.Y1 = Y
-        destination.X2 = X + .pixelWidth
-        destination.Y2 = Y + .pixelHeight
+        Source.X1 = .S0
+        Source.Y1 = .T0
+        Source.X2 = .S1
+        Source.Y2 = .T1
+        Destination.X1 = X
+        Destination.Y1 = Y
+        Destination.X2 = X + .pixelWidth
+        Destination.Y2 = Y + .pixelHeight
         
-        Call Draw(destination, source, Z, Angle, color, .fileNum, False)
+        Call Draw(Destination, Source, Z, Angle, color, .fileNum, False)
  
     End With
   
@@ -1559,83 +1559,108 @@ ErrHandler:
 End Sub
 
 Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
-'***************************************************
-'Author: Arron Perkins
-'Last Modification: 08/14/07
-'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
-'Updates the game's model and renders everything.
-'***************************************************
+
+    '***************************************************
+    'Author: Arron Perkins
+    'Last Modification: 08/14/07
+    'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
+    'Updates the game's model and renders everything.
+    '***************************************************
 
     Static OffsetCounterX As Single
     Static OffsetCounterY As Single
 
     If EngineRun Then
+
         If UserMoving Then
+
             '****** Move screen Left and Right if needed ******
             If AddtoUserPos.X <> 0 Then
                 OffsetCounterX = OffsetCounterX - ScrollPixelsPerFrameX * AddtoUserPos.X * timerTicksPerFrame
+
                 If Abs(OffsetCounterX) >= Abs(TilePixelWidth * AddtoUserPos.X) Then
                     OffsetCounterX = 0
                     AddtoUserPos.X = 0
                     UserMoving = False
                 End If
+
             End If
             
             '****** Move screen Up and Down if needed ******
             If AddtoUserPos.Y <> 0 Then
                 OffsetCounterY = OffsetCounterY - ScrollPixelsPerFrameY * AddtoUserPos.Y * timerTicksPerFrame
+
                 If Abs(OffsetCounterY) >= Abs(TilePixelHeight * AddtoUserPos.Y) Then
                     OffsetCounterY = 0
                     AddtoUserPos.Y = 0
                     UserMoving = False
                 End If
+
             End If
+
         End If
         
         'Update mouse position within view area
         Call ConvertCPtoTP(MouseViewX, MouseViewY, MouseTileX, MouseTileY)
 
-                        '****** Update screen ******
+        '****** Update screen ******
         
-                    Call wGL_Graphic.Use_Device(&H0)
-                    Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
+        Call wGL_Graphic.Use_Device(&H0)
+        Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
 
-                    If (UserEstado = 1) Then
-                        g_Post_Effect_Uniform.Effect.X = 1
-                    Else
-                        g_Post_Effect_Uniform.Effect.X = 0
-                    End If
+        If (UserEstado = 1) Then
+            g_Post_Effect_Uniform.Effect.X = 1
+        Else
+            g_Post_Effect_Uniform.Effect.X = 0
 
+        End If
                     
-                    Call wGL_Graphic.Use_Uniform(&H0, False, g_Post_Effect_Uniform, 1)
+        Call wGL_Graphic.Use_Uniform(&H0, False, g_Post_Effect_Uniform, 1)
     
-                    Dim destination As wGL_Rectangle, source As wGL_Rectangle
-                    destination.X1 = 0#: destination.X2 = frmMain.picMain.ScaleWidth: destination.Y1 = 0#: destination.Y2 = frmMain.picMain.ScaleHeight
-                    source.X1 = 0#: source.X2 = 1#: source.Y1 = 0#: source.Y2 = 1#
-                    Call wGL_Graphic_Renderer.Draw(destination, source, 0#, 0#, -1, g_Post_Effect_Material, g_Post_Effect_Technique)
+        Dim Destination As wGL_Rectangle, Source As wGL_Rectangle
+        Destination.X1 = 0#
+        Destination.X2 = frmMain.picMain.ScaleWidth
+        Destination.Y1 = 0#
+        Destination.Y2 = frmMain.picMain.ScaleHeight
+        Source.X1 = 0#
+        Source.X2 = 1#
+        Source.Y1 = 0#
+        Source.Y2 = 1#
+        Call wGL_Graphic_Renderer.Draw(Destination, Source, 0#, 0#, -1, g_Post_Effect_Material, g_Post_Effect_Technique)
                         
-                    Call wGL_Graphic_Renderer.Flush
+        Call wGL_Graphic_Renderer.Flush
 
-                        '****** Update screen ******
-                    Call wGL_Graphic.Use_Device(g_Post_Effect_Device)
+        '****** Update screen ******
+        Call wGL_Graphic.Use_Device(g_Post_Effect_Device)
                     
-                    Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-                    Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
+        Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+        Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
        
-                    If (Not UserCiego) Then
-                        Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
-                    End If
+        If (Not UserCiego) Then
+            Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
+
+        End If
     
-                    Call Dialogos.Render
-            
-                    Call DialogosClanes.Draw(FuentesJuego.Guild)
-                    Call DibujarCartel
+        Call Dialogos.Render
+        Call DialogosClanes.Draw(FuentesJuego.Guild)
+        Call DibujarCartel
                     
-                    If (bRain And bLluvia(UserMap)) Then
-                        Call DrawRain
-                    End If
+        If (bRain And bLluvia(UserMap)) Then
+            Call DrawRain
+
+        End If
+                    
+        If ShowPerformanceData Then
+                    
+            DrawText frmMain.picMain.ScaleWidth, 0, 0#, "FPS: " & FramesPerSecCounter, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT Or FONT_ALIGNMENT_TOP, _
+                    FuentesJuego.Info
+                    
+            DrawText frmMain.picMain.ScaleWidth, FuentesJuego.Info.Tamanio * 2, 0#, "PING: " & currentPingTime, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT, _
+                    FuentesJuego.Info
+                    
+        End If
  
-                    Call wGL_Graphic_Renderer.Flush
+        Call wGL_Graphic_Renderer.Flush
 
         'Get timing info
         timerElapsedTime = GetElapsedTime()
@@ -2105,15 +2130,15 @@ Public Sub DrawRain()
     Animation = timerEngine / 1000#
     
     ' Temporally like everything else :P
-    Dim destination As wGL_Rectangle, source As wGL_Rectangle
-    destination.X1 = 0: destination.Y1 = 0: destination.X2 = frmMain.picMain.ScaleWidth: destination.Y2 = frmMain.picMain.ScaleHeight
-    source.X1 = 0#: source.Y1 = 1 + Animation: source.X2 = 1#: source.Y2 = Animation
+    Dim Destination As wGL_Rectangle, Source As wGL_Rectangle
+    Destination.X1 = 0: Destination.Y1 = 0: Destination.X2 = frmMain.picMain.ScaleWidth: Destination.Y2 = frmMain.picMain.ScaleHeight
+    Source.X1 = 0#: Source.Y1 = 1 + Animation: Source.X2 = 1#: Source.Y2 = Animation
 
-    Call wGL_Graphic_Renderer.Draw(destination, source, 0#, 0#, -1, g_Rain_Material, g_Technique_1)
+    Call wGL_Graphic_Renderer.Draw(Destination, Source, 0#, 0#, -1, g_Rain_Material, g_Technique_1)
     
 End Sub
 
-Public Sub Draw(ByRef destination As wGL_Rectangle, ByRef source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
+Public Sub Draw(ByRef Destination As wGL_Rectangle, ByRef Source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
  
     If (g_Material(Graphic) = 0) Then
         g_Material(Graphic) = wGL_Graphic_Renderer.Create_Material
@@ -2122,9 +2147,9 @@ Public Sub Draw(ByRef destination As wGL_Rectangle, ByRef source As wGL_Rectangl
     End If
     
     If (Alpha) Then
-        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_2)
+        Call wGL_Graphic_Renderer.Draw(Destination, Source, Depth, Angle, color, g_Material(Graphic), g_Technique_2)
     Else
-        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_1)
+        Call wGL_Graphic_Renderer.Draw(Destination, Source, Depth, Angle, color, g_Material(Graphic), g_Technique_1)
     End If
     
 End Sub

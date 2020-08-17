@@ -1217,6 +1217,7 @@ Public Sub StartGame()
     frmConnect.Visible = True
     
     'Inicialización de variables globales
+    ShowPerformanceData = False
     PrimeraVez = True
     prgRun = True
     pausa = False
@@ -1260,8 +1261,8 @@ Public Sub StartGame()
 
         'FPS Counter - mostramos las FPS
         If GetTickCount - lFrameTimer >= 1000 Then
-            frmMain.lblFPS.Caption = Mod_TileEngine.FPS
             
+            FramesPerSecCounter = FPS
             lFrameTimer = GetTickCount
             Mod_TileEngine.FPS = 0
         Else

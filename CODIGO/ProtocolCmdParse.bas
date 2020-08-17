@@ -1687,8 +1687,8 @@ On Error GoTo ErrHandler
             Case "/IGNORADO"
                 Call WriteIgnored
             
-            Case "/PING"
-                Call WritePing
+           
+   
                 
             Case "/SETINIVAR"
                 If CantidadArgumentos = 3 Then

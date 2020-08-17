@@ -40,7 +40,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   40
+      TabIndex        =   39
       Top             =   8445
       Width           =   420
    End
@@ -170,7 +170,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -211,7 +210,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -240,7 +238,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -269,7 +266,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -288,7 +284,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   4
       Left            =   135
-      TabIndex        =   39
+      TabIndex        =   38
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -298,7 +294,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -385,7 +380,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFF00&
       Height          =   225
       Left            =   9960
-      TabIndex        =   38
+      TabIndex        =   37
       Top             =   1440
       Width           =   555
    End
@@ -416,16 +411,6 @@ Begin VB.Form frmMain
       Top             =   3480
       Visible         =   0   'False
       Width           =   210
-   End
-   Begin VB.Label lblFPS 
-      BackStyle       =   0  'Transparent
-      Caption         =   "101"
-      ForeColor       =   &H00FFFFFF&
-      Height          =   180
-      Left            =   9720
-      TabIndex        =   37
-      Top             =   120
-      Width           =   555
    End
    Begin VB.Image imgPestania 
       Height          =   315
@@ -2403,12 +2388,11 @@ End Sub
 
 Private Sub Second_Timer()
     If Not DialogosClanes Is Nothing Then DialogosClanes.PassTimer
-    Static HeartBeatTime As Integer
-    
+  
     HeartBeatTime = HeartBeatTime + 1
     
     If HeartBeatTime >= 5 Then
-        Call WritePing(True)
+        Call WritePing
         HeartBeatTime = 0
     End If
 End Sub

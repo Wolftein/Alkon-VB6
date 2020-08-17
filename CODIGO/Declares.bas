@@ -855,8 +855,9 @@ Public UsingSkill As Integer
 
 Public MD5HushYo As String * 16
 
-Public pingTime As Long
-Public HeartBeat As Boolean
+Public currentPingTime As Long
+Public HeartBeatTime As Integer
+Public ShowPerformanceData As Boolean
 
 Public EsPartyLeader As Boolean
 
@@ -945,6 +946,7 @@ Public Declare Function mciSendString Lib "winmm" Alias "mciSendStringA" (ByVal 
                                                                     
 
 Public Declare Function GetTickCount Lib "kernel32" () As Long
+Public Declare Function timeGetTime Lib "winmm.dll" () As Long
 
 'para escribir y leer variables
 Public Declare Function WritePrivateProfileString Lib "kernel32" Alias "WritePrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpString As String, ByVal lpFileName As String) As Long

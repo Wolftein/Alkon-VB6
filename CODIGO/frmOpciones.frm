@@ -22,6 +22,7 @@ Begin VB.Form frmOpciones
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
+   Picture         =   "frmOpciones.frx":0152
    ScaleHeight     =   479
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   322
@@ -116,6 +117,12 @@ Begin VB.Form frmOpciones
       Max             =   100
       TickStyle       =   3
    End
+   Begin VB.Image imgChkShowPerformanceData 
+      Height          =   225
+      Left            =   3120
+      Top             =   600
+      Width           =   210
+   End
    Begin VB.Image imgChkDesactivarFragShooter 
       Height          =   225
       Left            =   450
@@ -172,8 +179,8 @@ Begin VB.Form frmOpciones
    End
    Begin VB.Image imgChkMusica 
       Height          =   225
-      Left            =   450
-      Top             =   1005
+      Left            =   480
+      Top             =   1080
       Width           =   210
    End
    Begin VB.Image imgTutorial 
@@ -352,6 +359,27 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkRequiredLvl_Click de frmOpciones.frm")
+End Sub
+
+Private Sub imgChkShowPerformanceData_Click()
+
+    On Error GoTo ErrHandler
+  
+    Call Audio.PlayWave(SND_CLICK)
+    
+    ShowPerformanceData = Not ShowPerformanceData
+    
+    If ShowPerformanceData Then
+        imgChkShowPerformanceData.Picture = picCheckBox
+    Else
+        Set imgChkShowPerformanceData.Picture = Nothing
+    End If
+
+    Exit Sub
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkShowPerformanceData_Click de frmOpciones.frm")
+
 End Sub
 
 Private Sub txtCantMensajes_Change()
