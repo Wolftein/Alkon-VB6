@@ -411,6 +411,21 @@ CREATE TABLE `user_bank` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `user_conditions`
+--
+
+DROP TABLE IF EXISTS `user_conditions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS `user_conditions` (
+  `ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `ID_USER` int(10) unsigned DEFAULT NULL,
+  `PERSISTED_AT` datetime NOT NULL,
+  `CONDITION_PAYLOAD` text NOT NULL,
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
 -- Table structure for table `user_conections`
 --
 
@@ -807,3 +822,4 @@ CREATE TABLE `user_stats` (
   PRIMARY KEY (`ID_USER`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
+

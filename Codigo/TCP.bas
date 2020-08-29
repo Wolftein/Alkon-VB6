@@ -1160,6 +1160,8 @@ With UserList(UserIndex)
     
     .InstanceId = GetTickCount()
     
+    Call SendDamageOverTimeLoad(.ID)
+    
     ConnectUser = True
     
 End With
@@ -1770,8 +1772,8 @@ With UserList(UserIndex)
         End If
     End If
     
-    ' Remove the DamageOverTime effect from the state server.
-    Call SendDamageOverTimeRemoveMessage(eTypeTarget.isUser, UserList(UserIndex).ID, UserList(UserIndex).InstanceId)
+    ' Send a message to the state server to persist all the DoT effects
+    Call modStateServer.SendDamageOverTimePersist(UserList(UserIndex).ID)
     
     .StringPacketBuffer = vbNullString
     

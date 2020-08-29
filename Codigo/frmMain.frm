@@ -1159,6 +1159,11 @@ sckProxySender.Close
 sckProxySender.Listen
 End Sub
 
+Private Sub sckStateServer_Close()
+    sckStateServer.Close
+    sckStateServer.Listen
+End Sub
+
 Private Sub securityTimer_Timer()
 
 On Error GoTo ErrHandler
@@ -1415,7 +1420,7 @@ Private Function ProcessMQSocketData(ByVal bytesTotal) As Boolean
     sckStateServer.GetData receivedData
     
     ' Insert the received data into the MQ Received buffer
-    Call modMQ.MQReceivedDataBuffer.WriteBlock(receivedData)
+    Call modProxyServer.MQReceivedDataBuffer.WriteBlock(receivedData)
 
     ' If the socket sent more than one message at the same time
     ' then read the list of received messages.
@@ -1426,7 +1431,7 @@ Private Function ProcessMQSocketData(ByVal bytesTotal) As Boolean
         
     Do
     
-        keepProcessing = modMQ.HandleMQReceiverMessage(modMQ.MQReceivedDataBuffer)
+        keepProcessing = modProxyServer.HandleMQReceiverMessage(modProxyServer.MQReceivedDataBuffer)
     
     Loop Until keepProcessing = False
 
@@ -1458,12 +1463,12 @@ On Error GoTo ErrHandler
     sckStateServer.GetData receivedData
     
     ' Insert the received data into the MQ Received buffer
-    Call modMQ.StateServerReceivedDataBuffer.WriteBlock(receivedData)
+    Call modStateServer.InboundByteQueue.WriteBlock(receivedData)
 
     Dim keepProcessing As Boolean: keepProcessing = False
         
     Do
-        keepProcessing = modMQ.HandleStateServerMessage(modMQ.StateServerReceivedDataBuffer)
+        keepProcessing = modStateServer.HandleStateServerMessage(modStateServer.InboundByteQueue)
     Loop Until keepProcessing = False
 
   
