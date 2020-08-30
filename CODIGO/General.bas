@@ -118,17 +118,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirLogs de General.bas")
 End Function
 
-Public Function PacketsLogDirectory() As String
-On Error GoTo ErrHandler
-  
-    PacketsLogDirectory = DirLogs & "PACKETS\"
-  
-    Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PacketsLogDirectory de General.bas")
-End Function
-
 
 Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long) As Long
     'Initialize randomizer
@@ -1173,11 +1162,6 @@ Sub Main()
     MD5HushYo = "0123456789AFSdef"  'We aren't using a real MD5
 #End If
 
-    If GuardandoPaquetes Then
-        SavingPackets = 1
-        ReDim SavedPackets(1 To 1) As tSavedPackets
-    End If
-    
     frmResolution.checked = Not GameConfig.Extras.bAskForResolutionChange
 
     'Init the protocol
@@ -1591,8 +1575,6 @@ On Error GoTo ErrHandler
                 UpToDate = True
             Case "/TEST" 'Use the test environment with the autoupdate.
                 TestEnvironment = True
-            Case "/GUARDANDOPAQUETES"
-                GuardandoPaquetes = True
         End Select
     Next I
     
@@ -2466,69 +2448,6 @@ On Error GoTo Err:
     
 Err:
     Debug.Print (Err.Description)
-End Sub
-
-Public Sub RemoveSavedPacket(ByVal slot As Integer)
-On Error GoTo ErrHandler
-  
-    Dim I As Integer
-
-    If slot = UBound(SavedPackets) Then
-        SavedPackets(slot).Data = vbNullString
-        Exit Sub
-    End If
-    For I = slot To UBound(SavedPackets) - 1
-        SavedPackets(I).Data = SavedPackets(I + 1).Data
-        SavedPackets(I).Time = SavedPackets(I + 1).Time
-    Next I
-    ReDim Preserve SavedPackets(1 To UBound(SavedPackets) - 1) As tSavedPackets
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveSavedPacket de General.bas")
-End Sub
-
-Public Sub LogPackets()
-On Error GoTo ErrHandler
-  
-    Dim I As Integer
-    Dim fileName As String
-    Dim oFile As Integer
-    
-    Dim packetsLogsPath As String
-    packetsLogsPath = PacketsLogDirectory()
-    
-    If Dir(DirLogs(), vbDirectory) = "" Then
-        Call MkDir(DirLogs())
-    End If
-    
-    If Dir(packetsLogsPath, vbDirectory) = "" Then
-        Call MkDir(packetsLogsPath)
-    End If
-    
-    Do
-        I = I + 1
-        fileName = packetsLogsPath & "\" & UserName & I & ".log"
-        If FileExist(fileName, vbArchive) Then fileName = vbNullString
-    Loop While fileName = vbNullString
-    
-    I = 0
-    oFile = FreeFile
-    
-    Open fileName For Output As #oFile
-        For I = 1 To UBound(SavedPackets)
-            If SavedPackets(I).Data <> vbNullString Then
-                Print #oFile, "Hora: " & SavedPackets(I).Time & " - Bytes: " & SavedPackets(I).Data
-            End If
-        Next I
-    Close #oFile
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogPackets de General.bas")
 End Sub
 
 Public Sub LogError(ByVal errStr As String)

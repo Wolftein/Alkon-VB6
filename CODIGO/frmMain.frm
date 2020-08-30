@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "Richtx32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
 Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
@@ -1260,7 +1260,7 @@ On Error GoTo ErrHandler
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdInfo.MouseIcon = picMouseIcon
+    cmdINFO.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -1790,14 +1790,9 @@ ErrHandler:
 End Sub
 
 Private Sub imgCerrar_Click()
-    If SavingPackets Then
+
 On Error GoTo ErrHandler
-  
-        If SavedPackets(1).Data <> vbNullString Then
-            Call LogPackets
-        End If
-        If GuardandoPaquetes = False Then SavingPackets = 0
-    End If
+
     prgRun = False
   
   Exit Sub
@@ -2298,23 +2293,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecTxt_MouseMove de frmMain.frm")
-End Sub
-
-Private Sub CheckSavedPackets_Timer()
-    If SavingPackets Then
-On Error GoTo ErrHandler
-  
-        If SavedPackets(1).Data <> vbNullString Then
-            If DateDiff("s", SavedPackets(1).Time, Time) >= 60 Then
-                Call RemoveSavedPacket(1)
-            End If
-        End If
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckSavedPackets_Timer de frmMain.frm")
 End Sub
 
 Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -2854,7 +2832,7 @@ Public Sub ShowInventory()
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdInfo.Visible = False
+    cmdINFO.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2875,7 +2853,7 @@ On Error GoTo ErrHandler
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdInfo.Visible = True
+    cmdINFO.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
@@ -3123,14 +3101,7 @@ End Sub
 
 Public Sub Disconnect()
 On Error GoTo ErrHandler
-  
-    If SavingPackets Then
-        If SavedPackets(1).Data <> vbNullString Then
-            Call LogPackets
-        End If
-        If GuardandoPaquetes = False Then SavingPackets = 0
-    End If
-    
+
     Call Session.Disconnect
 
   Exit Sub

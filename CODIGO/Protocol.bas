@@ -415,9 +415,7 @@ Private Enum ClientPacketID
     
     'Punishments
     RequestPunishmentList
-    
-    RequestPacketSaving
-    
+
     ' Duelos
     Retar
     Duelos
@@ -637,9 +635,6 @@ Public Function HandleLogin() As Boolean
         Call WriteAccountLogin
     ElseIf EstadoLogin = E_MODO.AccountLoginChar Then
         Call WriteAccountLoginChar
-        If GuardandoPaquetes Then
-            Call WriteRequestPacketSaving
-        End If
     ElseIf EstadoLogin = E_MODO.AccountDeleteChar Then
         Call WriteAccountDeleteChar
     ElseIf EstadoLogin = E_MODO.AccountRecover Then
@@ -13446,17 +13441,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGetPunishmentTypeList de Protocol.bas")
-End Sub
-
-Public Sub WriteRequestPacketSaving()
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.RequestPacketSaving)
-
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPacketSaving de Protocol.bas")
 End Sub
 
 Public Sub WriteCancelarDuelo()
