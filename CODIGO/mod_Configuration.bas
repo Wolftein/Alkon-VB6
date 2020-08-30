@@ -24,14 +24,7 @@ Private Const INIT_PATH As String = "\INIT\"
         bUseVerticalSync As Boolean
         bUseCompatibleMode As Boolean
     End Type
-    
-    Public Type tFragShooterConfig
-        bEnabled As Boolean             'bActive
-        EnemyLevelGreaterThan As Byte   'byMurderedLevel
-        bShootWhenDied As Boolean       'bDie
-        bShootWhenKill As Boolean       'bKill
-    End Type
-    
+
     Public Type tGuildsConfig
         bShowGuildNews As Boolean       'bGuildNews
         bShowDialogsInConsole As Boolean 'bGldMsgConsole
@@ -56,9 +49,8 @@ Private Const INIT_PATH As String = "\INIT\"
     Public Type tGameConfig
         Graphics    As tGraphicsConfig
         Sounds      As tSoundsConfig
-        FragShooter As tFragShooterConfig
         Guilds      As tGuildsConfig
-        Extras       As tExtraConfig
+        Extras      As tExtraConfig
     End Type
     
     Public GameConfig As tGameConfig
@@ -87,7 +79,6 @@ Private Const INIT_PATH As String = "\INIT\"
         Call LoadExtrasConfig(iniMan)
         Call LoadGraphicsConfig(iniMan)
         Call LoadSoundsConfig(iniMan)
-        Call LoadFragShooterConfig(iniMan)
         Call LoadGuildConfig(iniMan)
 
         If Not bFileExists Then
@@ -141,21 +132,7 @@ ErrHandler:
 ErrHandler:
         Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildConfig de mod_Configuration.bas")
     End Sub
-        
-    Private Sub LoadFragShooterConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
-    
-        GameConfig.FragShooter.bEnabled = iniMan.GetValueBoolean("FragShooter", "FragShooterEnabled", False)
-        GameConfig.FragShooter.bShootWhenDied = iniMan.GetValueBoolean("FragShooter", "ShootWhenKilled", False)
-        GameConfig.FragShooter.bShootWhenKill = iniMan.GetValueBoolean("FragShooter", "ShootWhenKill", False)
-        GameConfig.FragShooter.EnemyLevelGreaterThan = iniMan.GetValueByte("FragShooter", "ShootWhenEnemyLevelGreaterThan", 15)
-        
-        Exit Sub
-ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadFragShooterConfig de mod_Configuration.bas")
-    End Sub
-    
-    
+
     Private Sub LoadGraphicsConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
             
@@ -205,19 +182,6 @@ ErrHandler:
         Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveExtrasConfig de mod_Configuration.bas")
     End Sub
     
-    Private Sub SaveFragshooterConfig(ByRef iniMan As clsIniManager)
-        On Error GoTo ErrHandler
-        
-        Call iniMan.ChangeValue("FragShooter", "FragShooterEnabled", BooleanToNumber(GameConfig.FragShooter.bEnabled))
-        Call iniMan.ChangeValue("FragShooter", "ShootWhenKilled", BooleanToNumber(GameConfig.FragShooter.bShootWhenDied))
-        Call iniMan.ChangeValue("FragShooter", "ShootWhenKill", BooleanToNumber(GameConfig.FragShooter.bShootWhenKill))
-        Call iniMan.ChangeValue("FragShooter", "ShootWhenEnemyLevelGreaterThan", GameConfig.FragShooter.EnemyLevelGreaterThan)
-        
-        Exit Sub
-ErrHandler:
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveFragshooterConfig de mod_Configuration.bas")
-    End Sub
-
     Private Sub SaveGuildConfig(ByRef iniMan As clsIniManager)
         On Error GoTo ErrHandler
                 
@@ -274,7 +238,6 @@ ErrHandler:
         Call SaveExtrasConfig(iniMan)
         Call SaveGraphicsConfig(iniMan)
         Call SaveSoundsConfig(iniMan)
-        Call SaveFragshooterConfig(iniMan)
         Call SaveGuildConfig(iniMan)
         
         Call iniMan.SaveOpenFile

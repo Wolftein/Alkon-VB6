@@ -619,11 +619,6 @@ Public Const MENSAJE_ENTRAR_PARTY_2 As String = ", escribe /entrarparty"
 
 Public Const MENSAJE_NENE As String = "Cantidad de NPCs: "
 
-Public Const MENSAJE_FRAGSHOOTER_TE_HA_MATADO As String = "te ha matado!"
-Public Const MENSAJE_FRAGSHOOTER_HAS_MATADO As String = "Has matado a"
-Public Const MENSAJE_FRAGSHOOTER_HAS_GANADO As String = "Has ganado "
-Public Const MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA As String = "puntos de experiencia."
-
 Public Const MENSAJE_NO_VES_NADA_INTERESANTE As String = "No ves nada interesante."
 Public Const MENSAJE_HAS_MATADO_A As String = "Has matado a "
 Public Const MENSAJE_HAS_GANADO_EXPE_1 As String = "Has ganado "
@@ -1024,14 +1019,6 @@ Public clsForos As clsForum
 Public clsObjs As clsIniManager
 Public clsNpcs As clsIniManager
 Public clsQuests As clsIniManager
-
-
-'FragShooter variables
-Public FragShooterCapture As Boolean
-Public FragShooterCapturePending As Boolean
-Public FragShooterNickname As String
-Public FragShooterKilledSomeone As Boolean
-
 
 Public Traveling As Boolean
 

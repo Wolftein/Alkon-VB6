@@ -1129,8 +1129,6 @@ Private Sub HandleMultiMessage()
 'Author: Unknown
 'Last Modification: 11/16/2010
 ' 09/28/2010: C4b3z0n - Ahora se le saco la "," a los minutos de distancia del /hogar, ya que a veces quedaba "12,5 minutos y 30segundos"
-' 09/21/2010: C4b3z0n - Now the fragshooter operates taking the screen after the change of killed charindex to ghost only if target charindex is visible to the client, else it will take screenshot like before.
-' 11/16/2010: Amraphen - Recoded how the FragShooter works.
 '***************************************************
 
   
@@ -1298,33 +1296,13 @@ Private Sub HandleMultiMessage()
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_HAS_MATADO_A & charlist(KilledUser).Nombre & MENSAJE_22, 255, 0, 0, True, False, True, eMessageType.combate)
             Call AddtoRichTextBox(frmMain.RecTxt(0), charlist(KilledUser).Nombre & MENSAJE_ERA_NIVEL & ELV & ".", 255, 0, 0, True, False, True, eMessageType.combate)
  
-            'Sacamos un screenshot si está activado el FragShooter:
-            If GameConfig.FragShooter.bShootWhenKill And GameConfig.FragShooter.bEnabled Then
-                If ELV > GameConfig.FragShooter.EnemyLevelGreaterThan Then
-                    FragShooterNickname = GetRawName(charlist(KilledUser).Nombre)
-                    FragShooterKilledSomeone = True
-                    
-                    FragShooterCapture = True
-                    FragShooterCapturePending = True
-                End If
-            End If
-            
         Case eMessages.UserKill
             Dim KillerUser As Integer
             
             KillerUser = Reader.ReadInt16
             
             Call ShowConsoleMsg(charlist(KillerUser).Nombre & MENSAJE_TE_HA_MATADO, 255, 0, 0, True, False)
-            
-            'Sacamos un screenshot si está activado el FragShooter:
-            If GameConfig.FragShooter.bShootWhenDied And GameConfig.FragShooter.bEnabled Then
-                FragShooterNickname = GetRawName(charlist(KillerUser).Nombre)
-                FragShooterKilledSomeone = False
-                
-                FragShooterCapture = True
-                FragShooterCapturePending = True
-            End If
-                
+
         Case eMessages.EarnExp
             'Call ShowConsoleMsg(MENSAJE_HAS_GANADO_EXPE_1 & .ReadInt32 & MENSAJE_HAS_GANADO_EXPE_2, 255, 0, 0, True, False)
         
@@ -2572,7 +2550,6 @@ Private Sub HandleCharacterChange()
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 21/09/2010 - C4b3z0n
 '25/08/2009: ZaMa - Changed a variable used incorrectly.
-'21/09/2010: C4b3z0n - Added code for FragShooter. If its waiting for the death of certain UserIndex, and it dies, then the capture of the screen will occur.
 '28/09/2016: Loopzer - Try to read all data then execute
 '***************************************************
 

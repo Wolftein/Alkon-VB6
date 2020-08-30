@@ -1219,13 +1219,6 @@ Public Sub StartGame()
     lFrameTimer = GetTickCount
 
     Do While prgRun
-    
-        'Si está activado el FragShooter y está esperando para sacar una foto, lo hacemos:
-        If FragShooterCapture Then
-            Call ScreenCapture(FragShooterCapturePending)
-            FragShooterCapture = False
-            FragShooterCapturePending = False
-        End If
 
         'Sólo dibujamos si la ventana no está minimizada
         If frmMain.WindowState <> 1 And frmMain.Visible Then
@@ -2477,42 +2470,20 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogError de General.bas")
 End Sub
 
-Public Sub ScreenCapture(Optional ByVal Autofragshooter As Boolean = False)
+Public Sub ScreenCapture()
 '**************************************************************
 'Author: Unknown
 'Last Modify Date: 11/16/2006
-'11/16/2010: Amraphen - Now the FragShooter screenshots are stored in different directories.
 '**************************************************************
 On Error GoTo Err:
-    Dim File As String
-    
+
     Dim dirFile As String
     
     ' Primero chequea si existe la carpeta Screenshots
     dirFile = App.path & "\Screenshots"
     If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
-    
-    ' Si es una imagen de Autofragshooter, se fija si existe la carpeta.
-    If Autofragshooter Then
-        dirFile = dirFile & "\FragShooter"
-        If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
-        
-        'Nuevos directorios del FragShooter:
-        If FragShooterKilledSomeone Then 'Si mató a alguien.
-            dirFile = dirFile & "\Frags"
-        Else 'Si nos mató alguien.
-            dirFile = dirFile & "\Muertes"
-        End If
-        If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
-        
-        'Nuevo formato de las screenshots del FragShooter: "VICTIMA/ASESINO(DD-MM-YYYY hh-mm-ss).bmp"
-        File = dirFile & "\" & FragShooterNickname & "(" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ").png"
-    Else
-        'Si no es screenshot del FragShooter, entonces se usa el formato "DD-MM-YYYY hh-mm-ss.bmp"
-        File = dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".png"
-    End If
-    
-    Call wGL_Graphic.Capture(frmMain.hwnd, File)
+
+    Call wGL_Graphic.Capture(frmMain.hwnd, dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".png")
 
     AddtoRichTextBox frmMain.RecTxt(0), "Screen Capturada!", 200, 200, 200, False, False, True, eMessageType.Info
 Exit Sub

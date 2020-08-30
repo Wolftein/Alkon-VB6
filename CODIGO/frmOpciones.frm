@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "mscomctl.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -32,7 +32,7 @@ Begin VB.Form frmOpciones
       Caption         =   "Cons. Custom"
       Height          =   495
       Left            =   3840
-      TabIndex        =   5
+      TabIndex        =   4
       Top             =   3000
       Width           =   735
    End
@@ -40,7 +40,7 @@ Begin VB.Form frmOpciones
       Caption         =   "Dialogos"
       Height          =   255
       Left            =   3840
-      TabIndex        =   4
+      TabIndex        =   3
       Top             =   2640
       Width           =   735
    End
@@ -61,31 +61,9 @@ Begin VB.Form frmOpciones
       Height          =   270
       Left            =   2280
       MaxLength       =   1
-      TabIndex        =   3
+      TabIndex        =   2
       Text            =   "5"
       Top             =   2400
-      Width           =   315
-   End
-   Begin VB.TextBox txtLevel 
-      Alignment       =   2  'Center
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      BeginProperty Font 
-         Name            =   "Tahoma"
-         Size            =   9.75
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   270
-      Left            =   3450
-      MaxLength       =   2
-      TabIndex        =   2
-      Text            =   "40"
-      Top             =   4095
       Width           =   315
    End
    Begin MSComctlLib.Slider Slider1 
@@ -121,24 +99,6 @@ Begin VB.Form frmOpciones
       Height          =   225
       Left            =   3120
       Top             =   600
-      Width           =   210
-   End
-   Begin VB.Image imgChkDesactivarFragShooter 
-      Height          =   225
-      Left            =   450
-      Top             =   4755
-      Width           =   210
-   End
-   Begin VB.Image imgChkAlMorir 
-      Height          =   195
-      Left            =   450
-      Top             =   4440
-      Width           =   195
-   End
-   Begin VB.Image imgChkRequiredLvl 
-      Height          =   225
-      Left            =   450
-      Top             =   4125
       Width           =   210
    End
    Begin VB.Image imgChkNoMostrarNews 
@@ -304,63 +264,6 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub imgChkAlMorir_Click()
-On Error GoTo ErrHandler
-
-    Call Audio.PlayWave(SND_CLICK)
-
-    GameConfig.FragShooter.bShootWhenDied = Not GameConfig.FragShooter.bShootWhenDied
-  
-    If GameConfig.FragShooter.bShootWhenDied Then
-        imgChkAlMorir.Picture = picCheckBox
-    Else
-        Set imgChkAlMorir.Picture = Nothing
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkAlMorir_Click de frmOpciones.frm")
-End Sub
-
-Private Sub imgChkDesactivarFragShooter_Click()
-On Error GoTo ErrHandler
-  
-    Call Audio.PlayWave(SND_CLICK)
-  
-    GameConfig.FragShooter.bEnabled = Not GameConfig.FragShooter.bEnabled
-  
-    If GameConfig.FragShooter.bEnabled Then
-        Set imgChkDesactivarFragShooter.Picture = Nothing
-    Else
-        imgChkDesactivarFragShooter.Picture = picCheckBox
-    End If
-      
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkDesactivarFragShooter_Click de frmOpciones.frm")
-End Sub
-
-Private Sub imgChkRequiredLvl_Click()
-On Error GoTo ErrHandler
-  
-    Call Audio.PlayWave(SND_CLICK)
-  
-    GameConfig.FragShooter.bShootWhenKill = Not GameConfig.FragShooter.bShootWhenKill
-    
-    If GameConfig.FragShooter.bShootWhenKill Then
-        imgChkRequiredLvl.Picture = picCheckBox
-    Else
-        Set imgChkRequiredLvl.Picture = Nothing
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkRequiredLvl_Click de frmOpciones.frm")
-End Sub
-
 Private Sub imgChkShowPerformanceData_Click()
 
     On Error GoTo ErrHandler
@@ -397,19 +300,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtCantMensajes_Change de frmOpciones.frm")
-End Sub
-
-Private Sub txtLevel_Change()
-On Error GoTo ErrHandler
-  
-    If Not IsNumeric(txtLevel) Then txtLevel = 0
-    txtLevel = Trim$(txtLevel)
-    GameConfig.FragShooter.EnemyLevelGreaterThan = CByte(txtLevel)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtLevel_Change de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkGuildMessageConsola_Click()
@@ -581,8 +471,7 @@ End Sub
 
 Private Sub imgSalir_Click()
     GameConfig.Guilds.MaxMessageQuantity = CInt(txtCantMensajes.text)
-    GameConfig.FragShooter.EnemyLevelGreaterThan = CInt(txtLevel.text)
-    
+
     Call mod_Configuration.SaveGameConfig
     Call CerrarVentana
 End Sub
@@ -770,13 +659,7 @@ On Error GoTo ErrHandler
     Else
         imgChkNoMostrarNews.Picture = picCheckBox
     End If
-        
-    If GameConfig.FragShooter.bShootWhenKill Then imgChkRequiredLvl.Picture = picCheckBox
-    If GameConfig.FragShooter.bShootWhenDied Then imgChkAlMorir.Picture = picCheckBox
-    If Not GameConfig.FragShooter.bEnabled Then imgChkDesactivarFragShooter.Picture = picCheckBox
-    
-    txtLevel = GameConfig.FragShooter.EnemyLevelGreaterThan
-  
+
   Exit Sub
   
 ErrHandler:
