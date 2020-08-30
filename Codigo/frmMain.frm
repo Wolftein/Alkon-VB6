@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   3  'Fixed Dialog
@@ -247,11 +247,6 @@ Begin VB.Form frmMain
          Enabled         =   0   'False
          Interval        =   1000
          Left            =   3840
-         Top             =   2880
-      End
-      Begin VB.Timer PacketSaving 
-         Interval        =   1000
-         Left            =   4320
          Top             =   2880
       End
       Begin MSWinsockLib.Winsock sckStateServer 
@@ -1093,29 +1088,6 @@ End Sub
 '    Next npc
 
 'End Sub
-
-Private Sub PacketSaving_Timer()
-    Dim UserIndex As Integer
-On Error GoTo ErrHandler
-  
-    
-    For UserIndex = 1 To LastUser
-        With UserList(UserIndex)
-            If Not .conn Is Nothing <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
-                If .SavedPackets(1).data <> vbNullString Then
-                    If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
-                        Call RemoveSavedPacket(UserIndex, 1)
-                    End If
-                End If
-            End If
-        End With
-    Next UserIndex
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PacketSaving_Timer de frmMain.frm")
-End Sub
 
 Private Sub sckProxySender_ConnectionRequest(ByVal requestID As Long)
 On Error GoTo ErrHandler

@@ -387,9 +387,7 @@ Private Enum ClientPacketID
     
     'Punishments
     RequestPunishmentList
-    
-    RequestPacketSaving
-    
+
     ' Duelos
     Retar
     Duelos
@@ -502,17 +500,6 @@ On Error Resume Next
     Dim PacketID As Long
     
     PacketID = Reader.ReadInt8
-    UserList(UserIndex).StringPacketBuffer = PacketID & "-" & UserList(UserIndex).StringPacketBuffer
-
-    If PacketID > ClientPacketID.LastClientPacketId Then
-        Call OutputDebugString("AO: Nick:" & UserList(UserIndex).Name & " - " & UserList(UserIndex).StringPacketBuffer)
-        UserList(UserIndex).StringPacketBuffer = ""
-    End If
-    
-    If Len(UserList(UserIndex).StringPacketBuffer) > 100 Then
-        UserList(UserIndex).StringPacketBuffer = ""
-    End If
-    
     
     'Does the packet requires a logged user??
     If Not (PacketID = ClientPacketID.LoginExistingChar _
@@ -1001,8 +988,6 @@ On Error Resume Next
         'Desafio
         Case ClientPacketID.RequestPunishmentList
             '
-        Case ClientPacketID.RequestPacketSaving
-            Call HandleRequestPacketSaving(UserIndex)
             
         Case ClientPacketID.Retar
             Call HandleRetar(UserIndex)
@@ -1069,8 +1054,6 @@ On Error Resume Next
                         vbTab & " LastDllError: " & Err.LastDllError & vbTab & _
                         " - UserIndex: " & UserIndex & "(" & UserList(UserIndex).Name & ") (LastPacket: " & UserList(UserIndex).LastCompletedPacket & ") - producido al manejar el paquete: " & CStr(PacketID))
         Call CloseSocket(UserIndex)
-    'Else
-        'Call FlushBuffer(UserIndex)
     End If
     
     If Err.Number <> 0 Then
@@ -19920,31 +19903,6 @@ Public Sub WriteStartLightTransition(ByVal UserIndex As Integer, ByRef transitio
     Call SendData(ToUser, UserIndex, vbNullString)
     
 
-End Sub
-
-
-Private Sub HandleRequestPacketSaving(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
-  
-
-    With UserList(UserIndex)
-
-        If (((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0) And ((.flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
-        If .flags.SavingPackets = 1 Then
-            .flags.SavingPackets = 0
-            Call WriteConsoleMsg(UserIndex, "Detenida grabación de paquetes enviados.", FontTypeNames.FONTTYPE_INFO)
-        Else
-            .flags.SavingPackets = 1
-            ReDim .SavedPackets(1 To 1) As tSavedPackets
-            Call WriteConsoleMsg(UserIndex, "Comenzando a guardar los paquetes enviados.", FontTypeNames.FONTTYPE_INFO)
-        End If
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPacketSaving de Protocol.bas")
 End Sub
 
 Private Sub HandleDueloPublico(ByVal UserIndex As Integer)

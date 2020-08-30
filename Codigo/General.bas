@@ -3023,63 +3023,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GenerateRandomCode de General.bas")
 End Function
 
-
-
-Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
-On Error GoTo ErrHandler
-    Dim I As Integer
-    
-    With UserList(UserIndex)
-        If Slot = UBound(.SavedPackets) Then
-            .SavedPackets(Slot).data = vbNullString
-            Exit Sub
-        End If
-        For I = Slot To UBound(.SavedPackets) - 1
-            .SavedPackets(I).data = .SavedPackets(I + 1).data
-            .SavedPackets(I).Time = .SavedPackets(I + 1).Time
-        Next I
-        ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) - 1) As tSavedPackets
-    End With
-    
-    Exit Sub
-    
-ErrHandler:
-    UserList(UserIndex).flags.SavingPackets = 0
-    ReDim UserList(UserIndex).SavedPackets(1 To 1) As tSavedPackets
-End Sub
-
-Public Sub LogPackets(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
-    Dim I As Integer
-    Dim FileName As String
-    Dim oFile As Integer
-    
-    Do
-        I = I + 1
-        FileName = App.Path & "\Paquetes\" & UserList(UserIndex).Name & I & ".log"
-        If FileExist(FileName) Then FileName = vbNullString
-    Loop While FileName = vbNullString
-    
-    I = 0
-    oFile = FreeFile
-    
-    Open FileName For Output As #oFile
-        With UserList(UserIndex)
-            For I = 1 To UBound(.SavedPackets) - 1
-                If .SavedPackets(I).data <> vbNullString Then
-                    Print #oFile, "Hora: " & .SavedPackets(I).Time & " - Bytes: " & .SavedPackets(I).data
-                End If
-            Next I
-        End With
-    Close #oFile
-    
-    Exit Sub
-    
-ErrHandler:
-    UserList(UserIndex).flags.SavingPackets = 0
-    ReDim UserList(UserIndex).SavedPackets(1 To 1) As tSavedPackets
-End Sub
-
 Public Function GetMillisecondsFromCurrentHour() As Long
 On Error GoTo ErrHandler
   

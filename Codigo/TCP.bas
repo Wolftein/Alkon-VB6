@@ -591,10 +591,7 @@ On Error GoTo ErrHandler
 If Not UserList(UserIndex).conn Is Nothing And UserList(UserIndex).ConnIDValida Then
     'Set UserList(UserIndex).conn = Nothing
     UserList(UserIndex).ConnIDValida = False
-    
-    If UserList(UserIndex).flags.SavingPackets Then
-        Call LogPackets(UserIndex)
-    End If
+
 End If
   
   Exit Sub
@@ -1492,7 +1489,6 @@ On Error GoTo ErrHandler
         .DueloPublico = 0
         .DueloTeam = 0
         .AccountBank = 0
-        .SavingPackets = 0
         .Comerciando = False
         .Ban = 0
         .Escondido = 0
@@ -1686,7 +1682,6 @@ With UserList(UserIndex)
     .ConnIDValida = False
     Set .conn = Nothing
     .accountName = vbNullString
-    .StringPacketBuffer = vbNullString
     .accountId = 0
     .ClientTempCode = vbNullString
     .nSessionId = -1
@@ -1774,9 +1769,7 @@ With UserList(UserIndex)
     
     ' Send a message to the state server to persist all the DoT effects
     Call modStateServer.SendDamageOverTimePersist(UserList(UserIndex).ID)
-    
-    .StringPacketBuffer = vbNullString
-    
+
     aN = .flags.AtacadoPorNpc
     If aN > 0 Then
           Npclist(aN).Movement = Npclist(aN).flags.OldMovement

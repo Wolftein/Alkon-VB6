@@ -44,12 +44,6 @@ End Enum
 'Si el tiempo de inactividad esta desactivado.
 Public IdleOff As Boolean
 
-'Grabacion de paquetes.
-Public Type tSavedPackets
-    data As String
-    Time As Date
-End Type
-
 ' Light Transitions
 Public Type RGBColor
     Red As Integer
@@ -968,7 +962,7 @@ Private Type tTriggerSpell
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
     Loops As Byte       ' Overrides spell-Loops
-    interval As Long    ' Overrides spell-interval
+    Interval As Long    ' Overrides spell-interval
     MinHit As Integer   ' Overrides spell-MinHit
     MaxHit As Integer   ' Overrides spell-MaxHit
     
@@ -1753,9 +1747,7 @@ Public Type UserFlags
     TargetNpcTipo As eNPCType ' Tipo del npc señalado
     OwnedNpc As Integer ' Npc que le pertenece (no puede ser atacado)
     NpcInv As Integer
-    
-    SavingPackets As Byte 'Si esta guardando los paquetes enviados al cliente
-    
+
     Ban As Byte
     AdministrativeBan As Byte
     
@@ -1963,12 +1955,9 @@ Public Type User
     Name As String
     secName As String
     ID As Long
-    
-    SavedPackets() As tSavedPackets
-    
+
     LastCompletedPacket As Integer
-    StringPacketBuffer As String
-    
+
     RestObjectCoords As WorldPos
 
     AccountName As String
