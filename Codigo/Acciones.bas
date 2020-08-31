@@ -412,6 +412,11 @@ On Error GoTo ErrHandler
     TrapPos.X = X
     TrapPos.Y = Y
     
+    If ConstantesBalance.MaxActiveTrapQty = 0 Then
+        Call WriteConsoleMsg(UserIndex, "El servidor tiene las trampas desactivadas.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
     If Distancia(TrapPos, UserList(UserIndex).Pos) > 2 Then
         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
@@ -460,8 +465,10 @@ On Error GoTo ErrHandler
         Call MakeObj(Obj, Map, X, Y)
         
         If ObjData(ObjIndex).TrapActivable Then
+            Call AddTrapToList(UserIndex, Map, X, Y)
             Call WriteConsoleMsg(UserIndex, "Activaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)
         Else
+            Call DelTrapFromList(UserIndex, Map, X, Y)
             Call WriteConsoleMsg(UserIndex, "Desactivaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)
         End If
         

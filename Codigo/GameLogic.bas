@@ -2076,3 +2076,157 @@ End Select
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TerrainZoneByteToString de GameLogic.bas")
 End Function
+
+Sub AddTrapToList(ByVal UserIndex As Integer, ByVal MapTrap As Integer, ByVal XTrap As Integer, ByVal YTrap As Integer)
+'***************************************************
+'Last Modification: 24/08/2020
+'
+'***************************************************
+On Error GoTo ErrHandler
+    
+    Dim Pos As Integer
+    Dim I As Integer
+    Dim MaxTrapQty As Integer
+    
+    Pos = 0
+    MaxTrapQty = ConstantesBalance.MaxActiveTrapQty
+    
+    With UserList(UserIndex).flags
+        ' check for empty space for trap
+        For I = 1 To MaxTrapQty
+            If .ActiveTraps(I).Map = 0 And .ActiveTraps(I).X = 0 And .ActiveTraps(I).Y = 0 Then
+                Pos = I
+                Exit For
+            End If
+        Next I
+         
+        If Pos = 0 Then
+            ' Disable the first trap
+            Call DisableTrap(UserIndex, .ActiveTraps(1).Map, .ActiveTraps(1).X, .ActiveTraps(1).Y)
+
+            For I = 1 To MaxTrapQty
+                If I <> MaxTrapQty Then
+                    ' Move trap position in array
+                    .ActiveTraps(I) = .ActiveTraps(I + 1)
+                Else
+                    ' Add trap in last position
+                    .ActiveTraps(I).Map = MapTrap
+                    .ActiveTraps(I).X = XTrap
+                    .ActiveTraps(I).Y = YTrap
+                End If
+            Next I
+        
+        Else
+            ' Add trap in last position avalaible
+            .ActiveTraps(Pos).Map = MapTrap
+            .ActiveTraps(Pos).X = XTrap
+            .ActiveTraps(Pos).Y = YTrap
+        End If
+    End With
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddTrapToList de GameLogic.bas")
+End Sub
+
+Sub DelTrapFromList(ByVal UserIndex As Integer, ByVal MapTrap As Integer, ByVal XTrap As Integer, ByVal YTrap As Integer)
+'***************************************************
+'Last Modification: 24/08/2020
+'
+'***************************************************
+On Error GoTo ErrHandler
+    
+    Dim Flag As Boolean
+    Dim I As Integer
+    Dim MaxTrapQty As Integer
+
+    Flag = False
+    MaxTrapQty = ConstantesBalance.MaxActiveTrapQty
+    With UserList(UserIndex).flags
+        'look for the first match and change from there
+        For I = 1 To MaxTrapQty
+            If .ActiveTraps(I).Map = MapTrap And .ActiveTraps(I).X = XTrap And .ActiveTraps(I).Y = YTrap Then
+                Flag = True
+                .ActiveTraps(I).Map = 0
+                .ActiveTraps(I).X = 0
+                .ActiveTraps(I).Y = 0
+            End If
+            If I <> MaxTrapQty And Flag Then
+                'move everything one position back
+                .ActiveTraps(I) = .ActiveTraps(I + 1)
+            Else
+                If I = MaxTrapQty And Flag Then
+                    'blank trap in last position
+                    .ActiveTraps(I).Map = 0
+                    .ActiveTraps(I).X = 0
+                    .ActiveTraps(I).Y = 0
+                End If
+            End If
+    
+        Next I
+     End With
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DelTrapFromList de GameLogic.bas")
+End Sub
+
+
+Sub DisableTrap(ByVal UserIndex As Integer, ByVal MapTrap As Integer, ByVal XTrap As Integer, ByVal YTrap As Integer)
+'***************************************************
+'Last Modification: 24/08/2020
+'
+'***************************************************
+On Error GoTo ErrHandler
+    Dim ObjIndex As Integer
+   ObjIndex = MapData(MapTrap, XTrap, YTrap).ObjInfo.ObjIndex
+    
+    ' If the object is not defined then do nothing
+    If ObjIndex <= 0 Then
+        Exit Sub
+    End If
+    
+    ' If the object is not defined then do nothing
+    If ObjData(ObjIndex).TrapActivatedObject <= 0 Then
+        Exit Sub
+    End If
+    
+    ' if it is trap type and has spellindex
+    If ObjData(ObjIndex).OBJType = eOBJType.otTrampa And ObjData(ObjIndex).Trigger.NumSpells <> 0 Then
+        Dim Obj As Obj
+        '
+        Obj.ObjIndex = ObjData(ObjIndex).TrapActivatedObject
+        Obj.Amount = 1
+        
+        ' Create the trigger item in the same position
+        Call MakeObj(Obj, MapTrap, XTrap, YTrap)
+    End If
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisableTrap de GameLogic.bas")
+End Sub
+
+Sub DisableAllTrapsForUser(ByVal UserIndex As Integer)
+'***************************************************
+'Last Modification: 24/08/2020
+'
+'***************************************************
+On Error GoTo ErrHandler
+    Dim TrapNumber As Integer
+    With UserList(UserIndex).flags
+        For TrapNumber = 1 To ConstantesBalance.MaxActiveTrapQty
+            If .ActiveTraps(TrapNumber).Map <> 0 And .ActiveTraps(TrapNumber).X <> 0 And .ActiveTraps(TrapNumber).Y <> 0 Then
+                Call DisableTrap(UserIndex, UserList(UserIndex).flags.ActiveTraps(TrapNumber).Map, UserList(UserIndex).flags.ActiveTraps(TrapNumber).X, UserList(UserIndex).flags.ActiveTraps(TrapNumber).Y)
+                UserList(UserIndex).flags.ActiveTraps(TrapNumber).Map = 0
+                UserList(UserIndex).flags.ActiveTraps(TrapNumber).X = 0
+                UserList(UserIndex).flags.ActiveTraps(TrapNumber).Y = 0
+            End If
+        Next TrapNumber
+    End With
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisableAllTrapsForUser de GameLogic.bas")
+End Sub
+

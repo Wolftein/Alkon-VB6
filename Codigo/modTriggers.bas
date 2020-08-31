@@ -85,6 +85,7 @@ On Error GoTo ErrHandler
             ' The owner of the trap is disconnected.
             ' As this should never happen in a happy path, let's destroy the trap and end here.
             Call EraseObj(MapData(Map, X, Y).ObjInfo.Amount, Map, X, Y)
+            Call DelTrapFromList(OriginIndex, Map, X, Y)
             Exit Sub
         End If
         
@@ -156,6 +157,7 @@ On Error GoTo ErrHandler
         ' Dissapears after activating?
         If .Dissapears = 1 Then
             Call EraseObj(MapData(Map, X, Y).ObjInfo.Amount, Map, X, Y)
+            Call DelTrapFromList(OriginIndex, Map, X, Y)
         End If
 
     End With

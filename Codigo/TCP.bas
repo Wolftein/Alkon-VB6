@@ -1745,6 +1745,7 @@ Dim N As Integer
 Dim Map As Integer
 Dim Name As String
 Dim I As Integer
+Dim TrapNumber As Integer
 
 Dim aN As Integer
 
@@ -1770,6 +1771,7 @@ With UserList(UserIndex)
     ' Send a message to the state server to persist all the DoT effects
     Call modStateServer.SendDamageOverTimePersist(UserList(UserIndex).ID)
 
+    Call DisableAllTrapsForUser(UserIndex)
     aN = .flags.AtacadoPorNpc
     If aN > 0 Then
           Npclist(aN).Movement = Npclist(aN).flags.OldMovement

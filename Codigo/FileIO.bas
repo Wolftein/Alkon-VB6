@@ -901,6 +901,7 @@ On Error GoTo ErrHandler
         If .ModGoldMultiplier <= 0 Then .ModGoldMultiplier = 1
         If .ModTrainingExpMultiplier <= 0 Then .ModTrainingExpMultiplier = 1
         
+        .MaxActiveTrapQty = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "CantMaxTrapActivated"))
     End With
     
     'Modificadores de Clase

@@ -1831,6 +1831,7 @@ Public Type UserFlags
 #If SeguridadAlkon Then
     SecurityFlags As tSecurityFlags
 #End If
+    ActiveTraps() As WorldPos
 End Type
 
 Public Type UserCounters
@@ -2869,6 +2870,7 @@ Public Type tConstantesBalance
     ModGoldMultiplier As Double
     ModExpMultiplier As Double
     ModTrainingExpMultiplier As Double
+    MaxActiveTrapQty As Integer
 End Type
 
 Public ConstantesBalance As tConstantesBalance

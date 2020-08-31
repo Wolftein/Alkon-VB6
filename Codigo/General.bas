@@ -925,6 +925,8 @@ On Error GoTo ErrHandler:
             
             'Private Messages
             ReDim .Mensajes(1 To Constantes.MaxPrivateMessages)
+            
+            ReDim .flags.ActiveTraps(1 To ConstantesBalance.MaxActiveTrapQty)
         End With
     Next LoopC
     Exit Sub
