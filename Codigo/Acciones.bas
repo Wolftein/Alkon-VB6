@@ -427,6 +427,11 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
+    If UserList(UserIndex).flags.Muerto = 1 Then
+        Call WriteConsoleMsg(UserIndex, "No puedes activar trampas estando muerto.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
     If MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_ciudad Or MapData(Map, X, Y).Trigger = eTrigger.ZONASEGURA Or MapInfo(Map).Pk = False Then
         Call WriteConsoleMsg(UserIndex, "No se pueden activar trampas en ciudades o zonas seguras.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
