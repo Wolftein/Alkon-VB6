@@ -1916,7 +1916,6 @@ On Error GoTo ErrHandler
                     .OBJType <> eOBJType.otYacimiento And _
                     .OBJType <> eOBJType.otTeleport And _
                     .OBJType <> eOBJType.otTrigger And _
-                    .OBJType <> eOBJType.otTrampa And _
                     .OBJType <> eOBJType.otResource
                     
     End With
