@@ -3870,6 +3870,7 @@ Private Sub HandleMeditateToggle()
 '***************************************************
 
     UserMeditar = Not UserMeditar
+    MeditateRequested = False
 
 End Sub
 

@@ -229,7 +229,7 @@ On Error GoTo ErrHandler
                     End With
                     Exit Sub
                 End If
-                Call WriteMeditate
+                Call RequestMeditate
         
             Case "/CONSULTA"
                 Call WriteConsultation

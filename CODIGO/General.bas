@@ -728,12 +728,24 @@ On Error GoTo ErrHandler
     'TODO: Debería informarle por consola?
     If Traveling Then Exit Sub
 
-    'Control movement interval (this enforces the 1 step loss when meditating / resting client-side)
-    If GetTickCount - LastMovement > 56 Then
-        LastMovement = GetTickCount
-    Else
-        Exit Sub
+
+    ' This entire block will prevent the user from getting his position out of sync
+    ' when meditating and moving.
+    If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
+       (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
+       (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
+       (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
+            
+        If UserMeditar Then
+            If Not MeditateRequested Then
+                Call RequestMeditate
+            End If
+            Exit Sub
+        End If
+        
+        If MeditateRequested Then Exit Sub
     End If
+        
     
     'Don't allow any these keys during movement..
     If UserMoving = 0 Then
@@ -2495,4 +2507,9 @@ End Sub
 
 Public Sub Invalidate(ByVal hwnd As Long)
     Call PostMessage(hwnd, &HF, ByVal 0, ByVal 0) ' Hack: Call OnPaint() by sending WM_PAINT
+End Sub
+
+Public Sub RequestMeditate()
+    MeditateRequested = True
+    Call WriteMeditate
 End Sub

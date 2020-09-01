@@ -747,6 +747,7 @@ Public UserHechizos(1 To MAXHECHI) As Integer
 
 Public NPCInventory() As NpCinV
 Public UserMeditar As Boolean
+Public MeditateRequested As Boolean
 Public UserName As String
 Public uName As String 'nick con caracteres especiales
 Public UserPassword As String

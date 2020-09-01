@@ -1704,7 +1704,7 @@ On Error GoTo ErrHandler
             End If
             
             If MainTimer.Check(Meditate) Then
-                Call WriteMeditate
+                Call RequestMeditate
             Else
                 AddtoRichTextBox frmMain.RecTxt(0), "No tan rápido..!", 255, 255, 255, False, False, True, eMessageType.Info
             End If
