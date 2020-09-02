@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
 Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
@@ -40,7 +40,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   39
+      TabIndex        =   38
       Top             =   8445
       Width           =   420
    End
@@ -170,7 +170,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -211,10 +210,10 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
+      BorderStyle     =   0
       ReadOnly        =   -1  'True
       ScrollBars      =   2
-      DisableNoScroll =   -1  'True
+      Appearance      =   0
       TextRTF         =   $"frmMain.frx":0387
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
@@ -240,10 +239,10 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
+      BorderStyle     =   0
       ReadOnly        =   -1  'True
       ScrollBars      =   2
-      DisableNoScroll =   -1  'True
+      Appearance      =   0
       TextRTF         =   $"frmMain.frx":0404
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
@@ -269,41 +268,11 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
+      BorderStyle     =   0
       ReadOnly        =   -1  'True
       ScrollBars      =   2
-      DisableNoScroll =   -1  'True
+      Appearance      =   0
       TextRTF         =   $"frmMain.frx":0481
-      BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
-         Name            =   "Tahoma"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-   End
-   Begin RichTextLib.RichTextBox RecTxt 
-      Height          =   1485
-      Index           =   4
-      Left            =   135
-      TabIndex        =   38
-      TabStop         =   0   'False
-      ToolTipText     =   "Mensajes del servidor"
-      Top             =   128
-      Visible         =   0   'False
-      Width           =   8205
-      _ExtentX        =   14473
-      _ExtentY        =   2619
-      _Version        =   393217
-      BackColor       =   0
-      Enabled         =   -1  'True
-      ReadOnly        =   -1  'True
-      ScrollBars      =   2
-      DisableNoScroll =   -1  'True
-      AutoVerbMenu    =   -1  'True
-      TextRTF         =   $"frmMain.frx":04FE
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -359,14 +328,6 @@ Begin VB.Form frmMain
       Top             =   1622
       Visible         =   0   'False
       Width           =   8205
-   End
-   Begin VB.Image imgPestania 
-      Height          =   315
-      Index           =   4
-      Left            =   4920
-      MousePointer    =   99  'Custom
-      Top             =   1636
-      Width           =   1260
    End
    Begin VB.Label lblPorcLvl 
       Alignment       =   2  'Center
