@@ -1,0 +1,16 @@
+trigger:
+  - development
+  - feature/*
+  - release/*
+
+pr:
+  - master
+  - development
+  
+pool: BR-BUILD
+
+steps:
+  - script: 'call "$(VB6BuildScriptPath)" "$(VB6ExePath)" "$(Build.SourcesDirectory)\$(AOServerProjectFile)" "$(Build.SourcesDirectory)\build\output.log" "$(Build.SourcesDirectory)\build" "$(AOServerOutputExecutableFileName)"'
+    displayName: 'Build Argentum Online Server'
+    workingDirectory:  '$(Build.SourcesDirectory)'
+    failOnStderr: true
