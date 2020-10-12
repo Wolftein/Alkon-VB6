@@ -45,11 +45,11 @@ El servidor, para su funcionamiento, requiere tener instalados lo siguiente:
 
 ```
 [DATABASE]
-Driver=MySQL ODBC 5.3 Unicode Driver    # Nombre del driver ODBC Connector instalado
+Driver=MySQL ODBC 8.0 Unicode Driver    # Nombre del driver ODBC Connector instalado
 Server=127.0.0.1                        # IP del servidor de base de datos.
-Database=dbname                         # Nombre de la base de datos
+Database=ao-db                          # Nombre de la base de datos
 UID=root                                # Usuario de la base de datos
-Password=                               # Password del usuario de la base de datos
+Password=password                       # Password del usuario de la base de datos
 ```
 
 

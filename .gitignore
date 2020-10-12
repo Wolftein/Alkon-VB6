@@ -5,6 +5,7 @@ LOGS/
 *.jpg
 *.dat
 *.exe
+*.log
 /Dat
 /Dat/AreasStats.dat
 /Dat/ArmadurasFaccionarias.dat

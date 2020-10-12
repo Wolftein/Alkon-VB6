@@ -150,11 +150,11 @@ StateServerExeFullPath=
 
 
 [DATABASE]
-Driver=MySQL ODBC 5.3 Unicode Driver
+Driver=MySQL ODBC 8.0 Unicode Driver
 Server=127.0.0.1
-Database=dbname
+Database=ao-db
 UID=root
-Password=
+Password=password
 Updates=0
 
 [TESTEO]
