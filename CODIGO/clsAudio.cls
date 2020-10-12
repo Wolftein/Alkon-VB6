@@ -75,6 +75,10 @@ Private Const NumSoundBuffers As Byte = 30
 Private Const MAX_DISTANCE_TO_SOURCE As Integer = 150
 
 ''
+' Panning is defined by the distance to a sound source multipled by this value.
+Private Const TILE_PANNING_MULTIPLIER As Integer = 200
+
+''
 ' The frequency variation coefficient for Doppler effect simulation.
 Private Const DELTA_FQ As Integer = 75
 
@@ -368,7 +372,7 @@ On Error GoTo ErrHandler
 
     If sEffectsActivated Then
         If srcX <> 0 And srcY <> 0 Then
-            Call Update3DSound(bufferIndex, 0, 0)
+            Call Update3DSound(bufferIndex)
         End If
     End If
 Exit Function
@@ -402,48 +406,31 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetSoundValues de clsAudio.cls")
 End Sub
 
-Private Sub Update3DSound(ByVal bufferIndex As Long, ByVal deltaX As Integer, ByVal deltaY As Integer)
+Private Sub Update3DSound(ByVal bufferIndex As Long)
 On Error GoTo ErrHandler
 
-    Dim linearDistanceOld As Single
-    Dim linearDistanceNew As Single
-    Dim deltaDistance As Single
-    Dim distanceXOld As Long
-    Dim distanceYOld As Long
-    Dim distanceXNew As Long
-    Dim distanceYNew As Long
-    Dim perceivedFq As Long
+    Dim linearDistance As Single
+    Dim distanceX As Long
+    Dim distanceY As Long
 
     With DSBuffers(bufferIndex)
-        distanceXOld = .x - lastPosX
-        distanceYOld = .y - lastPosY
+        distanceX = .x - lastPosX
+        distanceY = .y - lastPosY
 
-        distanceXNew = distanceXOld + deltaX
-        distanceYNew = distanceYOld + deltaY
-
-        linearDistanceOld = Sqr(distanceXOld * distanceXOld + distanceYOld * distanceYOld)
-        linearDistanceNew = Sqr(distanceXNew * distanceXNew + distanceYNew * distanceYNew)
-
-        deltaDistance = linearDistanceNew - linearDistanceOld
-
-        'Update frequency emulating Doppler effect
-        perceivedFq = .normalFq * (1 - deltaDistance / DELTA_FQ)
-        If perceivedFq < DSBFREQUENCY_MIN Then perceivedFq = DSBFREQUENCY_MIN
-
-        Call .buffer.SetFrequency(perceivedFq)
+        linearDistance = Sqr(distanceX ^ 2 + distanceY ^ 2)
 
         'Set volumen amortiguation according to distance
-        If linearDistanceNew > MAX_DISTANCE_TO_SOURCE Then
+        If linearDistance > MAX_DISTANCE_TO_SOURCE Then
             Call .buffer.SetVolume(SndVolume + (DSBVOLUME_MIN - SndVolume))
         Else
-            Call .buffer.SetVolume(SndVolume + (linearDistanceOld / MAX_DISTANCE_TO_SOURCE) * (DSBVOLUME_MIN - SndVolume))
+            Call .buffer.SetVolume(SndVolume + (linearDistance / MAX_DISTANCE_TO_SOURCE) * (DSBVOLUME_MIN - SndVolume))
         End If
 
         'Prevent division by zero
-        If linearDistanceOld = 0 Then linearDistanceOld = 1
+        If linearDistance = 0 Then linearDistance = 1
 
         'Set panning according to relative position of the source to the listener
-        Call .buffer.SetPan((distanceXOld / linearDistanceOld) * DSBPAN_RIGHT)
+        Call .buffer.SetPan(distanceX * TILE_PANNING_MULTIPLIER)
     End With
 
   Exit Sub
@@ -461,28 +448,17 @@ End Sub
 ' @return   The buffer index in which the sound is playing, or 0 in case of error.
 
 Public Sub MoveListener(ByVal x As Integer, ByVal y As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 28/07/08
-'Last Modification by: Franco Zeoli (Noich)
-'Moves the position of the listener updating all 3D sounds.
-'***************************************************
 On Error GoTo ErrHandler
 
     Dim I As Long
-    Dim deltaX As Integer
-    Dim deltaY As Integer
 
     If Not sEffectsActivated Then Exit Sub
-
-    deltaX = x - lastPosX
-    deltaY = y - lastPosY
 
     For I = 1 To NumSoundBuffers
         If Not DSBuffers(I).buffer Is Nothing Then
             If DSBuffers(I).buffer.GetStatus And DSBSTATUS_PLAYING Then
                 If DSBuffers(I).x <> 0 And DSBuffers(I).y <> 0 Then
-                    Call Update3DSound(I, deltaX, deltaY)
+                    Call Update3DSound(I)
                 End If
             End If
         End If
