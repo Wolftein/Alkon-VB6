@@ -403,14 +403,6 @@ ErrHandler:
 End Sub
 
 Private Sub Update3DSound(ByVal bufferIndex As Long, ByVal deltaX As Integer, ByVal deltaY As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/09/09
-'Last Modified by: Marco Vanotti (MarKoxX)
-'Fixed Dopplers formula
-'Refreshes the sound's arguments.
-'Fixed the sndVolume formula
-'***************************************************
 On Error GoTo ErrHandler
 
     Dim linearDistanceOld As Single
@@ -444,14 +436,14 @@ On Error GoTo ErrHandler
         If linearDistanceNew > MAX_DISTANCE_TO_SOURCE Then
             Call .buffer.SetVolume(SndVolume + (DSBVOLUME_MIN - SndVolume))
         Else
-            Call .buffer.SetVolume(SndVolume + (linearDistanceNew / MAX_DISTANCE_TO_SOURCE) * (DSBVOLUME_MIN - SndVolume))
+            Call .buffer.SetVolume(SndVolume + (linearDistanceOld / MAX_DISTANCE_TO_SOURCE) * (DSBVOLUME_MIN - SndVolume))
         End If
 
         'Prevent division by zero
-        If linearDistanceNew = 0 Then linearDistanceNew = 1
+        If linearDistanceOld = 0 Then linearDistanceOld = 1
 
         'Set panning according to relative position of the source to the listener
-        Call .buffer.SetPan((distanceXNew / linearDistanceNew) * DSBPAN_RIGHT)
+        Call .buffer.SetPan((distanceXOld / linearDistanceOld) * DSBPAN_RIGHT)
     End With
 
   Exit Sub
