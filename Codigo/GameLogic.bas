@@ -386,7 +386,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InMapBounds de GameLogic.bas")
     End Function
 
-Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY As Long, _
+Function RhombLegalPos(ByVal Map As Integer, ByVal X As Long, ByVal Y As Long, _
                                ByVal Distance As Long, Optional PuedeAgua As Boolean = False, _
                                Optional PuedeTierra As Boolean = True, _
                                Optional ByVal CheckExitTile As Boolean = False) As Boolean
@@ -400,12 +400,14 @@ On Error GoTo ErrHandler
   
 
     Dim I As Long
+    Dim vX As Long
+    Dim vY As Long
     
-    vX = Pos.X - Distance
-    vY = Pos.Y
+    vX = X - Distance
+    vY = Y
     
     For I = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX + I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+        If (LegalPos(Map, vX + I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
             vX = vX + I
             vY = vY - I
             RhombLegalPos = True
@@ -413,11 +415,11 @@ On Error GoTo ErrHandler
         End If
     Next
     
-    vX = Pos.X
-    vY = Pos.Y - Distance
+    vX = X
+    vY = Y - Distance
     
     For I = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX + I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+        If (LegalPos(Map, vX + I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
             vX = vX + I
             vY = vY + I
             RhombLegalPos = True
@@ -425,11 +427,11 @@ On Error GoTo ErrHandler
         End If
     Next
     
-    vX = Pos.X + Distance
-    vY = Pos.Y
+    vX = X + Distance
+    vY = Y
     
     For I = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX - I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+        If (LegalPos(Map, vX - I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
             vX = vX - I
             vY = vY + I
             RhombLegalPos = True
@@ -437,11 +439,11 @@ On Error GoTo ErrHandler
         End If
     Next
     
-    vX = Pos.X
-    vY = Pos.Y + Distance
+    vX = X
+    vY = Y + Distance
     
     For I = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX - I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+        If (LegalPos(Map, vX - I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
             vX = vX - I
             vY = vY - I
             RhombLegalPos = True
@@ -769,7 +771,7 @@ On Error GoTo ErrHandler
     ' Busca en las demas posiciones, en forma de "rombo"
     Else
         While (Not Found) And LoopC <= 12
-            If RhombLegalPos(Pos, tX, tY, LoopC, PuedeAgua, PuedeTierra, CheckExitTile) Then
+            If RhombLegalPos(Pos.Map, tX, tY, LoopC, PuedeAgua, PuedeTierra, CheckExitTile) Then
                 nPos.X = tX
                 nPos.Y = tY
                 Found = True

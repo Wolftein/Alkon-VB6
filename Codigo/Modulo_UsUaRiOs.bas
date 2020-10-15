@@ -3726,25 +3726,25 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EarnNobility de Modulo_UsUaRiOs.bas")
 End Sub
 
-Public Function UserPositionAllowsBoat(ByVal nUserIndex As Integer) As Boolean
-'***************************************************
-'Author: D'Artagnan
-'Last Modification: 25/02/2015
-'
-'***************************************************
+Public Function UserAreaHasWater(ByVal nUserIndex As Integer) As Boolean
+    UserAreaHasWater = IsValidUserPositionArea(nUserIndex, True, False)
+End Function
+
+Public Function UserAreaHasLand(ByVal nUserIndex As Integer) As Boolean
+    UserAreaHasLand = IsValidUserPositionArea(nUserIndex, False, True)
+End Function
+
+Private Function IsValidUserPositionArea(ByVal nUserIndex As Integer, ByVal AllowWater As Boolean, ByVal AllowLand As Boolean) As Boolean
 On Error GoTo ErrHandler
-  
+
     With UserList(nUserIndex)
-        UserPositionAllowsBoat = LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, True, False) Or _
-                                 LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, True, False) Or _
-                                 LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, True, False) Or _
-                                 LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, True, False)
+        IsValidUserPositionArea = RhombLegalPos(.Pos.Map, .Pos.X, .Pos.Y, 1, AllowWater, AllowLand)
     End With
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserPositionAllowsBoat de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsValidUserPositionArea de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function GetUsersCount(Optional ByVal bIncludePremium As Boolean = True) As Long

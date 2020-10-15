@@ -472,15 +472,20 @@ On Error GoTo ErrHandler
                 If DropObj.Amount + MapObj.Amount > MAX_INVENTORY_OBJS Then
                     DropObj.Amount = MAX_INVENTORY_OBJS - MapObj.Amount
                 End If
-                
+
+                If ObjData(DropObj.ObjIndex).OBJType = eOBJType.otBarcos Then
+                    If .flags.Navegando = 1 And Slot = .Invent.BarcoSlot And (.Invent.Object(Slot).Amount - DropObj.Amount) < 1 Then
+                        Call WriteConsoleMsg(UserIndex, "No puedes tirar tu barca mientras navegas.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+
+                    Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN!! ¡ACABAS DE TIRAR TU BARCA!", FontTypeNames.FONTTYPE_TALK)
+                End If
+
                 Call MakeObj(DropObj, Map, x, Y)
                 Call QuitarUserInvItem(UserIndex, Slot, DropObj.Amount)
                 
-                If ObjData(DropObj.ObjIndex).OBJType = eOBJType.otBarcos Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN!! ¡ACABAS DE TIRAR TU BARCA!", FontTypeNames.FONTTYPE_TALK)
-                End If
-                
-                If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "Tiró cantidad:" & Num & " Objeto:" & ObjData(DropObj.ObjIndex).Name)
+                If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "Tiró cantidad:" & DropObj.Amount & " Objeto:" & ObjData(DropObj.ObjIndex).Name)
                 
                 'Log de Objetos que se tiran al piso. Pablo (ToxicWaste) 07/09/07
                 'Es un Objeto que tenemos que loguear?
@@ -1958,11 +1963,11 @@ On Error GoTo ErrHandler
                 Dim sMessage As String
                 
                 If ClasePuedeUsarItem(UserIndex, ObjIndex, sMessage) Then
-                    If (UserPositionAllowsBoat(UserIndex) And .flags.Navegando = 0) Or _
-                       .flags.Navegando = 1 Then
+                    If (UserAreaHasWater(UserIndex) And .flags.Navegando = 0) Or _
+                       (UserAreaHasLand(UserIndex) And .flags.Navegando = 1) Then
                         Call DoNavega(UserIndex, Obj, Slot)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte al agua para usar el barco!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte a la costa para usar el barco!", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, sMessage, FontTypeNames.FONTTYPE_INFO)

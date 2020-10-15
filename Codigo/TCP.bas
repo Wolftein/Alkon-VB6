@@ -968,7 +968,7 @@ With UserList(UserIndex)
     
     'If in the water, and has a boat, equip it!
     If .Invent.BarcoObjIndex > 0 And _
-       (HayAgua(mapa, .Pos.X, .Pos.Y) Or UserPositionAllowsBoat(UserIndex) Or _
+	   (HayAgua(mapa, .Pos.X, .Pos.Y) Or UserAreaHasWater(UserIndex) Or _
         BodyIsBoat(.Char.body)) Then
         .Char.head = 0
         If .flags.Muerto = 0 Then

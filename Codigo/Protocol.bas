@@ -2713,12 +2713,6 @@ End Sub
 ' @param    userIndex The index of the user sending the message.
 
 Private Sub HandleDrop(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 07/25/09
-'07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
-'***************************************************
-
 On Error GoTo ErrHandler
       
     Dim Slot As Byte
@@ -2730,9 +2724,8 @@ On Error GoTo ErrHandler
         Amount = Reader.ReadInt16()
         
 
-        'low rank admins can't drop item. Neither can the dead nor those sailing.
-        If .flags.Navegando = 1 Or _
-           .flags.Muerto = 1 Or _
+        'low rank admins can't drop item. Neither can the dead.
+        If .flags.Muerto = 1 Or _
            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
 
         'If the user is trading, he can't drop items
@@ -2764,12 +2757,6 @@ ErrHandler:
 End Sub
 
 Private Sub HandleDropXY(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 07/25/09
-'07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
-'***************************************************
-
 On Error GoTo ErrHandler
 
     Dim Slot As Byte
@@ -2788,9 +2775,8 @@ On Error GoTo ErrHandler
         If MapData(.Pos.Map, X, Y).TileExit.Map > 0 Then Exit Sub
         If MapData(.Pos.Map, X, Y).NpcIndex > 0 Then Exit Sub
 
-        'low rank admins can't drop item. Neither can the dead nor those sailing.
-        If .flags.Navegando = 1 Or _
-           .flags.Muerto = 1 Or _
+        'low rank admins can't drop item. Neither can the dead.
+        If .flags.Muerto = 1 Or _
            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
 
         'If the user is trading, he can't drop items
