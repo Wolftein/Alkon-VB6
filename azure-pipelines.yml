@@ -9,8 +9,30 @@ pr:
   
 pool: BR-BUILD
 
+variables:
+- name: OutputArtifactName
+  value: ao-server-vb6_$(Build.SourceBranchName).zip
+
 steps:
-  - script: 'call "$(VB6BuildScriptPath)" "$(VB6ExePath)" "$(Build.SourcesDirectory)\$(AOServerProjectFile)" "$(Build.SourcesDirectory)\build\output.log" "$(Build.SourcesDirectory)\build" "$(AOServerOutputExecutableFileName)"'
+  - script: 'call "$(VB6BuildScriptPath)" "$(VB6ExePath)" "$(Build.SourcesDirectory)\$(AOServerProjectFile)" "$(Build.SourcesDirectory)\logs\output.log" "$(Build.SourcesDirectory)\build" "$(AOServerOutputExecutableFileName)"'
     displayName: 'Build Argentum Online Server'
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
+
+  - task: ArchiveFiles@2
+    displayName: 'Compressing artifacts'
+    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      rootFolderOrFile: '$(Build.SourcesDirectory)\build\'
+      includeRootFolder: true
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/$(OutputArtifactName)'
+      replaceExistingArchive: true
+      
+  - task: PublishBuildArtifacts@1
+    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: '$(OutputArtifactName)'
+      publishLocation: 'Container'
+
