@@ -33,7 +33,7 @@ El servidor, para su funcionamiento, requiere tener instalados lo siguiente:
 
 ## ➥ Setup inicial ##
 * Copiar las carpetas de recursos (Maps y Dats) en la carpeta del servidor. Los recursos se pueden descargar desde los repositorios de ambientación correspondientes
-  * DAT: https://github.com/argentumonline/resources.dat
+  * DAT: https://github.com/argentumonline/resources.dats
   * Maps: https://github.com/argentumonline/resources.maps
 * Crear una base de datos MySQL e importar los archivos `.sql` que se encuentran en la carpeta `SQL` en orden
   * `01-dump_structure.sql` - Estructura de la base de datos
@@ -62,7 +62,7 @@ Debido a la naturaleza del lenguaje utilizado para el GameServer, el mismo requi
 Estos componentes están descritos en la imagen anterior, y la documentación para cada uno de ellos puede encontrarse en sus respectivos repositorios
 * StateServer (Servidor de estados) - [Repositorio](https://github.com/argentumonline/state-server)
     * Encargado de controlar eventos basados en tiempo (Ej. la duración de las fogatas, las "condiciones sobre tiempo" o CoT, etc).
-* ProxyServer (Servidor proxy) - [Repositorio](https://github.com/argentumonline/queue-service)
+* Message Queue Proxy - [Repositorio](https://github.com/argentumonline/tool-queue-proxy)
     * Encargado de encolar mensajes en RabbitMQ para que el/los consumers de cada tipo de mensaje puedan procesarlos.
 * MQConsumer - [Repositorio](https://github.com/argentumonline/queue-consumer)
     * Actualmente es el único consumer, encargado de leer los mensajes encolados en RabbitMQ y enviarlos a la web para iniciar el proceso de creación de cuentas. 
