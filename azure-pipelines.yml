@@ -18,6 +18,18 @@ steps:
     displayName: 'Build Argentum Online Server'
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
+    
+  - task: CopyFiles@2
+    displayName: 'Copying required files'
+    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      SourceFolder: '$(Build.SourcesDirectory)'
+      Contents: |
+        $(Build.SourcesDirectory)\*.dll
+        $(Build.SourcesDirectory)\Server.ini.example
+        $(Build.SourcesDirectory)\docker-compose.yml
+        $(Build.SourcesDirectory)\LICENSE
+      TargetFolder: '$(Build.SourcesDirectory)\build'
 
   - task: ArchiveFiles@2
     displayName: 'Compressing artifacts'
