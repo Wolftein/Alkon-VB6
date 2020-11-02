@@ -23,9 +23,13 @@ El branch [`master`](../../../tree//master) contiene el código exacto de la úl
 El branch [`development`](../../../tree/development) contiene las features, correcciones de errores y cambios que están planeados en el [milestone actual](/milestones).
 
 ## ➥ Componentes requeridos ##
-El servidor, para su funcionamiento, requiere tener instalados lo siguiente:
-* [Visual Basic 6 SP6 Runtime](http://www.microsoft.com/downloads/details.aspx?familyid=cb824e35-0403-45c4-9e41-459f0eb89e36&displaylang=en)
+El servidor, para su funcionamiento, requiere tener instalados los siguientes paquetes:
+
+* [Visual Basic 6 SP6](https://www.microsoft.com/en-us/download/details.aspx?id=5721)
     * Librerías de tiempo de ejecución de VB6 SP6
+	* Para instalarlo, descargar y descomprimir el archivo, y luego ejecutar el archivo **setupsp6.exe**
+* [Visual Basic 6 SP6 Cumulative Updates](http://www.microsoft.com/downloads/details.aspx?familyid=cb824e35-0403-45c4-9e41-459f0eb89e36&displaylang=en)
+    * Parche acumulativo para VB6 SP6 con upgrades a varias librerías requeridas por el proyecto.
 * [MariaDB >=10.x](https://downloads.mariadb.org/)
     * Base de datos para el servidor
 * [ODBC Connector x86 >= 8.0.0 ](https://dev.mysql.com/downloads/connector/odbc/)
