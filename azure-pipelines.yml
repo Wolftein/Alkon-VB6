@@ -1,0 +1,58 @@
+trigger:
+  - development
+  - feature/*
+  - release/*
+
+pr:
+  - master
+  - development
+  
+pool: BR-BUILD
+
+variables:
+- name: OutputArtifactName
+  value: ao-client-vb6_$(Build.SourceBranchName).zip
+
+steps:
+  - script: 'call "$(VB6BuildScriptPath)" "$(VB6ExePath)" "$(Build.SourcesDirectory)\$(AOProjectFile)" "$(Build.SourcesDirectory)\logs\output.log" "$(Build.SourcesDirectory)\build" "$(AOOutputExecutableFileName)"'
+    displayName: 'Build Argentum Online Client'
+    workingDirectory:  '$(Build.SourcesDirectory)'
+    failOnStderr: true
+
+  - task: CopyFiles@2
+    displayName: 'Copying required files'
+    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      SourceFolder: '$(Build.SourcesDirectory)'
+      Contents: |
+        $(Build.SourcesDirectory)\*.dll
+        $(Build.SourcesDirectory)\*.ocx
+        $(Build.SourcesDirectory)\LICENSE
+      TargetFolder: '$(Build.SourcesDirectory)\build'
+      
+  - task: CopyFiles@2
+    displayName: 'Copying shader files'
+    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      SourceFolder: '$(Build.SourcesDirectory)\Shader'
+      Contents: |
+        $(Build.SourcesDirectory)\Shader\*
+      TargetFolder: '$(Build.SourcesDirectory)\build\Shader'
+
+  - task: ArchiveFiles@2
+    displayName: 'Compressing artifacts'
+    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      rootFolderOrFile: '$(Build.SourcesDirectory)\build\'
+      includeRootFolder: true
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/$(OutputArtifactName)'
+      replaceExistingArchive: true
+      
+  - task: PublishBuildArtifacts@1
+    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: '$(OutputArtifactName)'
+      publishLocation: 'Container'
+
