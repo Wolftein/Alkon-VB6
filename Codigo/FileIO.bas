@@ -2602,6 +2602,10 @@ On Error GoTo ErrHandler
         .ExternalTools.StateServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerListenPort"))
         .ExternalTools.StateServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerExeFullPath"))
         
+        .ExternalTools.ProxyServer.Enabled = Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "ProxyServerEnabled"))
+        .ExternalTools.ProxyServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "ProxyServerListenPort"))
+        .ExternalTools.ProxyServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "ProxyServerExeFullPath"))
+        
         ' %%%%%%%%%%%%%%%% SESSIONS %%%%%%%%%%%%%%%%
         .Session.Lifetime = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "Lifetime"))
         .Session.MaxQuantity = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "MaxQuantity"))

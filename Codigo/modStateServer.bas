@@ -4,6 +4,21 @@ Option Explicit
 Public InboundByteQueue As New clsByteQueue
 Public OutboundByteQueue As New clsByteQueue
 
+Public Enum eStateServerRequestCodes
+    ADD_CAMPFIRE = 0
+    DOT_ADD
+    DOT_REMOVE
+    DOT_LOAD
+    DOT_PERSIST
+    RESOURCE
+End Enum
+
+Public Enum eStateServerResponseCodes
+    REMOVE_CAMPFIRE = 0
+    DOT_TICK = 1
+    RESOURCE_RESPAWN = 5
+End Enum
+
 Public Function HandleStateServerMessage(ByRef buffer As clsByteQueue) As Boolean
 On Error GoTo ErrHandler
 

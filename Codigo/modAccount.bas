@@ -90,8 +90,8 @@ On Error GoTo ErrHandler
     If SaveAccountInfoDB(AccountId, sName, sEmail, sPassword, sPregunta, sRespuesta, defaultActivationStatus) Then
     
 #If USE_MQ Then
-    'Send the confirmation email
-    Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, AccountId, sPassword))
+    ' Send the confirmation email to start
+    Call modMessageQueueProxy.SendAccountCreateMessage(sEmail, sName, AccountId, sPassword, GetLongIp(UserList(UserIndex).IP))
 #Else
     ' Get an active session and set the accountid and sessionid.
     ' Sessions should only be created if the user is accessing the Account Screen after login in.
@@ -113,28 +113,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CreateAccount de modAccount.bas")
 End Function
 
- Public Function RecoverAccount(ByVal UserIndex As Integer, ByVal AccountId As Integer, ByVal sName As String, _
-     ByVal sEmail As String) As Boolean
-
-On Error GoTo ErrHandler
-
-#If USE_MQ Then
-    ' Validate if the ProxySender is connected
-    If frmMain.sckProxySender.State <> sckConnected Then
-        Call Protocol.WriteErrorMsg(UserIndex, "No se puede crear una cuenta en este momento, intentelo nuevamente más tarde.", False)
-        Exit Function
-    End If
-
-   'Send the confirmation email
-    Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountRecover(AccountId, sName, sEmail))
-    
-#End If
-    RecoverAccount = True
-    Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RecoverAccount de modAccount.bas")
-End Function
 Public Function ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As String, ByVal nGender As eGenero, _
                                   ByVal nRace As eRaza, ByVal nClass As eClass, ByVal nHead As Integer, ByVal nHome As Byte, ByVal SessionIndex As Integer) As Boolean
 '***************************************************
@@ -844,6 +822,58 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccount de modAccount.bas")
     
 End Function
+
+Public Function GetAccountById(ByRef AccountId As Long) As tAccountData
+On Error GoTo ErrHandler:
+    
+    Dim strQuery As String
+    Dim rsQuery As Recordset
+    Dim AccountData As tAccountData
+    
+    strQuery = "SELECT " & _
+        "ID_ACCOUNT, " & _
+        "NAME, " & _
+        "EMAIL, " & _
+        "PASSWORD, " & _
+        "ANSWER AS TOKEN, " & _
+        "STATUS, " & _
+        "BAN_DETAIL, " & _
+        "CREATION_DATE, " & _
+        "BANK_GOLD, " & _
+        "BANK_PASSWORD " & _
+    "FROM ACCOUNT_INFO " & _
+    "WHERE ID_ACCOUNT = '" & AccountId & "'"
+    
+    
+    Set rsQuery = ExecuteSql(strQuery)
+    
+    If rsQuery.RecordCount <= 0 Then
+        Exit Function
+    End If
+        
+    With AccountData
+        .ID = rsQuery.Fields("ID_ACCOUNT")
+        .Name = rsQuery.Fields("NAME")
+        .Email = rsQuery.Fields("EMAIL")
+        .Password = rsQuery.Fields("PASSWORD")
+        .Token = rsQuery.Fields("TOKEN")
+        .Status = CByte(rsQuery.Fields("STATUS"))
+        .BanDetail = rsQuery.Fields("BAN_DETAIL")
+        .CreationDate = CDate(rsQuery.Fields("CREATION_DATE"))
+
+        .BankGold = CLng(rsQuery.Fields("BANK_GOLD"))
+        .BankPassword = rsQuery.Fields("BANK_PASSWORD")
+    End With
+    
+    GetAccountById = AccountData
+        
+    Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountById de modAccount.bas")
+    
+End Function
+
 
 Private Function GetNormalizedDate(ByRef datePart As String, ByRef timePart As String) As String
     

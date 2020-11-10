@@ -8,6 +8,8 @@ services:
         ports:
             - "6672:5672"
             - "25672:15672"
+        networks: 
+            - backend
     db:
         container_name: ao-db
         image: mariadb/server:10.3

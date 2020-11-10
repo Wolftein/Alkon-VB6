@@ -1,4 +1,4 @@
-Attribute VB_Name = "modProxyServer"
+Attribute VB_Name = "modMessageQueueProxy"
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
 'either version 1 of the License, or any later version.
@@ -17,41 +17,36 @@ Attribute VB_Name = "modProxyServer"
 Option Explicit
 
 Public MQReceivedDataBuffer As New clsByteQueue
+Public MQOutboundByteQueue As New clsByteQueue
 
-Public Enum eStateServerRequestCodes
-    ADD_CAMPFIRE = 0
-    DOT_ADD
-    DOT_REMOVE
-    DOT_LOAD
-    DOT_PERSIST
-    RESOURCE
+Public Enum eProxyServerResponses
+    KICK_CHAR = 1
+    CHANGE_HEAD = 2
+    CHANGE_GENDER = 3
 End Enum
 
-Public Enum eStateServerResponseCodes
-    REMOVE_CAMPFIRE = 0
-    DOT_TICK = 1
-    KICK_CHAR = 2
-    CHANGE_HEAD = 3
-    CHANGE_GENDER = 4
-    RESOURCE_RESPAWN = 5
+Public Enum eProxyServerMessages
+    ACCOUNT_CREATE = 1
+    ACCOUNT_RECOVER = 2
+    ACCOUNT_PASSWORD_CHANGED
 End Enum
 
 Public Function HandleMQReceiverMessage(ByRef buffer As clsByteQueue) As Boolean
 
 
     Select Case buffer.PeekByte
-        Case eStateServerResponseCodes.KICK_CHAR ' Kick character from the game
+        Case eProxyServerResponses.KICK_CHAR ' Kick character from the game
             Call buffer.ReadByte
             
             ' TODO: Place the logic here
             'Call HandleKick(CInt(msgSpltd(1)))
-       Case eStateServerResponseCodes.CHANGE_HEAD  ' Change character Head
+       Case eProxyServerResponses.CHANGE_HEAD  ' Change character Head
             
             Call buffer.ReadByte
             
             ' TODO: Place the logic here
             'Call HandleChangeHead(msgSpltd(1), msgSpltd(2))
-        Case eStateServerResponseCodes.CHANGE_GENDER 'Change Character Gender
+        Case eProxyServerResponses.CHANGE_GENDER 'Change Character Gender
             Call buffer.ReadByte
             
             ' TODO: Place the logic here
@@ -233,41 +228,68 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeGender de modMQ.bas")
 End Sub
 
-Public Function PrepareEmailMessageAccountCreate(ByRef Email As String, ByRef AccountName As String, ByVal AccountId As Integer, ByRef Password As String) As String
+Public Function SendAccountCreateMessage(ByRef Email As String, ByRef AccountName As String, ByVal AccountId As Integer, ByRef Password As String, ByVal UserIP As Long) As String
     
     On Error GoTo ErrHandler:
     
-    Dim strMessage As String
+    Call MQOutboundByteQueue.WriteByte(eProxyServerMessages.ACCOUNT_CREATE)
     
-    strMessage = "sendmail|account-create|"
-    strMessage = strMessage + Email + "|"
-    strMessage = strMessage + AccountName + "|"
-    strMessage = strMessage + CStr(AccountId) + "|"
-    strMessage = strMessage + Password
-
-    PrepareEmailMessageAccountCreate = strMessage + "<EOF>"
+    Call MQOutboundByteQueue.WriteInteger(AccountId)
+    Call MQOutboundByteQueue.WriteASCIIString(AccountName)
+    Call MQOutboundByteQueue.WriteASCIIString(Email)
+    Call MQOutboundByteQueue.WriteASCIIString(Password)
+    Call MQOutboundByteQueue.WriteLong(UserIP)
+    
+    Call SendProxyServerData(MQOutboundByteQueue)
     
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en PrepareEmailMessageAccountCreate. Error: : " & Err.Number & ": " & Err.Description)
+    Call LogError("Error en SendAccountCreateMessage. Error: : " & Err.Number & ": " & Err.Description)
 End Function
 
-Public Function PrepareEmailMessageAccountRecover(ByVal AccountId As Integer, ByRef AccountName As String, ByRef Email As String) As String
+Public Function SendAccountPasswordChangedMessage(ByVal AccountId As Integer, ByRef AccountName As String, ByRef Email As String, ByRef NewPassword As String, ByVal UserIP As Long) As String
     
     On Error GoTo ErrHandler:
     
-    Dim strMessage As String
+    Call MQOutboundByteQueue.WriteByte(eProxyServerMessages.ACCOUNT_PASSWORD_CHANGED)
     
-    strMessage = "sendmail|account-recover|"
-    strMessage = strMessage + Email + "|"
-    strMessage = strMessage + AccountName + "|"
-    strMessage = strMessage + CStr(AccountId)
+    Call MQOutboundByteQueue.WriteInteger(AccountId)
+    Call MQOutboundByteQueue.WriteASCIIString(AccountName)
+    Call MQOutboundByteQueue.WriteASCIIString(Email)
+    Call MQOutboundByteQueue.WriteASCIIString(NewPassword)
+    Call MQOutboundByteQueue.WriteLong(UserIP)
     
-    PrepareEmailMessageAccountRecover = strMessage + "<EOF>"
+    Call SendProxyServerData(MQOutboundByteQueue)
     
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en PrepareEmailMessageAccountRecover. Error: : " & Err.Number & ": " & Err.Description)
+    Call LogError("Error en SendAccountPasswordChangedMessage. Error: : " & Err.Number & ": " & Err.Description)
+End Function
+
+Public Sub SendProxyServerData(ByRef buffer As clsByteQueue)
+On Error GoTo ErrHandler:
+
+    Dim blockToSend() As Byte
+    ReDim blockToSend(0 To buffer.length - 1)
+    Call buffer.ReadBlock(blockToSend, buffer.length)
+
+    If IsProxyServerOnline() Then
+        Call frmMain.sckProxySender.SendData(blockToSend)
+    End If
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en SendProxyServerData sending " & buffer.length & " bytes. Error: : " & Err.Number & ": " & Err.Description)
+End Sub
+
+Public Function IsProxyServerOnline() As Boolean
+    On Error GoTo ErrHandler:
+
+    IsProxyServerOnline = frmMain.sckProxySender.State = sckConnected
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error en IsStateServerOnline. Error: : " & Err.Number & ": " & Err.Description)
 End Function

@@ -83,8 +83,8 @@ Begin VB.Form frmMain
       End
    End
    Begin MSWinsockLib.Winsock sckProxySender 
-      Left            =   1320
-      Top             =   2160
+      Left            =   840
+      Top             =   2640
       _ExtentX        =   741
       _ExtentY        =   741
       _Version        =   393216
@@ -1078,57 +1078,26 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetSystray de frmMain.frm")
 End Sub
 
-'Private Sub npcataca_Timer()
-
-'On Error Resume Next
-'    Dim npc As Long
-
-'    For npc = 1 To LastNPC
-'        Npclist(npc).CanAttack = 1
-'    Next npc
-
-'End Sub
+Private Sub sckProxySender_Close()
+    sckProxySender.Close
+    sckProxySender.Listen
+End Sub
 
 Private Sub sckProxySender_ConnectionRequest(ByVal requestID As Long)
 On Error GoTo ErrHandler
 
-    sckProxySender.Close
-
+    Call sckProxySender.Close
     Call sckProxySender.Accept(requestID)
-    Debug.Print "Connection accepted: " & requestID
-    
-    Exit Sub
-    
+  
+  Exit Sub
+  
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckProxySender_ConnectionRequest de frmMain.frm")
 End Sub
 
-Private Sub sckProxySender_DataArrival(ByVal bytesTotal As Long)
-On Error GoTo ErrHandler
-
-    Dim strData As String
-    
-    sckProxySender.GetData strData
-    
-    Dim msgSpltd() As String
-    msgSpltd = Split(strData, "<EOF>")
-    
-    Dim I As Integer
-    For I = 0 To UBound(msgSpltd) - 1
-        'Call modMQ.HandleMQMessage(msgSpltd(I), 0)
-    Next I
-
-    Exit Sub
-    
-    Exit Sub
-    
-ErrHandler:
-Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckProxySender_ConnectionRequest de frmMain.frm")
-End Sub
-
 Private Sub sckProxySender_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
-sckProxySender.Close
-sckProxySender.Listen
+    sckProxySender.Close
+    sckProxySender.Listen
 End Sub
 
 Private Sub sckStateServer_Close()
@@ -1392,7 +1361,7 @@ Private Function ProcessMQSocketData(ByVal bytesTotal) As Boolean
     sckStateServer.GetData receivedData
     
     ' Insert the received data into the MQ Received buffer
-    Call modProxyServer.MQReceivedDataBuffer.WriteBlock(receivedData)
+    Call modMessageQueueProxy.MQReceivedDataBuffer.WriteBlock(receivedData)
 
     ' If the socket sent more than one message at the same time
     ' then read the list of received messages.
@@ -1403,7 +1372,7 @@ Private Function ProcessMQSocketData(ByVal bytesTotal) As Boolean
         
     Do
     
-        keepProcessing = modProxyServer.HandleMQReceiverMessage(modProxyServer.MQReceivedDataBuffer)
+        keepProcessing = modMessageQueueProxy.HandleMQReceiverMessage(modMessageQueueProxy.MQReceivedDataBuffer)
     
     Loop Until keepProcessing = False
 
@@ -1567,6 +1536,15 @@ Public Sub ListenForRemoteTools()
             sckStateServer.Protocol = sckTCPProtocol
             
             Call sckStateServer.Listen
+        End If
+        
+        If ServerConfiguration.ExternalTools.ProxyServer.Enabled Then
+            frmMain.sckProxySender.Close
+            
+            sckProxySender.LocalPort = ServerConfiguration.ExternalTools.ProxyServer.ListenPort
+            sckProxySender.Protocol = sckTCPProtocol
+            
+            Call sckProxySender.Listen
         End If
 
     End With

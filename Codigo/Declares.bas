@@ -3119,6 +3119,7 @@ End Type
 
 Public Type ExternalToolsConfiguration
     StateServer As ExternalToolConfigurationPreperties
+    ProxyServer As ExternalToolConfigurationPreperties
 End Type
 
 Public Type AccountSessionConfigType

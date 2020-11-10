@@ -19379,23 +19379,8 @@ On Error GoTo ErrHandler
         Call DisconnectWithMessage(UserIndex, "Alguno de los datos es incorrecto.")
         Exit Sub
     End If
-#If USE_MQ Then
     
-    If Email = accountEmail Then
-    'enviar a proxysender
-        If modAccount.RecoverAccount(UserIndex, AccountId, AccountName, Email) Then
-            Call WriteCloseForm(UserIndex, "frmAccountRecoverMQ")
-            Call DisconnectWithMessage(UserIndex, "Se ha enviado un mail a su casilla de correo, con los pasos para recuperar su contraseña.")
-        End If
-        'Ya procesamos los datos, cierra el sub.
-        Exit Sub
-    Else
-            ' Invalid
-        Call DisconnectWithMessage(UserIndex, "Alguno de los datos es incorrecto.")
-
-        Exit Sub
-    End If
-#Else
+#If Not USE_MQ Then
     ' valid answer?. We are using the "ANSWER" field to store the token.
     If UCase$(UserToken) = UCase$(sSecretAnswer) Then
        
@@ -19440,30 +19425,69 @@ On Error GoTo ErrHandler
     Dim sCurrentPassword As String
     Dim sCurrentPasswordInput As String
     Dim sNewPassword As String
-    Dim sToken As String
+    Dim SessionToken As String
+    Dim SessionIndex As Integer
         
     With UserList(UserIndex)
 
         sCurrentPasswordInput = Reader.ReadUTF8()
         sNewPassword = Reader.ReadUTF8()
 
-        sToken = Reader.ReadUTF8()
+        SessionToken = Reader.ReadUTF8()
         .ClientTempCode = Reader.ReadUTF8()
-
-        ' Get account password.
-        Call GetAccountID(.AccountName, sCurrentPassword)
         
-        ' Must match.
-        If sCurrentPassword = sCurrentPasswordInput Then
-            Call UpdateAccountPassword(.AccountId, sNewPassword, True)
-            
+        ' TODO: Need to validate the version sent by the client.
+               
+        ' Check if the session is valid
+        If Not modSession.IsTokenValid(SessionToken, UserIndex, SessionIndex) Then
+            Call WriteCloseForm(UserIndex, "frmAccount")
+            Call DisconnectWithMessage(UserIndex, "Su sesión es inválida. Por favor vuelva a ingresar.")
+            Exit Sub
+        End If
+        
+        ' Check if the session expired
+        If modSession.SessionExpired(SessionIndex) Then
             Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
-            Call DisconnectWithMessage(UserIndex, "La contraseña ha sido cambiada con éxito.")
-        Else
-            ' Invalid password.
+            Call WriteCloseForm(UserIndex, "frmAccount")
+            Call modSession.CleanSessionSlot(SessionIndex)
+            Call DisconnectWithMessage(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")
+            Exit Sub
+        End If
+        
+        ' Get the account data.
+        Dim AccountData As tAccountData
+        AccountData = GetAccountById(modSession.aActiveSessions(SessionIndex).nAccountID)
+        
+        ' Current password must match
+        If AccountData.Password <> sCurrentPasswordInput Then
             Call DisconnectWithMessage(UserIndex, "Contraseña incorrecta.")
+            Exit Sub
+        End If
+        
+        ' Current password must be different than the new password
+        If AccountData.Password = sNewPassword Then
+            Call DisconnectWithMessage(UserIndex, "La nueva contraseña debe ser diferente a la anterior.")
+            Exit Sub
+        End If
+        
+        Call UpdateAccountPassword(AccountData.ID, sNewPassword, True)
+        
+        Dim LongIP As Long
+        LongIP = GetLongIp(.IP)
+        
+        ' TODO: Send password update signal
+        If modMessageQueueProxy.IsProxyServerOnline() Then
+            Call modMessageQueueProxy.SendAccountPasswordChangedMessage(AccountData.ID, AccountData.Name, AccountData.Email, sNewPassword, LongIP)
         End If
 
+        Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
+        Call DisconnectWithMessage(UserIndex, "La contraseña ha sido cambiada con éxito.")
+        
+        Call modSession.ExtendSessionLifetime(SessionIndex)
+                
+        ' Clean the connection interval to allow the user to connect again immediately.
+        Call SecurityIp.IpCleanConnectionInterval(LongIP)
+            
     End With
      
     Exit Sub
