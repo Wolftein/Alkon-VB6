@@ -639,6 +639,9 @@ Public Function HandleLogin() As Boolean
         Call WriteAccountDeleteChar
     ElseIf EstadoLogin = E_MODO.AccountRecover Then
         Call WriteAccountRecover
+    ElseIf EstadoLogin = E_MODO.AccountChangePassword Then
+        Call WriteAccountChangePassword
+    
     ElseIf EstadoLogin = E_MODO.Dados Then
         Call Audio.PlayMIDI("7.mid", -1, 1)
             

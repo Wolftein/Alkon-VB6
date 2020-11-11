@@ -356,8 +356,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgCambiarContrasena_Click()
-    Call ShellExecute(0, "Open", ServersLst(CurServer).PanelPassRecoveryUrl, "", App.path, SW_SHOWNORMAL)
-    'Call frmAccountChangePassword.Show(, Me)
+    Call frmAccountChangePassword.Show(, Me)
 End Sub
 
 Private Sub imgCrearPersonaje_Click()

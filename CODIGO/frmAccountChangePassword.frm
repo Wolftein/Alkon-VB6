@@ -1,16 +1,20 @@
 VERSION 5.00
 Begin VB.Form frmAccountChangePassword 
-   BorderStyle     =   1  'Fixed Single
+   BackColor       =   &H00E0E0E0&
+   BorderStyle     =   0  'None
    Caption         =   "Cambiar Contraseña"
-   ClientHeight    =   3570
-   ClientLeft      =   45
-   ClientTop       =   375
-   ClientWidth     =   4770
+   ClientHeight    =   3555
+   ClientLeft      =   0
+   ClientTop       =   -15
+   ClientWidth     =   4755
    Icon            =   "frmAccountChangePassword.frx":0000
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   3570
-   ScaleWidth      =   4770
+   Palette         =   "frmAccountChangePassword.frx":030A
+   ScaleHeight     =   237
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   317
+   ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtNewPassword 
       Alignment       =   2  'Center
@@ -18,13 +22,13 @@ Begin VB.Form frmAccountChangePassword
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
-      Height          =   280
+      Height          =   265
       IMEMode         =   3  'DISABLE
       Index           =   1
       Left            =   380
       PasswordChar    =   "*"
       TabIndex        =   2
-      Top             =   2430
+      Top             =   2460
       Width           =   4000
    End
    Begin VB.TextBox txtNewPassword 
@@ -33,13 +37,13 @@ Begin VB.Form frmAccountChangePassword
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
-      Height          =   280
+      Height          =   265
       IMEMode         =   3  'DISABLE
       Index           =   0
       Left            =   380
       PasswordChar    =   "*"
       TabIndex        =   1
-      Top             =   1720
+      Top             =   1750
       Width           =   4000
    End
    Begin VB.TextBox txtPassword 
@@ -48,13 +52,19 @@ Begin VB.Form frmAccountChangePassword
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
-      Height          =   280
+      Height          =   265
       IMEMode         =   3  'DISABLE
       Left            =   380
       PasswordChar    =   "*"
       TabIndex        =   0
-      Top             =   980
+      Top             =   1025
       Width           =   4000
+   End
+   Begin VB.Image imgCerrar 
+      Height          =   210
+      Left            =   4380
+      Top             =   195
+      Width           =   210
    End
    Begin VB.Image imgAceptar 
       Height          =   375
@@ -70,11 +80,12 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
+Private cBotonSalir As clsGraphicalButton
 Private cBotonAceptar As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
-Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCambiarContrasenia.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCambiarContrasenia.jpg")
     Call LoadButtons
 End Sub
 
@@ -86,9 +97,14 @@ On Error GoTo ErrHandler
     
     GrhPath = DirInterfaces & SELECTED_UI
     
+    Set cBotonSalir = New clsGraphicalButton
     Set cBotonAceptar = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
                          
+    Call cBotonSalir.Initialize(imgCerrar, GrhPath & "BotonCerrarForm.jpg", _
+                                    GrhPath & "BotonCerrarFormRollover.jpg", _
+                                    GrhPath & "BotonCerrarFormClick.jpg", Me)
+                                    
     Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarCambioContrasenia.jpg", _
                                     GrhPath & "BotonAceptarCambioContraseniaRollover.jpg", _
                                     GrhPath & "BotonAceptarCambioContraseniaClick.jpg", Me)
@@ -138,4 +154,20 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmAccountChangePassword.frm")
+End Sub
+
+Private Sub imgCerrar_Click()
+    Call CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmAccountChangePassword.frm")
 End Sub
