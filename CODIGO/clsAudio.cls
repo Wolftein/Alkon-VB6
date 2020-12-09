@@ -819,6 +819,7 @@ Public Property Let MusicVolume(ByVal volume As Long)
 'Sets the music's volume as a percentage
 '***************************************************
     If Not Music Then Exit Property
+    If Not MusicActivated Then Exit Property
 
     If volume < 0 Or volume > 100 Then Exit Property
 
