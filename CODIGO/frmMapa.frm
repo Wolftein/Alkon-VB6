@@ -22,6 +22,7 @@ Begin VB.Form frmMapa
       ForeColor       =   &H00FFFFFF&
       Height          =   1165
       Left            =   9060
+      Locked          =   -1  'True
       MultiLine       =   -1  'True
       TabIndex        =   2
       Top             =   4640
@@ -33,6 +34,7 @@ Begin VB.Form frmMapa
       ForeColor       =   &H00FFFFFF&
       Height          =   1165
       Left            =   9060
+      Locked          =   -1  'True
       TabIndex        =   1
       Top             =   6495
       Width           =   2635
