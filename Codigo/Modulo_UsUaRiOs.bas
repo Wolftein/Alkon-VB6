@@ -3322,49 +3322,56 @@ ErrHandler:
 End Function
 
 Public Sub goHome(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Budi
-'Last Modification: 01/06/2010
-'01/06/2010: ZaMa - Ahora usa otro tipo de intervalo (lo saque de tPiquetec)
-'***************************************************
-On Error GoTo ErrHandler
-  
+
+    '***************************************************
+    'Author: Budi
+    'Last Modification: 01/06/2010
+    '01/06/2010: ZaMa - Ahora usa otro tipo de intervalo (lo saque de tPiquetec)
+    '***************************************************
+    On Error GoTo ErrHandler
 
     Dim Distance As Long
-    Dim Tiempo As Long
+    Dim Tiempo   As Long
     
     With UserList(UserIndex)
+
         If .flags.Muerto = 1 Then
+
             If .flags.lastMap = 0 Then
                 Distance = distanceToCities(.Pos.Map).distanceToCity(.Hogar)
             Else
                 Distance = distanceToCities(.flags.lastMap).distanceToCity(.Hogar) + Constantes.GoHomePenalty
+
             End If
             
             Tiempo = (Distance + 1) * MaximoInt((.Stats.ELV - 25), 0) * 1.5 ' [TEMPORAL]  30 'seg
             
             Call IntervaloGoHome(UserIndex, Tiempo * 1000, True)
+
             If .flags.Navegando = 1 Then
                 .Char.FX = AnimHogarNavegando(.Char.heading)
             Else
                 .Char.FX = AnimHogar(.Char.heading)
+
             End If
-                
+            
+            Call WriteMultiMessage(UserIndex, eMessages.Home, Distance, Tiempo, , MapInfo(Ciudades(.Hogar).Map).Name)
+            
             .Char.Loops = INFINITE_LOOPS
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS, , 0))
-                
-            Call WriteMultiMessage(UserIndex, eMessages.Home, Distance, Tiempo, , MapInfo(Ciudades(.Hogar).Map).Name)
+               
         Else
             Call WriteConsoleMsg(UserIndex, "Debes estar muerto para poder utilizar este comando.", FontTypeNames.FONTTYPE_FIGHT)
+
         End If
         
     End With
-    
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub goHome de Modulo_UsUaRiOs.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub goHome de Modulo_UsUaRiOs.bas")
+
 End Sub
 
 Public Function ToogleToAtackable(ByVal UserIndex As Integer, ByVal OwnerIndex As Integer, Optional ByVal StealingNpc As Boolean = True) As Boolean
