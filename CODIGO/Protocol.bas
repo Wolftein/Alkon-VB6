@@ -3781,7 +3781,7 @@ Private Sub HandleLevelUp()
 '
 '***************************************************
 
-    SkillPoints = SkillPoints + Reader.ReadInt16()
+    SkillPoints = Reader.ReadInt16()
     
     Call frmMain.LightSkillStar(True)
 
