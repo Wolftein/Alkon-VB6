@@ -784,10 +784,8 @@ On Error GoTo ErrHandler
             
             'Send all gained skill points at once (if any)
             If Pts > 0 Then
-                Call WriteLevelUp(UserIndex, Pts)
-                
                 .Stats.SkillPts = .Stats.SkillPts + Pts
-                
+                Call WriteLevelUp(UserIndex, .Stats.SkillPts)
                 Call WriteConsoleMsg(UserIndex, "Has ganado un total de " & Pts & " skillpoints.", FontTypeNames.FONTTYPE_INFO)
             End If
             
