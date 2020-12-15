@@ -464,101 +464,135 @@ ErrHandler:
 End Sub
 
 Public Sub ExpulsarFaccionReal(ByVal UserIndex As Integer, Optional Expulsado As Boolean = True)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
-'***************************************************
-On Error GoTo ErrHandler
-  
+    '***************************************************
+    'Author: Unknown
+    'Last Modification: -
+    ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
+    '***************************************************
+    On Error GoTo ErrHandler
 
-With UserList(UserIndex)
-    .Faccion.ArmadaReal = 0
-    'Call PerderItemsFaccionarios(UserIndex)
-    If Expulsado Then
-        Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado del ejército real!!!", FontTypeNames.FONTTYPE_FIGHT)
-    Else
-        Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado del ejército real!!!", FontTypeNames.FONTTYPE_FIGHT)
-    End If
-    
-    Dim bRefresh As Boolean
-    
-    If .Invent.ArmourEqpObjIndex <> 0 Then
-        'Desequipamos la armadura real si está equipada
-        If ObjData(.Invent.ArmourEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
-        bRefresh = True
-    End If
-    
-    If .Invent.EscudoEqpObjIndex <> 0 Then
-        'Desequipamos el escudo de caos si está equipado
-        If ObjData(.Invent.EscudoEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
-        bRefresh = True
-    End If
-    
-    If bRefresh Then
-        With .Char
-            Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
-        End With
-        Call WriteUpdateUserStats(UserIndex)
-    End If
-    
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
-End With
+    With UserList(UserIndex)
+        .Faccion.ArmadaReal = 0
 
+        If Expulsado Then
+            Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado del ejército real!!!", FontTypeNames.FONTTYPE_FIGHT)
+        Else
+            Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado del ejército real!!!", FontTypeNames.FONTTYPE_FIGHT)
+        End If
+    
+        Dim bRefresh As Boolean
+    
+        If .Invent.ArmourEqpObjIndex <> 0 Then
+            'Desequipamos la armadura real si está equipada
+            If ObjData(.Invent.ArmourEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
+            bRefresh = True
+        End If
+    
+        If .Invent.EscudoEqpObjIndex <> 0 Then
+            'Desequipamos el escudo de caos si está equipado
+            If ObjData(.Invent.EscudoEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
+            bRefresh = True
+        End If
+        
+        ' Actualizamos solo el slot que tenga un item faccionario.
+        Call UpdateFactionaryItems(UserIndex)
+    
+        If bRefresh Then
+            With .Char
+                Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+            End With
+            Call WriteUpdateUserStats(UserIndex)
+
+        End If
+    
+        If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
+    End With
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionReal de ModFacciones.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionReal de ModFacciones.bas")
+
 End Sub
 
 Public Sub ExpulsarFaccionCaos(ByVal UserIndex As Integer, Optional Expulsado As Boolean = True)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
-'***************************************************
-On Error GoTo ErrHandler
-  
+    '***************************************************
+    'Author: Unknown
+    'Last Modification: -
+    ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
+    '***************************************************
+    On Error GoTo ErrHandler
 
-With UserList(UserIndex)
-    .Faccion.FuerzasCaos = 0
-    'Call PerderItemsFaccionarios(UserIndex)
-    If Expulsado Then
-        Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado de la Legión Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
-    Else
-        Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado de la Legión Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
-    End If
-    
-    Dim bRefresh As Boolean
-    
-    If .Invent.ArmourEqpObjIndex <> 0 Then
-        'Desequipamos la armadura de caos si está equipada
-        If ObjData(.Invent.ArmourEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
-        bRefresh = True
-    End If
-    
-    If .Invent.EscudoEqpObjIndex <> 0 Then
-        'Desequipamos el escudo de caos si está equipado
-        If ObjData(.Invent.EscudoEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
-        bRefresh = True
-    End If
-    
-    If bRefresh Then
-        With .Char
-            Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
-        End With
-        Call WriteUpdateUserStats(UserIndex)
-    End If
-    
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
-End With
+    With UserList(UserIndex)
+        .Faccion.FuerzasCaos = 0
 
+        If Expulsado Then
+            Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado de la Legión Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
+        Else
+            Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado de la Legión Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
+        End If
+    
+        Dim bRefresh As Boolean
+    
+        If .Invent.ArmourEqpObjIndex <> 0 Then
+            'Desequipamos la armadura de caos si está equipada
+            If ObjData(.Invent.ArmourEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
+            bRefresh = True
+        End If
+    
+        If .Invent.EscudoEqpObjIndex <> 0 Then
+            'Desequipamos el escudo de caos si está equipado
+            If ObjData(.Invent.EscudoEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
+            bRefresh = True
+        End If
+        
+        ' Actualizamos solo el slot que tenga un item faccionario.
+        Call UpdateFactionaryItems(UserIndex)
+    
+        If bRefresh Then
+            With .Char
+                Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+            End With
+            Call WriteUpdateUserStats(UserIndex)
+        End If
+    
+        If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
+    End With
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionCaos de ModFacciones.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionCaos de ModFacciones.bas")
+
+End Sub
+
+Private Sub UpdateFactionaryItems(ByVal UserIndex As Integer)
+
+    Dim I        As Long
+    Dim ObjIndex As Long
+                 
+    With UserList(UserIndex)
+
+        For I = 1 To .CurrentInventorySlots
+
+            With .Invent.Object(I)
+                ObjIndex = .ObjIndex
+                
+                If ObjIndex > 0 Then
+                
+                    If ObjData(ObjIndex).Caos > 0 Or ObjData(ObjIndex).Real > 0 Then
+           
+                        Call UpdateUserInv(False, UserIndex, I)
+                    End If
+
+                End If
+
+            End With
+               
+        Next I
+
+    End With
+
 End Sub
 
 Public Function TituloReal(ByVal UserIndex As Integer) As String
