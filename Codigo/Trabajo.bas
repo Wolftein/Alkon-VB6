@@ -2420,6 +2420,18 @@ On Error GoTo ErrHandler
         ' Copy desc
         .DescRM = Npclist(NpcIndex).Name
         
+          ' Save original char
+        If .flags.Navegando = 0 And .flags.Mimetizado = 0 Then
+            .OrigChar.body = .Char.body
+            .OrigChar.head = .Char.head
+            .OrigChar.CascoAnim = .Char.CascoAnim
+            .OrigChar.ShieldAnim = .Char.ShieldAnim
+            .OrigChar.WeaponAnim = .Char.WeaponAnim
+        End If
+        
+        .flags.Mimetizado = 1
+        .Counters.Mimetismo = -1
+        
         ' Remove Anims (Npcs don't use equipment anims yet)
         ' 13/07/2016: They do now.
         .Char.CascoAnim = Npclist(NpcIndex).Char.CascoAnim
