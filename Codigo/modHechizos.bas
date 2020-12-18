@@ -3494,7 +3494,7 @@ Private Function CalculateSpellDamageForUser(ByVal UserIndex As Integer, ByVal S
         BaseDamage = RandomNumber(.MinHp, .MaxHp)
         
         ' Base damage plus character damage
-        BaseDamage = BaseDamage + Porcentaje(BaseDamage, 3 * UserList(UserIndex).Stats.ELV)
+        BaseDamage = BaseDamage + Porcentaje(BaseDamage, 3 * (UserList(UserIndex).Stats.ELV * 100 / ConstantesBalance.MaxLvl * 0.4))
         
         ' Base damage plus the boost based on class and equipment
         CalculateSpellDamageForUser = BaseDamage + Porcentaje(BaseDamage, DamageBoost)
