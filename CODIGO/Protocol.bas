@@ -244,6 +244,7 @@ Private Enum ServerPacketID
     SendPetList
     
     SendSessionToken
+    SendMasteries
         
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -437,6 +438,7 @@ Private Enum ClientPacketID
     CraftItem
     SelectPet
     RequestPetSelection
+    MasteryAssign
     
     'Put new packets before this one. LastClientPacketId should be the last element of the enum
     LastClientPacketId
@@ -1102,6 +1104,9 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.SendSessionToken
             Call HandleSendSessionToken
+            
+        Case ServerPacketID.SendMasteries
+            Call HandleSendMasteries
         
         Case Else
             GoTo ErrHandler
@@ -13767,6 +13772,83 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPetSelection de Protocol.bas")
+End Sub
+
+
+Public Sub WriteAssignMastery(ByVal MasteryGroup As Integer, ByVal MasteryId As Integer)
+On Error GoTo ErrHandler
+  
+    Call Writer.WriteInt8(ClientPacketID.MasteryAssign)
+    Call Writer.WriteInt16(MasteryGroup)
+    Call Writer.WriteInt16(MasteryId)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAssignMastery de Protocol.bas")
+End Sub
+
+Public Sub HandleSendMasteries()
+On Error GoTo ErrHandler
+    Dim I As Integer
+    Dim J As Integer
+    
+    With PlayerData
+        If Reader.ReadInt8 = 1 Then
+             Erase .ClassMasteryGroups
+             
+             .ClassMasteryGroupsQty = Reader.ReadInt16
+             
+             If .ClassMasteryGroupsQty > 0 Then
+                ReDim .ClassMasteryGroups(1 To .ClassMasteryGroupsQty)
+                
+                For I = 1 To .ClassMasteryGroupsQty
+                    .ClassMasteryGroups(I).MasteriesQty = Reader.ReadInt16
+                    
+                    If .ClassMasteryGroups(I).MasteriesQty > 0 Then
+                        ReDim .ClassMasteryGroups(I).Masteries(1 To .ClassMasteryGroups(I).MasteriesQty)
+                        
+                        For J = 1 To .ClassMasteryGroups(I).MasteriesQty
+                            .ClassMasteryGroups(I).Masteries(J) = Reader.ReadInt16
+                        Next J
+                    End If
+                Next I
+             End If
+            
+        Else
+             Erase .MasteryGroups
+             
+             .MasteryGroupsQty = Reader.ReadInt16
+             
+             If .MasteryGroupsQty > 0 Then
+                ReDim .MasteryGroups(1 To .MasteryGroupsQty)
+                
+                For I = 1 To .MasteryGroupsQty
+                    .MasteryGroups(I).GroupId = Reader.ReadInt16
+                    .MasteryGroups(I).MasteriesQty = Reader.ReadInt16
+                    
+                    If .MasteryGroups(I).MasteriesQty > 0 Then
+                        ReDim .MasteryGroups(I).Masteries(1 To .MasteryGroups(I).MasteriesQty)
+                        
+                        For J = 1 To .MasteryGroups(I).MasteriesQty
+                            .MasteryGroups(I).Masteries(J) = Reader.ReadInt16
+                        Next J
+                    End If
+                Next I
+             End If
+             
+            Call frmMasteries.Show(, frmMain)
+            
+            Call frmMasteries.DrawAllMasteries
+            Call frmMasteries.SetFocus
+        
+        End If
+    End With
+    
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSendMasteries de Protocol.bas")
 End Sub
 
 Public Sub InitProtocol()

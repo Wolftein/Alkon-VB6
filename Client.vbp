@@ -104,6 +104,7 @@ Module=mod_Configuration; CODIGO\mod_Configuration.bas
 Form=CODIGO\frmSelectGrupo.frm
 Class=clsMD5; CODIGO\clsMD5.cls
 Class=cSession; CODIGO\cSession.cls
+Form=CODIGO\frmMasteries.frm
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

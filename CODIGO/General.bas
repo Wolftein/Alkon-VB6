@@ -2513,3 +2513,39 @@ Public Sub RequestMeditate()
     MeditateRequested = True
     Call WriteMeditate
 End Sub
+
+
+Sub LoadMasteries()
+On Error GoTo ErrHandler
+  
+On Error Resume Next
+
+    Dim I As Long
+    Dim Path As String
+    Dim MasteriesQty As Integer
+    
+    Path = App.Path & "\dat\" & "Masteries.dat"
+
+    GameMetadata.MasteriesQty = Val(GetVar(Path, "INIT", "Masteries"))
+
+    ReDim GameMetadata.Masteries(1 To GameMetadata.MasteriesQty) As tMetadataMastery
+    For I = 1 To GameMetadata.MasteriesQty
+        With GameMetadata.Masteries(I)
+            .ID = I
+            .Name = GetVar(Path, "Mastery" & I, "Name")
+            .Description = GetVar(Path, "Mastery" & I, "Description")
+            .Enabled = CBool(Val(GetVar(Path, "Mastery" & I, "Enabled")))
+            .IconGrh = Val(GetVar(Path, "Mastery" & I, "IconGrh"))
+            
+            .RequiredGold = Val(GetVar(Path, "Mastery" & I, "GoldRequired"))
+            .RequiredPoints = Val(GetVar(Path, "Mastery" & I, "PointsRequired"))
+            .RequiredMastery = Val(GetVar(Path, "Mastery" & I, "MasteryRequired"))
+            
+        End With
+    Next I
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadMasteries de General.bas")
+End Sub

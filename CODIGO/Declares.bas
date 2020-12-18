@@ -1122,6 +1122,48 @@ Public Enum E_MODO
     AccountChangePassword = 9
 End Enum
 
+Public Type tMasteryGroup
+    GroupId As Integer
+    MasteriesQty As Integer
+    Masteries() As Integer
+End Type
+
+' Type to hold all the player's current data.
+Public Type tPlayerData
+    ClassMasteryGroupsQty As Integer
+    ClassMasteryGroups() As tMasteryGroup
+    
+    MasteryGroupsQty As Integer
+    MasteryGroups() As tMasteryGroup
+End Type
+
+
+' Game Metadata
+Public Type tMetadataMastery
+    ID As Integer
+    Name As String
+    Description As String
+    Enabled As Boolean
+    RequiredMastery As Integer
+    RequiredPoints As Integer
+    RequiredGold As Long
+    IconGrh As Integer
+    
+End Type
+
+Public Type tMetadataClassMasteries
+    ClassMasteriesIds() As Integer
+End Type
+
+Public Type tGameMetadata
+    MasteriesQty As Integer
+    Masteries() As tMetadataMastery
+    
+    ClassMasteries() As tMetadataClassMasteries
+End Type
+
+
+
 
 Public EstadoLogin As E_MODO
    
@@ -1134,3 +1176,6 @@ Public Declare Function PostMessage Lib "User32" Alias "PostMessageA" _
     As Long
 
 Public MD5 As clsMD5
+
+Public GameMetadata As tGameMetadata
+Public PlayerData As tPlayerData

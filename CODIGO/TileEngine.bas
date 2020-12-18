@@ -1549,6 +1549,7 @@ On Error Resume Next
     Call CargarCabezas
     Call CargarCascos
     Call CargarFxs
+    Call LoadMasteries
     
     InitTileEngine = True
 End Function
