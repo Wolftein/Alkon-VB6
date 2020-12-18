@@ -1707,6 +1707,7 @@ Call ResetUserSpells(UserIndex)
 Call ResetUserPets(UserIndex)
 Call ResetUserBanco(UserIndex)
 Call ResetQuestStats(UserIndex)
+Call ResetMasteries(UserIndex)
 Call LimpiarMensajes(UserIndex)
 
 With UserList(UserIndex).ComUsu

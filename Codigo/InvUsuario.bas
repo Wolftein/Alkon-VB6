@@ -72,21 +72,31 @@ Function ClasePuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Intege
 On Error GoTo manejador
 
     
+    ClasePuedeUsarItem = True
+    
     'Admins can use ANYTHING!
     If UserList(UserIndex).flags.Privilegios And PlayerType.User Then
+        
+        
         If ObjData(ObjIndex).ClaseProhibida(1) <> 0 Then
             Dim I As Integer
             For I = 1 To NUMCLASES
                 If ObjData(ObjIndex).ClaseProhibida(I) = UserList(UserIndex).clase Then
                     ClasePuedeUsarItem = False
                     sMotivo = "Tu clase no puede usar este objeto."
-                    Exit Function
+                    Exit For
                 End If
             Next I
         End If
+        
+        ' Check if the use has a mastery that allows to bypass the prohibited class
+        If Not ClasePuedeUsarItem Then
+            ClasePuedeUsarItem = MasteryAllowToEquipItem(UserIndex, ObjIndex)
+            
+            If ClasePuedeUsarItem Then sMotivo = vbNullString
+        
+        End If
     End If
-    
-    ClasePuedeUsarItem = True
 
 Exit Function
 

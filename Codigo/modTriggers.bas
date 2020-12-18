@@ -93,11 +93,14 @@ On Error GoTo ErrHandler
         
         ' Cast spells
         Dim SpellIndex As Long
+        Dim IsImmuneToSpell As Boolean
+        
         For SpellIndex = 1 To .NumSpells
                 
             With .Spells(SpellIndex)
-                If .index <> 0 Then
+                IsImmuneToSpell = False
                 
+                If .index <> 0 Then
                     ' Si el hechizo es de un solo uso, o si es de Damage Over Time
                     ' pero no hay que esperar al primer tick, entonces casteamos el hechizo
                     If Not Hechizos(.index).DamageOverTime.IsDot Or (Hechizos(.index).DamageOverTime.IsDot And Not Hechizos(.index).DamageOverTime.WaitForFirstTick) Then
@@ -106,7 +109,9 @@ On Error GoTo ErrHandler
                     
                         ' Chars effects
                         If UserIndex <> 0 Then
-                            Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
+                            IsImmuneToSpell = modMasteries.IsUserImmuneToSpell(TrapActivedBy, UserIndex, .index, False)
+                            
+                            If Not IsImmuneToSpell Then Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
                         Else
                             Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
                         End If
@@ -124,7 +129,7 @@ On Error GoTo ErrHandler
                 End If
                 If UserIndex <> 0 Then
                     ' Damage over time
-                    If Not UserList(UserIndex).flags.Muerto And .DamageOverTime.IsDot Then
+                    If Not UserList(UserIndex).flags.Muerto And .DamageOverTime.IsDot And Not IsImmuneToSpell Then
                     
                         ' If the tick count or tick interval is 0 or less, exit
                         If Hechizos(.index).DamageOverTime.TickCount <= 0 Or Hechizos(.index).DamageOverTime.TickInterval <= 0 Then Exit Sub

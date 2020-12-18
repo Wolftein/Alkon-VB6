@@ -200,7 +200,7 @@ On Error GoTo ErrHandler
                 
                 ' Disable the Berzerk
                 If HasPassiveAssigned(UserIndex, Berserk) Then
-                    If HasPassiveEnabled(UserIndex, Berserk) Then
+                    If HasPassiveEnabled(UserIndex, Berserk) And Not .Masteries.Boosts.EnableBerserkWhileSailing Then
                         Call EnablePassive(UserIndex, Berserk, False)
                         Call SendBerserkEffect(UserIndex, Berserk, False)
                     End If
@@ -290,7 +290,7 @@ On Error GoTo ErrHandler
             .flags.Navegando = 0
             
             ' Enable Berserk
-            If HasPassiveAssigned(UserIndex, Berserk) Then
+            If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
                 If BerzerkConditionMet(UserIndex) Then
                     Call EnablePassive(UserIndex, Berserk)
                     Call SendBerserkEffect(UserIndex, Berserk, True)
@@ -943,17 +943,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FreeMascotaIndex de Trabajo.bas")
 End Function
 
-Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
-'***************************************************
-'Author: Nacho (Integer)
-'Last Modification: 25/05/2015
-'12/15/2008: ZaMa - Limits the number of the same type of pet to 2.
-'02/03/2009: ZaMa - Las criaturas domadas en zona segura, esperan afuera (desaparecen).
-'01/05/2010: ZaMa - Agrego bonificacion 11% para domar con flauta magica.
-'25/05/2015: Nightw - Added a new formula that uses the balance modificators
-'08/07/2016: Anagrama - Removida la bonificacion de 20% a domar con flauta elfica.
-'***************************************************
-
+Sub DoTameNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 On Error GoTo ErrHandler
 
     Dim puntosDomar As Integer
@@ -987,20 +977,11 @@ On Error GoTo ErrHandler
             End If
                         
             'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
-            puntosDomar = CInt(GetSkills(UserIndex, eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
-                          ModDoma(.clase)
-
-            ' 20% de bonificacion
-            'If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
-            '    puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8
-            'End If
+            puntosDomar = (CInt(GetSkills(UserIndex, eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
+                          ModDoma(.clase)) + .Masteries.Boosts.AddTamingPoints
+                                        
+            puntosRequeridos = Npclist(NpcIndex).flags.Domable
             
-            ' 11% de bonificacion
-            If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaMagica Then
-                puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.89
-            Else
-                puntosRequeridos = Npclist(NpcIndex).flags.Domable
-            End If
             
             If puntosRequeridos <= puntosDomar And RandomNumber(1, 5) = 1 Then
                 
@@ -1059,10 +1040,7 @@ On Error GoTo ErrHandler
                 
         
             Else
-                If Not .flags.UltimoMensaje = 5 Then
-                    Call WriteConsoleMsg(UserIndex, "No has logrado domar la criatura.", FontTypeNames.FONTTYPE_INFO)
-                    .flags.UltimoMensaje = 5
-                End If
+                Call WriteConsoleMsg(UserIndex, "No has logrado domar la criatura.", FontTypeNames.FONTTYPE_INFO)
                 
                 Call SubirSkill(UserIndex, eSkill.Domar, False)
             End If
@@ -1074,7 +1052,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoDomar. Error " & Err.Number & " : " & Err.Description)
+    Call LogError("Error en DoTameNpc. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -2505,7 +2483,7 @@ On Error GoTo ErrHandler
                 NpcIndex = .flags.TargetNPC
                 If NpcIndex > 0 Then
                     If CanTameNpc(UserIndex, NpcIndex) Then
-                        Call DoDomar(UserIndex, NpcIndex)
+                        Call DoTameNpc(UserIndex, NpcIndex)
                     End If
                 End If
                 

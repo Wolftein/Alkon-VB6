@@ -2821,37 +2821,59 @@ On Error GoTo ErrHandler
     Else
         StabChance = Classes(UserList(UserIndex).clase).ClassMods.StabChance
     End If
+   
+    ' Add a stab chance bonus if the user is invisible and has this mastery enabled
+    If UserList(UserIndex).flags.invisible And UserList(UserIndex).Masteries.Boosts.AddStabChanceWhenInviPerc > 0 Then
+        StabChance = StabChance + Porcentaje(StabChance, UserList(UserIndex).Masteries.Boosts.AddStabChanceWhenInviPerc)
+    End If
     
-    If RandomNumber(0, 100) < StabChance Then
-        If VictimUserIndex <> 0 Then
-            
-            Damage = Round(Damage * Classes(UserList(UserIndex).clase).ClassMods.StabDamageMultiplier, 0)
-            
-            With UserList(VictimUserIndex)
-                If head = 0 Then
-                    If .Invent.EscudoEqpObjIndex > 0 Then
-                        Damage = Max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
-                    End If
-                End If
-                .Stats.MinHp = .Stats.MinHp - Damage
-                Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            End With
-            
-        Else
-            Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Int(Damage * 2)
-            Call WriteConsoleMsg(UserIndex, "Has apuñalado a la criatura por " & Int(Damage * 2), FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            '[Alejo]
-            Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage * 2)
-        End If
-        
-        Call SubirSkill(UserIndex, eSkill.Apuñalar, True)
-    Else
+    ' If there's no luck hitting the enemy, we exit.
+    If RandomNumber(0, 100) > StabChance Then
         Call WriteConsoleMsg(UserIndex, "¡No has logrado apuñalar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
+        Exit Sub
     End If
+    
+    If VictimUserIndex <> 0 Then
+        Damage = Round(Damage * Classes(UserList(UserIndex).clase).ClassMods.StabDamageMultiplier, 0)
+        
+        Call LogError("Damage before: " & Damage)
+        
+        ' If the Attacker is facing the same direction as the enemy we can safely assume it is doing a backstab
+        If UserList(UserIndex).Char.heading = UserList(VictimUserIndex).Char.heading Then
+            Damage = Damage + Porcentaje(Damage, UserList(UserIndex).Masteries.Boosts.AddBackstabDamageBonusPerc)
+        End If
+        
+        Call LogError("Damage After: " & Damage)
+        
+        With UserList(VictimUserIndex)
+            If head = 0 Then
+                If .Invent.EscudoEqpObjIndex > 0 Then
+                    Damage = Max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
+                End If
+            End If
+            .Stats.MinHp = .Stats.MinHp - Damage
+            Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        End With
+        
+    Else
 
-  
+        Damage = Int(Damage * 2)
+        
+        ' If the Attacker is facing the same direction as the enemy we can safely assume it is doing a backstab
+        If Npclist(VictimNpcIndex).Char.heading = Npclist(VictimNpcIndex).Char.heading Then
+            Damage = Damage + Porcentaje(Damage, UserList(UserIndex).Masteries.Boosts.AddBackstabDamageBonusPerc)
+        End If
+                
+        Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Damage
+        Call WriteConsoleMsg(UserIndex, "Has apuñalado a la criatura por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        '[Alejo]
+        Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage * 2)
+    End If
+    
+    Call SubirSkill(UserIndex, eSkill.Apuñalar, True)
+ 
   Exit Sub
   
 ErrHandler:

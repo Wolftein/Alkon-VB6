@@ -113,6 +113,14 @@ On Error Resume Next
                     End If
                     
                     Call WriteTrainerCreatureList(UserIndex, .flags.TargetNPC)
+                ElseIf Npclist(tempIndex).MasteryStarter Then
+                    If .flags.Muerto = 1 Then
+                        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+                    
+                    Call WriteSendMasteries(UserIndex, eSendMasteryType.ClassMasteries)
+                    Call WriteSendMasteries(UserIndex, eSendMasteryType.CharacterMasteries)
                                         
                 End If
                 

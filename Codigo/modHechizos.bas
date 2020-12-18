@@ -29,7 +29,7 @@ Attribute VB_Name = "modHechizos"
 
 Option Explicit
 
-Private Enum eTargetType
+Public Enum eTargetType
     ieUser = 1
     ieNpc
     ieObject
@@ -68,8 +68,11 @@ On Error GoTo ErrHandler
         
         ' Si no se peude usar magia en el mapa, no le deja hacerlo.
         If MapInfo(UserList(UserIndex).Pos.Map).MagiaSinEfecto > 0 Then Exit Sub
+        
+        ' Check if the user is immune to the given spell
+        If modMasteries.IsUserImmuneToSpell(0, UserIndex, Spell, False) Then Exit Sub
 
-        Dim daño As Integer
+        Dim Damage As Integer
         Dim AnilloObjIndex As Integer
         AnilloObjIndex = .Invent.AnilloEqpObjIndex
         
@@ -99,9 +102,9 @@ On Error GoTo ErrHandler
         
         'Baja fuerza
         If Hechizos(Spell).SubeFuerza = 2 Then
-            daño = RandomNumber(Hechizos(Spell).MinFuerza, Hechizos(Spell).MaxFuerza)
+            Damage = RandomNumber(Hechizos(Spell).MinFuerza, Hechizos(Spell).MaxFuerza)
             tmpByte = .Stats.UserAtributos(eAtributos.Fuerza)
-            tmpByte = tmpByte - daño
+            tmpByte = tmpByte - Damage
             If tmpByte < ConstantesBalance.MinAtributos Then tmpByte = ConstantesBalance.MinAtributos
             .Stats.UserAtributos(eAtributos.Fuerza) = tmpByte
 
@@ -120,14 +123,14 @@ On Error GoTo ErrHandler
 
             Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
 
-            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de fuerza.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & Damage & " puntos de fuerza.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         'Baja agilidad
         If Hechizos(Spell).SubeAgilidad = 2 Then
-            daño = RandomNumber(Hechizos(Spell).MinAgilidad, Hechizos(Spell).MaxAgilidad)
+            Damage = RandomNumber(Hechizos(Spell).MinAgilidad, Hechizos(Spell).MaxAgilidad)
             tmpByte = .Stats.UserAtributos(eAtributos.Agilidad)
-            tmpByte = tmpByte - daño
+            tmpByte = tmpByte - Damage
             If tmpByte < ConstantesBalance.MinAtributos Then tmpByte = ConstantesBalance.MinAtributos
             .Stats.UserAtributos(eAtributos.Agilidad) = tmpByte
             
@@ -146,23 +149,23 @@ On Error GoTo ErrHandler
             
             Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
 
-            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de agilidad.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & Damage & " puntos de agilidad.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         'Baja mana
         If Hechizos(Spell).SubeMana = 2 Then
-            daño = RandomNumber(Hechizos(Spell).MinMana, Hechizos(Spell).MaxMana)
-            .Stats.MinMAN = .Stats.MinMAN - daño
+            Damage = RandomNumber(Hechizos(Spell).MinMana, Hechizos(Spell).MaxMana)
+            .Stats.MinMAN = .Stats.MinMAN - Damage
             
             Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
             
             If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
             
-            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de mana.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & Damage & " puntos de mana.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteUpdateUserStats(UserIndex)
         End If
         
-        'Daño en area
+        'Damage en area
         If Hechizos(Spell).Area > 0 Then
             Dim X As Byte
             Dim Y As Byte
@@ -178,23 +181,23 @@ On Error GoTo ErrHandler
                             If .flags.Privilegios And PlayerType.User Then
                                 Call SendSpellEffects(UI, NpcIndex, Spell, DecirPalabras)
                                 
-                                daño = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
+                                Damage = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
                                 
                                 If UserList(UI).Invent.CascoEqpObjIndex > 0 Then
-                                    daño = daño - RandomNumber(ObjData(UserList(UI).Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.CascoEqpObjIndex).DefensaMagicaMax)
+                                    Damage = Damage - RandomNumber(ObjData(UserList(UI).Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.CascoEqpObjIndex).DefensaMagicaMax)
                                 End If
                                 
                                 If UserList(UI).Invent.AnilloEqpObjIndex > 0 Then
-                                    daño = daño - RandomNumber(ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                                    Damage = Damage - RandomNumber(ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                                 End If
                                 
-                                daño = Max(1, daño)
+                                Damage = Max(1, Damage)
                             
-                                UserList(UI).Stats.MinHp = UserList(UI).Stats.MinHp - daño
+                                UserList(UI).Stats.MinHp = UserList(UI).Stats.MinHp - Damage
                                 
                                 If UserList(UI).Stats.MinHp < 0 Then UserList(UI).Stats.MinHp = 0
                                 
-                                Call WriteConsoleMsg(UI, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                                Call WriteConsoleMsg(UI, Npclist(NpcIndex).Name & " te ha quitado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                                 Call WriteUpdateUserStats(UI)
                                 
                                 'Muere
@@ -304,28 +307,28 @@ On Error GoTo ErrHandler
             Loop
             
             If Saltos > 0 Then
-                daño = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
-                daño = daño / Saltos
+                Damage = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
+                Damage = Damage / Saltos
                 
                 For I = 1 To Saltos
                     If .flags.Privilegios And PlayerType.User Then
                         Call SendSpellEffects(UserTarget(I), NpcIndex, Spell, DecirPalabras)
                         
                         If UserList(UserTarget(I)).Invent.CascoEqpObjIndex > 0 Then
-                            daño = daño - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.CascoEqpObjIndex).DefensaMagicaMax)
+                            Damage = Damage - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.CascoEqpObjIndex).DefensaMagicaMax)
                         End If
                         
                         If UserList(UserTarget(I)).Invent.AnilloEqpObjIndex > 0 Then
-                            daño = daño - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                            Damage = Damage - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                         End If
                         
-                        daño = Max(1, daño)
+                        Damage = Max(1, Damage)
                                             
-                        UserList(UserTarget(I)).Stats.MinHp = UserList(UserTarget(I)).Stats.MinHp - daño
+                        UserList(UserTarget(I)).Stats.MinHp = UserList(UserTarget(I)).Stats.MinHp - Damage
                         
                         If UserList(UserTarget(I)).Stats.MinHp < 0 Then UserList(UserTarget(I)).Stats.MinHp = 0
                         
-                        Call WriteConsoleMsg(UserTarget(I), Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Call WriteConsoleMsg(UserTarget(I), Npclist(NpcIndex).Name & " te ha quitado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                         Call WriteUpdateUserStats(UserTarget(I))
                         
                         'Muere
@@ -400,12 +403,12 @@ On Error GoTo ErrHandler
         
             Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
         
-            daño = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
+            Damage = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
         
-            .Stats.MinHp = .Stats.MinHp + daño
+            .Stats.MinHp = .Stats.MinHp + Damage
             If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
             
-            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteUpdateUserStats(UserIndex)
         
         ' Damage
@@ -415,23 +418,27 @@ On Error GoTo ErrHandler
             
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
             
-                daño = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
+                Damage = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
                 
                 If .Invent.CascoEqpObjIndex > 0 Then
-                    daño = daño - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
+                    Damage = Damage - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
                 End If
                 
                 If .Invent.AnilloEqpObjIndex > 0 Then
-                    daño = daño - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                    Damage = Damage - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                 End If
                 
-                daño = Max(1, daño)
+                Damage = Max(1, Damage)
             
-                .Stats.MinHp = .Stats.MinHp - daño
-                
+                .Stats.MinHp = .Stats.MinHp - Damage
+                                
                 If .Stats.MinHp < 0 Then .Stats.MinHp = 0
                 
-                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
+                ' Apply the mana conversion effect to the user receiving the magic damage
+                Call ManaConversionEffect(UserIndex, Damage)
+                
                 Call WriteUpdateUserStats(UserIndex)
                 
                 'Muere
@@ -717,9 +724,9 @@ Function TieneHechizo(ByVal I As Integer, ByVal UserIndex As Integer) As Boolean
 
 On Error GoTo ErrHandler
     
-    Dim j As Integer
-    For j = 1 To MAXUSERHECHIZOS
-        If UserList(UserIndex).Stats.UserHechizos(j) = I Then
+    Dim J As Integer
+    For J = 1 To MAXUSERHECHIZOS
+        If UserList(UserIndex).Stats.UserHechizos(J) = I Then
             TieneHechizo = True
             Exit Function
         End If
@@ -783,20 +790,20 @@ Public Function AddSpellByIndex(ByVal nUserIndex As Integer, ByVal nSpellIndex A
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim j As Integer
+    Dim J As Integer
     
     With UserList(nUserIndex)
         If Not TieneHechizo(nSpellIndex, nUserIndex) Then
             'Buscamos un slot vacio
-            For j = 1 To MAXUSERHECHIZOS
-                If .Stats.UserHechizos(j) = 0 Then Exit For
-            Next j
+            For J = 1 To MAXUSERHECHIZOS
+                If .Stats.UserHechizos(J) = 0 Then Exit For
+            Next J
                 
-            If .Stats.UserHechizos(j) <> 0 Then
+            If .Stats.UserHechizos(J) <> 0 Then
                 Call WriteConsoleMsg(nUserIndex, "No tienes espacio para más hechizos.", FontTypeNames.FONTTYPE_INFO)
             Else
-                .Stats.UserHechizos(j) = nSpellIndex
-                Call UpdateUserHechizos(False, nUserIndex, CByte(j))
+                .Stats.UserHechizos(J) = nSpellIndex
+                Call UpdateUserHechizos(False, nUserIndex, CByte(J))
                 AddSpellByIndex = True
             End If
         Else
@@ -914,10 +921,7 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        If (Hechizos(HechizoIndex).Warp = 0 And _
-            .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido) Or _
-           (Hechizos(HechizoIndex).Warp = 1 And _
-            .Stats.MinMAN < PetInvocationRequiredManna(UserIndex, HechizoIndex)) Then
+        If .Stats.MinMAN < modHechizos.GetSpellRequiredMana(HechizoIndex, UserIndex) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -1220,48 +1224,7 @@ On Error GoTo ErrHandler
         With UserList(UserIndex)
             Call SubirSkill(UserIndex, eSkill.Magia, True)
             
-            ManaRequerida = Hechizos(SpellIndex).ManaRequerido
-            
-            'If Hechizos(SpellIndex).Warp = 1 Or (Hechizos(SpellIndex).Revivir = eReviveTarget.Pet And _
-            '    .clase = eClass.Druid) Then ' Invocó o resucitó una mascota una mascota
-            '    ' Consume toda la mana
-            '    ManaRequerida = IIf(.Stats.MinMAN > Hechizos(SpellIndex).ManaRequerido, _
-            '                        Hechizos(SpellIndex).ManaRequerido, .Stats.MinMAN)
-            'End If
-            
-            If Hechizos(SpellIndex).Warp = 1 Then
-                ManaRequerida = PetInvocationRequiredManna(UserIndex, SpellIndex)
-            End If
-            
-            ' Bonificaciones en hechizos
-            If .clase = eClass.Druid Then
-                ' Solo con flauta equipada
-                If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
-                    If Hechizos(SpellIndex).Warp = 0 Then
-                        ' 10% menos de mana para invocaciones
-                        ManaRequerida = ManaRequerida * 0.9
-                    Else
-                        ' 30% menos de mana para invocar mascota
-                        ManaRequerida = ManaRequerida * 0.7
-                    End If
-                End If
-            ElseIf .clase = eClass.Bard Then
-                ' Solo con laud elfico
-                If .Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Then
-                    If SpellIndex = ConstantesHechizos.EleFuego Or SpellIndex = ConstantesHechizos.EleTierra Or SpellIndex = ConstantesHechizos.EleAgua Then
-                        ' 30% menos de mana para elementales
-                        ManaRequerida = ManaRequerida * 0.74
-                    End If
-                End If
-            ElseIf .clase = eClass.Mage Then
-                ' Solo con engarzado
-                If .Invent.WeaponEqpObjIndex = ConstantesItems.Engarzado Then
-                    If SpellIndex = ConstantesHechizos.EleFuego Or SpellIndex = ConstantesHechizos.EleTierra Or SpellIndex = ConstantesHechizos.EleAgua Then
-                        ' 10% menos de mana para elementales
-                        ManaRequerida = ManaRequerida * 0.74
-                    End If
-                End If
-            End If
+            ManaRequerida = modHechizos.GetSpellRequiredMana(SpellIndex, UserIndex)
             
             ' Quito la mana requerida
             .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
@@ -1322,7 +1285,8 @@ On Error GoTo Err:
             Call SubirSkill(UserIndex, eSkill.Magia, True)
             
             ' Calculate the required mana
-            ManaRequerida = Hechizos(SpellIndex).ManaRequerido
+            ManaRequerida = Hechizos(SpellIndex).ManaRequerido - Porcentaje(Hechizos(SpellIndex).ManaRequerido, modMasteries.GetMasteryManaReductionPercentForSpell(UserIndex, SpellIndex))
+
             If Hechizos(SpellIndex).RequireFullMana = 1 Then
                 ManaRequerida = .Stats.MaxMan
             End If
@@ -1385,9 +1349,9 @@ On Error GoTo ErrHandler
         
         If HechizoCasteado Then
             Call SubirSkill(UserIndex, eSkill.Magia, True)
-            
-            ManaRequerida = Hechizos(HechizoIndex).ManaRequerido
-            
+
+            ManaRequerida = GetSpellRequiredMana(HechizoIndex, UserIndex)
+                        
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
                 ' Se mostró como usuario, puede ser atacado por npcs
@@ -1455,7 +1419,7 @@ On Error GoTo ErrHandler
         If HechizoCasteado Then
             Call SubirSkill(UserIndex, eSkill.Magia, True)
             
-            ManaRequerida = Hechizos(HechizoIndex).ManaRequerido
+            ManaRequerida = Hechizos(HechizoIndex).ManaRequerido - Porcentaje(Hechizos(HechizoIndex).ManaRequerido, modMasteries.GetMasteryManaReductionPercentForSpell(UserIndex, HechizoIndex))
             
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
@@ -1687,7 +1651,10 @@ With UserList(UserIndex)
         End If
        
         UserList(TargetIndex).flags.invisible = 1
-
+        
+        ' Adds the duration here instead of in the timer. If the user has a mastery enabled then we add that to the minimum and maximum duration
+        UserList(TargetIndex).Counters.Invisibilidad = IntervaloInvisible + RandomNumber(-100, 100) + RandomNumber(.Masteries.Boosts.AddInviMinDuration, .Masteries.Boosts.AddInviMaxDuration)
+        
         ' Solo se hace invi para los clientes si no esta navegando
         If UserList(TargetIndex).flags.Navegando = 0 Then
             Call UsUaRiOs.SetInvisible(TargetIndex, UserList(TargetIndex).Char.CharIndex, True)
@@ -2313,9 +2280,12 @@ With Npclist(NpcIndex)
         
         'Quizas tenga defenza magica el NPC. Pablo (ToxicWaste)
         Damage = Max(1, Damage - .Stats.defM)
-            
+                    
         .Stats.MinHp = .Stats.MinHp - Damage
         Call WriteConsoleMsg(UserIndex, "¡Le has quitado " & Damage & " puntos de vida a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        
+        Call LifeLeechEffect(ieUser, UserIndex, Damage, Hechizos(SpellIndex).LifeLeechPerc)
+        
         Call CalcularDarExp(UserIndex, NpcIndex, Damage)
     
         If .Stats.MinHp < 1 Then
@@ -2457,6 +2427,8 @@ On Error GoTo ErrHandler
 
 Dim SpellIndex As Integer
 Dim Damage As Long
+Dim DamageBonus As Long
+Dim DamagePlusBonus As Long
 Dim TargetIndex As Integer
 
 SpellIndex = UserList(UserIndex).flags.Hechizo
@@ -2467,6 +2439,9 @@ With UserList(TargetIndex)
         Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo a un muerto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
         Exit Function
     End If
+    
+    
+    If IsUserImmuneToSpell(UserIndex, TargetIndex, SpellIndex, True) Then Exit Function
           
     ' <-------- Aumenta Hambre ---------->
     If Hechizos(SpellIndex).SubeHam = 1 Then
@@ -2474,16 +2449,18 @@ With UserList(TargetIndex)
         Call InfoHechizo(UserIndex)
         
         Damage = RandomNumber(Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
         
-        .Stats.MinHam = .Stats.MinHam + Damage
+        .Stats.MinHam = .Stats.MinHam + DamagePlusBonus
         If .Stats.MinHam > .Stats.MaxHam Then _
             .Stats.MinHam = .Stats.MaxHam
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de hambre a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & DamagePlusBonus & " puntos de hambre a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & DamagePlusBonus & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & DamagePlusBonus & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         Call WriteUpdateHungerAndThirst(TargetIndex)
@@ -2501,14 +2478,16 @@ With UserList(TargetIndex)
         Call InfoHechizo(UserIndex)
         
         Damage = RandomNumber(Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
         
-        .Stats.MinHam = .Stats.MinHam - Damage
+        .Stats.MinHam = .Stats.MinHam - DamagePlusBonus
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de hambre a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has quitado " & DamagePlusBonus & " puntos de hambre a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & DamagePlusBonus & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has quitado " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has quitado " & DamagePlusBonus & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         If .Stats.MinHam < 1 Then
@@ -2525,18 +2504,20 @@ With UserList(TargetIndex)
         Call InfoHechizo(UserIndex)
         
         Damage = RandomNumber(Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
         
-        .Stats.MinAGU = .Stats.MinAGU + Damage
+        .Stats.MinAGU = .Stats.MinAGU + DamagePlusBonus
         If .Stats.MinAGU > .Stats.MaxAGU Then _
             .Stats.MinAGU = .Stats.MaxAGU
         
         Call WriteUpdateHungerAndThirst(TargetIndex)
              
         If UserIndex <> TargetIndex Then
-          Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de sed a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-          Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+          Call WriteConsoleMsg(UserIndex, "Le has restaurado " & DamagePlusBonus & " puntos de sed a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+          Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & DamagePlusBonus & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-          Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+          Call WriteConsoleMsg(UserIndex, "Te has restaurado " & DamagePlusBonus & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
     
@@ -2552,14 +2533,16 @@ With UserList(TargetIndex)
         Call InfoHechizo(UserIndex)
         
         Damage = RandomNumber(Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
         
-        .Stats.MinAGU = .Stats.MinAGU - Damage
+        .Stats.MinAGU = .Stats.MinAGU - DamagePlusBonus
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de sed a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has quitado " & DamagePlusBonus & " puntos de sed a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & DamagePlusBonus & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has quitado " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has quitado " & DamagePlusBonus & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         If .Stats.MinAGU < 1 Then
@@ -2579,9 +2562,11 @@ With UserList(TargetIndex)
         
         Call InfoHechizo(UserIndex)
         Damage = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
-        
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
+
         .flags.DuracionEfecto = 1200
-        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + Damage
+        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + DamagePlusBonus
         If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
             .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
         
@@ -2625,8 +2610,11 @@ With UserList(TargetIndex)
         
         .flags.TomoPocion = True
         Damage = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
+        
         .flags.DuracionEfecto = 700
-        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Damage
+        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - DamagePlusBonus
         If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
         
         Call WriteUpdateDexterity(TargetIndex)
@@ -2654,10 +2642,12 @@ With UserList(TargetIndex)
         
         Call InfoHechizo(UserIndex)
         Damage = RandomNumber(Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
         
         .flags.DuracionEfecto = 1200
     
-        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + Damage
+        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + DamagePlusBonus
         If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
             .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
         
@@ -2702,8 +2692,11 @@ With UserList(TargetIndex)
         .flags.TomoPocion = True
         
         Damage = RandomNumber(Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
+        
         .flags.DuracionEfecto = 700
-        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Damage
+        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - DamagePlusBonus
         If .Stats.UserAtributos(eAtributos.Fuerza) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MinAtributos
         
         Call WriteUpdateStrenght(TargetIndex)
@@ -2736,20 +2729,22 @@ With UserList(TargetIndex)
         If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
            
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
         
         Call InfoHechizo(UserIndex)
     
-        .Stats.MinHp = .Stats.MinHp + Damage
+        .Stats.MinHp = .Stats.MinHp + DamagePlusBonus
         If .Stats.MinHp > .Stats.MaxHp Then _
             .Stats.MinHp = .Stats.MaxHp
         
         Call WriteUpdateHP(TargetIndex)
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de vida a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & DamagePlusBonus & " puntos de vida a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & DamagePlusBonus & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & DamagePlusBonus & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         ' Substracts points if helped a member of a guild in war
@@ -2757,28 +2752,31 @@ With UserList(TargetIndex)
         
     ' <-------- Quita salud (Daña) ---------->
     ElseIf Hechizos(SpellIndex).SubeHP = 2 Then
+        Dim DamageLeech As Integer
         
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
-       
+        
+        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
+        
         ' Calculate damage
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex)
+        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        DamagePlusBonus = Damage + DamageBonus
 
         ' Substract from the damage based on the magic defense from
         If (.Invent.CascoEqpObjIndex > 0) Then
-            Damage = Damage - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
+            DamagePlusBonus = DamagePlusBonus - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
         End If
         
         'anillos
         If (.Invent.AnilloEqpObjIndex > 0) Then
-            Damage = Damage - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+            DamagePlusBonus = DamagePlusBonus - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
         End If
         
-        Damage = Max(1, Damage)
-        
-        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
+        DamagePlusBonus = Max(1, DamagePlusBonus)
         
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
@@ -2786,13 +2784,19 @@ With UserList(TargetIndex)
         
         Call InfoHechizo(UserIndex)
         
-        .Stats.MinHp = .Stats.MinHp - Damage
+        .Stats.MinHp = .Stats.MinHp - DamagePlusBonus
         
         Call WriteUpdateHP(TargetIndex)
         
-        Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de vida a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-        Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Call WriteConsoleMsg(UserIndex, "Le has quitado " & DamagePlusBonus & " puntos de vida a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & DamagePlusBonus & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         
+        ' Calculate Life Leech
+        Call LifeLeechEffect(ieUser, UserIndex, DamagePlusBonus, Hechizos(SpellIndex).LifeLeechPerc)
+        
+        ' Calculate the mana conversion of the target
+        Call ManaConversionEffect(TargetIndex, DamagePlusBonus)
+            
         'Muere
         If .Stats.MinHp < 1 Then
         
@@ -3448,29 +3452,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DoMimetizar de modHechizos.bas")
 End Function
 
-Private Function PetInvocationRequiredManna(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Integer
-'***************************************************
-'Author: D'Artagnan
-'Last Modification: 14/11/2015
-'If the user's maximum manna is lower than the required by the spell,
-'then it will take the whole available amount.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    PetInvocationRequiredManna = Hechizos(nSpellIndex).ManaRequerido
-    
-    With UserList(nUserIndex)
-        If .Stats.MaxMan < PetInvocationRequiredManna And _
-           .Stats.MinMAN = .Stats.MaxMan Then
-            PetInvocationRequiredManna = .Stats.MaxMan
-        End If
-    End With
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PetInvocationRequiredManna de modHechizos.bas")
-End Function
 
 Private Sub SubstractStamina(ByVal UserIndex As Integer, ByVal QtyToSubstract As Integer, ByVal WriteTobuffer As Boolean)
 
@@ -3533,7 +3514,7 @@ Public Function CanCastSpellByMagicPower(ByVal UserIndex As Integer, ByVal Spell
         If UserList(UserIndex).Invent.AnilloEqpObjIndex > 0 Then CurrentMagicCastPower = CurrentMagicCastPower + ObjData(UserList(UserIndex).Invent.AnilloEqpObjIndex).MagicCastPower
         
         ' Add the magic power of the class
-        CurrentMagicCastPower = CurrentMagicCastPower + Classes(.clase).ClassMods.MagicCastPower
+        CurrentMagicCastPower = CurrentMagicCastPower + Classes(.clase).ClassMods.MagicCastPower + .Masteries.Boosts.AddMagicCastPower
     End With
     
     With Hechizos(SpellIndex)
@@ -3546,4 +3527,65 @@ Public Function CanCastSpellByMagicPower(ByVal UserIndex As Integer, ByVal Spell
     
 End Function
 
+Public Sub LifeLeechEffect(ByVal SourceType As eTargetType, ByVal SourceIndex As Integer, ByVal DamageDone As Integer, ByVal DamageSourceLifeLeech As Integer)
+
+    Dim LeechedLife As Integer
+
+    ' USER LifeLeech
+    If SourceType = eTargetType.ieUser Then
+        With UserList(SourceIndex)
+            If .Stats.MinHp = .Stats.MaxHp Then Exit Sub
+            
+            Dim LifeLeechPerc As Integer
+            LifeLeechPerc = DamageSourceLifeLeech + .Masteries.Boosts.AddMagicLifeLeechPerc
+            LeechedLife = Porcentaje(DamageDone, Min(LifeLeechPerc, 100))
+            LeechedLife = Min(LeechedLife, .Stats.MaxHp - .Stats.MinHp)
+                    
+            .Stats.MinHp = .Stats.MinHp + LeechedLife
+        End With
+        
+        If LeechedLife > 0 Then
+            Call WriteConsoleMsg(SourceIndex, "Te has curado " & LeechedLife & " punto" & IIf(LeechedLife > 1, "s", "") & " de vida basado en tu daño", FontTypeNames.FONTTYPE_TALK)
+            Call WriteUpdateHP(SourceIndex)
+            Call FlushBuffer(SourceIndex)
+        End If
+        
+    ' NPC LifeLeech
+    ElseIf SourceType = eTargetType.ieNpc Then
+        With Npclist(SourceIndex)
+            If .Stats.MinHp = .Stats.MaxHp Then Exit Sub
+            
+            LeechedLife = Porcentaje(DamageDone, Max(100, DamageSourceLifeLeech))
+            LeechedLife = Max(.Stats.MaxHp - .Stats.MinHp, LeechedLife)
+            
+            .Stats.MinHp = .Stats.MinHp + LeechedLife
+        End With
+    End If
+    
+End Sub
+
+
+Public Function GetSpellRequiredMana(ByVal SpellIndex As Integer, ByVal UserIndex As Integer) As Integer
+    
+    GetSpellRequiredMana = Hechizos(SpellIndex).ManaRequerido - Porcentaje(Hechizos(SpellIndex).ManaRequerido, modMasteries.GetMasteryManaReductionPercentForSpell(UserIndex, SpellIndex))
+        
+End Function
+
+Public Sub ManaConversionEffect(ByVal UserIndex As Integer, ByVal DamageReceived As Integer)
+    Dim ManaConverted As Integer
+    
+    ' The user will convert a portion of the damage received into mana.
+    With UserList(UserIndex)
+    
+        If .Masteries.Boosts.MagicSpellManaConversionPerc <= 0 Then Exit Sub
+        
+        ManaConverted = Porcentaje(DamageReceived, .Masteries.Boosts.MagicSpellManaConversionPerc)
+        
+        .Stats.MinMAN = Min(.Stats.MaxMan, .Stats.MinMAN + ManaConverted)
+        
+        Call WriteConsoleMsg(UserIndex, "Recuperaste " & ManaConverted & " de mana gracias a una de tus maestrias", FontTypeNames.FONTTYPE_TALK)
+        
+    End With
+    
+End Sub
 

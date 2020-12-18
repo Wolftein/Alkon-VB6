@@ -42,7 +42,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasParalysisImmunity de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasParalysisImmunity de modPassiveSkills.bas")
 End Function
 
 Public Function HasPassiveAssigned(ByVal TargetIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
@@ -53,7 +53,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasPassiveAssigned de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasPassiveAssigned de modPassiveSkills.bas")
 End Function
 
 Public Function BerzerkConditionMet(ByVal TargetIndex As Integer) As Boolean
@@ -63,21 +63,20 @@ On Error GoTo ErrHandler
     BerzerkConditionMet = False
     With UserList(TargetIndex)
     
-        If .clase <> Warrior And .clase <> Worker Then
-            Exit Function
-        End If
+        If .clase <> Warrior And .clase <> Worker Then Exit Function
         
-        If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
-            If .Invent.WeaponEqpSlot = 0 Then
-                BerzerkConditionMet = True
-            Else
-                BerzerkConditionMet = ObjData(.Invent.WeaponEqpObjIndex).proyectil = 0
-            End If
+        If .Invent.EscudoEqpSlot > 0 Then Exit Function
+        
+        If .flags.Navegando And Not .Masteries.Boosts.EnableBerserkWhileSailing Then Exit Function
+        
+        If Not HasMaxAttributes(TargetIndex) Then Exit Function
+        
+        If .Invent.WeaponEqpSlot = 0 Then
+            BerzerkConditionMet = True
+        Else
+            BerzerkConditionMet = ObjData(.Invent.WeaponEqpObjIndex).proyectil = 0
         End If
-        ' Last validation. Check for maxed str and agi
-        'If BerzerkConditionMet Then
-        '    BerzerkConditionMet = .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2)
-        'End If
+
     
     End With
     
@@ -85,7 +84,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BerzerkConditionMet de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BerzerkConditionMet de modPassiveSkills.bas")
 End Function
 
 Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
@@ -162,7 +161,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PassiveConditionMet de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PassiveConditionMet de modPassiveSkills.bas")
 End Function
 
 Public Function ImmunityConditionMet(ByVal TargetIndex As Integer) As Boolean
@@ -186,7 +185,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ImmunityConditionMet de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ImmunityConditionMet de modPassiveSkills.bas")
 End Function
 
 Function HasMaxAttributes(ByVal TargetIndex As Integer) As Boolean
@@ -199,7 +198,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasMaxAttributes de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasMaxAttributes de modPassiveSkills.bas")
 End Function
 
 Public Function HasIndomitableWill(ByVal TargetIndex As Integer) As Boolean
@@ -247,7 +246,7 @@ Dim HasPassive As Boolean
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasIndomitableWill de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasIndomitableWill de modPassiveSkills.bas")
 End Function
 
 Public Function HasRegeneration(ByVal UserIndex As Integer) As Boolean
@@ -275,7 +274,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasRegeneration de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasRegeneration de modPassiveSkills.bas")
 End Function
 
 Public Function HasVitalRestoration(ByVal UserIndex As Integer) As Boolean
@@ -302,7 +301,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasVitalRestoration de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasVitalRestoration de modPassiveSkills.bas")
 End Function
 
 Private Function CheckPassiveAssigned(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
@@ -323,7 +322,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckPassiveAssigned de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckPassiveAssigned de modPassiveSkills.bas")
 End Function
 
 Public Function HasPassiveEnabled(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
@@ -334,7 +333,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasPassiveEnabled de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasPassiveEnabled de modPassiveSkills.bas")
 End Function
 
 Public Sub EnablePassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, Optional ByVal Enabled As Boolean = True)
@@ -346,7 +345,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnablePassive de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnablePassive de modPassiveSkills.bas")
 End Sub
 
 Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, ByVal Enabled As Boolean)
@@ -366,7 +365,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendBerserkEffect de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendBerserkEffect de modPassiveSkills.bas")
 End Sub
 
 Public Sub CheckPassivesEligibility(ByVal UserIndex As Integer, ByVal skill As Integer)
@@ -397,7 +396,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckPassivesEligibility de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckPassivesEligibility de modPassiveSkills.bas")
 End Sub
 
 Private Sub LearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
@@ -425,7 +424,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LearnPassive de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LearnPassive de modPassiveSkills.bas")
 End Sub
 
 Private Function CanLearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
@@ -445,6 +444,6 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanLearnPassive de modPassiveSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanLearnPassive de modPassiveSkills.bas")
 End Function
 

@@ -1522,6 +1522,7 @@ On Error GoTo ErrHandler
         .level = NpcData(NpcNumber).level
         .OffsetReducedExp = NpcData(NpcNumber).OffsetReducedExp
         .OffsetModificator = NpcData(NpcNumber).OffsetModificator
+        .MasteryStarter = NpcData(NpcNumber).MasteryStarter
     End With
     
     'Update contadores de NPCs

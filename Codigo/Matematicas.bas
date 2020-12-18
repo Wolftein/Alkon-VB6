@@ -29,6 +29,16 @@ Attribute VB_Name = "Matematicas"
 
 Option Explicit
 
+Public Function Min(ByVal First As Long, ByVal Second As Long) As Long
+
+    If First <= Second Then
+        Min = First
+    Else
+        Min = Second
+    End If
+
+End Function
+
 Public Function Max(ByVal First As Long, ByVal Second As Long) As Long
 
     If First >= Second Then

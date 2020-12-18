@@ -529,6 +529,8 @@ On Error GoTo ErrHandler
             .DamageOverTime.WaitForFirstTick = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "DotWaitForFirstTick")))
             
             .IgnoreMagicDefensePerc = CByte(Val(Leer.GetValue("Hechizo" & Hechizo, "IgnoreMagicDefensePerc")))
+            
+            .LifeLeechPerc = CByte(Val(Leer.GetValue("Hechizo" & Hechizo, "LifeLeechPerc")))
         End With
     Next Hechizo
     
@@ -1008,7 +1010,7 @@ On Error GoTo ErrHandler
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim index As Integer
+    Dim Index As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
     
@@ -1019,36 +1021,36 @@ On Error GoTo ErrHandler
     NumResources = Val(Leer.GetValue("INIT", "NumResources"))
     
     frmCargando.cargar.min = 0
-    frmCargando.cargar.max = NumResources
+    frmCargando.cargar.Max = NumResources
     frmCargando.cargar.value = 0
     
     ReDim Preserve Resources(1 To NumResources) As tResource
     
-    For index = 1 To NumResources
+    For Index = 1 To NumResources
 
-        With Resources(index)
-            .ResourceNumber = index
-            .ObjIndex = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
-            .ExtractionProbability = Val(Leer.GetValue("Resource" & index, "ExtractionProbability"))
-            .MinPerTickWorker = Val(Leer.GetValue("Resource" & index, "MinPerTickWorker"))
-            .MaxPerTickWorker = Val(Leer.GetValue("Resource" & index, "MaxPerTickWorker"))
-            .MinPerTickOther = Val(Leer.GetValue("Resource" & index, "MinPerTickOther"))
-            .MaxPerTickOther = Val(Leer.GetValue("Resource" & index, "MaxPerTickOther"))
-            .MaxAvailableQuantity = Val(Leer.GetValue("Resource" & index, "MaxAvailableQuantity"))
-            .MinToolPower = Val(Leer.GetValue("Resource" & index, "MinToolPower"))
+        With Resources(Index)
+            .ResourceNumber = Index
+            .ObjIndex = Val(Leer.GetValue("Resource" & Index, "ObjIndex"))
+            .ExtractionProbability = Val(Leer.GetValue("Resource" & Index, "ExtractionProbability"))
+            .MinPerTickWorker = Val(Leer.GetValue("Resource" & Index, "MinPerTickWorker"))
+            .MaxPerTickWorker = Val(Leer.GetValue("Resource" & Index, "MaxPerTickWorker"))
+            .MinPerTickOther = Val(Leer.GetValue("Resource" & Index, "MinPerTickOther"))
+            .MaxPerTickOther = Val(Leer.GetValue("Resource" & Index, "MaxPerTickOther"))
+            .MaxAvailableQuantity = Val(Leer.GetValue("Resource" & Index, "MaxAvailableQuantity"))
+            .MinToolPower = Val(Leer.GetValue("Resource" & Index, "MinToolPower"))
             
             If .MaxAvailableQuantity <= 0 Then .UnlimitedResource = True
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1
-    Next index
+    Next Index
     
     Set Leer = Nothing
 
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando recurso " & index & ": " & Err.Number & ": " & Err.Description
+    MsgBox "error cargando recurso " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
 Sub LoadProfessions()
 '***************************************************
@@ -1059,7 +1061,7 @@ On Error GoTo ErrHandler
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim index As Integer
+    Dim Index As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
     
@@ -1070,29 +1072,29 @@ On Error GoTo ErrHandler
     NumProfessions = Val(Leer.GetValue("INIT", "NumProfessions"))
     
     frmCargando.cargar.min = 0
-    frmCargando.cargar.max = NumProfessions
+    frmCargando.cargar.Max = NumProfessions
     frmCargando.cargar.value = 0
     
     
     ReDim Preserve Professions(1 To NumProfessions) As tProfession
     
-    For index = 1 To NumProfessions
+    For Index = 1 To NumProfessions
 
-        With Professions(index)
-            .Name = Leer.GetValue("Profession" & index, "Name")
-            .Enabled = Val(Leer.GetValue("Profession" & index, "Enabled"))
-            .SkillNumber = Val(Leer.GetValue("Profession" & index, "SkillNumber"))
-            .SkillExpSuccess = Val(Leer.GetValue("Profession" & index, "SkillExpSuccess"))
-            .SkillExpFailure = Val(Leer.GetValue("Profession" & index, "SkillExpFailure"))
-            .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & index, "RequiredStaminaWorker"))
-            .RequiredStaminaOther = Val(Leer.GetValue("Profession" & index, "RequiredStaminaOther"))
-            .MinRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MinRemovableResourcesPercent"))
-            .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MaxRemovableResourcesPercent"))
-            .EnabledInSafeZone = Val(Leer.GetValue("Profession" & index, "EnabledInSafeZone"))
+        With Professions(Index)
+            .Name = Leer.GetValue("Profession" & Index, "Name")
+            .Enabled = Val(Leer.GetValue("Profession" & Index, "Enabled"))
+            .SkillNumber = Val(Leer.GetValue("Profession" & Index, "SkillNumber"))
+            .SkillExpSuccess = Val(Leer.GetValue("Profession" & Index, "SkillExpSuccess"))
+            .SkillExpFailure = Val(Leer.GetValue("Profession" & Index, "SkillExpFailure"))
+            .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & Index, "RequiredStaminaWorker"))
+            .RequiredStaminaOther = Val(Leer.GetValue("Profession" & Index, "RequiredStaminaOther"))
+            .MinRemovableResourcesPercent = Val(Leer.GetValue("Profession" & Index, "MinRemovableResourcesPercent"))
+            .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & Index, "MaxRemovableResourcesPercent"))
+            .EnabledInSafeZone = Val(Leer.GetValue("Profession" & Index, "EnabledInSafeZone"))
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1
-    Next index
+    Next Index
     
     
     Set Leer = Nothing
@@ -1100,7 +1102,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando profesion " & index & ": " & Err.Number & ": " & Err.Description
+    MsgBox "Error cargando maestria " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
 
 Sub LoadOBJData()
@@ -1323,30 +1325,30 @@ On Error GoTo ErrHandler
                             
                             For Counter = 1 To .NumSpells
                                 With .Spells(Counter)
-                                    .index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
+                                    .Index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
     
                                     .WAV = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellWav" & Counter)))
-                                    If .WAV = 0 Then .WAV = Hechizos(.index).WAV
+                                    If .WAV = 0 Then .WAV = Hechizos(.Index).WAV
                                     
                                     .FXgrh = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellFx" & Counter)))
-                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.index).FXgrh
+                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.Index).FXgrh
                                     
                                     .Loops = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellLoops" & Counter)))
-                                    If .Loops = 0 Then .Loops = Hechizos(.index).Loops
+                                    If .Loops = 0 Then .Loops = Hechizos(.Index).Loops
                                     
-                                    .interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
+                                    .Interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
                                     
                                     .MinHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMinHit" & Counter)))
-                                    If .MinHit = 0 Then .MinHit = Hechizos(.index).MinHp
+                                    If .MinHit = 0 Then .MinHit = Hechizos(.Index).MinHp
                                     
                                     .MaxHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMaxHit" & Counter)))
-                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.index).MaxHp
+                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.Index).MaxHp
                                     
                                     .InvokeNpcIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInvokeNpc" & Counter)))
                                     
-                                    .DamageOverTime.IsDot = Hechizos(.index).DamageOverTime.IsDot
-                                    .DamageOverTime.TickCount = Hechizos(.index).DamageOverTime.TickCount
-                                    .DamageOverTime.TickInterval = Hechizos(.index).DamageOverTime.TickInterval
+                                    .DamageOverTime.IsDot = Hechizos(.Index).DamageOverTime.IsDot
+                                    .DamageOverTime.TickCount = Hechizos(.Index).DamageOverTime.TickCount
+                                    .DamageOverTime.TickInterval = Hechizos(.Index).DamageOverTime.TickInterval
                                     '. = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIsDot" & Counter)))
                                     
                                 End With
@@ -1408,10 +1410,10 @@ On Error GoTo ErrHandler
                     If .NumResources > 0 Then
                         ReDim .Resources(1 To .NumResources) As tResource
                         Dim ResourceIndex As Integer
-                        For i = 1 To .NumResources
-                            ResourceIndex = Val(Leer.GetValue("OBJ" & Object, "Resource" & i))
-                            .Resources(i) = Resources(ResourceIndex)
-                        Next i
+                        For I = 1 To .NumResources
+                            ResourceIndex = Val(Leer.GetValue("OBJ" & Object, "Resource" & I))
+                            .Resources(I) = Resources(ResourceIndex)
+                        Next I
                     End If
                     
                     
@@ -2306,7 +2308,7 @@ End Sub
 
 Public Sub GenerateEmptyResources(ByVal Map As Long)
     Dim I As Integer
-    Dim j As Integer
+    Dim J As Integer
     Dim ResourcesToRemoveQty As Integer
     Dim MinToRemove As Integer
     Dim MaxToRemove As Integer
@@ -2408,7 +2410,7 @@ End Function
 Public Sub AddResourceToGroup(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal ObjNumber As Integer)
     On Error GoTo ErrHandler:
 
-    Dim j As Integer
+    Dim J As Integer
     Dim FoundGroup As Integer
     FoundGroup = 0
     
@@ -2432,14 +2434,14 @@ Public Sub AddResourceToGroup(ByVal Map As Integer, ByVal X As Byte, ByVal Y As 
     End If
 
     ' Loop through all the groups to see if there's one group for the given obj number
-    For j = 1 To MapInfo(Map).MapResources.ResourceGroupQty
+    For J = 1 To MapInfo(Map).MapResources.ResourceGroupQty
         ' Found a group based on this object?
-        If MapInfo(Map).MapResources.ResourceGroup(j).ObjNumber = ObjNumber Then
-            FoundGroup = j
+        If MapInfo(Map).MapResources.ResourceGroup(J).ObjNumber = ObjNumber Then
+            FoundGroup = J
             'Call LogError("Found group: " & FoundGroup)
             Exit For
         End If
-    Next j
+    Next J
     
     ' If no group has been found, then we create one and then we add the resource to the group
     If FoundGroup = 0 Then
@@ -3251,30 +3253,30 @@ On Error GoTo ErrHandler
   
 
     Dim I As Integer
-    Dim j As Integer
+    Dim J As Integer
     
     ReDim distanceToCities(1 To NumMaps) As HomeDistance
     
-    For j = 1 To NUMCIUDADES
+    For J = 1 To NUMCIUDADES
         For I = 1 To NumMaps
-            distanceToCities(I).distanceToCity(j) = -1
+            distanceToCities(I).distanceToCity(J) = -1
         Next I
-    Next j
+    Next J
     
-    For j = 1 To NUMCIUDADES
+    For J = 1 To NUMCIUDADES
         For I = 1 To 4
             Select Case I
                 Case eHeading.NORTH
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.NORTH), j, I, 0, 1)
+                    Call setDistance(getLimit(Ciudades(J).Map, eHeading.NORTH), J, I, 0, 1)
                 Case eHeading.EAST
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.EAST), j, I, 1, 0)
+                    Call setDistance(getLimit(Ciudades(J).Map, eHeading.EAST), J, I, 1, 0)
                 Case eHeading.SOUTH
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.SOUTH), j, I, 0, 1)
+                    Call setDistance(getLimit(Ciudades(J).Map, eHeading.SOUTH), J, I, 0, 1)
                 Case eHeading.WEST
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.WEST), j, I, -1, 0)
+                    Call setDistance(getLimit(Ciudades(J).Map, eHeading.WEST), J, I, -1, 0)
             End Select
         Next I
-    Next j
+    Next J
 
   
   Exit Sub
@@ -3527,8 +3529,8 @@ On Error GoTo ErrHandler
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim index As Integer
-    Dim j As Integer
+    Dim Index As Integer
+    Dim J As Integer
     Dim Leer As clsIniManager
     Dim ClassesQty As Integer
     Set Leer = New clsIniManager
@@ -3539,7 +3541,7 @@ On Error GoTo ErrHandler
     ClassesQty = Val(Leer.GetValue("INIT", "Classes"))
     
     frmCargando.cargar.min = 0
-    frmCargando.cargar.max = ClassesQty
+    frmCargando.cargar.Max = ClassesQty
     frmCargando.cargar.value = 0
     
     
@@ -3547,51 +3549,89 @@ On Error GoTo ErrHandler
     
     
     Dim StartingItem As String
-    For index = 1 To ClassesQty
+    For Index = 1 To ClassesQty
 
-        With Classes(index)
-            .Name = Leer.GetValue("CLASS" & index, "Name")
-            .Enabled = Val(Leer.GetValue("CLASS" & index, "Enabled"))
-            .StartingItemsQty = Val(Leer.GetValue("CLASS" & index, "StartingItems"))
+        With Classes(Index)
+            .Name = Leer.GetValue("CLASS" & Index, "Name")
+            .Enabled = Val(Leer.GetValue("CLASS" & Index, "Enabled"))
+            .StartingItemsQty = Val(Leer.GetValue("CLASS" & Index, "StartingItems"))
             
             ReDim Preserve .StartingItems(1 To .StartingItemsQty) As eTypeClassStartingItem
             
-            For j = 1 To .StartingItemsQty
-                StartingItem = Leer.GetValue("CLASS" & index, "StartingItem" & j)
+            For J = 1 To .StartingItemsQty
+                StartingItem = Leer.GetValue("CLASS" & Index, "StartingItem" & J)
                 
-                .StartingItems(j).ItemNumber = CInt(Val(ReadField(1, StartingItem, 45)))
-                .StartingItems(j).Quantity = CInt(Val(ReadField(2, StartingItem, 45)))
-                .StartingItems(j).Equipped = CByte(Val(ReadField(3, StartingItem, 45)))
-            Next j
+                .StartingItems(J).ItemNumber = CInt(Val(ReadField(1, StartingItem, 45)))
+                .StartingItems(J).Quantity = CInt(Val(ReadField(2, StartingItem, 45)))
+                .StartingItems(J).Equipped = CByte(Val(ReadField(3, StartingItem, 45)))
+            Next J
             
-            .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & index, "DistanceDmgReduction"))
-            .ClassMods.DistanceDamageReductionStart = CByte(Val(Leer.GetValue("CLASS" & index, "DistanceDamageReductionStart")))
+            .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & Index, "DistanceDmgReduction"))
+            .ClassMods.DistanceDamageReductionStart = CByte(Val(Leer.GetValue("CLASS" & Index, "DistanceDamageReductionStart")))
             
-            .ClassMods.StabChance = Val(Leer.GetValue("CLASS" & index, "StabChance"))
-            .ClassMods.StabDamageMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "StabDamageMultiplier")))
+            .ClassMods.StabChance = Val(Leer.GetValue("CLASS" & Index, "StabChance"))
+            .ClassMods.StabDamageMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "StabDamageMultiplier")))
             
-            .ClassMods.ManaPerLevelMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "ManaPerLevelMultiplier")))
-            .ClassMods.ManaStarterMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "ManaStarterMultiplier")))
+            .ClassMods.ManaPerLevelMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "ManaPerLevelMultiplier")))
+            .ClassMods.ManaStarterMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "ManaStarterMultiplier")))
             
-            .ClassMods.HealthPerLevelMin = CByte(Val(Leer.GetValue("CLASS" & index, "HealthPerLevelMin")))
-            .ClassMods.HealthPerLevelMax = CByte(Val(Leer.GetValue("CLASS" & index, "HealthPerLevelMax")))
+            .ClassMods.HealthPerLevelMin = CByte(Val(Leer.GetValue("CLASS" & Index, "HealthPerLevelMin")))
+            .ClassMods.HealthPerLevelMax = CByte(Val(Leer.GetValue("CLASS" & Index, "HealthPerLevelMax")))
             
-            .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & index, "StaminaStarter")))
-            .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & index, "StaminaPerLevel")))
+            .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaStarter")))
+            .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaPerLevel")))
             
-            .ClassMods.BaseDamagePerLevelMin = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamagePerLevelMin")))
-            .ClassMods.BaseDamagePerLevelMax = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamagePerLevelMax")))
-            .ClassMods.BaseDamageStarterMin = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamageStarterMin")))
-            .ClassMods.BaseDamageStarterMax = CByte(Val(Leer.GetValue("CLASS" & index, "BaseDamageStarterMax")))
-            .ClassMods.BaseDamageMaxValue = CInt(Val(Leer.GetValue("CLASS" & index, "BaseDamageMaxValue")))
+            .ClassMods.BaseDamagePerLevelMin = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamagePerLevelMin")))
+            .ClassMods.BaseDamagePerLevelMax = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamagePerLevelMax")))
+            .ClassMods.BaseDamageStarterMin = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamageStarterMin")))
+            .ClassMods.BaseDamageStarterMax = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamageStarterMax")))
+            .ClassMods.BaseDamageMaxValue = CInt(Val(Leer.GetValue("CLASS" & Index, "BaseDamageMaxValue")))
             
-            .ClassMods.MagicDamageBonus = CInt(Val(Leer.GetValue("CLASS" & index, "MagicDamageBonus")))
-            .ClassMods.MagicCastPower = CInt(Val(Leer.GetValue("CLASS" & index, "MagicCastPower")))
+            .ClassMods.MagicDamageBonus = CInt(Val(Leer.GetValue("CLASS" & Index, "MagicDamageBonus")))
+            .ClassMods.MagicCastPower = CInt(Val(Leer.GetValue("CLASS" & Index, "MagicCastPower")))
+            
+            ' Masteries assigned to the class
+            .MasteryGroupsQty = CInt(Val(Leer.GetValue("CLASS" & Index, "MasteryGroups")))
+            
+            If .MasteryGroupsQty > 0 Then
+                ReDim .MasteryGroups(1 To .MasteryGroupsQty)
+                Dim X As Integer
+                Dim UnsplitMasteries As String
+                Dim SplitMasteries() As String
+                
+                For X = 1 To .MasteryGroupsQty
+                    
+                    UnsplitMasteries = Leer.GetValue("CLASS" & Index, "MasteryGroup" & X)
+                    
+                    If UnsplitMasteries <> vbNullString Then
+                        
+                        SplitMasteries = Split(UnsplitMasteries, ",")
+                        .MasteryGroups(X).MasteriesQty = UBound(SplitMasteries) + 1
+                        ReDim .MasteryGroups(X).Masteries(1 To .MasteryGroups(X).MasteriesQty)
+                        
+                        For J = 1 To .MasteryGroups(X).MasteriesQty
+                            .MasteryGroups(X).Masteries(J) = CInt(SplitMasteries(J - 1))
+                        Next J
+                    
+                    Else
+                        .MasteryGroups(X).MasteriesQty = 0
+                    End If
+                
+                Next X
+                
+                
+            
+            End If
+            
+            
+                        
+
+            
             
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1
-    Next index
+    Next Index
     
     
     Set Leer = Nothing
@@ -3599,7 +3639,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando profesion " & index & ": " & Err.Number & ": " & Err.Description
+    MsgBox "error cargando profesion " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
 
 Public Function AreResourcesPathsSet() As Boolean
@@ -3625,3 +3665,132 @@ Public Function AreResourcesPathsSet() As Boolean
     AreResourcesPathsSet = True
     Exit Function
 End Function
+
+Public Sub LoadMasteries()
+    On Error GoTo ErrHandler
+
+    If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando maestrías."
+    
+    Dim Index As Integer
+    Dim J As Integer
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
+    Call Leer.Initialize(ServerConfiguration.ResourcesPaths.Dats & "Masteries.dat")
+    
+    
+    MasteriesQty = Val(Leer.GetValue("INIT", "Masteries"))
+    
+    If MasteriesQty = 0 Then
+        Exit Sub
+    End If
+    
+    frmCargando.cargar.min = 0
+    frmCargando.cargar.Max = MasteriesQty
+    frmCargando.cargar.value = 0
+        
+    ReDim Preserve Masteries(1 To MasteriesQty)
+        
+    Dim StartingItem As String
+    For Index = 1 To MasteriesQty
+    
+        With Masteries(Index)
+            .ID = Index
+            .Name = Leer.GetValue("MASTERY" & Index, "Name")
+            .Description = Leer.GetValue("MASTERY" & Index, "Description")
+            .Enabled = Val(Leer.GetValue("MASTERY" & Index, "Enabled"))
+                        
+            .GoldRequired = Val(Leer.GetValue("MASTERY" & Index, "GoldRequired"))
+            .PointsRequired = Val(Leer.GetValue("MASTERY" & Index, "PointsRequired"))
+            .MasteryRequired = Val(Leer.GetValue("MASTERY" & Index, "MasteryRequired"))
+            
+            ' Additive masteries.
+            .MagicSpellDamageLeechPerc = Val(Leer.GetValue("MASTERY" & Index, "MagicSpellDamageLeechPerc"))
+            .MagicSpellManaConversionPerc = Val(Leer.GetValue("MASTERY" & Index, "MagicSpellManaConversionPerc"))
+
+            .AddTamingPoints = Val(Leer.GetValue("MASTERY" & Index, "AddTamingPoints"))
+                                    
+            ' Masteries that impacts based on a list of criterias
+            Dim TempValue As Integer
+            Dim X As Integer
+                                                    
+            ' CanDissarmWithItem list calculation
+            .CanDissarmWithItemQty = Val(Leer.GetValue("MASTERY" & Index, "CanDissarmWithItemQty"))
+            If .CanDissarmWithItemQty > 0 Then
+                ReDim Preserve .CanDissarmWithItem(1 To .CanDissarmWithItemQty)
+                For X = 1 To .CanDissarmWithItemQty
+                    .CanDissarmWithItem(X) = Val(Leer.GetValue("MASTERY" & Index, "CanDissarmWithItem" & X))
+                Next X
+            End If
+            
+            ' -==== Finished masteries ====-
+            .EnableBerserkWhileSailing = CBool(Val(Leer.GetValue("MASTERY" & Index, "EnableBerserkWhileSailing")))
+            .AddMagicLifeLeechPerc = Val(Leer.GetValue("MASTERY" & Index, "AddMagicLifeLeechPerc"))
+            .AddMagicCastPower = Val(Leer.GetValue("MASTERY" & Index, "AddMagicCastPower"))
+            .AddInviMinDuration = Val(Leer.GetValue("MASTERY" & Index, "AddInviMinDuration"))
+            .AddInviMaxDuration = Val(Leer.GetValue("MASTERY" & Index, "AddInviMaxDuration"))
+            .AddStabChanceWhenInviPerc = Val(Leer.GetValue("MASTERY" & Index, "AddStabChanceWhenInviPerc"))
+            .AddBackstabDamageBonusPerc = Val(Leer.GetValue("MASTERY" & Index, "AddBackstabDamageBonusPerc"))
+            
+            Dim TmpValues() As String
+            
+            ' BypassProhibitedClasses list calculation
+            .BypassProhibitedClassesQty = Val(Leer.GetValue("MASTERY" & Index, "BypassProhibitedClassesQty"))
+            If .BypassProhibitedClassesQty > 0 Then
+                ReDim Preserve .BypassProhibitedClassesObjs(1 To .BypassProhibitedClassesQty)
+                For X = 1 To .BypassProhibitedClassesQty
+                    .BypassProhibitedClassesObjs(X) = Val(Leer.GetValue("MASTERY" & Index, "BypassProhibitedClassesObj" & X))
+                Next X
+            End If
+            
+            ' Mana Cost Reduction for spells
+            .SpellManaCostReductionQty = Val(Leer.GetValue("MASTERY" & Index, "SpellManaCostReductionQty"))
+            If .SpellManaCostReductionQty > 0 Then
+                ReDim Preserve .SpellManaCostReduction(1 To .SpellManaCostReductionQty)
+                For X = 1 To .SpellManaCostReductionQty
+                    ' Format of this property value is SpellNumber-PercentOfManaReduction
+                    TmpValues = Split(Leer.GetValue("MASTERY" & Index, "SpellManaCostReduction" & X), "-")
+                    
+                    .SpellManaCostReduction(X).Spell = CInt(TmpValues(0))
+                    .SpellManaCostReduction(X).ValuePercent = CInt(TmpValues(1))
+                Next X
+            End If
+            
+            ' MagicBonusForSpell list calculation
+            .MagicBonusForSpellQty = Val(Leer.GetValue("MASTERY" & Index, "MagicBonusForSpellQty"))
+            If .MagicBonusForSpellQty > 0 Then
+                ReDim Preserve .MagicBonusForSpell(1 To .MagicBonusForSpellQty)
+                For X = 1 To .MagicBonusForSpellQty
+                    ' Format of this property value is SpellNumber-PercentOfManaReduction
+                    TmpValues = Split(Leer.GetValue("MASTERY" & Index, "MagicBonusForSpell" & X), "-")
+                    
+                    .MagicBonusForSpell(X).Spell = CInt(TmpValues(0))
+                    .MagicBonusForSpell(X).ValuePercent = CInt(TmpValues(1))
+                Next X
+            End If
+            
+            ' ImmunityToSpell list calculation
+            .ImmunityToSpellQty = Val(Leer.GetValue("MASTERY" & Index, "ImmunityToSpellQty"))
+            If .ImmunityToSpellQty > 0 Then
+                ReDim Preserve .ImmunityToSpell(1 To .ImmunityToSpellQty)
+                For X = 1 To .ImmunityToSpellQty
+                    .ImmunityToSpell(X) = CInt(Leer.GetValue("MASTERY" & Index, "ImmunityToSpell" & X))
+                Next X
+            End If
+             
+        
+             ' -==== / Finished masteries ====-
+        End With
+
+        frmCargando.cargar.value = frmCargando.cargar.value + 1
+    Next Index
+    
+    
+    Set Leer = Nothing
+
+    Exit Sub
+
+ErrHandler:
+    MsgBox "Error cargando maestrï¿½a " & Index & ": " & Err.Number & ": " & Err.Description
+End Sub
+

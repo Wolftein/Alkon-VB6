@@ -219,6 +219,16 @@ MainLabel:BEGIN
 	  FROM
 		  USER_QUEST_RECORD
 	  WHERE ID_USER = UserID;
+	  
+	-- User Masteries
+	SELECT
+		ID_USER,
+		ID_MASTERY,
+		DATE_ADDED
+	FROM
+		USER_MASTERIES
+	WHERE
+		ID_USER = UserID;
 		
 	END$$
 
@@ -641,4 +651,13 @@ DECLARE NewCharacterId INT;
 
 
 END$$
+DELIMITER ;
+
+DELIMITER $$
+	CREATE OR REPLACE PROCEDURE sp_AddUserMastery(IN userID int, IN masteryID int, IN groupID INT, IN pointsSpent INT)
+	BEGIN
+
+		INSERT INTO USER_MASTERIES(ID_USER, ID_MASTERY, ID_MASTERY_GROUP, POINTS_SPENT, DATE_ADDED) VALUES (userID, masteryID, groupID, pointsSpent, NOW());
+		
+	END $$
 DELIMITER ;

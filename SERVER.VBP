@@ -99,6 +99,7 @@ Module=modDropSystem; Codigo\modDropSystem.bas
 Class=cSessionListener; Codigo\cSessionListener.cls
 Class=cSession; Codigo\cSession.cls
 Form=Codigo\frmResources.frm
+Module=modMasteries; Codigo\modMasteries.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

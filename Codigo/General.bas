@@ -307,6 +307,10 @@ On Error Resume Next
     
     Call CargaApuestas
     
+        ' Masteries
+    frmCargando.Label1(2).Caption = "Cargando Masteries.dat"
+    Call LoadMasteries
+    
     ' Classes.dat
     frmCargando.Label1(2).Caption = "Cargando Classes.dat"
     Call LoadClasses
@@ -1861,23 +1865,25 @@ On Error GoTo ErrHandler
   
 
     With UserList(UserIndex)
-        If .Counters.Invisibilidad < IntervaloInvisible Then
-            .Counters.Invisibilidad = .Counters.Invisibilidad + 1
-        Else
-            .Counters.Invisibilidad = RandomNumber(-100, 100) ' Invi variable :D
-            .flags.invisible = 0
-            If .flags.Oculto = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
-                
-                ' Si navega ya esta visible..
-                If Not ThiefRestoreBoatAppearance(UserIndex) Then
-                    'Si está en un oscuro no lo hacemos visible
-                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                        Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                    End If
+        
+        If .Counters.Invisibilidad > 0 Then
+            .Counters.Invisibilidad = .Counters.Invisibilidad - 1
+            Exit Sub
+        End If
+        
+        .Counters.Invisibilidad = 0
+        .flags.invisible = 0
+        If .flags.Oculto = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
+            
+            ' Si navega ya esta visible..
+            If Not ThiefRestoreBoatAppearance(UserIndex) Then
+                'Si está en un oscuro no lo hacemos visible
+                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                 End If
-                
             End If
+            
         End If
     End With
 
@@ -2641,6 +2647,9 @@ On Error GoTo ErrHandler
                 .level = Val(Leer.GetValue("NPC" & NpcNumber, "Level"))
                 .OffsetReducedExp = Val(Leer.GetValue("NPC" & NpcNumber, "OffsetReducedExp"))
                 .OffsetModificator = Val(Leer.GetValue("NPC" & NpcNumber, "OffsetModificator"))
+                
+                .MasteryStarter = CBool(Val(Leer.GetValue("NPC" & NpcNumber, "MasteryStarter")))
+
             End With
         End If
     Next NpcNumber

@@ -3403,3 +3403,27 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserPassiveDB de modDB_Functions.bas")
 End Sub
+
+Public Sub AddMasteryDB(ByVal UserID As Long, ByVal MasteryGroup As Integer, ByVal MasteryID As Integer, ByVal PointsSpent As Integer)
+On Error GoTo ErrHandler
+  
+    Dim Cmd As ADODB.Command
+    Set Cmd = New ADODB.Command
+        
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_AddUserMastery"
+    
+    Dim BodyToSave As Integer
+    
+ 
+    Cmd.Parameters.Append Cmd.CreateParameter("userID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, UserID)
+    Cmd.Parameters.Append Cmd.CreateParameter("masteryID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, MasteryID)
+    Cmd.Parameters.Append Cmd.CreateParameter("groupID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, MasteryGroup)
+    Cmd.Parameters.Append Cmd.CreateParameter("pointsSpent", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, PointsSpent)
+    
+    Call ExecuteSqlCommand(Cmd)
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddMasteryDB de modDB_Functions.bas")
+End Sub

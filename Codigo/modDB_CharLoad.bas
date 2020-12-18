@@ -400,6 +400,9 @@ On Error GoTo ErrHandler
     Set rs = rs.NextRecordset()
     Call LoadUserQuestRecordDB(UserIndex, rs)
     
+    Set rs = rs.NextRecordset()
+    Call LoadUserMasteriesDB(UserIndex, rs)
+    
     
     ' Finish, close the connection and release the objects
     rs.Close
@@ -876,4 +879,82 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserPassivesDB de modDB_CharLoad.bas")
+End Sub
+
+Public Sub LoadUserMasteriesDB(ByVal UserIndex As Integer, ByRef rs As Recordset)
+On Error GoTo ErrHandler
+    
+    With UserList(UserIndex)
+    
+        If Classes(.clase).MasteryGroupsQty <= 0 Then Exit Sub
+  
+        .Masteries.GroupsQty = Classes(.clase).MasteryGroupsQty
+        
+        Erase .Masteries.Groups
+        
+        ReDim .Masteries.Groups(1 To .Masteries.GroupsQty)
+        .Masteries.GroupsQty = .Masteries.GroupsQty
+        
+        If rs.RecordCount = 0 Then
+            Exit Sub
+        End If
+        
+        Dim TmpGroups() As String
+        ReDim TmpGroups(1 To .Masteries.GroupsQty)
+        
+        Dim I As Integer
+        Dim J As Integer
+        Dim CurrentGroup As Integer
+        Dim SplittedMasteriesTmp() As String
+        Dim StrUnsplittedMasteries As String
+        I = 1
+        While Not rs.EOF
+            CurrentGroup = CInt(rs.Fields("ID_MASTERY_GROUP"))
+            If CurrentGroup <= UBound(TmpGroups) Then
+                StrUnsplittedMasteries = rs.Fields("MASTERIES")
+                                        
+                SplittedMasteriesTmp = Split(StrUnsplittedMasteries, ",")
+                
+                .Masteries.Groups(CurrentGroup).GroupId = CurrentGroup
+                .Masteries.Groups(CurrentGroup).MasteriesQty = UBound(SplittedMasteriesTmp) + 1 ' Split uses base 0 for arrays
+                
+                ReDim .Masteries.Groups(CurrentGroup).Masteries(1 To .Masteries.Groups(CurrentGroup).MasteriesQty)
+                 
+                For J = 1 To .Masteries.Groups(CurrentGroup).MasteriesQty
+                    .Masteries.Groups(CurrentGroup).Masteries(J).ID = SplittedMasteriesTmp(J - 1)
+                    
+                    Call AssignMasteryPropertiesToUser(UserIndex, .Masteries.Groups(CurrentGroup).Masteries(J).ID)
+                Next J
+                
+            End If
+            
+            rs.MoveNext
+        Wend
+        
+        Exit Sub
+        
+        For I = 1 To UBound(.Masteries.Groups)
+            If TmpGroups(I) <> vbNullString Then
+                SplittedMasteriesTmp = Split(TmpGroups(I), ",")
+                
+                .Masteries.Groups(I).MasteriesQty = UBound(SplittedMasteriesTmp) + 1 ' Split uses base 0 for arrays
+                
+                ReDim .Masteries.Groups(I).Masteries(1 To .Masteries.Groups(I).MasteriesQty)
+                
+                For J = 1 To .Masteries.Groups(I).MasteriesQty
+                    .Masteries.Groups(I).Masteries(J).ID = SplittedMasteriesTmp(J - 1)
+
+                    Call AssignMasteryPropertiesToUser(UserIndex, .Masteries.Groups(I).Masteries(J).ID)
+                Next J
+            Else
+                .Masteries.Groups(I).MasteriesQty = 0
+            End If
+        Next I
+    
+    End With
+
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserMasteriesDB de modDB_CharLoad.bas")
 End Sub

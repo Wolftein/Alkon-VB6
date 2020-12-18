@@ -858,6 +858,7 @@ Public Type tHechizo
     Morph As Byte
     Mimetiza As Byte
     RemueveInvisibilidadParcial As Byte
+    LifeLeechPerc As Byte
     
     Warp As Byte
     Invoca As Byte
@@ -2066,6 +2067,8 @@ Public Type User
     Punishment As tUserPunishment
     
     DbConnectionEventId As Long
+    
+    Masteries As tUserMasteryBoost
 End Type
 
 
@@ -2290,6 +2293,8 @@ Public Type npc
     level As Byte
     OffsetReducedExp As Byte
     OffsetModificator As Single
+    
+    MasteryStarter As Boolean
     
     InstanceId As Long 'unique identifier for npc
 End Type
@@ -3162,6 +3167,9 @@ Public Type eTypeClassConfiguration
     StartingItems() As eTypeClassStartingItem
     
     ClassMods As ModClase 'We should move the old class mods here
+        
+    MasteryGroupsQty As Integer
+    MasteryGroups() As tMasteryBoostGroupConfig
 End Type
 
 Public Enum eSplashDamageType
@@ -3172,6 +3180,9 @@ Public Enum eSplashDamageType
 End Enum
 
 Public Classes() As eTypeClassConfiguration
+
+Public MasteriesQty As Integer
+Public Masteries() As tMasteryBoost
 
 '''' QPT
 

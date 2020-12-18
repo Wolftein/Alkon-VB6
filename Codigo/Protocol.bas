@@ -221,6 +221,8 @@ Private Enum ServerPacketID
     
     SendSessionToken
     
+    SendMasteries
+    
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum
@@ -409,6 +411,8 @@ Private Enum ClientPacketID
     CraftItem
     SelectPet
     RequestPetSelection
+    
+    MasteryAssign
     
     'Put new packets before this one. LastClientPacketId should be the last element of the enum
     LastClientPacketId
@@ -1036,6 +1040,8 @@ On Error Resume Next
             
         Case ClientPacketID.SelectPet
             Call HandleSelectPet(UserIndex)
+        Case ClientPacketID.MasteryAssign
+            Call HandleMasteryAssign(UserIndex)
             
 #If SeguridadAlkon Then
         Case Else
@@ -3406,7 +3412,7 @@ On Error GoTo ErrHandler
                 
                 If tN > 0 Then
                     If CanTameNpc(UserIndex, tN) Then
-                        Call DoDomar(UserIndex, tN)
+                        Call DoTameNpc(UserIndex, tN)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "¡No hay ninguna criatura allí!", FontTypeNames.FONTTYPE_INFO)
@@ -13284,7 +13290,7 @@ On Error GoTo ErrHandler
         
         NpcIndex = Reader.ReadInt16()
         
-        If NpcIndex >= 900 Then
+        If NpcIndex >= 900 And NpcIndex <= 923 Then
             Call WriteConsoleMsg(UserIndex, "No puedes sumonear miembros del clan pretoriano de esta forma, utiliza /CrearClanPretoriano.", FontTypeNames.FONTTYPE_WARNING)
             Exit Sub
         End If
@@ -20931,7 +20937,119 @@ ErrHandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del Módulo Protocol")
 End Sub
 
+Public Sub HandleMasteryAssign(ByVal UserIndex As Integer)
+    On Error GoTo ErrHandler
+    Dim MasteryGroup As Integer
+    Dim MasteryToAssign As Integer
+    
+    MasteryGroup = Reader.ReadInt16
+    MasteryToAssign = Reader.ReadInt16
+    
+    ' Different validations
+    If modMasteries.HasMasteryAssigned(UserIndex, MasteryGroup, MasteryToAssign) Then
+        Call WriteConsoleMsg(UserIndex, "Ya posees la maestria " & Masteries(MasteryToAssign).Name, FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    ' TODO: Check if there's a requirement of a previously aquired mastery
+    If Masteries(MasteryToAssign).Enabled = False Then
+        Call WriteConsoleMsg(UserIndex, "La maestria " & Masteries(MasteryToAssign).Name & " se encuentra desactivada", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If UserList(UserIndex).Stats.MasteryPoints < Masteries(MasteryToAssign).PointsRequired Then
+        Call WriteConsoleMsg(UserIndex, "No tienes la suficiente cantidad de puntos para obtener esta maestria", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If UserList(UserIndex).Stats.GLD < Masteries(MasteryToAssign).GoldRequired Then
+        Call WriteConsoleMsg(UserIndex, "No tienes el suficiente oro para obtener esta maestria", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+        
+    ' Aquire the mastery
+    Call modMasteries.AquireMastery(UserIndex, MasteryGroup, MasteryToAssign, True)
+    
+    ' Send the new list of masteries to the user
+    Call WriteSendMasteries(UserIndex, CharacterMasteries)
+        
+Exit Sub
+
+ErrHandler:
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleMasteryAssign del Mï¿½dulo Protocol")
+End Sub
+
+Public Sub WriteSendMasteries(ByVal UserIndex As Integer, ByVal TypeMasteries As eSendMasteryType)
+On Error GoTo ErrHandler:
+    
+    Dim I As Byte
+    Dim J As Integer
+    Dim FoundMastery As Boolean
+    With UserList(UserIndex)
+
+        Call Writer.WriteInt8(ServerPacketID.SendMasteries)
+        
+        ' Class Masteries or Character Masteries?
+        Call Writer.WriteInt8(TypeMasteries)
+        
+        If TypeMasteries = eSendMasteryType.ClassMasteries Then
+                        
+            'Send groups qty
+            Call Writer.WriteInt16(Classes(.clase).MasteryGroupsQty)
+            
+            For I = 1 To Classes(.clase).MasteryGroupsQty
+                'Send masteries qty
+                Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).MasteriesQty)
+                
+                For J = 1 To Classes(.clase).MasteryGroups(I).MasteriesQty
+                    Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).Masteries(J))
+                Next J
+                
+            Next I
+        Else
+            Call Writer.WriteInt16(Classes(.clase).MasteryGroupsQty)
+            
+            For I = 1 To Classes(.clase).MasteryGroupsQty
+                Call Writer.WriteInt16(I) ' Send the mastery group
+                
+                If I <= .Masteries.GroupsQty Then
+                    For J = 1 To Classes(.clase).MasteryGroups(I).MasteriesQty
+                        If Not modMasteries.HasMasteryAssigned(UserIndex, I, Classes(.clase).MasteryGroups(I).Masteries(J)) Then
+                            Call Writer.WriteInt16(1)
+                            Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).Masteries(J))
+                            FoundMastery = True
+                            Exit For
+                        End If
+                    Next J
+                    If Not FoundMastery Then
+                        ' There's no mastery available on this group, so we send one element with a mastery ID of 0.
+                        Call Writer.WriteInt16(1)
+                        Call Writer.WriteInt16(0)
+                    End If
+
+                Else
+                    ' Send only one mastery, the number
+                    Call Writer.WriteInt16(1)
+                    Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).Masteries(1))
+                End If
+                
+                FoundMastery = False
+            Next I
+            
+        End If
+        
+    End With
+           
+    Call SendData(ToUser, UserIndex, vbNullString)
+
+    Exit Sub
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendMasteries del Mï¿½dulo Protocol")
+End Sub
+
 
 Public Sub InitProtocol()
     LAST_CLIENT_PACKET_ID = ClientPacketID.LastClientPacketId - 1
 End Sub
+
+
