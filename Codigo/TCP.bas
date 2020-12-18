@@ -380,7 +380,7 @@ With UserList(UserIndex)
     
     Dim MiInt As Long
 
-    .Stats.MaxHp = 40 + (.Stats.UserAtributos(eAtributos.Constitucion) - 18) * 20
+    .Stats.MaxHp = 50 + (.Stats.UserAtributos(eAtributos.Constitucion) - 18) * 20
     .Stats.MinHp = .Stats.MaxHp
     
     MiInt = RandomNumber(1, .Stats.UserAtributos(eAtributos.Agilidad) \ 6)
