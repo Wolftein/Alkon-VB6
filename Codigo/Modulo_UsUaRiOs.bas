@@ -680,7 +680,7 @@ On Error GoTo ErrHandler
             If .Stats.ELV = ConstantesBalance.MaxLvl Then
                 ' Insert Mastery shit here
                 .Stats.Exp = .Stats.Exp - .Stats.ELU
-                .Stats.ELU = TablaExperiencia(42)
+                .Stats.ELU = TablaExperiencia(ConstantesBalance.MaxLvl)
                 .Stats.MasteryPoints = .Stats.MasteryPoints + 1
                     
                 Call WriteConsoleMsg(UserIndex, "Has ganado un punto de maestría. Tienes " & .Stats.MasteryPoints & IIf(.Stats.MasteryPoints > 0, " puntos disponibles.", " punto disponible"), FontTypeNames.FONTTYPE_INFO)
