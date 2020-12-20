@@ -1102,7 +1102,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "Error cargando maestria " & Index & ": " & Err.Number & ": " & Err.Description
+    MsgBox "Error cargando profesion " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
 
 Sub LoadOBJData()
@@ -3618,15 +3618,8 @@ On Error GoTo ErrHandler
                     End If
                 
                 Next X
-                
-                
             
             End If
-            
-            
-                        
-
-            
             
         End With
         
@@ -3639,7 +3632,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando profesion " & Index & ": " & Err.Number & ": " & Err.Description
+    MsgBox "error cargando clase " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
 
 Public Function AreResourcesPathsSet() As Boolean
@@ -3791,6 +3784,6 @@ Public Sub LoadMasteries()
     Exit Sub
 
 ErrHandler:
-    MsgBox "Error cargando maestr�a " & Index & ": " & Err.Number & ": " & Err.Description
+    MsgBox "Error cargando maestria " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
 

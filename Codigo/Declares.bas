@@ -1461,8 +1461,8 @@ Public Type ModClase
     HealthPerLevelMin As Byte
     HealthPerLevelMax As Byte
     
-    StaminaPerLevel As Byte
-    StaminaStarter As Byte
+    StaminaPerLevel As Integer
+    StaminaStarter As Integer
     
     BaseDamagePerLevelMin As Byte
     BaseDamagePerLevelMax As Byte
