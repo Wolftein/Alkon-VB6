@@ -20946,6 +20946,14 @@ Public Sub HandleMasteryAssign(ByVal UserIndex As Integer)
     MasteryToAssign = Reader.ReadInt16
     
     ' Different validations
+    
+    ' Minimum level required
+    If UserList(UserIndex).Stats.ELV < ConstantesBalance.MaxLvl Then
+        Call WriteConsoleMsg(UserIndex, "Necesitas ser nivel " & ConstantesBalance.MaxLvl & " para aprender una maestría.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    ' Mastery already exists
     If modMasteries.HasMasteryAssigned(UserIndex, MasteryGroup, MasteryToAssign) Then
         Call WriteConsoleMsg(UserIndex, "Ya posees la maestria " & Masteries(MasteryToAssign).Name, FontTypeNames.FONTTYPE_INFO)
         Exit Sub

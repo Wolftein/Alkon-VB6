@@ -119,6 +119,11 @@ On Error Resume Next
                         Exit Sub
                     End If
                     
+                    If .Stats.ELV < ConstantesBalance.MaxLvl Then
+                        Call WriteChatOverHead(UserIndex, "No eres lo suficientemente poderoso como para aprender una maestría. Regresa cuando seas nivel " & ConstantesBalance.MaxLvl, Npclist(tempIndex).Char.CharIndex, vbWhite)
+                        Exit Sub
+                    End If
+                    
                     Call WriteSendMasteries(UserIndex, eSendMasteryType.ClassMasteries)
                     Call WriteSendMasteries(UserIndex, eSendMasteryType.CharacterMasteries)
                                         

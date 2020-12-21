@@ -1147,6 +1147,11 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(sendIndex, "Oro: " & .Stats.GLD & "  Posición: " & .Pos.X & "," & .Pos.Y & " en mapa " & .Pos.Map, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Dados: " & .Stats.UserAtributos(eAtributos.Fuerza) & ", " & .Stats.UserAtributos(eAtributos.Agilidad) & ", " & .Stats.UserAtributos(eAtributos.Inteligencia) & ", " & .Stats.UserAtributos(eAtributos.Carisma) & ", " & .Stats.UserAtributos(eAtributos.Constitucion), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Hogar: " & ListaCiudades(.Hogar), FontTypeNames.FONTTYPE_INFO)
+        
+        If .Stats.ELV = ConstantesBalance.MaxLvl Then
+            Call WriteConsoleMsg(sendIndex, "Puntos de maestrï¿½a: " & .Stats.MasteryPoints, FontTypeNames.FONTTYPE_INFO)
+        End If
+        
     End With
   
   Exit Sub
