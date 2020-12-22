@@ -47,7 +47,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         .Counters.TiempoOculto = .Counters.TiempoOculto - 1
         If .Counters.TiempoOculto <= 0 Then
-            If .clase = eClass.Warrior And GetSkills(UserIndex, eSkill.Ocultarse) = 100 Then
+            If .clase = eClass.Hunter And GetSkills(UserIndex, eSkill.Ocultarse) = 100 Then
                 .Counters.TiempoOculto = IntervaloOculto
                 Exit Sub
             End If

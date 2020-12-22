@@ -2213,7 +2213,7 @@ On Error GoTo ErrHandler
                     
                     'Can't move while hidden except he is a thief
                     If .flags.Oculto = 1 And .flags.AdminInvisible = 0 Then
-                        If .clase <> eClass.Thief And .clase <> eClass.Bandit Then
+                        If .clase <> eClass.Thief Then
                             .flags.Oculto = 0
                             .Counters.TiempoOculto = 0
                             
