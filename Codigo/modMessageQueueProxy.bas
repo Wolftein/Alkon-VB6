@@ -228,7 +228,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeGender de modMQ.bas")
 End Sub
 
-Public Function SendAccountCreateMessage(ByRef Email As String, ByRef AccountName As String, ByVal AccountId As Integer, ByRef Password As String, ByVal UserIP As Long) As String
+Public Function SendAccountCreateMessage(ByRef Email As String, ByRef AccountName As String, ByVal AccountId As Integer, ByRef Password As String, ByVal UserIP As String) As String
     
     On Error GoTo ErrHandler:
     
@@ -238,7 +238,7 @@ Public Function SendAccountCreateMessage(ByRef Email As String, ByRef AccountNam
     Call MQOutboundByteQueue.WriteASCIIString(AccountName)
     Call MQOutboundByteQueue.WriteASCIIString(Email)
     Call MQOutboundByteQueue.WriteASCIIString(Password)
-    Call MQOutboundByteQueue.WriteLong(UserIP)
+    Call MQOutboundByteQueue.WriteASCIIString(UserIP)
     
     Call SendProxyServerData(MQOutboundByteQueue)
     
@@ -248,7 +248,7 @@ ErrHandler:
     Call LogError("Error en SendAccountCreateMessage. Error: : " & Err.Number & ": " & Err.Description)
 End Function
 
-Public Function SendAccountPasswordChangedMessage(ByVal AccountId As Integer, ByRef AccountName As String, ByRef Email As String, ByRef NewPassword As String, ByVal UserIP As Long) As String
+Public Function SendAccountPasswordChangedMessage(ByVal AccountId As Integer, ByRef AccountName As String, ByRef Email As String, ByRef NewPassword As String, ByVal UserIP As String) As String
     
     On Error GoTo ErrHandler:
     
@@ -258,7 +258,7 @@ Public Function SendAccountPasswordChangedMessage(ByVal AccountId As Integer, By
     Call MQOutboundByteQueue.WriteASCIIString(AccountName)
     Call MQOutboundByteQueue.WriteASCIIString(Email)
     Call MQOutboundByteQueue.WriteASCIIString(NewPassword)
-    Call MQOutboundByteQueue.WriteLong(UserIP)
+    Call MQOutboundByteQueue.WriteASCIIString(UserIP)
     
     Call SendProxyServerData(MQOutboundByteQueue)
     

@@ -91,7 +91,7 @@ On Error GoTo ErrHandler
     
 #If USE_MQ Then
     ' Send the confirmation email to start
-    Call modMessageQueueProxy.SendAccountCreateMessage(sEmail, sName, AccountId, sPassword, GetLongIp(UserList(UserIndex).IP))
+    Call modMessageQueueProxy.SendAccountCreateMessage(sEmail, sName, AccountId, sPassword, UserList(UserIndex).IP)
 #Else
     ' Get an active session and set the accountid and sessionid.
     ' Sessions should only be created if the user is accessing the Account Screen after login in.

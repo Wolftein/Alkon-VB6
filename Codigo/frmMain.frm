@@ -1096,6 +1096,7 @@ ErrHandler:
 End Sub
 
 Private Sub sckProxySender_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+    Call LogError("Error in sckProxySender. Number: " & Number & ", Description: " & Description)
     sckProxySender.Close
     sckProxySender.Listen
 End Sub

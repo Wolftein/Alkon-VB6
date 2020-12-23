@@ -19483,7 +19483,7 @@ On Error GoTo ErrHandler
         
         ' TODO: Send password update signal
         If modMessageQueueProxy.IsProxyServerOnline() Then
-            Call modMessageQueueProxy.SendAccountPasswordChangedMessage(AccountData.ID, AccountData.Name, AccountData.Email, sNewPassword, LongIP)
+            Call modMessageQueueProxy.SendAccountPasswordChangedMessage(AccountData.ID, AccountData.Name, AccountData.Email, sNewPassword, .IP)
         End If
 
         Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
