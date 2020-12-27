@@ -147,6 +147,9 @@ Md5Aceptado1=TEST
 StateServerEnabled=1
 StateServerListenPort=45060
 StateServerExeFullPath=
+ProxyServerEnabled=1
+ProxyServerListenPort=45070
+ProxyServerExeFullPath=
 
 
 [DATABASE]
