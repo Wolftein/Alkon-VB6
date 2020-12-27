@@ -97,11 +97,11 @@ Public LastButtonPressed As clsGraphicalButton
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
 On Error GoTo ErrHandler
-  
+
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaInvocar.jpg")
+
     
     Call LoadButtons
   
@@ -113,24 +113,25 @@ End Sub
 
 Private Sub LoadButtons()
 On Error GoTo ErrHandler
-  
-    Dim GrhPath As String
-    
-    GrhPath = DirGraficos
 
+    Dim ImgPath As String
+    ImgPath = DirInterfaces & SELECTED_UI
+    
+    Me.Picture = LoadPicture(ImgPath & "VentanaInvocar.jpg")
+    
     Set cBotonInvocar = New clsGraphicalButton
     Set cBotonSalir = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonInvocar.Initialize(imgInvocar, GrhPath & "BotonInvocar.jpg", _
-                                    GrhPath & "BotonInvocarRollover.jpg", _
-                                    GrhPath & "BotonInvocarClick.jpg", Me)
+    Call cBotonInvocar.Initialize(imgInvocar, ImgPath & "BotonInvocar.jpg", _
+                                    ImgPath & "BotonInvocarRollover.jpg", _
+                                    ImgPath & "BotonInvocarClick.jpg", Me)
 
-    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonSalirInvocar.jpg", _
-                                    GrhPath & "BotonSalirRolloverInvocar.jpg", _
-                                    GrhPath & "BotonSalirClickInvocar.jpg", Me)
+    Call cBotonSalir.Initialize(imgSalir, ImgPath & "BotonSalirInvocar.jpg", _
+                                    ImgPath & "BotonSalirRolloverInvocar.jpg", _
+                                    ImgPath & "BotonSalirClickInvocar.jpg", Me)
   
   Exit Sub
   
