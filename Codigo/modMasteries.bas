@@ -237,9 +237,11 @@ On Error GoTo ErrHandler:
         Else
             UserList(UserIndex).Stats.GLD = 0
         End If
+        
+        Call WriteUpdateUserStats(UserIndex)
     End If
     
-    ' TODO: Send the points to the client so it can cache the data
+    Call UpdateUserInv(True, UserIndex, 0)
     
     Call WriteConsoleMsg(UserIndex, "Adquiriste la maestría " & Masteries(MasteryID).Name, FontTypeNames.FONTTYPE_TALK)
     Exit Sub

@@ -15292,6 +15292,7 @@ Public Sub WriteUpdateUserStats(ByVal UserIndex As Integer)
         Call Writer.WriteInt8(UserList(UserIndex).Stats.ELV)
         Call Writer.WriteInt32(UserList(UserIndex).Stats.ELU)
         Call Writer.WriteInt32(UserList(UserIndex).Stats.Exp)
+        Call Writer.WriteBool(UserList(UserIndex).Stats.ELV = ConstantesBalance.MaxLvl)
         Call Writer.WriteInt16(UserList(UserIndex).Stats.MasteryPoints)
     
     Call SendData(ToUser, UserIndex, vbNullString)

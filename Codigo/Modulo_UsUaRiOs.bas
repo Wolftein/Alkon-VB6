@@ -674,8 +674,6 @@ On Error GoTo ErrHandler
                               PrepareMessageCreateFX(.Char.CharIndex, 43, 0))
             End If
             
-            Pts = Pts + FreeSkillsByClass(.clase)
-            
             ' If the user reached the max level, then compute the mastery points
             If .Stats.ELV = ConstantesBalance.MaxLvl Then
                 ' Insert Mastery shit here
@@ -691,6 +689,9 @@ On Error GoTo ErrHandler
             Else
                 .Stats.ELV = .Stats.ELV + 1
                 .Stats.Exp = .Stats.Exp - .Stats.ELU
+                
+                            
+                Pts = Pts + FreeSkillsByClass(.clase)
                 
                 'Store it!
                 Call Statistics.UserLevelUp(UserIndex)
