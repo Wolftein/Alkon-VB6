@@ -147,7 +147,7 @@ ErrHandler:
 
 End Sub
 
-Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Slot As Integer)
+Public Sub DoNavega(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '***************************************************
 'Author: Unknown
 'Last Modification: 07/02/2015 (D'Artagnan)
@@ -160,9 +160,11 @@ On Error GoTo ErrHandler
   
 
     Dim ModNave As Single
+	Dim Barco As ObjData
     
     With UserList(UserIndex)
         ModNave = ModNavegacion(.clase, UserIndex)
+		Barco = ObjData(.Invent.Object(Slot).ObjIndex)
         
         If .Stats.ELV < 25 Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente nivel para navegar.", FontTypeNames.FONTTYPE_INFO)

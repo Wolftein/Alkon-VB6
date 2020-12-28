@@ -1973,9 +1973,10 @@ On Error GoTo ErrHandler
                 Dim sMessage As String
                 
                 If ClasePuedeUsarItem(UserIndex, ObjIndex, sMessage) Then
-                    If (UserAreaHasWater(UserIndex) And .flags.Navegando = 0) Or _
-                       (UserAreaHasLand(UserIndex) And .flags.Navegando = 1) Then
-                        Call DoNavega(UserIndex, Obj, Slot)
+                    If EsGm(UserIndex) Or _
+                        (UserAreaHasWater(UserIndex) And .flags.Navegando = 0) Or _
+                        (UserAreaHasLand(UserIndex) And .flags.Navegando = 1) Then
+                        Call DoNavega(UserIndex, Slot)
                     Else
                         Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte a la costa para usar el barco!", FontTypeNames.FONTTYPE_INFO)
                     End If

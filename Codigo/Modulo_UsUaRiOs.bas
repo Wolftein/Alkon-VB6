@@ -2092,6 +2092,44 @@ ErrHandler:
     Call LogError("Error en SearchObjectNearPlayer. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
+Function GetItemTypeSlot(ByVal UserIndex As Integer, ItemType As eOBJType) As Byte
+On Error GoTo ErrHandler
+    Dim I
+
+    With UserList(UserIndex)
+         For I = 1 To .CurrentInventorySlots
+            If .Invent.Object(I).ObjIndex Then
+                If ObjData(.Invent.Object(I).ObjIndex).OBJType = ItemType Then
+                    If .Invent.Object(I).ObjIndex Then
+                        GetItemTypeSlot = I
+                        Exit Function
+                    End If
+                End If
+            End If
+        Next I
+        Exit Function
+    End With
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetItemTypeSlot de Modulo_UsUaRiOs.bas")
+End Function
+
+Function GetBoatSlot(ByVal UserIndex As Integer) As Byte
+On Error GoTo ErrHandler
+    
+    With UserList(UserIndex)
+        If Not .Invent.BarcoSlot Then
+            .Invent.BarcoSlot = GetItemTypeSlot(UserIndex, eOBJType.otBarcos)
+        ElseIf Not .Invent.Object(.Invent.BarcoSlot).ObjIndex Then
+            .Invent.BarcoSlot = GetItemTypeSlot(UserIndex, eOBJType.otBarcos)
+        End If
+        GetBoatSlot = .Invent.BarcoSlot
+        Exit Function
+    End With
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetBoatSlot de Modulo_UsUaRiOs.bas")
+End Function
 
 Sub WarpUserChar(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, _
 ByVal FX As Boolean, Optional ByVal Teletransported As Boolean, Optional ByVal Forced As Boolean)
@@ -2255,20 +2293,24 @@ On Error GoTo ErrHandler
         ' Perdes el npc al cambiar de mapa
         Call PerdioNpc(UserIndex, False)
         
-        ' Automatic toogle navigate
-        If (.flags.Privilegios And (PlayerType.User)) = 0 Then
-            If HayAgua(.Pos.Map, .Pos.X, .Pos.Y) Then
-                If .flags.Navegando = 0 Then
+        ' Automatic toggle navigate
+        If HayAgua(.Pos.Map, .Pos.X, .Pos.Y) Then
+            If .flags.Navegando = 0 Then
+                If EsGm(UserIndex) Or PlayerType.User = 0 Then
                     .flags.Navegando = 1
-                
+                    
                     'Tell the client that we are navigating.
                     Call WriteNavigateChange(UserIndex, True)
+                ElseIf GetBoatSlot(UserIndex) Then
+                    Call DoNavega(UserIndex, .Invent.BarcoSlot)
                 End If
-            Else
-                If .flags.Navegando = 1 Then
+            End If
+        Else
+            If .flags.Navegando = 1 Then
+                If GetBoatSlot(UserIndex) Then
+                    Call DoNavega(UserIndex, .Invent.BarcoSlot)
+                Else
                     .flags.Navegando = 0
-                            
-                    'Tell the client that we are navigating.
                     Call WriteNavigateChange(UserIndex, False)
                 End If
             End If
