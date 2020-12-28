@@ -40,7 +40,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   38
+      TabIndex        =   36
       Top             =   8445
       Width           =   420
    End
@@ -53,7 +53,7 @@ Begin VB.Form frmMain
       CausesValidation=   0   'False
       Height          =   6240
       Left            =   150
-      TabIndex        =   36
+      TabIndex        =   34
       Top             =   2070
       Width           =   8160
       _ExtentX        =   14393
@@ -77,7 +77,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   28
+      TabIndex        =   26
       Top             =   8445
       Width           =   420
    End
@@ -93,7 +93,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   27
+      TabIndex        =   25
       Top             =   8445
       Width           =   420
    End
@@ -109,7 +109,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   26
+      TabIndex        =   24
       Top             =   8445
       Width           =   420
    End
@@ -125,7 +125,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   25
+      TabIndex        =   23
       Top             =   8445
       Width           =   420
    End
@@ -170,6 +170,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -200,7 +201,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   1
       Left            =   135
-      TabIndex        =   33
+      TabIndex        =   31
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -211,6 +212,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -229,7 +231,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   2
       Left            =   135
-      TabIndex        =   34
+      TabIndex        =   32
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -240,6 +242,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -258,7 +261,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   3
       Left            =   135
-      TabIndex        =   35
+      TabIndex        =   33
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -269,6 +272,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -329,9 +333,29 @@ Begin VB.Form frmMain
       Visible         =   0   'False
       Width           =   8205
    End
-   Begin VB.Label lblPorcLvl 
+   Begin VB.Label lblMasteryPoints 
       Alignment       =   2  'Center
       AutoSize        =   -1  'True
+      BackStyle       =   0  'Transparent
+      Caption         =   "255"
+      BeginProperty Font 
+         Name            =   "Arial"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00C0C0C0&
+      Height          =   210
+      Left            =   10095
+      TabIndex        =   37
+      Top             =   1080
+      Width           =   270
+   End
+   Begin VB.Label lblPorcLvl 
+      Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
       Caption         =   "33.33%"
       BeginProperty Font 
@@ -345,10 +369,10 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFF00&
       Height          =   225
-      Left            =   9960
-      TabIndex        =   37
+      Left            =   9120
+      TabIndex        =   35
       Top             =   1440
-      Width           =   555
+      Width           =   2025
    End
    Begin VB.Shape shpExp 
       BackColor       =   &H00000000&
@@ -407,7 +431,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H000000FF&
       Height          =   255
       Left            =   10080
-      TabIndex        =   32
+      TabIndex        =   30
       Top             =   7560
       Visible         =   0   'False
       Width           =   495
@@ -444,9 +468,9 @@ Begin VB.Form frmMain
    End
    Begin VB.Image imgAsignarSkill 
       Height          =   450
-      Left            =   9975
+      Left            =   10695
       MousePointer    =   99  'Custom
-      Top             =   690
+      Top             =   900
       Width           =   450
    End
    Begin VB.Label lblDropGold 
@@ -454,7 +478,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   10560
       MousePointer    =   99  'Custom
-      TabIndex        =   31
+      TabIndex        =   29
       Top             =   6240
       Width           =   255
    End
@@ -463,7 +487,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11280
       MousePointer    =   99  'Custom
-      TabIndex        =   30
+      TabIndex        =   28
       Top             =   240
       Width           =   255
    End
@@ -472,7 +496,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11160
       MousePointer    =   99  'Custom
-      TabIndex        =   29
+      TabIndex        =   27
       Top             =   600
       Width           =   255
    End
@@ -518,7 +542,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0000FFFF&
       Height          =   255
       Left            =   8700
-      TabIndex        =   24
+      TabIndex        =   22
       Top             =   8445
       Visible         =   0   'False
       Width           =   1095
@@ -539,69 +563,30 @@ Begin VB.Form frmMain
       ForeColor       =   &H0080C0FF&
       Height          =   195
       Left            =   8760
-      TabIndex        =   23
+      TabIndex        =   21
       Top             =   360
       Width           =   2625
    End
    Begin VB.Label lblLvl 
+      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "255"
       BeginProperty Font 
          Name            =   "Arial"
-         Size            =   8.25
+         Size            =   12
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      Left            =   9825
-      TabIndex        =   22
-      Top             =   1140
-      Width           =   270
-   End
-   Begin VB.Label Label6 
-      BackStyle       =   0  'Transparent
-      Caption         =   "Nivel"
-      BeginProperty Font 
-         Name            =   "Arial"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      Left            =   9225
-      TabIndex        =   21
-      Top             =   1140
-      Width           =   465
-   End
-   Begin VB.Label lblExp 
-      Alignment       =   2  'Center
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      Caption         =   "Exp: 999999999/99999999"
-      BeginProperty Font 
-         Name            =   "Arial"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      Left            =   9180
+      ForeColor       =   &H0000C0C0&
+      Height          =   285
+      Left            =   10020
       TabIndex        =   20
-      Top             =   1665
-      Width           =   2010
+      Top             =   870
+      Width           =   405
    End
    Begin VB.Image CmdLanzar 
       Height          =   615
@@ -1078,6 +1063,10 @@ Private bLastBrightBlink As Boolean
 
 Private WithEvents dragInventory As clsGraphicalInventory
 Attribute dragInventory.VB_VarHelpID = -1
+
+Public ExpPercLabelHoverValueSet As Boolean
+Dim RealLabelX As Integer, RealLabelY As Integer
+
 
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
@@ -1790,6 +1779,24 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lblLvl_Click de frmMain.frm")
+End Sub
+
+Private Sub lblPorcLvl_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    RealLabelX = X / 15
+    RealLabelY = Y / 15
+    
+
+    With lblPorcLvl
+        If (RealLabelX <= 1) Or (RealLabelY <= 1) Or (RealLabelX >= .Width - 2) Or (RealLabelY >= .Height - 2) Then
+            ExpPercLabelHoverValueSet = False
+            Call ShowLevelCompletionPerc
+        Else
+            If Not ExpPercLabelHoverValueSet Then
+                ExpPercLabelHoverValueSet = True
+                Call ShowLevelExpRequired
+            End If
+        End If
+    End With
 End Sub
 
 Private Sub picMain_DragEnd(ByVal source As ArgentumOCX.MyPicture, ByVal Shift As Boolean, ByVal X As Single, ByVal Y As Single)

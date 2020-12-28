@@ -2549,3 +2549,13 @@ On Error Resume Next
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadMasteries de General.bas")
 End Sub
+
+
+Sub ShowLevelExpRequired()
+    frmMain.lblPorcLvl.Caption = UserExp & "/" & UserPasarNivel
+End Sub
+
+Sub ShowLevelCompletionPerc()
+    frmMain.lblPorcLvl.Caption = "[" & Round(CDbl(UserExp) * CDbl(100) / CDbl(UserPasarNivel), 2) & "%]"
+End Sub
+

@@ -1916,12 +1916,9 @@ Private Sub HandleUpdateExp()
 
     'Get data and update form
     UserExp = Reader.ReadInt32()
-    frmMain.lblExp.Caption = "Exp: " & UserExp & "/" & UserPasarNivel
-    If UserPasarNivel = 0 Then
-        frmMain.lblPorcLvl.Caption = "[0%]"
-    Else
-        frmMain.lblPorcLvl.Caption = "[" & Round(CDbl(UserExp) * CDbl(100) / CDbl(UserPasarNivel), 2) & "%]"
-    End If
+
+    Call ShowLevelCompletionPerc
+
     Dim bWidth As Byte
 
     If UserPasarNivel > 0 Then _
@@ -2940,24 +2937,27 @@ Private Sub HandleUpdateUserStats()
     UserLvl = Reader.ReadInt8()
     UserPasarNivel = Reader.ReadInt32()
     UserExp = Reader.ReadInt32()
+    IsMaxLevel = Reader.ReadBool()
     UserMasteryPoints = Reader.ReadInt16()
-    
-    frmMain.lblExp.Caption = "Exp: " & UserExp & "/" & UserPasarNivel
-    
-    If UserPasarNivel > 0 Then
-        frmMain.lblPorcLvl.Caption = "[" & Round(CDbl(UserExp) * CDbl(100) / CDbl(UserPasarNivel), 2) & "%]"
-    Else
-        frmMain.lblPorcLvl.Caption = "[N/A]"
-    End If
+
+    Call ShowLevelCompletionPerc
     
     frmMain.GldLbl.Caption = UserGLD
     
-    If UserLvl < 42 Then
-        frmMain.lblLvl.Caption = UserLvl
+    If IsMaxLevel Then
+        frmMain.lblLvl.FontSize = 10
+        frmMain.lblLvl.Top = 58
+        frmMain.lblLvl.Caption = "MAX"
+        frmMain.lblMasteryPoints.Visible = True
+        frmMain.lblMasteryPoints.Caption = UserMasteryPoints
     Else
-        frmMain.lblLvl.Caption = UserLvl & " (" & UserMasteryPoints & ")"
+        frmMain.lblMasteryPoints.Visible = False
+        frmMain.lblLvl.Top = 60
+        frmMain.lblLvl.Caption = UserLvl
+        frmMain.lblLvl.FontSize = 12
+        
     End If
-    
+   
     Dim bWidth As Byte
     
     
