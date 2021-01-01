@@ -824,7 +824,7 @@ CREATE TABLE `user_stats` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 
-DROP TABLE IF EXISTS `user_masteries`
+DROP TABLE IF EXISTS `user_masteries`;
 CREATE TABLE `user_masteries` (
 	`ID_USER` INT(10) UNSIGNED NOT NULL,
 	`ID_MASTERY` INT(10) UNSIGNED NOT NULL,
