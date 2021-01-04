@@ -44,8 +44,6 @@ Public EMPTY_CHAR_DATA As tAccChars
 
 Public mDevice(0 To 7)       As Integer ' WGL :(
 
-
-
 Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 '******************************************
 'Author: D'Artagnan
@@ -207,11 +205,11 @@ On Error GoTo ErrHandler
     Call frmConnect.CheckServers
     
     EstadoLogin = Mode
-    If (Session.IsConnected) Then
+    If (modNetwork.IsConnected) Then
         Call HandleLogin
     Else
-        Call Session.Disconnect
-        Call Session.Connect(IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort))
+        Call modNetwork.Disconnect
+        Call modNetwork.Connect(IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp), IIf(nPort > 0, nPort, CurServerPort))
     End If
     
   Exit Sub

@@ -64,8 +64,6 @@ Public InvCraftMaterial(1 To 8) As clsGraphicalInventory
 Public CustomKeys As clsCustomKeys
 Public CustomMessages As clsCustomMessages
 
-Public Session As cSession
-
 ''
 'The main timer of the game.
 Public MainTimer As clsTimer

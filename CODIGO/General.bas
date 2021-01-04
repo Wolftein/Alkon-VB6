@@ -44,7 +44,7 @@ Private lFrameTimer As Long
 Public Function DirGraficos() As String
 On Error GoTo ErrHandler
   
-    DirGraficos = App.path & "\" & GFX_PATH & "\"
+    DirGraficos = App.Path & "\" & GFX_PATH & "\"
   
   Exit Function
   
@@ -55,7 +55,7 @@ End Function
 Public Function DirInterfaces() As String
 On Error GoTo ErrHandler
   
-    DirInterfaces = App.path & "\" & GFX_PATH & "\Interfaces\"
+    DirInterfaces = App.Path & "\" & GFX_PATH & "\Interfaces\"
   
   Exit Function
   
@@ -66,7 +66,7 @@ End Function
 Public Function DirSound() As String
 On Error GoTo ErrHandler
   
-    DirSound = App.path & "\" & SND_PATH & "\"
+    DirSound = App.Path & "\" & SND_PATH & "\"
   
   Exit Function
   
@@ -77,7 +77,7 @@ End Function
 Public Function DirMidi() As String
 On Error GoTo ErrHandler
   
-    DirMidi = App.path & "\" & MSC_PATH & "\"
+    DirMidi = App.Path & "\" & MSC_PATH & "\"
   
   Exit Function
   
@@ -88,7 +88,7 @@ End Function
 Public Function DirMapas() As String
 On Error GoTo ErrHandler
   
-    DirMapas = App.path & "\" & MAP_PATH & "\"
+    DirMapas = App.Path & "\" & MAP_PATH & "\"
   
   Exit Function
   
@@ -99,7 +99,7 @@ End Function
 Public Function DirExtras() As String
 On Error GoTo ErrHandler
   
-    DirExtras = App.path & "\EXTRAS\"
+    DirExtras = App.Path & "\EXTRAS\"
   
   Exit Function
   
@@ -110,7 +110,7 @@ End Function
 Public Function DirLogs() As String
 On Error GoTo ErrHandler
   
-    DirLogs = App.path & "\LOGS\"
+    DirLogs = App.Path & "\LOGS\"
   
   Exit Function
   
@@ -169,7 +169,7 @@ On Error Resume Next
     Dim loopc As Long
     Dim arch As String
     
-    arch = App.path & "\init\" & "armas.dat"
+    arch = App.Path & "\init\" & "armas.dat"
     
     NumWeaponAnims = Val(GetVar(arch, "INIT", "NumArmas"))
     
@@ -197,7 +197,7 @@ On Error Resume Next
 '***************************************************
 Dim archivoC As String
     
-    archivoC = App.path & "\init\dialogos.dat"
+    archivoC = App.Path & "\init\dialogos.dat"
     
     If Not FileExist(archivoC, vbArchive) Then
 'TODO : Si hay que reinstalar, porque no cierra???
@@ -226,7 +226,7 @@ On Error GoTo ErrHandler
 On Error Resume Next
     Dim archivoC As String
     
-    archivoC = App.path & "\init\colores.dat"
+    archivoC = App.Path & "\init\colores.dat"
     
     If Not FileExist(archivoC, vbArchive) Then
 'TODO : Si hay que reinstalar, porque no cierra???
@@ -300,7 +300,7 @@ On Error Resume Next
     Dim loopc As Long
     Dim arch As String
     
-    arch = App.path & "\init\" & "escudos.dat"
+    arch = App.Path & "\init\" & "escudos.dat"
     
     NumEscudosAnims = Val(GetVar(arch, "INIT", "NumEscudos"))
     
@@ -833,88 +833,99 @@ On Error GoTo ErrHandler
     Dim X As Long
     Dim tempint As Integer
     Dim ByFlags As Byte
-    Dim handle As Integer
+    Dim hFile As Integer
     
-    handle = FreeFile()
+    Dim Reader As Network.Reader
     
-    Open DirMapas & "Mapa" & Map & ".map" For Binary As handle
-    Seek handle, 1
-            
+
+    Dim Buffer() As Byte
+    
+    hFile = FreeFile()
+    
+    Open DirMapas & "Mapa" & Map & ".map" For Binary As #hFile
+        Seek #hFile, 1
+    
+        ReDim Buffer(LOF(hFile) - 1) As Byte
+    
+        Get #hFile, , Buffer
+    Close #hFile
+    
+    Set Reader = New Network.Reader
+    Call Reader.SetData(Buffer)
+    
     'map Header
-    Get handle, , MapInfo.MapVersion
-    Get handle, , MiCabecera
-    Get handle, , tempint
-    Get handle, , tempint
-    Get handle, , tempint
-    Get handle, , tempint
+    MapInfo.MapVersion = Reader.ReadInt16
+
+    Call Reader.Skip(255 + 8 + 8) ' MiCabecera + Double
     
     g_Swarm.Clear
     
     'Load arrays
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
-            Get handle, , ByFlags
-            
-            MapData(X, Y).Blocked = (ByFlags And 1)
-            
-            Get handle, , MapData(X, Y).Graphic(1).grhIndex
-            InitGrh MapData(X, Y).Graphic(1), MapData(X, Y).Graphic(1).grhIndex
+            With MapData(X, Y)
                 
-            'Layer 2 used?
-            If ByFlags And 2 Then
-                Get handle, , MapData(X, Y).Graphic(2).grhIndex
-                InitGrh MapData(X, Y).Graphic(2), MapData(X, Y).Graphic(2).grhIndex
-              
-                With GrhData(MapData(X, Y).Graphic(2).grhIndex)
-                    Call g_Swarm.Insert(1, -1, X, Y, .TileWidth, .TileHeight)
-                End With
-            Else
-                MapData(X, Y).Graphic(2).grhIndex = 0
-            End If
+                ByFlags = Reader.ReadInt8
                 
-            'Layer 3 used?
-            If ByFlags And 4 Then
-                Get handle, , MapData(X, Y).Graphic(3).grhIndex
-                InitGrh MapData(X, Y).Graphic(3), MapData(X, Y).Graphic(3).grhIndex
-              
-                With GrhData(MapData(X, Y).Graphic(3).grhIndex)
-                    Call g_Swarm.Insert(2, -1, X, Y, .TileWidth, .TileHeight)
-                End With
-            Else
-                MapData(X, Y).Graphic(3).grhIndex = 0
-            End If
-
-            'Layer 4 used?
-            If ByFlags And 8 Then
-                Get handle, , MapData(X, Y).Graphic(4).grhIndex
-                InitGrh MapData(X, Y).Graphic(4), MapData(X, Y).Graphic(4).grhIndex
-              
-                With GrhData(MapData(X, Y).Graphic(4).grhIndex)
-                    Call g_Swarm.Insert(3, -1, X, Y, .TileWidth, .TileHeight)
-                End With
-            Else
-                MapData(X, Y).Graphic(4).grhIndex = 0
-            End If
-            
-            'Trigger used?
-            If ByFlags And 16 Then
-                Get handle, , MapData(X, Y).Trigger
-            Else
-                MapData(X, Y).Trigger = 0
-            End If
-            
-            'Erase NPCs
-            If MapData(X, Y).CharIndex > 0 Then
-                Call EraseChar(MapData(X, Y).CharIndex)
-            End If
-            
-            'Erase OBJs
-            MapData(X, Y).ObjGrh.grhIndex = 0
+                .Blocked = (ByFlags And 1)
+                
+                .Graphic(1).grhIndex = Reader.ReadInt16
+                InitGrh .Graphic(1), .Graphic(1).grhIndex
+                    
+                'Layer 2 used?
+                If ByFlags And 2 Then
+                    .Graphic(2).grhIndex = Reader.ReadInt16
+                    InitGrh .Graphic(2), .Graphic(2).grhIndex
+                  
+                    With GrhData(.Graphic(2).grhIndex)
+                        Call g_Swarm.Insert(1, -1, X, Y, .TileWidth, .TileHeight)
+                    End With
+                Else
+                    .Graphic(2).grhIndex = 0
+                End If
+                    
+                'Layer 3 used?
+                If ByFlags And 4 Then
+                    .Graphic(3).grhIndex = Reader.ReadInt16
+                    InitGrh .Graphic(3), .Graphic(3).grhIndex
+                  
+                    With GrhData(.Graphic(3).grhIndex)
+                        Call g_Swarm.Insert(2, -1, X, Y, .TileWidth, .TileHeight)
+                    End With
+                Else
+                    .Graphic(3).grhIndex = 0
+                End If
+    
+                'Layer 4 used?
+                If ByFlags And 8 Then
+                    .Graphic(4).grhIndex = Reader.ReadInt16
+                    InitGrh .Graphic(4), .Graphic(4).grhIndex
+                  
+                    With GrhData(.Graphic(4).grhIndex)
+                        Call g_Swarm.Insert(3, -1, X, Y, .TileWidth, .TileHeight)
+                    End With
+                Else
+                    .Graphic(4).grhIndex = 0
+                End If
+                    
+                'Trigger used?
+                If ByFlags And 16 Then
+                    .Trigger = Reader.ReadInt16
+                Else
+                    .Trigger = 0
+                End If
+                
+                'Erase NPCs
+                If .CharIndex > 0 Then
+                    Call EraseChar(.CharIndex)
+                End If
+                
+                'Erase OBJs
+                .ObjGrh.grhIndex = 0
+            End With
         Next X
     Next Y
-    
-    Close handle
-    
+
     MapInfo.Name = ""
     MapInfo.Music = ""
     
@@ -1030,7 +1041,7 @@ On Error GoTo errorH
     Dim c As Integer
     Dim I As Long
     
-    f = App.path & "\init\sinfo.dat"
+    f = App.Path & "\init\sinfo.dat"
     c = Val(GetVar(f, "INIT", "Cant"))
     
     ReDim ServersLst(1 To c) As tServerInfo
@@ -1152,10 +1163,10 @@ Sub Main()
     Call LeerLineaComandos
     
     'usaremos esto para ayudar en los parches
-    Call SaveSetting("ArgentumOnlineCliente", "Init", "Path", App.path & "\")
+    Call SaveSetting("ArgentumOnlineCliente", "Init", "Path", App.Path & "\")
     
-    ChDrive App.path
-    ChDir App.path
+    ChDrive App.Path
+    ChDir App.Path
     
     RandomClientToken = RandomString(32)
     
@@ -1164,7 +1175,7 @@ Sub Main()
     Dim fMD5HushYo As String * 32
     
     Set MD5 = New clsMD5
-    fMD5HushYo = MD5.GetMD5File(App.path & "\Argentum.exe")
+    fMD5HushYo = MD5.GetMD5File(App.Path & "\Argentum.exe")
     Call MD5.MD5Reset
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
     
@@ -1259,8 +1270,8 @@ Public Sub StartGame()
         End If
     
         ' If there is anything to be sent, we send it and poll all network events
-        Call FlushBuffer
-        Call AuroraIO.Poll(100)
+        Call modNetwork.Flush
+        Call modNetwork.Poll
 
     Loop
     
@@ -1330,9 +1341,7 @@ On Error GoTo ErrHandler
     Set DirectX = New DirectX7
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
     
-    
-    Set Session = New cSession
-    Set Writer = New AuroraIO.Container
+    Call modNetwork.Initialise
     
     '#######
     ' DATS
@@ -1369,9 +1378,9 @@ On Error GoTo ErrHandler
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
         'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & SND_PATH & "\", App.path & "\" & MSC_PATH & "\")
+    Call Audio.Initialize(DirectX, frmMain.hwnd, App.Path & "\" & SND_PATH & "\", App.Path & "\" & MSC_PATH & "\")
     
-    Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
+    Call Audio.MusicMP3Play(App.Path & "\MP3\" & MP3_Inicio & ".mp3", 1)
     
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
     
@@ -1615,11 +1624,11 @@ On Error GoTo Error
     If Not UpToDate Then
         'No recibe update, ejecutar AU
         'Ejecuto el AoUpdate, sino me voy
-        If Dir(App.path & "\AoUpdate.exe", vbArchive) = vbNullString Then
+        If Dir(App.Path & "\AoUpdate.exe", vbArchive) = vbNullString Then
             MsgBox "No se encuentra el archivo de actualización AoUpdate.exe por favor descarguelo y vuelva a intentar", vbCritical
             End
         Else
-            FileCopy App.path & "\AoUpdate.exe", App.path & "\AoUpdateTMP.exe"
+            FileCopy App.Path & "\AoUpdate.exe", App.Path & "\AoUpdateTMP.exe"
             
             If NoRes Then
                 extraArgs = " /nores"
@@ -1629,11 +1638,11 @@ On Error GoTo Error
                 extraArgs = extraArgs & " /test"
             End If
             
-            Call ShellExecute(0, "Open", App.path & "\AoUpdateTMP.exe", App.EXEName & ".exe" & extraArgs, App.path, SW_SHOWNORMAL)
+            Call ShellExecute(0, "Open", App.Path & "\AoUpdateTMP.exe", App.EXEName & ".exe" & extraArgs, App.Path, SW_SHOWNORMAL)
             End
         End If
     Else
-        If FileExist(App.path & "\AoUpdateTMP.exe", vbArchive) Then Kill App.path & "\AoUpdateTMP.exe"
+        If FileExist(App.Path & "\AoUpdateTMP.exe", vbArchive) Then Kill App.Path & "\AoUpdateTMP.exe"
     End If
 Exit Sub
 
@@ -1752,7 +1761,7 @@ On Error GoTo ErrHandler
     
     ' Obj.dat
     Set clsObjs = New clsIniManager
-    sPath = App.path & DAT_PATH & "OBJ.DAT"
+    sPath = App.Path & DAT_PATH & "OBJ.DAT"
     
     If FileExist(sPath, vbArchive) Then
         clsObjs.Initialize sPath
@@ -1760,7 +1769,7 @@ On Error GoTo ErrHandler
     
     ' Npcs.dat
     Set clsNpcs = New clsIniManager
-    sPath = App.path & DAT_PATH & "NPCS.DAT"
+    sPath = App.Path & DAT_PATH & "NPCS.DAT"
     
     If FileExist(sPath, vbArchive) Then
         clsNpcs.Initialize sPath
@@ -1768,7 +1777,7 @@ On Error GoTo ErrHandler
     
     ' Quests.dat
     Set clsQuests = New clsIniManager
-    sPath = App.path & DAT_PATH & "QUESTS.DAT"
+    sPath = App.Path & DAT_PATH & "QUESTS.DAT"
     
     If FileExist(sPath, vbArchive) Then
         clsQuests.Initialize sPath
@@ -2303,11 +2312,11 @@ Public Sub LoadCustomConsole()
 On Error GoTo ErrHandler
   
     AdminMsg = 1
-    GuildMsg = GetVar(App.path & CustomPath, "CONFIG", "Clan")
-    PartyMsg = GetVar(App.path & CustomPath, "CONFIG", "Party")
-    CombateMsg = GetVar(App.path & CustomPath, "CONFIG", "Combate")
-    TrabajoMsg = GetVar(App.path & CustomPath, "CONFIG", "Trabajo")
-    InfoMsg = GetVar(App.path & CustomPath, "CONFIG", "Info")
+    GuildMsg = GetVar(App.Path & CustomPath, "CONFIG", "Clan")
+    PartyMsg = GetVar(App.Path & CustomPath, "CONFIG", "Party")
+    CombateMsg = GetVar(App.Path & CustomPath, "CONFIG", "Combate")
+    TrabajoMsg = GetVar(App.Path & CustomPath, "CONFIG", "Trabajo")
+    InfoMsg = GetVar(App.Path & CustomPath, "CONFIG", "Info")
 
   Exit Sub
   
@@ -2443,8 +2452,8 @@ On Error GoTo Err:
     
     NewFile = MusicFile(RandomNumber(1, UBound(MusicFile)))
     
-    If FileExist(App.path & "\MP3\" & NewFile & ".mp3", vbNormal) Then
-        Call Audio.MusicMP3Play(App.path & "\MP3\" & NewFile & ".mp3")
+    If FileExist(App.Path & "\MP3\" & NewFile & ".mp3", vbNormal) Then
+        Call Audio.MusicMP3Play(App.Path & "\MP3\" & NewFile & ".mp3")
     Else
         Call Audio.PlayMIDI(CStr(NewFile) & ".mid")
     End If
@@ -2458,7 +2467,7 @@ End Sub
 Public Sub LogError(ByVal errStr As String)
 On Error GoTo ErrHandler
   
-    Dim path As String
+    Dim Path As String
     Dim oFile As Integer
     
     Dim logsPath As String
@@ -2469,10 +2478,10 @@ On Error GoTo ErrHandler
         Call MkDir(logsPath)
     End If
     
-    path = logsPath & "\Errores_" & Format(Now, "yyyyMMdd") & ".log"
+    Path = logsPath & "\Errores_" & Format(Now, "yyyyMMdd") & ".log"
     oFile = FreeFile
     
-    Open path For Append As #oFile
+    Open Path For Append As #oFile
         Print #oFile, Time & " - " & errStr
     Close #oFile
   
@@ -2492,7 +2501,7 @@ On Error GoTo Err:
     Dim dirFile As String
     
     ' Primero chequea si existe la carpeta Screenshots
-    dirFile = App.path & "\Screenshots"
+    dirFile = App.Path & "\Screenshots"
     If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
 
     Call wGL_Graphic.Capture(frmMain.hwnd, dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".png")
