@@ -855,19 +855,14 @@ ErrHandler:
 End Function
 
 Function ModCarpinteria(ByVal clase As eClass) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
 On Error GoTo ErrHandler
-  
+' TODO: Move this to the Classes.dat file
 
 Select Case clase
     Case eClass.Worker
         ModCarpinteria = 1
     Case Else
-        ModCarpinteria = 3
+        ModCarpinteria = 2
 End Select
 
   
@@ -878,18 +873,14 @@ ErrHandler:
 End Function
 
 Function ModHerreriA(ByVal clase As eClass) As Single
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
 On Error GoTo ErrHandler
+' TODO: Move this to the Classes.dat file
   
 Select Case clase
     Case eClass.Worker
         ModHerreriA = 1
     Case Else
-        ModHerreriA = 4
+        ModHerreriA = 2
 End Select
 
   
