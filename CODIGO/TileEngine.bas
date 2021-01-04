@@ -203,7 +203,6 @@ Public Type MapInfo
     MapVersion As Integer
 End Type
 
-
 Public Type tFuente
     ID As Integer
     Tamanio As Long
@@ -371,6 +370,8 @@ Private g_Post_Effect_Material  As Integer
 Private g_Post_Effect_Technique As Integer
 Private g_Post_Effect_Uniform   As PostEffectUniform
 Private g_Rain_Material         As Integer
+Public g_Last_OffsetX           As Single
+Public g_Last_OffsetY           As Single
 
 Sub CargarCabezas()
 On Error GoTo ErrHandler
@@ -604,9 +605,20 @@ On Error GoTo ErrHandler
         .Heading = Heading
         
         'Reset moving stats
-        .Moving = 0
-        .MoveOffsetX = 0
-        .MoveOffsetY = 0
+        If (CharIndex = UserCharIndex) Then
+            .MoveOffsetX = g_Last_OffsetX
+            .MoveOffsetY = g_Last_OffsetY
+        End If
+        
+        .Moving = (.MoveOffsetX <> 0 Or .MoveOffsetY <> 0)
+        
+        If (.Moving) Then
+            Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).grhIndex, 1)
+            If (Not .UsandoArma) Then
+                Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, 1)
+            End If
+            Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).grhIndex, 1)
+        End If
         
         'Update position
         .Pos.X = X

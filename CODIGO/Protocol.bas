@@ -2011,6 +2011,10 @@ Private Sub HandleChangeMap()
     
     If FileExist(DirMapas & "Mapa" & UserMap & ".map", vbNormal) Then
         Call SwitchMap(UserMap)
+        
+        g_Last_OffsetX = charlist(UserCharIndex).MoveOffsetX
+        g_Last_OffsetY = charlist(UserCharIndex).MoveOffsetY
+        
         ' Is it raining?
         If bRain Then
             ' Is it an underground map? If yes, can't rain there!
