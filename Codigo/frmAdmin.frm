@@ -162,7 +162,7 @@ On Error GoTo ErrHandler
         .Clear
         
         For LoopC = 1 To LastUser
-            If UserList(LoopC).flags.UserLogged And Not UserList(LoopC).Conn Is Nothing And UserList(LoopC).ConnIDValida Then
+            If UserList(LoopC).flags.UserLogged And UserList(LoopC).ConnIDValida Then
                 If UserList(LoopC).flags.Privilegios And PlayerType.User Then
                     .AddItem UserList(LoopC).Name
                     .ItemData(.NewIndex) = LoopC

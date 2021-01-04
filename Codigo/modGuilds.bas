@@ -1386,7 +1386,7 @@ On Error GoTo ErrHandler
     For index = 1 To NumOnlineMembers
         UserIndex = OnlineMembers(index)
         
-        If (Not UserList(UserIndex).Conn Is Nothing) Then
+        If (UserList(UserIndex).ConnIDValida) Then
             Call SendData(ToUser, UserIndex, sndData)
         End If
     Next index
@@ -1415,7 +1415,7 @@ On Error GoTo ErrHandler
     For index = 1 To NumOnlineAdmins
         UserIndex = OnlineAdmins(index)
         
-        If (Not UserList(UserIndex).Conn Is Nothing) Then
+        If (UserList(UserIndex).ConnIDValida) Then
             Call SendData(ToUser, UserIndex, sndData)
         End If
     Next index

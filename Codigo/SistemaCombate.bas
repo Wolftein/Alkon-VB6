@@ -1361,8 +1361,6 @@ On Error GoTo ErrHandler
         If Not UsuarioImpacto Then
             Call SubirSkill(AtacanteIndex, skill, False)
         End If
-        
-        'Call FlushBuffer(VictimaIndex)
     End With
     
     Exit Function
@@ -1639,9 +1637,7 @@ On Error GoTo ErrHandler
             Call WriteUpdateHP(VictimaIndex)
         End If
     End With
-    
-    'Call FlushBuffer(VictimaIndex)
-    
+
     Exit Sub
     
 ErrHandler:
@@ -1722,8 +1718,7 @@ On Error GoTo ErrHandler
     
     'Si la victima esta saliendo se cancela la salida
     Call CancelExit(VictimIndex)
-    'Call FlushBuffer(VictimIndex)
-  
+
   Exit Sub
   
 ErrHandler:
@@ -2517,9 +2512,7 @@ On Error GoTo ErrHandler
             End If
         End If
     End If
-    
-    'Call FlushBuffer(VictimaIndex)
-  
+
   Exit Sub
   
 ErrHandler:

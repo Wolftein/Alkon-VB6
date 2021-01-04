@@ -1765,7 +1765,6 @@ With UserList(UserIndex)
             If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
                 Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo paralizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                'Call FlushBuffer(TargetIndex)
                 Exit Sub
             End If
        End If
@@ -1781,14 +1780,12 @@ With UserList(UserIndex)
                 If HasPassiveEnabled(TargetIndex, Berserk) Then
                     Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    'Call FlushBuffer(TargetIndex)
                     Exit Sub
                 End If
                 
                 If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
                     HechizoCasteado = False
                     Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    'Call FlushBuffer(UserIndex)
                     Exit Sub
                 End If
                 
@@ -1800,7 +1797,6 @@ With UserList(UserIndex)
                 If ObjData(AnilloObjIndex).ImpideParalizar <> 0 Then
                     Call WriteConsoleMsg(TargetIndex, "Tu anillo rechaza los efectos de la paralisis.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    'Call FlushBuffer(TargetIndex)
                     Exit Sub
                 End If
             End If
@@ -1816,7 +1812,6 @@ With UserList(UserIndex)
                         UserList(TargetIndex).flags.Inmovilizado = 0
                         Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
                         Call WriteConsoleMsg(UserIndex, "El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                        'Call FlushBuffer(TargetIndex)
                         Exit Sub
                     End If
                 End If
@@ -1829,7 +1824,6 @@ With UserList(UserIndex)
             UserList(TargetIndex).flags.ParalizedBy = UserList(UserIndex).Name
             
             Call WriteParalizeOK(TargetIndex)
-            'Call FlushBuffer(TargetIndex)
         End If
     End If
     
@@ -1868,7 +1862,6 @@ With UserList(UserIndex)
         
             'no need to crypt this
             Call WriteDumbNoMore(TargetIndex)
-            'Call FlushBuffer(TargetIndex)
             Call InfoHechizo(UserIndex)
         
         End If
@@ -2000,7 +1993,6 @@ With UserList(UserIndex)
             If ObjData(AnilloObjIndex).ImpideCegar <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la ceguera.", FontTypeNames.FONTTYPE_FIGHT)
                 Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                'Call FlushBuffer(TargetIndex)
                 Exit Sub
             End If
         End If
@@ -2009,7 +2001,6 @@ With UserList(UserIndex)
         UserList(TargetIndex).Counters.Ceguera = IntervaloParalizado / 3
 
         Call WriteBlind(TargetIndex)
-        'Call FlushBuffer(TargetIndex)
         
     End If
     
@@ -2033,7 +2024,6 @@ With UserList(UserIndex)
             If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbación.", FontTypeNames.FONTTYPE_FIGHT)
                 Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                'Call FlushBuffer(TargetIndex)
                 Exit Sub
             End If
         End If
@@ -2042,7 +2032,6 @@ With UserList(UserIndex)
             HechizoCasteado = False
             Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo aturdidor de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-            'Call FlushBuffer(TargetIndex)
             Exit Sub
         End If
 
@@ -2056,9 +2045,7 @@ With UserList(UserIndex)
         End If
         
         Call WriteDumb(TargetIndex)
-        'Call FlushBuffer(TargetIndex)
-
-        
+     
     End If
 End With
 
@@ -2197,7 +2184,6 @@ With Npclist(NpcIndex)
     
         If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            'Call FlushBuffer(UserIndex)
             Exit Sub
         End If
         
@@ -2905,9 +2891,6 @@ End With
 
 HechizoPropUsuario = True
 
-'Call FlushBuffer(TargetIndex)
-
-  
   Exit Function
   
 ErrHandler:
@@ -3547,7 +3530,6 @@ Public Sub LifeLeechEffect(ByVal SourceType As eTargetType, ByVal SourceIndex As
         If LeechedLife > 0 Then
             Call WriteConsoleMsg(SourceIndex, "Te has curado " & LeechedLife & " punto" & IIf(LeechedLife > 1, "s", "") & " de vida basado en tu daño", FontTypeNames.FONTTYPE_TALK)
             Call WriteUpdateHP(SourceIndex)
-            Call FlushBuffer(SourceIndex)
         End If
         
     ' NPC LifeLeech

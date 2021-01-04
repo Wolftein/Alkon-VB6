@@ -51,8 +51,8 @@ End Enum
 ''
 'Auxiliar ByteQueue used as buffer to generate messages not intended to be sent right away.
 'Specially usefull to create a message once and send it over to several clients.
-Public Writer  As AuroraIO.Container
-Public Reader  As AuroraIO.Container
+Public Writer  As Network.Writer
+Public Reader  As Network.Reader
 
 #If SeguridadAlkon = 0 Then
 Private Enum ServerPacketID
@@ -477,7 +477,7 @@ Public Sub InitAuxiliarBuffer()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Set Writer = New AuroraIO.Container
+    Set Writer = New Network.Writer
   
   Exit Sub
   
@@ -504,7 +504,7 @@ On Error Resume Next
     Dim PacketID As Long
     
     PacketID = Reader.ReadInt8
-    
+
     'Does the packet requires a logged user??
     If Not (PacketID = ClientPacketID.LoginExistingChar _
         Or PacketID = ClientPacketID.LoginNewChar Or PacketID = ClientPacketID.AccountCreate _
@@ -1129,7 +1129,7 @@ Public Sub WriteMultiMessage(ByVal UserIndex As Integer, ByVal MessageIndex As I
                 Call Writer.WriteInt16(CInt(Arg2))
                 'El cliente no conoce nada sobre nombre de mapas y hogares, por lo tanto _
                  hasta que no se pasen los dats e .INFs al cliente, esto queda así.
-                Call Writer.WriteUTF8(StringArg1) 'Call Writer.WriteInt8(CByte(Arg2))
+                Call Writer.WriteString8(StringArg1) 'Call Writer.WriteInt8(CByte(Arg2))
                 
         End Select
     
@@ -1631,9 +1631,8 @@ With UserList(UserIndex)
     End Select
 End With
 
-
-    Call UserList(UserIndex).conn.Send(Protocol.Writer)
-
+    TCP.Send UserIndex
+    
 Exit Sub
 
 
@@ -1713,7 +1712,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         
-        UserName = Reader.ReadUTF8
+        UserName = Reader.ReadString8
         
         If InStr(1, UserName, vbNullChar) > 0 Then
             uName = ReadField(1, UserName, Asc(vbNullChar))
@@ -1722,7 +1721,7 @@ On Error GoTo ErrHandler
             uName = UserName
         End If
         
-        Password = Reader.ReadUTF8
+        Password = Reader.ReadString8
         
         'Convert version number to string
         version = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
@@ -1740,12 +1739,12 @@ On Error GoTo ErrHandler
         Dim bConFailed As Boolean
      
     #If SeguridadTesteo Then
-        If Not PermiteIngresarUser(UserIndex, Reader.ReadUTF8()) Then
+        If Not PermiteIngresarUser(UserIndex, Reader.ReadString8()) Then
             Call WriteErrorMsg(UserIndex, "No estas autorizado para ingresar!")
         Else
         
     #ElseIf SeguridadAlkon Then
-        If Not MD5ok(Reader.ReadUTF8()) Then
+        If Not MD5ok(Reader.ReadString8()) Then
             Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
         Else
     #End If
@@ -1813,26 +1812,26 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
         
-        Password = Reader.ReadUTF8()
+        Password = Reader.ReadString8()
         
         'Convert version number to string
         version = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
             
     #If SeguridadAlkon Then
-        MD5 = Reader.ReadUTF8()
+        MD5 = Reader.ReadString8()
     #End If
     
         race = Reader.ReadInt8()
         gender = Reader.ReadInt8()
         Class = Reader.ReadInt8()
         head = Reader.ReadInt16
-        mail = Reader.ReadUTF8()
+        mail = Reader.ReadString8()
         homeland = Reader.ReadInt8()
       
     #If SeguridadTesteo Then
-        If Not PermiteIngresarUser(UserIndex, Reader.ReadUTF8()) Then
+        If Not PermiteIngresarUser(UserIndex, Reader.ReadString8()) Then
             Call WriteErrorMsg(UserIndex, "No estas autorizado para ingresar!")
         Else
     #ElseIf SeguridadAlkon Then
@@ -1877,7 +1876,7 @@ On Error GoTo ErrHandler
 
         Dim Chat As String
         
-        Chat = Reader.ReadUTF8()
+        Chat = Reader.ReadString8()
 
         '[Consejeros & GMs]
         If .flags.Privilegios And (PlayerType.Consejero Or PlayerType.SemiDios) Then
@@ -1938,7 +1937,7 @@ On Error GoTo ErrHandler
     
         Dim Chat As String
         
-        Chat = Reader.ReadUTF8()
+        Chat = Reader.ReadString8()
 
         '[Consejeros & GMs]
         If .flags.Privilegios And (PlayerType.Consejero Or PlayerType.SemiDios) Then
@@ -2018,8 +2017,8 @@ On Error GoTo ErrHandler
         Dim UserPriv As PlayerType
         Dim TargetName As String
         
-        TargetName = Reader.ReadUTF8()
-        Chat = Reader.ReadUTF8()
+        TargetName = Reader.ReadString8()
+        Chat = Reader.ReadString8()
 
         UserPriv = .flags.Privilegios
         
@@ -2094,8 +2093,7 @@ On Error GoTo ErrHandler
                         ElseIf Not (.flags.AdminInvisible = 1) Then
                             Call WriteChatPersonalizado(UserIndex, Chat, .Char.CharIndex, 6)
                             Call WriteChatPersonalizado(TargetUserIndex, Chat, .Char.CharIndex, 6)
-                            'Call FlushBuffer(TargetUserIndex)
-                            
+
                             '[CDT 17-02-2004]
                             If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
                                 Call SendData(SendTarget.ToAdminsAreaButConsejeros, UserIndex, PrepareMessageChatOverHead("A " & UserList(TargetUserIndex).Name & "> " & Chat, .Char.CharIndex, vbYellow))
@@ -2546,9 +2544,6 @@ On Error GoTo ErrHandler
             If getTradingUser(tempUsu) = UserIndex Then
                 Call WriteConsoleMsg(tempUsu, .Name & " ha dejado de comerciar con vos.", FontTypeNames.FONTTYPE_TALK)
                 Call FinComerciarUsu(tempUsu)
-                
-                'Send data in the outgoing buffer of the other user
-                'Call FlushBuffer(tempUsu)
             End If
         End If
         
@@ -2600,7 +2595,7 @@ On Error GoTo ErrHandler
 
         Dim Chat As String
         
-        Chat = Reader.ReadUTF8()
+        Chat = Reader.ReadString8()
   
         If LenB(Chat) <> 0 Then
             If PuedeSeguirComerciando(UserIndex) Then
@@ -2697,9 +2692,6 @@ On Error GoTo ErrHandler
             If UserList(OtherUser).flags.UserLogged Then
                 Call WriteConsoleMsg(OtherUser, .Name & " ha rechazado tu oferta.", FontTypeNames.FONTTYPE_TALK)
                 Call FinComerciarUsu(OtherUser)
-                
-                'Send data in the outgoing buffer of the other user
-                'Call FlushBuffer(OtherUser)
             End If
         End If
         
@@ -3472,10 +3464,10 @@ On Error GoTo ErrHandler
         Dim errorStr As String
         
         
-        desc = Reader.ReadUTF8()
-        GuildName = Reader.ReadUTF8()
-        site = Reader.ReadUTF8()
-        codexStr = Reader.ReadUTF8()
+        desc = Reader.ReadString8()
+        GuildName = Reader.ReadString8()
+        site = Reader.ReadString8()
+        codexStr = Reader.ReadString8()
 
         ' TODO: Nightw - This could be improved to prevent an unwanted error/behavior if the separator is used
         ' as part of the codex message. Each line should be sent individually.
@@ -3995,8 +3987,8 @@ On Error GoTo ErrHandler
                 
         ForumMsgType = Reader.ReadInt8()
         
-        Title = Reader.ReadUTF8()
-        Post = Reader.ReadUTF8()
+        Title = Reader.ReadString8()
+        Post = Reader.ReadString8()
 
         If .flags.TargetObj > 0 Then
             ForumType = ForumAlignment(ForumMsgType)
@@ -4133,8 +4125,8 @@ On Error GoTo ErrHandler
         Dim codex() As String
         Dim codexString As String
         
-        desc = Reader.ReadUTF8()
-        codexString = Reader.ReadUTF8()
+        desc = Reader.ReadString8()
+        codexString = Reader.ReadString8()
         codex = Split(codexString, SEPARATOR)
         
         Call modGuilds.UpdateCodexAndDesc(UserIndex, desc, codex, .GuildIndex)
@@ -4187,7 +4179,6 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
 
             Call FinComerciarUsu(tUser)
 
-            'Call Protocol.FlushBuffer(tUser)
             Exit Sub
         End If
 
@@ -4303,7 +4294,7 @@ On Error GoTo ErrHandler
         Dim errorStr As String
         Dim otherClanIndex As String
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
 
         otherClanIndex = AcceptPeaceProposal(UserIndex, guild, errorStr)
         
@@ -4342,7 +4333,7 @@ On Error GoTo ErrHandler
         Dim errorStr As String
         Dim otherClanIndex As String
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
         
         otherClanIndex = modGuilds.RejectAllianceProposal(UserIndex, guild, errorStr)
         
@@ -4381,7 +4372,7 @@ On Error GoTo ErrHandler
         Dim errorStr As String
         Dim otherClanIndex As String
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
 
         otherClanIndex = modGuilds.RejectPeaceProposal(UserIndex, guild, errorStr)
         
@@ -4420,7 +4411,7 @@ On Error GoTo ErrHandler
         Dim errorStr As String
         Dim otherClanIndex As String
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
 
         otherClanIndex = modGuilds.AcceptAllianceProposal(UserIndex, guild, errorStr)
         
@@ -4458,8 +4449,8 @@ On Error GoTo ErrHandler
         Dim Proposal As String
         Dim errorStr As String
         
-        guild = Reader.ReadUTF8()
-        Proposal = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
+        Proposal = Reader.ReadString8()
 
         If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.PAZ, Proposal, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Propuesta de paz enviada.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4495,8 +4486,8 @@ On Error GoTo ErrHandler
         Dim Proposal As String
         Dim errorStr As String
         
-        guild = Reader.ReadUTF8()
-        Proposal = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
+        Proposal = Reader.ReadString8()
 
         If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.ALIADOS, Proposal, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Propuesta de alianza enviada.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4532,7 +4523,7 @@ On Error GoTo ErrHandler
         Dim errorStr As String
         Dim Details As String
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
 
         Details = modGuilds.GetProposalDetail(UserIndex, guild, RELACIONES_GUILD.ALIADOS, errorStr)
         
@@ -4570,7 +4561,7 @@ On Error GoTo ErrHandler
         Dim errorStr As String
         Dim Details As String
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
 
         Details = modGuilds.GetProposalDetail(UserIndex, guild, RELACIONES_GUILD.PAZ, errorStr)
         
@@ -4609,7 +4600,7 @@ On Error GoTo ErrHandler
         Dim Details As String
         Dim refError As String
         
-        User = Reader.ReadUTF8()
+        User = Reader.ReadString8()
 
         Details = modGuilds.GetApplicantDetail(UserIndex, User, refError)
         If LenB(refError) = 0 Then
@@ -4690,7 +4681,7 @@ On Error GoTo ErrHandler
         Dim errorStr As String
         Dim OtherGuildIndex As Integer
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
 
         OtherGuildIndex = modGuilds.DeclareWar(UserIndex, guild, errorStr)
         
@@ -4729,7 +4720,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         Dim Website As String
 
-        Website = Reader.ReadUTF8()
+        Website = Reader.ReadString8()
 
         Call modGuilds.UpdateWebSite(UserIndex, Website)
         
@@ -4761,7 +4752,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
         
         If Not modGuilds.AcceptApplicant(UserIndex, UserName, errorStr) Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD)
@@ -4806,8 +4797,8 @@ On Error GoTo ErrHandler
         Dim Reason As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
-        Reason = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
+        Reason = Reader.ReadString8()
 
         If Not modGuilds.RejectApplicant(UserIndex, UserName, errorStr) Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4849,7 +4840,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim GuildIndex As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         GuildIndex = modGuilds.ExpellGuildMember(UserIndex, UserName)
         
@@ -4886,7 +4877,7 @@ On Error GoTo ErrHandler
 
         Dim News As String
         
-        News = Reader.ReadUTF8()
+        News = Reader.ReadString8()
 
         Call modGuilds.UpdateGuildNews(UserIndex, News)
 
@@ -4915,7 +4906,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim MemberName As String
-        MemberName = Reader.ReadUTF8()
+        MemberName = Reader.ReadString8()
 
         Call modGuilds.SendCharsDetails(UserIndex, MemberName)
         
@@ -4976,8 +4967,8 @@ On Error GoTo ErrHandler
         Dim application As String
         Dim errorStr As String
         
-        guild = Reader.ReadUTF8()
-        application = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
+        application = Reader.ReadString8()
 
         If Not modGuilds.AddApplicantRequest(UserIndex, guild, application, errorStr) Then
            Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -5010,7 +5001,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         Dim GuildName As String
         
-        GuildName = Reader.ReadUTF8()
+        GuildName = Reader.ReadString8()
         
         Call modGuilds.SendGuildDetails(UserIndex, GuildName)
         
@@ -6333,7 +6324,7 @@ On Error GoTo ErrHandler
 
         Dim Chat As String
         
-        Chat = Reader.ReadUTF8()
+        Chat = Reader.ReadString8()
 
         If LenB(Chat) <> 0 Then
             'Analize chat...
@@ -6374,7 +6365,7 @@ On Error GoTo ErrHandler
 
         Dim Chat As String
         
-        Chat = Reader.ReadUTF8()
+        Chat = Reader.ReadString8()
 
         If LenB(Chat) <> 0 Then
             'Analize chat...
@@ -6463,7 +6454,7 @@ On Error GoTo ErrHandler
 
         Dim Chat As String
         
-        Chat = Reader.ReadUTF8()
+        Chat = Reader.ReadString8()
 
         If LenB(Chat) <> 0 Then
             'Analize chat...
@@ -6503,7 +6494,7 @@ On Error GoTo ErrHandler
 
         Dim request As String
         
-        request = Reader.ReadUTF8()
+        request = Reader.ReadString8()
 
         If LenB(request) <> 0 Then
             Call WriteConsoleMsg(UserIndex, "Su solicitud ha sido enviada.", FontTypeNames.FONTTYPE_INFO)
@@ -6569,7 +6560,7 @@ On Error GoTo ErrHandler
 
         Dim bugReport As String
         
-        bugReport = Reader.ReadUTF8()
+        bugReport = Reader.ReadString8()
         
         N = FreeFile
         Open ServerConfiguration.ResourcesPaths.Logs & "BUGs.log" For Append Shared As N
@@ -6606,7 +6597,7 @@ On Error GoTo ErrHandler
 
         Dim Description As String
         
-        Description = Trim$(Reader.ReadUTF8())
+        Description = Trim$(Reader.ReadString8())
         Description = Left$(Description, 50)  'Only 50 chars allowed.
 
         If .flags.Muerto = 1 Then
@@ -6647,7 +6638,7 @@ On Error GoTo ErrHandler
         Dim vote As String
         Dim errorStr As String
         
-        vote = Reader.ReadUTF8()
+        vote = Reader.ReadString8()
 
         If Not modGuilds.AddUserVote(UserIndex, vote, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Voto NO contabilizado: " & errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -6706,7 +6697,7 @@ On Error GoTo ErrHandler
         Dim Name As String
         Dim Count As Integer
         
-        Name = Reader.ReadUTF8()
+        Name = Reader.ReadString8()
 
         If LenB(Name) <> 0 Then
             If (InStrB(Name, "\") <> 0) Then
@@ -7093,7 +7084,7 @@ On Error GoTo ErrHandler
         Dim Text As String
         Dim msg As String
         
-        Text = Reader.ReadUTF8()
+        Text = Reader.ReadString8()
 
         If .flags.Silenciado = 0 Then
             'Analize chat...
@@ -7226,7 +7217,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If UserPuedeEjecutarComandos(UserIndex) Then
             tUser = NameIndex(UserName)
@@ -7270,7 +7261,7 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim rank As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
 
@@ -7323,7 +7314,7 @@ On Error GoTo ErrHandler
         Dim rank As Integer
         Dim bUserVivo As Boolean
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
         
@@ -7386,7 +7377,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim nGuildIndex As Integer
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
 
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
             If (InStrB(guild, "\") <> 0) Then
@@ -7433,7 +7424,7 @@ On Error GoTo ErrHandler
 
         Dim message As String
         
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         If Not .flags.Privilegios And PlayerType.User Then
             Call LogGM(.Name, "Mensaje a Gms:" & message)
@@ -7511,7 +7502,7 @@ On Error GoTo ErrHandler
         End If
      
         For I = 1 To LastUser
-            If Not UserList(I).conn Is Nothing Then
+            If UserList(I).ConnIDValida Then
                 If UserList(I).Faccion.ArmadaReal = 1 Then
                     If UserList(I).flags.Privilegios And priv Then
                         list = list & UserList(I).Name & ", "
@@ -7562,7 +7553,7 @@ On Error GoTo ErrHandler
         End If
      
         For I = 1 To LastUser
-            If Not UserList(I).conn Is Nothing Then
+            If UserList(I).ConnIDValida Then
                 If UserList(I).Faccion.FuerzasCaos = 1 Then
                     If UserList(I).flags.Privilegios And priv Then
                         list = list & UserList(I).Name & ", "
@@ -7601,7 +7592,7 @@ On Error GoTo ErrHandler
 
         Dim UserName As String
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         Dim tIndex As Integer
         Dim X As Long
@@ -7670,7 +7661,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim comment As String
-        comment = Reader.ReadUTF8()
+        comment = Reader.ReadString8()
 
         If Not .flags.Privilegios And PlayerType.User Then
             Call LogGM(.Name, "Comentario: " & comment)
@@ -7734,7 +7725,7 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim MiPos As String
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If Not .flags.Privilegios And PlayerType.User Then
             
@@ -7944,7 +7935,7 @@ On Error GoTo ErrHandler
         Dim Y As Integer
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
         Map = Reader.ReadInt16()
         X = Reader.ReadInt8()
         Y = Reader.ReadInt8()
@@ -8009,7 +8000,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If Not .flags.Privilegios And PlayerType.User Then
             tUser = NameIndex(UserName)
@@ -8022,9 +8013,6 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "Usuario silenciado.", FontTypeNames.FONTTYPE_INFO)
                     Call WriteShowMessageBox(tUser, "Estimado usuario, ud. ha sido silenciado por los administradores. Sus denuncias serán ignoradas por el servidor de aquí en más. Utilice /GM para contactar un administrador.")
                     Call LogGM(.Name, "/silenciar " & UserList(tUser).Name)
-                
-                    'Flush the other user's buffer
-                    'Call FlushBuffer(tUser)
                 Else
                     UserList(tUser).flags.Silenciado = 0
                     Call WriteConsoleMsg(UserIndex, "Usuario des silenciado.", FontTypeNames.FONTTYPE_INFO)
@@ -8143,7 +8131,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim UserName As String
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
         
         If Not .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then _
             Call Ayuda.Quitar(UserName)
@@ -8176,7 +8164,7 @@ On Error GoTo ErrHandler
         Dim X As Integer
         Dim Y As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         tUser = NameIndex(UserName)
         
@@ -8194,7 +8182,6 @@ On Error GoTo ErrHandler
                     
                     If .flags.AdminInvisible = 0 Then
                         Call WriteConsoleMsg(tUser, .Name & " se ha trasportado hacia donde te encuentras.", FontTypeNames.FONTTYPE_INFO)
-                        'Call FlushBuffer(tUser)
                     End If
                     
                     Call LogGM(.Name, "/IRA " & UserName & " Mapa:" & UserList(tUser).Pos.Map & " X:" & UserList(tUser).Pos.X & " Y:" & UserList(tUser).Pos.Y)
@@ -8330,10 +8317,10 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim PunishmentTypeId As Integer
         
-        UserName = Reader.ReadUTF8()
-        Reason = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
+        Reason = Reader.ReadString8()
         PunishmentTypeId = Reader.ReadInt16()
-        AdminNotes = Reader.ReadUTF8()
+        AdminNotes = Reader.ReadString8()
 
         If InStr(1, UserName, "+") Then
             UserName = Replace(UserName, "+", " ")
@@ -8492,8 +8479,8 @@ On Error GoTo ErrHandler
         Dim Privs As PlayerType
         Dim Count As Byte
         
-        UserName = Reader.ReadUTF8()
-        Reason = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
+        Reason = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
             If LenB(UserName) = 0 Or LenB(Reason) = 0 Then
@@ -8562,10 +8549,10 @@ On Error GoTo ErrHandler
         Dim UserCharPath As String
         Dim Var As Long
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
         opcion = Reader.ReadInt8()
-        Arg1 = Reader.ReadUTF8()
-        Arg2 = Reader.ReadUTF8()
+        Arg1 = Reader.ReadString8()
+        Arg2 = Reader.ReadString8()
 
         UserName = Replace(UserName, "+", " ")
         
@@ -9050,7 +9037,7 @@ On Error GoTo ErrHandler
         Dim TargetName As String
         Dim TargetIndex As Integer
         
-        TargetName = Reader.ReadUTF8()
+        TargetName = Reader.ReadString8()
 
         TargetName = Replace$(TargetName, "+", " ")
         TargetIndex = NameIndex(TargetName)
@@ -9102,7 +9089,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
 
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -9158,7 +9145,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
 
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
         
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -9219,7 +9206,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -9278,7 +9265,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
 
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -9336,7 +9323,7 @@ On Error GoTo ErrHandler
         Dim LoopC As Long
         Dim message As String
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         tUser = NameIndex(UserName)
         
@@ -9384,7 +9371,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
             If UCase$(UserName) <> "YO" Then
@@ -9427,9 +9414,7 @@ On Error GoTo ErrHandler
                 End With
                 
                 Call WriteUpdateHP(tUser)
-                
-                'Call FlushBuffer(tUser)
-                
+
                 Call LogGM(.Name, "Resucito a " & UserName)
             End If
         End If
@@ -9558,7 +9543,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             tUser = NameIndex(UserName)
@@ -9605,7 +9590,7 @@ On Error GoTo ErrHandler
         Dim rank As Integer
         Dim IsAdmin As Boolean
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
         
@@ -9657,7 +9642,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             tUser = NameIndex(UserName)
@@ -9708,9 +9693,9 @@ On Error GoTo ErrHandler
         Dim AdminNotes As String
         Dim PunishmentTypeId As Integer
         
-        UserName = Reader.ReadUTF8()
-        Reason = Reader.ReadUTF8()
-        AdminNotes = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
+        Reason = Reader.ReadString8()
+        AdminNotes = Reader.ReadString8()
         PunishmentTypeId = Reader.ReadInt16()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
@@ -9743,7 +9728,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim cantPenas As Byte
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             
@@ -9835,7 +9820,7 @@ On Error GoTo ErrHandler
         Dim Y As Integer
         Dim I As Long
         Dim names() As String
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
  
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
             names = Split(UserName, ",")
@@ -10002,7 +9987,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim message As String
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             If LenB(message) <> 0 Then
@@ -10034,7 +10019,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim message As String
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.RoleMaster)) <> 0) Then
             If LenB(message) <> 0 Then
@@ -10076,7 +10061,7 @@ On Error GoTo ErrHandler
         Dim priv As PlayerType
         Dim IsAdmin As Boolean
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             tUser = NameIndex(UserName)
@@ -10196,7 +10181,7 @@ On Error GoTo ErrHandler
         Dim GuildName As String
         Dim tGuild As Integer
         
-        GuildName = Reader.ReadUTF8()
+        GuildName = Reader.ReadString8()
 
         If (InStrB(GuildName, "+") <> 0) Then
             GuildName = Replace(GuildName, "+", " ")
@@ -10235,7 +10220,7 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
         Dim strGuildName As String
         Dim strNewAlign As Integer
         
-        strGuildName = Reader.ReadUTF8()
+        strGuildName = Reader.ReadString8()
         strNewAlign = Reader.ReadInt8()
 
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
@@ -10243,7 +10228,7 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
                 Dim GuildIndex As Integer
                 GuildIndex = modGuilds.GuildIndexByName(strGuildName)
                 
-                Dim validationMessage As String
+                Dim ValidationMessage As String
 
                 If GuildIndex > 0 Then
                     
@@ -10514,7 +10499,7 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim desc As String
         
-        desc = Reader.ReadUTF8()
+        desc = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Or (.flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
             tUser = .flags.TargetUser
@@ -10640,7 +10625,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim message As String
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
@@ -10671,7 +10656,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim message As String
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
@@ -10703,7 +10688,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim message As String
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
@@ -10735,7 +10720,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim message As String
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
@@ -10767,7 +10752,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim message As String
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
@@ -10846,7 +10831,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             tUser = NameIndex(UserName)
@@ -10890,7 +10875,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             tUser = NameIndex(UserName)
@@ -10974,7 +10959,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.RoleMaster)) = (PlayerType.SemiDios Or PlayerType.RoleMaster))) Then
             tUser = NameIndex(UserName)
@@ -11012,7 +10997,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.RoleMaster)) = (PlayerType.SemiDios Or PlayerType.RoleMaster))) Then
             tUser = NameIndex(UserName)
@@ -11021,7 +11006,6 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Usuario offline.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteDumbNoMore(tUser)
-                'Call FlushBuffer(tUser)
             End If
         End If
     End With
@@ -11076,7 +11060,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
       
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             tUser = NameIndex(UserName)
@@ -11304,7 +11288,7 @@ On Error GoTo ErrHandler
         Dim GuildIndex As Integer
         Dim tFile As String
         
-        GuildName = Reader.ReadUTF8()
+        GuildName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             'tFile = App.Path & "\guilds\" & GuildName & "-members.mem"
@@ -11363,12 +11347,12 @@ On Error GoTo ErrHandler
             bannedIP = bannedIP & Reader.ReadInt8() & "."
             bannedIP = bannedIP & Reader.ReadInt8()
         Else
-            tUser = NameIndex(Reader.ReadUTF8())
+            tUser = NameIndex(Reader.ReadString8())
             
             If tUser > 0 Then bannedIP = UserList(tUser).IP
         End If
         
-        Reason = Reader.ReadUTF8()
+        Reason = Reader.ReadString8()
         
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
@@ -11383,7 +11367,7 @@ On Error GoTo ErrHandler
                     
                     'Find every player with that ip and ban him!
                     For I = 1 To LastUser
-                        If Not UserList(I).conn Is Nothing Then
+                        If UserList(I).ConnIDValida Then
                             If UserList(I).IP = bannedIP Then
                                 ' TODO: Nightw - Remove hardcoded values
                                 Call BanCharacter(UserIndex, UserList(I).Name, "IP POR " & Reason, "", 1)
@@ -11580,8 +11564,8 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim cantPenas As Byte
         
-        UserName = Reader.ReadUTF8()
-        Reason = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
+        Reason = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
             (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
@@ -11606,7 +11590,6 @@ On Error GoTo ErrHandler
                 Call AddPunishmentDB(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                 Call RefreshCharStatus(tUser, True)
-                'Call FlushBuffer(tUser)
             Else
 
                 Dim UserID As Long
@@ -11652,8 +11635,8 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim cantPenas As Byte
         
-        UserName = Reader.ReadUTF8()
-        Reason = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
+        Reason = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
             (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
@@ -11675,7 +11658,6 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas reales.", FontTypeNames.FONTTYPE_FIGHT)
                 Call RefreshCharStatus(tUser, True)
-                'Call FlushBuffer(tUser)
 
                 Call AddPunishmentDB(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
@@ -11783,9 +11765,9 @@ On Error GoTo ErrHandler
         Dim Punishment As Byte
         Dim NewText As String
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
         Punishment = Reader.ReadInt8
-        NewText = Reader.ReadUTF8()
+        NewText = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             If LenB(UserName) = 0 Then
@@ -11946,7 +11928,7 @@ On Error GoTo ErrHandler
         Dim priv As Integer
         Dim validCheck As Boolean
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         priv = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
 
@@ -12076,7 +12058,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
                 
-        UserName = Reader.ReadUTF8() 'Que UserName?
+        UserName = Reader.ReadString8() 'Que UserName?
         Slot = Reader.ReadInt8() 'Que Slot?
 
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
@@ -12344,7 +12326,7 @@ On Error GoTo ErrHandler
         Dim I As Long
         
         For I = 1 To NumUsers
-            If UserList(I).flags.UserLogged And Not UserList(I).conn Is Nothing Then
+            If UserList(I).flags.UserLogged And UserList(I).ConnIDValida Then
                 Call EnviarNoche(I)
             End If
         Next I
@@ -12539,7 +12521,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
 
-        tStr = Reader.ReadUTF8()
+        tStr = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "NEWBIE" Or tStr = "NO" Or tStr = "ARMADA" Or tStr = "CAOS" Or tStr = "FACCION" Then
@@ -12682,7 +12664,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
 
-        tStr = Reader.ReadUTF8()
+        tStr = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
@@ -12723,7 +12705,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
 
-        tStr = Reader.ReadUTF8()
+        tStr = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
@@ -12913,7 +12895,7 @@ On Error GoTo ErrHandler
 
         Dim guild As String
         
-        guild = Reader.ReadUTF8()
+        guild = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call modGuilds.AddAdminToGuild(UserIndex, guild)
@@ -12979,8 +12961,8 @@ On Error GoTo ErrHandler
         Dim changeNameUI As Integer
         Dim GuildIndex As Integer
         
-        UserName = Reader.ReadUTF8()
-        newName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
+        newName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
             If LenB(UserName) = 0 Or LenB(newName) = 0 Then
@@ -13054,8 +13036,8 @@ On Error GoTo ErrHandler
         Dim newMail As String
         Dim nAccountID As Long
         
-        UserName = Reader.ReadUTF8()
-        newMail = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
+        newMail = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             If LenB(UserName) = 0 Or LenB(newMail) = 0 Then
@@ -13110,20 +13092,20 @@ On Error GoTo ErrHandler
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Dim UserName As String
-            Dim newPassword As String
+            Dim NewPassword As String
             Dim Password As String
         
-            UserName = Replace(Reader.ReadUTF8(), "+", " ")
+            UserName = Replace(Reader.ReadString8(), "+", " ")
     
-            newPassword = Replace(Reader.ReadUTF8(), "+", " ")
+            NewPassword = Replace(Reader.ReadString8(), "+", " ")
             
-            If LenB(UserName) = 0 Or LenB(newPassword) = 0 Then
+            If LenB(UserName) = 0 Or LenB(NewPassword) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Alguno de los parámetros está vacío. Use /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
             Else
-                If LenB(newPassword) = 0 Then
+                If LenB(NewPassword) = 0 Then
                     Call WriteConsoleMsg(UserIndex, "No se puede utilizar una contraseña vacía. Por favor, asegúrese de utilizar el comando /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    Call UpdateCharPassword(UserName, newPassword)
+                    Call UpdateCharPassword(UserName, NewPassword)
                 
                     Call WriteConsoleMsg(UserIndex, .Name & " ha cambiado la password de " & UserName & ".", FontTypeNames.FONTTYPE_INFO)
                     Call LogGM(.Name, "Ha alterado la contraseña de " & UserName)
@@ -13161,8 +13143,8 @@ On Error GoTo ErrHandler
         Dim newGuildName As String
         Dim GuildIndex As Integer
         
-        GuildSpecialName = Trim$(Reader.ReadUTF8())
-        newGuildSpecialName = Trim$(Reader.ReadUTF8())
+        GuildSpecialName = Trim$(Reader.ReadString8())
+        newGuildSpecialName = Trim$(Reader.ReadString8())
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             
@@ -13523,7 +13505,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call LogGM(.Name, "/CONDEN " & UserName)
@@ -13561,7 +13543,7 @@ On Error GoTo ErrHandler
         Dim Char As String
         Dim cantPenas As Byte
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
             Call LogGM(.Name, "/RAJAR " & UserName)
@@ -13615,7 +13597,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim GuildIndex As Integer
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call LogGM(.Name, "/RAJARCLAN " & UserName)
@@ -13658,7 +13640,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim mail As String
         
-        UserName = Reader.ReadUTF8()
+        UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
             Dim UserID As Long
@@ -13697,7 +13679,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim message As String
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call LogGM(.Name, "Mensaje de sistema:" & message)
@@ -13736,7 +13718,7 @@ On Error GoTo ErrHandler
         Dim auxiliaryString() As String
         Dim LoopC As Long
         
-        newMOTD = Reader.ReadUTF8()
+        newMOTD = Reader.ReadString8()
 
         auxiliaryString = Split(newMOTD, vbCrLf)
         
@@ -13852,9 +13834,9 @@ On Error GoTo ErrHandler
         Dim sValor As String
 
         'Obtengo los parámetros
-        sLlave = Reader.ReadUTF8()
-        sClave = Reader.ReadUTF8()
-        sValor = Reader.ReadUTF8()
+        sLlave = Reader.ReadString8()
+        sClave = Reader.ReadString8()
+        sValor = Reader.ReadString8()
 
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
             Dim sTmp As String
@@ -14287,8 +14269,6 @@ Public Sub WriteRemoveCharDialog(ByVal UserIndex As Integer, ByVal CharIndex As 
 
     Call SendData(ToUser, UserIndex, PrepareMessageRemoveCharDialog(CharIndex))
     
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
 End Sub
 
 ''
@@ -14441,7 +14421,7 @@ Public Sub WriteUserCommerceInit(ByVal UserIndex As Integer)
 '***************************************************
 
     Call Writer.WriteInt8(ServerPacketID.UserCommerceInit)
-    Call Writer.WriteUTF8(UserList(UserIndex).ComUsu.DestNick)
+    Call Writer.WriteString8(UserList(UserIndex).ComUsu.DestNick)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -14813,9 +14793,7 @@ Public Sub WriteChatOverHead(ByVal UserIndex As Integer, ByVal Chat As String, B
 '***************************************************
 
     Call SendData(ToUser, UserIndex, PrepareMessageChatOverHead(Chat, CharIndex, color))
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
+
 End Sub
 Public Sub WriteChatPersonalizado(ByVal UserIndex As Integer, ByVal Chat As String, ByVal CharIndex As Integer, ByVal Tipo As Byte)
 '***************************************************
@@ -14825,9 +14803,7 @@ Public Sub WriteChatPersonalizado(ByVal UserIndex As Integer, ByVal Chat As Stri
 '***************************************************
 
     Call SendData(ToUser, UserIndex, PrepareMessageChatPersonalizado(Chat, CharIndex, Tipo))
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
+ 
 End Sub
 
 ''
@@ -14846,9 +14822,7 @@ Public Sub WriteConsoleMsg(ByVal UserIndex As Integer, ByVal Chat As String, ByV
 '***************************************************
 
     Call SendData(ToUser, UserIndex, PrepareMessageConsoleMsg(Chat, FontIndex, MessageType))
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
+
 End Sub
 
 Public Sub WriteCommerceChat(ByVal UserIndex As Integer, ByVal Chat As String, ByVal FontIndex As FontTypeNames)
@@ -14859,9 +14833,7 @@ Public Sub WriteCommerceChat(ByVal UserIndex As Integer, ByVal Chat As String, B
 '***************************************************
 
     Call SendData(ToUser, UserIndex, PrepareCommerceConsoleMsg(Chat, FontIndex))
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
+  
 End Sub
             
 ''
@@ -14880,9 +14852,7 @@ Public Sub WriteGuildChat(ByVal UserIndex As Integer, ByVal Chat As String, Opti
 '***************************************************
 
     Call SendData(ToUser, UserIndex, PrepareMessageGuildChat(Chat, IsMOTD))
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
+
 End Sub
 
 ''
@@ -14900,7 +14870,7 @@ Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal message As Stri
 '***************************************************
 
         Call Writer.WriteInt8(ServerPacketID.ShowMessageBox)
-        Call Writer.WriteUTF8(message)
+        Call Writer.WriteString8(message)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -15187,7 +15157,7 @@ Public Sub WriteGuildList(ByVal UserIndex As Integer)
 
         Call Writer.WriteInt8(ServerPacketID.GuildList)
         
-        Call Writer.WriteUTF8(GuildNameList)
+        Call Writer.WriteString8(GuildNameList)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -15420,7 +15390,7 @@ Public Sub WriteChangeQuestInventorySlot(ByVal UserIndex As Integer, ByVal Slot 
             obData = ObjData(ObjIndex)
         End If
         
-        Call Writer.WriteUTF8(obData.Name)
+        Call Writer.WriteString8(obData.Name)
         Call Writer.WriteInt16(UserList(UserIndex).QuestStats.QuestInvent(Slot).Amount)
         Call Writer.WriteInt16(obData.GrhIndex)
         Call Writer.WriteInt8(obData.OBJType)
@@ -15449,9 +15419,9 @@ Public Sub WriteChangeSpellSlot(ByVal UserIndex As Integer, ByVal Slot As Intege
         Call Writer.WriteInt16(.Stats.UserHechizos(Slot))
         
         If .Stats.UserHechizos(Slot) > 0 Then
-            Call Writer.WriteUTF8(Hechizos(.Stats.UserHechizos(Slot)).Nombre)
+            Call Writer.WriteString8(Hechizos(.Stats.UserHechizos(Slot)).Nombre)
         Else
-            Call Writer.WriteUTF8("(None)")
+            Call Writer.WriteString8("(None)")
         End If
     End With
     
@@ -15754,7 +15724,7 @@ Public Sub WriteShowSignal(ByVal UserIndex As Integer, ByVal ObjIndex As Integer
 
     
         Call Writer.WriteInt8(ServerPacketID.ShowSignal)
-        Call Writer.WriteUTF8(ObjData(ObjIndex).texto)
+        Call Writer.WriteString8(ObjData(ObjIndex).texto)
         Call Writer.WriteInt16(ObjData(ObjIndex).GrhSecundario)
     
     Call SendData(ToUser, UserIndex, vbNullString)
@@ -15786,7 +15756,7 @@ Public Sub WriteChangeNPCInventorySlot(ByVal UserIndex As Integer, ByVal Slot As
         Call Writer.WriteInt8(ServerPacketID.ChangeNPCInventorySlot)
         Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
-        Call Writer.WriteFloat32(Price)
+        Call Writer.WriteReal32(Price)
         Call Writer.WriteInt16(ObjIndex)
         Call Writer.WriteBool(CanUse)
     
@@ -15926,9 +15896,9 @@ Public Sub WriteAddForumMsg(ByVal UserIndex As Integer, ByVal ForumType As eForu
 
         Call Writer.WriteInt8(ServerPacketID.AddForumMsg)
         Call Writer.WriteInt8(ForumType)
-        Call Writer.WriteUTF8(Title)
-        Call Writer.WriteUTF8(Author)
-        Call Writer.WriteUTF8(message)
+        Call Writer.WriteString8(Title)
+        Call Writer.WriteString8(Author)
+        Call Writer.WriteString8(message)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16127,7 +16097,7 @@ Public Sub WriteTrainerCreatureList(ByVal UserIndex As Integer, ByVal NpcIndex A
         If LenB(str) > 0 Then _
             str = Left$(str, Len(str) - 1)
         
-        Call Writer.WriteUTF8(str)
+        Call Writer.WriteString8(str)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16153,11 +16123,11 @@ Public Sub WriteGuildNews(ByVal UserIndex As Integer, ByVal GuildNews As String,
     
         Call Writer.WriteInt8(ServerPacketID.GuildNews)
         
-        Call Writer.WriteUTF8(GuildNews)
+        Call Writer.WriteString8(GuildNews)
         
-        Call Writer.WriteUTF8(EnemiesList)
+        Call Writer.WriteString8(EnemiesList)
         
-        Call Writer.WriteUTF8(AlliesList)
+        Call Writer.WriteString8(AlliesList)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16180,7 +16150,7 @@ Public Sub WriteOfferDetails(ByVal UserIndex As Integer, ByVal Details As String
     
         Call Writer.WriteInt8(ServerPacketID.OfferDetails)
         
-        Call Writer.WriteUTF8(Details)
+        Call Writer.WriteString8(Details)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16205,7 +16175,7 @@ Public Sub WriteAlianceProposalsList(ByVal UserIndex As Integer, ByRef Proposals
         ' Packet
         Call Writer.WriteInt8(ServerPacketID.AlianceProposalsList)
         ' Proposal lists
-        Call Writer.WriteUTF8(Proposals)
+        Call Writer.WriteString8(Proposals)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16229,7 +16199,7 @@ Public Sub WritePeaceProposalsList(ByVal UserIndex As Integer, ByRef Proposals A
         ' Packet
         Call Writer.WriteInt8(ServerPacketID.PeaceProposalsList)
         ' Proposal lists
-        Call Writer.WriteUTF8(Proposals)
+        Call Writer.WriteString8(Proposals)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16271,7 +16241,7 @@ Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As Stri
     
         Call Writer.WriteInt8(ServerPacketID.CharacterInfo)
         
-        Call Writer.WriteUTF8(charName)
+        Call Writer.WriteString8(charName)
         Call Writer.WriteInt8(race)
         Call Writer.WriteInt8(Class)
         Call Writer.WriteInt8(gender)
@@ -16281,10 +16251,10 @@ Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As Stri
         Call Writer.WriteInt32(bank)
         Call Writer.WriteInt32(reputation)
         
-        Call Writer.WriteUTF8(previousPetitions)
-        Call Writer.WriteUTF8(CurrentGuild)
-        Call Writer.WriteUTF8(previousGuilds)
-        Call Writer.WriteUTF8(currentPetitions)
+        Call Writer.WriteString8(previousPetitions)
+        Call Writer.WriteString8(CurrentGuild)
+        Call Writer.WriteString8(previousGuilds)
+        Call Writer.WriteString8(currentPetitions)
         
         Call Writer.WriteBool(RoyalArmy)
         Call Writer.WriteBool(CaosLegion)
@@ -16322,13 +16292,13 @@ Public Sub WriteGuildLeaderInfo(ByVal UserIndex As Integer, ByRef MemberList As 
         ' Packet
         Call Writer.WriteInt8(ServerPacketID.GuildLeaderInfo)
         ' Guild names list
-        Call Writer.WriteUTF8(GuildNameList)
+        Call Writer.WriteString8(GuildNameList)
         ' Members List
-        Call Writer.WriteUTF8(MemberList)
+        Call Writer.WriteString8(MemberList)
         ' Guild news
-        Call Writer.WriteUTF8(GuildNews)
+        Call Writer.WriteString8(GuildNews)
         ' Applicants List
-        Call Writer.WriteUTF8(ApplicantsList)
+        Call Writer.WriteString8(ApplicantsList)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16353,9 +16323,9 @@ Public Sub WriteGuildMemberInfo(ByVal UserIndex As Integer, ByRef MemberList As 
         ' Packet
         Call Writer.WriteInt8(ServerPacketID.GuildMemberInfo)
         ' Guild names List
-        Call Writer.WriteUTF8(GuildNameList)
+        Call Writer.WriteString8(GuildNameList)
         ' Member list
-        Call Writer.WriteUTF8(MemberList)
+        Call Writer.WriteString8(MemberList)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16393,24 +16363,24 @@ Public Sub WriteGuildDetails(ByVal UserIndex As Integer, ByVal GuildName As Stri
     
         Call Writer.WriteInt8(ServerPacketID.GuildDetails)
         
-        Call Writer.WriteUTF8(GuildName)
-        Call Writer.WriteUTF8(Founder)
-        Call Writer.WriteUTF8(FoundationDate)
-        Call Writer.WriteUTF8(leader)
-        Call Writer.WriteUTF8(URL)
+        Call Writer.WriteString8(GuildName)
+        Call Writer.WriteString8(Founder)
+        Call Writer.WriteString8(FoundationDate)
+        Call Writer.WriteString8(leader)
+        Call Writer.WriteString8(URL)
         
-        Call Writer.WriteUTF8(memberCount)
+        Call Writer.WriteString8(memberCount)
         Call Writer.WriteBool(electionsOpen)
         
-        Call Writer.WriteUTF8(alignment)
+        Call Writer.WriteString8(alignment)
         
         Call Writer.WriteInt16(enemiesCount)
         Call Writer.WriteInt16(AlliesCount)
         
-        Call Writer.WriteUTF8(antifactionPoints)
-        Call Writer.WriteUTF8(codex)
+        Call Writer.WriteString8(antifactionPoints)
+        Call Writer.WriteString8(codex)
         
-        Call Writer.WriteUTF8(guildDesc)
+        Call Writer.WriteString8(guildDesc)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16494,7 +16464,7 @@ Public Sub WriteShowUserRequest(ByVal UserIndex As Integer, ByVal Details As Str
     
         Call Writer.WriteInt8(ServerPacketID.ShowUserRequest)
         
-        Call Writer.WriteUTF8(Details)
+        Call Writer.WriteString8(Details)
     Call SendData(ToUser, UserIndex, vbNullString)
     
 End Sub
@@ -16613,7 +16583,7 @@ Public Sub WriteSpawnList(ByVal UserIndex As Integer, ByRef npcNames() As String
         If Len(Tmp) Then _
             Tmp = Left$(Tmp, Len(Tmp) - 1)
         
-        Call Writer.WriteUTF8(Tmp)
+        Call Writer.WriteString8(Tmp)
         
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16645,7 +16615,7 @@ Public Sub WriteShowSOSForm(ByVal UserIndex As Integer)
         If LenB(Tmp) <> 0 Then _
             Tmp = Left$(Tmp, Len(Tmp) - 1)
         
-        Call Writer.WriteUTF8(Tmp)
+        Call Writer.WriteString8(Tmp)
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16677,7 +16647,7 @@ Public Sub WriteShowDenounces(ByVal UserIndex As Integer)
         If LenB(DenounceList) <> 0 Then _
             DenounceList = Left$(DenounceList, Len(DenounceList) - 1)
         
-        Call Writer.WriteUTF8(DenounceList)
+        Call Writer.WriteString8(DenounceList)
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16720,7 +16690,7 @@ Public Sub WriteShowPartyForm(ByVal UserIndex As Integer)
         If LenB(Tmp) <> 0 Then _
             Tmp = Left$(Tmp, Len(Tmp) - 1)
             
-        Call Writer.WriteUTF8(Tmp)
+        Call Writer.WriteString8(Tmp)
         Call Writer.WriteInt32(Parties(PI).ObtenerExperienciaTotal)
        
     Call SendData(ToUser, UserIndex, vbNullString)
@@ -16744,7 +16714,7 @@ Public Sub WriteShowMOTDEditionForm(ByVal UserIndex As Integer, ByVal currentMOT
     
         Call Writer.WriteInt8(ServerPacketID.ShowMOTDEditionForm)
         
-        Call Writer.WriteUTF8(currentMOTD)
+        Call Writer.WriteString8(currentMOTD)
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16798,7 +16768,7 @@ Public Sub WriteUserNameList(ByVal UserIndex As Integer, ByRef userNamesList() A
         If Len(Tmp) Then _
             Tmp = Left$(Tmp, Len(Tmp) - 1)
         
-        Call Writer.WriteUTF8(Tmp)
+        Call Writer.WriteString8(Tmp)
         
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -16969,8 +16939,8 @@ Public Sub FlushBuffer(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-    If (Not UserList(UserIndex).conn Is Nothing) Then
-        UserList(UserIndex).conn.Flush
+    If (UserList(UserIndex).ConnIDValida) Then
+        TCP.Flush UserIndex
     End If
   
   Exit Sub
@@ -17017,7 +16987,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ServerPacketID.CharacterChangeNick)
         
         Call Writer.WriteInt16(CharIndex)
-        Call Writer.WriteUTF8(newNick)
+        Call Writer.WriteString8(newNick)
         
   Exit Function
   
@@ -17043,7 +17013,7 @@ Public Function PrepareMessageChatOverHead(ByVal Chat As String, ByVal CharIndex
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ServerPacketID.ChatOverHead)
-        Call Writer.WriteUTF8(Chat)
+        Call Writer.WriteString8(Chat)
         Call Writer.WriteInt16(CharIndex)
         
         ' Write rgb channels and save one byte from long :D
@@ -17066,7 +17036,7 @@ Public Function PrepareMessageChatPersonalizado(ByVal Chat As String, ByVal Char
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ServerPacketID.ChatPersonalizado)
-        Call Writer.WriteUTF8(Chat)
+        Call Writer.WriteString8(Chat)
         Call Writer.WriteInt16(CharIndex)
         
         ' Write the type of message
@@ -17102,7 +17072,7 @@ Public Function PrepareMessageConsoleMsg(ByVal Chat As String, ByVal FontIndex A
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ServerPacketID.ConsoleMsg)
-        Call Writer.WriteUTF8(Chat)
+        Call Writer.WriteString8(Chat)
         Call Writer.WriteInt8(FontIndex)
         Call Writer.WriteInt8(MessageType)
 
@@ -17121,7 +17091,7 @@ Public Function PrepareCommerceConsoleMsg(ByRef Chat As String, ByVal FontIndex 
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ServerPacketID.CommerceChat)
-        Call Writer.WriteUTF8(Chat)
+        Call Writer.WriteString8(Chat)
         Call Writer.WriteInt8(FontIndex)
 
   Exit Function
@@ -17209,7 +17179,7 @@ Public Function PrepareMessageGuildChat(ByVal Chat As String, Optional ByVal IsM
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ServerPacketID.GuildChat)
-        Call Writer.WriteUTF8(Chat)
+        Call Writer.WriteString8(Chat)
         Call Writer.WriteBool(IsMOTD)
   
   Exit Function
@@ -17234,7 +17204,7 @@ Public Function PrepareMessageShowMessageBox(ByVal Chat As String) As String
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ServerPacketID.ShowMessageBox)
-        Call Writer.WriteUTF8(Chat)
+        Call Writer.WriteString8(Chat)
 
   Exit Function
   
@@ -17503,7 +17473,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt16(helmet)
         Call Writer.WriteInt16(FX)
         Call Writer.WriteInt16(FXLoops)
-        Call Writer.WriteUTF8(Name)
+        Call Writer.WriteString8(Name)
         Call Writer.WriteInt8(NickColor)
         Call Writer.WriteInt8(Privileges)
         Call Writer.WriteBool(bHostile)
@@ -17631,7 +17601,7 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteInt16(UserList(UserIndex).Char.CharIndex)
         Call Writer.WriteInt8(NickColor)
-        Call Writer.WriteUTF8(Tag)
+        Call Writer.WriteString8(Tag)
 
   Exit Function
   
@@ -17654,7 +17624,7 @@ Public Function PrepareMessageErrorMsg(ByVal message As String, Optional ByVal b
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ServerPacketID.ErrorMsg)
-        Call Writer.WriteUTF8(message)
+        Call Writer.WriteString8(message)
         Call Writer.WriteBool(bCloseConnection)
             
   Exit Function
@@ -17717,7 +17687,7 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         Dim NewDialog As String
-        NewDialog = Reader.ReadUTF8
+        NewDialog = Reader.ReadString8
 
         If .flags.TargetNPC > 0 Then
             ' Dsgm/Dsrm/Rm
@@ -17839,8 +17809,8 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim Reason As String
         
-        UserName = Reader.ReadUTF8
-        Reason = Reader.ReadUTF8
+        UserName = Reader.ReadString8
+        Reason = Reader.ReadString8
 
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             
@@ -17888,7 +17858,7 @@ On Error GoTo ErrHandler
         Dim Obs As String
         
         RecordIndex = Reader.ReadInt8
-        Obs = Reader.ReadUTF8
+        Obs = Reader.ReadString8
 
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             'Agregamos la observación
@@ -17990,8 +17960,8 @@ Dim TempDate As Date
         Call Writer.WriteInt8(ServerPacketID.RecordDetails)
         
         'Creador y motivo
-        Call Writer.WriteUTF8(Records(RecordIndex).Creador)
-        Call Writer.WriteUTF8(Records(RecordIndex).Motivo)
+        Call Writer.WriteString8(Records(RecordIndex).Creador)
+        Call Writer.WriteString8(Records(RecordIndex).Motivo)
         
         tIndex = NameIndex(Records(RecordIndex).Usuario)
         
@@ -18005,7 +17975,7 @@ Dim TempDate As Date
         Else 'String nulo
             tmpStr = vbNullString
         End If
-        Call Writer.WriteUTF8(tmpStr)
+        Call Writer.WriteString8(tmpStr)
         
         'Escribo tiempo online según el estado del personaje
         If tIndex > 0 Then
@@ -18016,7 +17986,7 @@ Dim TempDate As Date
             'Envío string nulo.
             tmpStr = vbNullString
         End If
-        Call Writer.WriteUTF8(tmpStr)
+        Call Writer.WriteString8(tmpStr)
 
         'Escribo observaciones:
         tmpStr = vbNullString
@@ -18027,7 +17997,7 @@ Dim TempDate As Date
             
             tmpStr = Left$(tmpStr, Len(tmpStr) - 1)
         End If
-        Call Writer.WriteUTF8(tmpStr)
+        Call Writer.WriteString8(tmpStr)
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -18052,7 +18022,7 @@ Dim I As Long
         
         Call Writer.WriteInt8(NumRecords)
         For I = 1 To NumRecords
-            Call Writer.WriteUTF8(Records(I).Usuario)
+            Call Writer.WriteString8(Records(I).Usuario)
         Next I
        
     Call SendData(ToUser, UserIndex, vbNullString)
@@ -18208,8 +18178,8 @@ On Error GoTo ErrHandler
         Dim message As String
         Dim TargetIndex As Integer
 
-        UserName = Reader.ReadUTF8
-        message = Reader.ReadUTF8
+        UserName = Reader.ReadString8
+        message = Reader.ReadString8
         
         TargetIndex = NameIndex(UserName)
 
@@ -18324,7 +18294,7 @@ On Error GoTo ErrHandler
         Dim MpIndex As Byte
         Dim TargetIndex As Integer
         
-        UserName = Reader.ReadUTF8
+        UserName = Reader.ReadString8
         MpIndex = Reader.ReadInt8
 
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
@@ -18379,7 +18349,7 @@ On Error GoTo ErrHandler
         Dim TargetIndex As Integer
         Dim LoopC As Long
         
-        UserName = Reader.ReadUTF8
+        UserName = Reader.ReadString8
         MpIndex = Reader.ReadInt8
 
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
@@ -18439,7 +18409,7 @@ On Error GoTo ErrHandler
 
         Dim message As String
         
-        message = Reader.ReadUTF8()
+        message = Reader.ReadString8()
 
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0) And ((.flags.Privilegios And PlayerType.RoleMaster) = 0) Then
             Call LogGM(.Name, "Mensaje a Dioses:" & message)
@@ -18543,7 +18513,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         ' Competitor Name
-        CompetitorName = Reader.ReadUTF8
+        CompetitorName = Reader.ReadString8
 
         ' Gms, Dioses, Admins (No Rms)
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
@@ -18582,10 +18552,10 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         Dim Competitor1 As String
-        Competitor1 = Reader.ReadUTF8
+        Competitor1 = Reader.ReadString8
         
         Dim Competitor2 As String
-        Competitor2 = Reader.ReadUTF8
+        Competitor2 = Reader.ReadString8
         
         Dim ArenaIndex As Integer
         ArenaIndex = Reader.ReadInt16
@@ -18894,7 +18864,7 @@ Public Sub WriteTournamentCompetitorList(ByVal UserIndex As Integer)
         If Len(Tmp) Then _
             Tmp = Left$(Tmp, Len(Tmp) - 1)
         
-        Call Writer.WriteUTF8(Tmp)
+        Call Writer.WriteString8(Tmp)
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -19006,8 +18976,8 @@ On Error GoTo ErrHandler
         
         CharSlot = Reader.ReadInt8()
         sVersion = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
-        SessionToken = Reader.ReadUTF8()
-        ClientTempCode = Reader.ReadUTF8()
+        SessionToken = Reader.ReadString8()
+        ClientTempCode = Reader.ReadString8()
 
         .ClientTempCode = ClientTempCode
         
@@ -19080,15 +19050,15 @@ On Error GoTo ErrHandler
     Dim sClientTempCode As String
     Dim SessionIndex As Integer
 
-    s_name = Trim(Reader.ReadUTF8())
+    s_name = Trim(Reader.ReadString8())
     s_Raza = Reader.ReadInt8()
     s_Genero = Reader.ReadInt8()
     s_Clase = Reader.ReadInt8()
     s_Head = Reader.ReadInt16()
     s_Home = Reader.ReadInt8()
     sVersion = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
-    SessionToken = Reader.ReadUTF8()
-    sClientTempCode = Reader.ReadUTF8()
+    SessionToken = Reader.ReadString8()
+    sClientTempCode = Reader.ReadString8()
 
     UserList(UserIndex).ClientTempCode = sClientTempCode
 
@@ -19167,16 +19137,16 @@ On Error GoTo ErrHandler
         Dim version As String
         Dim sClientTempCode As String
 
-        AccountName = Reader.ReadUTF8()
-        Password = Reader.ReadUTF8()
-        sPreviousToken = Reader.ReadUTF8()
-        sClientTempCode = Reader.ReadUTF8
+        AccountName = Reader.ReadString8()
+        Password = Reader.ReadString8()
+        sPreviousToken = Reader.ReadString8()
+        sClientTempCode = Reader.ReadString8
         version = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
         
         .ClientTempCode = sClientTempCode
 
     #If SeguridadAlkon Then
-        clientMD5 = Reader.ReadUTF8()
+        clientMD5 = Reader.ReadString8()
         
         If MD5ClientesActivado Then
         '    If Not MD5ok(clientMD5) Then
@@ -19243,15 +19213,15 @@ On Error GoTo ErrHandler
         Dim Answer As String
         Dim sVersion As String
 
-        AccountName = Reader.ReadUTF8()
+        AccountName = Reader.ReadString8()
     
-        Password = Reader.ReadUTF8()
+        Password = Reader.ReadString8()
 
-        Email = Reader.ReadUTF8()
-        SecretQuestion = Reader.ReadUTF8()
-        Answer = Reader.ReadUTF8()
+        Email = Reader.ReadString8()
+        SecretQuestion = Reader.ReadString8()
+        Answer = Reader.ReadString8()
         sVersion = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
-        .ClientTempCode = Reader.ReadUTF8()
+        .ClientTempCode = Reader.ReadString8()
 
         If Not VersionOK(sVersion) Then
             Call WriteCloseForm(UserIndex, "frmAccountCreate")
@@ -19299,9 +19269,9 @@ On Error GoTo ErrHandler
         CharSlot = Reader.ReadInt8()
         sVersion = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & _
                    CStr(Reader.ReadInt8())
-        SessionToken = Reader.ReadUTF8()
-        .ClientTempCode = Reader.ReadUTF8()
-        accToken = Reader.ReadUTF8()
+        SessionToken = Reader.ReadString8()
+        .ClientTempCode = Reader.ReadString8()
+        accToken = Reader.ReadString8()
 
         If Not VersionOK(sVersion) Then
             Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
@@ -19353,14 +19323,14 @@ On Error GoTo ErrHandler
     Dim AccountName As String
     Dim Email As String
     Dim UserToken As String
-    AccountName = Reader.ReadUTF8()
+    AccountName = Reader.ReadString8()
 #If USE_MQ Then
-    Email = Reader.ReadUTF8()
+    Email = Reader.ReadString8()
 #Else
-    UserToken = UCase$(Reader.ReadUTF8())
+    UserToken = UCase$(Reader.ReadString8())
 #End If
     sVersion = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
-    UserList(UserIndex).ClientTempCode = Reader.ReadUTF8()
+    UserList(UserIndex).ClientTempCode = Reader.ReadString8()
 
     If Not VersionOK(sVersion) Then
         Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
@@ -19437,11 +19407,11 @@ On Error GoTo ErrHandler
         
     With UserList(UserIndex)
 
-        sCurrentPasswordInput = Reader.ReadUTF8()
-        sNewPassword = Reader.ReadUTF8()
+        sCurrentPasswordInput = Reader.ReadString8()
+        sNewPassword = Reader.ReadString8()
 
-        SessionToken = Reader.ReadUTF8()
-        .ClientTempCode = Reader.ReadUTF8()
+        SessionToken = Reader.ReadString8()
+        .ClientTempCode = Reader.ReadString8()
         
         ' TODO: Need to validate the version sent by the client.
                
@@ -19519,8 +19489,8 @@ On Error GoTo ErrHandler
          Call Writer.WriteInt8(ServerPacketID.AccountPersonaje)
          Call Writer.WriteInt8(CharSlot)
          
-         Call Writer.WriteUTF8(CharDetail.Nick_Name)
-         Call Writer.WriteUTF8(CharDetail.Pos_Map)
+         Call Writer.WriteString8(CharDetail.Nick_Name)
+         Call Writer.WriteString8(CharDetail.Pos_Map)
          Call Writer.WriteBool(CharDetail.Muerto)
          Call Writer.WriteBool(CharDetail.bSailing)
          Call Writer.WriteInt8(CharDetail.Nivel)
@@ -19612,7 +19582,7 @@ On Error GoTo ErrHandler
   
     
         Call Writer.WriteInt8(ServerPacketID.CloseForm)
-        Call Writer.WriteUTF8(sFormName)
+        Call Writer.WriteString8(sFormName)
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -19634,7 +19604,7 @@ On Error GoTo ErrHandler
  
     
          Call Writer.WriteInt8(ServerPacketID.AccountQuestion)
-         Call Writer.WriteUTF8(sQuestion)
+         Call Writer.WriteString8(sQuestion)
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -19653,7 +19623,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim Clan As String
-        Clan = Reader.ReadUTF8()
+        Clan = Reader.ReadString8()
 
         'Dead
         If .flags.Muerto = 1 Then
@@ -19698,7 +19668,7 @@ On Error GoTo ErrHandler
 
         Dim Chat As String
         
-        Chat = Reader.ReadUTF8()
+        Chat = Reader.ReadString8()
 
         If LenB(Chat) <> 0 Then
             'Analize chat...
@@ -19849,7 +19819,7 @@ On Error GoTo ErrHandler
     Dim PunishmentSubtype As Byte
 
     PunishmentSubtype = Reader.ReadInt8()
-    UserName = Reader.ReadUTF8()
+    UserName = Reader.ReadString8()
 
     If (Not UserList(UserIndex).flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not UserList(UserIndex).flags.Privilegios And PlayerType.User) <> 0 Then
         
@@ -19869,13 +19839,13 @@ On Error GoTo ErrHandler
             Call Writer.WriteInt8(ServerPacketID.PunishmentTypeList)
             If UBound(list) >= 0 Then
                Call Writer.WriteInt8(PunishmentSubtype)
-               Call Writer.WriteUTF8(UserName)
+               Call Writer.WriteString8(UserName)
                
                ' Write the amount of punishment types
                Call Writer.WriteInt16(UBound(list) - 1)
                For I = 0 To UBound(list) - 1
                    Call Writer.WriteInt16(list(I).ID)
-                   Call Writer.WriteUTF8(list(I).Name)
+                   Call Writer.WriteString8(list(I).Name)
                    
                Next I
             End If
@@ -20063,13 +20033,13 @@ On Error GoTo ErrHandler
         vs = Reader.ReadInt8
         
         If vs = 1 Then
-            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadUTF8)
+            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadString8)
         ElseIf vs = 2 Then
-            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadUTF8, Reader.ReadUTF8, Reader.ReadUTF8, Reader.ReadBool)
+            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8, Reader.ReadBool)
         ElseIf vs = 3 Then
-            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadUTF8, Reader.ReadUTF8, Reader.ReadUTF8, Reader.ReadBool, Reader.ReadUTF8, Reader.ReadUTF8)
+            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8)
         ElseIf vs = 4 Then
-            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadUTF8, Reader.ReadUTF8, Reader.ReadUTF8, Reader.ReadBool, Reader.ReadUTF8, Reader.ReadUTF8, Reader.ReadUTF8, Reader.ReadUTF8)
+            Call PeticionDuelo(UserIndex, vs, Reader.ReadInt32, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8, Reader.ReadBool, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8, Reader.ReadString8)
         End If
     End With
     
@@ -20111,35 +20081,35 @@ Public Sub WriteMensajeDuelo(ByVal UserIndex As Integer, ByVal Slot As Byte, Opt
         Call Writer.WriteInt8(CByte(GetTipoDuelo(Slot)))
         Select Case GetTipoDuelo(Slot)
             Case eDuelType.vs1
-                Call Writer.WriteUTF8(P1)
+                Call Writer.WriteString8(P1)
                 Call Writer.WriteInt32(DuelData.Duelo(Slot).Oro)
                 Call Writer.WriteBool(DuelData.Duelo(Slot).Drop)
             Case eDuelType.vs2
-                Call Writer.WriteUTF8(P1)
-                Call Writer.WriteUTF8(P2)
-                Call Writer.WriteUTF8(P3)
+                Call Writer.WriteString8(P1)
+                Call Writer.WriteString8(P2)
+                Call Writer.WriteString8(P3)
                 Call Writer.WriteInt32(DuelData.Duelo(Slot).Oro)
                 Call Writer.WriteBool(DuelData.Duelo(Slot).Drop)
                 Call Writer.WriteBool(DuelData.Duelo(Slot).Resucitar)
                 Call Writer.WriteBool(TeamMate)
             Case eDuelType.vs3
-                Call Writer.WriteUTF8(P1)
-                Call Writer.WriteUTF8(P2)
-                Call Writer.WriteUTF8(P3)
-                Call Writer.WriteUTF8(P4)
-                Call Writer.WriteUTF8(P5)
+                Call Writer.WriteString8(P1)
+                Call Writer.WriteString8(P2)
+                Call Writer.WriteString8(P3)
+                Call Writer.WriteString8(P4)
+                Call Writer.WriteString8(P5)
                 Call Writer.WriteInt32(DuelData.Duelo(Slot).Oro)
                 Call Writer.WriteBool(DuelData.Duelo(Slot).Drop)
                 Call Writer.WriteBool(DuelData.Duelo(Slot).Resucitar)
                 Call Writer.WriteBool(TeamMate)
             Case eDuelType.vs4
-                Call Writer.WriteUTF8(P1)
-                Call Writer.WriteUTF8(P2)
-                Call Writer.WriteUTF8(P3)
-                Call Writer.WriteUTF8(P4)
-                Call Writer.WriteUTF8(P5)
-                Call Writer.WriteUTF8(P6)
-                Call Writer.WriteUTF8(P7)
+                Call Writer.WriteString8(P1)
+                Call Writer.WriteString8(P2)
+                Call Writer.WriteString8(P3)
+                Call Writer.WriteString8(P4)
+                Call Writer.WriteString8(P5)
+                Call Writer.WriteString8(P6)
+                Call Writer.WriteString8(P7)
                 Call Writer.WriteInt32(DuelData.Duelo(Slot).Oro)
                 Call Writer.WriteBool(DuelData.Duelo(Slot).Drop)
                 Call Writer.WriteBool(DuelData.Duelo(Slot).Resucitar)
@@ -20432,7 +20402,7 @@ On Error GoTo ErrHandler
     
     Dim Pass As String
 
-        Pass = Reader.ReadUTF8()
+        Pass = Reader.ReadString8()
 
         If Not CommerceAllowed(UserIndex) Then
             Exit Sub
@@ -20505,8 +20475,8 @@ On Error GoTo ErrHandler
     Dim Pass As String
     Dim Token As String
 
-        Token = Reader.ReadUTF8()
-        Pass = Reader.ReadUTF8()
+        Token = Reader.ReadString8()
+        Pass = Reader.ReadString8()
    
         Call ChangeAccBankPass(UserIndex, Token, Pass)
 
@@ -20607,7 +20577,7 @@ On Error GoTo ErrHandler
         
         Select Case effect
             Case ePresentEffect.SpawnBoss
-                Call Writer.WriteUTF8(Arg1)
+                Call Writer.WriteString8(Arg1)
         End Select
 
   Exit Function
@@ -20879,11 +20849,11 @@ On Error GoTo ErrHandler
         
         For I = 1 To ConstantesBalance.MaxMascotas
             If .TammedPets(I).NpcIndex > 0 Then
-                Call Writer.WriteUTF8(NpcData(.TammedPets(I).NpcIndex).Name)
+                Call Writer.WriteString8(NpcData(.TammedPets(I).NpcIndex).Name)
                 Call Writer.WriteInt16(NpcData(.TammedPets(I).NpcIndex).Char.body)
                 Call Writer.WriteInt16(NpcData(.TammedPets(I).NpcIndex).Char.head)
             Else
-                Call Writer.WriteUTF8("")
+                Call Writer.WriteString8("")
                 Call Writer.WriteInt16(0)
                 Call Writer.WriteInt16(0)
             End If
@@ -20929,7 +20899,7 @@ Public Sub WriteSendSessionToken(ByVal UserIndex As Integer, ByVal Token As Inte
 On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ServerPacketID.SendSessionToken)
-    Call Writer.WriteUTF8(aActiveSessions(Token).Token)
+    Call Writer.WriteString8(aActiveSessions(Token).Token)
 
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -21010,9 +20980,9 @@ On Error GoTo ErrHandler:
                 'Send masteries qty
                 Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).MasteriesQty)
                 
-                For J = 1 To Classes(.clase).MasteryGroups(I).MasteriesQty
-                    Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).Masteries(J))
-                Next J
+                For j = 1 To Classes(.clase).MasteryGroups(I).MasteriesQty
+                    Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).Masteries(j))
+                Next j
                 
             Next I
         Else
@@ -21022,14 +20992,14 @@ On Error GoTo ErrHandler:
                 Call Writer.WriteInt16(I) ' Send the mastery group
                 
                 If I <= .Masteries.GroupsQty Then
-                    For J = 1 To Classes(.clase).MasteryGroups(I).MasteriesQty
-                        If Not modMasteries.HasMasteryAssigned(UserIndex, I, Classes(.clase).MasteryGroups(I).Masteries(J)) Then
+                    For j = 1 To Classes(.clase).MasteryGroups(I).MasteriesQty
+                        If Not modMasteries.HasMasteryAssigned(UserIndex, I, Classes(.clase).MasteryGroups(I).Masteries(j)) Then
                             Call Writer.WriteInt16(1)
-                            Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).Masteries(J))
+                            Call Writer.WriteInt16(Classes(.clase).MasteryGroups(I).Masteries(j))
                             FoundMastery = True
                             Exit For
                         End If
-                    Next J
+                    Next j
                     If Not FoundMastery Then
                         ' There's no mastery available on this group, so we send one element with a mastery ID of 0.
                         Call Writer.WriteInt16(1)

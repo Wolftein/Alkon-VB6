@@ -160,11 +160,11 @@ On Error GoTo ErrHandler
   
 
     Dim ModNave As Single
-	Dim Barco As ObjData
+        Dim Barco As ObjData
     
     With UserList(UserIndex)
         ModNave = ModNavegacion(.clase, UserIndex)
-		Barco = ObjData(.Invent.Object(Slot).ObjIndex)
+                Barco = ObjData(.Invent.Object(Slot).ObjIndex)
         
         If .Stats.ELV < 25 Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente nivel para navegar.", FontTypeNames.FONTTYPE_INFO)
@@ -689,7 +689,6 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(UserIndex)
-                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
         End If
         
@@ -760,7 +759,6 @@ Dim ItemIndex As Integer
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(UserIndex)
-                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
         End If
         
@@ -1443,7 +1441,6 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                         
                         Call LimpiarComercioSeguro(VictimaIndex)
-                        'Call Protocol.FlushBuffer(OtroUserIndex)
                     End If
                 End If
                
@@ -1478,7 +1475,6 @@ On Error GoTo ErrHandler
                         Call WriteUpdateGold(LadrOnIndex) 'Le actualizamos la billetera al ladron
                         
                         Call WriteUpdateGold(VictimaIndex) 'Le actualizamos la billetera a la victima
-                        'Call FlushBuffer(VictimaIndex)
                     Else
                         Call WriteConsoleMsg(LadrOnIndex, UserList(VictimaIndex).Name & " no tiene oro.", FontTypeNames.FONTTYPE_INFO)
                     End If
@@ -1486,7 +1482,6 @@ On Error GoTo ErrHandler
             Else
                 Call WriteConsoleMsg(LadrOnIndex, "¡No has logrado robar nada!", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(VictimaIndex, "¡" & .Name & " ha intentado robarte!", FontTypeNames.FONTTYPE_INFO)
-                'Call FlushBuffer(VictimaIndex)
             End If
             
             Call SubirSkill(LadrOnIndex, eSkill.Robar, True)
@@ -2107,9 +2102,7 @@ On Error GoTo ErrHandler
                 If .Stats.ELV < 20 Then
                     Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el escudo!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
-                
-                'Call FlushBuffer(VictimIndex)
-                
+
                 Exit Sub
             End If
             
@@ -2130,9 +2123,7 @@ On Error GoTo ErrHandler
                 If .Stats.ELV < 20 Then
                     Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
-                
-                'Call FlushBuffer(VictimIndex)
-                
+
                 Exit Sub
             End If
             
@@ -2153,9 +2144,7 @@ On Error GoTo ErrHandler
                 If .Stats.ELV < 20 Then
                     Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el casco!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
-                
-                'Call FlushBuffer(VictimIndex)
-                
+
                 Exit Sub
             End If
             
@@ -2210,7 +2199,6 @@ If (res < 20) Then
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(VictimaIndex)
-                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
         End If
                 
@@ -2335,7 +2323,6 @@ On Error GoTo ErrHandler
             If UserList(VictimIndex).Stats.ELV < 20 Then
                 Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
             End If
-            'Call FlushBuffer(VictimIndex)
         End If
     End With
     

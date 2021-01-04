@@ -156,7 +156,7 @@ Dim i As Integer
 
 For i = 1 To MaxUsers
     List1.AddItem "UserIndex " & i
-    If Not UserList(i).Conn Is Nothing Then c = c + 1
+    If UserList(i).ConnIDValida Then c = c + 1
 Next i
 
 If c = MaxUsers Then
@@ -178,7 +178,7 @@ On Error GoTo ErrHandler
   
 
 For i = 1 To MaxUsers
-    If Not UserList(i).Conn Is Nothing And UserList(i).ConnIDValida And Not UserList(i).flags.UserLogged Then Call CloseSocket(i)
+    If UserList(i).ConnIDValida And UserList(i).ConnIDValida And Not UserList(i).flags.UserLogged Then Call CloseSocket(i)
 Next i
 
   
@@ -187,4 +187,3 @@ Next i
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command3_Click de frmConID.frm")
 End Sub
-

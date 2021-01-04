@@ -237,7 +237,6 @@ On Error GoTo ErrHandler
     Call SessionRemoveAccountCharName(SessionIndex, CharSlot)
     
     Call WriteAccountRemoveChar(UserIndex, CharSlot)
-    'Call Protocol.FlushBuffer(UserIndex)
 
   Exit Sub
   

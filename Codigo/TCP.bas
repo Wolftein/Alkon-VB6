@@ -29,7 +29,152 @@ Attribute VB_Name = "TCP"
 
 Option Explicit
 
-Public Listener As cSessionListener
+Private Server  As New Network.Server
+
+Public Sub OnServerConnect(ByVal Connection As Long)
+    On Error GoTo ErrHandler
+
+    Dim Address As Long
+    Address = Server.GetAddress(Connection)
+
+    
+    If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
+        Call Server.Kick(Connection)
+        Exit Sub
+    End If
+    
+    If SecurityIp.IPSecuritySuperaLimiteConexiones(Address) Then
+        Call SendAndClose(Connection, PrepareMessageErrorMsg("Limite de conexiones para su IP alcanzado."))
+        Exit Sub
+    End If
+    
+
+    '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+    '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+    '   BIENVENIDO AL SERVIDOR!!!!!!!!
+    '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+    '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+    UserList(Connection).ConnIDValida = True
+    
+    If Connection <= MaxUsers Then
+        
+#If SeguridadAlkon Then
+        Call Security.NewConnection(Connection)
+#End If
+        
+        Dim I As Long
+        
+        'Busca si esta banneada la ip
+        'For I = 1 To BanIps.Count
+        '    If BanIps.Item(I) = Session.GetRemoteAddress Then
+        '        Call SecurityIp.IpRestarConexion(IPLong)
+        '        Call DisconnectWithMessage(UserIndex, "Su IP se encuentra bloqueada en este servidor.")
+        '        Exit Function
+        '    End If
+        'Next I
+        
+        If Connection > LastUser Then LastUser = Connection
+        
+    Else
+        Call SendAndClose(Connection, PrepareMessageErrorMsg("El servidor se encuentra lleno en este momento. Disculpe las molestias ocasionadas."))
+        Exit Sub
+    End If
+    
+    UserList(Connection).IP = GetStringIp(Address)
+    
+    Exit Sub
+  
+ErrHandler:
+
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnServerConnect de TCP.bas")
+
+End Sub
+
+Public Sub OnServerClose(ByVal Connection As Long)
+    Debug.Print "CHAU CONEXION"
+    'Es el mismo user al que está revisando el centinela??
+    'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
+On Error GoTo ErrHandler
+    
+#If SeguridadAlkon Then
+    Call Security.UserDisconnected(Connection)
+#End If
+ 
+    If UserList(Connection).flags.UserLogged Then
+        Call CloseSocketSL(Connection)
+        Call Cerrar_Usuario(Connection)
+    Else
+        Call CloseSocket(Connection)
+    End If
+      
+    UserList(Connection).ConnIDValida = False
+       
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnClose de cSession.cls")
+End Sub
+
+Public Sub OnServerSend(ByVal Connection As Long, ByVal Message As Network.Reader)
+    Dim Bytes() As Byte
+    Call Message.GetData(Bytes)
+    
+    Dim Index As Long
+    For Index = LBound(Bytes) To UBound(Bytes)
+        Bytes(Index) = Bytes(Index) Xor 120
+    Next Index
+    
+End Sub
+
+Public Sub OnServerRecv(ByVal Connection As Long, ByVal Message As Network.Reader)
+    Dim Bytes() As Byte
+    Call Message.GetData(Bytes)
+    
+    Dim Index As Long
+    For Index = LBound(Bytes) To UBound(Bytes)
+        Bytes(Index) = Bytes(Index) Xor 120
+    Next Index
+    
+    Set Reader = Message
+    
+    While (Message.GetAvailable() > 0)
+        HandleIncomingData Connection
+    Wend
+
+    Set Reader = Nothing
+End Sub
+
+Public Sub Listen(ByVal Address As String, ByVal Service As String)
+    Call Server.Constructor(MaxUsers)
+    Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerSend, AddressOf OnServerRecv, AddressOf OnServerClose)
+    
+    Server.Listen Address, Service
+End Sub
+
+Public Sub Disconnect()
+    Server.Close
+End Sub
+
+Public Sub Poll()
+    Server.Poll
+End Sub
+
+Public Sub Send(ByVal Connection As Long, Optional ByVal Urgent As Boolean = False)
+    Server.Send Connection, Urgent, Protocol.Writer
+End Sub
+
+Public Sub Flush(ByVal Connection As Long)
+    Server.Flush Connection
+End Sub
+
+Public Sub SendAndClose(ByVal Connection As Long, ByVal Unused As String)
+    Server.Send Connection, True, Protocol.Writer
+    Server.Kick Connection
+    
+    Protocol.Writer.Clear
+End Sub
+
 
 Sub DarCuerpo(ByVal UserIndex As Integer)
 '*************************************************
@@ -536,7 +681,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         Call SecurityIp.IpRestarConexion(GetLongIp(.IP))
          
-        If Not .conn Is Nothing Then
+        If .ConnIDValida Then
             Call CloseSocketSL(UserIndex)
         End If
                 
@@ -550,7 +695,6 @@ On Error GoTo ErrHandler
                 If getTradingUser(tempUsu) = UserIndex Then
                     Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario", FontTypeNames.FONTTYPE_TALK)
                     Call FinComerciarUsu(tempUsu)
-                    'Call FlushBuffer(tempUsu)
                 End If
             End If
         End If
@@ -572,9 +716,9 @@ Exit Sub
 
 ErrHandler:
     Call ResetUserSlot(UserIndex)
-        
+
     Call FreeSlot(UserIndex)
-    
+
     Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.Description & " - UserIndex = " & UserIndex)
 End Sub
 
@@ -588,10 +732,10 @@ Sub CloseSocketSL(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-If Not UserList(UserIndex).conn Is Nothing And UserList(UserIndex).ConnIDValida Then
-    'Set UserList(UserIndex).conn = Nothing
+If UserList(UserIndex).ConnIDValida Then
+    Server.Kick UserIndex
+    
     UserList(UserIndex).ConnIDValida = False
-
 End If
   
   Exit Sub
@@ -942,7 +1086,6 @@ With UserList(UserIndex)
                     If UserList(tempUsu).flags.UserLogged Then
                         Call FinComerciarUsu(tempUsu)
                         Call WriteConsoleMsg(tempUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
-                        'Call FlushBuffer(tempUsu)
                     End If
                     
                     tempUsu = MapData(mapa, .Pos.X, .Pos.Y).UserIndex
@@ -951,7 +1094,6 @@ With UserList(UserIndex)
                     If UserList(tempUsu).flags.UserLogged Then
                         Call FinComerciarUsu(tempUsu)
                         Call WriteErrorMsg(tempUsu, "Alguien se ha conectado donde te encontrabas, por favor reconéctate...")
-                        'Call FlushBuffer(tempUsu)
                     End If
                 End If
                 
@@ -968,7 +1110,7 @@ With UserList(UserIndex)
     
     'If in the water, and has a boat, equip it!
     If .Invent.BarcoObjIndex > 0 And _
-	   (HayAgua(mapa, .Pos.X, .Pos.Y) Or UserAreaHasWater(UserIndex) Or _
+           (HayAgua(mapa, .Pos.X, .Pos.Y) Or UserAreaHasWater(UserIndex) Or _
         BodyIsBoat(.Char.body)) Then
         .Char.head = 0
         If .flags.Muerto = 0 Then
@@ -1679,8 +1821,6 @@ Dim I As Long
 
 With UserList(UserIndex)
 
-    .ConnIDValida = False
-    Set .conn = Nothing
     .accountName = vbNullString
     .accountId = 0
     .ClientTempCode = vbNullString
@@ -1908,7 +2048,7 @@ On Error GoTo ErrHandler
     Dim LoopC As Long
     
     For LoopC = 1 To LastUser
-        If UserList(LoopC).flags.UserLogged And Not UserList(LoopC).conn Is Nothing And UserList(LoopC).ConnIDValida Then
+        If UserList(LoopC).flags.UserLogged And UserList(LoopC).ConnIDValida Then
             If UserList(LoopC).flags.Privilegios And PlayerType.User Then
                 Call CloseSocket(LoopC)
             End If
@@ -1942,4 +2082,24 @@ Public Function UnsignedLongToSigned(ByVal value As Double) As Long
     Else
         UnsignedLongToSigned = value - 4294967296#
     End If
+End Function
+
+Public Function GetStringIp(IPAddress As Long) As String
+    Dim X       As Integer
+    Dim Num     As Integer
+    
+    For X = 1 To 4
+        Num = Int(IPAddress / 256 ^ (4 - X))
+        IPAddress = IPAddress - (Num * 256 ^ (4 - X))
+        If Num > 255 Then
+            GetStringIp = "0.0.0.0"
+            Exit Function
+        End If
+
+        If X = 1 Then
+            GetStringIp = Num
+        Else
+            GetStringIp = GetStringIp & "." & Num
+        End If
+    Next
 End Function

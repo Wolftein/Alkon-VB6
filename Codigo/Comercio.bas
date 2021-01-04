@@ -362,7 +362,6 @@ On Error GoTo ErrHandler
                                                                                 Price, ObjIndex, CanUse)
                         
                 ''Call WriteTradeOK(tempIndex)
-                'Call FlushBuffer(tempIndex)
             End If
         End If
     Next I

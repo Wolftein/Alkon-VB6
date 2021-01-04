@@ -261,9 +261,7 @@ On Error GoTo ErrHandler
                                 End If
                             End If
                         End If
-                        
-                        'Call FlushBuffer(TempInt)
-                    
+
                     ElseIf head = USER_NUEVO Then
                         If Not ButIndex Then
                             Call MakeUserChar(False, UserIndex, UserIndex, Map, X, Y)

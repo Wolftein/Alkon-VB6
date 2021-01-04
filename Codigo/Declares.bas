@@ -1989,7 +1989,6 @@ Public Type User
     VolverDueloPos As WorldPos
     
     'Outgoing and incoming messages
-    conn         As cSession
     ConnIDValida As Boolean
     IP           As String
     

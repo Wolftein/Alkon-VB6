@@ -240,8 +240,6 @@ On Error GoTo ErrHandler
                     UserList(I).Counters.Pena = 0
                     Call WarpUserChar(I, Libertad.Map, Libertad.X, Libertad.Y, True)
                     Call WriteConsoleMsg(I, "¡Has sido liberado!", FontTypeNames.FONTTYPE_INFO)
-                    
-                    'Call FlushBuffer(I)
                 End If
             End If
         End If

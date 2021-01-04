@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   3  'Fixed Dialog
@@ -465,7 +465,7 @@ On Error GoTo ErrHandler
     For iUserIndex = 1 To LastUser
         With UserList(iUserIndex)
             'Conexion activa? y es un usuario loggeado?
-            If Not .conn Is Nothing And .flags.UserLogged Then
+            If .ConnIDValida And .flags.UserLogged Then
                 'Actualiza el contador de inactividad
                 If .flags.Traveling = 0 Then
                     If IdleOff = False Then .Counters.IdleCount = .Counters.IdleCount + 1
@@ -485,7 +485,6 @@ On Error GoTo ErrHandler
                                 If getTradingUser(tempUsu) = iUserIndex Then
                                     Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
                                     Call FinComerciarUsu(tempUsu)
-                                    'Call FlushBuffer(tempUsu) 'flush the buffer to send the message right away
                                 End If
                             End If
                             Call FinComerciarUsu(iUserIndex)
@@ -722,9 +721,6 @@ On Error GoTo ErrHandler
             " UserLogged: " & UserList(I).flags.UserLogged)
     Next I
     
-    Call LogCriticEvent("Lastuser: " & LastUser & " NextOpenUser: " & NextOpenUser)
-
-  
   Exit Sub
   
 ErrHandler:
@@ -844,7 +840,7 @@ Call QuitarIconoSystray
 Dim LoopC As Integer
 
 For LoopC = 1 To MaxUsers
-    If Not UserList(LoopC).conn Is Nothing Then Call CloseSocket(LoopC)
+    If UserList(LoopC).ConnIDValida Then Call CloseSocket(LoopC)
 Next
 
 'Log
@@ -890,10 +886,10 @@ On Error GoTo hayerror
     For iUserIndex = 1 To LastUser
         With UserList(iUserIndex)
            'Conexion activa?
-           If Not .conn Is Nothing Then
+           If .ConnIDValida Then
                 '¿User valido?
                 
-                If .ConnIDValida And .flags.UserLogged Then
+                If .flags.UserLogged Then
                     
                     '[Alejo-18-5]
                     bEnviarStats = False

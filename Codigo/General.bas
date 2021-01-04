@@ -459,7 +459,7 @@ On Error Resume Next
     While (Running)
         DoEvents
 
-        Call AuroraIO.Poll(0)
+        Call TCP.Poll
     Wend
 
   Exit Sub
@@ -899,7 +899,6 @@ On Error Resume Next
 
     Dim LoopC As Long
     For LoopC = 1 To MaxUsers
-        Set UserList(LoopC).conn = Nothing
         UserList(LoopC).ConnIDValida = False
     Next LoopC
     
@@ -986,8 +985,7 @@ On Error Resume Next
 
     Call SecurityIp.InitIpTables(1000)
     
-    Set TCP.Listener = New cSessionListener
-    TCP.Listener.Listen "0.0.0.0", CStr(Puerto)
+    TCP.Listen "0.0.0.0", CStr(Puerto)
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
   
@@ -1524,11 +1522,10 @@ On Error Resume Next
     Dim LoopC As Long
     
     'Cierra el socket de escucha
-    Set TCP.Listener = Nothing
+    TCP.Disconnect
     
     'Inicia el socket de escucha
-    Set TCP.Listener = New cSessionListener
-    TCP.Listener.Listen "0.0.0.0", CStr(Puerto)
+    TCP.Listen "0.0.0.0", CStr(Puerto)
     
     For LoopC = 1 To MaxUsers
         Call CloseSocket(LoopC)
@@ -1537,7 +1534,6 @@ On Error Resume Next
     ReDim UserList(1 To MaxUsers) As User
     
     For LoopC = 1 To MaxUsers
-        Set UserList(LoopC).conn = Nothing
         UserList(LoopC).ConnIDValida = False
     Next LoopC
     
@@ -1625,7 +1621,6 @@ On Error GoTo ErrHandler
             Dim modifi As Long
             modifi = Porcentaje(UserList(UserIndex).Stats.MaxSta, 3)
             Call QuitarSta(UserIndex, modifi)
-            'Call FlushBuffer(UserIndex)
         End If
     End If
     

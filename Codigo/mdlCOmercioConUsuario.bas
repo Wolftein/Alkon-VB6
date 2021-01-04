@@ -88,9 +88,7 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
         UserList(Destino).flags.nCommerceSourceUser = Origen
         
     End If
-    
-    'Call FlushBuffer(Destino)
-    
+
     Exit Sub
 ErrHandler:
         Call LogError("Error en IniciarComercioConUsuario: " & Err.Description)
@@ -125,8 +123,7 @@ On Error GoTo ErrHandler
     End With
    
     Call WriteChangeUserTradeSlot(UserIndex, OfferSlot, ObjIndex, ObjAmount, CanUse)
-    'Call FlushBuffer(UserIndex)
-    
+
     Exit Sub
 
 ErrHandler:
@@ -206,8 +203,7 @@ On Error GoTo ErrHandler
         
         Call FinComerciarUsu(UserIndex)
         Call FinComerciarUsu(OtroUserIndex)
-        'Call Protocol.FlushBuffer(OtroUserIndex)
-        
+
         Exit Sub
         
     ElseIf Not HasOfferedItems(OtroUserIndex) Then
@@ -217,8 +213,7 @@ On Error GoTo ErrHandler
         
         Call FinComerciarUsu(UserIndex)
         Call FinComerciarUsu(OtroUserIndex)
-        'Call Protocol.FlushBuffer(OtroUserIndex)
-        
+
         Exit Sub
         
     End If
@@ -327,9 +322,7 @@ On Error GoTo ErrHandler
     ' End Trade
     Call FinComerciarUsu(UserIndex)
     Call FinComerciarUsu(OtroUserIndex)
-    'Call Protocol.FlushBuffer(OtroUserIndex)
-    
-  
+
   Exit Sub
   
 ErrHandler:
@@ -434,7 +427,6 @@ On Error GoTo ErrHandler
             
             If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
                 Call FinComerciarUsu(OtroUserIndex)
-                'Call Protocol.FlushBuffer(OtroUserIndex)
             End If
             
             Exit Function

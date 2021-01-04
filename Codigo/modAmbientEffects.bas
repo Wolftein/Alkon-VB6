@@ -123,11 +123,9 @@ On Error GoTo ErrHandler
     If MapInfo(UserList(UserIndex).Pos.Map).Zona <> zone_dungeon Then
         Call WriteStartLightTransition(UserIndex, transition, transition.duration)
         'Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
-        'Call FlushBuffer(UserIndex)
     Else
         Call WriteStartLightTransition(UserIndex, DefaultLight, DefaultLight.duration)
        'Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
-        'Call FlushBuffer(UserIndex)
     End If
   
   Exit Sub
@@ -164,7 +162,6 @@ On Error GoTo ErrHandler:
 
                 Call WriteStartLightTransition(I, transition, startFromTick)
                 'Call WriteConsoleMsg(I, "Cambio de luz", FONTTYPE_CONSE)
-                'Call FlushBuffer(I)
             End If
         End If
 

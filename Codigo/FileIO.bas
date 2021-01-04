@@ -417,7 +417,7 @@ On Error GoTo ErrHandler
     ReDim Hechizos(1 To NumeroHechizos) As tHechizo
     
     frmCargando.cargar.min = 0
-    frmCargando.cargar.max = NumeroHechizos
+    frmCargando.cargar.Max = NumeroHechizos
     frmCargando.cargar.value = 0
     
     'Llena la lista
@@ -635,18 +635,18 @@ On Error GoTo ErrHandler
 
 On Error Resume Next
     Dim FreeFileMap As Long
-    Dim FreeFileInf As Long
+    Dim I As Long
     Dim Y As Long
     Dim X As Long
     Dim ByFlags As Byte
     Dim LoopC As Long
-    Dim MapWriter As clsByteBuffer
-    Dim InfWriter As clsByteBuffer
+    Dim MapWriter As Network.Writer
+    Dim InfWriter As Network.Writer
     Dim IniManager As clsIniManager
     Dim NpcInvalido As Boolean
     
-    Set MapWriter = New clsByteBuffer
-    Set InfWriter = New clsByteBuffer
+    Set MapWriter = New Network.Writer
+    Set InfWriter = New Network.Writer
     Set IniManager = New clsIniManager
     
     If FileExist(MAPFILE & ".map", vbNormal) Then
@@ -656,31 +656,19 @@ On Error Resume Next
     If FileExist(MAPFILE & ".inf", vbNormal) Then
         Kill MAPFILE & ".inf"
     End If
-    
-    'Open .map file
-    FreeFileMap = FreeFile
-    Open MAPFILE & ".Map" For Binary As FreeFileMap
-    
-    Call MapWriter.initializeWriter(FreeFileMap)
-    
-    'Open .inf file
-    FreeFileInf = FreeFile
-    Open MAPFILE & ".Inf" For Binary As FreeFileInf
-    
-    Call InfWriter.initializeWriter(FreeFileInf)
-    
+
+    Dim Bytes() As Byte
+
     'map Header
-    Call MapWriter.putInteger(MapInfo(Map).MapVersion)
-        
-    Call MapWriter.putString(MiCabecera.desc, False)
-    Call MapWriter.putLong(MiCabecera.crc)
-    Call MapWriter.putLong(MiCabecera.MagicWord)
-    
-    Call MapWriter.putDouble(0)
+    Call MapWriter.WriteInt16(MapInfo(Map).MapVersion)
+    Call MapWriter.Write(StrConv(MiCabecera.desc, vbFromUnicode), Len(MiCabecera.desc))
+    Call MapWriter.WriteInt32(MiCabecera.crc)
+    Call MapWriter.WriteInt32(MiCabecera.MagicWord)
+    Call MapWriter.WriteReal64(0#)
     
     'inf Header
-    Call InfWriter.putDouble(0)
-    Call InfWriter.putInteger(0)
+    Call InfWriter.WriteReal64(0#)
+    Call InfWriter.WriteInt16(0)
     
     'Write .map file
     For Y = YMinMapSize To YMaxMapSize
@@ -694,17 +682,17 @@ On Error Resume Next
                 If .Graphic(4) Then ByFlags = ByFlags Or 8
                 If .Trigger Then ByFlags = ByFlags Or 16
                 
-                Call MapWriter.putByte(ByFlags)
+                Call MapWriter.WriteInt8(ByFlags)
                 
-                Call MapWriter.putInteger(.Graphic(1))
+                Call MapWriter.WriteInt16(.Graphic(1))
                 
                 For LoopC = 2 To 4
                     If .Graphic(LoopC) Then _
-                        Call MapWriter.putInteger(.Graphic(LoopC))
+                        Call MapWriter.WriteInt16(.Graphic(LoopC))
                 Next LoopC
                 
                 If .Trigger Then _
-                    Call MapWriter.putInteger(CInt(.Trigger))
+                    Call MapWriter.WriteInt16(CInt(.Trigger))
                 
                 '.inf file
                 ByFlags = 0
@@ -727,41 +715,43 @@ On Error Resume Next
                 
                 If .ObjInfo.ObjIndex Then ByFlags = ByFlags Or 4
                 
-                Call InfWriter.putByte(ByFlags)
+                Call InfWriter.WriteInt8(ByFlags)
                 
                 If .TileExit.Map Then
-                    Call InfWriter.putInteger(.TileExit.Map)
-                    Call InfWriter.putInteger(.TileExit.X)
-                    Call InfWriter.putInteger(.TileExit.Y)
+                    Call InfWriter.WriteInt16(.TileExit.Map)
+                    Call InfWriter.WriteInt16(.TileExit.X)
+                    Call InfWriter.WriteInt16(.TileExit.Y)
                 End If
                 
                 If .NpcIndex And Not NpcInvalido Then _
-                    Call InfWriter.putInteger(Npclist(.NpcIndex).Numero)
+                    Call InfWriter.WriteInt16(Npclist(.NpcIndex).Numero)
                 
                 If .ObjInfo.ObjIndex Then
-                    Call InfWriter.putInteger(.ObjInfo.ObjIndex)
-                    Call InfWriter.putInteger(.ObjInfo.Amount)
+                    Call InfWriter.WriteInt16(.ObjInfo.ObjIndex)
+                    Call InfWriter.WriteInt16(.ObjInfo.Amount)
                 End If
                 
                 NpcInvalido = False
             End With
         Next X
     Next Y
-    
-    Call MapWriter.saveBuffer
-    Call InfWriter.saveBuffer
-    
-    'Close .map file
+      
+    'Open .map file
+    FreeFileMap = FreeFile
+     
+    Open MAPFILE & ".Map" For Binary As FreeFileMap
+        Call MapWriter.GetData(Bytes)
+        Put FreeFileMap, , Bytes
     Close FreeFileMap
-
-    'Close .inf file
-    Close FreeFileInf
+        
+    Open MAPFILE & ".inf" For Binary As FreeFileMap
+        Call InfWriter.GetData(Bytes)
+        Put FreeFileMap, , Bytes
+    Close FreeFileMap
     
     Set MapWriter = Nothing
     Set InfWriter = Nothing
-    
-    Dim I As Byte
-    
+ 
     With MapInfo(Map)
         'write .dat file
         Call IniManager.ChangeValue("Mapa" & Map, "Name", .Name)
@@ -782,7 +772,7 @@ On Error Resume Next
         Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainZoneByteToString(.Terreno))
         Call IniManager.ChangeValue("Mapa" & Map, "Zona", TerrainZoneByteToString(.Zona))
         Call IniManager.ChangeValue("Mapa" & Map, "Restringir", RestrictByteToString(.Restringir))
-        Call IniManager.ChangeValue("Mapa" & Map, "BackUp", str(.BackUp))
+        Call IniManager.ChangeValue("Mapa" & Map, "BackUp", .BackUp)
     
         If .Pk Then
             Call IniManager.ChangeValue("Mapa" & Map, "Pk", "1")
@@ -801,7 +791,7 @@ On Error Resume Next
     End With
     
     Set IniManager = Nothing
-  
+    
   Exit Sub
   
 ErrHandler:
@@ -1153,7 +1143,7 @@ On Error GoTo ErrHandler
     NumObjDatas = Val(Leer.GetValue("INIT", "NumObjs"))
     
     frmCargando.cargar.min = 0
-    frmCargando.cargar.max = NumObjDatas
+    frmCargando.cargar.Max = NumObjDatas
     frmCargando.cargar.value = 0
     
     
@@ -2017,7 +2007,7 @@ Sub CargarBackUp()
         Call InitAreas
         
         frmCargando.cargar.min = 0
-        frmCargando.cargar.max = NumMaps
+        frmCargando.cargar.Max = NumMaps
         frmCargando.cargar.value = 0
         
         MapPath = ServerConfiguration.ResourcesPaths.Maps
@@ -2068,7 +2058,7 @@ Sub LoadMapData()
         Call InitAreas
         
         frmCargando.cargar.min = 0
-        frmCargando.cargar.max = NumMaps
+        frmCargando.cargar.Max = NumMaps
         frmCargando.cargar.value = 0
         
         MapPath = ServerConfiguration.ResourcesPaths.Maps
@@ -2103,97 +2093,95 @@ Public Sub CargarMapa(ByVal Map As Long, ByRef MAPFl As String)
 
 On Error GoTo errh
     Dim hFile As Integer
+
     Dim X As Long
     Dim Y As Long
     Dim ByFlags As Byte
     Dim npcfile As String
     Dim Leer As clsIniManager
-    Dim MapReader As clsByteBuffer
-    Dim InfReader As clsByteBuffer
-    Dim Buff() As Byte
-    
     Dim I As Long
+    Dim MapReader As Network.Reader
+    Dim InfReader As Network.Reader
+    Dim Buff1() As Byte
+    Dim Buff2() As Byte
+
     Dim PosType As Byte 'Si la posicion es de tierra (0) o agua (1).
-    
     ReDim MapInfo(Map).NpcSpawnPos(0).Pos(0)
     ReDim MapInfo(Map).NpcSpawnPos(1).Pos(0)
-    
-    Set MapReader = New clsByteBuffer
-    Set InfReader = New clsByteBuffer
-    Set Leer = New clsIniManager
-    
-    npcfile = DatPath & "NPCs.dat"
     
     hFile = FreeFile
 
     Open MAPFl & ".map" For Binary As #hFile
         Seek hFile, 1
 
-        ReDim Buff(LOF(hFile) - 1) As Byte
+        ReDim Buff1(LOF(hFile) - 1) As Byte
     
-        Get #hFile, , Buff
+        Get #hFile, , Buff1
     Close hFile
     
-    Call MapReader.initializeReader(Buff)
-
-    'inf
     Open MAPFl & ".inf" For Binary As #hFile
         Seek hFile, 1
 
-        ReDim Buff(LOF(hFile) - 1) As Byte
+        ReDim Buff2(LOF(hFile) - 1) As Byte
     
-        Get #hFile, , Buff
+        Get #hFile, , Buff2
     Close hFile
-    
-    Call InfReader.initializeReader(Buff)
-    
+      
     'map Header
-    MapInfo(Map).MapVersion = MapReader.getInteger
+    Set MapReader = New Network.Reader
+    Call MapReader.SetData(Buff1)
     
-    MiCabecera.desc = MapReader.getString(Len(MiCabecera.desc))
-    MiCabecera.crc = MapReader.getLong
-    MiCabecera.MagicWord = MapReader.getLong
+    Set InfReader = New Network.Reader
+    Call InfReader.SetData(Buff2)
     
-    Call MapReader.getDouble
+    MapInfo(Map).MapVersion = MapReader.ReadInt16
+    
+    Dim Header(0 To 254) As Byte
+    Call MapReader.Read(Header(0), 255)
+
+    MiCabecera.desc = StrConv(Header, vbUnicode)
+    MiCabecera.crc = MapReader.ReadInt32()
+    MiCabecera.MagicWord = MapReader.ReadInt32()
+
+    Call MapReader.Skip(8) ' Double
 
     'inf Header
-    Call InfReader.getDouble
-    Call InfReader.getInteger
+    Call InfReader.Skip(10) ' Double + Int
 
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
             With MapData(Map, X, Y)
                 '.map file
-                ByFlags = MapReader.getByte
+                ByFlags = MapReader.ReadInt8
 
                 If ByFlags And 1 Then .Blocked = 1
 
-                .Graphic(1) = MapReader.getInteger
+                .Graphic(1) = MapReader.ReadInt16
 
                 'Layer 2 used?
-                If ByFlags And 2 Then .Graphic(2) = MapReader.getInteger
+                If ByFlags And 2 Then .Graphic(2) = MapReader.ReadInt16
 
                 'Layer 3 used?
-                If ByFlags And 4 Then .Graphic(3) = MapReader.getInteger
+                If ByFlags And 4 Then .Graphic(3) = MapReader.ReadInt16
 
                 'Layer 4 used?
-                If ByFlags And 8 Then .Graphic(4) = MapReader.getInteger
+                If ByFlags And 8 Then .Graphic(4) = MapReader.ReadInt16
 
                 'Trigger used?
-                If ByFlags And 16 Then .Trigger = MapReader.getInteger
+                If ByFlags And 16 Then .Trigger = MapReader.ReadInt16
 
                 '.inf file
-                ByFlags = InfReader.getByte
+                ByFlags = InfReader.ReadInt8
 
                 If ByFlags And 1 Then
-                    .TileExit.Map = InfReader.getInteger
-                    .TileExit.X = InfReader.getInteger
-                    .TileExit.Y = InfReader.getInteger
+                    .TileExit.Map = InfReader.ReadInt16
+                    .TileExit.X = InfReader.ReadInt16
+                    .TileExit.Y = InfReader.ReadInt16
                 End If
 
                 If ByFlags And 2 Then
                     'Get and make NPC
-                     .NpcIndex = InfReader.getInteger
+                     .NpcIndex = InfReader.ReadInt16
 
                     If .NpcIndex > 0 Then
                         .NpcIndex = OpenNPC(.NpcIndex, True, Map)
@@ -2212,8 +2200,8 @@ On Error GoTo errh
 
                 If ByFlags And 4 Then
                     'Get and make Object
-                    .ObjInfo.ObjIndex = InfReader.getInteger
-                    .ObjInfo.Amount = InfReader.getInteger
+                    .ObjInfo.ObjIndex = InfReader.ReadInt16
+                    .ObjInfo.Amount = InfReader.ReadInt16
                     
                     'If the obj is a tree, set the max resource qty's and save it in the resource list
                     If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
@@ -2237,7 +2225,8 @@ On Error GoTo errh
             End With
         Next X
     Next Y
-    
+
+    Set Leer = New clsIniManager
     Call Leer.Initialize(MAPFl & ".dat")
 
     With MapInfo(Map)
@@ -2288,21 +2277,11 @@ On Error GoTo errh
     
     ' If there are any Extractable Resource in the map, the we generate the empty slots needed for respawn
     Call GenerateEmptyResources(Map)
-    
-        
-    Set MapReader = Nothing
-    Set InfReader = Nothing
-    Set Leer = Nothing
-    
-    Erase Buff
 Exit Sub
 
 errh:
     Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description)
 
-    Set MapReader = Nothing
-    Set InfReader = Nothing
-    Set Leer = Nothing
 End Sub
 
 

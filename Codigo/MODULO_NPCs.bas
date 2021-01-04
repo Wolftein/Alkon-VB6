@@ -941,7 +941,6 @@ On Error GoTo ErrHandler
             Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
                                       .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), NpcData(Npclist(NpcIndex).Numero).flags.TierraInvalida = 1, Npclist(NpcIndex).Numero)
         End With
-        'Call FlushBuffer(sndIndex)
     Else
         Call AgregarNpc(NpcIndex)
     End If

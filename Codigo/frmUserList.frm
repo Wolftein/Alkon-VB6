@@ -201,7 +201,7 @@ On Error GoTo ErrHandler
   
 
 For LoopC = 1 To MaxUsers
-    If Not UserList(LoopC).Conn Is Nothing And Not UserList(LoopC).flags.UserLogged Then
+    If UserList(LoopC).ConnIDValida And Not UserList(LoopC).flags.UserLogged Then
         Call CloseSocket(LoopC)
     End If
 Next LoopC

@@ -86,8 +86,8 @@ On Error Resume Next
     
     Select Case sndRoute
         Case SendTarget.ToUser
-            If Not UserList(sndIndex).conn Is Nothing Then
-                Call UserList(sndIndex).conn.Send(Protocol.Writer)
+            If UserList(sndIndex).ConnIDValida Then
+                TCP.Send sndIndex
             End If
             
         Case SendTarget.ToPCArea
@@ -95,15 +95,15 @@ On Error Resume Next
             
         Case SendTarget.ToAdmins
             For LoopC = 1 To LastUser
-                If Not UserList(LoopC).conn Is Nothing Then
+                If UserList(LoopC).ConnIDValida Then
                     If UserList(LoopC).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
                         ' Denounces can be desactivated
                         If IsDenounce Then
                             If UserList(LoopC).flags.SendDenounces Then
-                                Call UserList(LoopC).conn.Send(Protocol.Writer)
+                                TCP.Send LoopC
                             End If
                         Else
-                            Call UserList(LoopC).conn.Send(Protocol.Writer)
+                            TCP.Send LoopC
                         End If
                    End If
                 End If
@@ -111,9 +111,9 @@ On Error Resume Next
 
         Case SendTarget.ToAll
             For LoopC = 1 To LastUser
-                If Not UserList(LoopC).conn Is Nothing Then
+                If UserList(LoopC).ConnIDValida Then
                     If UserList(LoopC).flags.UserLogged Then 'Esta logeado como usuario?
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
@@ -121,9 +121,9 @@ On Error Resume Next
         
         Case SendTarget.ToAllButIndex
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) And (LoopC <> sndIndex) Then
+                If (UserList(LoopC).ConnIDValida) And (LoopC <> sndIndex) Then
                     If UserList(LoopC).flags.UserLogged Then 'Esta logeado como usuario?
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
@@ -163,108 +163,108 @@ On Error Resume Next
 
         Case SendTarget.ToConsejo
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.RoyalCouncil Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
 
         Case SendTarget.ToConsejoCaos
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.ChaosCouncil Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
 
         Case SendTarget.ToRolesMasters
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
 
         Case SendTarget.ToCiudadanos
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If Not criminal(LoopC) Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
 
         Case SendTarget.ToCriminales
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If criminal(LoopC) Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
 
         Case SendTarget.ToReal
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.ArmadaReal = 1 Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
         
         Case SendTarget.ToCaos
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.FuerzasCaos = 1 Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
 
         Case SendTarget.ToCiudadanosYRMs
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If Not criminal(LoopC) Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
         
         Case SendTarget.ToCriminalesYRMs
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If criminal(LoopC) Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
 
         Case SendTarget.ToRealYRMs
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.ArmadaReal = 1 Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
 
         Case SendTarget.ToCaosYRMs
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.FuerzasCaos = 1 Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
  
         Case SendTarget.ToHigherAdmins
             For LoopC = 1 To LastUser
-                If Not UserList(LoopC).conn Is Nothing Then
+                If UserList(LoopC).ConnIDValida Then
                     If UserList(LoopC).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                    End If
                 End If
             Next LoopC
@@ -281,10 +281,10 @@ On Error Resume Next
         Case SendTarget.ToAdminsButCounselorsAndRms
             For LoopC = 1 To LastUser
                 With UserList(LoopC)
-                    If Not .conn Is Nothing Then
+                    If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                Call UserList(LoopC).conn.Send(Protocol.Writer)
+                                TCP.Send LoopC
                             End If
                        End If
                     End If
@@ -294,10 +294,10 @@ On Error Resume Next
         Case SendTarget.ToHigherAdminsButRMs
             For LoopC = 1 To LastUser
                 With UserList(LoopC)
-                    If Not .conn Is Nothing Then
+                    If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                Call UserList(LoopC).conn.Send(Protocol.Writer)
+                                TCP.Send LoopC
                             End If
                        End If
                     End If
@@ -307,10 +307,10 @@ On Error Resume Next
         Case SendTarget.ToAdminsButCounselors
             For LoopC = 1 To LastUser
                 With UserList(LoopC)
-                    If Not .conn Is Nothing Then
+                    If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Or _
                             ((.flags.Privilegios And (PlayerType.RoleMaster)) <> 0 And (.flags.Privilegios And (PlayerType.Consejero)) <> 0) Then
-                            Call UserList(LoopC).conn.Send(Protocol.Writer)
+                            TCP.Send LoopC
                        End If
                     End If
                 End With
@@ -318,9 +318,9 @@ On Error Resume Next
   
         Case SendTarget.ToRMsAndHigherAdmins
             For LoopC = 1 To LastUser
-                If (Not UserList(LoopC).conn Is Nothing) Then
+                If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And (PlayerType.RoleMaster Or PlayerType.Admin Or PlayerType.Dios) Then
-                        Call UserList(LoopC).conn.Send(Protocol.Writer)
+                        TCP.Send LoopC
                     End If
                 End If
             Next LoopC
@@ -328,10 +328,10 @@ On Error Resume Next
         Case SendTarget.ToAdminsButRMs
             For LoopC = 1 To LastUser
                 With UserList(LoopC)
-                    If Not .conn Is Nothing Then
+                    If .ConnIDValida Then
                         If UserList(LoopC).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                Call UserList(LoopC).conn.Send(Protocol.Writer)
+                                TCP.Send LoopC
                             End If
                        End If
                     End If
@@ -341,9 +341,9 @@ On Error Resume Next
         Case SendTarget.ToDuelo
             If sndIndex > 0 Then
                 For LoopC = 1 To LastUser
-                    If (Not UserList(LoopC).conn Is Nothing) Then
+                    If (UserList(LoopC).ConnIDValida) Then
                         If UserList(LoopC).flags.DueloIndex = sndIndex Then
-                            Call UserList(LoopC).conn.Send(Protocol.Writer)
+                            TCP.Send LoopC
                         End If
                     End If
                 Next LoopC
@@ -386,7 +386,7 @@ On Error GoTo ErrHandler
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida Then
-                    Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                    TCP.Send tempIndex
                 End If
             End If
         End If
@@ -429,7 +429,7 @@ On Error GoTo ErrHandler
             If TempInt Then
                 If tempIndex <> UserIndex Then
                     If UserList(tempIndex).ConnIDValida Then
-                        Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                        TCP.Send tempIndex
                     End If
                 End If
             End If
@@ -470,7 +470,7 @@ On Error GoTo ErrHandler
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 'Dead and admins read
                 If UserList(tempIndex).ConnIDValida = True And (UserList(tempIndex).flags.Muerto = 1 Or (UserList(tempIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)) <> 0) Then
-                    Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                    TCP.Send tempIndex
                 End If
             End If
         End If
@@ -511,7 +511,7 @@ On Error GoTo ErrHandler
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida And (UserList(tempIndex).GuildIndex = UserList(UserIndex).GuildIndex Or ((UserList(tempIndex).flags.Privilegios And PlayerType.Dios) And (UserList(tempIndex).flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
-                    Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                    TCP.Send tempIndex
                 End If
             End If
         End If
@@ -552,7 +552,7 @@ On Error GoTo ErrHandler
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida And UserList(tempIndex).PartyIndex = UserList(UserIndex).PartyIndex Then
-                    Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                    TCP.Send tempIndex
                 End If
             End If
         End If
@@ -592,7 +592,7 @@ On Error GoTo ErrHandler
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then _
-                        Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                        TCP.Send tempIndex
                 End If
             End If
         End If
@@ -634,7 +634,7 @@ On Error GoTo ErrHandler
             TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
-                    Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                    TCP.Send tempIndex
                 End If
             End If
         End If
@@ -677,7 +677,7 @@ On Error GoTo ErrHandler
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
-                        Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                        TCP.Send tempIndex
                     End If
                 End If
             End If
@@ -715,7 +715,7 @@ On Error GoTo ErrHandler
             TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
-                    Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                    TCP.Send tempIndex
                 End If
             End If
         End If
@@ -756,7 +756,7 @@ On Error GoTo ErrHandler
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then
-                        Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                        TCP.Send tempIndex
                     End If
                 End If
             End If
@@ -789,7 +789,7 @@ On Error GoTo ErrHandler
         tempIndex = ConnGroups(Map).UserEntrys(LoopC)
         
         If UserList(tempIndex).ConnIDValida Then
-            Call UserList(tempIndex).conn.Send(Protocol.Writer)
+            TCP.Send tempIndex
         End If
     Next LoopC
   
@@ -820,7 +820,7 @@ On Error GoTo ErrHandler
         tempIndex = ConnGroups(Map).UserEntrys(LoopC)
         
         If tempIndex <> UserIndex And UserList(tempIndex).ConnIDValida Then
-            Call UserList(tempIndex).conn.Send(Protocol.Writer)
+            TCP.Send tempIndex
         End If
     Next LoopC
   
@@ -863,7 +863,7 @@ On Error GoTo ErrHandler
                         ' Exclusivo para dioses, admins y gms
                         If (.flags.Privilegios And Not PlayerType.User And Not PlayerType.Consejero _
                             And Not PlayerType.RoleMaster) = .flags.Privilegios Then
-                            Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                            TCP.Send tempIndex
                         End If
                     End If
                 End If
@@ -905,7 +905,7 @@ On Error GoTo ErrHandler
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And PlayerType.User Then
-                        Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                        TCP.Send tempIndex
                     End If
                 End If
             End If
@@ -946,7 +946,7 @@ On Error GoTo ErrHandler
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
-                        Call UserList(tempIndex).conn.Send(Protocol.Writer)
+                        TCP.Send tempIndex
                     End If
                 End If
             End If

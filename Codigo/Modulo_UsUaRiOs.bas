@@ -85,10 +85,7 @@ On Error GoTo ErrHandler
         'Lo mata
         Call WriteMultiMessage(AttackerIndex, eMessages.HaveKilledUser, VictimIndex, VictimELV)
         Call WriteMultiMessage(VictimIndex, eMessages.UserKill, AttackerIndex)
-        
-        'Call FlushBuffer(AttackerIndex)
-        'Call FlushBuffer(VictimIndex)
-        
+
         'Log
         Call LogAsesinato(.Name & " asesino a " & UserList(VictimIndex).Name)
     End With
@@ -1037,30 +1034,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NextOpenCharIndex de Modulo_UsUaRiOs.bas")
 End Function
 
-Function NextOpenUser() As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim LoopC As Long
-    
-    For LoopC = 1 To MaxUsers + 1
-        If LoopC > MaxUsers Then Exit For
-        If (UserList(LoopC).conn Is Nothing And UserList(LoopC).flags.UserLogged = False) Then Exit For
-    Next LoopC
-    
-    NextOpenUser = LoopC
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NextOpenUser de Modulo_UsUaRiOs.bas")
-End Function
-
 Public Sub FreeSlot(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Torres Patricio (Pato)
@@ -1071,7 +1044,7 @@ On Error GoTo ErrHandler
 
 If UserIndex = LastUser Then
     Do While (LastUser > 0)
-        If (Not UserList(LastUser).conn Is Nothing) Then Exit Do
+        If (UserList(LastUser).ConnIDValida) Then Exit Do
         LastUser = LastUser - 1
     Loop
 End If
@@ -2243,7 +2216,7 @@ On Error GoTo ErrHandler
         Call CheckTriggerActivation(UserIndex, 0, Map, X, Y, False)
         
         'Force a flush, so user index is in there before it's destroyed for teleporting
-        'Call FlushBuffer(UserIndex)
+        
         
         'Seguis invisible al pasar de mapa, excepto si es mapa de desafio
         If (.flags.invisible = 1 Or .flags.Oculto = 1) And (Not .flags.AdminInvisible = 1) Then
