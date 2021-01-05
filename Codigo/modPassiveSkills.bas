@@ -1,4 +1,11 @@
 Attribute VB_Name = "modPassiveSkills"
+Private Const REGENERATION_SKILL As Byte = 20
+Private Const PARALYSIS_IMMUNITY_SKILL As Byte = 40
+Private Const INDOMITABLE_WILL_SKILL As Byte = 60
+Private Const VITAL_RESTORATION_SKILL As Byte = 80
+Private Const BERSERK_SKILL As Byte = 100
+
+
 Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
 '************************************************************************
 'Author: Lucas Figelj(Luke)
@@ -97,11 +104,6 @@ On Error GoTo ErrHandler
         Select Case Passive
             ' Berserker Conditions
             Case ePassiveSpells.Berserk
-                If .clase <> Warrior Then
-                    PassiveConditionMet = False
-                    Exit Function
-                End If
-
                 If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
                     If .Invent.WeaponEqpSlot = 0 Then
                         PassiveConditionMet = True
@@ -111,47 +113,9 @@ On Error GoTo ErrHandler
                 Else
                     PassiveConditionMet = False
                 End If
-            ' Protection Conditions
-            Case ePassiveSpells.ParalysisImmunity
-                If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
-                    PassiveConditionMet = False
-                    Exit Function
-                End If
                 
-                If Not CheckPassiveAssigned(TargetIndex, ParalysisImmunity) Then
-                    PassiveConditionMet = False
-                    Exit Function
-                End If
-                
-                PassiveConditionMet = HasMaxAttributes(TargetIndex)
-                
-                Exit Function
-            ' IndomitableWill Conditions
-            Case ePassiveSpells.IndomitableWill
-                If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
-                    PassiveConditionMet = False
-                    Exit Function
-                End If
-                
-                If Not CheckPassiveAssigned(TargetIndex, IndomitableWill) Then
-                    PassiveConditionMet = False
-                    Exit Function
-                End If
-               
-                PassiveConditionMet = HasMaxAttributes(TargetIndex)
-        
-                Exit Function
-            Case ePassiveSpells.Regeneration
-                If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
-                    PassiveConditionMet = False
-                    Exit Function
-                End If
-                
-            Case ePassiveSpells.VitalRestoration
-                If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
-                    PassiveConditionMet = False
-                    Exit Function
-                End If
+            Case Else
+                PassiveConditionMet = CheckPassiveAssigned(TargetIndex, Passive) And HasMaxAttributes(TargetIndex)
             
         End Select
     
@@ -376,19 +340,19 @@ On Error GoTo ErrHandler
     Dim skillAmount As Integer
     skillAmount = GetSkills(UserIndex, skill)
  
-    If skillAmount >= 100 Then
+    If skillAmount >= BERSERK_SKILL Then
         Call LearnPassive(UserIndex, ePassiveSpells.Berserk)
     End If
-    If skillAmount >= 80 Then
+    If skillAmount >= VITAL_RESTORATION_SKILL Then
         Call LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
     End If
-    If skillAmount >= 60 Then
+    If skillAmount >= INDOMITABLE_WILL_SKILL Then
         Call LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)
     End If
-    If skillAmount >= 40 Then
+    If skillAmount >= PARALYSIS_IMMUNITY_SKILL Then
         Call LearnPassive(UserIndex, ePassiveSpells.ParalysisImmunity)
     End If
-    If skillAmount >= 20 Then
+    If skillAmount >= REGENERATION_SKILL Then
         Call LearnPassive(UserIndex, ePassiveSpells.Regeneration)
     End If
 
@@ -437,7 +401,7 @@ On Error GoTo ErrHandler
             Case ePassiveSpells.Berserk
                 CanLearnPassive = .clase = eClass.Warrior
             Case Else
-                CanLearnPassive = .clase = eClass.Warrior Or .clase = eClass.Thief Or .clase = eClass.Worker
+                CanLearnPassive = .clase = eClass.Warrior Or .clase = eClass.Hunter Or .clase = eClass.Thief Or .clase = eClass.Worker
         End Select
     End With
   
