@@ -229,11 +229,11 @@ On Error GoTo ErrHandler
     ReDim Preserve data(Len(str) - 1) As Byte
 
     data = StrConv(str, vbFromUnicode)
-    
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
     Call Security.DataSent(Slot, data)
 #End If
-    
+
     length = UBound(data) + 1 'No hago con len(str) porque tengo las esperanzas de cambiar el parametro string por un array de bytes
     
     If UserList(Slot).ConnID <> -1 And UserList(Slot).ConnIDValida Then
@@ -241,11 +241,11 @@ On Error GoTo ErrHandler
         If ret < 0 Then
             ret = Err.LastDllError
             If ret = WSAEWOULDBLOCK Then
-                
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
                 Call Security.DataStored(Slot)
 #End If
-                
+
                 ' WSAEWOULDBLOCK, put the data again in the outgoingData Buffer
                 Call UserList(Slot).outgoingData.WriteASCIIStringFixed(str)
             End If
@@ -257,12 +257,12 @@ On Error GoTo ErrHandler
             data = StrConv(str, vbFromUnicode)
             
             Call CopyMemory(Buff(0), data(0), ret)
-            
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
             Call Security.DataStored(Slot)
             Call Security.DataSent(Slot, Buff())
 #End If
-            
+
             ReDim Buff((length - ret) - 1) As Byte
             
             Call CopyMemory(Buff(0), data(ret), length - ret)
@@ -361,11 +361,11 @@ On Error GoTo ErrHandler
         ReDim Preserve data(Len(str) - 1) As Byte
         
         data = StrConv(str, vbFromUnicode)
-        
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
         Call Security.DataSent(Security.NO_SLOT, data)
 #End If
-        
+
         Call send(ByVal NuevoSock, data(0), ByVal UBound(data()) + 1, ByVal 0)
         Call WSApiCloseSocket(NuevoSock, 0)
         Exit Sub
@@ -396,11 +396,11 @@ On Error GoTo ErrHandler
     Call UserList(NewIndex).outgoingData.ReadASCIIStringFixed(UserList(NewIndex).outgoingData.length)
     
     If NewIndex <= MaxUsers Then
-        
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
         Call Security.NewConnection(NewIndex)
 #End If
-        
+
         UserList(NewIndex).ip = GetAscIP(sa.sin_addr)
         'Busca si esta banneada la ip
         For I = 1 To BanIps.Count
@@ -428,11 +428,11 @@ On Error GoTo ErrHandler
         ReDim Preserve data(Len(str) - 1) As Byte
         
         data = StrConv(str, vbFromUnicode)
-        
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
         Call Security.DataSent(Security.NO_SLOT, data)
 #End If
-        
+
         Call send(ByVal NuevoSock, data(0), ByVal UBound(data()) + 1, ByVal 0)
         Call WSApiCloseSocket(NuevoSock, 0)
     End If
@@ -447,11 +447,11 @@ Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
 On Error GoTo ErrHandler
   
     With UserList(Slot)
-        
-    #If SeguridadAlkon Then
+
+#If EnableSecurity Then
         Call Security.DataReceived(Slot, Datos)
-    #End If
-        
+#End If
+
         Call .incomingData.WriteBlock(Datos)
         
         If .ConnID <> -1 Then
@@ -511,11 +511,11 @@ End Sub
 Public Sub EventoSockClose(ByVal Slot As Integer)
     'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
 On Error GoTo ErrHandler
-    
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
     Call Security.UserDisconnected(Slot)
 #End If
-    
+
     If UserList(Slot).flags.UserLogged Then
         Call CloseSocketSL(Slot)
         Call Cerrar_Usuario(Slot)

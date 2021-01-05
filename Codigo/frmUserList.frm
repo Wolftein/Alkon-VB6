@@ -154,7 +154,7 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Private Sub cmdSendCRCCheck_Click()
-#If SeguridadAlkon Then
+#If EnableSecurity Then
 On Error GoTo ErrHandler
   
     If List1.ListIndex <> -1 Then
@@ -163,8 +163,8 @@ On Error GoTo ErrHandler
         Call SecurityCheckToUser(UserIndex)
     End If
 #End If
-  
-  Exit Sub
+
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSendCRCCheck_Click de frmUserList.frm")

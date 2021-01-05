@@ -99,13 +99,13 @@ Function VersionOK(ByVal Ver As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     VersionOK = (Ver = ULTIMAVERSION)
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function VersionOK de Admin.bas")
 End Function
 
@@ -115,7 +115,7 @@ Sub ReSpawnOrigPosNpcs()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
 On Error Resume Next
@@ -144,7 +144,7 @@ On Error Resume Next
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReSpawnOrigPosNpcs de Admin.bas")
 End Sub
 
@@ -154,7 +154,7 @@ Sub WorldSave()
 'Last Modification: 12/10/2014
 '12/10/2014: D'Artagnan - Create backup folder.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
 On Error Resume Next
@@ -168,7 +168,7 @@ On Error Resume Next
         Call MkDir(ServerConfiguration.ResourcesPaths.WorldBackup)
     End If
     
-    #If SeguridadAlkon Then
+    #If EnableSecurity Then
         Encriptacion.StringValidacion = Encriptacion.ArmarStringValidacion
     #End If
     
@@ -216,7 +216,7 @@ On Error Resume Next
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WorldSave de Admin.bas")
 End Sub
 
@@ -226,7 +226,7 @@ Public Sub PurgarPenas()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     Dim I As Long
@@ -247,7 +247,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PurgarPenas de Admin.bas")
 End Sub
 
@@ -258,7 +258,7 @@ Public Sub Encarcelar(ByVal UserIndex As Integer, ByVal Minutos As Long, Optiona
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     UserList(UserIndex).Counters.Pena = Minutos
@@ -277,7 +277,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Encarcelar de Admin.bas")
 End Sub
 
@@ -287,7 +287,7 @@ Public Sub EncarcelarUserOffline(ByVal userID As Long, ByVal Minutos As Long, Op
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     'UserList(UserIndex).Counters.Pena = Minutos
@@ -306,7 +306,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EncarcelarUserOffline de Admin.bas")
 End Sub
 
@@ -318,7 +318,7 @@ Public Sub BorrarUsuario(ByVal UserName As String)
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
 On Error Resume Next
@@ -328,7 +328,7 @@ On Error Resume Next
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BorrarUsuario de Admin.bas")
 End Sub
 
@@ -338,7 +338,7 @@ Public Function BANCheck(ByVal Name As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     BANCheck = (Val(GetVar(App.Path & "\charfile\" & Name & ".chr", "FLAGS", "Ban")) = 1)
@@ -346,7 +346,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BANCheck de Admin.bas")
 End Function
 
@@ -356,7 +356,7 @@ Public Function PersonajeExiste(ByVal Name As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
   PersonajeExiste = GetUserID(Name) <> 0
@@ -365,7 +365,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PersonajeExiste de Admin.bas")
 End Function
 
@@ -376,7 +376,7 @@ Public Function UnBan(ByRef Name As String, ByRef sUnbanerName As String) As Boo
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     'Unban the character
     Dim userID As Long
@@ -390,7 +390,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UnBan de Admin.bas")
 End Function
 
@@ -400,8 +400,7 @@ Public Function MD5ok(ByVal md5formateado As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
+On Error GoTo Errhandler
 
     Dim I As Integer
     
@@ -420,7 +419,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MD5ok de Admin.bas")
 End Function
 
@@ -430,8 +429,7 @@ Public Sub MD5sCarga()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
+On Error GoTo Errhandler
 
     Dim LoopC As Integer
     
@@ -448,7 +446,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MD5sCarga de Admin.bas")
 End Sub
 
@@ -458,8 +456,7 @@ Public Sub BanIpAgrega(ByVal ip As String)
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
+On Error GoTo Errhandler
 
     BanIps.Add ip
     
@@ -467,7 +464,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BanIpAgrega de Admin.bas")
 End Sub
 
@@ -477,8 +474,7 @@ Public Function BanIpBuscar(ByVal ip As String) As Long
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
+On Error GoTo Errhandler
 
     Dim Dale As Boolean
     Dim LoopC As Long
@@ -498,7 +494,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BanIpBuscar de Admin.bas")
 End Function
 
@@ -508,8 +504,7 @@ Public Function BanIpQuita(ByVal ip As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
-  
+On Error GoTo Errhandler
 
 On Error Resume Next
 
@@ -527,7 +522,7 @@ On Error Resume Next
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BanIpQuita de Admin.bas")
 End Function
 
@@ -537,7 +532,7 @@ Public Sub BanIpGuardar()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     Dim ArchivoBanIp As String
@@ -558,7 +553,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BanIpGuardar de Admin.bas")
 End Sub
 
@@ -568,7 +563,7 @@ Public Sub BanIpCargar()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     Dim ArchN As Long
@@ -592,7 +587,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BanIpCargar de Admin.bas")
 End Sub
 
@@ -602,7 +597,7 @@ Public Sub ActualizaEstadisticasWeb()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     Static Andando As Boolean
@@ -625,7 +620,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActualizaEstadisticasWeb de Admin.bas")
 End Sub
 
@@ -635,7 +630,7 @@ Public Function UserDarPrivilegioLevel(ByVal Name As String) As PlayerType
 'Last Modification: 03/02/07
 'Last Modified By: Juan Martín Sotuyo Dodero (Maraxus)
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     If EsAdmin(Name) Then
@@ -652,7 +647,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserDarPrivilegioLevel de Admin.bas")
 End Function
 
@@ -663,7 +658,7 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
 '22/05/2010: Ya no se peude banear admins de mayor rango si estan online.
 '03/01/2015: Nightw - Hice algo de limpieza en el código y arreglé el bug que no guardaba las penas si el user estaba online
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     Dim bannedUserIndex As Integer
@@ -755,7 +750,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BanCharacter de Admin.bas")
 End Sub
 

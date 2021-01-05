@@ -64,7 +64,7 @@ Public PreviousLightTransition As tLightTransition
 Public CurrentLightTransition As tLightTransition
 Public DefaultLight As tLightTransition
 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
 Public aDos As clsAntiDoS
 #End If
 
@@ -1829,7 +1829,7 @@ Public Type UserFlags
     nCommerceSourceUser As Integer
     LastTamedPet As Integer
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     SecurityFlags As tSecurityFlags
 #End If
     ActiveTraps() As WorldPos
@@ -1886,7 +1886,7 @@ Public Type UserCounters
     
     goHome As Long
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     SecurityCounters As tSecurityCounters
 #End If
 End Type
@@ -2027,7 +2027,7 @@ Public Type User
     
     Faccion As tFacciones
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Security As SecurityData
 #End If
 

@@ -54,7 +54,7 @@ End Enum
 Public Writer  As Network.Writer
 Public Reader  As Network.Reader
 
-#If SeguridadAlkon = 0 Then
+#If EnableSecurity = 0 Then
 Private Enum ServerPacketID
     logged                  ' LOGGED
     RemoveDialogs           ' QTDL
@@ -475,13 +475,13 @@ Public Sub InitAuxiliarBuffer()
 'Last Modification: 15/03/2011
 'Initializaes Auxiliar Buffer
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Set Writer = New Network.Writer
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitAuxiliarBuffer de Protocol.bas")
 End Sub
 
@@ -496,7 +496,7 @@ Public Function HandleIncomingData(ByVal UserIndex As Integer) As Integer
 'Last Modification: 01/09/07
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 On Error Resume Next
 
@@ -1043,7 +1043,7 @@ On Error Resume Next
         Case ClientPacketID.MasteryAssign
             Call HandleMasteryAssign(UserIndex)
             
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Case Else
             Call HandleIncomingDataEx(UserIndex)
 #Else
@@ -1072,7 +1072,7 @@ On Error Resume Next
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HandleIncomingData de Protocol.bas")
 End Function
 
@@ -1143,7 +1143,7 @@ Private Sub HandleGMCommands(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 Dim Command As Long
 
@@ -1642,7 +1642,7 @@ Exit Sub
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGMCommands de Protocol.bas")
 End Sub
 
@@ -1657,7 +1657,7 @@ Private Sub HandleHome(ByVal UserIndex As Integer)
 'Last Modification: 05/06/10
 'Pato - 05/06/10: Add the Ucase$ to prevent problems.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 With UserList(UserIndex)
 
@@ -1687,7 +1687,7 @@ End With
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHome de Protocol.bas")
 End Sub
 
@@ -1703,7 +1703,7 @@ Private Sub HandleLoginExistingChar(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim UserName As String
     Dim uName As String
@@ -1737,23 +1737,22 @@ On Error GoTo ErrHandler
         End If
         
         Dim bConFailed As Boolean
-     
-    #If SeguridadTesteo Then
+
+#If SeguridadTesteo Then
         If Not PermiteIngresarUser(UserIndex, Reader.ReadString8()) Then
             Call WriteErrorMsg(UserIndex, "No estas autorizado para ingresar!")
         Else
-        
-    #ElseIf SeguridadAlkon Then
+#ElseIf EnableSecurity Then
         If Not MD5ok(Reader.ReadString8()) Then
             Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
         Else
-    #End If
-            If Not VersionOK(version) Then
+#End If
+        If Not VersionOK(version) Then
                 Call WriteErrorMsg(UserIndex, "Esta versión del juego es obsoleta, la versión correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
             Else
                 bConFailed = Not ConnectUser(UserIndex, UserName, Password, uName, False)
             End If
-    #If SeguridadAlkon Or SeguridadTesteo Then
+    #If EnableSecurity Or SeguridadTesteo Then
         End If
     #End If
     
@@ -1761,7 +1760,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Err.Raise Err.Number
 
@@ -1779,7 +1778,7 @@ Private Sub HandleLoginNewChar(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim UserName As String
     Dim Password As String
@@ -1791,7 +1790,7 @@ On Error GoTo ErrHandler
     Dim head As Integer
     Dim mail As String
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Dim MD5 As String
 #End If
     
@@ -1807,7 +1806,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If aClon.MaxPersonajes(UserList(UserIndex).IP) Then
+        If aClon.MaxPersonajes(UserList(UserIndex).ip) Then
             Call DisconnectWithMessage(UserIndex, "Has creado demasiados personajes.")
             Exit Sub
         End If
@@ -1818,11 +1817,11 @@ On Error GoTo ErrHandler
         
         'Convert version number to string
         version = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
-            
-    #If SeguridadAlkon Then
+
+#If EnableSecurity Then
         MD5 = Reader.ReadString8()
-    #End If
-    
+#End If
+
         race = Reader.ReadInt8()
         gender = Reader.ReadInt8()
         Class = Reader.ReadInt8()
@@ -1834,7 +1833,7 @@ On Error GoTo ErrHandler
         If Not PermiteIngresarUser(UserIndex, Reader.ReadString8()) Then
             Call WriteErrorMsg(UserIndex, "No estas autorizado para ingresar!")
         Else
-    #ElseIf SeguridadAlkon Then
+    #ElseIf EnableSecurity Then
         If Not MD5ok(MD5) Then
             Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
         Else
@@ -1845,14 +1844,14 @@ On Error GoTo ErrHandler
             Else
                 Call ConnectNewUser(UserIndex, UserName, Password, race, gender, Class, mail, homeland, head)
             End If
-    #If SeguridadAlkon Or SeguridadTesteo Then
+    #If EnableSecurity Then
         End If
     #End If
     End With
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
     Err.Raise Err.Number
 End Sub
@@ -1871,7 +1870,7 @@ Private Sub HandleTalk(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Chat As String
@@ -1914,7 +1913,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Err.Raise Err.Number
 End Sub
@@ -1932,7 +1931,7 @@ Private Sub HandleYell(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
     
         Dim Chat As String
@@ -1988,7 +1987,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Err.Raise Err.Number
 End Sub
@@ -2007,7 +2006,7 @@ Private Sub HandleWhisper(ByVal UserIndex As Integer)
 '03/12/2010: Enanoh - Agregué susurro a Admins en modo consulta y Los Dioses pueden susurrar en ciertos casos.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -2115,7 +2114,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Err.Raise Err.Number
 End Sub
@@ -2133,7 +2132,7 @@ Private Sub HandleWalk(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim dummy As Long
     Dim TempTick As Long
@@ -2240,7 +2239,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWalk de Protocol.bas")
 End Sub
 
@@ -2256,13 +2255,13 @@ Private Sub HandleRequestPositionUpdate(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call WritePosUpdate(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPositionUpdate de Protocol.bas")
 End Sub
 
@@ -2280,7 +2279,7 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
 '13/11/2009: ZaMa - Se cancela el estado no atacable al atcar.
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -2329,7 +2328,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAttack de Protocol.bas")
 End Sub
@@ -2345,7 +2344,7 @@ Private Sub HandlePickUp(ByVal UserIndex As Integer)
 'Last Modification: 07/25/09
 '02/26/2006: Marco - Agregué un checkeo por si el usuario trata de agarrar un item mientras comercia.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -2365,7 +2364,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePickUp de Protocol.bas")
 End Sub
 
@@ -2380,7 +2379,7 @@ Private Sub HandleSafeToggle(ByVal UserIndex As Integer)
 'Last Modification: 27/12/2014
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -2395,7 +2394,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSafeToggle de Protocol.bas")
 End Sub
 
@@ -2409,7 +2408,7 @@ Private Sub HandleResuscitationToggle(ByVal UserIndex As Integer)
 'Author: Rapsodius
 'Creation Date: 10/10/07
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -2424,7 +2423,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleResuscitationToggle de Protocol.bas")
 End Sub
 
@@ -2440,13 +2439,13 @@ Private Sub HandleRequestGuildLeaderInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call modGuilds.SendGuildLeaderInfo(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestGuildLeaderInfo de Protocol.bas")
 End Sub
 
@@ -2462,13 +2461,13 @@ Private Sub HandleRequestSkills(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call WriteSendSkills(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestSkills de Protocol.bas")
 End Sub
 
@@ -2484,7 +2483,7 @@ Private Sub HandleRequestStadictics(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call WriteMiniStats(UserIndex)
     Call EnviarFama(UserIndex)
@@ -2493,7 +2492,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStadictics de Protocol.bas")
 End Sub
 
@@ -2509,7 +2508,7 @@ Private Sub HandleCommerceEnd(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     'User quits commerce mode
     UserList(UserIndex).flags.Comerciando = 0
@@ -2517,7 +2516,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceEnd de Protocol.bas")
 End Sub
 
@@ -2532,7 +2531,7 @@ Private Sub HandleUserCommerceEnd(ByVal UserIndex As Integer)
 'Last Modification: 11/03/2010
 '11/03/2010: ZaMa - Le avisa por consola al que cencela que dejo de comerciar.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         Dim tempUsu As Integer
@@ -2553,7 +2552,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceEnd de Protocol.bas")
 End Sub
 
@@ -2567,7 +2566,7 @@ Private Sub HandleUserCommerceConfirm(ByVal UserIndex As Integer)
 'Last Modification: 14/12/2009
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     'Validate the commerce
     If PuedeSeguirComerciando(UserIndex) Then
@@ -2579,7 +2578,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceConfirm de Protocol.bas")
 End Sub
 
@@ -2590,7 +2589,7 @@ Private Sub HandleCommerceChat(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Chat As String
@@ -2613,7 +2612,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceChat de Protocol.bas")
 End Sub
@@ -2630,7 +2629,7 @@ Private Sub HandleBankEnd(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -2641,7 +2640,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankEnd de Protocol.bas")
 End Sub
 
@@ -2657,14 +2656,14 @@ Private Sub HandleUserCommerceOk(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     'Trade accepted
     Call AceptarComercioUsu(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceOk de Protocol.bas")
 End Sub
 
@@ -2679,7 +2678,7 @@ Private Sub HandleUserCommerceReject(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim OtherUser As Integer
     
@@ -2701,7 +2700,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceReject de Protocol.bas")
 End Sub
 
@@ -2711,7 +2710,7 @@ End Sub
 ' @param    userIndex The index of the user sending the message.
 
 Private Sub HandleDrop(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     Dim Slot As Byte
     Dim Amount As Integer
@@ -2750,12 +2749,12 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDrop de Protocol.bas")
 End Sub
 
 Private Sub HandleDropXY(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Slot As Byte
     Dim Amount As Integer
@@ -2801,7 +2800,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDropXY de Protocol.bas")
 End Sub
 
@@ -2817,7 +2816,7 @@ Private Sub HandleCastSpell(ByVal UserIndex As Integer)
 '13/11/2009: ZaMa - Ahora los npcs pueden atacar al usuario si quizo castear un hechizo
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -2846,7 +2845,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCastSpell de Protocol.bas")
 End Sub
 
@@ -2862,7 +2861,7 @@ Private Sub HandleLeftClick(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With Reader
         Dim X As Byte
@@ -2876,7 +2875,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleLeftClick de Protocol.bas")
 End Sub
 
@@ -2892,7 +2891,7 @@ Private Sub HandleDoubleClick(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With Reader
 
@@ -2907,7 +2906,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDoubleClick de Protocol.bas")
 End Sub
 
@@ -2923,7 +2922,7 @@ Private Sub HandleRightClick(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     With Reader
         Dim X As Byte
@@ -2937,7 +2936,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRightClick de Protocol.bas")
 End Sub
 
@@ -2954,7 +2953,7 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
 '13/04/2014: D'Artagnan - Interval checking
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         Dim skill As eSkill
@@ -3027,7 +3026,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWork de Protocol.bas")
 End Sub
 
@@ -3043,7 +3042,7 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim TotalItems As Long
     
@@ -3058,7 +3057,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInitCrafting de Protocol.bas")
 End Sub
 
@@ -3073,7 +3072,7 @@ Private Sub HandleUseSpellMacro(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -3083,7 +3082,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUseSpellMacro de Protocol.bas")
 End Sub
 
@@ -3099,7 +3098,7 @@ Private Sub HandleUseItem(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -3115,7 +3114,7 @@ On Error GoTo ErrHandler
             Exit Sub    'The error message should have been provided by the client.
         End If
 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Call checkSecurity(UserIndex, 0)
 #End If
 
@@ -3124,7 +3123,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUseItem de Protocol.bas")
 End Sub
 
@@ -3140,7 +3139,7 @@ Private Sub HandleCraftBlacksmith(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With Reader
 
@@ -3158,7 +3157,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftBlacksmith de Protocol.bas")
 End Sub
 
@@ -3174,7 +3173,7 @@ Private Sub HandleCraftCarpenter(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With Reader
 
@@ -3192,7 +3191,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftCarpenter de Protocol.bas")
 End Sub
 
@@ -3210,7 +3209,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
 '14/01/2010: ZaMa - Ya no se pierden municiones al atacar npcs con dueño.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -3264,7 +3263,7 @@ On Error GoTo ErrHandler
                 
                 'If it's outside range log it and exit
                 If Abs(.Pos.X - X) > RANGO_VISION_X Or Abs(.Pos.Y - Y) > RANGO_VISION_Y Then
-                    Call LogCheating("Ataque fuera de rango de " & .Name & "(" & .Pos.Map & "/" & .Pos.X & "/" & .Pos.Y & ") ip: " & .IP & " a la posición (" & .Pos.Map & "/" & X & "/" & Y & ")")
+                    Call LogCheating("Ataque fuera de rango de " & .Name & "(" & .Pos.Map & "/" & .Pos.X & "/" & .Pos.Y & ") ip: " & .ip & " a la posición (" & .Pos.Map & "/" & X & "/" & Y & ")")
                     Exit Sub
                 End If
                 
@@ -3436,7 +3435,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorkLeftClick de Protocol.bas")
 End Sub
 
@@ -3452,7 +3451,7 @@ Private Sub HandleCreateNewGuild(ByVal UserIndex As Integer)
 '05/11/09: Pato - Ahora se quitan los espacios del principio y del fin del nombre del clan
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim desc As String
@@ -3503,7 +3502,7 @@ On Error GoTo ErrHandler
 
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNewGuild de Protocol.bas")
 End Sub
@@ -3520,7 +3519,7 @@ Private Sub HandleSpellInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     With UserList(UserIndex)
 
@@ -3554,7 +3553,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSpellInfo de Protocol.bas")
 End Sub
 
@@ -3570,7 +3569,7 @@ Private Sub HandleEquipItem(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -3591,7 +3590,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEquipItem de Protocol.bas")
 End Sub
 
@@ -3609,7 +3608,7 @@ Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
 ' 06/28/2008: NicoNZ - Sólo se puede cambiar si está inmovilizado.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -3649,7 +3648,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHeading de Protocol.bas")
 End Sub
 
@@ -3665,7 +3664,7 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
 '11/19/09: Pato - Adapting to new skills system.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -3679,7 +3678,7 @@ On Error GoTo ErrHandler
             Points(I) = Reader.ReadInt8()
             
             If Points(I) < 0 Then
-                Call LogHackAttemp(.Name & " IP:" & .IP & " trató de hackear los skills.")
+                Call LogHackAttemp(.Name & " IP:" & .ip & " trató de hackear los skills.")
                 .Stats.SkillPts = 0
                 Call CloseSocket(UserIndex)
                 Exit Sub
@@ -3689,7 +3688,7 @@ On Error GoTo ErrHandler
         Next I
         
         If Count > .Stats.SkillPts Then
-            Call LogHackAttemp(.Name & " IP:" & .IP & " trató de hackear los skills.")
+            Call LogHackAttemp(.Name & " IP:" & .ip & " trató de hackear los skills.")
             Call CloseSocket(UserIndex)
             Exit Sub
         End If
@@ -3721,7 +3720,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleModifySkills de Protocol.bas")
 End Sub
 
@@ -3737,7 +3736,7 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -3768,7 +3767,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTrain de Protocol.bas")
 End Sub
 
@@ -3784,7 +3783,7 @@ Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -3821,7 +3820,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceBuy de Protocol.bas")
 End Sub
 
@@ -3837,7 +3836,7 @@ Private Sub HandleBankExtractItem(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -3867,7 +3866,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankExtractItem de Protocol.bas")
 End Sub
 
@@ -3883,7 +3882,7 @@ Private Sub HandleCommerceSell(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -3914,7 +3913,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceSell de Protocol.bas")
 End Sub
 
@@ -3930,7 +3929,7 @@ Private Sub HandleBankDeposit(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -3960,7 +3959,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankDeposit de Protocol.bas")
 End Sub
 
@@ -3976,7 +3975,7 @@ Private Sub HandleForumPost(ByVal UserIndex As Integer)
 '02/01/2010: ZaMa - Implemento nuevo sistema de foros
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim ForumMsgType As eForumMsgType
         
@@ -4013,7 +4012,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForumPost de Protocol.bas")
 End Sub
@@ -4030,7 +4029,7 @@ Private Sub HandleMoveSpell(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With Reader
         Dim dir As Integer
@@ -4046,7 +4045,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMoveSpell de Protocol.bas")
 End Sub
 
@@ -4062,7 +4061,7 @@ Private Sub HandleMoveBank(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With Reader
 
@@ -4102,7 +4101,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMoveBank de Protocol.bas")
 End Sub
 
@@ -4118,7 +4117,7 @@ Private Sub HandleClanCodexUpdate(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim desc As String
@@ -4136,7 +4135,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleClanCodexUpdate de Protocol.bas")
 End Sub
@@ -4153,7 +4152,7 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
 '24/11/2009: ZaMa - Nuevo sistema de comercio
 '***************************************************
 
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
     Dim errorTracker As Integer
 
     With UserList(UserIndex)
@@ -4271,7 +4270,7 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en HandleUserCommerceOffer. Error: " & Err.Description & ". User: " & UserList(UserIndex).Name & "(" & UserIndex & ")" & _
         ". tUser: " & tUser & ". Slot: " & Slot & ". Amount: " & Amount & ". OfferSlot: " & OfferSlot)
 End Sub
@@ -4288,7 +4287,7 @@ Private Sub HandleGuildAcceptPeace(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim guild As String
         Dim errorStr As String
@@ -4309,7 +4308,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildAcceptPeace de Protocol.bas")
 End Sub
@@ -4326,7 +4325,7 @@ Private Sub HandleGuildRejectAlliance(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -4348,7 +4347,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildRejectAlliance de Protocol.bas")
 End Sub
@@ -4365,7 +4364,7 @@ Private Sub HandleGuildRejectPeace(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -4387,7 +4386,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildRejectPeace de Protocol.bas")
 End Sub
@@ -4404,7 +4403,7 @@ Private Sub HandleGuildAcceptAlliance(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -4426,7 +4425,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildAcceptAlliance de Protocol.bas")
 End Sub
@@ -4443,7 +4442,7 @@ Private Sub HandleGuildOfferPeace(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim guild As String
         Dim Proposal As String
@@ -4462,7 +4461,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOfferPeace de Protocol.bas")
 End Sub
@@ -4479,7 +4478,7 @@ Private Sub HandleGuildOfferAlliance(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -4499,7 +4498,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOfferAlliance de Protocol.bas")
 End Sub
@@ -4516,7 +4515,7 @@ Private Sub HandleGuildAllianceDetails(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -4537,7 +4536,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildAllianceDetails de Protocol.bas")
 End Sub
@@ -4554,7 +4553,7 @@ Private Sub HandleGuildPeaceDetails(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -4576,7 +4575,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildPeaceDetails de Protocol.bas")
 End Sub
@@ -4593,7 +4592,7 @@ Private Sub HandleGuildRequestJoinerInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim User As String
@@ -4613,7 +4612,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildRequestJoinerInfo de Protocol.bas")
 End Sub
@@ -4630,13 +4629,13 @@ Private Sub HandleGuildAlliancePropList(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call WriteAlianceProposalsList(UserIndex, GetProposalsList(UserIndex, RELACIONES_GUILD.ALIADOS))
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildAlliancePropList de Protocol.bas")
 End Sub
 
@@ -4652,13 +4651,13 @@ Private Sub HandleGuildPeacePropList(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call WritePeaceProposalsList(UserIndex, GetProposalsList(UserIndex, RELACIONES_GUILD.PAZ))
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildPeacePropList de Protocol.bas")
 End Sub
 
@@ -4674,7 +4673,7 @@ Private Sub HandleGuildDeclareWar(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -4699,7 +4698,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildDeclareWar de Protocol.bas")
 End Sub
@@ -4716,7 +4715,7 @@ Private Sub HandleGuildNewWebsite(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim Website As String
 
@@ -4728,7 +4727,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildNewWebsite de Protocol.bas")
 End Sub
@@ -4745,7 +4744,7 @@ Private Sub HandleGuildAcceptNewMember(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim errorStr As String
@@ -4771,7 +4770,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildAcceptNewMember de Protocol.bas")
 End Sub
@@ -4789,7 +4788,7 @@ Private Sub HandleGuildRejectNewMember(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim errorStr As String
@@ -4818,7 +4817,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildRejectNewMember de Protocol.bas")
 End Sub
@@ -4835,7 +4834,7 @@ Private Sub HandleGuildKickMember(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim UserName As String
         Dim GuildIndex As Integer
@@ -4855,7 +4854,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildKickMember de Protocol.bas")
 End Sub
@@ -4872,7 +4871,7 @@ Private Sub HandleGuildUpdateNews(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim News As String
@@ -4885,7 +4884,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildUpdateNews de Protocol.bas")
 End Sub
@@ -4902,7 +4901,7 @@ Private Sub HandleGuildMemberInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim MemberName As String
@@ -4914,7 +4913,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildMemberInfo de Protocol.bas")
 End Sub
@@ -4930,7 +4929,7 @@ Private Sub HandleGuildOpenElections(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         Dim error As String
@@ -4945,7 +4944,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOpenElections de Protocol.bas")
 End Sub
 
@@ -4961,7 +4960,7 @@ Private Sub HandleGuildRequestMembership(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim guild As String
         Dim application As String
@@ -4980,7 +4979,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildRequestMembership de Protocol.bas")
 End Sub
@@ -4997,7 +4996,7 @@ Private Sub HandleGuildRequestDetails(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim GuildName As String
         
@@ -5009,7 +5008,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildRequestDetails de Protocol.bas")
 End Sub
@@ -5025,7 +5024,7 @@ Private Sub HandleOnline(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim Count As Long
     
@@ -5037,7 +5036,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnline de Protocol.bas")
 End Sub
 
@@ -5054,7 +5053,7 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
 'visible before doing the countdown to exit
 '04/15/2008 - No se reseteaban lso contadores de invi ni de ocultar. (NicoNZ)
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         If .flags.Paralizado = 1 Then
@@ -5068,7 +5067,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleQuit de Protocol.bas")
 End Sub
 
@@ -5083,7 +5082,7 @@ Private Sub HandleGuildLeave(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim GuildIndex As Integer
     
@@ -5101,7 +5100,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildLeave de Protocol.bas")
 End Sub
 
@@ -5116,7 +5115,7 @@ Private Sub HandleRequestAccountState(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim earnings As Integer
     Dim Percentage As Integer
@@ -5162,7 +5161,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestAccountState de Protocol.bas")
 End Sub
 
@@ -5177,7 +5176,7 @@ Private Sub HandlePetStand(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         'Dead people can't use pets
@@ -5213,7 +5212,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePetStand de Protocol.bas")
 End Sub
 
@@ -5228,7 +5227,7 @@ Private Sub HandlePetFollow(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         'Dead users can't use pets
@@ -5264,7 +5263,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePetFollow de Protocol.bas")
 End Sub
 
@@ -5281,7 +5280,7 @@ Private Sub HandleReleasePet(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim fromForm As Boolean
     Dim petIndexFromForm As Byte
     
@@ -5354,7 +5353,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReleasePet de Protocol.bas")
 End Sub
 
@@ -5369,7 +5368,7 @@ Private Sub HandleTrainList(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         'Dead users can't use pets
@@ -5398,7 +5397,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTrainList de Protocol.bas")
 End Sub
 
@@ -5413,7 +5412,7 @@ Private Sub HandleRest(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         Call UserRest(UserIndex)
@@ -5422,7 +5421,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRest de Protocol.bas")
 End Sub
 
@@ -5438,7 +5437,7 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
 'Arreglé un bug que mandaba un index de la meditacion diferente
 'al que decia el server.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         'Dead users can't use pets
@@ -5506,7 +5505,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMeditate de Protocol.bas")
 End Sub
 
@@ -5521,7 +5520,7 @@ Private Sub HandleResucitate(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         'Se asegura que el target es un npc
         If .flags.TargetNPC = 0 Then
@@ -5548,7 +5547,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
     Call LogError("Error en HandleResucitate. Error: " & Err.Number & " - " & _
         Err.Description & ". Usuario: " & UserList(UserIndex).Name & "(" & UserIndex & ")")
@@ -5567,7 +5566,7 @@ Private Sub HandleConsultation(ByVal UserIndex As String)
 '01/05/2010: ZaMa - Agrego validaciones.
 '16/09/2010: ZaMa - No se hace visible en los clientes si estaba navegando (porque ya lo estaba).
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
     Dim UserConsulta As Integer
@@ -5647,7 +5646,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleConsultation de Protocol.bas")
 End Sub
 
@@ -5662,7 +5661,7 @@ Private Sub HandleHeal(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         'Se asegura que el target es un npc
@@ -5689,7 +5688,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHeal de Protocol.bas")
 End Sub
 
@@ -5705,13 +5704,13 @@ Private Sub HandleRequestStats(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call SendUserStatsTxt(UserIndex, UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStats de Protocol.bas")
 End Sub
 
@@ -5727,13 +5726,13 @@ Private Sub HandleHelp(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call SendHelp(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHelp de Protocol.bas")
 End Sub
 
@@ -5748,7 +5747,7 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
 'Last Modification: 28/10/2014
 '28/10/2014: D'Artagnan - Can't commerce while sailing.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim I As Integer
     With UserList(UserIndex)
@@ -5829,7 +5828,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceStart de Protocol.bas")
 End Sub
 
@@ -5844,7 +5843,7 @@ Private Sub HandleBankStart(ByVal UserIndex As Integer)
 'Last Modification: 28/10/2014
 '28/10/2014: D'Artagnan - Can't commerce while sailing.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -5868,7 +5867,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankStart de Protocol.bas")
 End Sub
 
@@ -5883,7 +5882,7 @@ Private Sub HandleEnlist(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -5910,7 +5909,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEnlist de Protocol.bas")
 End Sub
 
@@ -5925,7 +5924,7 @@ Private Sub HandleInformation(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim Matados As Integer
     Dim NextRecom As Integer
@@ -5983,7 +5982,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInformation de Protocol.bas")
 End Sub
 
@@ -5998,7 +5997,7 @@ Private Sub HandleReward(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -6033,7 +6032,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReward de Protocol.bas")
 End Sub
 
@@ -6049,13 +6048,13 @@ Private Sub HandleRequestMOTD(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call SendMOTD(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestMOTD de Protocol.bas")
 End Sub
 
@@ -6071,7 +6070,7 @@ Private Sub HandleUpTime(ByVal UserIndex As Integer)
 '01/10/2008 - Marcos Martinez (ByVal) - Automatic restart removed from the server along with all their assignments and varibles
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Time As Long
     Dim UpTimeStr As String
@@ -6099,7 +6098,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpTime de Protocol.bas")
 End Sub
 
@@ -6115,13 +6114,13 @@ Private Sub HandlePartyLeave(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call mdParty.SalirDeParty(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyLeave de Protocol.bas")
 End Sub
 
@@ -6137,7 +6136,7 @@ Private Sub HandlePartyCreate(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If Not mdParty.PuedeCrearParty(UserIndex) Then Exit Sub
     
@@ -6145,7 +6144,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyCreate de Protocol.bas")
 End Sub
 
@@ -6161,13 +6160,13 @@ Private Sub HandlePartyJoin(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Call mdParty.SolicitarIngresoAParty(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyJoin de Protocol.bas")
 End Sub
 
@@ -6182,7 +6181,7 @@ Private Sub HandleShareNpc(ByVal UserIndex As Integer)
 'Last Modification: 15/04/2010
 'Shares owned npcs with other user
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
     Dim TargetUserIndex As Integer
@@ -6243,7 +6242,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShareNpc de Protocol.bas")
 End Sub
 
@@ -6258,7 +6257,7 @@ Private Sub HandleStopSharingNpc(ByVal UserIndex As Integer)
 'Last Modification: 15/04/2010
 'Stop Sharing owned npcs with other user
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
     Dim SharingUserIndex As Integer
@@ -6280,7 +6279,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleStopSharingNpc de Protocol.bas")
 End Sub
 
@@ -6296,13 +6295,13 @@ Private Sub HandleInquiry(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     ConsultaPopular.SendInfoEncuesta (UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInquiry de Protocol.bas")
 End Sub
 
@@ -6319,7 +6318,7 @@ Private Sub HandleGuildMessage(ByVal UserIndex As Integer)
 '15/07/2009: ZaMa - Now invisible admins only speak by console
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Chat As String
@@ -6343,7 +6342,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildMessage de Protocol.bas")
 End Sub
@@ -6360,7 +6359,7 @@ Private Sub HandlePartyMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Chat As String
@@ -6379,7 +6378,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyMessage de Protocol.bas")
 End Sub
@@ -6395,7 +6394,7 @@ Private Sub HandleGuildOnline(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         Dim onlineList As String
@@ -6411,7 +6410,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOnline de Protocol.bas")
 End Sub
 
@@ -6427,13 +6426,13 @@ Private Sub HandlePartyOnline(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call mdParty.OnlineParty(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyOnline de Protocol.bas")
 End Sub
 
@@ -6449,7 +6448,7 @@ Private Sub HandleCouncilMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Chat As String
@@ -6472,7 +6471,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCouncilMessage de Protocol.bas")
 End Sub
@@ -6489,7 +6488,7 @@ Private Sub HandleRoleMasterRequest(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim request As String
@@ -6504,7 +6503,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRoleMasterRequest de Protocol.bas")
 End Sub
@@ -6520,7 +6519,7 @@ Private Sub HandleGMRequest(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -6537,7 +6536,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGMRequest de Protocol.bas")
 End Sub
 
@@ -6553,7 +6552,7 @@ Private Sub HandleBugReport(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim N As Integer
@@ -6575,7 +6574,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBugReport de Protocol.bas")
 End Sub
@@ -6592,7 +6591,7 @@ Private Sub HandleChangeDescription(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Description As String
@@ -6615,7 +6614,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeDescription de Protocol.bas")
 End Sub
@@ -6632,7 +6631,7 @@ Private Sub HandleGuildVote(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim vote As String
@@ -6650,7 +6649,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildVote de Protocol.bas")
 End Sub
@@ -6666,7 +6665,7 @@ Private Sub HandleShowGuildNews(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
     With UserList(UserIndex)
@@ -6675,7 +6674,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildNews de Protocol.bas")
 End Sub
 
@@ -6691,7 +6690,7 @@ Private Sub HandlePunishments(ByVal UserIndex As Integer)
 '25/08/2009: ZaMa - Now only admins can see other admins' punishment list
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Name As String
@@ -6732,7 +6731,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePunishments de Protocol.bas")
 End Sub
@@ -6749,7 +6748,7 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
 '10/07/2010: ZaMa - Now normal npcs don't answer if asked to gamble.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -6818,7 +6817,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGamble de Protocol.bas")
 End Sub
 
@@ -6834,7 +6833,7 @@ Private Sub HandleInquiryVote(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -6847,7 +6846,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInquiryVote de Protocol.bas")
 End Sub
 
@@ -6863,7 +6862,7 @@ Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Amount As Long
@@ -6903,7 +6902,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankExtractGold de Protocol.bas")
 End Sub
 
@@ -6919,7 +6918,7 @@ Private Sub HandleLeaveFaction(ByVal UserIndex As Integer)
 ' 09/28/2010 C4b3z0n - Ahora la respuesta de los NPCs sino perteneces a ninguna facción solo la hacen el Rey o el Demonio
 ' 05/17/06 - Maraxus
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim TalkToKing As Boolean
     Dim TalkToDemon As Boolean
@@ -7005,7 +7004,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleLeaveFaction de Protocol.bas")
 End Sub
 
@@ -7021,7 +7020,7 @@ Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -7062,7 +7061,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankDepositGold de Protocol.bas")
 End Sub
 
@@ -7078,7 +7077,7 @@ Private Sub HandleDenounce(ByVal UserIndex As Integer)
 '14/11/2010: ZaMa - Now denounces can be desactivated.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Text As String
@@ -7104,7 +7103,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDenounce de Protocol.bas")
 End Sub
@@ -7121,7 +7120,7 @@ Private Sub HandleGuildFundate(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -7135,7 +7134,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildFundate de Protocol.bas")
 End Sub
     
@@ -7151,7 +7150,7 @@ Private Sub HandleGuildFundation(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -7162,7 +7161,7 @@ On Error GoTo ErrHandler
         
         If UserHasFoundedAlready(.ID) Then
             Call WriteConsoleMsg(UserIndex, "¡Ya has fundado un clan, no puedes fundar otro!", FontTypeNames.FONTTYPE_INFOBOLD)
-            Call LogCheating("El usuario " & .Name & " ha intentado fundar un clan ya habiendo fundado otro desde la IP " & .IP)
+            Call LogCheating("El usuario " & .Name & " ha intentado fundar un clan ya habiendo fundado otro desde la IP " & .ip)
             Exit Sub
         End If
         
@@ -7194,7 +7193,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildFundation de Protocol.bas")
 End Sub
 
@@ -7211,7 +7210,7 @@ Private Sub HandlePartyKick(ByVal UserIndex As Integer)
 '- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -7236,7 +7235,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyKick de Protocol.bas")
 End Sub
@@ -7254,7 +7253,7 @@ Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
 '- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -7288,7 +7287,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartySetLeader de Protocol.bas")
 End Sub
@@ -7306,7 +7305,7 @@ Private Sub HandlePartyAcceptMember(ByVal UserIndex As Integer)
 '- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -7351,7 +7350,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyAcceptMember de Protocol.bas")
 End Sub
@@ -7368,7 +7367,7 @@ Private Sub HandleGuildMemberList(ByVal UserIndex As Integer)
 '30/05/2015: D'Artagnan - Compatibility with database.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -7402,7 +7401,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildMemberList de Protocol.bas")
 End Sub
@@ -7419,7 +7418,7 @@ Private Sub HandleGMMessage(ByVal UserIndex As Integer)
 'Last Modification by: (liquid)
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -7440,7 +7439,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGMMessage de Protocol.bas")
 End Sub
@@ -7456,7 +7455,7 @@ Private Sub HandleShowName(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -7469,7 +7468,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowName de Protocol.bas")
 End Sub
 
@@ -7484,7 +7483,7 @@ Private Sub HandleOnlineRoyalArmy(ByVal UserIndex As Integer)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - Ahora solo dioses pueden ver otros dioses online.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -7520,7 +7519,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineRoyalArmy de Protocol.bas")
 End Sub
 
@@ -7535,7 +7534,7 @@ Private Sub HandleOnlineChaosLegion(ByVal UserIndex As Integer)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - Ahora solo dioses pueden ver otros dioses online.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -7571,7 +7570,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineChaosLegion de Protocol.bas")
 End Sub
 
@@ -7587,7 +7586,7 @@ Private Sub HandleGoNearby(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -7640,7 +7639,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGoNearby de Protocol.bas")
 End Sub
@@ -7657,7 +7656,7 @@ Private Sub HandleComment(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim comment As String
@@ -7672,7 +7671,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleComment de Protocol.bas")
 End Sub
@@ -7688,7 +7687,7 @@ Private Sub HandleServerTime(ByVal UserIndex As Integer)
 'Last Modification: 01/08/07
 'Last Modification by: (liquid)
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -7701,7 +7700,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleServerTime de Protocol.bas")
 End Sub
 
@@ -7718,7 +7717,7 @@ Private Sub HandleWhere(ByVal UserIndex As Integer)
 '18/11/2010: ZaMa - Obtengo los privs del charfile antes de mostrar la posicion de un usuario offline.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -7766,7 +7765,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWhere de Protocol.bas")
 End Sub
@@ -7783,7 +7782,7 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
 'Pablo (ToxicWaste): modificaciones generales para simplificar la visualización.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     With UserList(UserIndex)
 
@@ -7876,7 +7875,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreaturesInMap de Protocol.bas")
 End Sub
 
@@ -7891,7 +7890,7 @@ Private Sub HandleWarpMeToTarget(ByVal UserIndex As Integer)
 'Last Modification: 26/03/09
 '26/03/06: ZaMa - Chequeo que no se teletransporte donde haya un char o npc
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -7910,7 +7909,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWarpMeToTarget de Protocol.bas")
 End Sub
 
@@ -7926,7 +7925,7 @@ Private Sub HandleWarpChar(ByVal UserIndex As Integer)
 '26/03/2009: ZaMa -  Chequeo que no se teletransporte a un tile donde haya un char o npc.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -7977,7 +7976,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWarpUser de Protocol.bas")
 End Sub
@@ -7994,7 +7993,7 @@ Private Sub HandleSilence(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -8024,7 +8023,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSilence de Protocol.bas")
 End Sub
@@ -8040,7 +8039,7 @@ Private Sub HandleSOSShowList(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -8050,7 +8049,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSOSShowList de Protocol.bas")
 End Sub
 
@@ -8065,7 +8064,7 @@ Private Sub HandlePartyForm(ByVal UserIndex As Integer)
 'Last Modification: 11/26/09
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -8079,7 +8078,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyForm de Protocol.bas")
 End Sub
 
@@ -8095,7 +8094,7 @@ Private Sub HandleItemUpgrade(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
         Dim ItemIndex As Integer
@@ -8111,7 +8110,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleItemUpgrade de Protocol.bas")
 End Sub
 
@@ -8127,7 +8126,7 @@ Private Sub HandleSOSRemove(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -8139,7 +8138,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSOSRemove de Protocol.bas")
 End Sub
@@ -8156,7 +8155,7 @@ Private Sub HandleGoToChar(ByVal UserIndex As Integer)
 '26/03/2009: ZaMa -  Chequeo que no se teletransporte a un tile donde haya un char o npc.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -8193,7 +8192,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGoToChar de Protocol.bas")
 End Sub
@@ -8209,7 +8208,7 @@ Private Sub HandleInvisible(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         If .flags.Privilegios And PlayerType.User Then Exit Sub
@@ -8220,7 +8219,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInvisible de Protocol.bas")
 End Sub
 
@@ -8235,7 +8234,7 @@ Private Sub HandleGMPanel(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -8246,7 +8245,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGMPanel de Protocol.bas")
 End Sub
 
@@ -8262,7 +8261,7 @@ Private Sub HandleRequestUserList(ByVal UserIndex As Integer)
 'Last modified by: Lucas Tavolaro Ortiz (Tavo)
 'I haven`t found a solution to split, so i make an array of names
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim I As Long
     Dim names() As String
@@ -8289,7 +8288,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestUserList de Protocol.bas")
 End Sub
 
@@ -8306,7 +8305,7 @@ Private Sub HandleJail(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -8406,7 +8405,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleJail de Protocol.bas")
 End Sub
@@ -8422,7 +8421,7 @@ Private Sub HandleKillNPC(ByVal UserIndex As Integer)
 'Last Modification: 04/22/08 (NicoNZ)
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -8456,7 +8455,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKillNPC de Protocol.bas")
 End Sub
 
@@ -8472,7 +8471,7 @@ Private Sub HandleWarnUser(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim UserName As String
         Dim Reason As String
@@ -8516,7 +8515,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWarnUser de Protocol.bas")
 End Sub
@@ -8535,7 +8534,7 @@ Private Sub HandleEditChar(ByVal UserIndex As Integer)
 '18/09/2010: ZaMa - Ahora se puede editar la vida del propio pj (cualquier rm o dios).
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9013,7 +9012,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEditUser de Protocol.bas")
 End Sub
@@ -9031,7 +9030,7 @@ Private Sub HandleRequestCharInfo(ByVal UserIndex As Integer)
 'Last Modification by: (liquid).. alto bug zapallo..
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
     
         Dim TargetName As String
@@ -9063,7 +9062,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestCharInfo de Protocol.bas")
 End Sub
@@ -9080,7 +9079,7 @@ Private Sub HandleRequestCharStats(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9119,7 +9118,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestCharStats de Protocol.bas")
 End Sub
@@ -9136,7 +9135,7 @@ Private Sub HandleRequestCharGold(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9180,7 +9179,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestCharGold de Protocol.bas")
 End Sub
@@ -9197,7 +9196,7 @@ Private Sub HandleRequestCharInventory(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9239,7 +9238,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestCharInventory de Protocol.bas")
 End Sub
@@ -9256,7 +9255,7 @@ Private Sub HandleRequestCharBank(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9298,7 +9297,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestCharBank de Protocol.bas")
 End Sub
@@ -9315,7 +9314,7 @@ Private Sub HandleRequestCharSkills(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9348,7 +9347,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestCharSkills de Protocol.bas")
 End Sub
@@ -9365,7 +9364,7 @@ Private Sub HandleReviveChar(ByVal UserIndex As Integer)
 '11/03/2010: ZaMa - Al revivir con el comando, si esta navegando le da cuerpo e barca.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9423,7 +9422,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReviveChar de Protocol.bas")
 End Sub
@@ -9439,7 +9438,7 @@ Private Sub HandleOnlineGM(ByVal UserIndex As Integer)
 'Last Modification: 12/28/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim I As Long
     Dim list As String
@@ -9475,7 +9474,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineGM de Protocol.bas")
 End Sub
 
@@ -9490,7 +9489,7 @@ Private Sub HandleOnlineMap(ByVal UserIndex As Integer)
 'Last Modification: 23/03/2009
 '23/03/2009: ZaMa - Ahora no requiere estar en el mapa, sino que por defecto se toma en el que esta, pero se puede especificar otro
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -9521,7 +9520,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineMap de Protocol.bas")
 End Sub
 
@@ -9537,7 +9536,7 @@ Private Sub HandleForgive(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9565,7 +9564,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForgive de Protocol.bas")
 End Sub
@@ -9582,7 +9581,7 @@ Private Sub HandleKick(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9619,7 +9618,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKick de Protocol.bas")
 End Sub
@@ -9636,7 +9635,7 @@ Private Sub HandleExecute(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9668,7 +9667,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleExecute de Protocol.bas")
 End Sub
@@ -9685,7 +9684,7 @@ Private Sub HandleBanChar(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9705,7 +9704,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBanChar de Protocol.bas")
 End Sub
@@ -9722,7 +9721,7 @@ Private Sub HandleUnbanChar(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9763,7 +9762,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUnbanChar de Protocol.bas")
 End Sub
@@ -9779,7 +9778,7 @@ Private Sub HandleNPCFollow(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -9795,7 +9794,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNPCFollow de Protocol.bas")
 End Sub
 
@@ -9811,7 +9810,7 @@ Private Sub HandleSummonChar(ByVal UserIndex As Integer)
 '26/03/2009: ZaMa - Chequeo que no se teletransporte donde haya un char o npc
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -9854,7 +9853,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSummonChar de Protocol.bas")
 End Sub
@@ -9870,7 +9869,7 @@ Private Sub HandleSpawnListRequest(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -9881,7 +9880,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSpawnListRequest de Protocol.bas")
 End Sub
 
@@ -9896,7 +9895,7 @@ Private Sub HandleSpawnCreature(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -9913,7 +9912,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSpawnCreature de Protocol.bas")
 End Sub
 
@@ -9928,7 +9927,7 @@ Private Sub HandleResetNPCInventory(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -9941,7 +9940,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleResetNPCInventory de Protocol.bas")
 End Sub
 
@@ -9956,7 +9955,7 @@ Private Sub HandleCleanWorld(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -9967,7 +9966,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCleanWorld de Protocol.bas")
 End Sub
 
@@ -9983,7 +9982,7 @@ Private Sub HandleServerMessage(ByVal UserIndex As Integer)
 '28/05/2010: ZaMa - Ahora no dice el nombre del gm que lo dice.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -9999,7 +9998,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleServerMessage de Protocol.bas")
 End Sub
@@ -10015,7 +10014,7 @@ Private Sub HandleMapMessage(ByVal UserIndex As Integer)
 'Last Modification: 14/11/2010
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -10035,7 +10034,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMapMessage de Protocol.bas")
 End Sub
@@ -10053,7 +10052,7 @@ Private Sub HandleNickToIP(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -10076,13 +10075,13 @@ On Error GoTo ErrHandler
             
             If tUser > 0 Then
                 If UserList(tUser).flags.Privilegios And priv Then
-                    Call WriteConsoleMsg(UserIndex, "El ip de " & UserName & " es " & UserList(tUser).IP, FontTypeNames.FONTTYPE_INFO)
-                    Dim IP As String
+                    Call WriteConsoleMsg(UserIndex, "El ip de " & UserName & " es " & UserList(tUser).ip, FontTypeNames.FONTTYPE_INFO)
+                    Dim ip As String
                     Dim Lista As String
                     Dim LoopC As Long
-                    IP = UserList(tUser).IP
+                    ip = UserList(tUser).ip
                     For LoopC = 1 To LastUser
-                        If UserList(LoopC).IP = IP Then
+                        If UserList(LoopC).ip = ip Then
                             If LenB(UserList(LoopC).Name) <> 0 And UserList(LoopC).flags.UserLogged Then
                                 If UserList(LoopC).flags.Privilegios And priv Then
                                     Lista = Lista & UserList(LoopC).Name & ", "
@@ -10091,7 +10090,7 @@ On Error GoTo ErrHandler
                         End If
                     Next LoopC
                     If LenB(Lista) <> 0 Then Lista = Left$(Lista, Len(Lista) - 2)
-                    Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & IP & " son: " & Lista, FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & ip & " son: " & Lista, FontTypeNames.FONTTYPE_INFO)
                 End If
             Else
                 If Not (EsDios(UserName) Or EsAdmin(UserName)) Or IsAdmin Then
@@ -10104,7 +10103,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNickToIP de Protocol.bas")
 End Sub
@@ -10120,22 +10119,22 @@ Private Sub HandleIPToNick(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
-        Dim IP As String
+        Dim ip As String
         Dim LoopC As Long
         Dim Lista As String
         Dim priv As PlayerType
         
-        IP = Reader.ReadInt8() & "."
-        IP = IP & Reader.ReadInt8() & "."
-        IP = IP & Reader.ReadInt8() & "."
-        IP = IP & Reader.ReadInt8()
+        ip = Reader.ReadInt8() & "."
+        ip = ip & Reader.ReadInt8() & "."
+        ip = ip & Reader.ReadInt8() & "."
+        ip = ip & Reader.ReadInt8()
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
         
-        Call LogGM(.Name, "IP2NICK Solicito los Nicks de IP " & IP)
+        Call LogGM(.Name, "IP2NICK Solicito los Nicks de IP " & ip)
         
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin) Then
             priv = PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin
@@ -10144,7 +10143,7 @@ On Error GoTo ErrHandler
         End If
 
         For LoopC = 1 To LastUser
-            If UserList(LoopC).IP = IP Then
+            If UserList(LoopC).ip = ip Then
                 If LenB(UserList(LoopC).Name) <> 0 And UserList(LoopC).flags.UserLogged Then
                     If UserList(LoopC).flags.Privilegios And priv Then
                         Lista = Lista & UserList(LoopC).Name & ", "
@@ -10154,12 +10153,12 @@ On Error GoTo ErrHandler
         Next LoopC
         
         If LenB(Lista) <> 0 Then Lista = Left$(Lista, Len(Lista) - 2)
-        Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & IP & " son: " & Lista, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & ip & " son: " & Lista, FontTypeNames.FONTTYPE_INFO)
     End With
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleIPToNick de Protocol.bas")
 End Sub
 
@@ -10175,7 +10174,7 @@ Private Sub HandleGuildOnlineMembers(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim GuildName As String
@@ -10201,7 +10200,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOnlineMembers de Protocol.bas")
 End Sub
@@ -10213,7 +10212,7 @@ End Sub
 
 Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
 
-    On Error GoTo ErrHandler
+    On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -10258,7 +10257,7 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAdminChangeGuildAlign de Protocol.bas")
 End Sub
@@ -10275,7 +10274,7 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
 '15/11/2009: ZaMa - Ahora se crea un teleport con un radio especificado.
 '22/03/2010: ZaMa - Harcodeo los teleps y radios en el dat, para evitar mapas bugueados.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -10330,7 +10329,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTeleportCreate de Protocol.bas")
 End Sub
 
@@ -10345,7 +10344,7 @@ Private Sub HandleTeleportDestroy(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         Dim mapa As Integer
@@ -10382,7 +10381,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTeleportDestroy de Protocol.bas")
 End Sub
 
@@ -10397,7 +10396,7 @@ Private Sub HandleRainToggle(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -10411,7 +10410,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRainToggle de Protocol.bas")
 End Sub
 
@@ -10426,7 +10425,7 @@ Private Sub HandleEnableDenounces(ByVal UserIndex As Integer)
 'Last Modification: 14/11/2010
 'Enables/Disables
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     With UserList(UserIndex)
@@ -10452,7 +10451,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEnableDenounces de Protocol.bas")
 End Sub
 
@@ -10467,7 +10466,7 @@ Private Sub HandleShowDenouncesList(ByVal UserIndex As Integer)
 'Last Modification: 14/11/2010
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -10477,7 +10476,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowDenouncesList de Protocol.bas")
 End Sub
 
@@ -10493,7 +10492,7 @@ Private Sub HandleSetCharDescription(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim tUser As Integer
@@ -10514,7 +10513,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSetCharDescription de Protocol.bas")
 End Sub
@@ -10530,7 +10529,7 @@ Private Sub HanldeForceMIDIToMap(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -10559,7 +10558,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HanldeForceMIDIToMap de Protocol.bas")
 End Sub
 
@@ -10575,7 +10574,7 @@ Private Sub HandleForceWAVEToMap(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -10605,7 +10604,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForceWAVEToMap de Protocol.bas")
 End Sub
 
@@ -10621,7 +10620,7 @@ Private Sub HandleRoyalArmyMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -10635,7 +10634,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRoyalArmyMessage de Protocol.bas")
 End Sub
@@ -10652,7 +10651,7 @@ Private Sub HandleChaosLegionMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -10667,7 +10666,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChaosLegionMessage de Protocol.bas")
 End Sub
@@ -10684,7 +10683,7 @@ Private Sub HandleCitizenMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -10699,7 +10698,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCitizenMessage de Protocol.bas")
 End Sub
@@ -10716,7 +10715,7 @@ Private Sub HandleCriminalMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -10731,7 +10730,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCriminalMessage de Protocol.bas")
 End Sub
@@ -10748,7 +10747,7 @@ Private Sub HandleTalkAsNPC(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -10767,7 +10766,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTalkAsNPC de Protocol.bas")
 End Sub
@@ -10783,7 +10782,7 @@ Private Sub HandleDestroyAllItemsInArea(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
@@ -10810,7 +10809,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyAllItemsInArea de Protocol.bas")
 End Sub
 
@@ -10826,7 +10825,7 @@ Private Sub HandleAcceptRoyalCouncilMember(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim UserName As String
         Dim tUser As Integer
@@ -10852,7 +10851,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAcceptRoyalCouncilMember de Protocol.bas")
 End Sub
@@ -10869,7 +10868,7 @@ Private Sub HandleAcceptChaosCouncilMember(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -10897,7 +10896,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAcceptChaosCouncilMember de Protocol.bas")
 End Sub
@@ -10913,7 +10912,7 @@ Private Sub HandleItemsInTheFloor(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -10937,7 +10936,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleItemsInTheFloor de Protocol.bas")
 End Sub
 
@@ -10953,7 +10952,7 @@ Private Sub HandleMakeDumb(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -10974,7 +10973,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMakeDumb de Protocol.bas")
 End Sub
@@ -10991,7 +10990,7 @@ Private Sub HandleMakeDumbNoMore(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -11012,7 +11011,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMakeDumbNoMore de Protocol.bas")
 End Sub
@@ -11028,7 +11027,7 @@ Private Sub HandleDumpIPTables(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
@@ -11038,7 +11037,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDumpIPTables de Protocol.bas")
 End Sub
 
@@ -11054,7 +11053,7 @@ Private Sub HandleCouncilKick(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -11100,7 +11099,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCouncilKick de Protocol.bas")
 End Sub
@@ -11116,7 +11115,7 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -11163,7 +11162,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSetTrigger de Protocol.bas")
 End Sub
 
@@ -11178,7 +11177,7 @@ Private Sub HandleAskTrigger(ByVal UserIndex As Integer)
 'Last Modification: 04/13/07
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim tTrigger As Byte
     
@@ -11197,7 +11196,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAskTrigger de Protocol.bas")
 End Sub
 
@@ -11212,7 +11211,7 @@ Private Sub HandleBannedIPList(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -11234,7 +11233,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBannedIPList de Protocol.bas")
 End Sub
 
@@ -11249,7 +11248,7 @@ Private Sub HandleBannedIPReload(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -11261,7 +11260,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBannedIPReload de Protocol.bas")
 End Sub
 
@@ -11277,7 +11276,7 @@ Private Sub HandleGuildBan(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim GuildName As String
@@ -11313,7 +11312,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildBan de Protocol.bas")
 End Sub
@@ -11332,7 +11331,7 @@ Private Sub HandleBanIP(ByVal UserIndex As Integer)
 '07/02/09 Pato - Ahora no es posible saber si un gm está o no online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim bannedIP As String
@@ -11349,7 +11348,7 @@ On Error GoTo ErrHandler
         Else
             tUser = NameIndex(Reader.ReadString8())
             
-            If tUser > 0 Then bannedIP = UserList(tUser).IP
+            If tUser > 0 Then bannedIP = UserList(tUser).ip
         End If
         
         Reason = Reader.ReadString8()
@@ -11367,13 +11366,13 @@ On Error GoTo ErrHandler
                     
                     'Find every player with that ip and ban him!
                     For I = 1 To LastUser
-                        If UserList(I).ConnIDValida Then
-                            If UserList(I).IP = bannedIP Then
-                                ' TODO: Nightw - Remove hardcoded values
-                                Call BanCharacter(UserIndex, UserList(I).Name, "IP POR " & Reason, "", 1)
+                            If UserList(I).ConnIDValida Then
+                                If UserList(I).IP = bannedIP Then
+                                    ' TODO: Nightw - Remove hardcoded values
+                                    Call BanCharacter(UserIndex, UserList(I).Name, "IP POR " & Reason, "", 1)
+                                End If
                             End If
-                        End If
-                    Next I
+                        Next I
                 End If
             ElseIf tUser <= 0 Then
                 Call WriteConsoleMsg(UserIndex, "El personaje no está online.", FontTypeNames.FONTTYPE_INFO)
@@ -11384,7 +11383,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBanIP de Protocol.bas")
 End Sub
@@ -11400,7 +11399,7 @@ Private Sub HandleUnbanIP(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -11422,7 +11421,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUnbanIP de Protocol.bas")
 End Sub
 
@@ -11438,7 +11437,7 @@ Private Sub HandleCreateItem(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -11492,7 +11491,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreateItem de Protocol.bas")
 End Sub
 
@@ -11507,7 +11506,7 @@ Private Sub HandleDestroyItems(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -11541,7 +11540,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyItems de Protocol.bas")
 End Sub
 
@@ -11557,7 +11556,7 @@ Private Sub HandleChaosLegionKick(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Dim UserName As String
         Dim Reason As String
@@ -11610,7 +11609,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChaosLegionKick de Protocol.bas")
 End Sub
@@ -11627,7 +11626,7 @@ Private Sub HandleRoyalArmyKick(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -11679,7 +11678,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRoyalArmyKick de Protocol.bas")
 End Sub
@@ -11696,7 +11695,7 @@ Private Sub HandleForceMIDIAll(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -11712,7 +11711,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForceMIDIAll de Protocol.bas")
 End Sub
 
@@ -11728,7 +11727,7 @@ Private Sub HandleForceWAVEAll(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -11742,7 +11741,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForceWAVEAll de Protocol.bas")
 End Sub
 
@@ -11758,7 +11757,7 @@ Private Sub HandleRemovePunishment(ByVal UserIndex As Integer)
 'Pablo (ToxicWaste): 1/05/07, You can now edit the punishment.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -11799,7 +11798,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRemovePunishment de Protocol.bas")
 End Sub
@@ -11815,7 +11814,7 @@ Private Sub HandleTileBlockedToggle(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -11834,7 +11833,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTileBlockedToggle de Protocol.bas")
 End Sub
 
@@ -11849,7 +11848,7 @@ Private Sub HandleKillNPCNoRespawn(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -11867,7 +11866,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKillNPCNoRespawn de Protocol.bas")
 End Sub
 
@@ -11882,7 +11881,7 @@ Private Sub HandleKillAllNearbyNPCs(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -11903,7 +11902,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKillAllNearbyNPCs de Protocol.bas")
 End Sub
 
@@ -11919,7 +11918,7 @@ Private Sub HandleLastIP(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -11971,7 +11970,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleLastIP de Protocol.bas")
 End Sub
@@ -11989,7 +11988,7 @@ Public Sub HandleChatColor(ByVal UserIndex As Integer)
 'Change the user`s chat color
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -12004,7 +12003,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChatColor de Protocol.bas")
 End Sub
 
@@ -12019,7 +12018,7 @@ Public Sub HandleIgnored(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Ignore the user
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12030,7 +12029,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleIgnored de Protocol.bas")
 End Sub
 
@@ -12047,7 +12046,7 @@ Public Sub HandleCheckSlot(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         'Reads the UserName and Slot Packets
@@ -12096,7 +12095,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCheckSlot de Protocol.bas")
 End Sub
@@ -12112,7 +12111,7 @@ Public Sub HandleResetAutoUpdate(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reset the AutoUpdate
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12124,7 +12123,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleResetAutoUpdate de Protocol.bas")
 End Sub
 
@@ -12139,7 +12138,7 @@ Public Sub HandleRestart(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Restart the game
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12154,7 +12153,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRestart de Protocol.bas")
 End Sub
 
@@ -12169,7 +12168,7 @@ Public Sub HandleReloadObjects(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reload the objects
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12182,7 +12181,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReloadObjects de Protocol.bas")
 End Sub
 
@@ -12197,7 +12196,7 @@ Public Sub HandleReloadSpells(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reload the spells
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12210,7 +12209,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReloadSpells de Protocol.bas")
 End Sub
 
@@ -12225,7 +12224,7 @@ Public Sub HandleReloadServerIni(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reload the Server`s INI
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12240,7 +12239,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReloadServerIni de Protocol.bas")
 End Sub
 
@@ -12255,7 +12254,7 @@ Public Sub HandleReloadNPCs(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reload the Server`s NPC
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12270,7 +12269,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReloadNPCs de Protocol.bas")
 End Sub
 
@@ -12285,7 +12284,7 @@ Public Sub HandleKickAllChars(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Kick all the chars that are online
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12298,7 +12297,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKickAllChars de Protocol.bas")
 End Sub
 
@@ -12314,7 +12313,7 @@ Public Sub HandleNight(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12334,7 +12333,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNight de Protocol.bas")
 End Sub
 
@@ -12349,7 +12348,7 @@ Public Sub HandleShowServerForm(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Show the server form
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12361,7 +12360,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowServerForm de Protocol.bas")
 End Sub
 
@@ -12376,7 +12375,7 @@ Public Sub HandleCleanSOS(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Clean the SOS
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12389,7 +12388,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCleanSOS de Protocol.bas")
 End Sub
 
@@ -12404,7 +12403,7 @@ Public Sub HandleSaveChars(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Save the characters
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
@@ -12417,7 +12416,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSaveChars de Protocol.bas")
 End Sub
 
@@ -12434,7 +12433,7 @@ Public Sub HandleChangeMapInfoBackup(ByVal UserIndex As Integer)
 'Change the backup`s info of the map
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     With UserList(UserIndex)
 
@@ -12461,7 +12460,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoBackup de Protocol.bas")
 End Sub
 
@@ -12478,7 +12477,7 @@ Public Sub HandleChangeMapInfoPK(ByVal UserIndex As Integer)
 'Change the pk`s info of the  map
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     With UserList(UserIndex)
 
@@ -12500,7 +12499,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoPK de Protocol.bas")
 End Sub
 
@@ -12516,7 +12515,7 @@ Public Sub HandleChangeMapInfoRestricted(ByVal UserIndex As Integer)
 'Restringido -> Options: "NEWBIE", "NO", "ARMADA", "CAOS", "FACCION".
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim tStr As String
     
     With UserList(UserIndex)
@@ -12540,7 +12539,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoRestricted de Protocol.bas")
 End Sub
@@ -12557,7 +12556,7 @@ Public Sub HandleChangeMapInfoNoMagic(ByVal UserIndex As Integer)
 'MagiaSinEfecto -> Options: "1" , "0".
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     Dim nomagic As Boolean
     
@@ -12575,7 +12574,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoMagic de Protocol.bas")
 End Sub
 
@@ -12591,7 +12590,7 @@ Public Sub HandleChangeMapInfoNoInvi(ByVal UserIndex As Integer)
 'InviSinEfecto -> Options: "1", "0"
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     Dim noinvi As Boolean
     
@@ -12609,7 +12608,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInvi de Protocol.bas")
 End Sub
             
@@ -12625,7 +12624,7 @@ Public Sub HandleChangeMapInfoNoResu(ByVal UserIndex As Integer)
 'ResuSinEfecto -> Options: "1", "0"
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim noresu As Boolean
     
@@ -12643,7 +12642,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoResu de Protocol.bas")
 End Sub
 
@@ -12659,7 +12658,7 @@ Public Sub HandleChangeMapInfoLand(ByVal UserIndex As Integer)
 'Terreno -> Opciones: "BOSQUE", "NIEVE", "DESIERTO", "CIUDAD", "CAMPO", "DUNGEON".
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim tStr As String
     
     With UserList(UserIndex)
@@ -12683,7 +12682,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoLand de Protocol.bas")
 End Sub
@@ -12700,7 +12699,7 @@ Public Sub HandleChangeMapInfoZone(ByVal UserIndex As Integer)
 'Zona -> Opciones: "BOSQUE", "NIEVE", "DESIERTO", "CIUDAD", "CAMPO", "DUNGEON".
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim tStr As String
     
     With UserList(UserIndex)
@@ -12722,7 +12721,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoZone de Protocol.bas")
 End Sub
@@ -12739,7 +12738,7 @@ Public Sub HandleChangeMapInfoStealNpc(ByVal UserIndex As Integer)
 'RoboNpcsPermitido -> Options: "1", "0"
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim RoboNpc As Byte
     
@@ -12759,7 +12758,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoStealNpc de Protocol.bas")
 End Sub
             
@@ -12775,7 +12774,7 @@ Public Sub HandleChangeMapInfoNoOcultar(ByVal UserIndex As Integer)
 'OcultarSinEfecto -> Options: "1", "0"
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim NoOcultar As Byte
     Dim mapa As Integer
@@ -12801,7 +12800,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoOcultar de Protocol.bas")
 End Sub
            
@@ -12817,7 +12816,7 @@ Public Sub HandleChangeMapInfoNoInvocar(ByVal UserIndex As Integer)
 'InvocarSinEfecto -> Options: "1", "0"
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim NoInvocar As Byte
     Dim mapa As Integer
@@ -12843,7 +12842,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInvocar de Protocol.bas")
 End Sub
 
@@ -12858,7 +12857,7 @@ Public Sub HandleSaveMap(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 'Saves the map
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12873,7 +12872,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSaveMap de Protocol.bas")
 End Sub
 
@@ -12890,7 +12889,7 @@ Public Sub HandleShowGuildMessages(ByVal UserIndex As Integer)
 'Allows admins to read guild messages
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim guild As String
@@ -12907,7 +12906,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildMessages de Protocol.bas")
 End Sub
@@ -12923,7 +12922,7 @@ Public Sub HandleDoBackUp(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 'Show guilds messages
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -12936,7 +12935,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDoBackUp de Protocol.bas")
 End Sub
 
@@ -12952,7 +12951,7 @@ Public Sub HandleAlterName(ByVal UserIndex As Integer)
 'Change user name
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         'Reads the userName and newUser Packets
@@ -13011,7 +13010,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAlterName de Protocol.bas")
 End Sub
@@ -13029,7 +13028,7 @@ Public Sub HandleAlterMail(ByVal UserIndex As Integer)
 '05/01/2015: D'Artagnan - Migrated to accounts.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -13070,7 +13069,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAlterMail de Protocol.bas")
 End Sub
@@ -13087,7 +13086,7 @@ Public Sub HandleAlterPassword(ByVal UserIndex As Integer)
 'Change user password
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
@@ -13096,10 +13095,10 @@ On Error GoTo ErrHandler
             Dim Password As String
         
             UserName = Replace(Reader.ReadString8(), "+", " ")
-    
-            NewPassword = Replace(Reader.ReadString8(), "+", " ")
-            
-            If LenB(UserName) = 0 Or LenB(NewPassword) = 0 Then
+
+                NewPassword = Replace(Reader.ReadString8(), "+", " ")
+
+                If LenB(UserName) = 0 Or LenB(NewPassword) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Alguno de los parámetros está vacío. Use /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
             Else
                 If LenB(NewPassword) = 0 Then
@@ -13116,7 +13115,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAlterPassword de Protocol.bas")
 End Sub
@@ -13133,7 +13132,7 @@ Public Sub HandleAlterGuildName(ByVal UserIndex As Integer)
 'Change guild name
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         'Reads the userName and newUser Packets
@@ -13206,7 +13205,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAlterGuildName de Protocol.bas")
 End Sub
@@ -13223,7 +13222,7 @@ Public Sub HandleCreateNPC(ByVal UserIndex As Integer)
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     With UserList(UserIndex)
 
@@ -13247,7 +13246,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNPC de Protocol.bas")
 End Sub
 
@@ -13264,7 +13263,7 @@ Public Sub HandleCreateNPCWithRespawn(ByVal UserIndex As Integer)
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -13288,7 +13287,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNPCWithRespawn de Protocol.bas")
 End Sub
 
@@ -13303,7 +13302,7 @@ Public Sub HandleImperialArmour(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -13332,7 +13331,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleImperialArmour de Protocol.bas")
 End Sub
 
@@ -13348,7 +13347,7 @@ Public Sub HandleChaosArmour(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -13377,7 +13376,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChaosArmour de Protocol.bas")
 End Sub
 
@@ -13392,7 +13391,7 @@ Public Sub HandleNavigateToggle(ByVal UserIndex As Integer)
 'Last Modification: 01/12/07
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -13410,7 +13409,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNavigateToggle de Protocol.bas")
 End Sub
 
@@ -13425,7 +13424,7 @@ Public Sub HandleServerOpenToUsersToggle(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -13444,7 +13443,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleServerOpenToUsersToggle de Protocol.bas")
 End Sub
 
@@ -13459,7 +13458,7 @@ Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 'Turns off the server
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim handle As Integer
     
@@ -13483,7 +13482,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTurnOffServer de Protocol.bas")
 End Sub
 
@@ -13499,7 +13498,7 @@ Public Sub HandleTurnCriminal(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -13518,7 +13517,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTurnCriminal de Protocol.bas")
 End Sub
@@ -13535,7 +13534,7 @@ Public Sub HandleResetFactions(ByVal UserIndex As Integer)
 '04/03/2015: D'Artagnan - Minor changes and code optimization.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -13574,7 +13573,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleResetFactions de Protocol.bas")
 End Sub
@@ -13591,7 +13590,7 @@ Public Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -13616,7 +13615,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRemoveCharFromGuild de Protocol.bas")
 End Sub
@@ -13634,7 +13633,7 @@ Public Sub HandleRequestCharMail(ByVal UserIndex As Integer)
 '01/01/2015: D'Artagnan - Retrieve email from the accounts table.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim UserName As String
@@ -13658,7 +13657,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestCharMail de Protocol.bas")
 End Sub
@@ -13675,7 +13674,7 @@ Public Sub HandleSystemMessage(ByVal UserIndex As Integer)
 'Send a message to all the users
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -13691,7 +13690,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSystemMessage de Protocol.bas")
 End Sub
@@ -13711,7 +13710,7 @@ Public Sub HandleSetMOTD(ByVal UserIndex As Integer)
 '   - Fixed a bug that caused the player to be kicked.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim newMOTD As String
@@ -13747,7 +13746,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSetMOTD de Protocol.bas")
 End Sub
@@ -13763,7 +13762,7 @@ Public Sub HandleChangeMOTD(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 'Change the MOTD
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -13789,7 +13788,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMOTD de Protocol.bas")
 End Sub
 
@@ -13804,13 +13803,13 @@ Public Sub HandlePing(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 'Show guilds messages
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
         Call WritePong(UserIndex, Reader.ReadInt32())
         
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePing de Protocol.bas")
 End Sub
 
@@ -13826,7 +13825,7 @@ Public Sub HandleSetIniVar(ByVal UserIndex As Integer)
 'Modify server.ini
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         Dim sLlave As String
@@ -13862,7 +13861,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSetIniVar de Protocol.bas")
 End Sub
@@ -13878,7 +13877,7 @@ Public Sub HandleCreatePretorianClan(ByVal UserIndex As Integer)
 'Last Modification: 29/10/2010
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Map As Integer
     Dim X As Byte
@@ -13925,7 +13924,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en HandleCreatePretorianClan. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -13940,7 +13939,7 @@ Public Sub HandleDeletePretorianClan(ByVal UserIndex As Integer)
 'Last Modification: 29/10/2010
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim Map As Integer
     Dim index As Long
@@ -13974,7 +13973,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en HandleDeletePretorianClan. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -13986,7 +13985,7 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
 '16/11/2010: ZaMa - Si no hay un slot disponible aviso al usuario y salgo de la rutina (evita rt9).
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim NpcIndex As Integer
     Dim QuestSlot As Byte
@@ -14055,7 +14054,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleQuestAccept de Protocol.bas")
 End Sub
 
@@ -14066,7 +14065,7 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
 'Maneja el paquete Quest.
 '20/11/2010: ZaMa - Now considers npcdest as a posible target for /quest.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     Dim NpcIndex As Integer
@@ -14126,7 +14125,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleQuest de Protocol.bas")
 End Sub
 
@@ -14138,7 +14137,7 @@ Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)
 '16/11/2010: ZaMa - Agrego validacion de nro de slot de quest.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim QuestSlot As Byte
     Dim CheckTimedQuest As Boolean
@@ -14165,7 +14164,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleQuestAbandon de Protocol.bas")
 End Sub
 
@@ -14175,14 +14174,14 @@ Public Sub HandleOpenQuestPanel(ByVal UserIndex As Integer)
 'Last modified: 29/01/2011
 'Maneja el paquete OpenQuestPanel.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     ' Open form with given data
     Call WriteOpenQuestPanel(UserIndex)
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOpenQuestPanel de Protocol.bas")
 End Sub
 
@@ -14193,7 +14192,7 @@ Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
 'Maneja el paquete RequestQuestReward.
 '***************************************************
   
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         Dim QuestSlot As Byte
@@ -14207,7 +14206,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestQuestReward de Protocol.bas")
 End Sub
 
@@ -16937,7 +16936,7 @@ Public Sub FlushBuffer(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 'Sends all data existing in the buffer
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     If (UserList(UserIndex).ConnIDValida) Then
         TCP.Flush UserIndex
@@ -16945,7 +16944,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FlushBuffer de Protocol.bas")
 End Sub
 
@@ -16963,7 +16962,7 @@ Public Function PrepareMessageSetInvisible(ByVal CharIndex As Integer, ByVal inv
 'Last Modification: 05/17/06
 'Prepares the "SetInvisible" message and returns it.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
         Call Writer.WriteInt8(ServerPacketID.SetInvisible)
         
@@ -16972,7 +16971,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageSetInvisible de Protocol.bas")
 End Function
 
@@ -16982,7 +16981,7 @@ Public Function PrepareMessageCharacterChangeNick(ByVal CharIndex As Integer, By
 'Last Modification: 07/23/09
 'Prepares the "Change Nick" message and returns it.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
         Call Writer.WriteInt8(ServerPacketID.CharacterChangeNick)
         
@@ -16991,7 +16990,7 @@ On Error GoTo ErrHandler
         
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterChangeNick de Protocol.bas")
 End Function
 
@@ -17010,7 +17009,7 @@ Public Function PrepareMessageChatOverHead(ByVal Chat As String, ByVal CharIndex
 'Last Modification: 05/17/06
 'Prepares the "ChatOverHead" message and returns it.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.ChatOverHead)
         Call Writer.WriteString8(Chat)
@@ -17023,7 +17022,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageChatOverHead de Protocol.bas")
 End Function
 
@@ -17033,7 +17032,7 @@ Public Function PrepareMessageChatPersonalizado(ByVal Chat As String, ByVal Char
 'Last Modification: 11/06/2011
 'Prepares the "ChatPersonalizado" message and returns it.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.ChatPersonalizado)
         Call Writer.WriteString8(Chat)
@@ -17050,7 +17049,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageChatPersonalizado de Protocol.bas")
 End Function
 
@@ -17069,7 +17068,7 @@ Public Function PrepareMessageConsoleMsg(ByVal Chat As String, ByVal FontIndex A
 'Last Modification: 12/05/11 (D'Artagnan)
 'Prepares the "MessageType" message and returns it.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.ConsoleMsg)
         Call Writer.WriteString8(Chat)
@@ -17078,7 +17077,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageConsoleMsg de Protocol.bas")
 End Function
 
@@ -17088,7 +17087,7 @@ Public Function PrepareCommerceConsoleMsg(ByRef Chat As String, ByVal FontIndex 
 'Last Modification: 03/12/2009
 'Prepares the "CommerceConsoleMsg" message and returns it.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.CommerceChat)
         Call Writer.WriteString8(Chat)
@@ -17096,7 +17095,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareCommerceConsoleMsg de Protocol.bas")
 End Function
 
@@ -17118,7 +17117,7 @@ Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As I
 'Last Modification: 05/17/06
 'Prepares the "CreateFX" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.CreateFX)
         Call Writer.WriteInt16(CharIndex)
@@ -17129,7 +17128,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCreateFX de Protocol.bas")
 End Function
 
@@ -17149,7 +17148,7 @@ Public Function PrepareMessagePlayWave(ByVal wave As Integer, ByVal X As Byte, B
 'Last Modified by: Rapsodius
 'Added X and Y positions for 3D Sounds
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.PlayWave)
         Call Writer.WriteInt16(wave)
@@ -17158,7 +17157,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayWave de Protocol.bas")
 End Function
 
@@ -17176,7 +17175,7 @@ Public Function PrepareMessageGuildChat(ByVal Chat As String, Optional ByVal IsM
 'Prepares the "GuildChat" message and returns it
 'D'Artagnan - New optional param for MOTD messages
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.GuildChat)
         Call Writer.WriteString8(Chat)
@@ -17184,7 +17183,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageGuildChat de Protocol.bas")
 End Function
 
@@ -17201,14 +17200,14 @@ Public Function PrepareMessageShowMessageBox(ByVal Chat As String) As String
 'Last Modification: 01/08/07
 'Prepares the "ShowMessageBox" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.ShowMessageBox)
         Call Writer.WriteString8(Chat)
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageShowMessageBox de Protocol.bas")
 End Function
 
@@ -17228,7 +17227,7 @@ Public Function PrepareMessagePlayMidi(ByVal Map As Integer, Optional ByVal Loop
 'Prepares the "GuildChat" message and returns it
 '14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim I As Byte
     
@@ -17242,7 +17241,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayMidi de Protocol.bas")
 End Function
 
@@ -17258,13 +17257,13 @@ Public Function PrepareMessagePauseToggle() As String
 'Last Modification: 05/17/06
 'Prepares the "PauseToggle" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.PauseToggle)
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePauseToggle de Protocol.bas")
 End Function
 
@@ -17280,13 +17279,13 @@ Public Function PrepareMessageRainToggle() As String
 'Last Modification: 05/17/06
 'Prepares the "RainToggle" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.RainToggle)
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageRainToggle de Protocol.bas")
 End Function
 
@@ -17304,7 +17303,7 @@ Public Function PrepareMessageObjectDelete(ByVal X As Byte, ByVal Y As Byte) As 
 'Last Modification: 05/17/06
 'Prepares the "ObjectDelete" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.ObjectDelete)
         Call Writer.WriteInt8(X)
@@ -17312,7 +17311,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectDelete de Protocol.bas")
 End Function
 
@@ -17331,7 +17330,7 @@ Public Function PrepareMessageBlockPosition(ByVal X As Byte, ByVal Y As Byte, By
 'Last Modification: 01/08/07
 'Prepares the "BlockPosition" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.BlockPosition)
         Call Writer.WriteInt8(X)
@@ -17341,7 +17340,7 @@ On Error GoTo ErrHandler
   
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageBlockPosition de Protocol.bas")
 End Function
 
@@ -17361,7 +17360,7 @@ Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As
 'Last Modification: 05/17/06
 'prepares the "ObjectCreate" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
         Call Writer.WriteInt8(ServerPacketID.ObjectCreate)
         Call Writer.WriteInt8(X)
@@ -17374,7 +17373,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectCreate de Protocol.bas")
 End Function
 
@@ -17391,14 +17390,14 @@ Public Function PrepareMessageCharacterRemove(ByVal CharIndex As Integer) As Str
 'Last Modification: 05/17/06
 'Prepares the "CharacterRemove" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.CharacterRemove)
         Call Writer.WriteInt16(CharIndex)
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterRemove de Protocol.bas")
 End Function
 
@@ -17415,14 +17414,14 @@ Public Function PrepareMessageRemoveCharDialog(ByVal CharIndex As Integer) As St
 'Last Modification: 05/17/06
 'Writes the "RemoveCharDialog" message to the given user's outgoing data buffer
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.RemoveCharDialog)
         Call Writer.WriteInt16(CharIndex)
         
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageRemoveCharDialog de Protocol.bas")
 End Function
 
@@ -17458,7 +17457,7 @@ Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head 
 'Prepares the "CharacterCreate" message and returns it
 '17/09/14: D'Artagnan - bHostile and bMerchant parameters.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.CharacterCreate)
         
@@ -17483,7 +17482,7 @@ On Error GoTo ErrHandler
         
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterCreate de Protocol.bas")
 End Function
 
@@ -17510,7 +17509,7 @@ Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head 
 'Last Modification: 05/17/06
 'Prepares the "CharacterChange" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.CharacterChange)
         
@@ -17528,7 +17527,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterChange de Protocol.bas")
 End Function
 
@@ -17547,7 +17546,7 @@ Public Function PrepareMessageCharacterMove(ByVal CharIndex As Integer, ByVal X 
 'Last Modification: 05/17/06
 'Prepares the "CharacterMove" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.CharacterMove)
         Call Writer.WriteInt16(CharIndex)
@@ -17556,7 +17555,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterMove de Protocol.bas")
 End Function
 
@@ -17566,14 +17565,14 @@ Public Function PrepareMessageForceCharMove(ByVal Direccion As eHeading) As Stri
 'Last Modification: 26/03/2009
 'Prepares the "ForceCharMove" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.ForceCharMove)
         Call Writer.WriteInt8(Direccion)
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageForceCharMove de Protocol.bas")
 End Function
 
@@ -17595,7 +17594,7 @@ Public Function PrepareMessageUpdateTagAndStatus(ByVal UserIndex As Integer, ByV
 'Prepares the "UpdateTagAndStatus" message and returns it
 '15/01/2010: ZaMa - Now sends the nick color instead of the status.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.UpdateTagAndStatus)
         
@@ -17605,7 +17604,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageUpdateTagAndStatus de Protocol.bas")
 End Function
 
@@ -17621,7 +17620,7 @@ Public Function PrepareMessageErrorMsg(ByVal message As String, Optional ByVal b
 'Last Modification: 05/17/06
 'Prepares the "ErrorMsg" message and returns it
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.ErrorMsg)
         Call Writer.WriteString8(message)
@@ -17629,7 +17628,7 @@ On Error GoTo ErrHandler
             
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageErrorMsg de Protocol.bas")
 End Function
 
@@ -17683,7 +17682,7 @@ Public Sub HandleSetDialog(ByVal UserIndex As Integer)
 '20/11/2010: ZaMa - Arreglo privilegios.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         Dim NewDialog As String
@@ -17700,7 +17699,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSetDialog de Protocol.bas")
 End Sub
@@ -17716,7 +17715,7 @@ Private Sub HandleImpersonate(ByVal UserIndex As Integer)
 'Last Modification: 20/11/2010
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -17748,7 +17747,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleImpersonate de Protocol.bas")
 End Sub
 
@@ -17763,7 +17762,7 @@ Private Sub HandleImitate(ByVal UserIndex As Integer)
 'Last Modification: 20/11/2010
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -17786,7 +17785,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleImitate de Protocol.bas")
 End Sub
 
@@ -17802,7 +17801,7 @@ Public Sub HandleRecordAdd(ByVal UserIndex As Integer)
 '
 '**************************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -17833,7 +17832,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRecordAdd de Protocol.bas")
 End Sub
@@ -17850,7 +17849,7 @@ Public Sub HandleRecordAddObs(ByVal UserIndex As Integer)
 '
 '**************************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -17871,7 +17870,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRecordAddObs de Protocol.bas")
 End Sub
@@ -17887,7 +17886,7 @@ Public Sub HandleRecordRemove(ByVal UserIndex As Integer)
 'Last Modification: 29/11/2010
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim RecordIndex As Integer
 
@@ -17909,7 +17908,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRecordRemove de Protocol.bas")
 End Sub
 
@@ -17924,7 +17923,7 @@ Public Sub HandleRecordListRequest(ByVal UserIndex As Integer)
 'Last Modification: 29/11/2010
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -17935,7 +17934,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRecordListRequest de Protocol.bas")
 End Sub
 
@@ -17971,7 +17970,7 @@ Dim TempDate As Date
         'Escribo la IP según el estado del personaje
         If tIndex > 0 Then
             'La IP Actual
-            tmpStr = UserList(tIndex).IP
+            tmpStr = UserList(tIndex).ip
         Else 'String nulo
             tmpStr = vbNullString
         End If
@@ -17981,7 +17980,7 @@ Dim TempDate As Date
         If tIndex > 0 Then
             'Tiempo logueado.
             TempDate = Now - UserList(tIndex).LogOnTime
-            tmpStr = Hour(TempDate) & ":" & minute(TempDate) & ":" & second(TempDate)
+            tmpStr = Hour(TempDate) & ":" & minute(TempDate) & ":" & Second(TempDate)
         Else
             'Envío string nulo.
             tmpStr = vbNullString
@@ -18062,7 +18061,7 @@ Public Sub HandleRecordDetailsRequest(ByVal UserIndex As Integer)
 'Last Modification: 07/04/2011
 'Handles the "RecordListRequest" message
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 Dim RecordIndex As Byte
 
@@ -18077,7 +18076,7 @@ Dim RecordIndex As Byte
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRecordDetailsRequest de Protocol.bas")
 End Sub
 
@@ -18088,7 +18087,7 @@ Public Sub HandleMoveItem(ByVal UserIndex As Integer)
 '07/08/2014: D'Artagnan - Bank item support.
 '***************************************************
 
-    On Error GoTo ErrHandler
+    On Error GoTo Errhandler
       
     With UserList(UserIndex)
     
@@ -18113,7 +18112,7 @@ Public Sub HandleMoveItem(ByVal UserIndex As Integer)
       
     Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMoveItem de Protocol.bas")
 End Sub
 
@@ -18123,14 +18122,14 @@ Public Function PrepareMessageCharacterAttackMovement(ByVal CharIndex As Integer
 'Last Modification: 24/05/2011
 'Prepares the "CharacterAttackMovement" message and returns it.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
         Call Writer.WriteInt8(ServerPacketID.CharacterAttackMovement)
         Call Writer.WriteInt16(CharIndex)
         
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterAttackMovement de Protocol.bas")
 End Function
 
@@ -18146,7 +18145,7 @@ Public Sub WriteStrDextRunningOut(ByVal UserIndex As Integer)
 'Last Modification: 08/06/2011
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
         Call Writer.WriteInt8(ServerPacketID.StrDextRunningOut)
@@ -18155,7 +18154,7 @@ On Error GoTo ErrHandler
     
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteStrDextRunningOut de Protocol.bas")
 End Sub
 
@@ -18171,7 +18170,7 @@ Private Sub HandlePMSend(ByVal UserIndex As Integer)
 'Handles the "PMSend" message.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         Dim UserName As String
@@ -18207,7 +18206,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePMSend de Protocol.bas")
 End Sub
@@ -18223,7 +18222,7 @@ Public Sub HandlePMList(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMList" message.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 Dim LoopC As Long
     
@@ -18254,7 +18253,7 @@ Dim LoopC As Long
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePMList de Protocol.bas")
 End Sub
 
@@ -18264,7 +18263,7 @@ Public Sub HandlePMDeleteList(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMDeleteList" message.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     With UserList(UserIndex)
@@ -18275,7 +18274,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePMDeleteList de Protocol.bas")
 End Sub
 
@@ -18286,7 +18285,7 @@ Public Sub HandlePMDeleteUser(ByVal UserIndex As Integer)
 'Handles the "PMDeleteUser" message.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -18328,7 +18327,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePMDeleteUser de Protocol.bas")
 End Sub
@@ -18340,7 +18339,7 @@ Public Sub HandlePMListUser(ByVal UserIndex As Integer)
 'Handles the "PMListUser" message.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -18387,7 +18386,7 @@ On Error GoTo ErrHandler
    
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePMListUser de Protocol.bas")
 End Sub
@@ -18404,7 +18403,7 @@ Private Sub HandleHigherAdminsMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim message As String
@@ -18425,7 +18424,7 @@ On Error GoTo ErrHandler
    
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHigherAdminsMessage de Protocol.bas")
 End Sub
@@ -18437,7 +18436,7 @@ Public Sub HandleMenuAction(ByVal UserIndex As Integer)
 'Handles the "MenuAction" message.
 '***************************************************
   
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
  
     With UserList(UserIndex)
 
@@ -18453,7 +18452,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMenuAction de Protocol.bas")
 End Sub
 
@@ -18462,7 +18461,7 @@ Public Sub HandleTournamentParticipate(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     ' Validate registration
     If UserCanRegisterIntoTorunament(UserIndex) Then
@@ -18472,7 +18471,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentParticipate de Protocol.bas")
 End Sub
  
@@ -18481,7 +18480,7 @@ Public Sub HandleRequestTournamentCompetitors(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
     With UserList(UserIndex)
@@ -18496,7 +18495,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestTournamentCompetitors de Protocol.bas")
 End Sub
  
@@ -18505,7 +18504,7 @@ Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim CompetitorName As String
     Dim CompetitorIndex As Integer
@@ -18539,7 +18538,7 @@ On Error GoTo ErrHandler
 
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentDisqualify de Protocol.bas")
 End Sub
  
@@ -18548,7 +18547,7 @@ Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '**************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         Dim Competitor1 As String
@@ -18571,7 +18570,7 @@ On Error GoTo ErrHandler
 
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentFight de Protocol.bas")
 End Sub
  
@@ -18580,7 +18579,7 @@ Public Sub HandleTorunamentCancel(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     With UserList(UserIndex)
@@ -18614,7 +18613,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTorunamentCancel de Protocol.bas")
 End Sub
 
@@ -18624,7 +18623,7 @@ Public Sub HandleTournamentEdit(ByVal UserIndex As Integer)
 'Last Modification: 31/05/2012
 'Allow admins to edit or save the tournament configuration.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     With UserList(UserIndex)
@@ -18784,7 +18783,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentEdit de Protocol.bas")
 End Sub
 
@@ -18794,7 +18793,7 @@ Public Sub HandleTorunamentBegin(ByVal UserIndex As Integer)
 'Last Modification: 31/05/2012
 'Begins tournament by sending its configuration info to users and opening registration
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -18831,7 +18830,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTorunamentBegin de Protocol.bas")
 End Sub
 
@@ -18875,7 +18874,7 @@ Public Sub HandleRequestTournamentConfig(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 06/07/2012
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
     With UserList(UserIndex)
@@ -18891,7 +18890,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestTournamentConfig de Protocol.bas")
 End Sub
 
@@ -18900,7 +18899,7 @@ Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 06/07/2012
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
     Dim lTemp As Long
@@ -18951,7 +18950,7 @@ On Error GoTo ErrHandler
     
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTournamentConfig de Protocol.bas")
 End Sub
 
@@ -18964,7 +18963,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 '20/06/2014: D'Artagnan - Read account session token.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -19020,7 +19019,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountLoginChar de Protocol.bas")
         
@@ -19034,7 +19033,7 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 'Crea y conecta un personaje de la cuenta.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 '
 ' @ Crea un personaje.
@@ -19106,7 +19105,7 @@ On Error GoTo ErrHandler
       
   Exit Sub
   
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
 
@@ -19126,7 +19125,7 @@ Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
 Dim isValidData As Boolean
 isValidData = True
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -19145,18 +19144,18 @@ On Error GoTo ErrHandler
         
         .ClientTempCode = sClientTempCode
 
-    #If SeguridadAlkon Then
+#If EnableSecurity Then
         clientMD5 = Reader.ReadString8()
         
         If MD5ClientesActivado Then
-        '    If Not MD5ok(clientMD5) Then
-        '        Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.comunidadargentum.com")
-        '        isValidData = False
-        '    End If
+            If Not MD5ok(clientMD5) Then
+                Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.comunidadargentum.com")
+                isValidData = False
+            End If
         End If
-    #End If
+#End If
 
-        If Not VersionOK(version) Then
+            If Not VersionOK(version) Then
             Call WriteErrorMsg(UserIndex, OUTDATED_VERSION)
             isValidData = False
         End If
@@ -19169,10 +19168,10 @@ On Error GoTo ErrHandler
         
         If isValidData Then
             If modAccount.connect(UserIndex, AccountName, Password, sPreviousToken, , sClientTempCode) Then
-                ' If the user connected succesfully, then send the token.
-                Call SecurityIp.IpCleanConnectionInterval(.IPLong)
-                
-            Else
+                    ' If the user connected succesfully, then send the token.
+                    Call SecurityIp.IpCleanConnectionInterval(.IPLong)
+
+                Else
                 Call FlushBuffer(UserIndex)
                 Call CloseSocket(UserIndex)
             End If
@@ -19188,7 +19187,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountLogin de Protocol.bas")
 End Sub
@@ -19202,7 +19201,7 @@ Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
 '17/06/2014: D'Artagnan - Show the account form if succeed.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     With UserList(UserIndex)
 
@@ -19243,7 +19242,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreate de Protocol.bas")
 End Sub
@@ -19256,7 +19255,7 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 'Deletes char slot.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     With UserList(UserIndex)
     
@@ -19302,7 +19301,7 @@ On Error GoTo ErrHandler
  
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountDeleteChar de Protocol.bas")
 End Sub
@@ -19315,7 +19314,7 @@ Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
 'Recovers account.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim RequestingQuestion As Boolean
     Dim sVersion As String
@@ -19384,7 +19383,7 @@ On Error GoTo ErrHandler
  
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountRecover de Protocol.bas")
 End Sub
@@ -19397,7 +19396,7 @@ Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim sCurrentPassword As String
     Dim sCurrentPasswordInput As String
@@ -19448,9 +19447,9 @@ On Error GoTo ErrHandler
         End If
         
         Call UpdateAccountPassword(AccountData.ID, sNewPassword, True)
-        
-        ' TODO: Send password update signal
-        If modMessageQueueProxy.IsProxyServerOnline() Then
+
+            ' TODO: Send password update signal
+            If modMessageQueueProxy.IsProxyServerOnline() Then
             Call modMessageQueueProxy.SendAccountPasswordChangedMessage(AccountData.ID, AccountData.Name, AccountData.Email, sNewPassword, .IP)
         End If
 
@@ -19466,7 +19465,7 @@ On Error GoTo ErrHandler
      
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountChangePassword de Protocol.bas")
 End Sub
@@ -19479,7 +19478,7 @@ Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As B
 'Last Modification: 23/01/2014
 'Sends account char detail.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
  
     
@@ -19502,7 +19501,7 @@ On Error GoTo ErrHandler
     
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountPersonaje de Protocol.bas")
 End Sub
 
@@ -19514,7 +19513,7 @@ Public Sub WriteAccountRemoveChar(ByVal UserIndex As Integer, ByVal nCharSlot As
 'Last Modification: 20/06/2014
 'Remove the character at the specified slot from the account form.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
         Call Writer.WriteInt8(ServerPacketID.AccountRemoveChar)
@@ -19524,7 +19523,7 @@ On Error GoTo ErrHandler
     
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountRemoveChar de Protocol.bas")
 End Sub
 
@@ -19536,7 +19535,7 @@ Public Sub WriteAccountShow(ByVal UserIndex As Integer)
 'Shows Account form.
 '20/06/2014: D'Artagnan - Send account session token.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Writer.WriteInt8 (ServerPacketID.AccountShow)
           
@@ -19544,7 +19543,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountShow de Protocol.bas")
 End Sub
 
@@ -19554,7 +19553,7 @@ Public Sub WriteLoginScreenShow(ByVal UserIndex As Integer)
 'Creation Date: 13/10/2014
 'Shows Login form.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     
@@ -19564,7 +19563,7 @@ On Error GoTo ErrHandler
     
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLoginScreenShow de Protocol.bas")
 End Sub
 
@@ -19575,7 +19574,7 @@ Public Sub WriteCloseForm(ByVal UserIndex As Integer, ByRef sFormName As String)
 'Last Modification: 07/11/2014
 'Close the specified form.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     
         Call Writer.WriteInt8(ServerPacketID.CloseForm)
@@ -19585,7 +19584,7 @@ On Error GoTo ErrHandler
     
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCloseForm de Protocol.bas")
 End Sub
  
@@ -19596,7 +19595,7 @@ Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByRef sQuestion As S
 'Last Modification: 23/01/2014
 'Sends secret question
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
  
     
@@ -19608,14 +19607,14 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountQuestion de Protocol.bas")
 End Sub
 
 
 Private Sub HandleGuildDesafio(ByVal UserIndex As Integer)
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -19648,7 +19647,7 @@ On Error GoTo ErrHandler
      
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildDesafio de Protocol.bas")
 End Sub
@@ -19660,7 +19659,7 @@ Private Sub HandleChatDesafio(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
 
         Dim Chat As String
@@ -19684,13 +19683,13 @@ On Error GoTo ErrHandler
      
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChatDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleAceptDesafio(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim OtherUser As Integer
     
@@ -19715,12 +19714,12 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAceptDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleCancelDesafio(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim OtherUser As Integer
     
@@ -19734,13 +19733,13 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCancelDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         Dim Amount_gold As Long
@@ -19798,7 +19797,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDatosDesafio de Protocol.bas")
 End Sub
 
@@ -19810,7 +19809,7 @@ Public Sub HandleGetPunishmentList(ByVal UserIndex As Integer)
 ' Handles the petition for sending the punishment types
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim UserName As String
     Dim UserID As Long
     Dim PunishmentSubtype As Byte
@@ -19851,7 +19850,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGetPunishmentList de Protocol.bas")
 End Sub
@@ -19896,7 +19895,7 @@ Private Sub HandleDueloPublico(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Ingresa a la lista de espera de duelos.
 '---------------------------------------------------------------------------------------
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -19905,7 +19904,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDueloPublico de Protocol.bas")
 End Sub
 
@@ -19931,7 +19930,7 @@ Private Sub HandleCancelarEspera(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Sale de la lista de espera de duelos.
 '---------------------------------------------------------------------------------------
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
         Call CancelarEsperaDuelo(UserIndex)
@@ -19939,7 +19938,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCancelarEspera de Protocol.bas")
 End Sub
 
@@ -19950,7 +19949,7 @@ Private Sub HandleDuelos(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Recibe la peticion para enviar un duelo.
 '---------------------------------------------------------------------------------------
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Call Reader.ReadInt8
     If PuedeDuelo(UserIndex, 0) Then
@@ -19959,7 +19958,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDuelos de Protocol.bas")
 End Sub
 
@@ -19970,7 +19969,7 @@ Private Sub HandleAceptarDuelo(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Acepta el duelo.
 '---------------------------------------------------------------------------------------
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If UserList(UserIndex).flags.DueloIndex > 0 Then
         If Not DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).estado = eDuelState.Esperando_Jugadores Then Exit Sub
@@ -19982,7 +19981,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAceptarDuelo de Protocol.bas")
 End Sub
 
@@ -19993,7 +19992,7 @@ Private Sub HandleRechazarDuelo(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Rechaza el duelo.
 '---------------------------------------------------------------------------------------
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If UserList(UserIndex).flags.DueloIndex > 0 Then
         Dim DIndex As Byte
@@ -20010,7 +20009,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRechazarDuelo de Protocol.bas")
 End Sub
 
@@ -20022,7 +20021,7 @@ Private Sub HandleRetar(ByVal UserIndex As Integer)
 ' Purpose   : Recibe la peticion de duelo.
 '---------------------------------------------------------------------------------------
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
     
         Dim vs As Byte
@@ -20042,7 +20041,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRetar de Protocol.bas")
 End Sub
@@ -20125,7 +20124,7 @@ Private Sub HandleCancelarElDuelo(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Cancela el duelo actual.
 '---------------------------------------------------------------------------------------
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If UserList(UserIndex).flags.DueloIndex > 0 Then
         Dim DIndex As Byte
@@ -20144,7 +20143,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCancelarElDuelo de Protocol.bas")
 End Sub
 
@@ -20189,7 +20188,7 @@ Private Sub HandleAccBankExtractItem(ByVal UserIndex As Integer)
 'Usuario retira objeto de la boveda
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
 
     With UserList(UserIndex)
@@ -20220,7 +20219,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankExtractItem de Protocol.bas")
 End Sub
 
@@ -20231,7 +20230,7 @@ Private Sub HandleAccBankDepositItem(ByVal UserIndex As Integer)
 'Usuario deposita objeto en al boveda
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -20261,7 +20260,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankDepositItem de Protocol.bas")
 End Sub
 
@@ -20272,7 +20271,7 @@ Private Sub HandleAccBankExtractGold(ByVal UserIndex As Integer)
 'Usuario retira oro
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -20315,7 +20314,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankExtractGold de Protocol.bas")
 End Sub
 
@@ -20326,7 +20325,7 @@ Private Sub HandleAccBankDepositGold(ByVal UserIndex As Integer)
 'Usuario deposita oro
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -20369,7 +20368,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankDepositGold de Protocol.bas")
 End Sub
 
@@ -20395,7 +20394,7 @@ Private Sub HandleAccBankStart(ByVal UserIndex As Integer)
 'Recibe la solicitud para iniciar la boveda de cuenta
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim Pass As String
 
@@ -20422,7 +20421,7 @@ On Error GoTo ErrHandler
 
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankStart de Protocol.bas")
 End Sub
 
@@ -20432,7 +20431,7 @@ Private Sub HandleAccBankEnd(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Cierra al boveda en el servidor
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With UserList(UserIndex)
 
@@ -20443,7 +20442,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankEnd de Protocol.bas")
 End Sub
 
@@ -20467,7 +20466,7 @@ Private Sub HandleAccBankChangePass(ByVal UserIndex As Integer)
 'Cambia la contraseña de la boveda de cuenta
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim Pass As String
     Dim Token As String
@@ -20479,7 +20478,7 @@ On Error GoTo ErrHandler
 
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankChangePass de Protocol.bas")
 End Sub
 
@@ -20503,7 +20502,7 @@ Public Sub HandleChangeMapInfoNoInmo(ByVal UserIndex As Integer)
 'Cambia la posibilidad de usar o no inmo en el mapa
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
       
     Dim NoInmo As Boolean
     
@@ -20520,7 +20519,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInmo de Protocol.bas")
 End Sub
 
@@ -20532,7 +20531,7 @@ Public Sub HandleChangeMapInfoMismoBando(ByVal UserIndex As Integer)
 '***************************************************
 
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     Dim MismoBando As Boolean
     
@@ -20549,7 +20548,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoMismoBando de Protocol.bas")
 End Sub
 
@@ -20567,7 +20566,7 @@ Public Function PrepareStartEffect(ByVal effect As Byte, Optional ByVal Arg1 As 
 'Prepares the "GuildChat" message and returns it
 '14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
         Call Writer.WriteInt8(ServerPacketID.StartPresentEffect)
         Call Writer.WriteInt8(effect)
@@ -20579,7 +20578,7 @@ On Error GoTo ErrHandler
 
   Exit Function
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareStartEffect de Protocol.bas")
 End Function
 
@@ -20589,7 +20588,7 @@ Private Sub HandleSpawnBoss(ByVal UserIndex As Integer)
 'Last Modification: 09/12/2016
 'Envia el nuevo nombre de perfil.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -20636,7 +20635,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareStartEffect de Protocol.bas")
 End Sub
 
@@ -20647,7 +20646,7 @@ Private Sub HandleCraftItem(ByVal UserIndex As Integer)
 'Recibe la petición para fabricar un item y su estación de trabajo correspondiente.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With Reader
 
@@ -20664,7 +20663,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftItem de Protocol.bas")
 End Sub
 
@@ -20780,7 +20779,7 @@ Private Sub HandleSelectPet(ByVal UserIndex As Integer)
 'Setea la mascota en estado de seleccionada.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With Reader
         Dim MascotaIndex As Byte
@@ -20809,7 +20808,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSelectPet de Protocol.bas")
 End Sub
 
@@ -20819,7 +20818,7 @@ Private Sub HandleRequestPetSelection(ByVal UserIndex As Integer)
 'Last Modification: 13/08/2017
 'Recibe la solicitud para abrir el formulario de selección de mascota.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
   
     With Reader
         Call WriteSendPetSelection(UserIndex)
@@ -20827,7 +20826,7 @@ On Error GoTo ErrHandler
   
   Exit Sub
   
-ErrHandler:
+Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPetSelection de Protocol.bas")
 End Sub
 
@@ -20837,7 +20836,7 @@ Public Sub WriteSendPetSelection(ByVal UserIndex As Integer)
 'Last Modification: 13/08/2017
 'Envía la mascota seleccionada actualmente para abrir el formulario.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim I As Byte
     
     With UserList(UserIndex)
@@ -20862,12 +20861,12 @@ On Error GoTo ErrHandler
     
 Exit Sub
 
-ErrHandler:
+Errhandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del Módulo Protocol")
 End Sub
 
 Public Sub WriteSendPetList(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim I As Byte
     
     With UserList(UserIndex)
@@ -20887,13 +20886,13 @@ On Error GoTo ErrHandler
     
 Exit Sub
 
-ErrHandler:
+Errhandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del Módulo Protocol")
 
 End Sub
 
 Public Sub WriteSendSessionToken(ByVal UserIndex As Integer, ByVal Token As Integer)
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Call Writer.WriteInt8(ServerPacketID.SendSessionToken)
     Call Writer.WriteString8(aActiveSessions(Token).Token)
@@ -20901,7 +20900,7 @@ On Error GoTo ErrHandler
     Call SendData(ToUser, UserIndex, vbNullString)
     
     Exit Sub
-ErrHandler:
+Errhandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del Módulo Protocol")
 End Sub
 

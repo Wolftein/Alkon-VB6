@@ -1106,7 +1106,7 @@ Private Sub securityTimer_Timer()
 
 On Error GoTo ErrHandler
   
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call Security.SecurityCheck
 #End If
 

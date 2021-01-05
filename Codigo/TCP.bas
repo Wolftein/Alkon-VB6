@@ -58,11 +58,11 @@ Public Sub OnServerConnect(ByVal Connection As Long)
     UserList(Connection).ConnIDValida = True
     
     If Connection <= MaxUsers Then
-        
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
         Call Security.NewConnection(Connection)
 #End If
-        
+
         Dim I As Long
         
         'Busca si esta banneada la ip
@@ -98,11 +98,11 @@ Public Sub OnServerClose(ByVal Connection As Long)
     'Es el mismo user al que está revisando el centinela??
     'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
 On Error GoTo ErrHandler
-    
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
     Call Security.UserDisconnected(Connection)
 #End If
- 
+
     If UserList(Connection).flags.UserLogged Then
         Call CloseSocketSL(Connection)
         Call Cerrar_Usuario(Connection)
@@ -1290,7 +1290,7 @@ With UserList(UserIndex)
     
     Call MostrarNumUsers
     
-    #If SeguridadAlkon Then
+    #If EnableSecurity Then
         Call Security.UserConnected(UserIndex)
     #End If
 
@@ -1864,7 +1864,7 @@ With UserList(UserIndex).ComUsu
     .DestNick = vbNullString
 End With
  
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call resetSecurity(UserIndex)
 #End If
 

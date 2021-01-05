@@ -57,7 +57,7 @@ On Error GoTo ErrHandler
         End If
     Next I
 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Dim oIp As UserIpAdress
     Set oIp = New UserIpAdress
     oIp.IP = sIp
