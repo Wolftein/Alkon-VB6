@@ -1780,7 +1780,7 @@ On Error GoTo ErrHandler
                     
                 End If
 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
             Case Else
                 Call ParseUserCommandEx(Comando, CantidadArgumentos, ArgumentosAll, ArgumentosRaw)
 #End If

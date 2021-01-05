@@ -965,6 +965,10 @@ On Error GoTo ErrHandler
     Next I
      mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPj.hwnd, picPj.ScaleWidth, picPj.ScaleHeight)
 
+#If EnableSecurity Then
+    Call ProtectForm(Me)
+#End If
+
   Exit Sub
   
 ErrHandler:
@@ -1192,8 +1196,8 @@ On Error GoTo ErrHandler
     '    MsgBox "Error: Se ha perdido la conexion con el server."
     '    Call CerrarVentana
     'Else
-        EstadoLogin = AccountCreateChar
-        Call modAccount.Prepare_And_Connect(AccountCreateChar)
+        EstadoLogin = E_MODO.AccountCreateChar
+        Call modAccount.Prepare_And_Connect(E_MODO.AccountCreateChar)
         Call HandleLogin
     'End If
   

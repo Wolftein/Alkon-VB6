@@ -645,7 +645,12 @@ Public Function HandleLogin() As Boolean
         If frmAccount.Visible Then
             frmAccount.Visible = False
         End If
+        
         frmCrearPersonaje.Show
+#If EnableSecurity Then
+        Call ProtectForm(frmCrearPersonaje)
+#End If
+        
     End If
 End Function
 
@@ -660,7 +665,7 @@ Public Function HandleIncomingData() As Boolean
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim PacketID As Long
+    Dim PacketID  As Byte
     PacketID = Reader.ReadInt8
 
     Select Case PacketID
@@ -1099,15 +1104,19 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.SendSessionToken
             Call HandleSendSessionToken
-            
         Case ServerPacketID.SendMasteries
             Call HandleSendMasteries
-        
+
+#If EnableSecurity Then
+        Case Else
+            Call HandleIncomingDataEx(PacketID)
+#Else
         Case Else
             GoTo ErrHandler
+#End If
     End Select
     
-    #If SeguridadAlkon Then
+    #If EnableSecurity Then
         Call SockReady
     #End If
 
@@ -2005,7 +2014,7 @@ Private Sub HandleChangeMap()
 'For now we just drop it
     Call Reader.ReadInt16
         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call InitMI
 #End If
     
@@ -2761,8 +2770,8 @@ Private Sub HandlePlayMIDI()
     If currentMidi Then
         'If currentMidi > MP3_INITIAL_INDEX Then
         
-        If FileExist(App.Path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
-            Call Audio.MusicMP3Play(App.Path & "\MP3\" & currentMidi & ".mp3")
+        If FileExist(App.path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
+            Call Audio.MusicMP3Play(App.path & "\MP3\" & currentMidi & ".mp3")
         Else
             Call Audio.PlayMIDI(CStr(currentMidi) & ".mid", Loops)
         End If
@@ -3854,7 +3863,7 @@ Private Sub HandleSetInvisible()
     
     CharIndex = Reader.ReadInt16()
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     If Reader.ReadBool() Then
         Call MI(CualMI).SetInvisible(CharIndex)
     Else
@@ -4127,11 +4136,11 @@ Private Sub HandleCharacterInfo()
         .criminales.Caption = CStr(Reader.ReadInt32())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -5840,15 +5849,15 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(App.Major)
     Call Writer.WriteInt8(App.Minor)
     Call Writer.WriteInt8(App.Revision)
-        
-#If SeguridadAlkon Then
+
+#If EnableSecurity Then
     Call Writer.WriteString8(MD5HushYo)
 #End If
 
 #If SeguridadTesteo Then
     Call Writer.WriteString8(getCode)
 #End If
-    
+
     Call modNetwork.Send(False)
     
     Exit Sub
@@ -5879,11 +5888,12 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(App.Major)
         Call Writer.WriteInt8(App.Minor)
         Call Writer.WriteInt8(App.Revision)
-        
-#If SeguridadAlkon Then
+
+
+#If EnableSecurity Then
         Call Writer.WriteString8(MD5HushYo)
 #End If
-        Call Writer.WriteInt8(UserRaza)
+    Call Writer.WriteInt8(UserRaza)
         Call Writer.WriteInt8(UserSexo)
         Call Writer.WriteInt8(UserClase)
         Call Writer.WriteInt16(UserHead)
@@ -6737,7 +6747,7 @@ Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim Temp As String
+    Dim temp As String
     Dim I As Long
     
         Call Writer.WriteInt8(ClientPacketID.CreateNewGuild)
@@ -6748,13 +6758,13 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(Site)
         
         For I = LBound(Codex()) To UBound(Codex())
-            Temp = Temp & Codex(I) & SEPARATOR
+            temp = temp & Codex(I) & SEPARATOR
         Next I
         
-        If Len(Temp) Then _
-            Temp = Left$(Temp, Len(Temp) - 1)
+        If Len(temp) Then _
+            temp = Left$(temp, Len(temp) - 1)
         
-        Call Writer.WriteString8(Temp)
+        Call Writer.WriteString8(temp)
     
     Call modNetwork.Send(False)
     
@@ -7122,7 +7132,7 @@ Public Sub WriteClanCodexUpdate(ByVal Desc As String, ByRef Codex() As String)
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim Temp As String
+    Dim temp As String
     Dim I As Long
     
         Call Writer.WriteInt8(ClientPacketID.ClanCodexUpdate)
@@ -7130,13 +7140,13 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(Desc)
         
         For I = LBound(Codex()) To UBound(Codex())
-            Temp = Temp & Codex(I) & SEPARATOR
+            temp = temp & Codex(I) & SEPARATOR
         Next I
         
-        If Len(Temp) Then _
-            Temp = Left$(Temp, Len(Temp) - 1)
+        If Len(temp) Then _
+            temp = Left$(temp, Len(temp) - 1)
         
-        Call Writer.WriteString8(Temp)
+        Call Writer.WriteString8(temp)
     
     Call modNetwork.Send(False)
     
@@ -13817,7 +13827,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(App.Minor)
         Call Writer.WriteInt8(App.Revision)
         
-    #If SeguridadAlkon Then
+    #If EnableSecurity Then
         Call Writer.WriteString8(MD5HushYo)
     #End If
     

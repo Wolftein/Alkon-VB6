@@ -21,7 +21,7 @@ Public Type INFOHEADER
     strFileName As String * 16      'What's the name of the file this data came from?
     lngFileSizeUncompressed As Long 'How big is the file compressed
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     lngCheckSum As Long
 #End If
 End Type
@@ -229,7 +229,7 @@ On Local Error GoTo ErrHandler
     'Set InfoHeader we are looking for
     InfoHead.strFileName = UCase$(fileName)
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call Secure_Info_Header(InfoHead)
 #End If
     
@@ -239,7 +239,7 @@ On Local Error GoTo ErrHandler
         'Extract the FILEHEADER
         Get ResourceFile, 1, FileHead
         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Call Secure_File_Header(FileHead)
 #End If
         
@@ -252,7 +252,7 @@ On Local Error GoTo ErrHandler
         
         'Search for it!
         If BinarySearch(ResourceFile, InfoHead, 1, FileHead.lngNumFiles, Len(FileHead), Len(InfoHead)) Then
-#If SeguridadAlkon Then
+#If EnableSecurity Then
             Call Secure_Info_Header(InfoHead)
 #End If
             
@@ -304,7 +304,7 @@ On Error GoTo ErrHandler
     
     Erase BufTemp
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call Secure_Compressed_Data(data)
 #End If
   
@@ -332,7 +332,7 @@ On Error GoTo ErrHandler
     
     ReDim BufTemp(OrigSize - 1)
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call Secure_Compressed_Data(data)
 #End If
     
@@ -389,7 +389,7 @@ On Local Error GoTo ErrHandler
         ReDim Preserve InfoHead(FileHead.lngNumFiles - 1)
         InfoHead(FileHead.lngNumFiles - 1).strFileName = UCase$(SourceFileName)
         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         'We want the list ordered considering encryption
         Call Secure_Info_Header(InfoHead(FileHead.lngNumFiles - 1))
 #End If
@@ -406,7 +406,7 @@ On Local Error GoTo ErrHandler
         ReDim Preserve InfoHead(FileHead.lngNumFiles - 1)
         InfoHead(FileHead.lngNumFiles - 1).strFileName = UCase$(SourceFileNamePng)
         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         'We want the list ordered considering encryption
         Call Secure_Info_Header(InfoHead(FileHead.lngNumFiles - 1))
 #End If
@@ -449,7 +449,7 @@ On Local Error GoTo ErrHandler
         ' Process every file!
         For loopc = 0 To FileHead.lngNumFiles - 1
             
-#If SeguridadAlkon Then
+#If EnableSecurity Then
             Call Secure_Info_Header(InfoHead(loopc))
 #End If
             
@@ -478,7 +478,7 @@ On Local Error GoTo ErrHandler
                     FileHead.lngFileSize = FileHead.lngFileSize + .lngFileSize
                 End With
                 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                 Call Secure_Info_Header(InfoHead(loopc))
 #End If
                 
@@ -491,7 +491,7 @@ On Local Error GoTo ErrHandler
             DoEvents
         Next loopc
         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Call Secure_File_Header(FileHead)
 #End If
         
@@ -584,7 +584,7 @@ On Local Error GoTo ErrHandler
         If InfoHead.lngFileSize < InfoHead.lngFileSizeUncompressed Then
             Call Decompress_Data(data, InfoHead.lngFileSizeUncompressed)
         Else
-            #If SeguridadAlkon Then
+            #If EnableSecurity Then
                 Call Secure_Compressed_Data(data)
             #End If
             
@@ -631,7 +631,7 @@ On Local Error GoTo ErrHandler
         'Extract the FILEHEADER
         Get ResourceFile, 1, FileHead
         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Call Secure_File_Header(FileHead)
 #End If
         
@@ -650,7 +650,7 @@ On Local Error GoTo ErrHandler
         
         'Check if there is enough hard drive space to extract all files
         For loopc = 0 To UBound(InfoHead)
-#If SeguridadAlkon Then
+#If EnableSecurity Then
             Call Secure_Info_Header(InfoHead(loopc))
 #End If
             
@@ -917,12 +917,12 @@ On Error Resume Next
     Open ResourcePath & GRH_RESOURCE_FILE For Binary Access Read Lock Write As ResourceFile
     Get ResourceFile, 1, FileHead
     
-    #If SeguridadAlkon Then
+    #If EnableSecurity Then
         Call Secure_File_Header(FileHead)
     #End If
     
     While (ReadNext_InfoHead(ResourceFile, FileHead, InfoHead, ReadFiles)) And Not GetNext_Bitmap
-        #If SeguridadAlkon Then
+        #If EnableSecurity Then
             Call Secure_Info_Header(InfoHead)
         #End If
 
@@ -993,7 +993,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
         'Get the old FileHeader
         Get OldResourceFile, 1, OldFileHead
         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Call Secure_File_Header(OldFileHead)
 #End If
         
@@ -1011,7 +1011,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
             'Get the new FileHeader
             Get NewResourceFile, 1, NewFileHead
             
-#If SeguridadAlkon Then
+#If EnableSecurity Then
             Call Secure_File_Header(NewFileHead)
 #End If
             
@@ -1039,13 +1039,13 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
                 Put OutputFile, , OldFileHead.lngFileVersion
                 
                 'Put the new file header
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                 Call Secure_File_Header(NewFileHead)
 #End If
 
                 Put OutputFile, , NewFileHead
                 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                 Call Secure_File_Header(NewFileHead)
 #End If
                 
@@ -1060,7 +1060,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
                         'Comparisons are between encrypted names, for ordering issues
                         If OldInfoHead.strFileName = NewInfoHead.strFileName Then
                         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                             Call Secure_Info_Header(OldInfoHead)
                             Call Secure_Info_Header(NewInfoHead)
 #End If
@@ -1077,7 +1077,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
                                 Put OutputFile, , Instruction
                                 
                                 'Write header
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                                 Call Secure_Info_Header(NewInfoHead)
 #End If
                                 Put OutputFile, , NewInfoHead
@@ -1125,7 +1125,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
                             Put OutputFile, , Instruction
                             Put OutputFile, , NewInfoHead
                             
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                             Call Secure_Info_Header(NewInfoHead)
 #End If
                             
@@ -1175,7 +1175,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
                     Put OutputFile, , NewInfoHead
                     
                     'Get file data
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                     Call Secure_Info_Header(NewInfoHead)
 #End If
                     Call Get_File_RawData(NewResourcePath, NewInfoHead, data)
@@ -1215,7 +1215,7 @@ End Function
 ' @param    PrgBar The control that shows the process state.
 '
 ' @return   True if no error occurred.
-#If SeguridadAlkon Then
+#If EnableSecurity Then
 Public Function Apply_Patch(ByRef ResourcePath As String, ByRef PatchPath As String, ByVal CheckSum As String, ByRef prgBar As ProgressBar) As Boolean
 On Error GoTo ErrHandler
 #Else
@@ -1260,7 +1260,7 @@ On Local Error GoTo ErrHandler
         
         'Read the old FileHeader
         Get ResourceFile, , FileHead
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Call Secure_File_Header(FileHead)
 #End If
         
@@ -1298,7 +1298,7 @@ On Local Error GoTo ErrHandler
                 
                 'Save the file header
                 Put OutputFile, , PatchFileHead
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                 Call Secure_File_Header(PatchFileHead)
 #End If
                 
@@ -1324,7 +1324,7 @@ On Local Error GoTo ErrHandler
                         'Comparison is performed among encrypted names for ordering issues
                         If Not EOResource And InfoHead.strFileName < PatchInfoHead.strFileName Then
                             
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                             Call Secure_Info_Header(InfoHead)
 #End If
 
@@ -1332,7 +1332,7 @@ On Local Error GoTo ErrHandler
                             Call Get_File_RawData(ResourcePath, InfoHead, data)
                             InfoHead.lngFileStart = DataOutputPos
                             
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                             Call Secure_Info_Header(InfoHead)
 #End If
                             
@@ -1361,7 +1361,7 @@ On Local Error GoTo ErrHandler
                         Case PatchInstruction.Create_File
                             If (InfoHead.strFileName > PatchInfoHead.strFileName) Or EOResource Then
                                 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                                 Call Secure_Info_Header(PatchInfoHead)
 #End If
 
@@ -1369,7 +1369,7 @@ On Local Error GoTo ErrHandler
                                 ReDim data(PatchInfoHead.lngFileSize - 1)
                                 Get PatchFile, , data
                                 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                                 Call Secure_Info_Header(PatchInfoHead)
 #End If
                                 
@@ -1394,7 +1394,7 @@ On Local Error GoTo ErrHandler
                         Case PatchInstruction.Modify_File
                             If InfoHead.strFileName = PatchInfoHead.strFileName Then
                             
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                                 Call Secure_Info_Header(PatchInfoHead)
 #End If
 
@@ -1402,7 +1402,7 @@ On Local Error GoTo ErrHandler
                                 ReDim data(PatchInfoHead.lngFileSize - 1)
                                 Get PatchFile, , data
                                 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                                 Call Secure_Info_Header(PatchInfoHead)
 #End If
                                 
@@ -1425,14 +1425,14 @@ On Local Error GoTo ErrHandler
                 
                 'Read everything?
                 While ReadNext_InfoHead(ResourceFile, FileHead, InfoHead, ResourceReadFiles)
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                     Call Secure_Info_Header(InfoHead)
 #End If
                     'GetData and update InfoHeader
                     Call Get_File_RawData(ResourcePath, InfoHead, data)
                     InfoHead.lngFileStart = DataOutputPos
                     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
                     Call Secure_Info_Header(InfoHead)
 #End If
                     
@@ -1458,13 +1458,13 @@ On Local Error GoTo ErrHandler
     
     'Check integrity
     If (PatchFileHead.lngNumFiles = WrittenFiles) Then
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         If MD5.GetMD5File(OutputFilePath) = CheckSum Then
 #End If
             'Replace File
             Call Kill(ResourceFilePath)
             Name OutputFilePath As ResourceFilePath
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Else
             Err.Description = "Checksum Incorrecto"
             GoTo ErrHandler
@@ -1526,7 +1526,7 @@ On Error GoTo ErrHandler
         'Extract the FILEHEADER
         Get ResourceFile, 1, FileHead
         
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Call Secure_File_Header(FileHead)
 #End If
     Close ResourceFile

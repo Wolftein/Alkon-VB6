@@ -1461,7 +1461,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     If LOGGING Then Call CheatingDeath.StoreKey(KeyCode, False)
 #End If
 
@@ -1649,7 +1649,7 @@ On Error GoTo ErrHandler
                 Exit Sub
             End If
             
-            If MainTimer.Check(Meditate) Then
+            If MainTimer.Check(TimersIndex.Meditate) Then
                 Call RequestMeditate
             Else
                 AddtoRichTextBox frmMain.RecTxt(0), "No tan rápido..!", 255, 255, 255, False, False, True, eMessageType.Info
@@ -2550,6 +2550,10 @@ If SendTxt.Visible Then
     SendTxt.SetFocus
 End If
     If Cartel Then Cartel = False
+    
+#If EnableSecurity Then
+    If LOGGING Then Call CheatingDeath.StoreKey(MouseBoton, True)
+#End If
 
     If Not Comerciando Then
 

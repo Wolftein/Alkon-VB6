@@ -263,35 +263,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarColores de General.bas")
 End Sub
 
-#If SeguridadAlkon Then
-Sub InitMI()
-On Error GoTo ErrHandler
-  
-    Dim alternativos As Integer
-    Dim CualMITemp As Integer
-    
-    alternativos = RandomNumber(1, 7368)
-    
-    Do
-        CualMITemp = RandomNumber(1, 1233)
-    Loop While CualMITemp = CualMI
-
-    Set MI(CualMITemp) = New clsManagerInvisibles
-    Call MI(CualMITemp).Inicializar(alternativos, 10000)
-    
-    If CualMI <> 0 Then
-        Call MI(CualMITemp).CopyFrom(MI(CualMI))
-        Set MI(CualMI) = Nothing
-    End If
-    CualMI = CualMITemp
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitMI de General.bas")
-End Sub
-#End If
-
 Sub CargarAnimEscudos()
 On Error GoTo ErrHandler
   
@@ -530,7 +501,7 @@ On Error GoTo ErrHandler
   
 On Error Resume Next
 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call UnprotectForm
 #End If
 
@@ -603,7 +574,7 @@ On Error GoTo ErrHandler
   
     Connected = True
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     'Unprotect character creation form
     Call UnprotectForm
 #End If
@@ -623,7 +594,7 @@ On Error GoTo ErrHandler
     Call frmMain.ControlSM(eSMType.mWork, False)
     Call frmMain.ControlSM(eSMType.mPets, True)
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     'Protect the main form
     Call ProtectForm(frmMain)
 #End If
@@ -1169,17 +1140,17 @@ Sub Main()
     ChDir App.Path
     
     RandomClientToken = RandomString(32)
-    
-#If SeguridadAlkon And (Testeo = 0) Then
+
+#If EnableSecurity And (Testeo = 0) Then
     'Obtener el HushMD5
     Dim fMD5HushYo As String * 32
     
     Set MD5 = New clsMD5
-    fMD5HushYo = MD5.GetMD5File(App.Path & "\Argentum.exe")
+
+    fMD5HushYo = MD5.GetMD5File(App.path & "\" & App.EXEName & ".exe")
+
     Call MD5.MD5Reset
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
-    
-    'MD5HushYo = "12D09100938B77FD0037C57560FA0CBD"  'We aren't using a real MD5
 
 #Else
     MD5HushYo = "0123456789AFSdef"  'We aren't using a real MD5
@@ -1188,7 +1159,7 @@ Sub Main()
     frmResolution.checked = Not GameConfig.Extras.bAskForResolutionChange
 
     'Init the protocol
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call ProtocolPackets.InitProtocol
 #Else
     Call Protocol.InitProtocol
@@ -1268,6 +1239,9 @@ Public Sub StartGame()
         Else
            Mod_TileEngine.FPS = Mod_TileEngine.FPS + 1
         End If
+#If EnableSecurity Then
+        Call CheckSecurity
+#End If
     
         ' If there is anything to be sent, we send it and poll all network events
         Call modNetwork.Flush
@@ -1394,8 +1368,10 @@ On Error GoTo ErrHandler
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
 
-    'Call AddtoRichTextBox(frmCargando.Status, "                    ¡Bienvenido a Argentum Online!", 255, 255, 255, True, False, True)
-
+#If EnableSecurity Then
+    CualMI = 0
+    Call InitMI
+#End If
     'Give the user enough time to read the welcome text
     Call Sleep(500)
     
@@ -2080,7 +2056,7 @@ On Error GoTo ErrHandler
     'Delete all kind of dialogs
     Call CleanDialogs
     
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     LOGGING = False
     LOGSTRING = False
     segLastPressed = 0
@@ -2091,7 +2067,7 @@ On Error GoTo ErrHandler
     'Reset some char variables...
 
     For I = 1 To LastChar
-#If SeguridadAlkon Then
+#If EnableSecurity Then
         Call MI(CualMI).ResetInvisible(I)
 #Else
         charlist(I).invisible = False
@@ -2122,7 +2098,7 @@ On Error GoTo ErrHandler
     ' Clear inventory slots
     Inventario.ClearAllSlots
 
-#If SeguridadAlkon Then
+#If EnableSecurity Then
     Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
 #End If
 

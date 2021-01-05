@@ -205,7 +205,7 @@ On Error GoTo ErrHandler
             If CheckMailString(txtEmail.text) Then
                 If Not txtSecurityCode.text = txtName.text Then
                     Call modAccount.Set_Acc_Data_To_Create
-                    Call modAccount.Prepare_And_Connect(AccountCreate)
+                    Call modAccount.Prepare_And_Connect(E_MODO.AccountCreate)
                 Else
                     Call MsgBox("El token no puede ser igual al nombre de la cuenta")
                 End If

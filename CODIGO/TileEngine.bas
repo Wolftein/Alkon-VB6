@@ -307,7 +307,12 @@ Public NumShieldAnims As Integer
 Private MouseTileX As Byte
 Private MouseTileY As Byte
 
+#If EnableSecurity Then
 
+Public MI(1 To 1233) As clsManagerInvisibles
+Public CualMI As Integer
+
+#End If
 
 
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿Graficos¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?
@@ -658,10 +663,9 @@ On Error GoTo ErrHandler
         
         .glowFxIndex = 0
         .invisible = False
-        
-
-        .invisible = False
-
+#If EnableSecurity Then
+        Call MI(CualMI).ResetInvisible(CharIndex)
+#End If
         .Moving = 0
         .muerto = False
         .Nombre = ""
@@ -1222,7 +1226,11 @@ On Error GoTo ErrHandler
                 
                 ' Los admins no pueden intercambiar pos con caspers cuando estan invisibles
                 If charlist(UserCharIndex).priv > 0 And charlist(UserCharIndex).priv < 6 Then
+#If EnableSecurity Then
+                    If MI(CualMI).IsInvisible(UserCharIndex) Then Exit Function
+#Else
                     If charlist(UserCharIndex).invisible Then Exit Function
+#End If
                 End If
             End If
         End With
@@ -1820,7 +1828,11 @@ On Error GoTo ErrHandler
         PixelOffsetX = PixelOffsetX + .MoveOffsetX
         PixelOffsetY = PixelOffsetY + .MoveOffsetY
         
+#If EnableSecurity Then
+        If Not MI(CualMI).IsInvisible(CharIndex) Then
+#Else
         If Not .invisible Then
+#End If
             'Draw Body
             If .Body.Walk(.Heading).grhIndex Then _
                 Call DrawGrh(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 2), 1, 1, , 0, , True)
