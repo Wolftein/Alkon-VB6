@@ -1991,6 +1991,7 @@ Public Type User
     'Outgoing and incoming messages
     ConnIDValida As Boolean
     IP           As String
+    IPLong       As Long
     
 
     '[KEVIN]

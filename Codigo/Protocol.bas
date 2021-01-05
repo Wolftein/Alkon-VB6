@@ -19170,7 +19170,7 @@ On Error GoTo ErrHandler
         If isValidData Then
             If modAccount.connect(UserIndex, AccountName, Password, sPreviousToken, , sClientTempCode) Then
                 ' If the user connected succesfully, then send the token.
-                Call SecurityIp.IpCleanConnectionInterval(GetLongIp(.IP))
+                Call SecurityIp.IpCleanConnectionInterval(.IPLong)
                 
             Else
                 Call FlushBuffer(UserIndex)
@@ -19449,9 +19449,6 @@ On Error GoTo ErrHandler
         
         Call UpdateAccountPassword(AccountData.ID, sNewPassword, True)
         
-        Dim LongIP As Long
-        LongIP = GetLongIp(.IP)
-        
         ' TODO: Send password update signal
         If modMessageQueueProxy.IsProxyServerOnline() Then
             Call modMessageQueueProxy.SendAccountPasswordChangedMessage(AccountData.ID, AccountData.Name, AccountData.Email, sNewPassword, .IP)
@@ -19463,7 +19460,7 @@ On Error GoTo ErrHandler
         Call modSession.ExtendSessionLifetime(SessionIndex)
                 
         ' Clean the connection interval to allow the user to connect again immediately.
-        Call SecurityIp.IpCleanConnectionInterval(LongIP)
+        Call SecurityIp.IpCleanConnectionInterval(.IPLong)
             
     End With
      

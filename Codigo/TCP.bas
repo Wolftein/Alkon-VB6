@@ -34,7 +34,7 @@ Private Server  As New Network.Server
 Public Sub OnServerConnect(ByVal Connection As Long)
     On Error GoTo ErrHandler
 
-    Dim Address As Long
+    Dim Address As Double
     Address = Server.GetAddress(Connection)
 
     
@@ -82,6 +82,8 @@ Public Sub OnServerConnect(ByVal Connection As Long)
     End If
     
     UserList(Connection).IP = GetStringIp(Address)
+    UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
+    
     
     Exit Sub
   
@@ -679,7 +681,7 @@ Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean 
 
 On Error GoTo ErrHandler
     With UserList(UserIndex)
-        Call SecurityIp.IpRestarConexion(GetLongIp(.IP))
+        Call SecurityIp.IpRestarConexion(.IPLong)
          
         If .ConnIDValida Then
             Call CloseSocketSL(UserIndex)
@@ -2076,17 +2078,27 @@ Public Function GetLongIp(IPAddress As String) As Long
     GetLongIp = UnsignedLongToSigned(lngTemp)
 End Function
 
-Public Function UnsignedLongToSigned(ByVal value As Double) As Long
-    If value <= 2147483647 Then
-        UnsignedLongToSigned = value
+Public Function UnsignedLongToSigned(ByVal Value As Double) As Long
+    If Value <= 2147483647 Then
+        UnsignedLongToSigned = Value
     Else
-        UnsignedLongToSigned = value - 4294967296#
+        UnsignedLongToSigned = Value - 4294967296#
     End If
 End Function
 
-Public Function GetStringIp(IPAddress As Long) As String
+Public Function SignedLongToUnsigned(ByVal Value As Long) As Double
+    SignedLongToUnsigned = Value
+    
+    If SignedLongToUnsigned < 0 Then
+        SignedLongToUnsigned = SignedLongToUnsigned + 4294967296#
+    End If
+End Function
+
+Public Function GetStringIp(IPAddress As Double) As String
     Dim X       As Integer
     Dim Num     As Integer
+    
+    If IPAddress < 0 Then IPAddress = IPAddress + 4294967296#
     
     For X = 1 To 4
         Num = Int(IPAddress / 256 ^ (4 - X))
