@@ -29,15 +29,11 @@ Attribute VB_Name = "TCP"
 
 Option Explicit
 
-Private Server  As New Network.Server
+Private Server As Network.Server
 
-Public Sub OnServerConnect(ByVal Connection As Long)
+Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     On Error GoTo ErrHandler
 
-    Dim Address As Double
-    Address = Server.GetAddress(Connection)
-
-    
     If Not SecurityIp.IpSecurityAceptarNuevaConexion(Address) Then
         Call Server.Kick(Connection)
         Exit Sub
@@ -63,16 +59,20 @@ Public Sub OnServerConnect(ByVal Connection As Long)
         Call Security.NewConnection(Connection)
 #End If
 
+        UserList(Connection).IP = GetStringIp(Address)
+        UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
+        
+        
         Dim I As Long
         
         'Busca si esta banneada la ip
-        'For I = 1 To BanIps.Count
-        '    If BanIps.Item(I) = Session.GetRemoteAddress Then
-        '        Call SecurityIp.IpRestarConexion(IPLong)
-        '        Call DisconnectWithMessage(UserIndex, "Su IP se encuentra bloqueada en este servidor.")
-        '        Exit Function
-        '    End If
-        'Next I
+        For I = 1 To BanIps.Count
+            If BanIps.Item(I) = UserList(Connection).IP Then
+                Call SecurityIp.IpRestarConexion(UserList(Connection).IPLong)
+                Call DisconnectWithMessage(Connection, "Su IP se encuentra bloqueada en este servidor.")
+                Exit Sub
+            End If
+        Next I
         
         If Connection > LastUser Then LastUser = Connection
         
@@ -80,11 +80,7 @@ Public Sub OnServerConnect(ByVal Connection As Long)
         Call SendAndClose(Connection, PrepareMessageErrorMsg("El servidor se encuentra lleno en este momento. Disculpe las molestias ocasionadas."))
         Exit Sub
     End If
-    
-    UserList(Connection).IP = GetStringIp(Address)
-    UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
-    
-    
+
     Exit Sub
   
 ErrHandler:
@@ -148,8 +144,10 @@ Public Sub OnServerRecv(ByVal Connection As Long, ByVal Message As Network.Reade
 End Sub
 
 Public Sub Listen(ByVal Address As String, ByVal Service As String)
+    Set Server = New Network.Server
+    
     Call Server.Constructor(MaxUsers)
-    Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerSend, AddressOf OnServerRecv, AddressOf OnServerClose)
+    Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerSend, AddressOf OnServerRecv)
     
     Server.Listen Address, Service
 End Sub
@@ -747,7 +745,7 @@ ErrHandler:
 End Sub
 
 
-Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
+Function EstaPCarea(Index As Integer, Index2 As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -757,10 +755,10 @@ On Error GoTo ErrHandler
   
 Dim X As Integer, Y As Integer
 
-For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBorder - 1
-        For X = UserList(index).Pos.X - MinXBorder + 1 To UserList(index).Pos.X + MinXBorder - 1
+For Y = UserList(Index).Pos.Y - MinYBorder + 1 To UserList(Index).Pos.Y + MinYBorder - 1
+        For X = UserList(Index).Pos.X - MinXBorder + 1 To UserList(Index).Pos.X + MinXBorder - 1
 
-            If MapData(UserList(index).Pos.Map, X, Y).UserIndex = Index2 Then
+            If MapData(UserList(Index).Pos.Map, X, Y).UserIndex = Index2 Then
                 EstaPCarea = True
                 Exit Function
             End If
@@ -2094,7 +2092,7 @@ Public Function SignedLongToUnsigned(ByVal Value As Long) As Double
     End If
 End Function
 
-Public Function GetStringIp(IPAddress As Double) As String
+Public Function GetStringIp(ByVal IPAddress As Double) As String
     Dim X       As Integer
     Dim Num     As Integer
     
