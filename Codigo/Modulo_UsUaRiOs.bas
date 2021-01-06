@@ -3560,7 +3560,9 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         .Counters.goHome = 0
         .flags.Traveling = 0
-        If Cancelado Then Call WriteMultiMessage(UserIndex, eMessages.CancelHome)
+       
+        Call WriteMultiMessage(UserIndex, eMessages.CancelHome, Cancelado)
+        
         .Char.FX = 0
         .Char.Loops = 0
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
