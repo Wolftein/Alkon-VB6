@@ -53,7 +53,7 @@ End Sub
 
 Public Sub Initialise()
     Call Client.Constructor
-    Call Client.Attach(AddressOf OnNetworkConnect, AddressOf OnNetworkSend, AddressOf OnNetworkRecv, AddressOf OnNetworkClose)
+    Call Client.Attach(AddressOf OnNetworkConnect, AddressOf OnNetworkClose, AddressOf OnNetworkSend, AddressOf OnNetworkRecv)
 End Sub
 
 Public Sub Connect(ByVal Address As String, ByVal Service As String)
