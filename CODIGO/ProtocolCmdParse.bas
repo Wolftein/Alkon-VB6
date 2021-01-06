@@ -1690,8 +1690,9 @@ On Error GoTo ErrHandler
                 End If
             
             Case "/HOGAR"
+                Traveling = True
                 Call WriteHome
-                
+
             Case "/SETDIALOG"
                 If notNullArguments Then
                     Call WriteSetDialog(ArgumentosRaw)

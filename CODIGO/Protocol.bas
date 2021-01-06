@@ -1346,13 +1346,17 @@ Private Sub HandleMultiMessage()
             Traveling = False
         
         Case eMessages.CancelGoHome
-            Call ShowConsoleMsg(MENSAJE_HOGAR_CANCEL, 255, 0, 0, True)
+            Dim Cancelled As Boolean
+            Cancelled = Reader.ReadBool
+            
+            If (Cancelled) Then
+                Call ShowConsoleMsg(MENSAJE_HOGAR_CANCEL, 255, 0, 0, True)
+            End If
+            
             Traveling = False
     End Select
 
 End Sub
-
-
 
 ''
 ' Handles the Logged message.
