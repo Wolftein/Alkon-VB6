@@ -744,6 +744,7 @@ Public Nombres As eNombresView
 Public UserHechizos(1 To MAXHECHI) As Integer
 
 Public NPCInventory() As NpCinV
+Public UserGuild As tGuildInfo
 Public UserMeditar As Boolean
 Public MeditateRequested As Boolean
 Public UserName As String
@@ -1023,10 +1024,6 @@ Public clsQuests As clsIniManager
 
 Public Traveling As Boolean
 
-Public bShowGuildNews As Boolean
-Public GuildNames() As String
-Public GuildMembers() As String
-
 Public Const OFFSET_HEAD As Integer = -34
 
 Public Enum eSMType
@@ -1176,6 +1173,8 @@ Public Declare Function PostMessage Lib "User32" Alias "PostMessageA" _
     As Long
 
 Public MD5 As clsMD5
+
+Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
 Public GameMetadata As tGameMetadata
 Public PlayerData As tPlayerData

@@ -1948,13 +1948,13 @@ Private Sub imgGrupo_Click()
 End Sub
 
 Private Sub imgClanes_Click()
-    If frmGuildLeader.Visible Then Unload frmGuildLeader
 On Error GoTo ErrHandler
-  
-    Call WriteRequestGuildLeaderInfo
-  
+    If UserGuild.IdGuild = 0 Then
+        Call ShowConsoleMsg("No pertences a ningún clan.", 100, 100, 100, False, False)
+        Exit Sub
+    End If
+    frmGuildMain.ShowPartial
   Exit Sub
-  
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgClanes_Click de frmMain.frm")
 End Sub

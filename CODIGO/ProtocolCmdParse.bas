@@ -163,9 +163,6 @@ On Error GoTo ErrHandler
                 If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
                 Call WriteQuit
                 
-            Case "/SALIRCLAN"
-                Call WriteGuildLeave
-                
             Case "/BALANCE"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
@@ -340,15 +337,6 @@ On Error GoTo ErrHandler
                     End If
                 End If
         
-            Case "/CMSG"
-                'Ojo, no usar notNullArguments porque se usa el string vacio para borrar cartel.
-                If CantidadArgumentos > 0 Then
-                    Call WriteGuildMessage(ArgumentosRaw)
-                Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Escriba un mensaje.")
-                End If
-        
             Case "/PMSG"
                 'Ojo, no usar notNullArguments porque se usa el string vacio para borrar cartel.
                 If CantidadArgumentos > 0 Then
@@ -357,9 +345,6 @@ On Error GoTo ErrHandler
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Escriba un mensaje.")
                 End If
-        
-            Case "/ONLINECLAN"
-                Call WriteGuildOnline
                 
             Case "/ONLINEPARTY"
                 Call WritePartyOnline
@@ -401,14 +386,6 @@ On Error GoTo ErrHandler
                 
                 Call WriteChangeDescription(ArgumentosRaw)
             
-            Case "/VOTO"
-                If notNullArguments Then
-                    Call WriteGuildVote(ArgumentosRaw)
-                Else
-                    'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /voto NICKNAME.")
-                End If
-               
             Case "/PENAS"
                 If notNullArguments Then
                     Call WritePunishments(ArgumentosRaw)
@@ -492,16 +469,6 @@ On Error GoTo ErrHandler
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Formule su denuncia.")
                 End If
-                
-            Case "/FUNDARCLAN"
-                If UserLvl >= 25 Then
-                    Call WriteGuildFundate
-                Else
-                    Call ShowConsoleMsg("Para fundar un clan tenés que ser nivel 25 o mayor.")
-                End If
-            
-            Case "/FUNDARCLANGM"
-                Call WriteGuildFundation(eClanType.ct_GM)
             
             Case "/ECHARPARTY"
                 If notNullArguments Then
@@ -534,8 +501,6 @@ On Error GoTo ErrHandler
                     End With
                     Exit Sub
                 End If
-
-                Call WriteGuildDesafio(ArgumentosRaw)
                 
             'TODO_TORNEO
             Case "/PARTICIPAR"

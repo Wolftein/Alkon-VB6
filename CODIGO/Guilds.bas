@@ -1,0 +1,171 @@
+Attribute VB_Name = "Guilds"
+Public Declare Function SetParent Lib "User32" (ByVal hWndChild As Long, ByVal hWndNewParent As Long) As Long
+
+Public Const GP_EDIT_GUILD_DESC As String = "EDIT_GUILD_DESC"
+Public Const GP_RIGHT_HAND_ASSIGN As String = "RIGHT_HAND_ASSIGN"
+Public Const GP_ROLE_ASSIGN As String = "ROLE_ASSIGN"
+Public Const GP_ROLE_CREATE As String = "ROLE_CREATE"
+Public Const GP_ROLE_DELETE As String = "ROLE_DELETE"
+Public Const GP_BANK_DEPOSIT_ITEM As String = "BANK_DEPOSIT_ITEM"
+Public Const GP_BANK_WITHDRAW_ITEM As String = "BANK_WITHDRAW_ITEM"
+Public Const GP_BANK_DEPOSIT_GOLD As String = "BANK_DEPOSIT_GOLD"
+Public Const GP_BANK_WITHDRAW_GOLD As String = "BANK_WITHDRAW_GOLD"
+Public Const GP_MEMBER_ACCEPT As String = "MEMBER_ACCEPT"
+Public Const GP_MEMBER_KICK As String = "MEMBER_KICK"
+
+Public Const ID_ROLE_LEADER As Integer = 1
+Public Const ID_ROLE_RIGHTHAND As Integer = 2
+
+Public Enum eRoleAction
+    Assign = 1
+    Create
+    Delete
+End Enum
+
+Public Type tGuildUserMember
+    UserName    As String
+    UserId      As String
+    RoleId      As Integer
+    IsOnline    As Boolean
+    IsRightHand As Boolean
+End Type
+
+Public Type tQuest
+    Id          As Integer
+    Name        As String
+    Number      As Integer
+    Description As String
+End Type
+
+Public Type tGuildRolePermission
+    PermissionId    As Integer
+    Key             As String
+    
+End Type
+Public Type tGuildRole
+    RoleName    As String
+    RoleId      As String
+    IsDeleteable As Boolean
+    Permissions() As tGuildRolePermission
+End Type
+
+Public Type tGuildBank
+    Box As Integer
+    Slot As Integer
+    IdObject As Long
+    Amount As Integer
+    CanUse As Boolean
+End Type
+
+Public Type tGuildInfo
+    Name                    As String
+    IdLeader                As Long
+    IdRightHand             As Long
+    MemberCount             As Integer
+    ContributionAvailable   As Long
+    ContributionEarned      As Long
+    CreationTime            As Date
+    Description             As String
+    IdGuild                 As Long
+    Status                  As Integer
+    BankGold                As Long
+    IdRolOwn                As Integer
+    
+    Members()               As tGuildUserMember
+    Roles()                 As tGuildRole
+    Quests()                As tQuest
+    Bank()                  As tGuildBank
+End Type
+
+Public GuildCreation As tGuildInfo
+
+Public Enum eExchangeType
+    IsGold = 1
+    IsObject
+End Enum
+
+Public Enum eExchangeAction
+    Withdraw = 1
+    Deposit
+End Enum
+
+Public Enum eChangeMember
+    OnlineChange = 1
+    RoleChange
+    GoldGBChange
+End Enum
+
+Public Enum eMemberAction
+    AcceptInvitation = 1
+    KickMember
+    SendInvitation
+End Enum
+
+
+Public Sub KickGuildMember(ByVal MemberName As String)
+    Dim Resp As Byte
+    Dim KickedId As Long
+    Dim I As Integer
+    
+    KickedId = 0
+    
+    For I = 1 To UserGuild.MemberCount
+        If UserGuild.Members(I).UserName = MemberName Then
+            KickedId = UserGuild.Members(I).UserId
+        End If
+    Next I
+    
+    If KickedId = 0 Then Exit Sub
+    
+    Resp = MsgBox("Esta seguro que desea expulsar del clan a " & MemberName & "?", vbYesNo, "Expulsion de Clan")
+    
+    If Resp = vbYes Then
+        Call WriteGuildMember(UserGuild.IdGuild, KickedId, eMemberAction.KickMember)
+    End If
+    
+    Exit Sub
+End Sub
+
+Public Function HasPermission(ByVal CheckKey As String) As Boolean
+
+    Dim I As Integer, J As Integer
+    
+    HasPermission = False
+    For I = 1 To UBound(UserGuild.Roles)
+        If (UserGuild.Roles(I).RoleId = UserGuild.IdRolOwn) Then
+            For J = 1 To UBound(UserGuild.Roles(I).Permissions)
+                    If UserGuild.Roles(I).Permissions(J).Key = CheckKey Then
+                        HasPermission = True
+                        Exit For
+                    End If
+            Next J
+            Exit For
+        End If
+    Next I
+    
+    Exit Function
+End Function
+
+Public Sub UpdateFormInfo()
+
+    If frmGuildMain.Visible Then
+        Call frmGuildMain.DisableOptions
+    End If
+    
+    If frmGuildEditRoles.Visible Then
+        Call frmGuildRolesList.CleanUCs
+        Call frmGuildRolesList.DrawRoles
+    End If
+    
+    If frmGuildBank.Visible Then
+        Call frmGuildBank.EnableButtons
+    End If
+    
+    If frmGuildMembers.Visible Then
+        frmGuildMembers.CleanUCs
+        frmGuildMembers.InitializeUCs
+    End If
+    
+    
+End Sub
+

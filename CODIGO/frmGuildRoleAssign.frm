@@ -1,0 +1,100 @@
+VERSION 5.00
+Begin VB.Form frmGuildRoleAssign 
+   BorderStyle     =   0  'None
+   Caption         =   "Form1"
+   ClientHeight    =   3720
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   6735
+   LinkTopic       =   "Form1"
+   ScaleHeight     =   3720
+   ScaleWidth      =   6735
+   ShowInTaskbar   =   0   'False
+   StartUpPosition =   3  'Windows Default
+   Begin VB.ComboBox CboRoles 
+      Height          =   315
+      Left            =   360
+      TabIndex        =   0
+      Text            =   "Combo1"
+      Top             =   240
+      Width           =   3375
+   End
+   Begin VB.Image ImgSave 
+      Height          =   495
+      Left            =   4320
+      Top             =   240
+      Width           =   1575
+   End
+End
+Attribute VB_Name = "frmGuildRoleAssign"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+Private cButtonSave As clsGraphicalButton
+Private OldRoleId As Integer
+Private TargetUserId As Integer
+
+Public Sub LoadRoles(ByVal RoleId As Integer, ByVal TargetUser As Integer)
+    Dim I As Integer
+    Call CboRoles.Clear
+    OldRoleId = RoleId
+    TargetUserId = TargetUser
+    For I = 1 To UBound(UserGuild.Roles)
+        Call CboRoles.AddItem(UserGuild.Roles(I).RoleName)
+        If UserGuild.Roles(I).RoleId = RoleId Then
+            CboRoles.text = UserGuild.Roles(I).RoleName
+        End If
+    Next I
+    
+    
+End Sub
+
+Private Sub Form_Load()
+
+    Set cButtonKick = New clsGraphicalButton
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    'TODO image
+    Call cButtonKick.Initialize(ImgSave, GrhPath & "BotonClanMemberInfoAceptar.jpg", _
+                                    GrhPath & "BotonClanMemberInfoAceptar.jpg", _
+                                    GrhPath & "BotonClanMemberInfoAceptar.jpg", frmGuildRoleAssign)
+                                    'GrhPath & "BotonClanMemberInfoAceptar.jpg", _
+                                    'GrhPath & "BotonClanMemberInfoAceptar.jpg", Me)
+                                    
+End Sub
+
+Private Sub ImgSave_Click()
+    Dim NewRoleId As Integer
+    
+    Dim I As Integer
+    
+    For I = 1 To UBound(UserGuild.Roles)
+        If UserGuild.Roles(I).RoleName = CboRoles.text Then
+            NewRoleId = UserGuild.Roles(I).RoleId
+        End If
+    Next I
+    
+    If NewRoleId = 0 Then
+        Call MsgBox("Seleccione un rol de la lista")
+        Exit Sub
+    End If
+    
+    'lider
+    If NewRoleId = ID_ROLE_LEADER Then
+        Call MsgBox("Este rol no se puede asignar")
+        Exit Sub
+    End If
+    
+    'mano derecha
+    If NewRoleId = ID_ROLE_RIGHTHAND And Not HasPermission(GP_RIGHT_HAND_ASSIGN) Then
+        Call MsgBox("No posee permisos para asignar este rol")
+        Exit Sub
+    End If
+        
+    If OldRoleId <> NewRoleId Then
+        Call WriteGuildRole_Assign(eRoleAction.Assign, NewRoleId, TargetUserId)
+        Call frmGuildMain.LoadForm(frmGuildMembers, "Miembros de clan")
+    End If
+End Sub

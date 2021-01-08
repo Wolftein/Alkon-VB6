@@ -1650,11 +1650,7 @@ On Error GoTo ErrHandler
     Else
         GraphicsFile = "Graficos3.ind"
     End If
-    
-    Set DialogosClanes = New clsGuildDlg
-    DialogosClanes.Activo = Not GameConfig.Guilds.bShowDialogsInConsole
-    DialogosClanes.CantidadDialogos = GameConfig.Guilds.MaxMessageQuantity
-    
+
     rightClickActivated = GameConfig.Extras.bRightClickEnabled
   
   Exit Sub
@@ -1786,7 +1782,7 @@ On Error GoTo ErrHandler
         frmMain.RecTxt(Index).text = vbNullString
     Next Index
     
-    Call DialogosClanes.RemoveDialogs
+    'Call DialogosClanes.RemoveDialogs
     
     Call Dialogos.RemoveAllDialogs
   
@@ -2460,6 +2456,8 @@ On Error GoTo ErrHandler
     Open Path For Append As #oFile
         Print #oFile, Time & " - " & errStr
     Close #oFile
+    
+    Call OutputDebugString("AO: " & errStr)
   
   Exit Sub
   

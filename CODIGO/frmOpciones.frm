@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -302,23 +302,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtCantMensajes_Change de frmOpciones.frm")
 End Sub
 
-Private Sub imgChkGuildMessageConsola_Click()
-On Error GoTo ErrHandler
-  
-    Call Audio.PlayWave(SND_CLICK)
-  
-    DialogosClanes.Activo = False
-    GameConfig.Guilds.bShowDialogsInConsole = True
-    
-    imgChkGuildMessageConsola.Picture = picCheckBox
-    Set imgChkGuildMessagePantalla.Picture = Nothing
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkGuildMessageConsola_Click de frmOpciones.frm")
-End Sub
-
 Private Sub imgChkEfectosSonido_Click()
 
 On Error GoTo ErrHandler
@@ -344,8 +327,6 @@ Private Sub imgChkMostrarNews_Click()
 On Error GoTo ErrHandler
   
     Call Audio.PlayWave(SND_CLICK)
-  
-    GameConfig.Guilds.bShowGuildNews = True
     
     imgChkMostrarNews.Picture = picCheckBox
     Set imgChkNoMostrarNews.Picture = Nothing
@@ -384,8 +365,6 @@ Private Sub imgChkNoMostrarNews_Click()
 On Error GoTo ErrHandler
   
     Call Audio.PlayWave(SND_CLICK)
-  
-    GameConfig.Guilds.bShowGuildNews = False
     
     imgChkNoMostrarNews.Picture = picCheckBox
     Set imgChkMostrarNews.Picture = Nothing
@@ -396,22 +375,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkNoMostrarNews_Click de frmOpciones.frm")
 End Sub
 
-Private Sub imgChkGuildMessagePantalla_Click()
-On Error GoTo ErrHandler
-  
-    Call Audio.PlayWave(SND_CLICK)
-  
-    DialogosClanes.Activo = True
-    GameConfig.Guilds.bShowDialogsInConsole = False
-    
-    imgChkGuildMessagePantalla.Picture = picCheckBox
-    Set imgChkGuildMessageConsola.Picture = Nothing
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkGuildMessagePantalla de frmOpciones.frm")
-End Sub
 
 Private Sub imgChkSonidos_Click()
 
@@ -470,7 +433,6 @@ Private Sub imgMsgPersonalizado_Click()
 End Sub
 
 Private Sub imgSalir_Click()
-    GameConfig.Guilds.MaxMessageQuantity = CInt(txtCantMensajes.text)
 
     Call mod_Configuration.SaveGameConfig
     Call CerrarVentana
@@ -648,18 +610,6 @@ On Error GoTo ErrHandler
     
     txtCantMensajes.text = CStr(DialogosClanes.CantidadDialogos)
     
-    If DialogosClanes.Activo Then
-        imgChkGuildMessagePantalla.Picture = picCheckBox
-    Else
-        imgChkGuildMessageConsola.Picture = picCheckBox
-    End If
-    
-    If GameConfig.Guilds.bShowGuildNews Then
-        imgChkMostrarNews.Picture = picCheckBox
-    Else
-        imgChkNoMostrarNews.Picture = picCheckBox
-    End If
-
   Exit Sub
   
 ErrHandler:

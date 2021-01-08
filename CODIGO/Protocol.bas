@@ -106,7 +106,6 @@ Private Enum ServerPacketID
     PosUpdate               ' PU
     ChatOverHead            ' ||
     ConsoleMsg              ' || - Beware!! its the same as above, but it was properly splitted
-    GuildChat               ' |+
     ShowMessageBox          ' !!
     UserIndexInServer       ' IU
     UserCharIndexInServer   ' IP
@@ -122,7 +121,6 @@ Private Enum ServerPacketID
     BlockPosition           ' BQ
     PlayMIDI                ' TM
     PlayWave                ' TW
-    guildList               ' GL
     AreaChanged             ' CA
     PauseToggle             ' BKW
     RainToggle              ' LLU
@@ -155,15 +153,8 @@ Private Enum ServerPacketID
     DumbNoMore              ' NESTUP
     SendSkills              ' SKILLS
     TrainerCreatureList     ' LSTCRI
-    guildNews               ' GUILDNE
-    OfferDetails            ' PEACEDE & ALLIEDE
-    AlianceProposalsList    ' ALLIEPR
-    PeaceProposalsList      ' PEACEPR
+    'OfferDetails            ' PEACEDE & ALLIEDE
     CharacterInfo           ' CHRINFO
-    GuildLeaderInfo         ' LEADERI
-    GuildMemberInfo
-    GuildDetails            ' CLANDET
-    ShowGuildFundationForm  ' SHOWFUN
     ParalizeOK              ' PARADOK
     ShowUserRequest         ' PETICIO
     TradeOK                 ' TRANSOK
@@ -182,8 +173,6 @@ Private Enum ServerPacketID
     ShowDenounces
     RecordList
     RecordDetails
-    
-    ShowGuildAlign
     ShowPartyForm
     UpdateStrenghtAndDexterity
     UpdateStrenght
@@ -245,6 +234,19 @@ Private Enum ServerPacketID
     
     SendSessionToken
     SendMasteries
+
+    ShowGuildCreate
+    ShowGuildForm
+    GuildCreated
+    GuildInfo
+    GuildRolesList
+    GuildMembersList
+    GuildUpgradesList
+    GuildMemberStatusChange
+    GuildBankList
+    GuildBankChangeSlot
+    GuildSendInvitation
+
         
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -265,7 +267,6 @@ Private Enum ClientPacketID
     PickUp                  'AG
     SafeToggle              '/SEG & SEG  (SEG's behaviour has to be coded in the client)
     ResuscitationSafeToggle
-    RequestGuildLeaderInfo  'GLINFO
     RequestSkills           'ESKI
     RequestStadictis
     CommerceEnd             'FINCOM
@@ -276,6 +277,7 @@ Private Enum ClientPacketID
     UserCommerceOk          'COMUSUOK
     UserCommerceReject      'COMUSUNO
     Drop                    'TI
+    RequestMOTD
     DropXY                  'TIXY
     CastSpell               'LH
     LeftClick               'LC
@@ -286,7 +288,6 @@ Private Enum ClientPacketID
     CraftBlacksmith         'CNS
     CraftCarpenter          'CNC
     WorkLeftClick           'WLC
-    CreateNewGuild          'CIG
     SpellInfo               'INFS
     EquipItem               'EQUI
     ChangeHeading           'CHEA
@@ -299,32 +300,9 @@ Private Enum ClientPacketID
     ForumPost               'DEMSG
     MoveSpell               'DESPHE
     MoveBank
-    ClanCodexUpdate         'DESCOD
     UserCommerceOffer       'OFRECER
-    GuildAcceptPeace        'ACEPPEAT
-    GuildRejectAlliance     'RECPALIA
-    GuildRejectPeace        'RECPPEAT
-    GuildAcceptAlliance     'ACEPALIA
-    GuildOfferPeace         'PEACEOFF
-    GuildOfferAlliance      'ALLIEOFF
-    GuildAllianceDetails    'ALLIEDET
-    GuildPeaceDetails       'PEACEDET
-    GuildRequestJoinerInfo  'ENVCOMEN
-    GuildAlliancePropList   'ENVALPRO
-    GuildPeacePropList      'ENVPROPP
-    GuildDeclareWar         'DECGUERR
-    GuildNewWebsite         'NEWWEBSI
-    GuildAcceptNewMember    'ACEPTARI
-    GuildRejectNewMember    'RECHAZAR
-    GuildKickMember         'ECHARCLA
-    GuildUpdateNews         'ACTGNEWS
-    GuildMemberInfo         '1HRINFO<
-    GuildOpenElections      'ABREELEC
-    GuildRequestMembership  'SOLICITUD
-    GuildRequestDetails     'CLANDETAILS
     Online                  '/ONLINE
     Quit                    '/SALIR
-    GuildLeave              '/SALIRCLAN
     RequestAccountState     '/BALANCE
     PetStand                '/QUIETO
     PetFollow               '/ACOMPAÑAR
@@ -341,22 +319,20 @@ Private Enum ClientPacketID
     Enlist                  '/ENLISTAR
     Information             '/INFORMACION
     Reward                  '/RECOMPENSA
-    RequestMOTD             '/MOTD
+    'RequestMOTD             '/MOTD
     UpTime                  '/UPTIME
     PartyLeave              '/SALIRPARTY
     PartyCreate             '/CREARPARTY
     PartyJoin               '/PARTY
     Inquiry                 '/ENCUESTA ( with no params )
-    GuildMessage            '/CMSG
     PartyMessage            '/PMSG
-    GuildOnline             '/ONLINECLAN
     PartyOnline             '/ONLINEPARTY
     CouncilMessage          '/BMSG
     RoleMasterRequest       '/ROL
     GMRequest               '/GM
     bugReport               '/_BUG
     ChangeDescription       '/DESC
-    GuildVote               '/VOTO
+    'GuildVote               '/VOTO
     Punishments             '/PENAS
     Gamble                  '/APOSTAR
     InquiryVote             '/ENCUESTA ( with parameters )
@@ -364,8 +340,6 @@ Private Enum ClientPacketID
     BankExtractGold         '/RETIRAR ( with arguments )
     BankDepositGold         '/DEPOSITAR
     Denounce                '/DENUNCIAR
-    GuildFundate            '/FUNDARCLAN
-    GuildFundation
     PartyKick               '/ECHARPARTY
     PartySetLeader          '/PARTYLIDER
     PartyAcceptMember       '/ACCEPTPARTY
@@ -376,7 +350,6 @@ Private Enum ClientPacketID
     GMCommands
     InitCrafting
     Home
-    ShowGuildNews
     ShareNpc                '/COMPARTIRNPC
     StopSharingNpc          '/NOCOMPARTIRNPC
     Consultation
@@ -408,7 +381,6 @@ Private Enum ClientPacketID
     AccountChangePassword
     
     'Desafio
-    Guild_desafio
     Chat_desafio
     Cancel_desafio
     Accept_desafio
@@ -440,6 +412,14 @@ Private Enum ClientPacketID
     RequestPetSelection
     MasteryAssign
     
+     ' New Guild System
+    GuildCreate
+    GuildMember
+    GuildExchange
+    GuildRole
+    GuildUpgrade
+    GuildBankEnd
+    
     'Put new packets before this one. LastClientPacketId should be the last element of the enum
     LastClientPacketId
 End Enum
@@ -468,6 +448,14 @@ Public Enum FontTypeNames
     FONTTYPE_DIOS
     FONTTYPE_NPCNAME
 End Enum
+
+Private Type UpgradeType
+      IdUpgrade As Integer
+      UpgradeDate As String
+      UpgradeBy As String
+      IsEnabled As Boolean
+      UpgradeLevel As Byte
+End Type
 
 Public FontTypes(21) As tFont
 
@@ -667,6 +655,8 @@ On Error GoTo ErrHandler
 
     Dim PacketID  As Byte
     PacketID = Reader.ReadInt8
+    
+    Call LogError("Packet: " & PacketID)
 
     Select Case PacketID
         Case ServerPacketID.Logged                  ' LOGGED
@@ -750,9 +740,6 @@ On Error GoTo ErrHandler
         Case ServerPacketID.ConsoleMsg              ' || - Beware!! its the same as above, but it was properly splitted
             Call HandleConsoleMessage
         
-        Case ServerPacketID.GuildChat               ' |+
-            Call HandleGuildChat
-        
         Case ServerPacketID.ShowMessageBox          ' !!
             Call HandleShowMessageBox
         
@@ -797,9 +784,6 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.PlayWave                ' TW
             Call HandlePlayWave
-        
-        Case ServerPacketID.guildList               ' GL
-            Call HandleGuildList
         
         Case ServerPacketID.AreaChanged             ' CA
             Call HandleAreaChanged
@@ -897,29 +881,8 @@ On Error GoTo ErrHandler
         Case ServerPacketID.TrainerCreatureList     ' LSTCRI
             Call HandleTrainerCreatureList
         
-        Case ServerPacketID.guildNews               ' GUILDNE
-            Call HandleGuildNews
-        
-        Case ServerPacketID.OfferDetails            ' PEACEDE and ALLIEDE
-            Call HandleOfferDetails
-        
-        Case ServerPacketID.AlianceProposalsList    ' ALLIEPR
-            Call HandleAlianceProposalsList
-        
-        Case ServerPacketID.PeaceProposalsList      ' PEACEPR
-            Call HandlePeaceProposalsList
-        
-        Case ServerPacketID.CharacterInfo           ' CHRINFO
-            Call HandleCharacterInfo
-        
-        Case ServerPacketID.GuildLeaderInfo         ' LEADERI
-            Call HandleGuildLeaderInfo
-        
-        Case ServerPacketID.GuildDetails            ' CLANDET
-            Call HandleGuildDetails
-        
-        Case ServerPacketID.ShowGuildFundationForm  ' SHOWFUN
-            Call HandleShowGuildFundationForm
+       ' Case ServerPacketID.OfferDetails            ' PEACEDE and ALLIEDE
+       '     Call HandleOfferDetails
         
         Case ServerPacketID.ParalizeOK              ' PARADOK
             Call HandleParalizeOK
@@ -944,9 +907,6 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.UpdateTagAndStatus
             Call HandleUpdateTagAndStatus
-        
-        Case ServerPacketID.GuildMemberInfo
-            Call HandleGuildMemberInfo
             
         Case ServerPacketID.ShowNpcQuestList
             Call HandleShowNpcQuestList
@@ -995,9 +955,6 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.UserNameList            ' LISTUSU
             Call HandleUserNameList
-            
-        Case ServerPacketID.ShowGuildAlign
-            Call HandleShowGuildAlign
         
         Case ServerPacketID.ShowPartyForm
             Call HandleShowPartyForm
@@ -1107,6 +1064,39 @@ On Error GoTo ErrHandler
         Case ServerPacketID.SendMasteries
             Call HandleSendMasteries
 
+        Case ServerPacketID.GuildInfo
+            Call HandleGuildInfo
+    
+        Case ServerPacketID.GuildRolesList
+            Call HandleGuildRolesList
+            
+        Case ServerPacketID.GuildMembersList
+            Call HandleGuildMembersList
+            
+        Case ServerPacketID.GuildUpgradesList
+            Call HandleGuildUpgradesList
+            
+        Case ServerPacketID.GuildMemberStatusChange
+            Call HandleGuildMemberStatusChange
+            
+        Case ServerPacketID.ShowGuildCreate
+            Call HandleShowGuildCreate
+            
+        Case ServerPacketID.ShowGuildForm
+            Call HandleShowGuildForm
+            
+        Case ServerPacketID.GuildCreated
+            Call HandleGuildCreated
+        
+        Case ServerPacketID.GuildBankList
+            Call HandleGuildBankList
+            
+        Case ServerPacketID.GuildBankChangeSlot
+            Call HandleGuildBankChangeSlot
+        
+        Case ServerPacketID.GuildSendInvitation
+            Call HandleGuildSendInvitation
+            
 #If EnableSecurity Then
         Case Else
             Call HandleIncomingDataEx(PacketID)
@@ -1510,7 +1500,7 @@ Set InvComNpc.dropInventory = InvComUsu
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
                     .Amount(I), .Equipped(I), .grhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                    .Valor(I), .ItemName(I), 0, .canUse(I))
+                    .Valor(I), .ItemName(I), 0, .CanUse(I))
             End With
         End If
     Next I
@@ -1522,7 +1512,7 @@ Set InvComNpc.dropInventory = InvComUsu
                 Call InvComNpc.SetItem(I, .ObjIndex, _
                     .Amount, 0, .grhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                    .Valor, .Name, 0, .canUse)
+                    .Valor, .Name, 0, .CanUse)
             End With
         End If
     Next I
@@ -1562,7 +1552,7 @@ Private Sub HandleBankInit()
             Call InvBanco(1).SetItem(I, .ObjIndex(I), _
                 .Amount(I), .Equipped(I), .grhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                .Valor(I), .ItemName(I), 0, .canUse(I))
+                .Valor(I), .ItemName(I), 0, .CanUse(I))
         End With
     Next I
     
@@ -1571,7 +1561,7 @@ Private Sub HandleBankInit()
             Call InvBanco(0).SetItem(I, .ObjIndex, _
                 .Amount, .Equipped, .grhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                .Valor, .Name, 0, .canUse)
+                .Valor, .Name, 0, .CanUse)
         End With
     Next I
     
@@ -1582,6 +1572,18 @@ Private Sub HandleBankInit()
     
     frmBancoObj.Show , frmMain
     
+End Sub
+
+Private Sub HandleShowGuildCreate()
+    frmGuildCreateStep1.Show , frmMain
+End Sub
+
+Private Sub HandleShowGuildForm()
+    Call frmGuildMain.ShowFull
+End Sub
+
+Private Sub HandleGuildCreated()
+    frmGuildCreateStep3.Show , frmMain
 End Sub
 
 ''
@@ -1624,7 +1626,7 @@ Private Sub HandleUserCommerceInit()
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
                     .Amount(I), .Equipped(I), .grhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                    .Valor(I), .ItemName(I), 0, .canUse(I))
+                    .Valor(I), .ItemName(I), 0, .CanUse(I))
             End With
         End If
     Next I
@@ -1829,14 +1831,6 @@ Private Sub HandleUpdateChallenge()
     Invisibility = Reader.ReadInt8()
     Resucitar = Reader.ReadInt8()
     Elementary = Reader.ReadInt8()
-    
-    frmGuildWar.Info.Caption = "Oro: " & Amount_gold & vbCrLf _
-                               & "Maximo muertes: " & Maxim_dead & vbCrLf _
-                               & "Tiempo evento: " & Event_time & vbCrLf _
-                               & "Mapa evento: " & Event_map & vbCrLf _
-                               & "Invisibilidad: " & Invisibility & vbCrLf _
-                               & "Resucitar: " & Resucitar & vbCrLf _
-                               & "Elementales: " & Elementary
 
 End Sub
 
@@ -2207,69 +2201,6 @@ Private Sub HandleConsoleMessage()
         End If
     End If
 
-End Sub
-
-''
-' Handles the GuildChat message.
-
-Private Sub HandleGuildChat()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 12/05/11 (D'Artagnan)
-'Mensajes de clan van a la consola guild
-'***************************************************
-
-    Dim chat As String
-    Dim IsMOTD As Boolean
-    Dim str As String
-    Dim r As Byte
-    Dim g As Byte
-    Dim b As Byte
-    
-    chat = Reader.ReadString8()
-    IsMOTD = Reader.ReadBool()
-
-    If Not DialogosClanes.Activo Then
-        If InStr(1, chat, "~") Then
-            str = ReadField(2, chat, 126)
-            If Val(str) > 255 Then
-                r = 255
-            Else
-                r = Val(str)
-            End If
-            
-            str = ReadField(3, chat, 126)
-            If Val(str) > 255 Then
-                g = 255
-            Else
-                g = Val(str)
-            End If
-            
-            str = ReadField(4, chat, 126)
-            If Val(str) > 255 Then
-                b = 255
-            Else
-                b = Val(str)
-            End If
-            
-            If IsMOTD = True Then
-                Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.m_MOTD)
-            Else
-                Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.Guild)
-            End If
-        Else
-            With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
-                If IsMOTD = True Then
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.m_MOTD)
-                Else
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.Guild)
-                End If
-            End With
-        End If
-    Else
-        Call DialogosClanes.PushBackText(ReadField(1, chat, 126))
-    End If
-    
 End Sub
 
 ''
@@ -2809,32 +2740,6 @@ Private Sub HandlePlayWave()
 End Sub
 
 ''
-' Handles the GuildList message.
-
-Private Sub HandleGuildList()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    With frmGuildAdm
-        'Clear guild's list
-        .guildslist.Clear
-        
-        GuildNames = Split(Reader.ReadString8(), SEPARATOR)
-        
-        Dim I As Long
-        For I = 0 To UBound(GuildNames())
-            Call .guildslist.AddItem(GuildNames(I))
-        Next I
-
-        .Show vbModeless, frmMain
-    End With
-
-End Sub
-
-''
 ' Handles the AreaChanged message.
 
 Private Sub HandleAreaChanged()
@@ -2913,18 +2818,18 @@ Private Sub HandleCreateFX()
     Dim CharIndex As Integer
     Dim Fx As Integer
     Dim Loops As Integer
-    Dim slot As Byte
+    Dim Slot As Byte
     
     CharIndex = Reader.ReadInt16()
     Fx = Reader.ReadInt16()
     Loops = Reader.ReadInt16()
-    slot = Reader.ReadInt8()
+    Slot = Reader.ReadInt8()
     
     ' Reads if the effect received is a glow effect or not
     If Reader.ReadBool Then
         Call SetCharacterGlowFx(CharIndex, Fx, Loops)
     Else
-        Call SetCharacterFx(CharIndex, Fx, Loops, slot)
+        Call SetCharacterFx(CharIndex, Fx, Loops, Slot)
     End If
 
 End Sub
@@ -3069,7 +2974,7 @@ Private Sub HandleChangeInventorySlot()
 '03/02/2015: D'Artagnan - Defense modifiers.
 '***************************************************
 
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim ObjIndex As Integer
     Dim oldObjIndex As Integer
     Dim Name As String
@@ -3084,19 +2989,19 @@ Private Sub HandleChangeInventorySlot()
     Dim MinDef As Integer
     Dim nPrimaryArmourMinDef As Integer
     Dim nPrimaryArmourMaxDef As Integer
-    Dim canUse As Boolean
+    Dim CanUse As Boolean
     Dim SalePrice As Long
     
     Dim tempInventory As clsGraphicalInventory
 
-    slot = Reader.ReadInt8()
+    Slot = Reader.ReadInt8()
     ObjIndex = Reader.ReadInt16()
     Amount = Reader.ReadInt16()
     Equipped = Reader.ReadBool()
-    canUse = Reader.ReadBool()
+    CanUse = Reader.ReadBool()
     
     ' Limpio todo
-    If slot = 0 Then
+    If Slot = 0 Then
         Inventario.ClearAllSlots
         frmMain.lblWeapon = "0/0"
         UserWeaponEqpSlot = 0
@@ -3138,31 +3043,31 @@ Private Sub HandleChangeInventorySlot()
             Select Case OBJType
                 Case eObjType.otWeapon
                     frmMain.lblWeapon = MinHit & "/" & MaxHit
-                    UserWeaponEqpSlot = slot
+                    UserWeaponEqpSlot = Slot
                 Case eObjType.otArmadura
                     If IsSecondaryArmour(ObjIndex) Then
                         ' Apply defense modifier.
                         MaxDef = nPrimaryArmourMaxDef * MOD_DEF_SEG_JERARQUIA
                         MinDef = nPrimaryArmourMinDef * MOD_DEF_SEG_JERARQUIA
                         
-                        UserSecArmourEqpSlot = slot
+                        UserSecArmourEqpSlot = Slot
                     Else
                         If UserSecArmourEqpSlot > 0 Then
                             MaxDef = MaxDef * MOD_DEF_SEG_JERARQUIA
                             MinDef = MinDef * MOD_DEF_SEG_JERARQUIA
                         End If
-                        UserArmourEqpSlot = slot
+                        UserArmourEqpSlot = Slot
                     End If
                     frmMain.lblArmor = MinDef & "/" & MaxDef
                 Case eObjType.otEscudo
                     frmMain.lblShielder = MinDef & "/" & MaxDef
-                    UserHelmEqpSlot = slot
+                    UserHelmEqpSlot = Slot
                 Case eObjType.otCasco
                     frmMain.lblHelm = MinDef & "/" & MaxDef
-                    UserShieldEqpSlot = slot
+                    UserShieldEqpSlot = Slot
             End Select
         Else
-            Select Case slot
+            Select Case Slot
                 Case UserWeaponEqpSlot
                     frmMain.lblWeapon = "0/0"
                     UserWeaponEqpSlot = 0
@@ -3181,12 +3086,12 @@ Private Sub HandleChangeInventorySlot()
             End Select
         End If
         
-        OldName = Inventario.ItemName(slot)
-        oldObjIndex = Inventario.ObjIndex(slot)
-        SalePrice = Inventario.Valor(slot)
+        OldName = Inventario.ItemName(Slot)
+        oldObjIndex = Inventario.ObjIndex(Slot)
+        SalePrice = Inventario.Valor(Slot)
         
-        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
-            MaxHit, MinHit, MaxDef, MinDef, SalePrice, Name, 0, canUse)
+        Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+            MaxHit, MinHit, MaxDef, MinDef, SalePrice, Name, 0, CanUse)
     
         If Not (InvBanco(1) Is Nothing) Then
             Set tempInventory = InvBanco(1)
@@ -3197,18 +3102,17 @@ Private Sub HandleChangeInventorySlot()
         End If
 
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
-                MaxHit, MinHit, MaxDef, MinDef, 0, Name, 0, canUse)
+            Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+                MaxHit, MinHit, MaxDef, MinDef, 0, Name, 0, CanUse)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
         
-        ' Update old obj
-        'Call UpdateStagesObjProgress(oldObjIndex, OldName, True)
-        
-        'If ObjIndex <> oldObjIndex Then
-        '    ' Update new object
-        '    If ObjIndex <> 0 Then Call UpdateStagesObjProgress(ObjIndex, Name, True)
-        'End If
+        If Not (frmGuildBank.GMemberInv Is Nothing) Then
+            Call frmGuildBank.GMemberInv.SetItem(Slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+                MaxHit, MinHit, MaxDef, MinDef, 0, Name, 0, CanUse)
+            Call frmGuildBank.GMemberInv.RaiseUpdateSlotInfoEvent(0)
+        End If
+
     End If
 
 End Sub
@@ -3250,21 +3154,21 @@ Private Sub HandleCancelOfferItem()
 '
 '***************************************************
 
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim Amount As Long
 
-    slot = Reader.ReadInt8
+    Slot = Reader.ReadInt8
     
     With InvOfferComUsu(0)
-        Amount = .Amount(slot)
+        Amount = .Amount(Slot)
         
         ' No tiene sentido que se quiten 0 unidades
         If Amount <> 0 Then
             ' Actualizo el inventario general
-            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(slot), Amount)
+            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(Slot), Amount)
             
             ' Borro el item
-            Call .SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
+            Call .SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0, True)
         End If
     End With
     
@@ -3288,8 +3192,8 @@ Private Sub HandleChangeBankSlot()
 '
 '***************************************************
 
-    Dim slot As Byte
-    slot = Reader.ReadInt8()
+    Dim Slot As Byte
+    Slot = Reader.ReadInt8()
     
     Dim ObjIndex As Integer
     ObjIndex = Reader.ReadInt16()
@@ -3297,16 +3201,16 @@ Private Sub HandleChangeBankSlot()
     Dim Amount As Integer
     Amount = Reader.ReadInt16()
     
-    Dim canUse As Boolean
-    canUse = Reader.ReadBool()
+    Dim CanUse As Boolean
+    CanUse = Reader.ReadBool()
     
-    If slot = 0 Then
+    If Slot = 0 Then
         ReDim UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
     Else
         Dim sMain As String
         sMain = "OBJ" & CStr(ObjIndex)
         
-        With UserBancoInventory(slot)
+        With UserBancoInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
@@ -3317,12 +3221,12 @@ Private Sub HandleChangeBankSlot()
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
             .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
             .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
-            .canUse = canUse
+            .CanUse = CanUse
             
             If Comerciando Then
-                Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
+                Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .grhIndex, .OBJType, .MaxHit, _
-                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
+                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .CanUse)
                 Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
             End If
         End With
@@ -3343,21 +3247,21 @@ Private Sub HandleChangeQuestInventorySlot()
     Dim OldName As String
     Dim oldObjIndex As Integer
     
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim ObjIndex As Integer
     Dim Name As String
     Dim Amount As Integer
     Dim grhIndex As Integer
     Dim OBJType As Byte
     
-    slot = Reader.ReadInt8()
+    Slot = Reader.ReadInt8()
     ObjIndex = Reader.ReadInt16()
     Name = Reader.ReadString8()
     Amount = Reader.ReadInt16()
     grhIndex = Reader.ReadInt16()
     OBJType = Reader.ReadInt8()
 
-    With UserQuestInventory(slot)
+    With UserQuestInventory(Slot)
         
         OldName = .Name
         oldObjIndex = .ObjIndex
@@ -3395,17 +3299,17 @@ Private Sub HandleChangeSpellSlot()
 '
 '***************************************************
 
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim tmpString As String
     
-    slot = Reader.ReadInt8()
+    Slot = Reader.ReadInt8()
     
-    UserHechizos(slot) = Reader.ReadInt16()
+    UserHechizos(Slot) = Reader.ReadInt16()
     
     tmpString = Reader.ReadString8()
 
-    If slot <= frmMain.hlst.ListCount Then
-        frmMain.hlst.List(slot - 1) = tmpString
+    If Slot <= frmMain.hlst.ListCount Then
+        frmMain.hlst.List(Slot - 1) = tmpString
     Else
         Call frmMain.hlst.AddItem(tmpString)
     End If
@@ -3638,8 +3542,8 @@ Private Sub HandleChangeNPCInventorySlot()
 '
 '***************************************************
 
-    Dim slot As Byte
-    slot = Reader.ReadInt8()
+    Dim Slot As Byte
+    Slot = Reader.ReadInt8()
     
     Dim Amount As Integer
     Amount = Reader.ReadInt16()
@@ -3650,17 +3554,17 @@ Private Sub HandleChangeNPCInventorySlot()
     Dim ObjIndex As Integer
     ObjIndex = Reader.ReadInt16()
     
-    Dim canUse As Boolean
-    canUse = Reader.ReadBool()
+    Dim CanUse As Boolean
+    CanUse = Reader.ReadBool()
     
     ' Clear
-    If slot = 0 Then
+    If Slot = 0 Then
         ReDim NPCInventory(1 To MAX_NPC_INVENTORY_SLOTS) As NpCinV
     Else
         Dim sMain As String
         sMain = "OBJ" & CStr(ObjIndex)
         
-        With NPCInventory(slot)
+        With NPCInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
@@ -3671,18 +3575,18 @@ Private Sub HandleChangeNPCInventorySlot()
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
             .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
-            .canUse = canUse
+            .CanUse = CanUse
             
             If Comerciando Then
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
-                If .ObjIndex <> InvComNpc.ObjIndex(slot) Then
-                    Call InvComNpc.SetItem(slot, .ObjIndex, _
+                If .ObjIndex <> InvComNpc.ObjIndex(Slot) Then
+                    Call InvComNpc.SetItem(Slot, .ObjIndex, _
                         .Amount, 0, .grhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                        .Valor, .Name, 0, .canUse)
+                        .Valor, .Name, 0, .CanUse)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
-                ElseIf .Amount <> InvComNpc.Amount(slot) Then
-                    Call InvComNpc.ChangeSlotItemAmount(slot, .Amount)
+                ElseIf .Amount <> InvComNpc.Amount(Slot) Then
+                    Call InvComNpc.ChangeSlotItemAmount(Slot, .Amount)
                 End If
             End If
         End With
@@ -3694,13 +3598,13 @@ End Sub
 ' Handles the SetUserSalePrice message.
 Private Sub HandleSetUserSalePrice()
 
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim SalePrice As Long
     
-    slot = Reader.ReadInt8()
+    Slot = Reader.ReadInt8()
     SalePrice = Reader.ReadInt32()
     
-    Call Inventario.ChangeSlotItemPrice(slot, SalePrice)
+    Call Inventario.ChangeSlotItemPrice(Slot, SalePrice)
 
 End Sub
 
@@ -3974,43 +3878,6 @@ Private Sub HandleTrainerCreatureList()
 End Sub
 
 ''
-' Handles the GuildNews message.
-
-Private Sub HandleGuildNews()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 11/19/09
-'11/19/09: Pato - Is optional show the frmGuildNews form
-'***************************************************
-
-    Dim guildList() As String
-    Dim I As Long
-    Dim sTemp As String
-    
-    'Get news' string
-    frmGuildNews.news = Reader.ReadString8()
-    
-    'Get Enemy guilds list
-    guildList = Split(Reader.ReadString8(), SEPARATOR)
-    
-    For I = 0 To UBound(guildList)
-        sTemp = frmGuildNews.txtClanesGuerra.text
-        frmGuildNews.txtClanesGuerra.text = sTemp & guildList(I) & vbCrLf
-    Next I
-    
-    'Get Allied guilds list
-    guildList = Split(Reader.ReadString8(), SEPARATOR)
-
-    For I = 0 To UBound(guildList)
-        sTemp = frmGuildNews.txtClanesAliados.text
-        frmGuildNews.txtClanesAliados.text = sTemp & guildList(I) & vbCrLf
-    Next I
-    
-    If GameConfig.Guilds.bShowGuildNews Or bShowGuildNews Then frmGuildNews.Show vbModeless, frmMain
-    
-End Sub
-
-''
 ' Handles the OfferDetails message.
 
 Private Sub HandleOfferDetails()
@@ -4021,278 +3888,6 @@ Private Sub HandleOfferDetails()
 '***************************************************
 
     Call frmUserRequest.recievePeticion(Reader.ReadString8())
-
-End Sub
-
-''
-' Handles the AlianceProposalsList message.
-
-Private Sub HandleAlianceProposalsList()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    Dim vsGuildList() As String
-    Dim I As Long
-    
-    vsGuildList = Split(Reader.ReadString8(), SEPARATOR)
-    
-    Call frmPeaceProp.lista.Clear
-    For I = 0 To UBound(vsGuildList())
-        Call frmPeaceProp.lista.AddItem(vsGuildList(I))
-    Next I
-    
-    frmPeaceProp.ProposalType = TIPO_PROPUESTA.ALIANZA
-    Call frmPeaceProp.Show(vbModeless, frmMain)
-
-End Sub
-
-''
-' Handles the PeaceProposalsList message.
-
-Private Sub HandlePeaceProposalsList()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-
-    Dim guildList() As String
-    Dim I As Long
-    
-    guildList = Split(Reader.ReadString8(), SEPARATOR)
-
-    Call frmPeaceProp.lista.Clear
-    For I = 0 To UBound(guildList())
-        Call frmPeaceProp.lista.AddItem(guildList(I))
-    Next I
-    
-    frmPeaceProp.ProposalType = TIPO_PROPUESTA.PAZ
-    Call frmPeaceProp.Show(vbModeless, frmMain)
-    
-End Sub
-
-''
-' Handles the CharacterInfo message.
-
-Private Sub HandleCharacterInfo()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 10/08/2014
-'14/08/2014 - thesword: txtPeticiones is now loaded with current active guild request from the character
-'
-'***************************************************
-
-    With frmCharInfo
-        If .frmType = CharInfoFrmType.frmMembers Then
-            .imgRechazar.Visible = False
-            .imgAceptar.Visible = False
-            .imgEchar.Visible = True
-            .imgPeticion.Visible = False
-        Else
-            .imgRechazar.Visible = True
-            .imgAceptar.Visible = True
-            .imgEchar.Visible = False
-            .imgPeticion.Visible = True
-        End If
-        
-        .Nombre.Caption = Reader.ReadString8()
-        .Raza.Caption = ListaRazas(Reader.ReadInt8())
-        .Clase.Caption = ListaClases(Reader.ReadInt8())
-        
-        If Reader.ReadInt8() = 1 Then
-            .Genero.Caption = "Hombre"
-        Else
-            .Genero.Caption = "Mujer"
-        End If
-        
-        .Nivel.Caption = Reader.ReadInt8()
-        .Oro.Caption = Reader.ReadInt32()
-        .Banco.Caption = Reader.ReadInt32()
-        
-        Dim reputation As Long
-        reputation = Reader.ReadInt32()
-        
-        .reputacion.Caption = reputation
-        
-        .txtPeticiones.text = Reader.ReadString8()
-        .guildactual.Caption = Reader.ReadString8()
-        .txtMiembro.text = Reader.ReadString8()
-        .txtPeticiones.text = Replace(Replace(Reader.ReadString8(), ",", vbCrLf), " ", vbNullString)
-        'thesword: txtPeticiones se esta cargando dos veces porque habia una lista para cargar con el historico de las peticiones pero nunca se uso
-        
-        Dim armada As Boolean
-        Dim Caos As Boolean
-        
-        armada = Reader.ReadBool()
-        Caos = Reader.ReadBool()
-        
-        If armada Then
-            .ejercito.Caption = "Armada Real"
-        ElseIf Caos Then
-            .ejercito.Caption = "Legión Oscura"
-        End If
-        
-        .Ciudadanos.Caption = CStr(Reader.ReadInt32())
-        .criminales.Caption = CStr(Reader.ReadInt32())
-        
-        If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
-        Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
-        End If
-        
-        ' Player Points
-        .lblPuntosJugador.Caption = CStr(Reader.ReadInt32())
-  
-        Call .Show(vbModeless, frmMain)
-    End With
-
-End Sub
-
-''
-' Handles the GuildLeaderInfo message.
-
-Private Sub HandleGuildLeaderInfo()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    Dim I As Long
-    Dim List() As String
-    Dim guildListString As String
-    Dim guildMembersString As String
-    Dim guildNews As String
-    Dim applicantRequestList As String
-    
-    With frmGuildLeader
-        
-        'Get list of existing guilds
-        guildListString = Reader.ReadString8()
-        guildMembersString = Reader.ReadString8()
-        guildNews = Reader.ReadString8()
-        applicantRequestList = Reader.ReadString8()
-        
-        'Empty the list
-        Call .guildslist.Clear
-        
-        GuildNames = Split(guildListString, SEPARATOR)
-        
-        For I = 0 To UBound(GuildNames())
-            Call .guildslist.AddItem(Trim(GuildNames(I)))
-        Next I
-        
-        'Get list of guild's members
-        GuildMembers = Split(guildMembersString, SEPARATOR)
-        .Miembros.Caption = CStr(UBound(GuildMembers()) + 1)
-        
-        
-        'Empty the list
-        Call .members.Clear
-        
-        For I = 0 To UBound(GuildMembers())
-            Call .members.AddItem(Trim(GuildMembers(I)))
-        Next I
-        
-        .txtguildnews = guildNews
-        
-        'Get list of join requests
-        List = Split(applicantRequestList, SEPARATOR)
-
-        'Empty the list
-        Call .solicitudes.Clear
-        
-        For I = 0 To UBound(List())
-            Call .solicitudes.AddItem(Trim(List(I)))
-        Next I
-        
-        .Show , frmMain
-    End With
-
-End Sub
-
-''
-' Handles the GuildDetails message.
-
-Private Sub HandleGuildDetails()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    With frmGuildBrief
-        .imgDeclararGuerra.Visible = .EsLeader
-        .imgOfrecerAlianza.Visible = .EsLeader
-        .imgOfrecerPaz.Visible = .EsLeader
-        
-        .Nombre.Caption = Reader.ReadString8()
-        .fundador.Caption = Reader.ReadString8()
-        .creacion.Caption = Reader.ReadString8()
-        .lider.Caption = Reader.ReadString8()
-        .web.Caption = Reader.ReadString8()
-        .Miembros.Caption = Reader.ReadString8()
-        
-        If Reader.ReadBool() Then
-            .eleccion.Caption = "ABIERTAS"
-        Else
-            .eleccion.Caption = "CERRADAS"
-        End If
-        
-        .lblAlineacion.Caption = Reader.ReadString8()
-        .Enemigos.Caption = Reader.ReadInt16()
-        .Aliados.Caption = Reader.ReadInt16()
-        .antifaccion.Caption = Reader.ReadString8()
-        
-        Dim codexStr() As String
-        Dim I As Long
-        
-        codexStr = Split(Reader.ReadString8(), SEPARATOR)
-        
-        For I = 0 To 7
-            .Codex(I).Caption = codexStr(I)
-        Next I
-        
-        .Desc.text = Reader.ReadString8()
-    End With
-
-    frmGuildBrief.Show vbModeless, frmMain
-    
-End Sub
-
-''
-' Handles the ShowGuildAlign message.
-
-Private Sub HandleShowGuildAlign()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 14/12/2009
-'
-'***************************************************
-
-    frmEligeAlineacion.Show vbModeless, frmMain
-
-End Sub
-
-''
-' Handles the ShowGuildFundationForm message.
-
-Private Sub HandleShowGuildFundationForm()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    CreandoClan = True
-    frmGuildFoundation.Show , frmMain
 
 End Sub
 
@@ -4346,7 +3941,7 @@ Private Sub HandleTradeOK()
                     Call InvComUsu.SetItem(I, .ObjIndex(I), _
                         .Amount(I), .Equipped(I), .grhIndex(I), _
                         .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                        .Valor(I), .ItemName(I), 0, .canUse(I))
+                        .Valor(I), .ItemName(I), 0, .CanUse(I))
                 End With
             ' Vendio o compro cierta cantidad de un item que ya tenia
             ElseIf Inventario.Amount(I) <> InvComUsu.Amount(I) Then
@@ -4362,7 +3957,7 @@ Private Sub HandleTradeOK()
                     Call InvComNpc.SetItem(I, .ObjIndex, _
                         .Amount, 0, .grhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                        .Valor, .Name, 0, .canUse)
+                        .Valor, .Name, 0, .CanUse)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
             ElseIf NPCInventory(I).Amount <> InvComNpc.Amount(I) Then
@@ -4391,7 +3986,7 @@ Private Sub HandleBankOK()
             With Inventario
                 Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
                     .Equipped(I), .grhIndex(I), .OBJType(I), .MaxHit(I), _
-                    .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .canUse(I))
+                    .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .CanUse(I))
             End With
         Next I
         
@@ -4428,8 +4023,8 @@ Private Sub HandleChangeUserTradeSlot()
     Dim Amount As Long
     Amount = Reader.ReadInt32
     
-    Dim canUse As Boolean
-    canUse = Reader.ReadBool
+    Dim CanUse As Boolean
+    CanUse = Reader.ReadBool
     
     Dim tempInventory As clsGraphicalInventory
     If OfferSlot = GOLD_OFFER_SLOT Then
@@ -4451,7 +4046,7 @@ Private Sub HandleChangeUserTradeSlot()
             CInt(Val(.GetValue(sMain, "MaxDef"))), _
             CInt(Val(.GetValue(sMain, "MinDef"))), _
             0, _
-            .GetValue(sMain, "Name"), 0, canUse)
+            .GetValue(sMain, "Name"), 0, CanUse)
     End With
     
     Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
@@ -4555,18 +4150,18 @@ Private Sub HandleShowPartyForm()
     
     Dim MembersStr As String
     Dim TotalExp As Long
-    Dim members() As String
+    Dim Members() As String
     Dim I As Long
 
     EsPartyLeader = CBool(Reader.ReadInt8())
     MembersStr = Reader.ReadString8()
     TotalExp = Reader.ReadInt32
 
-    members = Split(MembersStr, SEPARATOR)
+    Members = Split(MembersStr, SEPARATOR)
     
     frmParty.lstMembers.Clear
-    For I = 0 To UBound(members())
-        Call frmParty.lstMembers.AddItem(members(I))
+    For I = 0 To UBound(Members())
+        Call frmParty.lstMembers.AddItem(Members(I))
     Next I
     
     frmParty.lblTotalExp.Caption = TotalExp
@@ -4644,43 +4239,6 @@ Private Sub HandlePong()
     
     currentPingTime = timeGetTime - Reader.ReadInt32()
 
-End Sub
-
-''
-' Handles the Pong message.
-
-Private Sub HandleGuildMemberInfo()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    GuildNames = Split(Reader.ReadString8(), SEPARATOR)
-    GuildMembers = Split(Reader.ReadString8(), SEPARATOR)
-
-    With frmGuildMember
-        'Clear guild's list
-        .lstClanes.Clear
-                
-        Dim I As Long
-        For I = 0 To UBound(GuildNames())
-            Call .lstClanes.AddItem(GuildNames(I))
-        Next I
-        
-        'Get list of guild's members
-        .lblCantMiembros.Caption = CStr(UBound(GuildMembers()) + 1)
-        
-        'Empty the list
-        Call .lstMiembros.Clear
-        
-        For I = 0 To UBound(GuildMembers())
-            Call .lstMiembros.AddItem(GuildMembers(I))
-        Next I
-            
-        .Show vbModeless, frmMain
-    End With
-    
 End Sub
 
 ''
@@ -5305,7 +4863,7 @@ Private Sub HandleGetPunishmentTypeList()
         ReDim ModPunishments.punishmentList(amountOfTypes)
         
         For I = 0 To amountOfTypes
-            ModPunishments.punishmentList(I).ID = Reader.ReadInt16()
+            ModPunishments.punishmentList(I).Id = Reader.ReadInt16()
             ModPunishments.punishmentList(I).Name = Reader.ReadString8()
             ModPunishments.punishmentList(I).BaseType = frmPunishmentAdm.punishmentType
         Next I
@@ -5524,8 +5082,8 @@ Private Sub HandleAccBankChangeSlot()
 'Actualiza el slot de la boveda de cuenta.
 '***************************************************
 
-    Dim slot As Byte
-    slot = Reader.ReadInt8()
+    Dim Slot As Byte
+    Slot = Reader.ReadInt8()
     
     Dim ObjIndex As Integer
     ObjIndex = Reader.ReadInt16()
@@ -5533,16 +5091,16 @@ Private Sub HandleAccBankChangeSlot()
     Dim Amount As Integer
     Amount = Reader.ReadInt16()
     
-    Dim canUse As Boolean
-    canUse = Reader.ReadBool()
+    Dim CanUse As Boolean
+    CanUse = Reader.ReadBool()
     
-    If slot = 0 Then
+    If Slot = 0 Then
         ReDim AccBankInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
     Else
         Dim sMain As String
         sMain = "OBJ" & CStr(ObjIndex)
         
-        With AccBankInventory(slot)
+        With AccBankInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
@@ -5553,12 +5111,12 @@ Private Sub HandleAccBankChangeSlot()
             .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
             .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
             .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
-            .canUse = canUse
+            .CanUse = CanUse
             
             If Comerciando Then
-                Call AccBank(0).SetItem(slot, .ObjIndex, .Amount, _
+                Call AccBank(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .grhIndex, .OBJType, .MaxHit, _
-                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .canUse)
+                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .CanUse)
                 Call AccBank(0).RaiseUpdateSlotInfoEvent(0)
             End If
         End With
@@ -5592,7 +5150,7 @@ Private Sub HandleAccBankInit()
             Call AccBank(1).SetItem(I, .ObjIndex(I), _
                 .Amount(I), .Equipped(I), .grhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                .Valor(I), .ItemName(I), 0, .canUse(I))
+                .Valor(I), .ItemName(I), 0, .CanUse(I))
         End With
     Next I
     
@@ -5601,7 +5159,7 @@ Private Sub HandleAccBankInit()
             Call AccBank(0).SetItem(I, .ObjIndex, _
                 .Amount, .Equipped, .grhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                .Valor, .Name, 0, .canUse)
+                .Valor, .Name, 0, .CanUse)
         End With
     Next I
     
@@ -6141,29 +5699,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteResuscitationToggle de Protocol.bas")
 End Sub
 
-''
-' Writes the "RequestGuildLeaderInfo" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteRequestGuildLeaderInfo()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "RequestGuildLeaderInfo" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.RequestGuildLeaderInfo)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestGuildLeaderInfo de Protocol.bas")
-End Sub
-
 Public Sub WriteRequestPartyForm()
 '***************************************************
 'Author: Budi
@@ -6398,7 +5933,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
+Public Sub WriteDropXY(ByVal Slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6408,7 +5943,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.DropXY)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
@@ -6421,7 +5956,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDropXY de Protocol.bas")
 End Sub
 
-Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteDrop(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6431,7 +5966,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.Drop)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
     Call modNetwork.Send(False)
@@ -6448,7 +5983,7 @@ End Sub
 ' @param    slot Spell List slot where the spell to cast is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCastSpell(ByVal slot As Byte)
+Public Sub WriteCastSpell(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6458,7 +5993,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.CastSpell)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
     
     Call modNetwork.Send(False)
     
@@ -6607,7 +6142,7 @@ End Sub
 ' @param    slot Invetory slot where the item to use is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUseItem(ByVal slot As Byte)
+Public Sub WriteUseItem(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6617,7 +6152,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.UseItem)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
     
     Call modNetwork.Send(False)
     
@@ -6679,29 +6214,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCraftCarpenter de Protocol.bas")
 End Sub
 
-''
-' Writes the "ShowGuildNews" message to the outgoing data buffer.
-'
-
-Public Sub WriteShowGuildNews()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 21/02/2010
-'Writes the "ShowGuildNews" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
- 
-     Writer.WriteInt8 (ClientPacketID.ShowGuildNews)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteShowGuildNews de Protocol.bas")
-End Sub
-
 
 ''
 ' Writes the "WorkLeftClick" message to the outgoing data buffer.
@@ -6735,56 +6247,12 @@ ErrHandler:
 End Sub
 
 ''
-' Writes the "CreateNewGuild" message to the outgoing data buffer.
-'
-' @param    desc    The guild's description
-' @param    name    The guild's name
-' @param    site    The guild's website
-' @param    codex   Array of all rules of the guild.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal Site As String, ByRef Codex() As String, ByVal secName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "CreateNewGuild" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim temp As String
-    Dim I As Long
-    
-        Call Writer.WriteInt8(ClientPacketID.CreateNewGuild)
-        
-        Call Writer.WriteString8(Desc)
-        If Name <> secName Then Name = Name & vbNullChar & secName
-        Call Writer.WriteString8(Name)
-        Call Writer.WriteString8(Site)
-        
-        For I = LBound(Codex()) To UBound(Codex())
-            temp = temp & Codex(I) & SEPARATOR
-        Next I
-        
-        If Len(temp) Then _
-            temp = Left$(temp, Len(temp) - 1)
-        
-        Call Writer.WriteString8(temp)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCreateNewGuild de Protocol.bas")
-End Sub
-
-''
 ' Writes the "SpellInfo" message to the outgoing data buffer.
 '
 ' @param    slot Spell List slot where the spell which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteSpellInfo(ByVal slot As Byte)
+Public Sub WriteSpellInfo(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6795,7 +6263,7 @@ On Error GoTo ErrHandler
     
         Call Writer.WriteInt8(ClientPacketID.SpellInfo)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
     
     Call modNetwork.Send(False)
     
@@ -6811,7 +6279,7 @@ End Sub
 ' @param    slot Invetory slot where the item to equip is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteEquipItem(ByVal slot As Byte)
+Public Sub WriteEquipItem(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6822,7 +6290,7 @@ On Error GoTo ErrHandler
     
         Call Writer.WriteInt8(ClientPacketID.EquipItem)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
     
     Call modNetwork.Send(False)
     
@@ -6924,7 +6392,7 @@ End Sub
 ' @param    amount Number of items to buy.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6935,7 +6403,7 @@ On Error GoTo ErrHandler
     
         Call Writer.WriteInt8(ClientPacketID.CommerceBuy)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
     Call modNetwork.Send(False)
@@ -6953,7 +6421,7 @@ End Sub
 ' @param    amount Number of items to extract.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6964,7 +6432,7 @@ On Error GoTo ErrHandler
     
         Call Writer.WriteInt8(ClientPacketID.BankExtractItem)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
     Call modNetwork.Send(False)
@@ -6982,7 +6450,7 @@ End Sub
 ' @param    amount Number of items to sell.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6993,7 +6461,7 @@ On Error GoTo ErrHandler
     
         Call Writer.WriteInt8(ClientPacketID.CommerceSell)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
     Call modNetwork.Send(False)
@@ -7011,7 +6479,7 @@ End Sub
 ' @param    amount Number of items to deposit.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7022,7 +6490,7 @@ On Error GoTo ErrHandler
     
         Call Writer.WriteInt8(ClientPacketID.BankDeposit)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
     Call modNetwork.Send(False)
@@ -7070,7 +6538,7 @@ End Sub
 ' @param    slot Spell List slot where the spell which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
+Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7082,7 +6550,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.MoveSpell)
         
         Call Writer.WriteBool(upwards)
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
     
     Call modNetwork.Send(False)
     
@@ -7099,7 +6567,7 @@ End Sub
 ' @param    slot Bank List slot where the item which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
+Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal Slot As Byte)
 '***************************************************
 'Author: Torres Patricio (Pato)
 'Last Modification: 06/14/09
@@ -7111,7 +6579,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.MoveBank)
         
         Call Writer.WriteBool(upwards)
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
     
     Call modNetwork.Send(False)
     
@@ -7122,52 +6590,13 @@ ErrHandler:
 End Sub
 
 ''
-' Writes the "ClanCodexUpdate" message to the outgoing data buffer.
-'
-' @param    desc New description of the clan.
-' @param    codex New codex of the clan.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteClanCodexUpdate(ByVal Desc As String, ByRef Codex() As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "ClanCodexUpdate" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim temp As String
-    Dim I As Long
-    
-        Call Writer.WriteInt8(ClientPacketID.ClanCodexUpdate)
-        
-        Call Writer.WriteString8(Desc)
-        
-        For I = LBound(Codex()) To UBound(Codex())
-            temp = temp & Codex(I) & SEPARATOR
-        Next I
-        
-        If Len(temp) Then _
-            temp = Left$(temp, Len(temp) - 1)
-        
-        Call Writer.WriteString8(temp)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteClanCodexUpdate de Protocol.bas")
-End Sub
-
-''
 ' Writes the "UserCommerceOffer" message to the outgoing data buffer.
 '
 ' @param    slot Position within user inventory in which the desired item is.
 ' @param    amount Number of items to offer.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
+Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7177,7 +6606,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.UserCommerceOffer)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt32(Amount)
         Call Writer.WriteInt8(OfferSlot)
     
@@ -7207,547 +6636,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCommerceChat de Protocol.bas")
-End Sub
-
-
-''
-' Writes the "GuildAcceptPeace" message to the outgoing data buffer.
-'
-' @param    guild The guild whose peace offer is accepted.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildAcceptPeace(ByVal Guild As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildAcceptPeace" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildAcceptPeace)
-        
-        Call Writer.WriteString8(Guild)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAcceptPeace de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildRejectAlliance" message to the outgoing data buffer.
-'
-' @param    guild The guild whose aliance offer is rejected.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildRejectAlliance(ByVal Guild As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildRejectAlliance" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildRejectAlliance)
-        
-        Call Writer.WriteString8(Guild)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRejectAlliance de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildRejectPeace" message to the outgoing data buffer.
-'
-' @param    guild The guild whose peace offer is rejected.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildRejectPeace(ByVal Guild As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildRejectPeace" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildRejectPeace)
-        
-        Call Writer.WriteString8(Guild)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRejectPeace de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildAcceptAlliance" message to the outgoing data buffer.
-'
-' @param    guild The guild whose aliance offer is accepted.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildAcceptAlliance(ByVal Guild As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildAcceptAlliance" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildAcceptAlliance)
-        
-        Call Writer.WriteString8(Guild)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAcceptAlliance de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildOfferPeace" message to the outgoing data buffer.
-'
-' @param    guild The guild to whom peace is offered.
-' @param    proposal The text to send with the proposal.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildOfferPeace(ByVal Guild As String, ByVal proposal As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildOfferPeace" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildOfferPeace)
-        
-        Call Writer.WriteString8(Guild)
-        Call Writer.WriteString8(proposal)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOfferPeace de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildOfferAlliance" message to the outgoing data buffer.
-'
-' @param    guild The guild to whom an aliance is offered.
-' @param    proposal The text to send with the proposal.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildOfferAlliance(ByVal Guild As String, ByVal proposal As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildOfferAlliance" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildOfferAlliance)
-        
-        Call Writer.WriteString8(Guild)
-        Call Writer.WriteString8(proposal)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOfferAlliance de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildAllianceDetails" message to the outgoing data buffer.
-'
-' @param    guild The guild whose aliance proposal's details are requested.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildAllianceDetails(ByVal Guild As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildAllianceDetails" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildAllianceDetails)
-        
-        Call Writer.WriteString8(Guild)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAllianceDetails de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildPeaceDetails" message to the outgoing data buffer.
-'
-' @param    guild The guild whose peace proposal's details are requested.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildPeaceDetails(ByVal Guild As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildPeaceDetails" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildPeaceDetails)
-        
-        Call Writer.WriteString8(Guild)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildPeaceDetails de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildRequestJoinerInfo" message to the outgoing data buffer.
-'
-' @param    username The user who wants to join the guild whose info is requested.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildRequestJoinerInfo(ByVal UserName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildRequestJoinerInfo" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildRequestJoinerInfo)
-        
-        Call Writer.WriteString8(UserName)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRequestJoinerInfo de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildAlliancePropList" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildAlliancePropList()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildAlliancePropList" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GuildAlliancePropList)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAlliancePropList de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildPeacePropList" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildPeacePropList()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildPeacePropList" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GuildPeacePropList)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildPeacePropList de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildDeclareWar" message to the outgoing data buffer.
-'
-' @param    guild The guild to which to declare war.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildDeclareWar(ByVal Guild As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildDeclareWar" message to the outgoing data buffer
-'***************************************************
-
-        Call Writer.WriteInt8(ClientPacketID.GuildDeclareWar)
-        
-        Call Writer.WriteString8(Guild)
-    
-    Call modNetwork.Send(False)
-    
-End Sub
-
-''
-' Writes the "GuildNewWebsite" message to the outgoing data buffer.
-'
-' @param    url The guild's new website's URL.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildNewWebsite(ByVal URL As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildNewWebsite" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildNewWebsite)
-        
-        Call Writer.WriteString8(URL)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildNewWebsite de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildAcceptNewMember" message to the outgoing data buffer.
-'
-' @param    username The name of the accepted player.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildAcceptNewMember(ByVal UserName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildAcceptNewMember" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildAcceptNewMember)
-        
-        Call Writer.WriteString8(UserName)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildAcceptNewMember de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildRejectNewMember" message to the outgoing data buffer.
-'
-' @param    username The name of the rejected player.
-' @param    reason The reason for which the player was rejected.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildRejectNewMember(ByVal UserName As String, ByVal Reason As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildRejectNewMember" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildRejectNewMember)
-        
-        Call Writer.WriteString8(UserName)
-        Call Writer.WriteString8(Reason)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRejectNewMember de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildKickMember" message to the outgoing data buffer.
-'
-' @param    username The name of the kicked player.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildKickMember(ByVal UserName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildKickMember" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildKickMember)
-        
-        Call Writer.WriteString8(UserName)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildKickMember de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildUpdateNews" message to the outgoing data buffer.
-'
-' @param    news The news to be posted.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildUpdateNews(ByVal news As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildUpdateNews" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildUpdateNews)
-        
-        Call Writer.WriteString8(news)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildUpdateNews de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildMemberInfo" message to the outgoing data buffer.
-'
-' @param    username The user whose info is requested.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildMemberInfo(ByVal UserName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildMemberInfo" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildMemberInfo)
-        
-        Call Writer.WriteString8(UserName)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildMemberInfo de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildOpenElections" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildOpenElections()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildOpenElections" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GuildOpenElections)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOpenElections de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildRequestMembership" message to the outgoing data buffer.
-'
-' @param    guild The guild to which to request membership.
-' @param    application The user's application sheet.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildRequestMembership(ByVal Guild As String, ByVal Application As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildRequestMembership" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildRequestMembership)
-        
-        Call Writer.WriteString8(Guild)
-        Call Writer.WriteString8(Application)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRequestMembership de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildRequestDetails" message to the outgoing data buffer.
-'
-' @param    guild The guild whose details are requested.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildRequestDetails(ByVal Guild As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildRequestDetails" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildRequestDetails)
-        
-        Call Writer.WriteString8(Guild)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRequestDetails de Protocol.bas")
 End Sub
 
 ''
@@ -7794,29 +6682,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteQuit de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildLeave" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildLeave()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildLeave" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GuildLeave)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildLeave de Protocol.bas")
 End Sub
 
 ''
@@ -8249,17 +7114,14 @@ Public Sub WriteRequestMOTD()
 'Writes the "RequestMOTD" message to the outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.RequestMOTD)
-      
-    Call modNetwork.Send(False)
-    
+
+
+
   Exit Sub
-  
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestMOTD de Protocol.bas")
 End Sub
-
 ''
 ' Writes the "UpTime" message to the outgoing data buffer.
 '
@@ -8375,31 +7237,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteInquiry de Protocol.bas")
 End Sub
 
-''
-' Writes the "GuildMessage" message to the outgoing data buffer.
-'
-' @param    message The message to send to the guild.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildMessage(ByVal Message As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildRequestDetails" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.GuildMessage)
-        
-        Call Writer.WriteString8(Message)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildMessage de Protocol.bas")
-End Sub
 
 ''
 ' Writes the "PartyMessage" message to the outgoing data buffer.
@@ -8425,30 +7262,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyMessage de Protocol.bas")
-End Sub
-
-
-''
-' Writes the "GuildOnline" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildOnline()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildOnline" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GuildOnline)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildOnline de Protocol.bas")
 End Sub
 
 ''
@@ -8602,33 +7415,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeDescription de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildVote" message to the outgoing data buffer.
-'
-' @param    username The user to vote for clan leader.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildVote(ByVal UserName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "GuildVote" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-        Call Writer.WriteInt8(ClientPacketID.GuildVote)
-        
-        Call Writer.WriteString8(UserName)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildVote de Protocol.bas")
 End Sub
 
 ''
@@ -8817,58 +7603,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDenounce de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildFundate" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildFundate()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 03/21/2001
-'Writes the "GuildFundate" message to the outgoing data buffer
-'14/12/2009: ZaMa - Now first checks if the user can foundate a guild.
-'03/21/2001: Pato - Deleted de clanType param.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GuildFundate)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildFundate de Protocol.bas")
-End Sub
-
-''
-' Writes the "GuildFundation" message to the outgoing data buffer.
-'
-' @param    clanType The alignment of the clan to be founded.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteGuildFundation(ByVal clanType As eClanType)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 14/12/2009
-'Writes the "GuildFundation" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-        Call Writer.WriteInt8(ClientPacketID.GuildFundation)
-        
-        Call Writer.WriteInt8(clanType)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildFundation de Protocol.bas")
 End Sub
 
 ''
@@ -12756,7 +11490,7 @@ End Sub
 ' @param    slot        The slot to be checked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCheckSlot(ByVal UserName As String, ByVal slot As Byte)
+Public Sub WriteCheckSlot(ByVal UserName As String, ByVal Slot As Byte)
 '***************************************************
 'Author: Pablo (ToxicWaste)
 'Last Modification: 26/01/2007
@@ -12770,7 +11504,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ClientPacketID.GMCommands)
         Call Writer.WriteInt8(eGMCommands.CheckSlot)
         Call Writer.WriteString8(UserName)
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         
     Call modNetwork.Send(False)
     
@@ -13436,7 +12170,7 @@ End Sub
 ''
 ' Writes the "MenuAction" message to the outgoing data buffer.
 '
-Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal slot As Byte)
+Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal Slot As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 22/03/2012
@@ -13446,7 +12180,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.MenuAction)
         Call Writer.WriteInt16(iAction)
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
     
     Call modNetwork.Send(False)
     
@@ -14004,21 +12738,7 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountChangePassword de Protocol.bas")
 End Sub
- 
-Public Sub WriteGuildDesafio(ByVal Guild_desafio As String)
 
-On Error GoTo ErrHandler
-  
-        Call Writer.WriteInt8(ClientPacketID.Guild_desafio)
-        Call Writer.WriteString8(Guild_desafio)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildDesafio de Protocol.bas")
-End Sub
 
 Public Sub WriteChatDesafio(ByVal Texto As String)
 On Error GoTo ErrHandler
@@ -14263,7 +12983,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankDepositGold de Protocol.bas")
 End Sub
 
-Public Sub WriteAccBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteAccBankExtractItem(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 21/08/06
@@ -14273,7 +12993,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.AccBankExtractItem)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
     Call modNetwork.Send(False)
@@ -14284,7 +13004,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccBankExtractItem de Protocol.bas")
 End Sub
 
-Public Sub WriteAccBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteAccBankDeposit(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 21/08/06
@@ -14294,7 +13014,7 @@ On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ClientPacketID.AccBankDepositItem)
         
-        Call Writer.WriteInt8(slot)
+        Call Writer.WriteInt8(Slot)
         Call Writer.WriteInt16(Amount)
     
     Call modNetwork.Send(False)
@@ -14503,3 +13223,367 @@ End Sub
 Public Sub InitProtocol()
     LAST_CLIENT_PACKET_ID = ClientPacketID.LastClientPacketId - 1
 End Sub
+
+
+Public Sub WriteGuildCreate(ByVal GuildName As String)
+'***************************************************
+On Error GoTo ErrHandler
+
+    Call Writer.WriteInt8(ClientPacketID.GuildCreate)
+    Call Writer.WriteString16(GuildName)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildCreation de Protocol.bas")
+End Sub
+
+Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal UserIndexMember As Integer, ByVal Action As Integer, Optional ByVal NamePlayer As String)
+On Error GoTo ErrHandler
+    
+    'Member Action: Accept/Reject Invitation = 1   Kick Member = 2  send invitation =3
+    
+    Call Writer.WriteInt8(ClientPacketID.GuildMember)
+    
+    Call Writer.WriteInt8(Action)
+    Call Writer.WriteInt8(UserIndexMember)
+    Call Writer.WriteInt16(GuildId)
+    If Action = 3 Then
+        Call Writer.WriteString16(NamePlayer)
+    End If
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildMember de Protocol.bas")
+End Sub
+
+Public Sub WriteGuildExchange(ByVal ExchangeType As Byte, ByVal ExchangeAction As Byte, ByVal Quantity As Long, Optional ByVal Slot As Integer = 0, Optional ByVal Box As Integer = 0)
+On Error GoTo ErrHandler
+
+    'ExchangeType: IsGold = 1 IsObject =2
+    'ExchangeAction: Withdraw = 1 Deposit=2
+    
+    Call Writer.WriteInt8(ClientPacketID.GuildExchange)
+    
+    Call Writer.WriteInt8(ExchangeType)
+    Call Writer.WriteInt8(ExchangeAction)
+    Call Writer.WriteInt32(Quantity)
+    Call Writer.WriteInt16(Slot)
+    Call Writer.WriteInt16(Box)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildExchange de Protocol.bas")
+End Sub
+
+Public Sub WriteGuildRole_Create(ByVal RoleAction As Integer, ByVal RoleId As Integer, ByVal RoleName As String, ByRef Permissions() As String)
+On Error GoTo ErrHandler
+
+    ' Role: Assign = 1  Create = 2  Delete = 3
+    Dim I As Integer
+    
+    Call Writer.WriteInt8(ClientPacketID.GuildRole)
+
+    Call Writer.WriteInt8(RoleAction)
+    Call Writer.WriteInt8(RoleId)
+    
+    Call Writer.WriteString8(RoleName)
+    
+    Call Writer.WriteInt8(UBound(Permissions))
+    For I = 1 To UBound(Permissions)
+        Call Writer.WriteString8(Permissions(I))
+    Next I
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRole_Create de Protocol.bas")
+End Sub
+
+Public Sub WriteGuildRole_Assign(ByVal RoleAction As Integer, ByVal RoleId As Integer, ByVal TargetUserId As Integer)
+On Error GoTo ErrHandler
+
+    ' Role: Assign = 1  Create = 2  Delete = 3
+    Call Writer.WriteInt8(ClientPacketID.GuildRole)
+    Call Writer.WriteInt8(RoleAction)
+    Call Writer.WriteInt8(RoleId)
+    Call Writer.WriteInt8(TargetUserId)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRole_Assign de Protocol.bas")
+End Sub
+
+
+Public Sub WriteGuildUpgrade(ByVal UpgradeNumber As Integer)
+On Error GoTo ErrHandler
+    
+    Call Writer.WriteInt8(ClientPacketID.GuildUpgrade)
+    
+    Call Writer.WriteInt8(UpgradeNumber)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildUpgrade de Protocol.bas")
+End Sub
+
+Private Sub HandleGuildInfo()
+
+    Dim IdGuild As Integer
+    Dim IdCurrentQuest As Integer
+    Dim Alignament As Byte
+    Dim Status As Byte
+    Dim MemberCount As Byte
+    Dim Name As String
+    Dim Description As String
+    Dim IdLeader As Long
+    Dim IdRightHand As Long
+    Dim CreationTime As Date
+    Dim QuestStartedDate As Date
+    Dim ContributionEarned As Date
+    Dim ContributionAvailable As Date
+    Dim BankGold As Long
+    
+    IdGuild = Reader.ReadInt32
+    Name = Reader.ReadString16
+    Description = Reader.ReadString16
+    Alignament = Reader.ReadInt8
+    CreationTime = Reader.ReadString16
+    Status = Reader.ReadInt8
+    IdLeader = Reader.ReadInt32
+    IdRightHand = Reader.ReadInt32
+    MemberCount = Reader.ReadInt8
+    IdCurrentQuest = Reader.ReadInt16
+    QuestStartedDate = Reader.ReadString16
+    ContributionEarned = Reader.ReadInt64
+    ContributionAvailable = Reader.ReadInt64
+    BankGold = Reader.ReadInt32
+    
+    With UserGuild
+        .Name = Name
+        .IdGuild = IdGuild
+        .Description = Description
+        .CreationTime = CreationTime
+        .Status = Status
+        .IdLeader = IdLeader
+        .IdRightHand = IdRightHand
+        .MemberCount = MemberCount
+        .ContributionEarned = ContributionEarned
+        .ContributionAvailable = ContributionAvailable
+        .BankGold = BankGold
+    End With
+    
+    
+End Sub
+
+
+Private Sub HandleGuildRolesList()
+    Dim CountRoles As Integer
+    Dim I As Integer
+    Dim J As Integer
+    Dim QtyPermissions As Integer
+    
+    CountRoles = Reader.ReadInt16()
+    
+    ReDim UserGuild.Roles(1 To CountRoles) As tGuildRole
+
+    For I = 1 To CountRoles
+        With UserGuild.Roles(I)
+            .RoleId = Reader.ReadInt32()
+            .RoleName = Reader.ReadString16()
+            .IsDeleteable = Reader.ReadBool()
+            
+            QtyPermissions = Reader.ReadInt16()
+            ReDim .Permissions(1 To QtyPermissions) As tGuildRolePermission
+            
+            For J = 1 To QtyPermissions
+                .Permissions(J).PermissionId = Reader.ReadInt32()
+                .Permissions(J).Key = Reader.ReadString16()
+            Next J
+        End With
+    Next I
+        
+    Call Guilds.UpdateFormInfo
+End Sub
+
+Private Sub HandleGuildMembersList()
+    Dim CountMembers As Integer
+    Dim I As Integer
+    
+    CountMembers = Reader.ReadInt8()
+   
+    ReDim UserGuild.Members(1 To CountMembers) As tGuildUserMember
+
+    For I = 1 To CountMembers
+        With UserGuild.Members(I)
+            .UserId = Reader.ReadInt32()
+            .RoleId = Reader.ReadInt32()
+            .UserName = Reader.ReadString16()
+            .IsOnline = Reader.ReadBool()
+            If .UserName = UserName Then
+                UserGuild.IdRolOwn = .RoleId
+            End If
+        End With
+    Next I
+
+End Sub
+
+Private Sub HandleGuildUpgradesList()
+
+    Dim CountUpgrade As Integer
+    Dim Upgrades() As UpgradeType
+    Dim I As Integer
+    
+    'CountUpgrade = Reader.ReadInt8()
+    
+    'ReDim Upgrades(1 To CountMembers) As UpgradeType
+
+    'For i = 1 To CountUpgrade
+    '    With Upgrades(i)
+    '        .IdUpgrade = Reader.ReadInt32()
+    '        .IsEnabled = Reader.ReadBool()
+    '        .UpgradeBy = Reader.ReadString16()
+    '        .UpgradeDate = Reader.ReadString16()
+    '        .UpgradeLevel = Reader.ReadInt8()
+    '
+    '    End With
+    'Next i
+
+End Sub
+
+Private Sub HandleGuildMemberStatusChange()
+    Dim IdUser As Long
+    Dim TypeChanged As Byte
+    Dim ValueChanged As Byte
+    Dim ValueChangedLong As Long
+    Dim ObjForm As Form
+    Dim I As Integer
+
+
+    IdUser = Reader.ReadInt32()
+    TypeChanged = Reader.ReadInt8() '1= conexion, 2= rolchange, 3=others        TypeChanged = Reader.ReadInt8() '1= conexion, 2= rolchange, 3=others
+    ValueChanged = Reader.ReadInt8()
+    ValueChangedLong = Reader.ReadInt32()
+
+    Select Case TypeChanged
+        Case 1 ' online / offline member
+            For I = 1 To UBound(UserGuild.Members)
+                If (UserGuild.Members(I).UserId = IdUser) Then
+                    UserGuild.Members(I).IsOnline = CBool(ValueChanged)
+                    
+                    Call frmGuildMembers.MemberListUpdate(UserGuild.Members(I).UserId, UserGuild.Members(I).IsOnline)
+                End If
+            Next I
+        Case 2 ' role changed
+            UserGuild.IdRolOwn = ValueChanged
+            For I = 1 To UBound(UserGuild.Members)
+                If UserGuild.Members(I).UserId = IdUser Then
+                    UserGuild.Members(I).RoleId = ValueChanged
+                End If
+            Next I
+            Call UpdateFormInfo
+        Case 3 ' GoldBank changed
+            UserGuild.BankGold = ValueChangedLong
+
+            For Each ObjForm In Forms
+            If ObjForm.Name = "frmGuildBank" Then
+                frmGuildBank.LblBankGold.Caption = ValueChangedLong
+            End If
+            Next
+
+    End Select
+End Sub
+
+Private Sub HandleGuildSendInvitation()
+    Dim UserNameRequest As String, GuildName As String
+    Dim UserIndexRequest As Integer, Reply As Integer
+    Dim GuildId As Long, ValueChangedLong As Long
+
+    UserNameRequest = Reader.ReadString16()
+    UserIndexRequest = Reader.ReadInt8()
+    GuildName = Reader.ReadString16()
+    GuildId = Reader.ReadInt16()
+    'TODO : sacar este msjbox  y agregar notificacion
+    Reply = MsgBox(UserNameRequest & " te ha enviado una solicitud para unirte a " & GuildName, vbYesNo, "Invitacion de Clan")
+    
+    If Reply = vbYes Then
+        Call WriteGuildMember(GuildId, UserIndexRequest, eMemberAction.AcceptInvitation)
+    End If
+End Sub
+
+Private Sub HandleGuildBankList()
+    Dim CountBankItems As Integer
+    Dim I As Integer
+    
+    CountBankItems = Reader.ReadInt16()
+   
+    ReDim UserGuild.Bank(1 To CountBankItems) As tGuildBank
+
+    For I = 1 To CountBankItems
+        With UserGuild.Bank(I)
+            .IdObject = Reader.ReadInt32()
+            .Box = Reader.ReadInt16()
+            .Slot = Reader.ReadInt16()
+            .Amount = Reader.ReadInt16()
+            .CanUse = Reader.ReadBool()
+        End With
+    Next I
+
+End Sub
+
+
+Private Sub HandleGuildBankChangeSlot()
+    Dim Slot As Byte
+    Dim CanUse As Boolean
+    Dim Amount As Integer, Box As Integer, ObjIndex As Integer
+    Dim grhIndex As Integer, OBJType As Integer
+    Dim NameObj As String
+    
+    Slot = Reader.ReadInt8()
+    Box = Reader.ReadInt16()
+    ObjIndex = Reader.ReadInt16()
+    Amount = Reader.ReadInt16()
+    CanUse = Reader.ReadBool()
+    
+    If Slot = 0 Then
+        Erase UserGuild.Bank
+    Else
+        Dim sMain As String
+        sMain = "OBJ" & CStr(ObjIndex)
+        
+        With UserGuild.Bank(Slot)
+            .IdObject = ObjIndex
+            NameObj = clsObjs.GetValue(sMain, "Name")
+            .Amount = Amount
+            grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
+            .CanUse = CanUse
+            
+            If Not (frmGuildBank.GBankInv Is Nothing) Then
+                Call frmGuildBank.GBankInv.SetItem(Slot, .IdObject, .Amount, _
+                    0, grhIndex, OBJType, 0, _
+                    0, 0, 0, 0, NameObj, 0, .CanUse)
+                Call frmGuildBank.GBankInv.RaiseUpdateSlotInfoEvent(0)
+            End If
+            
+        End With
+    End If
+
+End Sub
+
+
+Public Sub WriteGuildBankEnd()
+On Error GoTo ErrHandler
+    
+    Call Writer.WriteInt8(ClientPacketID.GuildBankEnd)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildBankEnd de Protocol.bas")
+End Sub
+

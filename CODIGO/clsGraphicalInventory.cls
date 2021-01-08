@@ -619,7 +619,7 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
         
     TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
-    If TempItem <= UBound(Inventory) Then
+    If TempItem <= UBound(Inventory) And TempItem > 0 Then
         InventoryWindow.ToolTipText = IIf(LenB(Inventory(TempItem).Name) > 0, Inventory(TempItem).Name, "Nada")
     End If
 
