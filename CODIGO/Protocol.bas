@@ -655,8 +655,6 @@ On Error GoTo ErrHandler
 
     Dim PacketID  As Byte
     PacketID = Reader.ReadInt8
-    
-    Call LogError("Packet: " & PacketID)
 
     Select Case PacketID
         Case ServerPacketID.Logged                  ' LOGGED
