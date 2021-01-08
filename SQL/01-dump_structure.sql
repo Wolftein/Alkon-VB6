@@ -2,13 +2,12 @@
 -- Table structure for table `account_bank`
 --
 
-DROP TABLE IF EXISTS `account_bank`;
+DROP TABLE IF EXISTS `ACCOUNT_BANK`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `account_bank` (
+CREATE TABLE `ACCOUNT_BANK` (
   `ID_ACCOUNT` int(10) NOT NULL DEFAULT 0,
   `PASSWORD` varchar(32) DEFAULT NULL,
-  `ORO` int(11) DEFAULT 0,
   `SLOT` tinyint(4) NOT NULL DEFAULT 0,
   `OBJ_INDEX` mediumint(9) DEFAULT NULL,
   `AMOUNT` mediumint(9) DEFAULT NULL,
@@ -20,10 +19,10 @@ CREATE TABLE `account_bank` (
 -- Table structure for table `account_char_share`
 --
 
-DROP TABLE IF EXISTS `account_char_share`;
+DROP TABLE IF EXISTS `ACCOUNT_CHAR_SHARE`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `account_char_share` (
+CREATE TABLE `ACCOUNT_CHAR_SHARE` (
   `ID_ACCOUNT_OWNER` int(10) DEFAULT NULL,
   `ID_ACCOUNT_SHARED` int(10) NOT NULL DEFAULT 0,
   `ID_USER` int(10) NOT NULL DEFAULT 0,
@@ -38,10 +37,10 @@ CREATE TABLE `account_char_share` (
 -- Table structure for table `account_info`
 --
 
-DROP TABLE IF EXISTS `account_info`;
+DROP TABLE IF EXISTS `ACCOUNT_INFO`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `account_info` (
+CREATE TABLE `ACCOUNT_INFO` (
   `ID_ACCOUNT` int(10) NOT NULL AUTO_INCREMENT,
   `NAME` varchar(30) DEFAULT NULL,
   `EMAIL` varchar(50) DEFAULT NULL,
@@ -62,10 +61,10 @@ CREATE TABLE `account_info` (
 -- Table structure for table `codes`
 --
 
-DROP TABLE IF EXISTS `codes`;
+DROP TABLE IF EXISTS `CODES`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `codes` (
+CREATE TABLE `CODES` (
   `DESCRIP` varchar(20) NOT NULL,
   `CODE` smallint(6) DEFAULT NULL,
   PRIMARY KEY (`DESCRIP`)
@@ -76,10 +75,10 @@ CREATE TABLE `codes` (
 -- Table structure for table `critic_events`
 --
 
-DROP TABLE IF EXISTS `critic_events`;
+DROP TABLE IF EXISTS `CRITIC_EVENTS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `critic_events` (
+CREATE TABLE `CRITIC_EVENTS` (
   `ID_EVENT` int(10) NOT NULL AUTO_INCREMENT,
   `EVENT_DATE` datetime DEFAULT NULL,
   `DESCRIP` varchar(100) DEFAULT NULL,
@@ -91,144 +90,25 @@ CREATE TABLE `critic_events` (
 -- Table structure for table `errores`
 --
 
-DROP TABLE IF EXISTS `errores`;
+DROP TABLE IF EXISTS `ERRORES`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `errores` (
+CREATE TABLE `ERRORES` (
   `ID_ERROR` int(10) NOT NULL AUTO_INCREMENT,
   `EVENT_DATE` date DEFAULT NULL,
   `EVENT_TIME` varchar(20) DEFAULT NULL,
   `DESCRIP` varchar(10000) DEFAULT NULL,
   PRIMARY KEY (`ID_ERROR`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `guild_codex`
---
-
-DROP TABLE IF EXISTS `guild_codex`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `guild_codex` (
-  `ID_GUILD` int(10) NOT NULL DEFAULT 0,
-  `CODEX_INDEX` tinyint(4) NOT NULL DEFAULT 0,
-  `CODEX` varchar(30) DEFAULT NULL,
-  PRIMARY KEY (`ID_GUILD`,`CODEX_INDEX`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `guild_info`
---
-
-DROP TABLE IF EXISTS `guild_info`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `guild_info` (
-  `ID_GUILD` int(10) NOT NULL AUTO_INCREMENT,
-  `NAME` varchar(30) DEFAULT NULL,
-  `SPECIAL_NAME` varchar(30) DEFAULT NULL,
-  `FOUNDER_ID` int(10) DEFAULT NULL,
-  `LEADER_ID` int(10) DEFAULT NULL,
-  `DESCRIPTION` varchar(100) DEFAULT NULL,
-  `ANTIFACTIONS` tinyint(4) DEFAULT NULL,
-  `ALIGNEMENT` tinyint(4) DEFAULT NULL,
-  `NEWS` varchar(100) DEFAULT NULL,
-  `CREATION_DATE` datetime NOT NULL,
-  `WEB` varchar(30) DEFAULT NULL,
-  `ELECTIONS_OPENED` tinyint(4) DEFAULT NULL,
-  `ELECTIONS_END_DATE` date DEFAULT NULL,
-  `POINTS` int(10) DEFAULT NULL,
-  `LEVEL` int(3) DEFAULT NULL,
-  `APROVAL_POINTS` int(6) DEFAULT NULL,
-  `GUILD_SIZE` smallint(3) DEFAULT 0,
-  PRIMARY KEY (`ID_GUILD`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `guild_member`
---
-
-DROP TABLE IF EXISTS `guild_member`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `guild_member` (
-  `ID_MEMBER` int(10) NOT NULL AUTO_INCREMENT,
-  `ID_GUILD` int(10) NOT NULL DEFAULT 0,
-  `ID_USER` int(10) DEFAULT NULL,
-  PRIMARY KEY (`ID_MEMBER`,`ID_GUILD`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `guild_proposal`
---
-
-DROP TABLE IF EXISTS `guild_proposal`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `guild_proposal` (
-  `ID_GUILD` int(10) DEFAULT NULL,
-  `ID_GUILD_PROPOSAL` int(10) DEFAULT NULL,
-  `PROPOSAL_DETAIL` varchar(100) DEFAULT NULL,
-  `RELATION` tinyint(4) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `guild_relation`
---
-
-DROP TABLE IF EXISTS `guild_relation`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `guild_relation` (
-  `ID_GUILD` int(10) DEFAULT NULL,
-  `ID_GUILD_RELATION` int(10) DEFAULT NULL,
-  `RELATION` tinyint(4) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `guild_request`
---
-
-DROP TABLE IF EXISTS `guild_request`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `guild_request` (
-  `ID_REQUEST` int(10) NOT NULL AUTO_INCREMENT,
-  `ID_GUILD` int(10) NOT NULL DEFAULT 0,
-  `ID_USER` int(10) DEFAULT NULL,
-  `REQUEST_DETAIL` varchar(100) DEFAULT NULL,
-  PRIMARY KEY (`ID_REQUEST`,`ID_GUILD`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `guild_votation`
---
-
-DROP TABLE IF EXISTS `guild_votation`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `guild_votation` (
-  `ID_GUILD` int(10) DEFAULT NULL,
-  `ID_USER` int(10) DEFAULT NULL,
-  `ID_VOTED_USER` int(10) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Table structure for table `nicknames_blacklist`
 --
 
-DROP TABLE IF EXISTS `nicknames_blacklist`;
+DROP TABLE IF EXISTS `NICKNAMES_BLACKLIST`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `nicknames_blacklist` (
+CREATE TABLE `NICKNAMES_BLACKLIST` (
   `NAME` varchar(30) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -237,10 +117,10 @@ CREATE TABLE `nicknames_blacklist` (
 -- Table structure for table `passive_spells`
 --
 
-DROP TABLE IF EXISTS `passive_spells`;
+DROP TABLE IF EXISTS `PASSIVE_SPELLS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `passive_spells` (
+CREATE TABLE `PASSIVE_SPELLS` (
   `ID_PASSIVE` int(11) NOT NULL,
   `DESC` varchar(45) DEFAULT NULL,
   PRIMARY KEY (`ID_PASSIVE`)
@@ -251,10 +131,10 @@ CREATE TABLE `passive_spells` (
 -- Table structure for table `premium_emails`
 --
 
-DROP TABLE IF EXISTS `premium_emails`;
+DROP TABLE IF EXISTS `PREMIUM_EMAILS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `premium_emails` (
+CREATE TABLE `PREMIUM_EMAILS` (
   `ID` int(10) NOT NULL AUTO_INCREMENT,
   `EMAIL` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`ID`)
@@ -265,10 +145,10 @@ CREATE TABLE `premium_emails` (
 -- Table structure for table `punishment_basetype`
 --
 
-DROP TABLE IF EXISTS `punishment_basetype`;
+DROP TABLE IF EXISTS `PUNISHMENT_BASETYPE`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `punishment_basetype` (
+CREATE TABLE `PUNISHMENT_BASETYPE` (
   `ID` tinyint(4) NOT NULL AUTO_INCREMENT,
   `DESCRIPTION` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`ID`)
@@ -279,10 +159,10 @@ CREATE TABLE `punishment_basetype` (
 -- Table structure for table `punishment_type`
 --
 
-DROP TABLE IF EXISTS `punishment_type`;
+DROP TABLE IF EXISTS `PUNISHMENT_TYPE`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `punishment_type` (
+CREATE TABLE `PUNISHMENT_TYPE` (
   `ID` int(11) NOT NULL AUTO_INCREMENT,
   `DESCRIPTION` varchar(50) DEFAULT NULL,
   `BASE_TYPE` tinyint(6) DEFAULT NULL,
@@ -295,10 +175,10 @@ CREATE TABLE `punishment_type` (
 -- Table structure for table `punishment_type_rules`
 --
 
-DROP TABLE IF EXISTS `punishment_type_rules`;
+DROP TABLE IF EXISTS `PUNISHMENT_TYPE_RULES`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `punishment_type_rules` (
+CREATE TABLE `PUNISHMENT_TYPE_RULES` (
   `ID` int(11) NOT NULL AUTO_INCREMENT,
   `ID_PUNISHMENT_TYPE` int(11) DEFAULT NULL,
   `PUNISHMENT_COUNT` smallint(6) NOT NULL COMMENT 'En este campo se guarda la cantidad de penas de un tipo determinado para que se aplique la regla.',
@@ -314,10 +194,10 @@ CREATE TABLE `punishment_type_rules` (
 -- Table structure for table `statictics`
 --
 
-DROP TABLE IF EXISTS `statictics`;
+DROP TABLE IF EXISTS `STATICTICS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `statictics` (
+CREATE TABLE `STATICTICS` (
   `ID_STATICTIC` int(10) NOT NULL AUTO_INCREMENT,
   `EVENT_DATE` datetime DEFAULT NULL,
   `ID_USER` int(10) DEFAULT NULL,
@@ -330,10 +210,10 @@ CREATE TABLE `statictics` (
 -- Table structure for table `store_items`
 --
 
-DROP TABLE IF EXISTS `store_items`;
+DROP TABLE IF EXISTS `STORE_ITEMS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `store_items` (
+CREATE TABLE `STORE_ITEMS` (
   `ID` int(20) NOT NULL AUTO_INCREMENT,
   `ID_CHAR` int(20) NOT NULL,
   `ID_ITEM_WEBSITE` int(20) NOT NULL,
@@ -350,10 +230,10 @@ CREATE TABLE `store_items` (
 -- Table structure for table `temp_memory`
 --
 
-DROP TABLE IF EXISTS `temp_memory`;
+DROP TABLE IF EXISTS `TEMP_MEMORY`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `temp_memory` (
+CREATE TABLE `TEMP_MEMORY` (
   `slot` int(11) NOT NULL,
   PRIMARY KEY (`slot`)
 ) ENGINE=MEMORY DEFAULT CHARSET=utf8mb4;
@@ -363,10 +243,10 @@ CREATE TABLE `temp_memory` (
 -- Table structure for table `user_attributes`
 --
 
-DROP TABLE IF EXISTS `user_attributes`;
+DROP TABLE IF EXISTS `USER_ATTRIBUTES`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_attributes` (
+CREATE TABLE `USER_ATTRIBUTES` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `STRENGHT` tinyint(4) DEFAULT NULL,
   `DEXERITY` tinyint(4) DEFAULT NULL,
@@ -381,10 +261,10 @@ CREATE TABLE `user_attributes` (
 -- Table structure for table `user_ban_detail`
 --
 
-DROP TABLE IF EXISTS `user_ban_detail`;
+DROP TABLE IF EXISTS `USER_BAN_DETAIL`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_ban_detail` (
+CREATE TABLE `USER_BAN_DETAIL` (
   `ID_BAN` int(10) NOT NULL AUTO_INCREMENT,
   `EVENT_DATE` datetime DEFAULT NULL,
   `ID_USER` int(10) DEFAULT NULL,
@@ -398,10 +278,10 @@ CREATE TABLE `user_ban_detail` (
 -- Table structure for table `user_bank`
 --
 
-DROP TABLE IF EXISTS `user_bank`;
+DROP TABLE IF EXISTS `USER_BANK`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_bank` (
+CREATE TABLE `USER_BANK` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `SLOT` tinyint(4) NOT NULL DEFAULT 0,
   `OBJ_INDEX` mediumint(9) DEFAULT NULL,
@@ -429,10 +309,10 @@ CREATE TABLE IF NOT EXISTS `user_conditions` (
 -- Table structure for table `user_conections`
 --
 
-DROP TABLE IF EXISTS `user_connections`;
+DROP TABLE IF EXISTS `USER_CONNECTIONS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_connections` (
+CREATE TABLE `USER_CONNECTIONS` (
   `ID_EVENT` int(20) NOT NULL AUTO_INCREMENT,
   `ID_USER` int(10) DEFAULT NULL,
   `CONNECTION_DATE` datetime DEFAULT NULL,
@@ -447,10 +327,10 @@ CREATE TABLE `user_connections` (
 -- Table structure for table `user_faction`
 --
 
-DROP TABLE IF EXISTS `user_faction`;
+DROP TABLE IF EXISTS `USER_FACTION`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_faction` (
+CREATE TABLE `USER_FACTION` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `ARMY` tinyint(4) DEFAULT NULL,
   `CHAOS` tinyint(4) DEFAULT NULL,
@@ -478,10 +358,10 @@ CREATE TABLE `user_faction` (
 -- Table structure for table `user_flags`
 --
 
-DROP TABLE IF EXISTS `user_flags`;
+DROP TABLE IF EXISTS `USER_FLAGS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_flags` (
+CREATE TABLE `USER_FLAGS` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `MUERTO` tinyint(4) DEFAULT NULL,
   `ESCONDIDO` tinyint(4) DEFAULT NULL,
@@ -499,43 +379,13 @@ CREATE TABLE `user_flags` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `user_guild_petitions_record`
---
-
-DROP TABLE IF EXISTS `user_guild_petitions_record`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_guild_petitions_record` (
-  `ID_USER` int(10) NOT NULL DEFAULT 0,
-  `GUILD_ID` mediumint(9) NOT NULL DEFAULT 0,
-  `EVENT_DATE` datetime DEFAULT NULL,
-  PRIMARY KEY (`ID_USER`,`GUILD_ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `user_guild_record`
---
-
-DROP TABLE IF EXISTS `user_guild_record`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_guild_record` (
-  `ID_USER` int(10) NOT NULL DEFAULT 0,
-  `GUILD_ID` mediumint(9) NOT NULL DEFAULT 0,
-  `EVENT_DATE` datetime DEFAULT NULL,
-  PRIMARY KEY (`ID_USER`,`GUILD_ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Table structure for table `user_info`
 --
 
-DROP TABLE IF EXISTS `user_info`;
+DROP TABLE IF EXISTS `USER_INFO`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_info` (
+CREATE TABLE `USER_INFO` (
   `ID_USER` int(10) NOT NULL AUTO_INCREMENT,
   `NAME` varchar(30) DEFAULT NULL,
   `GENDER` tinyint(4) DEFAULT NULL,
@@ -561,7 +411,7 @@ CREATE TABLE `user_info` (
   `MUNITION_SLOT` tinyint(4) DEFAULT NULL,
   `SACKPACK_SLOT` tinyint(4) DEFAULT NULL,
   `RING_SLOT` tinyint(4) DEFAULT NULL,
-  `GUILD_INDEX` mediumint(9) DEFAULT NULL,
+  `GUILD_ID` int(11) DEFAULT NULL,
   `REQUESTING_GUILD` mediumint(9) DEFAULT NULL,
   `GUILD_REJECT_DETAIL` varchar(100) DEFAULT NULL,
   `BANNED` tinyint(4) DEFAULT NULL,
@@ -579,10 +429,10 @@ CREATE TABLE `user_info` (
 -- Table structure for table `user_inventory`
 --
 
-DROP TABLE IF EXISTS `user_inventory`;
+DROP TABLE IF EXISTS `USER_INVENTORY`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_inventory` (
+CREATE TABLE `USER_INVENTORY` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `SLOT` tinyint(4) NOT NULL DEFAULT 0,
   `OBJ_INDEX` mediumint(9) DEFAULT NULL,
@@ -596,10 +446,10 @@ CREATE TABLE `user_inventory` (
 -- Table structure for table `user_messages`
 --
 
-DROP TABLE IF EXISTS `user_messages`;
+DROP TABLE IF EXISTS `USER_MESSAGES`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_messages` (
+CREATE TABLE `USER_MESSAGES` (
   `ID_USER` int(10) DEFAULT NULL,
   `MSG_INDEX` smallint(6) DEFAULT NULL,
   `MESSAGE` varchar(100) DEFAULT NULL,
@@ -611,10 +461,10 @@ CREATE TABLE `user_messages` (
 -- Table structure for table `user_passive_spells`
 --
 
-DROP TABLE IF EXISTS `user_passive_spells`;
+DROP TABLE IF EXISTS `USER_PASSIVE_SPELLS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_passive_spells` (
+CREATE TABLE `USER_PASSIVE_SPELLS` (
   `ID_USER` int(11) NOT NULL DEFAULT 0,
   `ID_PASSIVE` int(11) NOT NULL DEFAULT 0,
   `SLOT` int(11) DEFAULT NULL,
@@ -626,10 +476,10 @@ CREATE TABLE `user_passive_spells` (
 -- Table structure for table `user_pets`
 --
 
-DROP TABLE IF EXISTS `user_pets`;
+DROP TABLE IF EXISTS `USER_PETS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_pets` (
+CREATE TABLE `USER_PETS` (
   `ID_USER` int(10) DEFAULT NULL,
   `NUM_PET` tinyint(4) DEFAULT NULL,
   `NPC_INDEX` mediumint(9) DEFAULT NULL,
@@ -642,10 +492,10 @@ CREATE TABLE `user_pets` (
 -- Table structure for table `user_polls`
 --
 
-DROP TABLE IF EXISTS `user_polls`;
+DROP TABLE IF EXISTS `USER_POLLS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_polls` (
+CREATE TABLE `USER_POLLS` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `POLL_ID` mediumint(9) NOT NULL DEFAULT 0,
   `POLL_OPTION` tinyint(4) DEFAULT NULL,
@@ -659,10 +509,10 @@ CREATE TABLE `user_polls` (
 -- Table structure for table `user_punishment`
 --
 
-DROP TABLE IF EXISTS `user_punishment`;
+DROP TABLE IF EXISTS `USER_PUNISHMENT`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_punishment` (
+CREATE TABLE `USER_PUNISHMENT` (
   `ID_PUNISHMENT` int(10) NOT NULL AUTO_INCREMENT,
   `ID_USER` int(10) DEFAULT NULL,
   `ID_PUNISHER` int(10) DEFAULT NULL,
@@ -679,10 +529,10 @@ CREATE TABLE `user_punishment` (
 -- Table structure for table `user_quest_info`
 --
 
-DROP TABLE IF EXISTS `user_quest_info`;
+DROP TABLE IF EXISTS `USER_QUEST_INFO`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_quest_info` (
+CREATE TABLE `USER_QUEST_INFO` (
   `ID_USER` int(10) DEFAULT NULL,
   `SLOT` tinyint(4) DEFAULT NULL,
   `QUEST_ID` mediumint(9) DEFAULT NULL,
@@ -708,10 +558,10 @@ CREATE TABLE `user_quest_info` (
 -- Table structure for table `user_quest_inventory`
 --
 
-DROP TABLE IF EXISTS `user_quest_inventory`;
+DROP TABLE IF EXISTS `USER_QUEST_INVENTORY`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_quest_inventory` (
+CREATE TABLE `USER_QUEST_INVENTORY` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `SLOT` tinyint(4) NOT NULL DEFAULT 0,
   `OBJ_INDEX` mediumint(9) DEFAULT NULL,
@@ -724,10 +574,10 @@ CREATE TABLE `user_quest_inventory` (
 -- Table structure for table `user_quest_record`
 --
 
-DROP TABLE IF EXISTS `user_quest_record`;
+DROP TABLE IF EXISTS `USER_QUEST_RECORD`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_quest_record` (
+CREATE TABLE `USER_QUEST_RECORD` (
   `ID_USER` int(10) DEFAULT NULL,
   `QUEST_ID` mediumint(9) DEFAULT NULL,
   `EVENT_DATE` datetime DEFAULT NULL
@@ -738,10 +588,10 @@ CREATE TABLE `user_quest_record` (
 -- Table structure for table `user_reputation`
 --
 
-DROP TABLE IF EXISTS `user_reputation`;
+DROP TABLE IF EXISTS `USER_REPUTATION`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_reputation` (
+CREATE TABLE `USER_REPUTATION` (
   `ID_USER` int(10) DEFAULT NULL,
   `ASSASIN` mediumint(9) DEFAULT NULL,
   `BANDIT` mediumint(9) DEFAULT NULL,
@@ -756,10 +606,10 @@ CREATE TABLE `user_reputation` (
 -- Table structure for table `user_skills`
 --
 
-DROP TABLE IF EXISTS `user_skills`;
+DROP TABLE IF EXISTS `USER_SKILLS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_skills` (
+CREATE TABLE `USER_SKILLS` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `SKILL` tinyint(4) NOT NULL DEFAULT 0,
   `NATURAL_AMOUNT` tinyint(4) DEFAULT NULL,
@@ -774,10 +624,10 @@ CREATE TABLE `user_skills` (
 -- Table structure for table `user_spells`
 --
 
-DROP TABLE IF EXISTS `user_spells`;
+DROP TABLE IF EXISTS `USER_SPELLS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_spells` (
+CREATE TABLE `USER_SPELLS` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `SLOT` tinyint(4) NOT NULL DEFAULT 0,
   `SPELL_INDEX` mediumint(9) DEFAULT NULL,
@@ -789,10 +639,10 @@ CREATE TABLE `user_spells` (
 -- Table structure for table `user_stats`
 --
 
-DROP TABLE IF EXISTS `user_stats`;
+DROP TABLE IF EXISTS `USER_STATS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_stats` (
+CREATE TABLE `USER_STATS` (
   `ID_USER` int(10) NOT NULL DEFAULT 0,
   `ORO` int(11) DEFAULT NULL,
   `ORO_BANCO` int(11) DEFAULT NULL,
@@ -823,6 +673,100 @@ CREATE TABLE `user_stats` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+DROP TABLE IF EXISTS `GUILD_BANK`;
+CREATE TABLE `GUILD_BANK` (
+  `ID_GUILD` int(10) unsigned NOT NULL,
+  `SLOT` tinyint(3) unsigned NOT NULL,
+  `ID_BANKBOX` tinyint(3) unsigned NOT NULL,
+  `ID_OBJ` mediumint(8) unsigned DEFAULT NULL,
+  `AMOUNT` mediumint(8) unsigned DEFAULT NULL,
+  PRIMARY KEY (`ID_GUILD`,`SLOT`,`ID_BANKBOX`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+DROP TABLE IF EXISTS `GUILD_INFO`;
+CREATE TABLE `GUILD_INFO` (
+  `ID_GUILD` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `NAME` varchar(20) NOT NULL,
+  `DESCRIPTION` varchar(100) NOT NULL DEFAULT '',
+  `ALIGNMENT` tinyint(4) unsigned NOT NULL,
+  `CREATION_DATE` datetime NOT NULL,
+  `STATUS` tinyint(4) NOT NULL DEFAULT '1',
+  `ID_LEADER` int(10) unsigned NOT NULL,
+  `ID_RIGHTHAND` int(10) unsigned DEFAULT NULL,
+  `MEMBER_COUNT` smallint(6) unsigned DEFAULT NULL,
+  `ID_CURRENT_QUEST` int(10) unsigned DEFAULT NULL,
+  `QUEST_STARTED_DATE` datetime DEFAULT NULL,
+  `CONTRIBUTION_EARNED` int(10) unsigned NOT NULL DEFAULT '0',
+  `CONTRIBUTION_AVAILABLE` int(10) unsigned NOT NULL DEFAULT '0',
+  `BANK_GOLD` bigint(20) DEFAULT 0,
+  PRIMARY KEY (`ID_GUILD`),
+  KEY `ID_LEADER_ID_RIGHTHAND` (`ID_LEADER`,`ID_RIGHTHAND`),
+  FULLTEXT KEY `NAME` (`NAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DROP TABLE IF EXISTS `GUILD_MEMBER`;
+CREATE TABLE `GUILD_MEMBER` (
+  `ID_GUILD` int(11) unsigned NOT NULL,
+  `ID_USER` int(11) unsigned NOT NULL,
+  `JOIN_DATE` datetime DEFAULT NULL,
+  `ID_ROLE` int(11) unsigned NOT NULL,
+  `ROLE_ASSIGNED_BY` int(11) unsigned NOT NULL,
+  `CONTRIBUTION_EARNED` int(11) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`ID_GUILD`,`ID_USER`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DROP TABLE IF EXISTS `GUILD_PERMISSION`;
+CREATE TABLE `GUILD_PERMISSION` (
+  `ID_PERMISSION` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `KEY` varchar(30) DEFAULT NULL,
+  `PERMISSION_NAME` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`ID_PERMISSION`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DROP TABLE IF EXISTS `GUILD_QUEST_COMPLETED`;
+CREATE TABLE `GUILD_QUEST_COMPLETED` (
+  `ID_CONTRIBUTION` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `ID_GUILD` int(11) unsigned NOT NULL,
+  `ID_QUEST` int(11) unsigned NOT NULL,
+  `COMPLETED_DATE` datetime DEFAULT NULL,
+  `MEMBERS_CONTRIBUTED` int(11) unsigned DEFAULT NULL,
+  `CONTRIBUTION_GAINED` int(11) unsigned DEFAULT NULL,
+  KEY `ID_CONTRIBUTION` (`ID_CONTRIBUTION`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DROP TABLE IF EXISTS `GUILD_ROLE`;
+CREATE TABLE `GUILD_ROLE` (
+  `ID_ROLE` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `ROLE_NAME` varchar(15) DEFAULT NULL,
+  `DELETABLE` bit(1) DEFAULT NULL,
+  PRIMARY KEY (`ID_ROLE`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DROP TABLE IF EXISTS `GUILD_ROLE_ASSIGNED`;
+CREATE TABLE `GUILD_ROLE_ASSIGNED` (
+  `ID_ROLE` int(11) unsigned NOT NULL,
+  `ID_GUILD` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`ID_ROLE`,`ID_GUILD`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DROP TABLE IF EXISTS `GUILD_ROLE_PERMISSION`;
+CREATE TABLE `GUILD_ROLE_PERMISSION` (
+  `ID_ROLE` int(11) unsigned NOT NULL,
+  `ID_PERMISSION` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`ID_ROLE`,`ID_PERMISSION`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DROP TABLE IF EXISTS `GUILD_UPGRADE`;
+CREATE TABLE `GUILD_UPGRADE` (
+  `ID_GUILD` int(10) unsigned NOT NULL,
+  `ID_UPGRADE` int(10) unsigned NOT NULL,
+  `UPGRADE_LEVEL` tinyint(3) unsigned DEFAULT '1',
+  `UPGRADE_DATE` datetime DEFAULT NULL,
+  `UPGRADED_BY` int(10) unsigned DEFAULT NULL,
+  `ENABLED` bit(1) DEFAULT b'1',
+  PRIMARY KEY (`ID_GUILD`,`ID_UPGRADE`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 DROP TABLE IF EXISTS `user_masteries`;
 CREATE TABLE `user_masteries` (

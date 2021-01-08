@@ -1,4 +1,4 @@
-Attribute VB_Name = "modDB_Guilds"
+Attribute VB_Name = "modGuild_DB"
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
 'either version 1 of the License, or any later version.
@@ -17,654 +17,743 @@ Attribute VB_Name = "modDB_Guilds"
 
 Option Explicit
 
-Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
-    ByVal FounderID As Long, _
-    ByRef sDescription As String, _
-    ByRef sGuildName As String, _
-    ByRef sURL As String, _
-    ByVal alignment As ALINEACION_GUILD, _
-    ByRef sNews As String, _
-    ByRef GuildSpecialName As String, _
-    ByVal GuildPoints As Long, _
-    ByVal level As Byte, _
-    ByVal AprovalPoints As Long, _
-    ByVal GuildSize As Integer)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 29/09/2012
-'Last Modification: -
-'Saves guild info into DB
-'***************************************************
+Public Function CreateGuildFromDB(ByVal GuildName As String, ByVal LeaderId As Long, ByVal alignment As Integer) As Integer
 On Error GoTo ErrHandler
   
-            
-    Dim Sql As String
-    Sql = _
-        "INSERT INTO GUILD_INFO VALUES ('" & _
-            "0','" & _
-            Left$(sGuildName, 30) & "','" & _
-            Replace$(Left$(GuildSpecialName, 30), "'", "\'") & "','" & _
-            CStr(FounderID) & "','" & _
-            CStr(FounderID) & "','" & _
-            Left$(sDescription, 100) & "','" & _
-            "0','" & _
-            CStr(alignment) & "','" & _
-            Left$(sNews, 100) & "','" & _
-            Format$(Now, "yyyy-mm-dd h:mm:ss") & "','" & _
-            Left$(sURL, 30) & "','" & _
-            "0', '" & _
-            Format$(Date, "yyyy-mm-dd") & "','" & _
-            CStr(GuildPoints) & "','" & _
-            CStr(level) & "','" & _
-            CStr(AprovalPoints) & "','" & _
-            CStr(GuildSize) & "' " & _
-        ")"
+       
+    Dim Rs As Recordset
+    Dim Cmd As ADODB.Command
+    Dim Size, GuildIndex As Integer
     
-    Call ExecuteSql(Sql)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildInfoDB de modDB_Guilds.bas")
-End Sub
-
-Public Sub UpdateGuildInfoFieldDB(ByVal GuildIndex As Integer, ByRef sField As String, ByRef sNewValue As String)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 29/09/2012
-'Last Modification: -
-'Updates guild info field from DB
-'***************************************************
-On Error GoTo ErrHandler
-  
+    Set Cmd = New ADODB.Command
     
-    Dim Sql As String
-    Sql = _
-        "UPDATE GUILD_INFO SET " & _
-            sField & " = '" & sNewValue & "' " & _
-        "WHERE ID_GUILD = '" & CStr(GuildIndex) & "' "
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_CreateGuild"
     
-    Call ExecuteSql(Sql)
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildName", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, GuildName)
+    Cmd.Parameters.Append Cmd.CreateParameter("LeaderId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, LeaderId)
+    Cmd.Parameters.Append Cmd.CreateParameter("Alignment", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, alignment)
     
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateGuildInfoFieldDB de modDB_Guilds.bas")
-End Sub
-
-Public Sub SaveGuildCodexDB(ByVal GuildID As Long, ByVal CodexIndex As Integer, _
-    ByRef sCodex As String, ByVal NewGuild As Boolean)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 29/09/2012
-'Last Modification: -
-'Saves guild codex into DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-                
-    Dim Sql As String
     
-    If NewGuild Then
-        Sql = _
-            "INSERT INTO GUILD_CODEX VALUES ('" & _
-                CStr(GuildID) & "','" & _
-                CStr(CodexIndex) & "','" & _
-                Left$(sCodex, 30) & "' " & _
-            ")"
-    Else
-        Sql = _
-            "UPDATE GUILD_CODEX SET " & _
-                "CODEX ='" & Left$(sCodex, 30) & "' " & _
-            "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
-                "AND CODEX_INDEX = '" & CStr(CodexIndex) & "' "
+    Set Rs = ExecuteSqlCommand(Cmd)
+    
+    Size = SizeRS(Rs)
+    
+    If Size = 0 Then
+        CreateGuildFromDB = -1
+        Exit Function
     End If
     
-    Call ExecuteSql(Sql)
+    GuildIndex = GuildLastIndex() + 1
     
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildCodexDB de modDB_Guilds.bas")
-End Sub
+    ReDim Preserve GuildList(1 To GuildIndex) As GuildType
+    
+    Call LoadGuildFromRS(GuildIndex, Rs)
 
-Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVal UserID As Long)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Saves guild member into DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-                
-    Dim Sql As String
-    Sql = _
-        "INSERT INTO GUILD_MEMBER VALUES ('" & _
-            "0','" & _
-            CStr(GuildID) & "','" & _
-            CStr(UserID) & "' " & _
-        ")"
+    Rs.Close
+    Set Rs = Nothing
+    Set Cmd = Nothing
     
-    Call ExecuteSql(Sql)
-    
-    ' Get Member ID
-    Sql = _
-        "SELECT " & _
-            "MAX(ID_MEMBER) " & _
-        "FROM " & _
-            "GUILD_MEMBER "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-    
-    MemberID = CLng(rs.Fields(0))
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildMemberDB de modDB_Guilds.bas")
-End Sub
-
-Public Sub SaveGuildRequestDB(ByVal GuildID As Long, ByVal UserID As Long, ByRef RequestDetail As String)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Saves guild request into DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-                
-    Dim Sql As String
-    
-    Sql = _
-        "INSERT INTO GUILD_REQUEST VALUES ('" & _
-            "0','" & _
-            CStr(GuildID) & "','" & _
-            CStr(UserID) & "','" & _
-            Left$(EscapeString(RequestDetail), 100) & "' " & _
-        ")"
-    
-    Call ExecuteSql(Sql)
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildRequestDB de modDB_Guilds.bas")
-End Sub
-
-Public Sub SaveGuildRelationDB(ByVal GuildID As Long, ByVal OtherGuildID As Long, _
-    ByVal iRelation As Integer, ByVal NewGuild As Boolean)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Saves guild relation into DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-                
-    Dim Sql As String
-    
-    If NewGuild Then
-        Sql = _
-            "INSERT INTO GUILD_RELATION VALUES ('" & _
-                CStr(GuildID) & "','" & _
-                CStr(OtherGuildID) & "','" & _
-                CStr(iRelation) & "' " & _
-            ")"
-    Else
-        Sql = _
-            "UPDATE GUILD_RELATION SET " & _
-                "RELATION ='" & CStr(iRelation) & "' " & _
-            "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
-                "AND ID_GUILD_RELATION = '" & CStr(OtherGuildID) & "' "
-    End If
-    
-    Call ExecuteSql(Sql)
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildRelationDB de modDB_Guilds.bas")
-End Sub
-
-Public Sub SaveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As Long, _
-    ByRef ProposalDetail As String, ByVal iRelation As Integer)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Saves guild proposal into DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    ' Delete previous (if exists)
-    Call RemoveGuildProposalDB(GuildID, ProposalGuildID)
-    
-    Dim Sql As String
-    Sql = _
-        "INSERT INTO GUILD_PROPOSAL VALUES ('" & _
-            CStr(GuildID) & "','" & _
-            CStr(ProposalGuildID) & "','" & _
-            Left$(ProposalDetail, 100) & "','" & _
-            CStr(iRelation) & "' " & _
-        ")"
-    
-    Call ExecuteSql(Sql)
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGuildProposalDB de modDB_Guilds.bas")
-End Sub
-
-Public Sub RemoveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As Long)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Removes guild proposal from DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    ' Delete previous (if exists)
-    Dim Sql As String
-    Sql = _
-        "DELETE FROM " & _
-            "GUILD_PROPOSAL " & _
-        "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
-            "AND ID_GUILD_PROPOSAL = '" & CStr(ProposalGuildID) & "' "
-    
-    Call ExecuteSql(Sql)
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildProposalDB de modDB_Guilds.bas")
-End Sub
-
-Public Function IsGuildMemberDB(ByRef Name As String, ByVal GuildIndex As Integer, _
-    ByRef UserID As Long) As Boolean
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Returns true and UserID if userName is a guild member.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "USER_INFO.ID_USER " & _
-        "FROM " & _
-            "USER_INFO, " & _
-            "GUILD_MEMBER " & _
-        "WHERE UPPER(USER_INFO.NAME) ='" & Name & "' " & _
-            "AND USER_INFO.ID_USER = GUILD_MEMBER.ID_USER " & _
-            "AND GUILD_MEMBER.ID_GUILD ='" & CStr(GuildIndex) & "' "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-    
-    If Not rs.EOF Then
-        UserID = CLng(rs.Fields("ID_USER"))
-        IsGuildMemberDB = True
-    End If
-    
+    CreateGuildFromDB = GuildIndex
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsGuildMemberDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateGuildFromDB de modDB_Guild.bas")
 End Function
 
-Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal UserID As Long)
+Public Sub LoadGuildDB(ByVal GuildIndex As Integer, ByVal GuildID As Long)
 '***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Removes guild member from DB.
+'Author:
+'Last Modification: 17/09/2020
+'Loads Guild info info from DB
 '***************************************************
 On Error GoTo ErrHandler
   
-
-    Dim Sql As String
-    Sql = _
-        "DELETE FROM " & _
-            "GUILD_MEMBER " & _
-        "WHERE ID_USER ='" & CStr(UserID) & "' " & _
-            "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
+    Dim Rs As Recordset
+    Dim Cmd As ADODB.Command
     
-    Call ExecuteSql(Sql)
-
+    Set Cmd = New ADODB.Command
+    
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_LoadGuild"
+    
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildID)
+        
+    Set Rs = ExecuteSqlCommand(Cmd)
+    
+    Call LoadGuildFromRS(GuildIndex, Rs)
+    
+    Rs.Close
+    Set Rs = Nothing
+    Set Cmd = Nothing
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpellGuildMemberDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildDB de modDB_Guild.bas")
 End Sub
+    
+Public Sub LoadGuildFromRS(ByVal GuildIndex As Integer, ByRef Rs As Recordset)
 
-Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Integer, _
-    ByRef UserID As Long) As Boolean
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Returns true and UserID if userName is a guild applicant.
-'***************************************************
 On Error GoTo ErrHandler
-  
 
-    Dim Sql As String
-    'Sql = _
-    '    "SELECT " & _
-    '        "USER_INFO.ID_USER " & _
-    '    "FROM " & _
-    '        "USER_INFO, " & _
-    '        "GUILD_REQUEST " & _
-    '    "WHERE UPPER(USER_INFO.NAME) ='" & Name & "' " & _
-    '        "AND USER_INFO.ID_USER = GUILD_REQUEST.ID_USER " & _
-    '        "AND GUILD_REQUEST.ID_GUILD ='" & CStr(GuildIndex) & "' "
+
+    With GuildList(GuildIndex)
+        If Not Rs.EOF Then
+            'guild info
+            .Name = CStr(Rs.Fields("NAME"))
+            .IdLeader = CLng(Rs.Fields("ID_LEADER"))
+            .IdRightHand = CLng(IIf(IsNull(Rs.Fields("ID_RIGHTHAND")), 0, Rs.Fields("ID_RIGHTHAND")))
+            .MemberCount = CInt(Rs.Fields("MEMBER_COUNT"))
+            .ContributionAvailable = CLng(Rs.Fields("CONTRIBUTION_EARNED"))
+            .ContributionEarned = CLng(Rs.Fields("CONTRIBUTION_AVAILABLE"))
+            .CreationTime = CDate(Rs.Fields("CREATION_DATE"))
+            .Description = CStr(Rs.Fields("DESCRIPTION"))
+            .IdCurrentQuest = CInt(IIf(IsNull(Rs.Fields("ID_CURRENT_QUEST")), 0, Rs.Fields("ID_CURRENT_QUEST")))
+            .IdGuild = CLng(Rs.Fields("ID_GUILD"))
+            .QuestStartedDate = CDate(IIf(IsNull(Rs.Fields("QUEST_STARTED_DATE")), 0, Rs.Fields("QUEST_STARTED_DATE")))
+            .Status = CInt(Rs.Fields("STATUS"))
+            .BankGold = CLng(Rs.Fields("BANK_GOLD"))
             
+            'members
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildMembersFromRS(GuildIndex, Rs)
             
-    Sql = "SELECT * " & _
-            "FROM USER_INFO UI " & _
-            "INNER JOIN GUILD_REQUEST GR " & _
-                "ON UI.ID_USER = GR.ID_USER " & _
-            "WHERE UI.NAME = '" & Name & "' " & _
-                "AND GR.ID_GUILD = " & CStr(GuildIndex)
-
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+            'roles TODO: load permissions
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildRolesFromRS(GuildIndex, Rs)
+            
+            'role permission
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildRolesPermissionFromRS(GuildIndex, Rs)
+            
+            'bank
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildBankFromRS(GuildIndex, Rs)
+            
+            'quest
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildQuestCompletedFromRS(GuildIndex, Rs)
+            
+            'upgrade
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildUpgradeFromRS(GuildIndex, Rs)
     
-    If Not rs.EOF Then
-        UserID = CLng(rs.Fields("ID_USER"))
-        IsGuildApplicantDB = True
-    End If
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsGuildApplicantDB de modDB_Guilds.bas")
-End Function
-
-Public Sub RemoveOlderGuildRequestDB(ByVal UserID As Long)
-'***************************************************
-'Author: Nightw
-'Creation Date: 21/02/2016
-'Last Modification: -
-'If there's more than 10 guild requests, then remove the older one.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim Sql As String
-    Sql = _
-        "SELECT ID_REQUEST FROM GUILD_REQUEST WHERE ID_USER = '" & UserID & "' ORDER BY ID_REQUEST DESC LIMIT " & MAXGUILDREQUESTS
-      
-
-    Call ExecuteSql(Sql)
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-    Dim numRequests As Integer
-    Dim lastRequest As Long
-    numRequests = 0
-    
-    With rs
-        'If .RecordCount = 10 Then
-            While Not .EOF
-                numRequests = numRequests + 1
-                lastRequest = CLng(.Fields("ID_REQUEST"))
-                
-                rs.MoveNext
-            Wend
-        'End If
-        
-    End With
-    
-    If numRequests >= MAXGUILDREQUESTS And lastRequest > 0 Then
-        Sql = _
-            "DELETE FROM GUILD_REQUEST WHERE ID_REQUEST <= '" & CStr(lastRequest) & "' AND ID_USER = '" & UserID & "'"
-        
-        Call ExecuteSql(Sql)
-    End If
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveOlderGuildRequestDB de modDB_Guilds.bas")
-End Sub
-
-Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal UserID As Long, Optional ByVal fromAllGuilds As Boolean = False)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 09/10/2012
-'Last Modification: -
-'Removes guild request from DB.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim Sql As String
-    Sql = _
-        "DELETE FROM " & _
-            "GUILD_REQUEST " & _
-        "WHERE ID_USER ='" & CStr(UserID) & "' "
-        
-        If Not fromAllGuilds Then
-            Sql = Sql & "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
         End If
+    End With
 
-        Call ExecuteSql(Sql)
-
-  
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildRequestDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildFromRS de modDB_Guild.bas")
 End Sub
 
-Public Function GetMaxGuilID() As Long
-'***************************************************
-'Author: ZaMa
-'Creation Date: 10/10/2012
-'Last Modification: -
-'REturns max guildIndex
-'***************************************************
+Public Sub LoadGuildMembersFromRS(ByVal GuildIndex As Integer, ByRef Rs As Recordset)
+
+On Error GoTo ErrHandler
+
+    Dim I, Size As Integer
+    
+    Size = SizeRS(Rs)
+    
+    If Size = 0 Then Exit Sub
+    
+    I = 1
+    ReDim Preserve GuildList(GuildIndex).Members(1 To Size) As GuildMemberType
+    
+    
+    While Not Rs.EOF
+        With GuildList(GuildIndex).Members(I)
+            .IdUser = CLng(Rs.Fields("ID_USER"))
+            .NameUser = CStr(Rs.Fields("NAME"))
+            .ContributionEarner = CLng(Rs.Fields("CONTRIBUTION_EARNED"))
+            .JoinDate = CDate(Rs.Fields("JOIN_DATE"))
+            .IdRole = CInt(Rs.Fields("ID_ROLE"))
+            .RoleAssignedBy = CLng(Rs.Fields("ROLE_ASSIGNED_BY"))
+            
+            .IsDirty = False
+
+            I = I + 1
+            Rs.MoveNext
+        End With
+    Wend
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildMembersFromRS de modDB_Guild.bas")
+End Sub
+    
+Public Sub InitializeGuildRolePermissions(ByVal GuildIndex As Integer, ByVal RoleIndex As Integer)
+    Dim J As Integer
+    With GuildList(GuildIndex).Roles(RoleIndex)
+        ReDim Preserve .RolePermission(1 To UBound(PermissionConfig)) As PermissionType
+        
+        For J = 1 To UBound(PermissionConfig)
+            .PermissionCount = 0
+            .RolePermission(J).IdPermission = PermissionConfig(J).IdPermission
+            .RolePermission(J).IsEnabled = False
+            .RolePermission(J).Key = PermissionConfig(J).Key
+            .RolePermission(J).PermissionName = PermissionConfig(J).PermissionName
+        Next J
+    End With
+End Sub
+
+Public Sub LoadGuildRolesFromRS(ByVal GuildIndex As Integer, ByRef Rs As Recordset)
+
+On Error GoTo ErrHandler
+    
+    Dim I As Integer
+    Dim J As Integer
+    Dim Size As Integer
+    
+    Size = SizeRS(Rs)
+    
+    If Size = 0 Then Exit Sub
+    
+    ReDim Preserve GuildList(GuildIndex).Roles(1 To Size) As GuildRoleType
+    
+    I = 1
+    While Not Rs.EOF
+        With GuildList(GuildIndex).Roles(I)
+            .IdRole = CInt(Rs.Fields("ID_ROLE"))
+            .RoleName = CStr(Rs.Fields("ROLE_NAME"))
+            .IsDeleteable = CByte(Rs.Fields("DELETABLE"))
+            
+            Call InitializeGuildRolePermissions(GuildIndex, I)
+            
+            .IsDirty = False
+            
+            I = I + 1
+            Rs.MoveNext
+        End With
+    Wend
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildRolesFromRS de modDB_Guild.bas")
+End Sub
+
+Public Sub LoadGuildPermissionDB()
+
 On Error GoTo ErrHandler
   
     
     Dim Sql As String
+    Dim Rs As Recordset
+    Dim I, Size As Integer
+
     Sql = _
         "SELECT " & _
-            "MAX(ID_GUILD) " & _
+            "ID_PERMISSION, " & _
+            "GUILD_PERMISSION.KEY, " & _
+            "PERMISSION_NAME " & _
+        "FROM " & _
+            "GUILD_PERMISSION "
+    
+    Set Rs = ExecuteSql(Sql)
+        
+    Size = SizeRS(Rs)
+    
+    If Size = 0 Then Exit Sub
+    
+    
+    ReDim Preserve PermissionConfig(1 To Size) As PermissionType
+    I = 1
+    While Not Rs.EOF
+        With PermissionConfig(I)
+                .IdPermission = CLng(Rs.Fields("ID_PERMISSION"))
+                .Key = CStr(Rs.Fields("KEY"))
+                .PermissionName = CStr(Rs.Fields("PERMISSION_NAME"))
+        End With
+        I = I + 1
+        Rs.MoveNext
+    Wend
+    
+    Rs.Close
+    Set Rs = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildPermissionDB de modDB_Guild.bas")
+End Sub
+
+Function SizeRS(ByRef Rs As Recordset) As Integer
+
+On Error GoTo ErrHandler
+  
+    If Rs.EOF Then
+      SizeRS = 0
+    Else
+      Rs.MoveLast
+      SizeRS = Rs.RecordCount
+      Rs.MoveFirst
+    End If
+    
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SizeRS de modDB_Guild.bas")
+End Function
+
+
+Function GuildIdListDB() As Recordset
+
+On Error GoTo ErrHandler
+    
+    Dim Sql As String
+    Dim Rs As Recordset
+
+    Sql = _
+        "SELECT " & _
+            "ID_GUILD " & _
         "FROM " & _
             "GUILD_INFO "
-            
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
     
-    If Not rs.EOF Then
-        If Not IsNull(rs.Fields(0)) Then
-            GetMaxGuilID = CLng(rs.Fields(0))
-        End If
-    End If
-  
+    Set GuildIdListDB = ExecuteSql(Sql)
+    
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMaxGuilID de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildIdListDB de modDB_Guild.bas")
 End Function
 
+Public Sub LoadGuildBankFromRS(ByVal GuildIndex As Integer, ByRef Rs As Recordset)
 
-Public Function GetGuildRequestsByUserID(ByVal UserIndex As Integer) As Long
-'***************************************************
-'Author: thesword
-'Creation Date: 03/08/2014
-'Last Modification: -
-'Returns current count of guild request by val user
-'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I, Size As Integer
+    
+
+    ReDim Preserve GuildList(GuildIndex).Bank(1 To GuildConfiguration.BankSlotQty) As GuildBankType
+    
+    I = 1
+    While Not Rs.EOF
+        With GuildList(GuildIndex).Bank(I)
+            .Slot = CInt(Rs.Fields("SLOT"))
+            .IdObject = CInt(Rs.Fields("ID_OBJ"))
+            .Amount = CInt(Rs.Fields("AMOUNT"))
+            .Box = CInt(Rs.Fields("ID_BANKBOX"))
+            
+            I = I + 1
+            Rs.MoveNext
+        End With
+    Wend
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildBankFromRS de modDB_Guild.bas")
+End Sub
+    
+Public Sub LoadGuildQuestCompletedFromRS(ByVal GuildIndex As Integer, ByRef Rs As Recordset)
+
+On Error GoTo ErrHandler
+
+    Dim I, Size As Integer
+    
+    Size = SizeRS(Rs)
+    
+    If Size = 0 Then Exit Sub
+    
+    ReDim Preserve GuildList(GuildIndex).QuestCompleted(1 To Size) As GuildQuestCompletedType
+    
+    I = 1
+    While Not Rs.EOF
+        With GuildList(GuildIndex).QuestCompleted(I)
+            .IdContribution = CLng(Rs.Fields("ID_CONTRIBUTION"))
+            .IdQuest = CInt(Rs.Fields("ID_QUEST"))
+            .CompletedDate = CDate(Rs.Fields("COMPLETED_DATE"))
+            .MembersContributed = CLng(Rs.Fields("MEMBERS_CONTRIBUTED"))
+            .ContributionGained = CLng(Rs.Fields("CONTRIBUTION_GAINED"))
+            
+            I = I + 1
+            Rs.MoveNext
+        End With
+    Wend
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildQuestCompletedFromRS de modDB_Guild.bas")
+End Sub
+
+Public Sub LoadGuildUpgradeFromRS(ByVal GuildIndex As Integer, ByRef Rs As Recordset)
+
+On Error GoTo ErrHandler
+
+    Dim I, Size As Integer
+    
+    Size = SizeRS(Rs)
+    
+    If Size = 0 Then Exit Sub
+    
+    ReDim Preserve GuildList(GuildIndex).Upgrades(1 To Size) As GuildUpgradeType
+    
+    I = 1
+    While Not Rs.EOF
+        With GuildList(GuildIndex).Upgrades(I)
+            .IdUpgrade = CLng(Rs.Fields("ID_UPGRADE"))
+            .UpgradeLevel = CInt(Rs.Fields("UPGRADE_LEVEL"))
+            .UpgradeDate = CInt(Rs.Fields("UPGRADE_DATE"))
+            .UpgradeBy = CInt(Rs.Fields("UPGRADE_BY"))
+            .IsEnabled = CBool(Rs.Fields("ENABLED"))
+            
+            I = I + 1
+            Rs.MoveNext
+        End With
+    Wend
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildUpgradeFromRS de modDB_Guild.bas")
+End Sub
+Function LoadRolePermissionQuery(ByVal RoleId As Integer) As Recordset
+
 On Error GoTo ErrHandler
   
-    
     Dim Sql As String
+    Dim Rs As Recordset
+
     Sql = _
         "SELECT " & _
-            "COUNT(ID_GUILD) " & _
+            "ID_ROLE, " & _
+            "ID_PERMISSION " & _
         "FROM " & _
-            "GUILD_REQUEST " & _
-        "WHERE ID_USER = '" & CStr(UserIndex) & "' "
-            
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+            "GUILD_ROLE_PERMISSION " & _
+        "WHERE ID_ROLE = '" & CStr(RoleId) & "' "
     
-    If Not rs.EOF Then
-        If Not IsNull(rs.Fields(0)) Then
-            GetGuildRequestsByUserID = CLng(rs.Fields(0))
-        End If
-    End If
-  
+    Set LoadRolePermissionQuery = ExecuteSql(Sql)
+    
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildRequestsByUserID de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LoadRolePermissionQuery de modDB_Guild.bas")
 End Function
 
-Public Sub OpenGuildElectionsDB(ByVal GuildIndex As Integer, ByRef GuildElectionsEndDate As String)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 15/10/2012
-'Last Modification: -
-'Opens Guilds elections.
-'***************************************************
+
+Public Sub LoadGuildRolesPermissionFromRS(ByVal GuildIndex As Integer, ByRef Rs As Recordset)
+    
 On Error GoTo ErrHandler
-  
     
-    Dim Sql As String
-    Sql = _
-        "UPDATE GUILD_INFO SET " & _
-            "ELECTIONS_END_DATE = '" & Format$(GuildElectionsEndDate, "yyyy-mm-dd") & "', " & _
-            "ELECTIONS_OPENED = '1' " & _
-        "WHERE ID_GUILD = '" & CStr(GuildIndex) & "' "
+    Dim I, J, Size As Integer
     
-    Call ExecuteSql(Sql)
+    Size = SizeRS(Rs)
     
-  
+    If Size = 0 Then Exit Sub
+    
+    I = 1
+    While Not Rs.EOF
+        With GuildList(GuildIndex)
+            For J = 1 To UBound(.Roles)
+                If .Roles(J).IdRole = CInt(Rs.Fields("ID_ROLE")) Then
+                    .Roles(J).RolePermission(CInt(Rs.Fields("ID_PERMISSION"))).IsEnabled = True
+                    .Roles(J).RolePermission(CInt(Rs.Fields("ID_PERMISSION"))).Key = Rs.Fields("KEY")
+                    .Roles(J).PermissionCount = .Roles(J).PermissionCount + 1
+                End If
+            Next J
+            .IsDirty = False
+            
+            I = I + 1
+            Rs.MoveNext
+        End With
+    Wend
+    
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OpenGuildElectionsDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildRolesPermissionFromRS de modDB_Guild.bas")
 End Sub
 
-Public Sub SaveMemberVotationDB(ByVal GuildIndex As Integer, ByVal UserID As Long, ByVal VotedID As Long)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 15/10/2012
-'Last Modification: -
-'Saves member vote.
-'***************************************************
-On Error GoTo ErrHandler
-  
+Public Function GuildLastIndex() As Integer
 
-    Dim Sql As String
-    Sql = _
-        "INSERT INTO GUILD_VOTATION VALUES ('" & _
-            CStr(GuildIndex) & "','" & _
-            CStr(UserID) & "','" & _
-            CStr(VotedID) & "' " & _
-        ")"
+On Error GoTo ErrHandler
+
+    If ((Not GuildList) = -1) Then
+        GuildLastIndex = 0
+    Else
+        GuildLastIndex = UBound(GuildList)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildLastIndex de modGuild_Functions.bas")
+End Function
+
+Public Sub GuildMemberAddDB(ByVal GuildId As Integer, ByVal MemberRequestId As Long, ByVal TargetRequestId As Long, ByVal RolMemberId As Integer)
+On Error GoTo ErrHandler
     
-    Call ExecuteSql(Sql)
+    Dim Rs As Recordset
+    Dim Size As Integer
+    Dim GuildIndex As Integer
+    Dim Cmd As ADODB.Command
     
-  
+    Set Cmd = New ADODB.Command
+    
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_GuildMemberAdd"
+    
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
+    Cmd.Parameters.Append Cmd.CreateParameter("MemberRequestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, MemberRequestId)
+    Cmd.Parameters.Append Cmd.CreateParameter("TargetRequestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, TargetRequestId)
+    Cmd.Parameters.Append Cmd.CreateParameter("RolMemberId", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, RolMemberId)
+    
+    Set Rs = ExecuteSqlCommand(Cmd)
+    
+    Size = SizeRS(Rs)
+    
+    If Size = 0 Then Exit Sub
+    
+    GuildIndex = GuildIndexOf(GuildId)
+    
+    Size = UBound(GuildList(GuildIndex).Members) + 1
+    
+    ReDim Preserve GuildList(GuildIndex).Members(1 To Size) As GuildMemberType
+    
+    GuildList(GuildIndex).MemberCount = Size
+    
+    With GuildList(GuildIndex).Members(Size)
+        .IdUser = CLng(Rs.Fields("ID_USER"))
+        .NameUser = CStr(Rs.Fields("NAME"))
+        .ContributionEarner = CLng(Rs.Fields("CONTRIBUTION_EARNED"))
+        .JoinDate = CDate(Rs.Fields("JOIN_DATE"))
+        .IdRole = CInt(Rs.Fields("ID_ROLE"))
+        .RoleAssignedBy = CLng(Rs.Fields("ROLE_ASSIGNED_BY"))
+        
+        .IsDirty = False
+    End With
+    
+    Rs.Close
+    
+    Set Rs = Nothing
+    Set Cmd = Nothing
+    
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveMemberVotationDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberAddDB de modDB_Guild.bas")
 End Sub
 
-Public Sub RemoveGuildVotationsDB(ByVal GuildID As Long)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 15/10/2012
-'Last Modification: -
-'Removes guild votations form DB
-'***************************************************
+Public Sub GuildMemberUpdateDB(ByVal GuildId As Integer, ByVal MemberRequestId As Long, ByVal TargetRequestId As Long, ByVal RolMemberId As Integer, ByVal Contribution As Integer)
 On Error GoTo ErrHandler
-  
+       
+    Dim Rs As Recordset
+    Dim Cmd As ADODB.Command
+    Dim GuildIndex As Integer
     
-    ' Delete all votations
-    Dim Sql As String
-    Sql = _
-        "DELETE FROM " & _
-            "GUILD_VOTATION " & _
-        "WHERE ID_GUILD = '" & CStr(GuildID) & "' "
+    Set Cmd = New ADODB.Command
     
-    Call ExecuteSql(Sql)
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_GuildMemberUpdate"
     
-  
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
+    Cmd.Parameters.Append Cmd.CreateParameter("MemberRequestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, MemberRequestId)
+    Cmd.Parameters.Append Cmd.CreateParameter("TargetRequestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, TargetRequestId)
+    Cmd.Parameters.Append Cmd.CreateParameter("RolMemberId", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, RolMemberId)
+    Cmd.Parameters.Append Cmd.CreateParameter("Contribution", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, Contribution)
+    
+    Set Rs = ExecuteSqlCommand(Cmd)
+    
+    Set Rs = Nothing
+    Set Cmd = Nothing
+    
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveGuildVotationsDB de modDB_Guilds.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberUpdateDB de modDB_Guild.bas")
 End Sub
 
-Public Sub SaveUserGuildRecordDB(ByVal ID As Long, ByVal GuildID As Long)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 18/01/2014
-'Last Modification: -
-'Saves user guild history into DB
-'***************************************************
+Public Sub GuildMemberDeleteDB(ByVal GuildId As Integer, ByVal TargetRequestId As Long)
 On Error GoTo ErrHandler
+       
+    Dim Rs As Recordset
+    Dim Cmd As ADODB.Command
+    Dim GuildIndex As Integer
+    
+    Set Cmd = New ADODB.Command
+    
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_GuildMemberDelete"
+    
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
+    Cmd.Parameters.Append Cmd.CreateParameter("TargetRequestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, TargetRequestId)
+    
+    Set Rs = ExecuteSqlCommand(Cmd)
+    
+    Set Rs = Nothing
+    Set Cmd = Nothing
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberDeleteDB de modDB_Guild.bas")
+End Sub
+
+Public Sub SaveGuildBankDB(ByVal GuildIndex As Integer)
+On Error GoTo ErrHandler:
+
+    Dim query As String
+    Dim Slot As Long
+    Dim Box As Integer
+
+    Box = 1 ' until the logic of the boxes is done
+
+    With GuildList(GuildIndex)
+        query = _
+            "DELETE FROM GUILD_BANK " & _
+            "WHERE ID_GUILD='" & .IdGuild & "' AND  ID_BANKBOX= '" & CStr(Box) & "' "
+            
+        Call ExecuteSql(query)
+        
+        ' Save the Guild Gold and password
+        query = "UPDATE GUILD_INFO SET BANK_GOLD = " & CStr(.BankGold) & _
+                " WHERE ID_GUILD = " & CStr(.IdGuild)
+
+        Call ExecuteSql(query)
+
+        ' Save the Guild Bank items
+        For Slot = 1 To GuildConfiguration.BankSlotQty
+                If .Bank(Slot).IdObject <> 0 Then
+                    query = _
+                        "INSERT INTO GUILD_BANK (ID_GUILD, SLOT, ID_BANKBOX, ID_OBJ, AMOUNT) VALUES ('" & _
+                            CStr(.IdGuild) & "','" & _
+                            CStr(Slot) & "','" & _
+                            CStr(Box) & "','" & _
+                            CStr(.Bank(Slot).IdObject) & "','" & _
+                            CStr(.Bank(Slot).Amount) & "' " & _
+                        ")"
+                    
+                    Call ExecuteSql(query)
+                End If
+        Next Slot
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SaveGuildBankDB de modGuild_Functions.bas")
+End Sub
+
+Public Sub ModifyRoleFromDB(ByVal RoleId As Integer, ByVal RoleName As String, ByVal Permissions As String)
+    On Error GoTo ErrHandler
+      
+    Dim Cmd As ADODB.Command
+    
+    Set Cmd = New ADODB.Command
+    
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_ModifyRole"
+
+    Cmd.Parameters.Append Cmd.CreateParameter("RoleId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, RoleId)
+    Cmd.Parameters.Append Cmd.CreateParameter("RoleName", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, RoleName)
+    Cmd.Parameters.Append Cmd.CreateParameter("Permissions", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, Permissions)
+        
+    Call ExecuteSqlCommand(Cmd)
+    
+    Set Cmd = Nothing
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModifyRoleFromDB de modGuild_DB.bas")
+End Sub
+
+Public Function CreateRoleFromDB(ByVal GuildID As Integer, ByVal RoleName As String, ByVal Permissions As String) As Integer
+    On Error GoTo ErrHandler
+      
+    Dim Cmd As ADODB.Command
+    Dim Rs As ADODB.Recordset
+    Dim Size As Integer
+    Set Cmd = New ADODB.Command
+    
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_CreateRole"
+
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildID)
+    Cmd.Parameters.Append Cmd.CreateParameter("RoleName", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, RoleName)
+    Cmd.Parameters.Append Cmd.CreateParameter("Permissions", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, Permissions)
+        
+    Set Rs = ExecuteSqlCommand(Cmd)
+    Size = SizeRS(Rs)
+    
+    If Size = 0 Then
+        CreateRoleFromDB = -1
+        Exit Function
+    End If
+    
+    CreateRoleFromDB = CInt(Rs.Fields("ID_ROLE"))
+
+    Rs.Close
+    Set Rs = Nothing
+    Set Cmd = Nothing
+    
+    Exit Function
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModifyRoleFromDB de modGuild_DB.bas")
+End Function
+
+Public Sub LoadRolePermissionsFromDB(ByVal GuildID As Integer, ByVal RoleId As String)
+    On Error GoTo ErrHandler
 
     Dim Sql As String
-    Sql = _
-        "INSERT INTO USER_GUILD_RECORD VALUES ('" & _
-            CStr(ID) & "','" & _
-            CStr(GuildID) & "','" & _
-            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
-        ")"
+    Dim Rs As Recordset
+    Dim I As Integer
+    Dim Size As Integer
+    Dim GuildIndex As Integer
+    
+    GuildIndex = GuildIndexOf(GuildID)
+
+    Sql = "" & _
+        "SELECT " & _
+            "GUILD_ROLE_PERMISSION.ID_ROLE, " & _
+            "GUILD_ROLE_PERMISSION.ID_PERMISSION, " & _
+            "GUILD_PERMISSION.KEY " & _
+        "FROM GUILD_ROLE_PERMISSION " & _
+            "INNER JOIN GUILD_PERMISSION ON GUILD_PERMISSION.ID_PERMISSION = GUILD_ROLE_PERMISSION.ID_PERMISSION " & _
+        "WHERE GUILD_ROLE_PERMISSION.ID_ROLE = " & RoleId
+        
+    Set Rs = ExecuteSql(Sql)
+    Size = SizeRS(Rs)
+    If Size = 0 Then Exit Sub
+    Call LoadGuildRolesPermissionFromRS(GuildIndex, Rs)
+        
+    Rs.Close
+    Set Rs = Nothing
+
+    Exit Sub
 ErrHandler:
-' Por si ya había estado en el clan (?)
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LoadRoleFromDB de modGuild_DB.bas")
+
 End Sub
 
-Public Sub SaveUserGuildPetitionRecordDB(ByVal ID As Long, ByVal GuildID As Long)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 18/01/2014
-'Last Modification: -
-'Saves user guild petitions history into DB
-' TODO: Fix this, that is not calling anything
-'***************************************************
-On Error GoTo ErrHandler
+
+Public Sub AssignRoleFromDB(ByVal UserIndex As Integer, ByVal TargetUserId As Integer, ByVal RoleId As Integer)
+    On Error GoTo ErrHandler
 
     Dim Sql As String
-    Sql = _
-        "INSERT INTO USER_GUILD_PETITIONS_RECORD (ID_USER,GUILD_ID,EVENT_DATE) VALUES ('" & _
-            CStr(ID) & "','" & _
-            CStr(GuildID) & "','" & _
-            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
-        ")"
+    Dim I As Integer
+    Dim GuildIndex As Integer
+    
+    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    
+    Sql = "" & _
+            "UPDATE GUILD_MEMBER " & _
+            "  SET ID_ROLE = " & RoleId & _
+            ", ROLE_ASSIGNED_BY = " & UserList(UserIndex).ID & _
+            " WHERE ID_USER = " & TargetUserId & _
+            " AND ID_GUILD = " & UserList(UserIndex).IdGuild
+
+    Call ExecuteSql(Sql)
+    Exit Sub
 ErrHandler:
-' Por si ya había estado en el clan (?)
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AssignRoleFromDB de modGuild_DB.bas")
+
 End Sub
+
+

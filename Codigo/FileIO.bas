@@ -600,7 +600,7 @@ On Error GoTo Errhandler
     
     Call LimpiarMundo
     Call WorldSave
-    Call modGuilds.CheckGuildsElections
+    'Call modGuilds.CheckGuildsElections
     
     
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
@@ -1941,9 +1941,9 @@ On Error GoTo Errhandler
         
         ln = UserFile.GetValue("Guild", "GUILDINDEX")
         If IsNumeric(ln) Then
-            .GuildIndex = CInt(ln)
+            .IdGuild = CInt(ln)
         Else
-            .GuildIndex = 0
+            .IdGuild = 0
         End If
         
         .GuildRange = CByte(UserFile.GetValue("GUILD", "RANGE"))

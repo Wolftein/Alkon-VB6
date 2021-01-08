@@ -1391,8 +1391,8 @@ With UserList(UserIndex)
                             Stat = Stat & " <Legión Oscura> " & "<" & TituloCaos(TempCharIndex) & ">"
                         End If
                         
-                        If .GuildIndex > 0 Then
-                            Stat = Stat & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
+                        If .IdGuild > 0 Then
+                            Stat = Stat & " <" & GuildList(GuildIndexOf(.IdGuild)).Name & ">"
                         End If
                         
                         If Len(.desc) > 0 Then

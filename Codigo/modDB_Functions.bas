@@ -486,7 +486,7 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
         Cmd.Parameters.Append Cmd.CreateParameter("BackpackSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.MochilaEqpSlot)
         Cmd.Parameters.Append Cmd.CreateParameter("RingSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.AnilloEqpSlot)
         
-        Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .GuildIndex)
+        Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .IdGuild)
         Cmd.Parameters.Append Cmd.CreateParameter("RequestingGuild", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .AspiranteA)
         Cmd.Parameters.Append Cmd.CreateParameter("IsBanned", DataTypeEnum.adTinyInt, adParamInput, 1, .flags.Ban)
         
@@ -691,7 +691,7 @@ End Function
 '                    "SACKPACK_SLOT ='" & CStr(.Invent.MochilaEqpSlot) & "', " & _
 '                    "RING_SLOT ='" & CStr(.Invent.AnilloEqpSlot) & "', " & _
 '                    "TRAINNING_TIME ='" & CStr(.trainningData.trainningTime) & "', " & _
-'                    "GUILD_INDEX ='" & CStr(.GuildIndex) & "', " & _
+'                    "GUILD_ID ='" & CStr(.IdGuild) & "', " & _
 '                    "REQUESTING_GUILD ='" & CStr(.AspiranteA) & "', " & _
 '                    "BANNED ='" & CStr(.flags.Ban) & "' " & _
 '                "WHERE ID_USER = '" & CStr(.ID) & "' "
@@ -2144,7 +2144,7 @@ On Error GoTo ErrHandler
                         "UR.NOBLE, "
 
     Sql = Sql & _
-                        "UI.GUILD_INDEX, " & _
+                        "UI.GUILD_ID, " & _
                         "UI.PUNISHMENT, " & _
                         "UI.CLASS, " & _
                         "UI.RACE, " & _
@@ -2223,12 +2223,6 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Noble: " & Val(.Fields("NOBLE")), FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "Bandido: " & Val(.Fields("BANDIT")), FontTypeNames.FONTTYPE_INFO)
             
-            Dim GuildID As Long
-            GuildID = Val(.Fields("GUILD_INDEX"))
-            If GuildID <> 0 Then
-                Call WriteConsoleMsg(UserIndex, "Clan: " & modGuilds.GuildSpecialName(GuildID), FontTypeNames.FONTTYPE_INFO)
-            End If
-            
             Dim Ban As Byte
             Ban = Val(.Fields("BANNED"))
             Call WriteConsoleMsg(UserIndex, "Ban: " & Ban, FontTypeNames.FONTTYPE_INFO)
@@ -2293,7 +2287,7 @@ On Error GoTo ErrHandler
             "USER_REPUTATION.ASSASIN, " & _
             "USER_FACTION.CITY_KILLED, " & _
             "USER_FACTION.CRI_KILLED, " & _
-            "USER_INFO.GUILD_INDEX, " & _
+            "USER_INFO.GUILD_ID, " & _
             "USER_FACTION.ARMY, " & _
             "USER_FACTION.CHAOS, " & _
             "USER_FACTION.CITY_KILLED, " & _
@@ -2311,21 +2305,6 @@ On Error GoTo ErrHandler
             "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
-        
-    
-    'Get previous guilds
-    Dim PrevGuildsList As String
-    PrevGuildsList = GetPrevGuildsListDB(UserID)
-    If Len(PrevGuildsList) > 400 Then PrevGuildsList = ".." & Right$(PrevGuildsList, 400)
-    
-    'Get previous petitions
-    Dim PrevPetitionsList As String
-    PrevGuildsList = GetPrevPetitionsListDB(UserID)
-    If Len(PrevPetitionsList) > 400 Then PrevPetitionsList = ".." & Right$(PrevPetitionsList, 400)
-    
-    'Get current guild requests
-    Dim CurrentPetitionsList As String
-    CurrentPetitionsList = GetCurrentPetitionsListDB(UserID)
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2333,15 +2312,8 @@ On Error GoTo ErrHandler
     With rs
         If Not .EOF Then
         
-            Dim GuildID As Long
-            GuildID = CInt(.Fields("GUILD_INDEX"))
-            
-            Dim GuildName As String
-            If ValidGuild(GuildID) Then
-                GuildName = "<" & modGuilds.GuildSpecialName(GuildID) & ">"
-            Else
-                GuildName = "Ninguno"
-            End If
+            Dim GuildId As Long
+            GuildId = CInt(.Fields("GUILD_ID"))
             
             Dim lReputacion As Long
             lReputacion = GetPromedioReputacion( _
@@ -2352,23 +2324,6 @@ On Error GoTo ErrHandler
                 CLng(.Fields("BANDIT")), _
                 CLng(.Fields("ASSASIN")))
             
-            Call Protocol.WriteCharacterInfo(UserIndex, UserName, _
-                CInt(.Fields("RACE")), _
-                CInt(.Fields("CLASS")), _
-                CInt(.Fields("GENDER")), _
-                CByte(.Fields("NIVEL")), _
-                CLng(.Fields("ORO")), _
-                CLng(.Fields("ORO_BANCO")), _
-                lReputacion, _
-                PrevPetitionsList, _
-                GuildName, _
-                PrevGuildsList, _
-                CurrentPetitionsList, _
-                CByte(.Fields("ARMY")) = 1, _
-                CByte(.Fields("CHAOS")) = 1, _
-                CLng(.Fields("CITY_KILLED")), _
-                CLng(.Fields("CRI_KILLED")), _
-                CLng(.Fields("PLAYER_POINTS")))
         End If
     End With
   
@@ -2740,210 +2695,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserQuestRecordDB de modDB_Functions.bas")
-End Sub
-
-Public Function GetPrevGuildsListDB(ByVal UserID As Long) As String
-'***************************************************
-'Author: ZaMa
-'Last Modification: 18/01/2014
-'REturns user previous guild history info from DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "GUILD_ID " & _
-        "FROM " & _
-            "USER_GUILD_RECORD " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-
-    Dim GuildList As String
-    With rs
-        While Not .EOF
-            
-            GuildList = GuildList & _
-                modGuilds.GuildName(CInt(.Fields("GUILD_ID"))) & ", "
-            
-            .MoveNext
-        Wend
-    End With
-    
-    If Len(GuildList) > 0 Then
-        GuildList = Left$(GuildList, Len(GuildList) - 2)
-    End If
-    
-    GetPrevGuildsListDB = GuildList
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPrevGuildsListDB de modDB_Functions.bas")
-End Function
-
-Public Function GetPrevPetitionsListDB(ByVal UserID As Long) As String
-'***************************************************
-'Author: ZaMa
-'Last Modification: 18/01/2014
-'REturns user previous guild history info from DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "GUILD_ID " & _
-        "FROM " & _
-            "USER_GUILD_PETITIONS_RECORD " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-
-    Dim GuildList As String
-    With rs
-        While Not .EOF
-            
-            GuildList = GuildList & _
-                modGuilds.GuildName(CInt(.Fields("GUILD_ID"))) & ", "
-            
-            .MoveNext
-        Wend
-    End With
-    
-    If Len(GuildList) > 0 Then
-        GuildList = Left$(GuildList, Len(GuildList) - 2)
-    End If
-    
-    GetPrevPetitionsListDB = GuildList
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPrevPetitionsListDB de modDB_Functions.bas")
-End Function
-
-Public Function GetCurrentPetitionsListDB(ByVal UserID As Long) As String
-'***************************************************
-'Author: thesword
-'Last Modification: 05/08/2014
-'Returns user current active guild requests
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "ID_GUILD " & _
-        "FROM " & _
-            "GUILD_REQUEST " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-
-    Dim GuildList As String
-    With rs
-        While Not .EOF
-            
-            GuildList = GuildList & _
-                modGuilds.GuildName(CInt(.Fields("ID_GUILD"))) & ", "
-            
-            .MoveNext
-        Wend
-    End With
-    
-    If Len(GuildList) > 0 Then
-        GuildList = Left$(GuildList, Len(GuildList) - 2)
-    End If
-    
-    GetCurrentPetitionsListDB = GuildList
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCurrentPetitionsListDB de modDB_Functions.bas")
-End Function
-
-Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOption As Integer, _
-    ByRef Email As String)
-'***************************************************
-'Author: ZaMa
-'Creation Date: 18/01/2014
-'Last Modification: -
-'Saves user poll vote into DB
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Email = Left(Email, 50)
-    
-    Dim Sql As String
-    Sql = _
-        "INSERT INTO USER_POLLS (ID_USER,POLL_ID,POLL_OPTION,EMAIL,EVENT_DATE) VALUES ('" & _
-            CStr(ID) & "','" & _
-            CStr(PollID) & "','" & _
-            CStr(PollOption) & "','" & _
-            EscapeString(Left$(Email, 50)) & "','" & _
-            Format$(Now, "yyyy-mm-dd h:mm:ss") & "'" & _
-        ")"
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserVoteDB de modDB_Functions.bas")
-End Sub
-
-Public Sub GetUserPollInfo(ByVal UserID As Long, ByVal PollID As Integer, _
-    ByRef UserEmail As String, ByRef YaVoto As Boolean, ByRef YaVotoMail As Boolean)
-On Error GoTo ErrHandler
-  
-    
-'***************************************************
-'Author: ZaMa
-'Last Modification: 18/01/2014
-'Returns user previous guild history info from DB
-'***************************************************
-    
-    Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "ID_USER, " & _
-            "UPPER(EMAIL) AS EMAIL " & _
-        "FROM " & _
-            "USER_POLLS " & _
-        "WHERE POLL_ID = '" & CStr(PollID) & "' " & _
-            "AND (" & _
-                "ID_USER = '" & CStr(UserID) & "' " & _
-                "OR UPPER(EMAIL) = '" & UCase$(UserEmail) & "' " & _
-            ") "
-    
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
-
-    With rs
-        While Not .EOF
-            
-            YaVoto = YaVoto Or (CLng(.Fields("ID_USER")) = UserID)
-            YaVotoMail = YaVotoMail Or (CStr(.Fields("EMAIL")) = UCase$(UserEmail))
-            
-            .MoveNext
-        Wend
-    End With
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetUserPollInfo de modDB_Functions.bas")
 End Sub
 
 Public Function SaveAccountInfoDB(ByRef AccountId As Long, ByRef sName As String, ByRef sEmail As String, _

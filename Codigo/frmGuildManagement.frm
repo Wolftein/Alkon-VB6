@@ -137,7 +137,7 @@ On Error GoTo ErrHandler
     
     If selectedGuild > 0 And cboAlign.ListIndex > 0 Then
         ' Assign the new alignment to the guild
-        modGuilds.Guilds(selectedGuild).alignment = cboAlign.ListIndex
+        'modGuilds.Guilds(selectedGuild).alignment = cboAlign.ListIndex
     Else
         lblError.Caption = "Seleccion inválida"
     End If
@@ -160,10 +160,10 @@ Private Sub cmdLoadGuilds_Click()
         lstGuilds.Clear
         lstMembers.Clear
         
-        For I = 1 To modGuilds.NroClanes
-            Call lstGuilds.AddItem(modGuilds.Guilds(I).Name)
-            lstGuilds.ItemData(lstGuilds.NewIndex) = I
-        Next I
+        'For I = 1 To modGuilds.NroClanes
+        '    Call lstGuilds.AddItem(modGuilds.Guilds(I).Name)
+        '    lstGuilds.ItemData(lstGuilds.NewIndex) = I
+        'Next I
     
     Exit Sub
 Err:
@@ -199,18 +199,18 @@ On Error GoTo Err:
     selectedGuildIndex = CInt(lstGuilds.ItemData(lstGuilds.ListIndex))
     lstMembers.Clear
     
-    If modGuilds.Guilds(selectedGuildIndex).GetTotalMembers() > 0 Then
-        guildMembers = modGuilds.Guilds(selectedGuildIndex).GetMemberList()
+    'If modGuilds.Guilds(selectedGuildIndex).GetTotalMembers() > 0 Then
+    '    guildMembers = modGuilds.Guilds(selectedGuildIndex).GetMemberList()
 
-        For I = 1 To UBound(guildMembers)
-            Call lstMembers.AddItem(guildMembers(I))
-        Next I
+    '    For I = 1 To UBound(guildMembers)
+    '       Call lstMembers.AddItem(guildMembers(I))
+    '    Next I
         
-        cboAlign.ListIndex = modGuilds.Guilds(selectedGuildIndex).alignment
-        frmActions.Visible = True
-    Else
-        frmActions.Visible = False
-    End If
+    '    cboAlign.ListIndex = modGuilds.Guilds(selectedGuildIndex).alignment
+    '    frmActions.Visible = True
+    'Else
+    '    frmActions.Visible = False
+    'End If
         
     
     

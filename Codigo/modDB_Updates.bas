@@ -292,7 +292,7 @@ On Error GoTo ErrHandler
             "MUNITION_SLOT TINYINT, " & _
             "SACKPACK_SLOT TINYINT, " & _
             "RING_SLOT TINYINT, " & _
-            "GUILD_INDEX MEDIUMINT, " & _
+            "GUILD_ID INT(11), " & _
             "REQUESTING_GUILD MEDIUMINT, " & _
             "GUILD_REJECT_DETAIL VARCHAR(100), " & _
             "BANNED TINYINT, " & _

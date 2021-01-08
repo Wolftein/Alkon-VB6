@@ -134,8 +134,8 @@ On Error Resume Next
         Case SendTarget.ToMapButIndex
             Call SendToMapButIndex(sndIndex, sndData)
 
-        Case SendTarget.ToGuildMembers
-            Call SendToGuildMembers(sndIndex, sndData)
+        'Case SendTarget.ToGuildMembers
+        '    Call SendToGuildMembers(sndIndex, sndData)
 
         Case SendTarget.ToDeadArea
             Call SendToDeadUserArea(sndIndex, sndData)
@@ -158,8 +158,8 @@ On Error Resume Next
         Case SendTarget.ToNPCAreaButCounselors
             Call SendToNpcAreaButCounselors(sndIndex, sndData)
         
-        Case SendTarget.ToDiosesYclan
-            Call SendToDiosesYclan(sndIndex, sndData)
+        'Case SendTarget.ToDiosesYclan
+        '    Call SendToDiosesYclan(sndIndex, sndData)
 
         Case SendTarget.ToConsejo
             For LoopC = 1 To LastUser
@@ -503,14 +503,14 @@ On Error GoTo ErrHandler
     
     If Not MapaValido(Map) Then Exit Sub
     
-    If UserList(UserIndex).GuildIndex = 0 Then Exit Sub
+    If UserList(UserIndex).IdGuild = 0 Then Exit Sub
     
     For LoopC = 1 To ConnGroups(Map).CountEntrys
         tempIndex = ConnGroups(Map).UserEntrys(LoopC)
         
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
-                If UserList(tempIndex).ConnIDValida And (UserList(tempIndex).GuildIndex = UserList(UserIndex).GuildIndex Or ((UserList(tempIndex).flags.Privilegios And PlayerType.Dios) And (UserList(tempIndex).flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
+                If UserList(tempIndex).ConnIDValida And (UserList(tempIndex).IdGuild = UserList(UserIndex).IdGuild Or ((UserList(tempIndex).flags.Privilegios And PlayerType.Dios) And (UserList(tempIndex).flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
                     TCP.Send tempIndex
                 End If
             End If

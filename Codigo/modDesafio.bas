@@ -67,65 +67,7 @@ Public Type t_challenge
     ClanIndex As Integer
     Aceptar As Boolean
 End Type
-'***************************************************
-'Autor: Mithrandir
-'Last Modification: 13/01/2014
-'***************************************************
-Public Sub ChallengeGuild(ByVal UserIndex As Integer, ByVal Clan As Integer, ByVal Action As Byte)
 
-On Error GoTo ErrHandler
-    Dim i As Long
-    Dim Sand As Byte
-    Dim Other As Integer
-    
-        With UserList(UserIndex)
-            If .GuildRange = 0 Then Exit Sub
-            Other = .Challenge.IndexOther
-            
-            Select Case Action
-                'send
-                Case 0
-                    .Challenge.ClanIndex = Clan
-                    
-                    For i = 1 To LastUser
-                        If UserList(i).flags.UserLogged Then
-                            If UserList(i).GuildIndex = Clan And UserList(i).GuildRange = 1 Then
-                                Call WriteConsoleMsg(i, "[DESAFIOS] " & .Name & " desea organizar un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
-                                UserList(i).Challenge.IndexOther = UserIndex 'el que mando
-                            End If
-                        End If
-                    Next i
-                'accept
-                Case 1
-                    If UserList(Other).Challenge.ClanIndex = .GuildIndex Then
-                        UserList(Other).Challenge.IndexOther = UserIndex
-                        Sand = Search_sand
-                            
-                        If Sand = 0 Then
-                            Call WriteConsoleMsg(UserIndex, "No hay organizador disponible. Esperen un momento.", FontTypeNames.FONTTYPE_INFO)
-                            Exit Sub
-                        Else
-                            'seteamos la arena
-                            .Challenge.InSand = Sand
-                            UserList(Other).Challenge.InSand = Sand
-                            
-                            'comenzar negociacion
-                            'Call WriteGuildWar(UserIndex, 0)
-                            'Call WriteGuildWar(Other, 1)
-                            Call WriteConsoleMsg(UserIndex, "WriteGuildWar() no existe.", FontTypeNames.FONTTYPE_INFO)
-                        End If
-                    Else
-                        .Challenge.IndexOther = 0
-                        .Challenge.ClanIndex = 0
-                        Call WriteConsoleMsg(UserIndex, "El usuario ya no esta negociando con tu clan.", FontTypeNames.FONTTYPE_INFO)
-                    End If
-            End Select
-            
-        End With
-    Exit Sub
-ErrHandler:
-    Call LogError("Error en ChallengeGuild: " & Err.Description)
-End Sub
 '***************************************************
 'Autor: Mithrandir
 'Last Modification: 23/01/2014
@@ -159,7 +101,7 @@ On Error GoTo ErrHandler
   
     With UserList(Victima)
         'clansman ucciso
-        If .GuildIndex = UserList(Atacante).GuildIndex Then Exit Sub
+        If .IdGuild = UserList(Atacante).IdGuild Then Exit Sub
                 
         'sono in diverse arene o non sono in alcun
         If .Challenge.InSand = 0 Or .Challenge.InSand <> UserList(Atacante).Challenge.InSand Then Exit Sub
@@ -200,13 +142,13 @@ On Error GoTo ErrHandler
         .Challenge.IndexOther = 0
         .Challenge.ClanIndex = 0
         
-        SandsChallenge(Arena).IndexClan(1) = .GuildIndex
+        SandsChallenge(Arena).IndexClan(1) = .IdGuild
         
         .Stats.GLD = .Stats.GLD - SandsChallenge(Arena).Amount_gold
         Call WriteUpdateGold(UserIndex)
         
         For i = 1 To LastUser
-            If UserList(i).flags.UserLogged And UserList(i).GuildIndex = .GuildIndex Then
+            If UserList(i).flags.UserLogged And UserList(i).IdGuild = .IdGuild Then
                 UserList(i).Challenge.InSand = Arena
                 UserList(i).Challenge.TeamSelect = 1
                 
@@ -225,13 +167,13 @@ On Error GoTo ErrHandler
         .Challenge.IndexOther = 0
         .Challenge.ClanIndex = 0
         
-        SandsChallenge(Arena).IndexClan(2) = .GuildIndex
+        SandsChallenge(Arena).IndexClan(2) = .IdGuild
         
         .Stats.GLD = .Stats.GLD - SandsChallenge(Arena).Amount_gold
         Call WriteUpdateGold(UserIndex)
         
         For i = 1 To LastUser
-            If UserList(i).flags.UserLogged And UserList(i).GuildIndex = .GuildIndex Then
+            If UserList(i).flags.UserLogged And UserList(i).IdGuild = .IdGuild Then
                 UserList(i).Challenge.InSand = Arena
                 UserList(i).Challenge.TeamSelect = 2
                 
@@ -294,7 +236,7 @@ On Error GoTo ErrHandler
         .Stats.GLD = .Stats.GLD + (SandsChallenge(Num_Sand).Amount_gold * 2)
         SandsChallenge(Num_Sand).Amount_gold = 0
           
-        Call SendData(SendTarget.ToDiosesYclan, .GuildIndex, PrepareMessageGuildChat("[DESAFIOS] Tu clan ha ganado el desafio."))
+        Call SendData(SendTarget.ToDiosesYclan, .IdGuild, "[DESAFIOS] Tu clan ha ganado el desafio.")
                  
         'resetear all users with the same sand
         Dim i As Long

@@ -422,15 +422,6 @@ On Error GoTo ErrHandler
     Dim NickColor As Byte
     
     With UserList(UserIndex)
-        If ValidGuild(.GuildIndex) Then
-            'First check if user can still remain in guild after changing its stat
-            If CheckGuildAlignment Then Call CheckGuildAlignmentChange(UserIndex, True)
-        
-            ClanTag = GuildSpecialName(.GuildIndex)
-            If LenB(ClanTag) > 0 Then
-                ClanTag = " <" & ClanTag & ">"
-            End If
-        End If
         
         NickColor = GetNickColor(UserIndex)
         
@@ -518,8 +509,8 @@ On Error GoTo ErrHandler
             
             'Send make character command to clients
             If Not toMap Then
-                If .GuildIndex > 0 Then
-                    ClanTag = modGuilds.GuildSpecialName(.GuildIndex)
+                If .IdGuild > 0 Then
+                    ClanTag = GuildList(GuildIndexOf(.IdGuild)).Name
                 End If
                 
                 NickColor = GetNickColor(UserIndex)
@@ -752,21 +743,21 @@ On Error GoTo ErrHandler
                 Call mdParty.ActualizarSumaNivelesElevados(UserIndex)
                 
                 'If user reaches lvl 25 and he is in a guild, we check the guild's alignment and expulses the user if guild has factionary alignment
-                If .Stats.ELV = 25 Then
-                    GI = .GuildIndex
-                    If GI > 0 Then
-                        
-                        Dim alignment As String
-                        alignment = GuildAlignmentString(GI)
-                        
-                        If alignment = "Del Mal" Or alignment = "Real" Then
-                            'We get here, so guild has factionary alignment, we have to expulse the user
-                            Call modGuilds.ExpellGuildMember(-1, .Name)
-                            Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-                            Call WriteConsoleMsg(UserIndex, "¡Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearás! Por esta razón, hasta tanto no te enlistes en la facción bajo la cual tu clan está alineado, estarás excluído del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
-                        End If
-                    End If
-                End If
+                'If .Stats.ELV = 25 Then
+                '    GI = .IdGuild
+                '    If GI > 0 Then
+                '
+                '        Dim alignment As String
+                '        alignment = GuildAlignmentString(GI)
+                '
+                '        If alignment = "Del Mal" Or alignment = "Real" Then
+                '            'We get here, so guild has factionary alignment, we have to expulse the user
+                '            Call modGuilds.ExpellGuildMember(-1, .Name)
+                '            Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
+                '            Call WriteConsoleMsg(UserIndex, "¡Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearás! Por esta razón, hasta tanto no te enlistes en la facción bajo la cual tu clan está alineado, estarás excluído del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                '        End If
+                '    End If
+                'End If
             End If
         Loop
         
@@ -1095,14 +1086,14 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(sendIndex, "(CABEZA) Mín Def/Máx Def: 0", FontTypeNames.FONTTYPE_INFO)
         End If
         
-        GuildI = .GuildIndex
-        If GuildI > 0 Then
-            Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(GuildI), FontTypeNames.FONTTYPE_INFO)
-            If modGuilds.IsLeaderName(.Name, GuildI) Then
-                Call WriteConsoleMsg(sendIndex, "Status: Líder", FontTypeNames.FONTTYPE_INFO)
-            End If
-            'guildpts no tienen objeto
-        End If
+        'GuildI = .IdGuild
+        'If GuildI > 0 Then
+        '    Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(GuildI), FontTypeNames.FONTTYPE_INFO)
+        '    If modGuilds.IsLeaderName(.Name, GuildI) Then
+        '        Call WriteConsoleMsg(sendIndex, "Status: Líder", FontTypeNames.FONTTYPE_INFO)
+        '    End If
+        '    'guildpts no tienen objeto
+        'End If
         
 #If ConUpTime Then
         Dim TempDate As Date
@@ -1174,9 +1165,6 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(sendIndex, "Noble: " & .Reputacion.NobleRep, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Bandido: " & .Reputacion.BandidoRep, FontTypeNames.FONTTYPE_INFO)
         
-        If .GuildIndex > 0 Then
-            Call WriteConsoleMsg(sendIndex, "Clan: " & GuildName(.GuildIndex), FontTypeNames.FONTTYPE_INFO)
-        End If
     End With
   
   Exit Sub
@@ -1234,7 +1222,7 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(sendIndex, "Bandido: " & CLng(GetVar(CharFile, "REP", "BANDIDO")), FontTypeNames.FONTTYPE_INFO)
         
         If IsNumeric(GetVar(CharFile, "Guild", "GUILDINDEX")) Then
-            Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(CInt(GetVar(CharFile, "Guild", "GUILDINDEX"))), FontTypeNames.FONTTYPE_INFO)
+            'Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(CInt(GetVar(CharFile, "Guild", "GUILDINDEX"))), FontTypeNames.FONTTYPE_INFO)
         End If
         
         Ban = GetVar(CharFile, "FLAGS", "Ban")
@@ -1970,9 +1958,7 @@ On Error GoTo ErrHandler:
             Call WriteConsoleMsg(VictimIndex, "Has perdido " & Points & " puntos de jugador.", _
                                  FontTypeNames.FONTTYPE_FIGHT)
             
-            
-            'GuildPoints
-            Call AddGuildPointsDeath(AttackerIndex, VictimIndex)
+
         
         End If
     End With
@@ -2927,9 +2913,9 @@ With UserList(UserIndex)
     If invisible Then
         sndNick = sndNick & " " & TAG_USER_INVISIBLE
     Else
-        If .GuildIndex > 0 Then
-            sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
-        End If
+        'If .IdGuild > 0 Then
+        '    sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.IdGuild) & ">"
+        'End If
     End If
     
     Call SendData(SendTarget.ToGMsAreaButRmsOrCounselors, UserIndex, PrepareMessageCharacterChangeNick(userCharIndex, sndNick))
@@ -2981,9 +2967,9 @@ On Error GoTo ErrHandler
             UserList(GMIndex).flags.HelpingUser = 0
             UserList(GMIndex).flags.HelpingUserName = vbNullString
             
-            If .GuildIndex > 0 Then
-                sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
-            End If
+            'If .IdGuild > 0 Then
+            '    sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.IdGuild) & ">"
+            'End If
         End If
         
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChangeNick(.Char.CharIndex, sndNick))

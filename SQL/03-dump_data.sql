@@ -134,3 +134,48 @@ INSERT INTO `passive_spells` (`ID_PASSIVE`,`DESC`) VALUES (2,'IndomitableWill');
 INSERT INTO `passive_spells` (`ID_PASSIVE`,`DESC`) VALUES (3,'Regeneration');
 INSERT INTO `passive_spells` (`ID_PASSIVE`,`DESC`) VALUES (4,'VitalRestoration');
 INSERT INTO `passive_spells` (`ID_PASSIVE`,`DESC`) VALUES (5,'Berserk');
+
+/* INSERT GUILDS DEFAULT ROLES */
+INSERT INTO `GUILD_ROLE` (`ROLE_NAME`, `DELETABLE`) 
+VALUES 
+('Líder', 0),
+('Mano Derecha', 0);
+
+/* INSERT THE GUILD PERMISSIONS */
+INSERT INTO GUILD_PERMISSION
+( `KEY`, PERMISSION_NAME)
+VALUES
+("EDIT_GUILD_DESC", "Modificar descripción del clan."),
+("RIGHT_HAND_ASSIGN", "Asignar un personaje al rol Mano Derecha."),
+("ROLE_ASSIGN", "Asignar un rol a cada personaje."),
+("ROLE_CREATE", "Crear o modificar un rol del clan."),
+("ROLE_DELETE", "Eliminar un rol del clan."),
+("BANK_DEPOSIT_ITEM", "Depositar items en la bóveda de clan."),
+("BANK_WITHDRAW_ITEM", "Retirar items de la bóveda de clan."),
+("BANK_DEPOSIT_GOLD", "Depositar oro en la bóveda del clan."),
+("BANK_WITHDRAW_GOLD", "Retirar oro en la bóveda del clan."),
+("MEMBER_ACCEPT", "Aceptar y rechazar solicitudes de miembros."),
+("MEMBER_KICK", "Expulsar miembros.");
+
+INSERT INTO `GUILD_ROLE_PERMISSION` (`ID_ROLE`, `ID_PERMISSION`)
+VALUES
+(1, 1),
+(1, 2),
+(1, 3),
+(1, 4),
+(1, 5),
+(1, 6),
+(1, 7),
+(1, 8),
+(1, 9),
+(1, 10),
+(1, 11),
+(2, 3),
+(2, 4),
+(2, 5),
+(2, 6),
+(2, 7),
+(2, 8),
+(2, 9),
+(2, 10),
+(2, 11);

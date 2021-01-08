@@ -1662,9 +1662,6 @@ With UserList(UserIndex)
         
         Call InfoHechizo(UserIndex)
         
-        ' Substracts points if helped a member of a guild in war
-        Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
-        
         HechizoCasteado = True
     End If
     
@@ -1717,8 +1714,6 @@ With UserList(UserIndex)
         UserList(TargetIndex).flags.Envenenado = 0
         Call InfoHechizo(UserIndex)
         
-        ' Substracts points if helped a member of a guild in war
-        Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
         
         HechizoCasteado = True
     End If
@@ -1840,8 +1835,6 @@ With UserList(UserIndex)
             Call RemoveParalisis(TargetIndex)
             Call InfoHechizo(UserIndex)
             
-            ' Substracts points if helped a member of a guild in war
-            Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
         End If
     End If
     
@@ -1856,9 +1849,6 @@ With UserList(UserIndex)
             If Not HechizoCasteado Then Exit Sub
         
             UserList(TargetIndex).flags.Estupidez = 0
-            
-            ' Substracts points if helped a member of a guild in war
-            Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
         
             'no need to crypt this
             Call WriteDumbNoMore(TargetIndex)
@@ -1963,9 +1953,6 @@ With UserList(UserIndex)
             End If
             
             Call RevivirUsuario(TargetIndex)
-            
-            ' Substracts points if helped a member of a guild in war
-            Call AddGuildPointsHelp(UserIndex, TargetIndex, False)
         
         Else
             HechizoCasteado = False
@@ -2580,9 +2567,6 @@ With UserList(TargetIndex)
             End If
         End If
         
-        ' Substracts points if helped a member of a guild in war
-        Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
-        
     ' <-------- Quita Agilidad ---------->
     ElseIf Hechizos(SpellIndex).SubeAgilidad = 2 Then
         
@@ -2661,9 +2645,6 @@ With UserList(TargetIndex)
             End If
         End If
         
-        ' Substracts points if helped a member of a guild in war
-        Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
-        
     ' <-------- Quita Fuerza ---------->
     ElseIf Hechizos(SpellIndex).SubeFuerza = 2 Then
     
@@ -2732,9 +2713,6 @@ With UserList(TargetIndex)
         Else
             Call WriteConsoleMsg(UserIndex, "Te has restaurado " & DamagePlusBonus & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
-        
-        ' Substracts points if helped a member of a guild in war
-        Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
         
     ' <-------- Quita salud (Daña) ---------->
     ElseIf Hechizos(SpellIndex).SubeHP = 2 Then
@@ -2817,9 +2795,6 @@ With UserList(TargetIndex)
             Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
-        ' Substracts points if helped a member of a guild in war
-        Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
-        
     ' <-------- Quita Mana ---------->
     ElseIf Hechizos(SpellIndex).SubeMana = 2 Then
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
@@ -2859,9 +2834,6 @@ With UserList(TargetIndex)
         Else
             Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de energía.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
-        
-        ' Substracts points if helped a member of a guild in war
-        Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
         
     ' <-------- Quita Stamina ---------->
     ElseIf Hechizos(SpellIndex).SubeSta = 2 Then

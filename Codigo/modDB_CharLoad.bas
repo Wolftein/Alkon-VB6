@@ -41,7 +41,7 @@ On Error GoTo ErrHandler
         
             'UserID = CLng(rs.Fields("ID_USER"))
             .ID = UserID
-            
+            .IdGuild = CLng(rs.Fields("GUILD_ID"))
             
             ' USER_FACTION
             With .Faccion
@@ -157,11 +157,12 @@ On Error GoTo ErrHandler
             .Pos.X = CInt(ReadField(2, sPos, 45))
             .Pos.Y = CInt(ReadField(3, sPos, 45))
             
-            .GuildIndex = CInt(rs.Fields("GUILD_INDEX"))
+            .IdGuild = CInt(rs.Fields("GUILD_ID"))
             .AspiranteA = CInt(rs.Fields("REQUESTING_GUILD"))
             
             Dim sGuildRejectDetail As String
             
+            'TODO GUILD remove that
             ' Sends message and update
             Dim Reason As String
             Reason = CStr(rs.Fields("GUILD_REJECT_DETAIL"))

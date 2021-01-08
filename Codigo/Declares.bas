@@ -496,6 +496,7 @@ Public Enum eNPCType
     ResucitadorNewbie = 9
     Pretoriano = 10
     Gobernador = 11
+    GuildMaster = 12
 End Enum
 
 '********** CONSTANTANTES ***********
@@ -2040,8 +2041,9 @@ Public Type User
     Challenge As t_challenge
     
     GuildRange As Byte
-    GuildIndex As Integer   'puntero al array global de guilds
-    FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion
+    IdGuild As Integer
+    GuildMemberIndex As Integer
+    'FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion
     EscucheClan As Integer
     AspiranteA As Integer
     
@@ -2649,7 +2651,6 @@ Public Enum eGMCommands
     AlterMail               '/AEMAIL
     AlterName               '/ANAME
     DoBackUp                '/DOBACKUP
-    ShowGuildMessages       '/SHOWCMSG
     SaveMap                 '/GUARDAMAPA
     ChangeMapInfoPK         '/MODMAPINFO PK
     ChangeMapInfoBackup     '/MODMAPINFO BACKUP
@@ -3183,6 +3184,133 @@ Public Classes() As eTypeClassConfiguration
 
 Public MasteriesQty As Integer
 Public Masteries() As tMasteryBoost
+Public Type PermissionType
+    IdPermission As Long
+    Key As String
+    PermissionName As String
+    IsEnabled As Boolean
+End Type
+
+Public PermissionConfig() As PermissionType
+
+Public Type GuildRoleType
+    IdRole As Long
+    RoleName As String
+    PermissionCount As Integer
+    RolePermission() As PermissionType
+    IsDeleteable As Boolean
+    IsDirty As Boolean
+End Type
+
+Public Type GuildConfigurationType
+    MemberQty As Integer
+    BankSlotQty As Integer
+    MaxGold As Long
+    
+    MaxGuilds As Integer
+    RolsQty As Integer
+    
+    CreationEnabled As Boolean
+    CreationLeaderRequiredLevel As Byte
+    CreationRigthHandRequiredLevel As Byte
+    CreationRequiredGold As Long
+End Type
+
+Public GuildConfiguration As GuildConfigurationType
+
+Public Type GuildBankType
+    Box As Integer
+    Slot As Integer
+    IdObject As Long
+    Amount As Integer
+End Type
+
+Public Type GuildMemberType
+    IdUser As Long
+    NameUser As String
+    JoinDate As Date
+    IdRole As Long
+    RoleAssignedBy As Long
+    ContributionEarner As Long
+    IsDirty As Boolean
+End Type
+
+Public Type GuildQuestCompletedType
+    IdContribution As Long
+    IdQuest As Long
+    CompletedDate As Date
+    MembersContributed As Long
+    ContributionGained As Long
+End Type
+
+Public Type GuildUpgradeType
+    IdUpgrade As Integer
+    UpgradeLevel As Integer
+    UpgradeDate As Date
+    UpgradeBy As Long
+    IsEnabled As Boolean
+End Type
+
+Public Type GuildMembersOnline
+    IdUser As Long
+    MemberUserIndex As Integer
+    IdRole As Long
+End Type
+
+
+Public Type GuildType
+    'guild info
+    IdGuild As Long
+    Name As String
+    Description As String
+    Alignment As Integer
+    CreationTime As Date
+    Status As Integer
+    IdLeader As Long
+    IdRightHand As Long
+    MemberCount As Integer
+    ContributionEarned As Long
+    ContributionAvailable As Long
+    ' guild quest
+    QuestCompleted() As GuildQuestCompletedType
+    IdCurrentQuest As Integer
+    QuestStartedDate As Date
+    BankGold As Long
+    
+    IsDirty As Boolean ' this field is used for save
+
+    Bank() As GuildBankType
+    Members() As GuildMemberType
+    Roles() As GuildRoleType
+    Upgrades() As GuildUpgradeType
+    
+    OnlineMembers() As GuildMembersOnline
+End Type
+
+Public GuildList() As GuildType
+
+Public Const ID_ROLE_LEADER As Integer = 1
+Public Const ID_ROLE_RIGHTHAND As Integer = 2
+
+Public Enum EGuildPermission
+    EDIT_GUILD_DESC = 1
+    RIGHT_HAND_ASSIGN
+    ROLE_ASSIGN
+    ROLE_CREATE
+    ROLE_DELETE
+    BANK_DEPOSIT_ITEM
+    BANK_WITHDRAW_ITEM
+    BANK_DEPOSIT_GOLD
+    BANK_WITHDRAW_GOLD
+    MEMBER_ACCEPT
+    MEMBER_KICK
+End Enum
+
+Public Enum eChangeMember
+    OnlineChange = 1
+    RoleChange
+    GoldGBChange
+End Enum
 
 '''' QPT
 

@@ -473,7 +473,7 @@ On Error GoTo ErrHandler
     
     ' Has guild?
     Dim GuildIndex As Integer
-    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", CharId))
+    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_ID", CharId))
     
     If GuildIndex <> 0 Then
         sError = "El personaje se encuentra en un clan, no puede ser eliminado."

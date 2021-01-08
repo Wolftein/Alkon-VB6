@@ -1,9 +1,9 @@
 Type=Exe
 Reference=*\G{2A75196C-D9EB-4129-B803-931327F72D5C}#2.8#0#C:\Program Files (x86)\Common Files\System\ado\msado28.tlb#Microsoft ActiveX Data Objects 2.8 Library
 Reference=*\G{88D89F7C-BB59-4F13-9850-93CBD874039D}#1.5#0#Aurora_Network.dll#Aurora.Network - Aurora Engine - Network
-Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0; MSCOMCTL.ocx
+Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0; mscomctl.OCX
 Object={248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0; MSWINSCK.ocx
-Object={F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0; COMDLG32.OCX
+Object={F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0; ComDlg32.OCX
 Module=Acciones; Codigo\Acciones.bas
 Module=Admin; Codigo\Admin.bas
 Module=AI; Codigo\AI_NPC.bas
@@ -52,7 +52,7 @@ Module=mdParty; Codigo\mdParty.bas
 Class=ConsultasPopulares; Codigo\ConsultasPopulares.cls
 Class=clsParty; Codigo\clsParty.cls
 Class=SoundMapInfo; Codigo\clsMapSoundManager.cls
-Module=modGuilds; Codigo\modGuilds.bas
+Module=modGuild_Functions; Codigo\modGuilds.bas
 Module=SecurityIp; Codigo\SecurityIp.bas
 Class=diccionario; Codigo\clsdicc.cls
 Module=ModAreas; Codigo\ModAreas.bas
@@ -73,7 +73,7 @@ Module=modDB; Codigo\modDB.bas
 Module=modDB_Updates; Codigo\modDB_Updates.bas
 Module=modDB_Functions; Codigo\modDB_Functions.bas
 Module=modDB_CharLoad; Codigo\modDB_CharLoad.bas
-Module=modDB_Guilds; Codigo\modDB_Guilds.bas
+Module=modGuild_DB; Codigo\modDB_Guilds.bas
 Module=modTriggers; Codigo\modTriggers.bas
 Module=modAccount; Codigo\modAccount.bas
 Module=modDesafio; Codigo\modDesafio.bas
@@ -136,3 +136,6 @@ DebugStartupOption=0
 
 [MS Transaction Server]
 AutoRefresh=1
+
+[Rubberduck]
+ProjectId=baa8ef21-029f-47ee-bcc8-93e059b24a44

@@ -125,7 +125,7 @@ On Error GoTo errorh
     
     ' Ya voto?
     ' Get info from DB, returned byref
-    Call GetUserPollInfo(UserList(UserIndex).ID, pEncuestaActualNum, UserList(UserIndex).Email, YaVoto, YaVotoMail)
+    'Call GetUserPollInfo(UserList(UserIndex).ID, pEncuestaActualNum, UserList(UserIndex).Email, YaVoto, YaVotoMail)
 
     If YaVoto Then
         doVotar = "Este personaje ya voto en la consulta: " & pEncuestaActualTex
@@ -145,7 +145,7 @@ On Error GoTo errorh
     sufragio = sufragio + 1
     Call WriteVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion, str(sufragio))
 
-    Call SaveUserVoteDB(UserList(UserIndex).ID, pEncuestaActualNum, opcion, UserList(UserIndex).Email)
+    'Call SaveUserVoteDB(UserList(UserIndex).ID, pEncuestaActualNum, opcion, UserList(UserIndex).Email)
 
     doVotar = "Tu voto ha sido computado. Opcion: " & opcion
 

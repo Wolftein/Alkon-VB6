@@ -626,15 +626,15 @@ Else
     MinutosLatsClean = MinutosLatsClean + 1
 End If
 
-If MinsSendMotd >= MinutosMotd Then
-    Dim I As Long
-    For I = 1 To LastUser
-        If UserList(I).flags.UserLogged Then
-            Call SendMOTD(I)
-        End If
-    Next I
-    MinsSendMotd = 0
-End If
+'If MinsSendMotd >= MinutosMotd Then
+'    Dim I As Long
+'    For I = 1 To LastUser
+'        If UserList(I).flags.UserLogged Then
+'            Call SendMOTD(I)
+'        End If
+'    Next I
+'    MinsSendMotd = 0
+'End If
 
 Call PurgarPenas
 Call CheckIdleUser

@@ -379,6 +379,15 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando Drops.dat"
     Call LoadDropData
     
+    frmCargando.Label1(2).Caption = "Cargando Guild.dat"
+    Call LoadGuildConfiguration
+    
+    frmCargando.Label1(2).Caption = "Cargando Guild Permissions desde la DB"
+    Call LoadGuildPermissionDB
+    
+    frmCargando.Label1(2).Caption = "Cargando Guilds desde la DB"
+    Call LoadGuilds
+    
     ' Mapas
     If BootDelBackUp Then
         frmCargando.Label1(2).Caption = "Cargando BackUp"
@@ -713,8 +722,6 @@ On Error Resume Next
         .Pescado4 = Val(Leer.GetValue("Items", "Pescado4"))
         .Telep = Val(Leer.GetValue("Items", "Telep"))
         .GuanteHurto = Val(Leer.GetValue("Items", "GuanteHurto"))
-        .RequiredGuildItem = Val(Leer.GetValue("Items", "RequiredGuildItem"))
-        .RequiredGuildItemCant = Val(Leer.GetValue("Items", "RequiredGuildItemCant"))
     End With
     
     With ConstantesHechizos
@@ -877,7 +884,6 @@ On Error Resume Next
     ' Load Records
     Call LoadRecords
     ' Load guilds info
-    Call LoadGuilds
     ' Load spawn list
     Call CargarSpawnList
     ' Load forbidden words
@@ -3034,13 +3040,13 @@ Public Function GetMillisecondsFromCurrentHour() As Long
 On Error GoTo Errhandler
   
     Dim minute As Byte
-    Dim second As Byte
+    Dim Second As Byte
     
     Dim ms As Long
     minute = datePart("n", Now)
-    second = datePart("s", Now)
+    Second = datePart("s", Now)
     
-    GetMillisecondsFromCurrentHour = CLng((CLng((minute * 60)) + second) * 1000)
+    GetMillisecondsFromCurrentHour = CLng((CLng((minute * 60)) + Second) * 1000)
 
   
   Exit Function

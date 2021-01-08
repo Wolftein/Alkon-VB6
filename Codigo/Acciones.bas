@@ -126,6 +126,14 @@ On Error Resume Next
                     
                     Call WriteSendMasteries(UserIndex, eSendMasteryType.ClassMasteries)
                     Call WriteSendMasteries(UserIndex, eSendMasteryType.CharacterMasteries)
+
+                ElseIf Npclist(tempIndex).NPCtype = eNPCType.GuildMaster Then
+                    If UserList(UserIndex).IdGuild = 0 Then
+                        Call WriteShowGuildCreate(UserIndex)
+                    Else
+                        Call WriteShowGuildForm(UserIndex)
+                    End If
+                    
                                         
                 End If
                 

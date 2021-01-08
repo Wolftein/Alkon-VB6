@@ -975,7 +975,7 @@ With UserList(UserIndex)
     End If
     
     'Carga la boveda de cuenta
-    .flags.AccountBank = GetAccBankIndex(.accountId)
+    .flags.AccountBank = GetAccBankIndex(.AccountId)
     If .flags.AccountBank = 0 Then
         Call LoadAccountBankDB(UserIndex)
     End If
@@ -1108,6 +1108,17 @@ With UserList(UserIndex)
     
     .ShowName = True 'Por default los nombres son visibles
     
+    If UserList(UserIndex).IdGuild > 0 Then
+        .GuildMemberIndex = GetMemberIndexOf(UserIndex)
+        Call WriteGuildInfo(UserIndex)
+        Call WriteGuildRolesList(UserIndex)
+        Call AddOnlineMember(UserIndex)
+        Call WriteGuildMembersList(UserIndex)
+        Call WriteGuildBankList(UserIndex)
+        
+        Call NotifyMembers(UserIndex, True)
+    End If
+    
     'If in the water, and has a boat, equip it!
     If .Invent.BarcoObjIndex > 0 And _
            (HayAgua(mapa, .Pos.X, .Pos.Y) Or UserAreaHasWater(UserIndex) Or _
@@ -1196,8 +1207,6 @@ With UserList(UserIndex)
     ' Step on trigger?
     Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, False)
     
-    Call SendMOTD(UserIndex)
-    
     If haciendoBK Then
         Call WritePauseToggle(UserIndex)
         Call WriteConsoleMsg(UserIndex, "Servidor> Por favor espera algunos segundos, el WorldSave está ejecutándose.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
@@ -1260,18 +1269,9 @@ With UserList(UserIndex)
     .flags.Seguro = True
     Call WriteMultiMessage(UserIndex, eMessages.SafeModeOn) 'Call WriteSafeModeOn(UserIndex)
     
-    If .GuildIndex > 0 Then
-        'welcome to the show baby...
-        If Not modGuilds.ConnectGuildMember(UserIndex, .GuildIndex) Then
-            Call WriteConsoleMsg(UserIndex, "Tu estado no te permite entrar al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
-        End If
-    End If
-    
     Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxWarp, 0))
     
     Call WriteLoggedMessage(UserIndex)
-    
-    Call modGuilds.SendGuildNews(UserIndex)
     
     Call CheckIsBeingFollowed(UserIndex)
     
@@ -1344,30 +1344,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromFile de TCP.bas")
-End Sub
-
-
-
-Sub SendMOTD(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim j As Long
-    
-    Call WriteGuildChat(UserIndex, "Mensajes de entrada:", True)
-    For j = 1 To MaxLines
-        Call WriteGuildChat(UserIndex, MOTD(j).texto, True)
-    Next j
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendMOTD de TCP.bas")
 End Sub
 
 Sub ResetFacciones(ByVal UserIndex As Integer)
@@ -1590,29 +1566,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetReputacion de TCP.bas")
 End Sub
 
-Sub ResetGuildInfo(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    If UserList(UserIndex).EscucheClan <> 0 Then
-        Call modGuilds.RemoveAdminFromGuild(UserIndex, UserList(UserIndex).EscucheClan)
-        UserList(UserIndex).EscucheClan = 0
-    End If
-    If UserList(UserIndex).GuildIndex <> 0 Then
-        Call DisconnectGuildMember(UserIndex, UserList(UserIndex).GuildIndex)
-    End If
-    UserList(UserIndex).GuildIndex = 0
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetGuildInfo de TCP.bas")
-End Sub
 
 Sub ResetUserFlags(ByVal UserIndex As Integer)
 '*************************************************
@@ -1837,7 +1790,6 @@ End With
 Call LimpiarComercioSeguro(UserIndex)
 Call ResetFacciones(UserIndex)
 Call ResetContadores(UserIndex)
-Call ResetGuildInfo(UserIndex)
 Call ResetCharInfo(UserIndex)
 Call ResetBasicUserInfo(UserIndex)
 Call ResetReputacion(UserIndex)
@@ -1998,6 +1950,11 @@ With UserList(UserIndex)
     
     ' Si el usuario habia dejado un msg en la gm's queue lo borramos
     If Ayuda.Existe(.Name) Then Call Ayuda.Quitar(.Name)
+    
+    Call RemoveOnlineMember(UserIndex)
+    Call NotifyMembers(UserIndex, False)
+    
+    .GuildMemberIndex = 0
     
     Call ResetUserSlot(UserIndex)
     
