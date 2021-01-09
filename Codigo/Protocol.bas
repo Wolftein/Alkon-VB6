@@ -19201,9 +19201,9 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndexLeader, "Necesitas ser nivel " & GuildConfiguration.CreationLeaderRequiredLevel & " para crear un Clan.", FONTTYPE_INFO, info)
             Exit Sub
         End If
-   
-        If Not NombrePermitido(GuildName) Then
-            Call WriteConsoleMsg(UserIndexLeader, "El nombre seleccionado posee palabras no permitidas.", FONTTYPE_INFO, info)
+        
+        If Not NombrePermitido(GuildName) Or Not AsciiValidos(GuildName, False) Then
+            Call WriteConsoleMsg(UserIndexLeader, "El nombre seleccionado posee palabras o caracteres no permitidos.", FONTTYPE_INFO, info)
             Exit Sub
         End If
         
