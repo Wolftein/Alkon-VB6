@@ -1543,8 +1543,6 @@ With UserList(UserIndex)
     End Select
 End With
 
-    TCP.Send UserIndex
-    
 Exit Sub
 
 
