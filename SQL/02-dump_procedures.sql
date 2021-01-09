@@ -246,14 +246,6 @@ MainLabel:BEGIN
 	WHERE
 		ID_USER = userID;
 		
-		DELETE FROM guild_request 
-	WHERE
-		ID_USER = userID;
-		
-		DELETE FROM guild_votation 
-	WHERE
-		ID_USER = userID;
-		
 		DELETE FROM statictics 
 	WHERE
 		ID_USER = userID;
@@ -276,14 +268,6 @@ MainLabel:BEGIN
 		ID_USER = userID;
 		
 		DELETE FROM USER_FLAGS 
-	WHERE
-		ID_USER = userID;
-		
-		DELETE FROM user_guild_petitions_record 
-	WHERE
-		ID_USER = userID;
-		
-		DELETE FROM user_guild_record 
 	WHERE
 		ID_USER = userID;  
 		
