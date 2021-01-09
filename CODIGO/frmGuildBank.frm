@@ -344,7 +344,7 @@ On Error GoTo ErrHandler
         Next I
         
         ' Fill GuildBank inventory
-        For I = 1 To UBound(UserGuild.Bank)
+        For I = 1 To GetQtyGuildBankObjects
             If UserGuild.Bank(I).IdObject <> 0 Then
                 With UserGuild.Bank(I)
                     Call GBankInv.SetItem(I, .IdObject, .Amount, 0, _

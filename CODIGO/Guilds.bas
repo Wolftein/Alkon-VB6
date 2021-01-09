@@ -169,3 +169,18 @@ Public Sub UpdateFormInfo()
     
 End Sub
 
+Public Function GetQtyGuildBankObjects() As Integer
+On Error GoTo ErrHandler
+
+    If ((Not UserGuild.Bank) = -1) Then
+        GuildLastMemberOnline = 0
+    Else
+        GuildLastMemberOnline = UBound(UserGuild.Bank)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildBankQtyObjects de Guilds.bas")
+
+End Function

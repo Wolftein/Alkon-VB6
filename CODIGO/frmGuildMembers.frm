@@ -162,6 +162,7 @@ End Sub
 Private Sub Form_Unload(Cancel As Integer)
     Set PboMembers = Nothing
     Set MemberListCtl = Nothing
+    Erase CreatedControls
 End Sub
 
 Private Sub ImgInvite_Click()
