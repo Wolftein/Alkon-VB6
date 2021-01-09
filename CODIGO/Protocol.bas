@@ -7707,10 +7707,10 @@ Public Sub WriteGuildMemberList(ByVal Guild As String)
 On Error GoTo ErrHandler
   
     
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.GuildMemberList)
-        
-        Call Writer.WriteString8(Guild)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.GuildMemberList)
+    
+    Call Writer.WriteString8(Guild)
     
     Call modNetwork.Send(False)
     
@@ -9146,10 +9146,10 @@ Public Sub WriteGuildOnlineMembers(ByVal Guild As String)
 On Error GoTo ErrHandler
   
     
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.GuildOnlineMembers)
-        
-        Call Writer.WriteString8(Guild)
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.GuildOnlineMembers)
+    
+    Call Writer.WriteString8(Guild)
     
     Call modNetwork.Send(False)
     
@@ -13232,7 +13232,9 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GuildCreate)
     Call Writer.WriteString16(GuildName)
     
-  Exit Sub
+    Call modNetwork.Send(False)
+    
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildCreation de Protocol.bas")
@@ -13251,6 +13253,8 @@ On Error GoTo ErrHandler
     If Action = 3 Then
         Call Writer.WriteString16(NamePlayer)
     End If
+    
+    Call modNetwork.Send(False)
     
   Exit Sub
   
@@ -13271,6 +13275,8 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt32(Quantity)
     Call Writer.WriteInt16(Slot)
     Call Writer.WriteInt16(Box)
+    
+    Call modNetwork.Send(False)
     
   Exit Sub
   
@@ -13296,6 +13302,8 @@ On Error GoTo ErrHandler
         Call Writer.WriteString8(Permissions(I))
     Next I
     
+    Call modNetwork.Send(False)
+    
   Exit Sub
   
 ErrHandler:
@@ -13311,6 +13319,8 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(RoleId)
     Call Writer.WriteInt8(TargetUserId)
     
+    Call modNetwork.Send(False)
+    
   Exit Sub
   
 ErrHandler:
@@ -13325,6 +13335,7 @@ On Error GoTo ErrHandler
     
     Call Writer.WriteInt8(UpgradeNumber)
     
+    Call modNetwork.Send(False)
   Exit Sub
   
 ErrHandler:
@@ -13580,6 +13591,8 @@ Public Sub WriteGuildBankEnd()
 On Error GoTo ErrHandler
     
     Call Writer.WriteInt8(ClientPacketID.GuildBankEnd)
+    
+    Call modNetwork.Send(False)
     
   Exit Sub
   
