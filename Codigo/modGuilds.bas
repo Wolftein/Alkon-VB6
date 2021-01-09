@@ -618,6 +618,7 @@ End Function
 Public Sub GuildMemberAdd(ByVal GuildIndex As Long, ByVal MemberRequestIndex As Long, ByVal TargetRequestIndex As Integer, ByVal RolMemberIndex As Integer)
 On Error GoTo ErrHandler
 
+    Dim I  As Integer
     Call GuildMemberAddDB(GuildList(GuildIndex).IdGuild, UserList(MemberRequestIndex).ID, UserList(TargetRequestIndex).ID, GuildList(GuildIndex).Roles(RolMemberIndex).IdRole)
 
     UserList(TargetRequestIndex).IdGuild = GuildList(GuildIndex).IdGuild
@@ -632,7 +633,15 @@ On Error GoTo ErrHandler
     Call AddOnlineMember(TargetRequestIndex)
     
     Call NotifyMembers(TargetRequestIndex, True)
-
+                
+    Call RefreshCharStatus(TargetRequestIndex, False)
+    
+    With GuildList(GuildIndex)
+        For I = 1 To UBound(.OnlineMembers)
+            Call WriteGuildMembersList(.OnlineMembers(I).MemberUserIndex)
+        Next I
+    End With
+    
     Exit Sub
   
 ErrHandler:
@@ -672,15 +681,17 @@ On Error GoTo ErrHandler
         UserList(KickedIndex).IdGuild = 0
         UserList(KickedIndex).GuildMemberIndex = 0
         Call WriteConsoleMsg(KickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        Call RefreshCharStatus(KickedIndex, False)
     End If
     
     ' notify
     For I = 1 To GuildLastMemberOnline(GuildIndex)
         With GuildList(GuildIndex).OnlineMembers(I)
             If UserList(.MemberUserIndex).ID = .IdUser Then
+                Call WriteGuildMembersList(.MemberUserIndex)
                 ' agregar el caso de expulsion a member status change
                 'Call WriteGuildMemberStatusChange(.MemberUserIndex, .MemberUserIndex, eChangeMember.OnlineChange, 0, 0)
-                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " han sido expulsado", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha sido expulsado", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
             End If
         End With
     Next I
