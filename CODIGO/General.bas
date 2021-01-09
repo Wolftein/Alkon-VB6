@@ -2458,7 +2458,7 @@ On Error GoTo ErrHandler
         Print #oFile, Time & " - " & errStr
     Close #oFile
     
-    Call OutputDebugString("AO: " & errStr)
+    Call OutputDebugString("AO: C - " & errStr)
   
   Exit Sub
   
