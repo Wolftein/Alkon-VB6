@@ -2016,6 +2016,7 @@ On Error GoTo ErrHandler
     Call Audio.StopWave
     frmMain.IsPlaying = PlayLoop.plNone
     
+    UserGuild.IdGuild = 0
     
     ' Reset flags
     pausa = False
