@@ -46,6 +46,7 @@ Public Type tGuildRole
     RoleName    As String
     RoleId      As String
     IsDeleteable As Boolean
+    PermissionsQty As Integer
     Permissions() As tGuildRolePermission
 End Type
 
@@ -133,7 +134,7 @@ Public Function HasPermission(ByVal CheckKey As String) As Boolean
     HasPermission = False
     For I = 1 To UBound(UserGuild.Roles)
         If (UserGuild.Roles(I).RoleId = UserGuild.IdRolOwn) Then
-            For J = 1 To UBound(UserGuild.Roles(I).Permissions)
+            For J = 1 To UserGuild.Roles(I).PermissionsQty
                     If UserGuild.Roles(I).Permissions(J).Key = CheckKey Then
                         HasPermission = True
                         Exit For

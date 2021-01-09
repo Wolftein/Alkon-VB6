@@ -87,9 +87,9 @@ Private Function ShowRole(ByRef Role As tGuildRole, ByVal Position As Long, ByVa
         SetParent .hwnd, PboRoles.hwnd
         .Move 300, Position, .Width, .Height
         
-        Call MemberListCtl.ShowRole(Role.RoleId, Role.RoleName, UBound(Role.Permissions), Role.IsDeleteable)
+        Call MemberListCtl.ShowRole(Role.RoleId, Role.RoleName, Role.PermissionsQty, Role.IsDeleteable)
         
-        For J = 1 To UBound(Role.Permissions)
+        For J = 1 To Role.PermissionsQty
             Call MemberListCtl.AddPermission(J, Role.Permissions(J).Key)
         Next
     End With

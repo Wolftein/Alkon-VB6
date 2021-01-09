@@ -277,8 +277,9 @@ Public Sub SetRoleData(ByVal RoleName As String, ByVal Id As Integer, ByVal CanE
     txtRoleName.text = RoleName
     OldRoleName = RoleName
     RoleId = Id
-    If Id <> 0 Then
+    If Id <> 0 And PermissionsCount > 0 Then
         'its an update
+        
         ReDim OldPermissions(1 To PermissionsCount)
     End If
        

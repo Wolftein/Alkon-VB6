@@ -13355,8 +13355,8 @@ Private Sub HandleGuildInfo()
     Dim IdRightHand As Long
     Dim CreationTime As Date
     Dim QuestStartedDate As Date
-    Dim ContributionEarned As Date
-    Dim ContributionAvailable As Date
+    Dim ContributionEarned As Long
+    Dim ContributionAvailable As Long
     Dim BankGold As Long
     
     IdGuild = Reader.ReadInt32
@@ -13407,14 +13407,17 @@ Private Sub HandleGuildRolesList()
             .RoleId = Reader.ReadInt32()
             .RoleName = Reader.ReadString16()
             .IsDeleteable = Reader.ReadBool()
+
+            .PermissionsQty = Reader.ReadInt16()
+            If .PermissionsQty > 0 Then
+                ReDim .Permissions(1 To .PermissionsQty) As tGuildRolePermission
             
-            QtyPermissions = Reader.ReadInt16()
-            ReDim .Permissions(1 To QtyPermissions) As tGuildRolePermission
+                For J = 1 To .PermissionsQty
+                    .Permissions(J).PermissionId = Reader.ReadInt32()
+                    .Permissions(J).Key = Reader.ReadString16()
+                Next J
+            End If
             
-            For J = 1 To QtyPermissions
-                .Permissions(J).PermissionId = Reader.ReadInt32()
-                .Permissions(J).Key = Reader.ReadString16()
-            Next J
         End With
     Next I
         

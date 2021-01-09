@@ -38,6 +38,7 @@ Attribute VB_Creatable = True
 Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Private Permissions() As String
+Private PermissionsQty As Integer
 Private RoleId As Integer
 Private CanEdit As Boolean
 
@@ -48,8 +49,12 @@ End Property
 Public Sub ShowRole(ByVal Id As Integer, ByVal Name As String, ByVal PermissionCount As Integer, ByVal IsDeleteable As Boolean)
     LblRoleName.Caption = Name
     RoleId = Id
-    ReDim Permissions(1 To PermissionCount)
     CanEdit = IsDeleteable
+    PermissionsQty = PermissionCount
+    
+    If PermissionCount <= 0 Then Exit Sub
+       
+    ReDim Permissions(1 To PermissionCount)
 End Sub
 
 Public Sub AddPermission(ByVal Index As Integer, ByVal Permission As String)
@@ -73,9 +78,9 @@ Private Sub Edit()
     
    Call frmGuildRolesPermissions.CleanData
    
-   Call frmGuildRolesPermissions.SetRoleData(LblRoleName.Caption, RoleId, CanEdit, UBound(Permissions))
+   Call frmGuildRolesPermissions.SetRoleData(LblRoleName.Caption, RoleId, CanEdit, PermissionsQty)
    
-   For J = 1 To UBound(Permissions)
+   For J = 1 To PermissionsQty
         Call frmGuildRolesPermissions.CheckPermission(Permissions(J), J)
    Next
 End Sub
