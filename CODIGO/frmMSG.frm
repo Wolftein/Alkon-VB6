@@ -151,7 +151,7 @@ On Error GoTo ErrHandler
     
     List1.Clear
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaShowSos.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaShowSos.jpg")
     
     Call LoadButtons
   
@@ -166,7 +166,7 @@ On Error GoTo ErrHandler
   
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonCerrar = New clsGraphicalButton
     
@@ -174,8 +174,8 @@ On Error GoTo ErrHandler
     
     
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarShowSos.jpg", _
-                                    GrhPath & "BotonCerrarRolloverShowSos.jpg", _
-                                    GrhPath & "BotonCerrarClickShowSos.jpg", Me)
+                                    GrhPath & "BotonCerrarShowSos_Rollover.jpg", _
+                                    GrhPath & "BotonCerrarShowSos_Click.jpg", Me)
   
   Exit Sub
   
