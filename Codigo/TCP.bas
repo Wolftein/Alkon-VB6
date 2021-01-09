@@ -500,6 +500,8 @@ With UserList(UserIndex)
     .Hogar = Hogar
     .accountId = nAccountID
     
+    .IdGuild = 0
+    
     '[Pablo (Toxic Waste) 9/01/08]
     .Stats.UserAtributos(eAtributos.Fuerza) = 18 + ModRaza(UserRaza).Fuerza
     .Stats.UserAtributos(eAtributos.Agilidad) = 18 + ModRaza(UserRaza).Agilidad
