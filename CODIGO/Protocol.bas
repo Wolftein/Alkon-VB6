@@ -2017,8 +2017,10 @@ Private Sub HandleChangeMap()
     If FileExist(DirMapas & "Mapa" & UserMap & ".map", vbNormal) Then
         Call SwitchMap(UserMap)
         
-        g_Last_OffsetX = charlist(UserCharIndex).MoveOffsetX
-        g_Last_OffsetY = charlist(UserCharIndex).MoveOffsetY
+        If UserCharIndex > 0 Then
+            g_Last_OffsetX = charlist(UserCharIndex).MoveOffsetX
+            g_Last_OffsetY = charlist(UserCharIndex).MoveOffsetY
+        End If
         
         ' Is it raining?
         If bRain Then
