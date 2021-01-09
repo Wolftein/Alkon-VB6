@@ -19600,8 +19600,10 @@ End Sub
 Public Sub WriteGuildInfo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     Dim GuildIndex As Integer
+    Dim RoleId As Integer
     
     GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    RoleId = GetGuildRoleId(GuildIndex, UserIndex)
     
     Call Writer.WriteInt8(ServerPacketID.GuildInfo)
     
@@ -19620,6 +19622,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt64(.ContributionEarned)
         Call Writer.WriteInt64(.ContributionAvailable)
         Call Writer.WriteInt32(.BankGold)
+        Call Writer.WriteInt32(RoleId)
     End With
            
     Call SendData(ToUser, UserIndex, vbNullString)

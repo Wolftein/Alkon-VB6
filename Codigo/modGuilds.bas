@@ -723,3 +723,16 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberUpdate de modGuild_Functions.bas")
 End Sub
+
+
+Public Function GetGuildRoleId(ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+    
+    If GuildIndex > 0 And UserList(UserIndex).GuildMemberIndex > 0 Then
+        GetGuildRoleId = GuildList(GuildIndex).Members(UserList(UserIndex).GuildMemberIndex).IdRole
+    End If
+    
+    Exit Function
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetGuildRoleId de modGuild_Functions.bas")
+End Function
