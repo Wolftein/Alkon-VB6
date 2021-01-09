@@ -13443,6 +13443,8 @@ Private Sub HandleGuildMembersList()
             .IsOnline = Reader.ReadBool()
         End With
     Next I
+    
+    Call Guilds.UpdateFormInfo
 
 End Sub
 
