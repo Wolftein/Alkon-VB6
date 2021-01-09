@@ -223,6 +223,15 @@ Private Sub LoadControls()
                                     GrhPath & "BotonGuildMainClose.jpg", Me)
                                     'GrhPath & "BotonGuildMainClose_Rollover.jpg", _
                                     'GrhPath & "BotonGuildMainClose_Click.jpg", Me)
+                                    
+                                    
+    ' Disabling some options by default as they're not going to be available for now.
+    
+    Call cButtonUpgrades.EnableButton(False)
+    Call cButtonMissions.EnableButton(False)
+    Call cButtonTrophies.EnableButton(False)
+    Call cButtonRelations.EnableButton(False)
+    
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -278,18 +287,26 @@ Private Sub ImgMembers_Click()
 End Sub
 
 Private Sub ImgQuests_Click()
+    If Not cButtonMissions.IsEnabled Then Exit Sub
+    
     Call LoadForm(frmGuildQuests, "Misiones")
 End Sub
 
 Private Sub ImgRelations_Click()
+    If Not cButtonRelations.IsEnabled Then Exit Sub
+    
     Call LoadForm(frmGuildRelations, "Relaciones")
 End Sub
 
 Private Sub ImgTrophies_Click()
+    If Not cButtonTrophies.IsEnabled Then Exit Sub
+    
     Call LoadForm(frmGuildTrophies, "Trofeos")
 End Sub
 
 Private Sub ImgUpgrades_Click()
+    If Not cButtonUpgrades.IsEnabled Then Exit Sub
+    
     Call LoadForm(frmGuildUpgrades, "Mejoras")
 End Sub
 
