@@ -13358,6 +13358,7 @@ Private Sub HandleGuildInfo()
     Dim ContributionEarned As Long
     Dim ContributionAvailable As Long
     Dim BankGold As Long
+    Dim IdRolOwn As Integer
     
     IdGuild = Reader.ReadInt32
     Name = Reader.ReadString16
@@ -13373,6 +13374,7 @@ Private Sub HandleGuildInfo()
     ContributionEarned = Reader.ReadInt64
     ContributionAvailable = Reader.ReadInt64
     BankGold = Reader.ReadInt32
+    IdRolOwn = Reader.ReadInt32
     
     With UserGuild
         .Name = Name
@@ -13386,6 +13388,7 @@ Private Sub HandleGuildInfo()
         .ContributionEarned = ContributionEarned
         .ContributionAvailable = ContributionAvailable
         .BankGold = BankGold
+        .IdRolOwn = IdRolOwn
     End With
     
     
@@ -13438,9 +13441,6 @@ Private Sub HandleGuildMembersList()
             .RoleId = Reader.ReadInt32()
             .UserName = Reader.ReadString16()
             .IsOnline = Reader.ReadBool()
-            If .UserName = UserName Then
-                UserGuild.IdRolOwn = .RoleId
-            End If
         End With
     Next I
 
@@ -13522,7 +13522,7 @@ Private Sub HandleGuildSendInvitation()
     GuildName = Reader.ReadString16()
     GuildId = Reader.ReadInt16()
     'TODO : sacar este msjbox  y agregar notificacion
-    Reply = MsgBox(UserNameRequest & " te ha enviado una solicitud para unirte a " & GuildName, vbYesNo, "Invitacion de Clan")
+    Reply = MsgBox(UserNameRequest & " te ha enviado una invitación para unirte a " & GuildName, vbYesNo, "Invitacion de Clan")
     
     If Reply = vbYes Then
         Call WriteGuildMember(GuildId, UserIndexRequest, eMemberAction.AcceptInvitation)
