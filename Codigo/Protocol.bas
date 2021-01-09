@@ -19235,6 +19235,7 @@ On Error GoTo ErrHandler
             Call WriteGuildMembersList(UserIndexLeader)
             Call WriteGuildBankList(UserIndexLeader)
             
+            Call RefreshCharStatus(UserIndexLeader, False)
             Call AddOnlineMember(UserIndexLeader)
         End If
         

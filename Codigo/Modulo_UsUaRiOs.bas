@@ -424,6 +424,9 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         
         NickColor = GetNickColor(UserIndex)
+        If .IdGuild > 0 Then
+            ClanTag = " <" & GuildList(GuildIndexOf(.IdGuild)).Name & ">"
+        End If
         
         If .ShowName Then
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageUpdateTagAndStatus(UserIndex, NickColor, .secName & ClanTag))
