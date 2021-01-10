@@ -29,7 +29,7 @@ Attribute VB_Name = "TCP"
 
 Option Explicit
 
-Private Server As Network.Server
+Public Server As Network.Server
 
 Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     On Error GoTo ErrHandler
@@ -54,10 +54,6 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
     UserList(Connection).ConnIDValida = True
     
     If Connection <= MaxUsers Then
-
-#If EnableSecurity Then
-        Call Security.NewConnection(Connection)
-#End If
 
         UserList(Connection).IP = GetStringIp(Address)
         UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
@@ -95,10 +91,6 @@ Public Sub OnServerClose(ByVal Connection As Long)
     'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
 On Error GoTo ErrHandler
 
-#If EnableSecurity Then
-    Call Security.UserDisconnected(Connection)
-#End If
-
     If UserList(Connection).flags.UserLogged Then
         Call CloseSocketSL(Connection)
         Call Cerrar_Usuario(Connection)
@@ -115,25 +107,11 @@ ErrHandler:
 End Sub
 
 Public Sub OnServerSend(ByVal Connection As Long, ByVal Message As Network.Reader)
-    Dim Bytes() As Byte
-    Call Message.GetData(Bytes)
-    
-    Dim Index As Long
-    For Index = LBound(Bytes) To UBound(Bytes)
-        Bytes(Index) = Bytes(Index) Xor 120
-    Next Index
-    
+
 End Sub
 
 Public Sub OnServerRecv(ByVal Connection As Long, ByVal Message As Network.Reader)
-    Dim Bytes() As Byte
-    Call Message.GetData(Bytes)
-    
-    Dim Index As Long
-    For Index = LBound(Bytes) To UBound(Bytes)
-        Bytes(Index) = Bytes(Index) Xor 120
-    Next Index
-    
+   
     Set Reader = Message
     
     While (Message.GetAvailable() > 0)

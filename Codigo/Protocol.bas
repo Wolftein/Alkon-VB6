@@ -971,11 +971,10 @@ On Error Resume Next
         
         Case ClientPacketID.GuildBankEnd
             Call HandleGuildBankEnd(UserIndex)
-#If SeguridadAlkon Then
         Case Else
+#If EnableSecurity Then
             Call HandleIncomingDataEx(UserIndex)
 #Else
-        Case Else
             'ERROR : Abort!
             Call CloseSocket(UserIndex)
 #End If

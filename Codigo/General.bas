@@ -427,8 +427,13 @@ On Error Resume Next
     Call InitAccBank
     
     ' Sockets
-    Call SocketConfig
-    
+    Call SocketConfig()
+
+    'Init the protocol
+#If EnableSecurity Then
+    Call Security.StartSecurity()
+#End If
+
 #If USE_MQ = 1 Then
     ' Start listening to the MQ
     Call frmMain.ListenMQ
