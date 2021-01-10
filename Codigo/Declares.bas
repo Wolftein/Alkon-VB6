@@ -264,7 +264,7 @@ End Enum
 
 Public Enum eMoveType
     Inventory = 1
-    bank
+    Bank
 End Enum
 
 Public Const LimiteNewbie As Byte = 12
@@ -3276,6 +3276,7 @@ Public Type GuildType
     IdCurrentQuest As Integer
     QuestStartedDate As Date
     BankGold As Long
+    IdDefaultRole As Long
     
     IsDirty As Boolean ' this field is used for save
 

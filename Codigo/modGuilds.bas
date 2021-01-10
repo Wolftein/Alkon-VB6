@@ -615,11 +615,12 @@ ErrHandler:
 End Function
 
 
-Public Sub GuildMemberAdd(ByVal GuildIndex As Long, ByVal MemberRequestIndex As Long, ByVal TargetRequestIndex As Integer, ByVal RolMemberIndex As Integer)
+Public Sub GuildMemberAdd(ByVal GuildIndex As Long, ByVal MemberRequestIndex As Long, ByVal TargetRequestIndex As Integer, ByVal RoleId As Integer)
 On Error GoTo ErrHandler
 
     Dim I  As Integer
-    Call GuildMemberAddDB(GuildList(GuildIndex).IdGuild, UserList(MemberRequestIndex).ID, UserList(TargetRequestIndex).ID, GuildList(GuildIndex).Roles(RolMemberIndex).IdRole)
+    
+    Call GuildMemberAddDB(GuildList(GuildIndex).IdGuild, UserList(MemberRequestIndex).ID, UserList(TargetRequestIndex).ID, RoleId)
 
     UserList(TargetRequestIndex).IdGuild = GuildList(GuildIndex).IdGuild
     UserList(TargetRequestIndex).GuildMemberIndex = GuildList(GuildIndex).MemberCount

@@ -115,6 +115,7 @@ On Error GoTo ErrHandler
             .QuestStartedDate = CDate(IIf(IsNull(Rs.Fields("QUEST_STARTED_DATE")), 0, Rs.Fields("QUEST_STARTED_DATE")))
             .Status = CInt(Rs.Fields("STATUS"))
             .BankGold = CLng(Rs.Fields("BANK_GOLD"))
+            .IdDefaultRole = CLng(Rs.Fields("ID_ROLE_NEW_MEMBERS"))
             
             'members
             Set Rs = Rs.NextRecordset()
