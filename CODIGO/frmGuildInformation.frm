@@ -1,33 +1,78 @@
 VERSION 5.00
 Begin VB.Form frmGuildInformation 
+   BackColor       =   &H00292929&
    BorderStyle     =   0  'None
    Caption         =   "Form1"
-   ClientHeight    =   3015
+   ClientHeight    =   5115
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   4560
+   ClientWidth     =   8145
+   ForeColor       =   &H00000000&
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   3015
-   ScaleWidth      =   4560
+   ScaleHeight     =   341
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   543
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
-   Begin VB.Label Label1 
-      Caption         =   "Nombre clan"
-      Height          =   375
-      Left            =   120
-      TabIndex        =   1
-      Top             =   360
-      Width           =   1335
+   Begin VB.Label lblMemberCount 
+      BackStyle       =   0  'Transparent
+      Caption         =   "0"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   255
+      Left            =   5520
+      TabIndex        =   2
+      Top             =   2400
+      Width           =   1215
    End
-   Begin VB.Label lblGuildName 
-      Caption         =   "Label1"
+   Begin VB.Label lblContribution 
+      BackStyle       =   0  'Transparent
+      Caption         =   "0"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   255
+      Left            =   2925
+      TabIndex        =   1
+      Top             =   2400
+      Width           =   1215
+   End
+   Begin VB.Label lblGuildLeader 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Guild Leader"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   13.5
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Left            =   1800
       TabIndex        =   0
-      Top             =   360
-      Width           =   2055
+      Top             =   1080
+      Width           =   4695
    End
 End
 Attribute VB_Name = "frmGuildInformation"
@@ -36,7 +81,47 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 
+Private Sub Form_GotFocus()
+    Call FillControlInfo
+End Sub
+
 Private Sub Form_Load()
-    lblGuildName.Caption = UserGuild.Name
+
+    Call LoadControls
+    
+    Call FillControlInfo
+End Sub
+
+
+Private Sub LoadControls()
+
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    Me.Picture = LoadPicture(GrhPath & "VentanaGuildInfo.jpg")
     
 End Sub
+
+Private Sub FillControlInfo()
+
+    lblGuildLeader.Caption = GetGuildLeaderName()
+    lblMemberCount.Caption = UserGuild.MemberCount
+    lblContribution.Caption = UserGuild.ContributionAvailable
+
+End Sub
+
+Private Function GetGuildLeaderName() As String
+    
+    Dim I As Integer
+    
+    For I = 1 To UserGuild.MemberCount
+        If UserGuild.Members(I).RoleId = 1 Then
+            GetGuildLeaderName = UserGuild.Members(I).UserName
+            Exit Function
+        End If
+    
+    Next I
+    
+    
+End Function
+

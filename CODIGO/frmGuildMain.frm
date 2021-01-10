@@ -131,12 +131,13 @@ Private Sub Form_Load()
     
     Call LoadControls
     
-    Set ActiveForm = frmGuildInformation
-    Call LoadForm(frmGuildInformation, "Información del clan")
+    'Set ActiveForm = frmGuildInformation
+    'Call LoadForm(frmGuildInformation, "Información del clan")
 End Sub
 
 Public Sub LoadForm(ByVal frm As Form, ByVal Title As String)
-    Call ActiveForm.Hide
+    If Not ActiveForm Is Nothing Then Call ActiveForm.Hide
+    
     Set ActiveForm = frm
     Call frm.Show
     'lblActiveFormLabel.Caption = Title

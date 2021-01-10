@@ -1953,7 +1953,8 @@ On Error GoTo ErrHandler
         Call ShowConsoleMsg("No pertences a ningún clan.", 100, 100, 100, False, False)
         Exit Sub
     End If
-    frmGuildMain.ShowPartial
+    Call frmGuildMain.LoadForm(frmGuildInformation, "")
+    Call frmGuildMain.ShowPartial
   Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgClanes_Click de frmMain.frm")
