@@ -262,6 +262,7 @@ Private Sub ImgClose_Click()
         Call WriteGuildBankEnd
         GuildBankIsDirty = False
     End If
+    Call LoadForm(frmGuildInformation, "Información del clan")
     If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
