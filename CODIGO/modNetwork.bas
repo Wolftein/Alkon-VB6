@@ -6,41 +6,28 @@ Public Reader As Network.Reader ' @NOTE: need refactoring, this is so its easier
 Public Writer As New Network.Writer ' @NOTE: same as above
 Public Client As New Network.Client
 Public IsConnected As Boolean
+Public ConnectedIP As String
+Public ConnectedPort As String
 
-Private Sub OnNetworkConnect()
+Public Sub OnNetworkConnect()
     IsConnected = True
-    
+
     Call Writer.Clear
-    
+
     Call Protocol.HandleLogin
 End Sub
 
-Private Sub OnNetworkClose()
+Public Sub OnNetworkClose()
     IsConnected = False
-    
+
     Call ResetAllInfo(True)
 End Sub
 
-Private Sub OnNetworkSend(ByVal Message As Network.Reader)
-    Dim Bytes() As Byte
-    Call Message.GetData(Bytes)
-    
-    Dim Index As Long
-    For Index = LBound(Bytes) To UBound(Bytes)
-        Bytes(Index) = Bytes(Index) Xor 120
-    Next Index
-    
+Public Sub OnNetworkSend(ByVal Message As Network.Reader)
 End Sub
 
-Private Sub OnNetworkRecv(ByVal Message As Network.Reader)
-    Dim Bytes() As Byte
-    Call Message.GetData(Bytes)
-    
-    Dim Index As Long
-    For Index = LBound(Bytes) To UBound(Bytes)
-        Bytes(Index) = Bytes(Index) Xor 120
-    Next Index
-    
+Public Sub OnNetworkRecv(ByVal Message As Network.Reader)
+   
     Set Reader = Message
 
     While (Message.GetAvailable > 0)
@@ -57,7 +44,10 @@ Public Sub Initialise()
 End Sub
 
 Public Sub Connect(ByVal Address As String, ByVal Service As String)
+    ConnectedIP = Address
+    ConnectedPort = Service
     Call Client.Connect(Address, Service)
+
 End Sub
 
 Public Sub Disconnect()

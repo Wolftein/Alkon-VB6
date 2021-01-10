@@ -1316,7 +1316,10 @@ On Error GoTo ErrHandler
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
     
     Call modNetwork.Initialise
-    
+#If EnableSecurity Then
+    call Security.StartSecurity
+#End If
+
     '#######
     ' DATS
     Call SetInitialConfigStatusIcon(frmCargando.imgDats, False, "Dats")
