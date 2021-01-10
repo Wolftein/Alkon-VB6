@@ -790,16 +790,6 @@ VALUES
 (2, NewGuildId),
 (MemberRoleId, NewGuildId);
 
-
-
-INSERT INTO GUILD_ROLE_PERMISSION
-(ID_ROLE, ID_PERMISSION)
-/* Member all but leader and right hand permissions */
-SELECT MemberRoleId, ID_PERMISSION
-FROM GUILD_PERMISSION
-WHERE `KEY` NOT IN("EDIT_GUILD_DESC", "RIGHT_HAND_ASSIGN", "ROLE_ASSIGN", "ROLE_CREATE", "ROLE_DELETE");
-
-
 CALL sp_LoadGuild(NewGuildId);
 
 END$$
