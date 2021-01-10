@@ -1582,6 +1582,7 @@ End Sub
 
 Private Sub HandleGuildCreated()
     frmGuildCreateStep3.Show , frmMain
+    frmGuildBank.LblUserGold = UserGLD
 End Sub
 
 ''
@@ -1884,6 +1885,9 @@ Private Sub HandleUpdateGold()
     End If
     
     frmMain.GldLbl.Caption = UserGLD
+    If UserGuild.IdGuild > 0 Then
+    	frmGuildBank.LblUserGold.Caption = UserGLD
+	End If 
 
 End Sub
 
@@ -2860,6 +2864,10 @@ Private Sub HandleUpdateUserStats()
     Call ShowLevelCompletionPerc
     
     frmMain.GldLbl.Caption = UserGLD
+    
+    If UserGuild.IdGuild > 0 Then
+        frmGuildBank.LblUserGold = UserGLD
+    End If
     
     If IsMaxLevel Then
         frmMain.lblLvl.FontSize = 10
@@ -13549,6 +13557,9 @@ Private Sub HandleGuildBankList()
         End With
     Next I
 
+    Call frmGuildBank.FillGuildBankInv
+
+    Exit Sub
 End Sub
 
 

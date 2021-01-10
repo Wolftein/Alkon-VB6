@@ -174,9 +174,9 @@ Public Function GetQtyGuildBankObjects() As Integer
 On Error GoTo ErrHandler
 
     If ((Not UserGuild.Bank) = -1) Then
-        GuildLastMemberOnline = 0
+        GetQtyGuildBankObjects = 0
     Else
-        GuildLastMemberOnline = UBound(UserGuild.Bank)
+        GetQtyGuildBankObjects = UBound(UserGuild.Bank)
     End If
 
   Exit Function

@@ -50,12 +50,12 @@ Begin VB.Form frmGuildBank
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   3790
+      Left            =   3700
       MaxLength       =   5
       TabIndex        =   3
       Text            =   "1"
-      Top             =   2100
-      Width           =   690
+      Top             =   2070
+      Width           =   870
    End
    Begin VB.TextBox TxtQtyGoldUser 
       Alignment       =   2  'Center
@@ -185,6 +185,7 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     frmGuildBank.LblBankGold.Caption = UserGuild.BankGold
+    frmGuildBank.LblUserGold.Caption = UserGLD
     
     Call LoadControls
     Call Inicializar
@@ -343,21 +344,7 @@ On Error GoTo ErrHandler
             End If
         Next I
         
-        ' Fill GuildBank inventory
-        For I = 1 To GetQtyGuildBankObjects
-            If UserGuild.Bank(I).IdObject <> 0 Then
-                With UserGuild.Bank(I)
-                    Call GBankInv.SetItem(I, .IdObject, .Amount, 0, _
-                        clsObjs.GetValue("OBJ" & .IdObject, "GrhIndex"), _
-                        clsObjs.GetValue("OBJ" & .IdObject, "OBJType"), _
-                        0, 0, 0, 0, 0, _
-                        clsObjs.GetValue("OBJ" & .IdObject, "Name"), _
-                        0, _
-                        .CanUse)
-                End With
-            End If
-        Next I
-        
+		Call FillGuildBankInv
     End If
     
     Exit Sub
@@ -386,4 +373,24 @@ Public Sub EnableButtons()
     Call cButtonTakeGold.EnableButton(Guilds.HasPermission(GP_BANK_WITHDRAW_GOLD))
     Call cButtonDepositGold.EnableButton(Guilds.HasPermission(GP_BANK_DEPOSIT_GOLD))
     Call cButtonTakeItem.EnableButton(Guilds.HasPermission(GP_BANK_WITHDRAW_ITEM))
+End Sub
+
+Public Sub FillGuildBankInv()
+
+    ' Fill GuildBank inventory
+    For I = 1 To GetQtyGuildBankObjects
+        If UserGuild.Bank(I).IdObject <> 0 Then
+            With UserGuild.Bank(I)
+                Call GBankInv.SetItem(I, .IdObject, .Amount, 0, _
+                    clsObjs.GetValue("OBJ" & .IdObject, "GrhIndex"), _
+                    clsObjs.GetValue("OBJ" & .IdObject, "OBJType"), _
+                    0, 0, 0, 0, 0, _
+                    clsObjs.GetValue("OBJ" & .IdObject, "Name"), _
+                    0, _
+                    .CanUse)
+            End With
+        End If
+    Next I
+    
+    Exit Sub
 End Sub
