@@ -86,8 +86,10 @@ Public Sub InitializeUCs()
         LastControlPosition = LastControlPosition + ShowRole(UserGuild.Roles(I), LastControlPosition)
     Next I
     
-    If frmGuildMain.PboContainer.Height > LastControlPosition Then
-        VScroll.Visible = True
+    If frmGuildMembers.PboContainer.Height > LastControlPosition Then
+        frmGuildMembers.VScroll.Visible = False
+    Else
+        frmGuildMembers.VScroll.Visible = True
     End If
     
     VScroll.LargeChange = frmGuildMain.PboContainer.Height / LastControlPosition * 100
@@ -155,8 +157,10 @@ End Function
 
 Private Sub DoScroll()
     Dim Top As Double
-    Top = (PboMembers.Height - PboContainer.Height) * VScroll.value / 100
-    PboMembers.Top = -Top
+    If (PboMembers.Height - PboContainer.Height) > 0 Then
+        Top = (PboMembers.Height - PboContainer.Height) * VScroll.value / 100
+        PboMembers.Top = -Top
+    End If
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
