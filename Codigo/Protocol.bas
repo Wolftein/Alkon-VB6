@@ -19473,6 +19473,14 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                     
+                'check if target id is leader
+                For I = 1 To GuildList(GuildIndex).MemberCount
+                    If GuildList(GuildIndex).Members(I).IdUser = TargetUserId Then
+                        If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER Then
+                            Exit Sub
+                        End If
+                    End If
+                Next I
                 Call modGuild_DB.AssignRoleFromDB(UserIndex, TargetUserId, RoleId)
                 
                 With GuildList(GuildIndex)
@@ -19488,6 +19496,7 @@ On Error GoTo ErrHandler
                             'affected user is online, update his info
                             Call WriteGuildMemberStatusChange(.OnlineMembers(I).MemberUserIndex, TargetUserId, eChangeMember.RoleChange, RoleId, 0)
                         End If
+                        Call WriteGuildMembersList(.OnlineMembers(I).MemberUserIndex)
                     Next I
                     
                 End With
