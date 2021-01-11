@@ -776,11 +776,20 @@ On Error GoTo ErrHandler
             GuildList(GuildIndex).Members(I) = GuildList(GuildIndex).Members(I + 1)
         End If
     Next I
-    
+    If Size < 1 Then Exit Sub
     ReDim Preserve GuildList(GuildIndex).Members(1 To Size) As GuildMemberType
     GuildList(GuildIndex).MemberCount = Size
     
-    ' notify
+    KickedIndex = NameIndex(KickedName)
+    If KickedIndex > 0 Then
+        Call RemoveOnlineMember(KickedIndex)
+        Call ResetGuildInfo(KickedIndex)
+        Call WriteConsoleMsg(KickedIndex, "Has salido del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        Call WriteGuildMemberKicked(KickedIndex)
+        Call RefreshCharStatus(KickedIndex, False)
+    End If
+    
+        ' notify
     For I = 1 To GuildLastMemberOnline(GuildIndex)
         With GuildList(GuildIndex).OnlineMembers(I)
             If UserList(.MemberUserIndex).ID = .IdUser Then
