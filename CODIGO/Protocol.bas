@@ -246,7 +246,7 @@ Private Enum ServerPacketID
     GuildBankList
     GuildBankChangeSlot
     GuildSendInvitation
-
+    GuildMemberKicked
         
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -1076,6 +1076,9 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.GuildMemberStatusChange
             Call HandleGuildMemberStatusChange
+            
+        Case ServerPacketID.GuildMemberKicked
+            Call HandleGuildMemberKicked
             
         Case ServerPacketID.ShowGuildCreate
             Call HandleShowGuildCreate
@@ -13443,6 +13446,8 @@ Private Sub HandleGuildMembersList()
    
     ReDim UserGuild.Members(1 To CountMembers) As tGuildUserMember
 
+    UserGuild.MemberCount = CountMembers
+    
     For I = 1 To CountMembers
         With UserGuild.Members(I)
             .UserId = Reader.ReadInt32()
@@ -13518,8 +13523,14 @@ Private Sub HandleGuildMemberStatusChange()
                 frmGuildBank.LblBankGold.Caption = ValueChangedLong
             End If
             Next
-
     End Select
+End Sub
+
+Private Sub HandleGuildMemberKicked()
+    UserGuild.IdGuild = 0
+    If frmGuildMain.Visible Then
+        Call frmGuildMain.CloseForm
+    End If
 End Sub
 
 Private Sub HandleGuildSendInvitation()

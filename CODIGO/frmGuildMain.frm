@@ -256,7 +256,7 @@ Private Sub Form_Unload(Cancel As Integer)
     
 End Sub
 
-Private Sub ImgClose_Click()
+Public Sub CloseForm()
     Call ActiveForm.Hide
     Call Me.Hide
     If GuildBankIsDirty Then
@@ -265,6 +265,10 @@ Private Sub ImgClose_Click()
     End If
     Call LoadForm(frmGuildInformation, "Información del clan")
     If frmMain.Visible Then frmMain.SetFocus
+End Sub
+
+Private Sub ImgClose_Click()
+    Call CloseForm
 End Sub
 
 Private Sub ImgBank_Click()
