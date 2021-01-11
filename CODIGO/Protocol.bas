@@ -2886,7 +2886,7 @@ Private Sub HandleUpdateUserStats()
         
     End If
    
-    Dim bWidth As Byte
+    Dim bWidth As Integer
     
     
     'Exp
@@ -2894,6 +2894,8 @@ Private Sub HandleUpdateUserStats()
     '***************************
     If UserPasarNivel > 0 Then _
         bWidth = (((UserExp / 100) / (UserPasarNivel / 100)) * 138)
+        
+    If bWidth > 138 Then bWidth = 138
         
     frmMain.shpExp.Width = 138 - bWidth
     frmMain.shpExp.Left = 611 + (138 - frmMain.shpExp.Width)
