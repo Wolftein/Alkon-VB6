@@ -29,11 +29,11 @@ Begin VB.Form frmGuildBank
       ForeColor       =   &H00FFFFFF&
       Height          =   220
       Left            =   1680
-      MaxLength       =   5
+      MaxLength       =   7
       TabIndex        =   6
       Text            =   "0"
       Top             =   970
-      Width           =   690
+      Width           =   750
    End
    Begin VB.TextBox TxtQtyObj 
       Alignment       =   2  'Center
@@ -74,11 +74,11 @@ Begin VB.Form frmGuildBank
       ForeColor       =   &H00FFFFFF&
       Height          =   220
       Left            =   5760
-      MaxLength       =   5
+      MaxLength       =   7
       TabIndex        =   0
       Text            =   "0"
       Top             =   970
-      Width           =   690
+      Width           =   750
    End
    Begin ArgentumOCX.MyPicture picGMemberInv 
       CausesValidation=   0   'False
