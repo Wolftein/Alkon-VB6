@@ -40,8 +40,8 @@ On Error GoTo ErrHandler
         If Not rs.EOF Then
         
             'UserID = CLng(rs.Fields("ID_USER"))
-            .ID = UserID
-            .IdGuild = CLng(rs.Fields("GUILD_ID"))
+            .ID = UserId
+            .Guild.IdGuild = CLng(rs.Fields("GUILD_ID"))
             
             ' USER_FACTION
             With .Faccion
@@ -157,7 +157,7 @@ On Error GoTo ErrHandler
             .Pos.X = CInt(ReadField(2, sPos, 45))
             .Pos.Y = CInt(ReadField(3, sPos, 45))
             
-            .IdGuild = CInt(rs.Fields("GUILD_ID"))
+            .Guild.IdGuild = CInt(rs.Fields("GUILD_ID"))
             .AspiranteA = CInt(rs.Fields("REQUESTING_GUILD"))
             
             Dim sGuildRejectDetail As String

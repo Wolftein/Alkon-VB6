@@ -478,7 +478,8 @@ With UserList(UserIndex)
     .Hogar = Hogar
     .accountId = nAccountID
     
-    .IdGuild = 0
+    .Guild.IdGuild = 0
+    .Guild.RoleId = 0
     
     '[Pablo (Toxic Waste) 9/01/08]
     .Stats.UserAtributos(eAtributos.Fuerza) = 18 + ModRaza(UserRaza).Fuerza
@@ -1088,15 +1089,18 @@ With UserList(UserIndex)
     
     .ShowName = True 'Por default los nombres son visibles
     
-    If UserList(UserIndex).IdGuild > 0 Then
-        .GuildMemberIndex = GetMemberIndexOf(UserIndex)
+    If UserList(UserIndex).Guild.IdGuild > 0 Then
+        .Guild.GuildMemberIndex = GetMemberIndexOf(UserIndex)
+        .Guild.GuildIndex = GuildIndexOf(.Guild.IdGuild)
+        .Guild.RoleId = GetGuildRoleId(.Guild.GuildIndex, UserIndex)
+        
         Call WriteGuildInfo(UserIndex)
         Call WriteGuildRolesList(UserIndex)
         Call AddOnlineMember(UserIndex)
         Call WriteGuildMembersList(UserIndex)
         Call WriteGuildBankList(UserIndex)
         
-        Call NotifyMembers(UserIndex, True)
+        Call NotifyMemberConnection(UserIndex, True)
     End If
     
     'If in the water, and has a boat, equip it!
@@ -1932,9 +1936,9 @@ With UserList(UserIndex)
     If Ayuda.Existe(.Name) Then Call Ayuda.Quitar(.Name)
     
     Call RemoveOnlineMember(UserIndex)
-    Call NotifyMembers(UserIndex, False)
+    Call NotifyMemberConnection(UserIndex, False)
     
-    .GuildMemberIndex = 0
+    .Guild.GuildMemberIndex = 0
     
     Call ResetUserSlot(UserIndex)
     

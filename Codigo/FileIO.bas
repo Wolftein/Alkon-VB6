@@ -1941,12 +1941,12 @@ On Error GoTo Errhandler
         
         ln = UserFile.GetValue("Guild", "GUILDINDEX")
         If IsNumeric(ln) Then
-            .IdGuild = CInt(ln)
+            .Guild.IdGuild = CInt(ln)
         Else
-            .IdGuild = 0
+            .Guild.IdGuild = 0
         End If
         
-        .GuildRange = CByte(UserFile.GetValue("GUILD", "RANGE"))
+        .Guild.GuildRange = CByte(UserFile.GetValue("GUILD", "RANGE"))
         
         ln = UserFile.GetValue("Guild", "ASPIRANTEA")
         If IsNumeric(ln) Then

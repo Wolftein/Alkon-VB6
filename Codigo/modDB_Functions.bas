@@ -486,7 +486,7 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
         Cmd.Parameters.Append Cmd.CreateParameter("BackpackSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.MochilaEqpSlot)
         Cmd.Parameters.Append Cmd.CreateParameter("RingSlot", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, .Invent.AnilloEqpSlot)
         
-        Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .IdGuild)
+        Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .Guild.IdGuild)
         Cmd.Parameters.Append Cmd.CreateParameter("RequestingGuild", DataTypeEnum.adSmallInt, ParameterDirectionEnum.adParamInput, 1, .AspiranteA)
         Cmd.Parameters.Append Cmd.CreateParameter("IsBanned", DataTypeEnum.adTinyInt, adParamInput, 1, .flags.Ban)
         

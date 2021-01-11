@@ -23,7 +23,7 @@ On Error GoTo ErrHandler
        
     Dim Rs As Recordset
     Dim Cmd As ADODB.Command
-    Dim Size, GuildIndex As Integer
+    Dim Size As Integer, GuildIndex As Integer
     
     Set Cmd = New ADODB.Command
     
@@ -739,16 +739,13 @@ Public Sub AssignRoleFromDB(ByVal UserIndex As Integer, ByVal TargetUserId As In
 
     Dim Sql As String
     Dim I As Integer
-    Dim GuildIndex As Integer
-    
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
     
     Sql = "" & _
             "UPDATE GUILD_MEMBER " & _
             "  SET ID_ROLE = " & RoleId & _
             ", ROLE_ASSIGNED_BY = " & UserList(UserIndex).ID & _
             " WHERE ID_USER = " & TargetUserId & _
-            " AND ID_GUILD = " & UserList(UserIndex).IdGuild
+            " AND ID_GUILD = " & UserList(UserIndex).Guild.IdGuild
 
     Call ExecuteSql(Sql)
     Exit Sub

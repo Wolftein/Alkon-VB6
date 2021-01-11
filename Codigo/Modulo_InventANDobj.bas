@@ -140,7 +140,7 @@ On Error Resume Next
         Dim canDropGuildItem As Boolean
         Dim shouldLevelExpMod As Boolean
         
-        canDropGuildItem = UserList(UserIndex).IdGuild <= 0
+        canDropGuildItem = UserList(UserIndex).Guild.IdGuild <= 0
         ' This property will be set based on the difference between the user level
         ' and the NPC level. This, momentarly, will apply only to the drop of gold.
         shouldLevelExpMod = ShouldApplyExpMod(UserIndex, NpcIndex)

@@ -2029,7 +2029,7 @@ On Error GoTo ErrHandler
                      Exit Sub
                 End If
                 
-                If .IdGuild = 0 Then
+                If .Guild.IdGuild = 0 Then
                     Call WriteConsoleMsg(UserIndex, "No perteneces a ningún clan.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If

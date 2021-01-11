@@ -2368,8 +2368,8 @@ Private Function SameClan(ByVal UserIndex As Integer, ByVal OtherUserIndex As In
 '***************************************************
 On Error GoTo ErrHandler
   
-    SameClan = (UserList(UserIndex).IdGuild = UserList(OtherUserIndex).IdGuild) And _
-                UserList(UserIndex).IdGuild <> 0
+    SameClan = (UserList(UserIndex).Guild.IdGuild = UserList(OtherUserIndex).Guild.IdGuild) And _
+                UserList(UserIndex).Guild.IdGuild <> 0
   
   Exit Function
   

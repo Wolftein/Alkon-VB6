@@ -101,7 +101,7 @@ On Error GoTo ErrHandler
   
     With UserList(Victima)
         'clansman ucciso
-        If .IdGuild = UserList(Atacante).IdGuild Then Exit Sub
+        If .Guild.IdGuild = UserList(Atacante).Guild.IdGuild Then Exit Sub
                 
         'sono in diverse arene o non sono in alcun
         If .Challenge.InSand = 0 Or .Challenge.InSand <> UserList(Atacante).Challenge.InSand Then Exit Sub
@@ -142,15 +142,15 @@ On Error GoTo ErrHandler
         .Challenge.IndexOther = 0
         .Challenge.ClanIndex = 0
         
-        SandsChallenge(Arena).IndexClan(1) = .IdGuild
+        SandsChallenge(Arena).IndexClan(1) = .Guild.IdGuild
         
         .Stats.GLD = .Stats.GLD - SandsChallenge(Arena).Amount_gold
         Call WriteUpdateGold(UserIndex)
         
-        For i = 1 To LastUser
-            If UserList(i).flags.UserLogged And UserList(i).IdGuild = .IdGuild Then
-                UserList(i).Challenge.InSand = Arena
-                UserList(i).Challenge.TeamSelect = 1
+        For I = 1 To LastUser
+            If UserList(I).flags.UserLogged And UserList(I).Guild.IdGuild = .Guild.IdGuild Then
+                UserList(I).Challenge.InSand = Arena
+                UserList(I).Challenge.TeamSelect = 1
                 
                 'mensaje
                 Call WriteConsoleMsg(i, "[DESAFIOS] El clan está en desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
@@ -167,15 +167,15 @@ On Error GoTo ErrHandler
         .Challenge.IndexOther = 0
         .Challenge.ClanIndex = 0
         
-        SandsChallenge(Arena).IndexClan(2) = .IdGuild
+        SandsChallenge(Arena).IndexClan(2) = .Guild.IdGuild
         
         .Stats.GLD = .Stats.GLD - SandsChallenge(Arena).Amount_gold
         Call WriteUpdateGold(UserIndex)
         
-        For i = 1 To LastUser
-            If UserList(i).flags.UserLogged And UserList(i).IdGuild = .IdGuild Then
-                UserList(i).Challenge.InSand = Arena
-                UserList(i).Challenge.TeamSelect = 2
+        For I = 1 To LastUser
+            If UserList(I).flags.UserLogged And UserList(I).Guild.IdGuild = .Guild.IdGuild Then
+                UserList(I).Challenge.InSand = Arena
+                UserList(I).Challenge.TeamSelect = 2
                 
                 'mensaje
                 Call WriteConsoleMsg(i, "[DESAFIOS] El clan aceptó un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
@@ -236,7 +236,7 @@ On Error GoTo ErrHandler
         .Stats.GLD = .Stats.GLD + (SandsChallenge(Num_Sand).Amount_gold * 2)
         SandsChallenge(Num_Sand).Amount_gold = 0
           
-        Call SendData(SendTarget.ToDiosesYclan, .IdGuild, "[DESAFIOS] Tu clan ha ganado el desafio.")
+        Call SendData(SendTarget.ToDiosesYclan, .Guild.IdGuild, "[DESAFIOS] Tu clan ha ganado el desafio.")
                  
         'resetear all users with the same sand
         Dim i As Long

@@ -1953,6 +1953,18 @@ Public Type tUserPunishment
     EndDate As Date
 End Type
 
+Public Type tUserGuild
+    IdGuild As Integer
+    GuildIndex As Integer
+    
+    GuildRange As Byte
+
+    RoleId As Integer
+    RoleIndex As Integer
+    
+    GuildMemberIndex As Integer
+End Type
+
 'Tipo de los Usuarios
 Public Type User
     Name As String
@@ -2040,9 +2052,8 @@ Public Type User
     ComUsu As tCOmercioUsuario
     Challenge As t_challenge
     
-    GuildRange As Byte
-    IdGuild As Integer
-    GuildMemberIndex As Integer
+    Guild As tUserGuild
+   
     'FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion
     EscucheClan As Integer
     AspiranteA As Integer

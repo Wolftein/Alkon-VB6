@@ -19189,7 +19189,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndexLeader)
         
-        If .IdGuild <> 0 Then
+        If .Guild.IdGuild <> 0 Then
             Call WriteConsoleMsg(UserIndexLeader, "Ya se encuentra en un Clan, para crear uno nuevo debe abandonar el anterior.", FONTTYPE_INFO, info)
             Exit Sub
         End If
@@ -19223,7 +19223,9 @@ On Error GoTo ErrHandler
         CreatedGuildIndex = CreateGuildFromDB(GuildName, .ID, 1)
         
         If CreatedGuildIndex <> -1 Then
-            UserList(UserIndexLeader).IdGuild = GuildList(CreatedGuildIndex).IdGuild
+            .Guild.IdGuild = GuildList(CreatedGuildIndex).IdGuild
+            .Guild.GuildIndex = CreatedGuildIndex
+            
             .Stats.GLD = .Stats.GLD - GuildConfiguration.CreationRequiredGold
             Call WriteUpdateGold(UserIndexLeader)
             Call WriteGuildCreated(UserIndexLeader)
@@ -19297,7 +19299,7 @@ On Error GoTo ErrHandler
                 UserIndexInvited = NameIndex(UserName)
                 
                 If UserIndexInvited > 0 Then
-                    If UserList(UserIndexInvited).IdGuild = 0 Then
+                    If UserList(UserIndexInvited).Guild.IdGuild = 0 Then
                         Call WriteGuildInvitation(UserIndex, GuildIndex, UserIndexInvited)
                     Else
                         Call WriteConsoleMsg(UserIndex, "El usuario ya se encuentra en un Clan.", FONTTYPE_INFO, info)
@@ -19337,7 +19339,7 @@ On Error GoTo ErrHandler
     Success = False
     
     With UserList(UserIndex)
-            GuildIndex = GuildIndexOf(.IdGuild)
+            GuildIndex = .Guild.GuildIndex
             If (.flags.TargetNPC) = 0 Then Exit Sub
             
              If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.GuildMaster Then
@@ -19388,7 +19390,7 @@ On Error GoTo ErrHandler
                     For I = 1 To GuildLastMemberOnline(GuildIndex)
                         With GuildList(GuildIndex).OnlineMembers(I)
                             If UserList(.MemberUserIndex).ID = .IdUser Then
-                                Call WriteGuildMemberStatusChange(.MemberUserIndex, UserList(UserIndex).GuildMemberIndex, eChangeMember.GoldGBChange, , GuildList(GuildIndex).BankGold)
+                                Call WriteGuildMemberStatusChange(.MemberUserIndex, .IdUser, eChangeMember.GoldGBChange, , GuildList(GuildIndex).BankGold)
                             End If
                         End With
                     Next I
@@ -19454,7 +19456,7 @@ On Error GoTo ErrHandler
             Case eRoleAction.Assign
                 
                 TargetUserId = Reader.ReadInt8()
-                GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+                GuildIndex = .Guild.GuildIndex
                 
                 If RoleId = ID_ROLE_LEADER Then
                     Exit Sub
@@ -19483,7 +19485,7 @@ On Error GoTo ErrHandler
                         If .OnlineMembers(I).IdUser = TargetUserId Then
                             'TODO update rol for online member
                             'affected user is online, update his info
-                            Call WriteGuildMemberStatusChange(.OnlineMembers(I).MemberUserIndex, UserList(UserIndex).GuildMemberIndex, eChangeMember.RoleChange, RoleId, 0)
+                            Call WriteGuildMemberStatusChange(.OnlineMembers(I).MemberUserIndex, TargetUserId, eChangeMember.RoleChange, RoleId, 0)
                         End If
                     Next I
                     
@@ -19502,9 +19504,9 @@ On Error GoTo ErrHandler
                 Next I
                 
                 If HasPermission(UserIndex, ROLE_CREATE) Then
-                    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+                    GuildIndex = .Guild.GuildIndex
                     
-                    With GuildList(UserList(UserIndex).IdGuild)
+                    With GuildList(.Guild.GuildIndex)
                     
                         If RoleId = 0 Then
                             'create role on DB
@@ -19597,10 +19599,8 @@ End Sub
 Public Sub WriteGuildInfo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     Dim GuildIndex As Integer
-    Dim RoleId As Integer
     
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
-    RoleId = GetGuildRoleId(GuildIndex, UserIndex)
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     Call Writer.WriteInt8(ServerPacketID.GuildInfo)
     
@@ -19619,7 +19619,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt64(.ContributionEarned)
         Call Writer.WriteInt64(.ContributionAvailable)
         Call Writer.WriteInt32(.BankGold)
-        Call Writer.WriteInt32(RoleId)
+        Call Writer.WriteInt32(UserList(UserIndex).Guild.RoleId)
     End With
            
     Call SendData(ToUser, UserIndex, vbNullString)
@@ -19635,7 +19635,7 @@ On Error GoTo ErrHandler
     Dim GuildIndex As Integer, I As Integer
     Dim MemberName As String
     
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     Call Writer.WriteInt8(ServerPacketID.GuildMembersList)
     
@@ -19666,7 +19666,7 @@ On Error GoTo ErrHandler
     Dim QtyPermissions As Integer
     Dim MemberName As String
     
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     Call Writer.WriteInt8(ServerPacketID.GuildRolesList)
     
@@ -19707,7 +19707,7 @@ On Error GoTo ErrHandler
     Dim QtyUpgrade As Integer
     Dim MemberName As String
     
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     Call Writer.WriteInt8(ServerPacketID.GuildRolesList)
     
@@ -19736,21 +19736,16 @@ ErrHandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildUpgradesList del Módulo Protocol")
 End Sub
 
-Public Sub WriteGuildMemberStatusChange(ByVal UserIndex As Integer, ByVal MemberIndex As Integer, ByVal TypeChanged As Byte, Optional ByVal ValueChangedByte As Byte, Optional ByVal ValueChangedLong As Long)
+Public Sub WriteGuildMemberStatusChange(ByVal UserIndex As Integer, ByVal IdUser As Integer, ByVal TypeChanged As Byte, Optional ByVal ValueChangedByte As Byte, Optional ByVal ValueChangedLong As Long)
 On Error GoTo ErrHandler
-    Dim GuildIndex As Integer
-    
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
-    
+
     Call Writer.WriteInt8(ServerPacketID.GuildMemberStatusChange)
-        
-    With GuildList(GuildIndex)
-        Call Writer.WriteInt32(.Members(MemberIndex).IdUser)
-        Call Writer.WriteInt8(TypeChanged) '1= conexion, 2= rolchange, 3=gold
-        Call Writer.WriteInt8(ValueChangedByte)
-        Call Writer.WriteInt32(ValueChangedLong)
-    End With
-    
+
+    Call Writer.WriteInt32(IdUser)
+    Call Writer.WriteInt8(TypeChanged) '1= conexion, 2= rolchange, 3=gold
+    Call Writer.WriteInt8(ValueChangedByte)
+    Call Writer.WriteInt32(ValueChangedLong)
+
     Call SendData(ToUser, UserIndex, vbNullString)
     
     Exit Sub
@@ -19765,7 +19760,7 @@ On Error GoTo ErrHandler
     Dim QtyBankSlots As Integer
     Dim CanUse As Boolean
     
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     Call Writer.WriteInt8(ServerPacketID.GuildBankList)
     
@@ -19808,12 +19803,8 @@ End Sub
 
 Public Sub HandleGuildBankEnd(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
-  
-    Dim GuildIndex As Integer, Box As Integer
-  
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
-    
-    Call SaveGuildBankDB(GuildIndex)
+      
+    Call SaveGuildBankDB(UserList(UserIndex).Guild.GuildIndex)
   
   Exit Sub
   

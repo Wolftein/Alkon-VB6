@@ -86,7 +86,7 @@ On Error GoTo ErrHandler
     
     HasPermission = False
     
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     If GuildIndex = 0 Then Exit Function
     
@@ -95,7 +95,7 @@ On Error GoTo ErrHandler
             If .Members(I).IdUser = UserList(UserIndex).ID Then
                 HasPermission = .Roles(.Members(I).IdRole).RolePermission(Perm).IsEnabled
                 Exit For
-			End If
+            End If
         Next I
     End With
     
@@ -177,57 +177,60 @@ End Function
 Public Sub AddOnlineMember(ByVal UserIndex As Long)
 On Error GoTo ErrHandler
 
-    Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer, UserID As Integer
+    Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer, UserId As Integer
     
-    If UserList(UserIndex).IdGuild > 0 Then
-        GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
-        
-        With GuildList(GuildIndex)
-            GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
-            QtyOnlineMember = GuildLastMemberOnline(GuildIndex) + 1
-            ReDim Preserve .OnlineMembers(1 To QtyOnlineMember) As GuildMembersOnline
-            UserID = UserList(UserIndex).ID
-            
-            .OnlineMembers(QtyOnlineMember).IdUser = UserID
-            .OnlineMembers(QtyOnlineMember).MemberUserIndex = UserIndex
-            
-            For I = 1 To UBound(.Members)
-                If .Members(I).IdUser = UserID Then
-                    .OnlineMembers(QtyOnlineMember).IdRole = .Members(I).IdRole
-                End If
-            Next I
-        End With
-        
-    End If
+    If UserList(UserIndex).Guild.IdGuild <= 0 Then Exit Sub
     
+    
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    With GuildList(GuildIndex)
+        'GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+        QtyOnlineMember = GuildLastMemberOnline(GuildIndex) + 1
+        ReDim Preserve .OnlineMembers(1 To QtyOnlineMember) As GuildMembersOnline
+        UserId = UserList(UserIndex).ID
+        
+        .OnlineMembers(QtyOnlineMember).IdUser = UserId
+        .OnlineMembers(QtyOnlineMember).MemberUserIndex = UserIndex
+        
+        For I = 1 To UBound(.Members)
+            If .Members(I).IdUser = UserId Then
+                .OnlineMembers(QtyOnlineMember).IdRole = .Members(I).IdRole
+                Exit For
+            End If
+        Next I
+    End With
+
     Exit Sub
 
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddOnlineMember de modGuild_Functions.bas")
 
 End Sub
-Public Sub NotifyMembers(ByVal UserIndex As Long, ByVal IsOnline As Boolean)
+
+Public Sub NotifyMemberConnection(ByVal UserIndex As Long, ByVal Connected As Boolean)
     Dim I As Integer, GuildIndex As Integer
+    Dim Message As String
     
-    If UserList(UserIndex).IdGuild > 0 Then
-        GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
-        
-        For I = 1 To GuildLastMemberOnline(GuildIndex)
-            With GuildList(GuildIndex).OnlineMembers(I)
-            If UserList(.MemberUserIndex).ID = .IdUser Then
-                If IsOnline Then
-                    Call WriteGuildMemberStatusChange(.MemberUserIndex, UserList(UserIndex).GuildMemberIndex, eChangeMember.OnlineChange, 1, 0)
-                    If .MemberUserIndex <> UserIndex Then
-                        Call WriteConsoleMsg(.MemberUserIndex, "Se ha conectado " & UserList(UserIndex).Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-                    End If
-                Else
-                    Call WriteGuildMemberStatusChange(.MemberUserIndex, UserList(UserIndex).GuildMemberIndex, eChangeMember.OnlineChange, 0, 0)
-                    Call WriteConsoleMsg(.MemberUserIndex, "Se ha desconectado " & UserList(UserIndex).Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-                End If
+    If UserList(UserIndex).Guild.IdGuild <= 0 Then Exit Sub
+    
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    For I = 1 To GuildLastMemberOnline(GuildIndex)
+        With GuildList(GuildIndex).OnlineMembers(I)
+            If Connected Then
+                Message = UserList(UserIndex).Name & " se ha conectado"
+                Call WriteGuildMemberStatusChange(.MemberUserIndex, UserList(UserIndex).ID, eChangeMember.OnlineChange, 1, 0)
+            Else
+                Message = UserList(UserIndex).Name & " se ha desconectado"
+                Call WriteGuildMemberStatusChange(.MemberUserIndex, UserList(UserIndex).ID, eChangeMember.OnlineChange, 0, 0)
+            End If
+            
+            If .MemberUserIndex <> UserIndex Then
+                Call WriteConsoleMsg(.MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
             End If
         End With
-        Next I
-    End If
+    Next I
     
     Exit Sub
 
@@ -240,8 +243,8 @@ On Error GoTo ErrHandler
 
     Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer
     
-    If UserList(UserIndex).IdGuild > 0 Then
-        GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    If UserList(UserIndex).Guild.IdGuild > 0 Then
+        GuildIndex = UserList(UserIndex).Guild.GuildIndex
         
         QtyOnlineMember = GuildLastMemberOnline(GuildIndex)
         
@@ -597,7 +600,7 @@ On Error GoTo ErrHandler
 
     Dim I As Integer, IndexMember As Integer, GuildIndex As Integer
     
-    GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
+    GuildIndex = UserList(UserIndex).Guild.IdGuild
     
     For I = 1 To GuildList(GuildIndex).MemberCount
         If GuildList(GuildIndex).Members(I).IdUser = UserList(UserIndex).ID Then
@@ -622,10 +625,9 @@ On Error GoTo ErrHandler
     
     Call GuildMemberAddDB(GuildList(GuildIndex).IdGuild, UserList(MemberRequestIndex).ID, UserList(TargetRequestIndex).ID, RoleId)
 
-    UserList(TargetRequestIndex).IdGuild = GuildList(GuildIndex).IdGuild
-    UserList(TargetRequestIndex).GuildMemberIndex = GuildList(GuildIndex).MemberCount
+    UserList(TargetRequestIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
+    UserList(TargetRequestIndex).Guild.GuildMemberIndex = GuildList(GuildIndex).MemberCount
     
-
     Call WriteGuildInfo(TargetRequestIndex)
     Call WriteGuildRolesList(TargetRequestIndex)
     Call WriteGuildMembersList(TargetRequestIndex)
@@ -633,7 +635,7 @@ On Error GoTo ErrHandler
 
     Call AddOnlineMember(TargetRequestIndex)
     
-    Call NotifyMembers(TargetRequestIndex, True)
+    Call NotifyMemberConnection(TargetRequestIndex, True)
                 
     Call RefreshCharStatus(TargetRequestIndex, False)
     
@@ -679,8 +681,9 @@ On Error GoTo ErrHandler
     KickedIndex = NameIndex(KickedName)
     If KickedIndex > 0 Then
         Call RemoveOnlineMember(KickedIndex)
-        UserList(KickedIndex).IdGuild = 0
-        UserList(KickedIndex).GuildMemberIndex = 0
+        UserList(KickedIndex).Guild.IdGuild = 0
+        UserList(KickedIndex).Guild.GuildMemberIndex = 0
+        
         Call WriteConsoleMsg(KickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
         Call RefreshCharStatus(KickedIndex, False)
     End If
@@ -720,7 +723,7 @@ On Error GoTo ErrHandler
             GuildList(GuildIndex).Members(I).IdRole = GuildList(GuildIndex).Roles(RolMemberIndex).IdRole
             GuildList(GuildIndex).Members(I).ContributionEarner = AcuContrubution
             
-            UserList(TargetRequestIndex).IdGuild = GuildList(GuildIndex).IdGuild
+            UserList(TargetRequestIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
             Exit Sub
         End If
     Next I
@@ -740,8 +743,8 @@ End Sub
 Public Function GetGuildRoleId(ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
-    If GuildIndex > 0 And UserList(UserIndex).GuildMemberIndex > 0 Then
-        GetGuildRoleId = GuildList(GuildIndex).Members(UserList(UserIndex).GuildMemberIndex).IdRole
+    If GuildIndex > 0 And UserList(UserIndex).Guild.GuildMemberIndex > 0 Then
+        GetGuildRoleId = GuildList(GuildIndex).Members(UserList(UserIndex).Guild.GuildMemberIndex).IdRole
     End If
     
     Exit Function

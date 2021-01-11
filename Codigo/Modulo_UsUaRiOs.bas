@@ -424,8 +424,8 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         
         NickColor = GetNickColor(UserIndex)
-        If .IdGuild > 0 Then
-            ClanTag = " <" & GuildList(GuildIndexOf(.IdGuild)).Name & ">"
+        If .Guild.IdGuild > 0 Then
+            ClanTag = " <" & GuildList(.Guild.GuildIndex).Name & ">"
         End If
         
         If .ShowName Then
@@ -512,8 +512,8 @@ On Error GoTo ErrHandler
             
             'Send make character command to clients
             If Not toMap Then
-                If .IdGuild > 0 Then
-                    ClanTag = GuildList(GuildIndexOf(.IdGuild)).Name
+                If .Guild.IdGuild > 0 Then
+                    ClanTag = GuildList(.Guild.GuildIndex).Name
                 End If
                 
                 NickColor = GetNickColor(UserIndex)
