@@ -685,6 +685,7 @@ On Error GoTo ErrHandler
         UserList(KickedIndex).Guild.GuildMemberIndex = 0
         
         Call WriteConsoleMsg(KickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        Call WriteGuildMemberKicked(KickedIndex)
         Call RefreshCharStatus(KickedIndex, False)
     End If
     

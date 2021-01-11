@@ -225,6 +225,7 @@ Private Enum ServerPacketID
     GuildBankList
     GuildBankChangeSlot
     GuildSendInvitation
+    GuildMemberKicked
     
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -19751,6 +19752,17 @@ On Error GoTo ErrHandler
     Exit Sub
 ErrHandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del Módulo Protocol")
+End Sub
+
+Public Sub WriteGuildMemberKicked(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+        
+    Call Writer.WriteInt8(ServerPacketID.GuildMemberKicked)
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+    Exit Sub
+ErrHandler:
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberKicked del Módulo Protocol")
 End Sub
 
 Public Sub WriteGuildBankList(ByVal UserIndex As Integer)
