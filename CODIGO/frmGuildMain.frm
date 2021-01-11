@@ -318,12 +318,14 @@ End Sub
 
 Public Sub ShowPartial()
     Me.Show , frmMain
+    Call LoadForm(frmGuildInformation, "Información del clan")
     Call DisableOptions
     Call cButtonBank.EnableButton(False)
 End Sub
 
 Public Sub ShowFull()
     Me.Show , frmMain
+    Call LoadForm(frmGuildInformation, "Información del clan")
     Call DisableOptions
     Call cButtonBank.EnableButton(True)
 End Sub
