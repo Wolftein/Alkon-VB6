@@ -109,15 +109,18 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     Dim KickedId As Long
     Dim I As Integer
     Dim Messege As String, Title As String
+    Dim ActionToSend As eMemberAction
     
     KickedId = 0
     
     If MemberName = UserName Then
+        ActionToSend = LeaveGuild
         Title = "Salir de Clan"
-        Messege = "Â¿Estas seguro que quieres salir del clan?"
+        Messege = "¿Estas seguro que quieres salir del clan?"
     Else
+        ActionToSend = KickMember
         Title = "Expulsion de Clan"
-        Messege = "Â¿Esta seguro que desea expulsar del clan a " & MemberName & "?"
+        Messege = "¿Esta seguro que desea expulsar del clan a " & MemberName & "?"
     End If
     
     For I = 1 To UserGuild.MemberCount
@@ -131,7 +134,7 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     Resp = MsgBox(Messege, vbYesNo, Title)
 
     If Resp = vbYes Then
-        Call WriteGuildMember(UserGuild.IdGuild, KickedId, eMemberAction.LeaveGuild)
+        Call WriteGuildMember(UserGuild.IdGuild, KickedId, ActionToSend)
     End If
     
     Exit Sub
