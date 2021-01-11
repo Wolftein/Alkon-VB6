@@ -19228,15 +19228,17 @@ On Error GoTo ErrHandler
             .Guild.GuildIndex = CreatedGuildIndex
             
             .Stats.GLD = .Stats.GLD - GuildConfiguration.CreationRequiredGold
+            .GuildMemberIndex = GetMemberIndexOf(UserIndexLeader)
             Call WriteUpdateGold(UserIndexLeader)
             Call WriteGuildCreated(UserIndexLeader)
             Call WriteGuildInfo(UserIndexLeader)
+            Call AddOnlineMember(UserIndexLeader)
             Call WriteGuildRolesList(UserIndexLeader)
             Call WriteGuildMembersList(UserIndexLeader)
             Call WriteGuildBankList(UserIndexLeader)
             
             Call RefreshCharStatus(UserIndexLeader, False)
-            Call AddOnlineMember(UserIndexLeader)
+            
         End If
         
     End With
