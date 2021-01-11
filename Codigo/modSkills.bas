@@ -73,7 +73,7 @@ On Error GoTo ErrHandler
         Case eClass.Mage, eClass.Bard, eClass.Cleric, eClass.Druid
             FreeSkillsByClass = 2
         
-        Case eClass.Paladin, eClass.Assasin, eClass.Bandit
+        Case eClass.Paladin, eClass.Assasin, eClass.Bandit, eClass.Hunter
             FreeSkillsByClass = 3
         
         Case eClass.Warrior, eClass.Thief
@@ -116,7 +116,7 @@ On Error GoTo ErrHandler
         Case eClass.Warrior, eClass.Thief
             InitialSkillsByClass = 4
         
-        Case eClass.Worker
+        Case eClass.Worker, eClass.Hunter
             InitialSkillsByClass = 5
     End Select
   
