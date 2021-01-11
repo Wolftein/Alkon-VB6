@@ -100,6 +100,7 @@ Public Enum eMemberAction
     AcceptInvitation = 1
     KickMember
     SendInvitation
+    LeaveGuild
 End Enum
 
 
@@ -107,8 +108,17 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     Dim Resp As Byte
     Dim KickedId As Long
     Dim I As Integer
+    Dim Messege As String, Title As String
     
     KickedId = 0
+    
+    If MemberName = UserName Then
+        Title = "Salir de Clan"
+        Messege = "¿Estas seguro que quieres salir del clan?"
+    Else
+        Title = "Expulsion de Clan"
+        Messege = "¿Esta seguro que desea expulsar del clan a " & MemberName & "?"
+    End If
     
     For I = 1 To UserGuild.MemberCount
         If UserGuild.Members(I).UserName = MemberName Then
@@ -118,10 +128,10 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     
     If KickedId = 0 Then Exit Sub
     
-    Resp = MsgBox("�Esta seguro que desea expulsar a " & MemberName & " del clan?", vbYesNo, "Expulsion de Clan")
-    
+    Resp = MsgBox(Messege, vbYesNo, Title)
+
     If Resp = vbYes Then
-        Call WriteGuildMember(UserGuild.IdGuild, KickedId, eMemberAction.KickMember)
+        Call WriteGuildMember(UserGuild.IdGuild, KickedId, eMemberAction.LeaveGuild)
     End If
     
     Exit Sub

@@ -85,6 +85,7 @@ Public Sub CreateMembersControls()
         SetParent myCtl.hwnd, Me.hwnd
         myCtl.Move myCtl.Left, myCtl.Top, myCtl.Width, myCtl.Height
 
+        KickMemberPermission = KickMemberPermission Or (Members(I).UserName = UserName)
 
         'LoadData(ByVal UserName As String, ByVal RoleId As Integer, ByVal UserId As Integer, ByVal IsOnline As Boolean, ByVal CanEdit As Boolean)
         Call myCtl.LoadData(Members(I).UserName, Members(I).RoleId, Members(I).UserId, Members(I).IsOnline, KickMemberPermission)
