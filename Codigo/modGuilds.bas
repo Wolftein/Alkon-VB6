@@ -600,8 +600,8 @@ On Error GoTo ErrHandler
 
     Dim I As Integer, IndexMember As Integer, GuildIndex As Integer
     
-    GuildIndex = UserList(UserIndex).Guild.IdGuild
-    
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+        
     For I = 1 To GuildList(GuildIndex).MemberCount
         If GuildList(GuildIndex).Members(I).IdUser = UserList(UserIndex).ID Then
             GetMemberIndexOf = I
@@ -626,6 +626,7 @@ On Error GoTo ErrHandler
     Call GuildMemberAddDB(GuildList(GuildIndex).IdGuild, UserList(MemberRequestIndex).ID, UserList(TargetRequestIndex).ID, RoleId)
 
     UserList(TargetRequestIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
+    UserList(TargetRequestIndex).Guild.GuildIndex = GuildIndex
     UserList(TargetRequestIndex).Guild.GuildMemberIndex = GuildList(GuildIndex).MemberCount
     
     Call WriteGuildInfo(TargetRequestIndex)

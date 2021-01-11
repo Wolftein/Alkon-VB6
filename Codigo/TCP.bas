@@ -1090,8 +1090,9 @@ With UserList(UserIndex)
     .ShowName = True 'Por default los nombres son visibles
     
     If UserList(UserIndex).Guild.IdGuild > 0 Then
-        .Guild.GuildMemberIndex = GetMemberIndexOf(UserIndex)
+    
         .Guild.GuildIndex = GuildIndexOf(.Guild.IdGuild)
+        .Guild.GuildMemberIndex = GetMemberIndexOf(UserIndex)
         .Guild.RoleId = GetGuildRoleId(.Guild.GuildIndex, UserIndex)
         
         Call WriteGuildInfo(UserIndex)
@@ -1524,6 +1525,26 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetBasicUserInfo de TCP.bas")
 End Sub
 
+Sub ResetGuildInfo(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
+    Dim LoopC As Byte
+
+    With UserList(UserIndex).Guild
+        .IdGuild = 0
+        .GuildIndex = 0
+        .GuildMemberIndex = 0
+        .RoleId = 0
+        .RoleIndex = 0
+        .GuildRange = 0
+    End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetBasicUserInfo de TCP.bas")
+End Sub
+
 Sub ResetReputacion(ByVal UserIndex As Integer)
 '*************************************************
 'Author: Unknown
@@ -1758,8 +1779,8 @@ Dim I As Long
 
 With UserList(UserIndex)
 
-    .accountName = vbNullString
-    .accountId = 0
+    .AccountName = vbNullString
+    .AccountId = 0
     .ClientTempCode = vbNullString
     .nSessionId = -1
     
@@ -1776,6 +1797,7 @@ Call ResetFacciones(UserIndex)
 Call ResetContadores(UserIndex)
 Call ResetCharInfo(UserIndex)
 Call ResetBasicUserInfo(UserIndex)
+Call ResetGuildInfo(UserIndex)
 Call ResetReputacion(UserIndex)
 Call ResetUserFlags(UserIndex)
 Call LimpiarInventario(UserIndex)
