@@ -71,6 +71,10 @@ Public Sub LoadData(ByVal UserName As String, ByVal RoleId As Integer, ByVal Use
     cButtonAssignRole.EnableButton (HasPermission(GP_ROLE_ASSIGN) Or HasPermission(GP_RIGHT_HAND_ASSIGN))
     IdRole = RoleId
     IdUser = UserId
+    
+    If IdRole = ID_ROLE_LEADER Then
+        cButtonKick.EnableButton (False)
+    End If
 End Sub
 
 
@@ -79,6 +83,10 @@ Public Property Get hwnd() As Long
 End Property
 
 Private Sub ImgKickMember_Click()
+    If Not cButtonKick.IsEnabled Then
+        Exit Sub
+    End If
+    
     Call KickGuildMember(LblUsername.Caption)
 End Sub
 
