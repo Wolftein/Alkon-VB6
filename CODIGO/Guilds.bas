@@ -118,7 +118,7 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     
     If KickedId = 0 Then Exit Sub
     
-    Resp = MsgBox("Esta seguro que desea expulsar del clan a " & MemberName & "?", vbYesNo, "Expulsion de Clan")
+    Resp = MsgBox("¿Esta seguro que desea expulsar a " & MemberName & " del clan?", vbYesNo, "Expulsion de Clan")
     
     If Resp = vbYes Then
         Call WriteGuildMember(UserGuild.IdGuild, KickedId, eMemberAction.KickMember)
