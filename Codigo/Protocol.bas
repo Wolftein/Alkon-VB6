@@ -19285,6 +19285,10 @@ On Error GoTo ErrHandler
                  GuildID = Reader.ReadInt16()
                  GuildIndex = GuildIndexOf(GuildID)
                  
+                 'leader cannot be kicked
+                 If UserList(UserIndexMember).Guild.RoleId = ID_ROLE_LEADER Then
+                    Exit Sub
+                 End If
                  Call GuildMemberKick(GuildIndex, UserIndexMember)
                         
             Case eMemberAction.SendInvitation
