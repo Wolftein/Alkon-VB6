@@ -2651,6 +2651,7 @@ Public Enum eGMCommands
     AlterMail               '/AEMAIL
     AlterName               '/ANAME
     DoBackUp                '/DOBACKUP
+    ShowGuildMessages       '/SHOWCMSG
     SaveMap                 '/GUARDAMAPA
     ChangeMapInfoPK         '/MODMAPINFO PK
     ChangeMapInfoBackup     '/MODMAPINFO BACKUP
