@@ -73,7 +73,8 @@ Public Sub LoadData(ByVal UserName As String, ByVal RoleId As Integer, ByVal Use
     IdUser = UserId
     
     If IdRole = ID_ROLE_LEADER Then
-        cButtonKick.EnableButton (False)
+        Call cButtonAssignRole.EnableButton(False)
+        Call cButtonKick.EnableButton(False)
     End If
 End Sub
 
@@ -92,6 +93,9 @@ End Sub
 
 
 Private Sub ImgRoleAssign_Click()
+    If Not cButtonAssignRole.IsEnabled Then
+        Exit Sub
+    End If
     Call frmGuildMain.LoadForm(frmGuildRoleAssign, "Asignación de roles")
     Call frmGuildRoleAssign.LoadRoles(IdRole, IdUser)
 End Sub
