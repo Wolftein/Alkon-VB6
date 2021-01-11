@@ -753,3 +753,45 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetGuildRoleId de modGuild_Functions.bas")
 End Function
+
+
+Public Sub GuildMemberLeave(ByVal GuildIndex As Long, ByVal MemberRequestId As Long)
+On Error GoTo ErrHandler
+    
+    Dim I As Integer, Size As Integer, KickedIndex As Integer, ExMemberIndex As Integer
+    Dim Flag As Boolean
+    Dim KickedName As String
+
+    Call GuildMemberDeleteDB(GuildList(GuildIndex).IdGuild, MemberRequestId)
+    
+    Flag = False
+    Size = GuildList(GuildIndex).MemberCount - 1
+    For I = 1 To GuildList(GuildIndex).MemberCount
+        If GuildList(GuildIndex).Members(I).IdUser = MemberRequestId Then
+            Flag = True
+            KickedName = GuildList(GuildIndex).Members(I).NameUser
+        End If
+        
+        If Flag = True And I > 1 And I <= Size Then
+            GuildList(GuildIndex).Members(I) = GuildList(GuildIndex).Members(I + 1)
+        End If
+    Next I
+    
+    ReDim Preserve GuildList(GuildIndex).Members(1 To Size) As GuildMemberType
+    GuildList(GuildIndex).MemberCount = Size
+    
+    ' notify
+    For I = 1 To GuildLastMemberOnline(GuildIndex)
+        With GuildList(GuildIndex).OnlineMembers(I)
+            If UserList(.MemberUserIndex).ID = .IdUser Then
+                Call WriteGuildMembersList(.MemberUserIndex)
+                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha salido del clan", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            End If
+        End With
+    Next I
+    
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberLeave de modGuild_Functions.bas")
+End Sub

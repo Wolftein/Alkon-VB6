@@ -465,6 +465,7 @@ Public Enum eMemberAction
     AcceptInvitation = 1
     KickMember
     SendInvitation
+    LeaveGuild
 End Enum
 
 Public Enum eRoleAction
@@ -19314,7 +19315,17 @@ On Error GoTo ErrHandler
                 Else
                     Call WriteConsoleMsg(UserIndex, "El usuario no se encuentra online.", FONTTYPE_INFO, info)
                 End If
-                               
+            Case eMemberAction.LeaveGuild
+                UserIndexMember = Reader.ReadInt8() ' in this case it is an id, because it may not be connected
+                GuildID = Reader.ReadInt16()
+                GuildIndex = GuildIndexOf(GuildID)
+                 
+                If UserList(UserIndex).Guild.RoleId = ID_ROLE_LEADER Then
+                    Call WriteConsoleMsg(UserIndex, "El Lider no puede salir del clan.", FONTTYPE_INFO, info)
+                    Exit Sub
+                End If
+                 
+                Call GuildMemberLeave(GuildIndex, UserIndexMember)
         End Select
             
     End With
