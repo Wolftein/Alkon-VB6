@@ -106,6 +106,7 @@ Private Enum ServerPacketID
     PosUpdate               ' PU
     ChatOverHead            ' ||
     ConsoleMsg              ' || - Beware!! its the same as above, but it was properly splitted
+    GuildChat               ' |+
     ShowMessageBox          ' !!
     UserIndexInServer       ' IU
     UserCharIndexInServer   ' IP
@@ -153,7 +154,6 @@ Private Enum ServerPacketID
     DumbNoMore              ' NESTUP
     SendSkills              ' SKILLS
     TrainerCreatureList     ' LSTCRI
-    'OfferDetails            ' PEACEDE & ALLIEDE
     CharacterInfo           ' CHRINFO
     ParalizeOK              ' PARADOK
     ShowUserRequest         ' PETICIO
@@ -173,6 +173,7 @@ Private Enum ServerPacketID
     ShowDenounces
     RecordList
     RecordDetails
+
     ShowPartyForm
     UpdateStrenghtAndDexterity
     UpdateStrenght
@@ -223,18 +224,18 @@ Private Enum ServerPacketID
     AccBankUpdateGold
     AccBankEnd
     AccBankRequestPass
-    
+
     StartPresentEffect
     
     BlacksmithUpgrades
     CarpenterUpgrades
-        
     SendPetSelection
     SendPetList
     
     SendSessionToken
+    
     SendMasteries
-
+    
     ShowGuildCreate
     ShowGuildForm
     GuildCreated
@@ -247,7 +248,7 @@ Private Enum ServerPacketID
     GuildBankChangeSlot
     GuildSendInvitation
     GuildMemberKicked
-        
+    
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum
@@ -278,7 +279,7 @@ Private Enum ClientPacketID
     UserCommerceReject      'COMUSUNO
     Drop                    'TI
     RequestMOTD
-    DropXY                  'TIXY
+    DropXY                    'TIXY
     CastSpell               'LH
     LeftClick               'LC
     DoubleClick             'RC
@@ -319,12 +320,12 @@ Private Enum ClientPacketID
     Enlist                  '/ENLISTAR
     Information             '/INFORMACION
     Reward                  '/RECOMPENSA
-    'RequestMOTD             '/MOTD
     UpTime                  '/UPTIME
     PartyLeave              '/SALIRPARTY
     PartyCreate             '/CREARPARTY
     PartyJoin               '/PARTY
     Inquiry                 '/ENCUESTA ( with no params )
+    GuildMessage            '/CMSG
     PartyMessage            '/PMSG
     PartyOnline             '/ONLINEPARTY
     CouncilMessage          '/BMSG
@@ -332,7 +333,6 @@ Private Enum ClientPacketID
     GMRequest               '/GM
     bugReport               '/_BUG
     ChangeDescription       '/DESC
-    'GuildVote               '/VOTO
     Punishments             '/PENAS
     Gamble                  '/APOSTAR
     InquiryVote             '/ENCUESTA ( with parameters )
@@ -344,31 +344,30 @@ Private Enum ClientPacketID
     PartySetLeader          '/PARTYLIDER
     PartyAcceptMember       '/ACCEPTPARTY
     Ping                    '/PING
-    
     RequestPartyForm
     ItemUpgrade
     GMCommands
     InitCrafting
     Home
-    ShareNpc                '/COMPARTIRNPC
-    StopSharingNpc          '/NOCOMPARTIRNPC
+    ShareNpc                '/COMPARTIR
+    StopSharingNpc
     Consultation
-    moveItem                'Drag and drop
+    moveItem
     RightClick
     
     PMDeleteList
     PMList
-    
-    MenuAction
 
-        ' Quest
+    MenuAction
+    
+    ' Acciones de quest
     Quest                   '/QUEST
     QuestAccept
     QuestAbandon
     OpenQuestPanel
     RequestQuestReward
     
-    'TODO_TORNEO
+    ' Torneos
     Participar              '/PARTICIPAR
     
     ' Account
@@ -379,8 +378,8 @@ Private Enum ClientPacketID
     AccountDeleteChar
     AccountRecover
     AccountChangePassword
-    
-    'Desafio
+
+'desafios - Mithrandir: Se podr�a crear 1 paquete, en vez de 2 (para aceptar y cancelar)
     Chat_desafio
     Cancel_desafio
     Accept_desafio
@@ -388,7 +387,9 @@ Private Enum ClientPacketID
     
     'Punishments
     RequestPunishmentList
-
+    
+    'RequestPacketSaving
+    
     ' Duelos
     Retar
     Duelos
@@ -406,13 +407,13 @@ Private Enum ClientPacketID
     AccBankStart
     AccBankEnd
     AccBankChangePass
-    
+
     CraftItem
     SelectPet
     RequestPetSelection
-    MasteryAssign
     
-     ' New Guild System
+    MasteryAssign
+    ' New Guild System
     GuildCreate
     GuildMember
     GuildExchange
@@ -737,6 +738,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.ConsoleMsg              ' || - Beware!! its the same as above, but it was properly splitted
             Call HandleConsoleMessage
+            
+        Case ServerPacketID.GuildChat
+            Call HandleGuildChat
         
         Case ServerPacketID.ShowMessageBox          ' !!
             Call HandleShowMessageBox
@@ -2208,6 +2212,64 @@ Private Sub HandleConsoleMessage()
         End If
     End If
 
+End Sub
+
+''
+' Handles the GuildChat message.
+
+Private Sub HandleGuildChat()
+
+    Dim chat As String
+    Dim IsMOTD As Boolean
+    Dim str As String
+    Dim r As Byte
+    Dim g As Byte
+    Dim b As Byte
+    
+    chat = Reader.ReadString8()
+    IsMOTD = Reader.ReadBool()
+
+    If Not DialogosClanes.Activo Then
+        If InStr(1, chat, "~") Then
+            str = ReadField(2, chat, 126)
+            If Val(str) > 255 Then
+                r = 255
+            Else
+                r = Val(str)
+            End If
+            
+            str = ReadField(3, chat, 126)
+            If Val(str) > 255 Then
+                g = 255
+            Else
+                g = Val(str)
+            End If
+            
+            str = ReadField(4, chat, 126)
+            If Val(str) > 255 Then
+                b = 255
+            Else
+                b = Val(str)
+            End If
+            
+            If IsMOTD = True Then
+                Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.m_MOTD)
+            Else
+                Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.Guild)
+            End If
+        Else
+            With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
+                If IsMOTD = True Then
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.m_MOTD)
+                Else
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.Guild)
+                End If
+            End With
+        End If
+    Else
+        Call DialogosClanes.PushBackText(ReadField(1, chat, 126))
+    End If
+    
 End Sub
 
 ''
@@ -7249,6 +7311,27 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteInquiry de Protocol.bas")
 End Sub
+
+''
+' Writes the "GuildMessage" message to the outgoing data buffer.
+'
+' @param    message The message to send to the guild.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+Public Sub WriteGuildMessage(ByVal Message As String)
+On Error GoTo ErrHandler
+  
+        Call Writer.WriteInt8(ClientPacketID.GuildMessage)
+        
+        Call Writer.WriteString8(Message)
+    
+    Call modNetwork.Send(False)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildMessage de Protocol.bas")
+End Sub
+
 
 
 ''

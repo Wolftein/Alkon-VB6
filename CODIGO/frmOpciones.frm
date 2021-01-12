@@ -122,7 +122,7 @@ Begin VB.Form frmOpciones
    Begin VB.Image imgChkGuildMessageConsola 
       Height          =   225
       Left            =   435
-      Top             =   2400
+      Top             =   2430
       Width           =   210
    End
    Begin VB.Image imgChkEfectosSonido 
@@ -139,8 +139,8 @@ Begin VB.Form frmOpciones
    End
    Begin VB.Image imgChkMusica 
       Height          =   225
-      Left            =   480
-      Top             =   1080
+      Left            =   450
+      Top             =   990
       Width           =   210
    End
    Begin VB.Image imgTutorial 
@@ -262,6 +262,40 @@ End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
+End Sub
+
+Private Sub imgChkGuildMessageConsola_Click()
+On Error GoTo ErrHandler
+  
+    Call Audio.PlayWave(SND_CLICK)
+  
+    DialogosClanes.Activo = False
+    GameConfig.Guilds.bShowDialogsInConsole = True
+    
+    imgChkGuildMessageConsola.Picture = picCheckBox
+    Set imgChkGuildMessagePantalla.Picture = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkGuildMessageConsola_Click de frmOpciones.frm")
+End Sub
+
+Private Sub imgChkGuildMessagePantalla_Click()
+On Error GoTo ErrHandler
+  
+    Call Audio.PlayWave(SND_CLICK)
+  
+    DialogosClanes.Activo = True
+    GameConfig.Guilds.bShowDialogsInConsole = False
+    
+    imgChkGuildMessagePantalla.Picture = picCheckBox
+    Set imgChkGuildMessageConsola.Picture = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkGuildMessagePantalla de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkShowPerformanceData_Click()
@@ -609,6 +643,18 @@ On Error GoTo ErrHandler
     bSoundEffectsActivated = Audio.SoundEffectsActivated
     
     txtCantMensajes.text = CStr(DialogosClanes.CantidadDialogos)
+        
+    If DialogosClanes.Activo Then
+        imgChkGuildMessagePantalla.Picture = picCheckBox
+    Else
+        imgChkGuildMessageConsola.Picture = picCheckBox
+    End If
+    
+    If GameConfig.Guilds.bShowGuildNews Then
+        imgChkMostrarNews.Picture = picCheckBox
+    Else
+        imgChkNoMostrarNews.Picture = picCheckBox
+    End If
     
   Exit Sub
   

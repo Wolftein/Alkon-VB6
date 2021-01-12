@@ -25,6 +25,12 @@ Private Const INIT_PATH As String = "\INIT\"
         bUseCompatibleMode As Boolean
     End Type
     
+    Public Type tGuildsConfig
+        bShowGuildNews As Boolean       'bGuildNews
+        bShowDialogsInConsole As Boolean 'bGldMsgConsole
+        MaxMessageQuantity As Byte      'bCantMsgs
+    End Type
+    
     Public Type tSoundsConfig
         bMusicEnabled As Boolean        '!bNoMusic
         MusicVolume As Byte
@@ -43,6 +49,7 @@ Private Const INIT_PATH As String = "\INIT\"
     Public Type tGameConfig
         Graphics    As tGraphicsConfig
         Sounds      As tSoundsConfig
+        Guilds      As tGuildsConfig
         Extras      As tExtraConfig
     End Type
     
@@ -72,6 +79,7 @@ Private Const INIT_PATH As String = "\INIT\"
         Call LoadExtrasConfig(iniMan)
         Call LoadGraphicsConfig(iniMan)
         Call LoadSoundsConfig(iniMan)
+        Call LoadGuildConfig(iniMan)
 
         If Not bFileExists Then
             ' Save the file, because we need it.
@@ -111,6 +119,18 @@ ErrHandler:
         Exit Sub
 ErrHandler:
         Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadExtrasConfig de mod_Configuration.bas")
+    End Sub
+    
+    Private Sub LoadGuildConfig(ByRef iniMan As clsIniManager)
+        On Error GoTo ErrHandler
+    
+        GameConfig.Guilds.bShowDialogsInConsole = iniMan.GetValueBoolean("Guild", "ShowDialogsInConsole", True)
+        GameConfig.Guilds.bShowGuildNews = iniMan.GetValueBoolean("Guild", "ShowGuildNews", True)
+        GameConfig.Guilds.MaxMessageQuantity = iniMan.GetValueByte("Guild", "MaxMessageQuantity", 5)
+        
+        Exit Sub
+ErrHandler:
+        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildConfig de mod_Configuration.bas")
     End Sub
         
     Private Sub LoadGraphicsConfig(ByRef iniMan As clsIniManager)

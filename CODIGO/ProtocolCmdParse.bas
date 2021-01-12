@@ -336,6 +336,15 @@ On Error GoTo ErrHandler
                         Call ShowConsoleMsg("Para votar una opcion, escribe /encuesta NUMERODEOPCION, por ejemplo para votar la opcion 1, escribe /encuesta 1.")
                     End If
                 End If
+                
+            Case "/CMSG"
+                'Ojo, no usar notNullArguments porque se usa el string vacio para borrar cartel.
+                If CantidadArgumentos > 0 Then
+                    Call WriteGuildMessage(ArgumentosRaw)
+                Else
+                    'Avisar que falta el parametro
+                    Call ShowConsoleMsg("Escriba un mensaje.")
+                End If
         
             Case "/PMSG"
                 'Ojo, no usar notNullArguments porque se usa el string vacio para borrar cartel.

@@ -1678,7 +1678,7 @@ Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
         End If
     
         Call Dialogos.Render
-        'Call DialogosClanes.Draw(FuentesJuego.Guild)
+        Call DialogosClanes.Draw(FuentesJuego.Guild)
         Call DibujarCartel
                     
         If (bRain And bLluvia(UserMap)) Then
