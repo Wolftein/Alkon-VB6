@@ -33,6 +33,7 @@ Begin VB.Form frmGuildMembers
       Width           =   5680
       Begin VB.PictureBox PboMembers 
          AutoRedraw      =   -1  'True
+         BackColor       =   &H00292929&
          BorderStyle     =   0  'None
          Height          =   6000
          Left            =   -600
@@ -83,7 +84,7 @@ Public Sub InitializeUCs()
     
     For I = 1 To UBound(UserGuild.Roles)
         CreatedControls(I) = ControlNamePattern & UserGuild.Roles(I).RoleId
-        LastControlPosition = LastControlPosition + ShowRole(UserGuild.Roles(I), LastControlPosition)
+        LastControlPosition = LastControlPosition + ShowRole(UserGuild.Roles(I), LastControlPosition) + 80
     Next I
     
     If frmGuildMembers.PboContainer.Height > LastControlPosition Then
@@ -145,8 +146,9 @@ Private Function ShowRole(ByRef Role As tGuildRole, ByVal Position As Long) As L
                 End With
             Next I
             
-            Call MemberListCtl.CreateMembersControls
+            
         End If
+        Call MemberListCtl.CreateMembersControls
         
     End With
     

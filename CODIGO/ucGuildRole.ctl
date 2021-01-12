@@ -1,13 +1,15 @@
 VERSION 5.00
 Begin VB.UserControl ucGuildRole 
    BackColor       =   &H00292929&
-   ClientHeight    =   945
+   ClientHeight    =   495
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   5685
-   ScaleHeight     =   945
+   MaskColor       =   &H00292929&
+   ScaleHeight     =   495
    ScaleWidth      =   5685
    Begin VB.Label lblRoleName 
+      Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
       Caption         =   "Un rol"
       BeginProperty Font 
@@ -21,10 +23,10 @@ Begin VB.UserControl ucGuildRole
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   495
-      Left            =   2520
+      Left            =   120
       TabIndex        =   0
-      Top             =   240
-      Width           =   4815
+      Top             =   50
+      Width           =   5415
    End
 End
 Attribute VB_Name = "ucGuildRole"
@@ -33,19 +35,22 @@ Attribute VB_Creatable = True
 Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Private Members() As tGuildUserMember
+Private MemberCount As Integer
 
 Private Const ControlNamePattern As String = "memberUserCtrl_"
-Private Const FirstElementPosition As Integer = 720
+Private Const FirstElementPosition As Integer = 680
 
 Public Property Get hwnd() As Long
     hwnd = UserControl.hwnd
 End Property
 
-Public Sub SetRole(ByVal RoleName As String, ByVal MemberCount As Integer)
+Public Sub SetRole(ByVal RoleName As String, ByVal RoleMemberCount As Integer)
     lblRoleName.Caption = RoleName
-    If MemberCount <> 0 Then
-        ReDim Members(1 To MemberCount)
+    If RoleMemberCount <> 0 Then
+        ReDim Members(1 To RoleMemberCount)
     End If
+    
+    MemberCount = RoleMemberCount
 End Sub
 
 Public Sub AddMember(ByVal Index As Integer, ByVal UserId As Integer, ByVal UserName As String, ByVal IsOnline As Boolean, ByVal RoleId As Integer)
@@ -55,6 +60,7 @@ Public Sub AddMember(ByVal Index As Integer, ByVal UserId As Integer, ByVal User
         .UserName = UserName
         .RoleId = RoleId
     End With
+       
 End Sub
 
 Public Sub CreateMembersControls()
@@ -74,6 +80,12 @@ Public Sub CreateMembersControls()
     LastControlPosition = 0
     KickMemberPermission = HasPermission("MEMBER_KICK")
     
+    If MemberCount = 0 Then
+        ControlHeight = CreateEmptyControl()
+        UserControl.Height = FirstElementPosition + ControlHeight
+        Exit Sub
+    End If
+    
     For I = 1 To UBound(Members)
         Set myCtl = Controls.Add("ARGENTUM.ucGuildUserMember", ControlNamePattern & I)
         
@@ -90,16 +102,33 @@ Public Sub CreateMembersControls()
 
         'LoadData(ByVal UserName As String, ByVal RoleId As Integer, ByVal UserId As Integer, ByVal IsOnline As Boolean, ByVal CanEdit As Boolean)
         Call myCtl.LoadData(Members(I).UserName, Members(I).RoleId, Members(I).UserId, Members(I).IsOnline, KickBottonVisible)
-
         
         LastControlPosition = myCtl.Top
         
         DoEvents
     Next I
+        
+    UserControl.Height = FirstElementPosition + ControlHeight
     
-    UserControl.Height = FirstElementPosition + (ControlHeight * UBound(Members))
     
 End Sub
+
+Private Function CreateEmptyControl() As Integer
+    Dim myCtl As Control
+    Set myCtl = Controls.Add("ARGENTUM.ucGuildUserMember", ControlNamePattern & "1")
+    
+    myCtl.Top = IIf(LastControlPosition = 0, FirstElementPosition, myCtl.Height + ControlHeight - 15)
+    myCtl.Left = 0
+    myCtl.Visible = True
+    
+    SetParent myCtl.hwnd, Me.hwnd
+    myCtl.Move myCtl.Left, myCtl.Top, myCtl.Width, myCtl.Height
+    
+    Call myCtl.SetEmpty
+    
+    CreateEmptyControl = myCtl.Height
+
+End Function
 
 Private Sub RemoveControls()
     Dim I As Integer

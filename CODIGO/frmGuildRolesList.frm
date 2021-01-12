@@ -12,6 +12,7 @@ Begin VB.Form frmGuildRolesList
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
    Begin VB.PictureBox PboRoles 
+      BackColor       =   &H00292929&
       BorderStyle     =   0  'None
       Height          =   1815
       Left            =   0
