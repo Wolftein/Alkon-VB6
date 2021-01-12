@@ -217,26 +217,26 @@ Public Sub LoadControls()
     
     Call cButtonTakeItem.Initialize(ImgTake, GrhPath & "BotonGuildBankRetirar.jpg", _
                                     GrhPath & "BotonGuildBankRetirar.jpg", _
-                                    GrhPath & "BotonGuildBankRetirar.jpg", Me)
-                                    'GrhPath & "BotonGuildBankRetirar_Rollover.jpg", _
+                                    GrhPath & "BotonGuildBankRetirar.jpg", Me, _
+                                    GrhPath & "BotonGuildBankRetirar_Disabled.jpg") ', _
                                     'GrhPath & "BotonGuildBankRetirar_Click.jpg", Me)
                                     
     Call cButtonDepositItem.Initialize(ImgDeposit, GrhPath & "BotonGuildBankDepositar.jpg", _
                                     GrhPath & "BotonGuildBankDepositar.jpg", _
-                                    GrhPath & "BotonGuildBankDepositar.jpg", Me)
-                                    'GrhPath & "BotonGuildBankDepositar_Rollover.jpg", _
+                                    GrhPath & "BotonGuildBankDepositar.jpg", Me, _
+                                    GrhPath & "BotonGuildBankDepositar_Disabled.jpg") ', _
                                     'GrhPath & "BotonGuildBankDepositar_Click.jpg", Me)
                                     
     Call cButtonTakeGold.Initialize(ImgGoldTake, GrhPath & "BotonGuildBankRetirarOro.jpg", _
                                     GrhPath & "BotonGuildBankRetirarOro.jpg", _
-                                    GrhPath & "BotonGuildBankRetirarOro.jpg", Me)
-                                    'GrhPath & "BotonGuildBankRetirarOro_Rollover.jpg", _
+                                    GrhPath & "BotonGuildBankRetirarOro.jpg", Me, _
+                                    GrhPath & "BotonGuildBankRetirarOro_Disabled.jpg") ', _
                                     'GrhPath & "BotonGuildBankRetirarOro_Click.jpg", Me)
                                     
     Call cButtonDepositGold.Initialize(ImgGoldDeposit, GrhPath & "BotonGuildBankDepositarOro.jpg", _
                                     GrhPath & "BotonGuildBankDepositarOro.jpg", _
-                                    GrhPath & "BotonGuildBankDepositarOro.jpg", Me)
-                                    'GrhPath & "BotonGuildBankDepositarOro_Rollover.jpg", _
+                                    GrhPath & "BotonGuildBankDepositarOro.jpg", Me, _
+                                    GrhPath & "BotonGuildBankDepositarOro_Disabled.jpg") ', _
                                     'GrhPath & "BotonGuildBankDepositarOro_Click.jpg", Me)
     
     
