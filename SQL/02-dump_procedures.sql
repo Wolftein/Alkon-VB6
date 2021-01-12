@@ -737,7 +737,7 @@ SET LeaderRoleId = 1;
 INSERT INTO GUILD_ROLE
 (	ROLE_NAME,	DELETABLE )
 VALUES
-(	"Miembro", 0 );
+(	"Recluta", 0 );
 
 SET MemberRoleId := LAST_INSERT_ID();
 

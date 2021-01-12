@@ -19259,6 +19259,8 @@ On Error GoTo ErrHandler
     Dim UserName As String
     Dim GuildIndex As Integer
     Dim GuildID As Long
+    Dim I As Integer
+    Dim UserIdTarget As Integer
     
     MemberAction = Reader.ReadInt8()
     
@@ -19282,15 +19284,20 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                 UserIndexMember = Reader.ReadInt8() ' in this case it is an id, because it may not be connected
+                 UserIdTarget = Reader.ReadInt8() ' in this case it is an id, because it may not be connected
                  GuildID = Reader.ReadInt16()
                  GuildIndex = GuildIndexOf(GuildID)
                  
-                 'leader cannot be kicked
-                 If UserList(UserIndexMember).Guild.RoleId = ID_ROLE_LEADER Then
-                    Exit Sub
-                 End If
-                 Call GuildMemberKick(GuildIndex, UserIndexMember)
+                 For I = 1 To GuildList(GuildIndex).MemberCount
+                    If GuildList(GuildIndex).Members(I).IdUser = UserIdTarget Then
+                        If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER Then
+                            'leader cannot be kicked
+                            Exit Sub
+                        End If
+                    End If
+                 Next I
+                 
+                 Call GuildMemberKick(GuildIndex, UserIdTarget)
                         
             Case eMemberAction.SendInvitation
                 
