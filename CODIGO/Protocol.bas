@@ -13616,6 +13616,8 @@ Private Sub HandleGuildMemberKicked()
     If frmGuildMain.Visible Then
         Call frmGuildMain.CloseForm
     End If
+    Unload frmGuildMain
+    Call ResetGuildInfo
 End Sub
 
 Private Sub HandleGuildSendInvitation()

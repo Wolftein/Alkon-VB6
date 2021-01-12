@@ -198,3 +198,27 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildBankQtyObjects de Guilds.bas")
 
 End Function
+
+Public Sub ResetGuildInfo()
+On Error GoTo ErrHandler
+    With UserGuild
+        .Name = ""
+        .IdLeader = 0
+        .IdRightHand = 0
+        .MemberCount = 0
+        .ContributionAvailable = 0
+        .ContributionEarned = 0
+        .CreationTime = 0
+        .Description = ""
+        .IdGuild = 0
+        .Status = 0
+        .BankGold = 0
+        .IdRolOwn = 0
+
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ResetGuildInfo de Guilds.bas")
+End Sub
