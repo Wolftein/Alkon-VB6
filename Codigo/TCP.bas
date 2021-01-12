@@ -124,10 +124,9 @@ End Sub
 Public Sub Listen(ByVal Address As String, ByVal Service As String)
     Set Server = New Network.Server
     
-    Call Server.Constructor(MaxUsers)
     Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerSend, AddressOf OnServerRecv)
     
-    Server.Listen Address, Service
+    Server.Listen MaxUsers, Address, Service
 End Sub
 
 Public Sub Disconnect()
@@ -264,7 +263,7 @@ On Error GoTo ErrHandler
   
     Dim car As Byte
     Dim I As Long
-    Dim j As Long
+    Dim J As Long
     
     cad = LCase$(cad)
     
@@ -276,12 +275,12 @@ On Error GoTo ErrHandler
             AsciiValidos = True
         Else
             If cEspec Then 'Asciivalidos especiales
-                For j = 1 To Len(CAR_ESPECIALES)
-                    If car = Asc(mid$(CAR_ESPECIALES, j, 1)) Then
+                For J = 1 To Len(CAR_ESPECIALES)
+                    If car = Asc(mid$(CAR_ESPECIALES, J, 1)) Then
                         AsciiValidos = True
                         Exit For
                     End If
-                Next j
+                Next J
                 If AsciiValidos = False Then Exit Function
             Else
                 Exit Function
@@ -476,7 +475,7 @@ With UserList(UserIndex)
     .Genero = UserSexo
     .Email = vbNullString
     .Hogar = Hogar
-    .accountId = nAccountID
+    .AccountId = nAccountID
     
     .Guild.IdGuild = 0
     .Guild.RoleId = 0
@@ -576,7 +575,7 @@ With UserList(UserIndex)
 #End If
 
     ' Crea la boveda de cuenta si no existe
-    .flags.AccountBank = GetAccBankIndex(.accountId)
+    .flags.AccountBank = GetAccBankIndex(.AccountId)
     If .flags.AccountBank = 0 Then
         Call LoadAccountBankDB(UserIndex)
     End If
