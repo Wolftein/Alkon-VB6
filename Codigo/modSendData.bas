@@ -134,8 +134,8 @@ On Error Resume Next
         Case SendTarget.ToMapButIndex
             Call SendToMapButIndex(sndIndex, sndData)
 
-        'Case SendTarget.ToGuildMembers
-        '    Call SendToGuildMembers(sndIndex, sndData)
+        Case SendTarget.ToGuildMembers
+            Call SendToGuildMembers(sndIndex, sndData)
 
         Case SendTarget.ToDeadArea
             Call SendToDeadUserArea(sndIndex, sndData)
@@ -158,8 +158,8 @@ On Error Resume Next
         Case SendTarget.ToNPCAreaButCounselors
             Call SendToNpcAreaButCounselors(sndIndex, sndData)
         
-        'Case SendTarget.ToDiosesYclan
-        '    Call SendToDiosesYclan(sndIndex, sndData)
+        Case SendTarget.ToDiosesYclan
+            Call SendToDiosesYclan(sndIndex, sndData)
 
         Case SendTarget.ToConsejo
             For LoopC = 1 To LastUser

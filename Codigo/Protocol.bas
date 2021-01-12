@@ -85,6 +85,7 @@ Private Enum ServerPacketID
     PosUpdate               ' PU
     ChatOverHead            ' ||
     ConsoleMsg              ' || - Beware!! its the same as above, but it was properly splitted
+    GuildChat               ' |+
     ShowMessageBox          ' !!
     UserIndexInServer       ' IU
     UserCharIndexInServer   ' IP
@@ -300,6 +301,7 @@ Private Enum ClientPacketID
     PartyCreate             '/CREARPARTY
     PartyJoin               '/PARTY
     Inquiry                 '/ENCUESTA ( with no params )
+    GuildMessage            '/CMSG
     PartyMessage            '/PMSG
     PartyOnline             '/ONLINEPARTY
     CouncilMessage          '/BMSG
@@ -387,7 +389,7 @@ Private Enum ClientPacketID
     RequestPetSelection
     
     MasteryAssign
-        ' New Guild System
+    ' New Guild System
     GuildCreate
     GuildMember
     GuildExchange
@@ -742,6 +744,9 @@ On Error Resume Next
         
         Case ClientPacketID.Inquiry                 '/ENCUESTA ( with no params )
             Call HandleInquiry(UserIndex)
+            
+        Case ClientPacketID.GuildMessage            '/CMSG
+            Call HandleGuildMessage(UserIndex)
         
         Case ClientPacketID.PartyMessage            '/PMSG
             Call HandlePartyMessage(UserIndex)
@@ -5304,6 +5309,41 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInquiry de Protocol.bas")
+End Sub
+
+''
+' Handles the "GuildMessage" message.
+'
+' @param    userIndex The index of the user sending the message.
+
+Private Sub HandleGuildMessage(ByVal UserIndex As Integer)
+
+On Error GoTo ErrHandler
+    With UserList(UserIndex)
+
+        Dim Chat As String
+        
+        Chat = Reader.ReadString8()
+        
+        If LenB(Chat) = 0 Then Exit Sub
+        
+        If .Guild.GuildIndex <= 0 Then Exit Sub
+
+        'Analize chat...
+        Call Statistics.ParseChat(Chat)
+            
+        Call SendData(SendTarget.ToDiosesYclan, .Guild.GuildIndex, PrepareMessageGuildChat(.Name & "> " & Chat))
+        
+        If Not (.flags.AdminInvisible = 1) Then _
+            Call SendData(SendTarget.ToClanArea, UserIndex, PrepareMessageChatPersonalizado("< " & Chat & " >", .Char.CharIndex, 2))
+
+    End With
+
+    Exit Sub
+
+ErrHandler:
+
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildMessage de Protocol.bas")
 End Sub
 
 
@@ -15379,6 +15419,27 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayWave de Protocol.bas")
+End Function
+
+''
+' Prepares the "GuildChat" message and returns it.
+'
+' @param    Chat Text to be displayed over the char's head.
+' @return   The formated message ready to be writen as is on outgoing buffers.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Function PrepareMessageGuildChat(ByVal Chat As String, Optional ByVal IsMOTD As Boolean = False) As String
+
+On Error GoTo ErrHandler
+  
+        Call Writer.WriteInt8(ServerPacketID.GuildChat)
+        Call Writer.WriteString8(Chat)
+        Call Writer.WriteBool(IsMOTD)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageGuildChat de Protocol.bas")
 End Function
 
 ''

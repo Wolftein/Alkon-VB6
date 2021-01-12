@@ -804,3 +804,51 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberLeave de modGuild_Functions.bas")
 End Sub
+
+Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String)
+On Error GoTo ErrHandler
+  
+    
+    ' Send to members
+    Call SendToGuildMembers(GuildIndex, sndData)
+    ' Send to admins
+    Call SendToOnlineAdmins(GuildIndex, sndData)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToDiosesYclan de modGuilds.bas")
+End Sub
+
+Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As String)
+On Error GoTo ErrHandler
+
+    Dim I As Integer
+    Dim UserIndex As Integer
+    
+    For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
+        UserIndex = GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex
+        
+        If (UserList(UserIndex).ConnIDValida) Then
+            'Call SendData(ToUser, UserIndex, sndData)
+            TCP.Send UserIndex
+        End If
+    Next I
+        
+    Exit Sub
+    
+ErrHandler:
+End Sub
+
+Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String)
+On Error GoTo ErrHandler
+
+    ' TODO: Add a way for administrators to listen to messages sent by other guilds.
+    ' This should work in a way that when the admin requests listening on a given guild
+    ' a list of "listening" admins should be populated on the guild, and then send the
+    ' messages to them also.
+    
+    Exit Sub
+    
+ErrHandler:
+End Sub
