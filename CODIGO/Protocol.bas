@@ -13545,7 +13545,7 @@ Private Sub HandleGuildSendInvitation()
     GuildName = Reader.ReadString16()
     GuildId = Reader.ReadInt16()
     'TODO : sacar este msjbox  y agregar notificacion
-    Reply = MsgBox(UserNameRequest & " te ha enviado una invitación para unirte a " & GuildName, vbYesNo, "Invitacion de Clan")
+    Reply = MsgBox(UserNameRequest & " te ha enviado una invitación para unirte al clan " & GuildName, vbYesNo, "Invitacion de Clan")
     
     If Reply = vbYes Then
         Call WriteGuildMember(GuildId, UserIndexRequest, eMemberAction.AcceptInvitation)

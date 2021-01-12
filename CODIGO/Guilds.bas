@@ -120,7 +120,7 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     Else
         ActionToSend = KickMember
         Title = "Expulsion de Clan"
-        Messege = "¿Esta seguro que desea expulsar del clan a " & MemberName & "?"
+        Messege = "¿Esta seguro que desea expulsar a " & MemberName & " del clan?"
     End If
     
     For I = 1 To UserGuild.MemberCount
