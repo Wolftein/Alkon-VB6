@@ -77,6 +77,7 @@ Private Type tFont
     bold As Boolean
     italic As Boolean
 End Type
+#If EnableSecurity = 0 Then
 
 Private Enum ServerPacketID
     Logged                  ' LOGGED
@@ -424,6 +425,7 @@ Private Enum ClientPacketID
     'Put new packets before this one. LastClientPacketId should be the last element of the enum
     LastClientPacketId
 End Enum
+#End If
 
 Public Enum FontTypeNames
     FONTTYPE_TALK
