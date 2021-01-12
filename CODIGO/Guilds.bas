@@ -214,7 +214,7 @@ On Error GoTo ErrHandler
         .Status = 0
         .BankGold = 0
         .IdRolOwn = 0
-
+        Erase .Bank
     End With
     
     Exit Sub
