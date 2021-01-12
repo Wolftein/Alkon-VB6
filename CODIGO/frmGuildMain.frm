@@ -336,8 +336,8 @@ Public Sub DisableOptions()
         Guilds.HasPermission(GP_BANK_WITHDRAW_GOLD) Or _
         Guilds.HasPermission(GP_BANK_WITHDRAW_ITEM) _
         Then
-        Call cButtonBank.EnableButton(False)
-    Else
         Call cButtonBank.EnableButton(True)
+    Else
+        Call cButtonBank.EnableButton(False)
     End If
 End Sub
