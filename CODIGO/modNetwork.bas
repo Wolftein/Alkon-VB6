@@ -4,7 +4,7 @@ Option Explicit
 
 Public Reader As Network.Reader ' @NOTE: need refactoring, this is so its easier to use in every handler
 Public Writer As New Network.Writer ' @NOTE: same as above
-Public Client As New Network.Client
+Public Client As Network.Client
 Public IsConnected As Boolean
 Public ConnectedIP As String
 Public ConnectedPort As String
@@ -29,7 +29,7 @@ End Sub
 Public Sub OnNetworkRecv(ByVal Message As Network.Reader)
    
     Set Reader = Message
-
+    
     While (Message.GetAvailable > 0)
         Protocol.HandleIncomingData
     Wend
@@ -39,7 +39,7 @@ Public Sub OnNetworkRecv(ByVal Message As Network.Reader)
 End Sub
 
 Public Sub Initialise()
-    Call Client.Constructor
+    Set Client = New Network.Client
     Call Client.Attach(AddressOf OnNetworkConnect, AddressOf OnNetworkClose, AddressOf OnNetworkSend, AddressOf OnNetworkRecv)
 End Sub
 

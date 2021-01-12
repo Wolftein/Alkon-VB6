@@ -1191,16 +1191,9 @@ On Error GoTo ErrHandler
     If Not CheckData Then Exit Sub
 
     bShowTutorial = True
-    
-    'If frmMain.Winsock1.State <> sckConnected Then
-    '    MsgBox "Error: Se ha perdido la conexion con el server."
-    '    Call CerrarVentana
-    'Else
-        EstadoLogin = E_MODO.AccountCreateChar
-        Call modAccount.Prepare_And_Connect(E_MODO.AccountCreateChar)
-        Call HandleLogin
-    'End If
-  
+
+    Call modAccount.Prepare_And_Connect(E_MODO.AccountCreateChar)
+
   Exit Sub
   
 ErrHandler:
