@@ -613,6 +613,8 @@ On Error GoTo ErrHandler
         If (CharIndex = UserCharIndex) Then
             .MoveOffsetX = g_Last_OffsetX
             .MoveOffsetY = g_Last_OffsetY
+            g_Last_OffsetX = 0
+            g_Last_OffsetY = 0
         End If
         
         .Moving = (.MoveOffsetX <> 0 Or .MoveOffsetY <> 0)
