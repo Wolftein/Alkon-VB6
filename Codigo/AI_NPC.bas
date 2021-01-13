@@ -1509,15 +1509,7 @@ On Error GoTo ErrHandler
                         
                         If UserList(UserIndex).flags.Muerto = 0 Then
                             If Not UserProtected Then
-                                If .flags.LanzaSpells <> 0 Then
-                                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) > 1 Then
-                                        If UserList(UserIndex).flags.invisible = 0 And UserList(UserIndex).flags.Oculto = 0 Then
-                                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
-                                                Call NpcLanzaUnSpell(NpcIndex, UserIndex)
-                                            End If
-                                        End If
-                                    End If
-                                End If
+                                Call NpcAttacksAndSpellUser(UserIndex, NpcIndex)
                                 Exit Sub
                             End If
                         End If
@@ -1550,12 +1542,9 @@ On Error GoTo ErrHandler
                             
                             ' va hacia el si no esta invi ni oculto
                             If UserList(OwnerIndex).flags.invisible = 0 And UserList(OwnerIndex).flags.Oculto = 0 And Not UserList(OwnerIndex).flags.HelpMode And Not UserList(OwnerIndex).flags.Ignorado Then
-                                If .flags.LanzaSpells <> 0 And Abs(UserList(OwnerIndex).Pos.Y - .Pos.Y) + Abs(UserList(OwnerIndex).Pos.X - .Pos.X) > 1 Then
-                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
-                                        Call NpcLanzaUnSpell(NpcIndex, OwnerIndex)
-                                    End If
-                                End If
-                                    
+                               
+                                Call NpcAttacksAndSpellUser(OwnerIndex, NpcIndex)
+                                
                                 If Npclist(NpcIndex).PathFinding = 1 Then
                                     Call GeneralPathFinder(NpcIndex, OwnerIndex)
                                     Exit Sub
@@ -1594,11 +1583,7 @@ On Error GoTo ErrHandler
                             If .flags.Muerto = 0 And .flags.invisible = 0 And .flags.Oculto = 0 And _
                                 .flags.AdminPerseguible And Not UserProtected Then
                                 
-                                If Npclist(NpcIndex).flags.LanzaSpells <> 0 And Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) > 1 Then
-                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
-                                        Call NpcLanzaUnSpell(NpcIndex, UserIndex)
-                                    End If
-                                End If
+                                Call NpcAttacksAndSpellUser(UserIndex, NpcIndex)
                                 
                                 If Npclist(NpcIndex).PathFinding = 1 Then
                                     Call GeneralPathFinder(NpcIndex, UserIndex)
@@ -1633,6 +1618,39 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IrUsuarioCercano de AI_NPC.bas")
 End Sub
 
+Public Function GetHeading(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Integer
+    Dim NpcX As Integer
+    Dim NpcY As Integer
+    Dim UserX As Integer
+    Dim UserY As Integer
+    
+    NpcX = Npclist(NpcIndex).Pos.X
+    NpcY = Npclist(NpcIndex).Pos.Y
+    UserX = UserList(UserIndex).Pos.X
+    UserY = UserList(UserIndex).Pos.Y
+    
+    If UserX < NpcX Then
+        GetHeading = eHeading.WEST
+        Exit Function
+    End If
+    
+    If UserX > NpcX Then
+        GetHeading = eHeading.EAST
+        Exit Function
+    End If
+    
+    If UserY > NpcY Then
+        GetHeading = eHeading.SOUTH
+        Exit Function
+    End If
+    
+    If UserY < NpcY Then
+        GetHeading = eHeading.NORTH
+        Exit Function
+    End If
+    
+    GetHeading = eHeading.EAST
+End Function
 ''
 ' Makes a Pet / Summoned Npc to Follow an enemy
 '
@@ -1744,8 +1762,9 @@ On Error GoTo ErrHandler
                             
                             If UserList(UI).flags.Muerto = 0 Then
                                  If .flags.LanzaSpells > 0 Then
-                                    If UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 And Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
-                                        Call NpcLanzaUnSpell(NpcIndex, UI)
+                                 
+                                    If UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then
+                                        Call NpcAttacksAndSpellUser(UI, NpcIndex)
                                     End If
                                  Else
                                     If Distancia(UserList(UI).Pos, Npclist(NpcIndex).Pos) <= 1 Then
@@ -1783,6 +1802,30 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SeguirAgresor de AI_NPC.bas")
+End Sub
+
+Private Sub NpcAttacksAndSpellUser(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+
+    With Npclist(NpcIndex)
+        If .Timers.Check(TimersIndex.Hit) Then
+            If .flags.LanzaSpells Then
+                Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                If .flags.AtacaDoble Then
+                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) <= 1 Then
+                        Call NpcAtacaUser(NpcIndex, UserIndex)
+                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, GetHeading(UserIndex, NpcIndex))
+                    End If
+                End If
+            Else
+                If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) <= 1 Then
+                    Call NpcAtacaUser(NpcIndex, UserIndex)
+                    Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, GetHeading(UserIndex, NpcIndex))
+                End If
+            End If
+        End If
+    End With
+    
+    
 End Sub
 
 Private Sub RestoreOldMovement(ByVal NpcIndex As Integer)
