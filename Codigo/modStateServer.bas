@@ -377,12 +377,12 @@ End Sub
 
 Public Sub TickUser(ByVal UserId As Integer, ByVal UserIndex As Integer, ByVal SpellNumber As Integer, ByVal OriginIndex As Integer)
 On Error GoTo ErrHandler:
-    
+    Dim IsDead As Boolean
     With Hechizos(SpellNumber)
         If UserList(UserIndex).ID <> UserId Then
             Exit Sub
         End If
-        
+        ' check if user is dead
         If UserList(UserIndex).Stats.MinHp <= 0 Then
             Call SendDamageOverTimeRemoveMessage(eTypeTarget.isUser, UserId, UserList(UserIndex).InstanceId)
             Exit Sub
@@ -392,7 +392,14 @@ On Error GoTo ErrHandler:
         ' Sound & fx
         Call modTriggers.SendSpellEffects(UserIndex, 0, .WAV, .FXgrh, .Loops, 0, 0)
         ' Cast and damage user.
-        Call CastSpellUser(UserIndex, SpellNumber, 0, 10, 15, False, OriginIndex)
+        Call CastSpellUser(UserIndex, SpellNumber, 0, 10, 15, IsDead, OriginIndex)
+        
+        ' check if trap's damage kills user
+        If IsDead Then
+            Call SendDamageOverTimeRemoveMessage(eTypeTarget.isUser, UserId, UserList(UserIndex).InstanceId)
+            Exit Sub
+        End If
+        
     End With
 
     Exit Sub
