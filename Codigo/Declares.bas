@@ -3179,6 +3179,9 @@ Public Type eTypeClassConfiguration
     StartingItemsQty As Integer
     StartingItems() As eTypeClassStartingItem
     
+    StartingSpellsQty As Integer
+    StartingSpells() As Integer
+    
     ClassMods As ModClase 'We should move the old class mods here
         
     MasteryGroupsQty As Integer

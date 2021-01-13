@@ -522,15 +522,6 @@ With UserList(UserIndex)
         
     .Stats.MaxMan = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaStarterMultiplier
     .Stats.MinMAN = .Stats.MaxMan
-
-    If UserClase = eClass.Mage Or UserClase = eClass.Cleric Or _
-       UserClase = eClass.Druid Or UserClase = eClass.Bard Or _
-       UserClase = eClass.Assasin Or UserClase = eClass.Paladin Then
-        
-        .Stats.UserHechizos(1) = 2
-    
-        If UserClase = eClass.Druid Then .Stats.UserHechizos(2) = 46
-    End If
     
     .Stats.MaxHit = Classes(.clase).ClassMods.BaseDamageStarterMax
     .Stats.MinHit = Classes(.clase).ClassMods.BaseDamageStarterMin
@@ -540,6 +531,11 @@ With UserList(UserIndex)
     .Stats.Exp = 0
     .Stats.ELU = TablaExperiencia(1)
     .Stats.ELV = 1
+    
+    '============ HECHIZOS ============
+    For I = 1 To Classes(.clase).StartingSpellsQty
+        .Stats.UserHechizos(I) = Classes(.clase).StartingSpells(I)
+    Next I
     
     '============ INVENTARIO ============
     For I = 1 To Classes(.clase).StartingItemsQty

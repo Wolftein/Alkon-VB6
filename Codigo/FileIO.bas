@@ -3532,17 +3532,27 @@ On Error GoTo Errhandler
         With Classes(Index)
             .Name = Leer.GetValue("CLASS" & Index, "Name")
             .Enabled = Val(Leer.GetValue("CLASS" & Index, "Enabled"))
-            .StartingItemsQty = Val(Leer.GetValue("CLASS" & Index, "StartingItems"))
             
-            ReDim Preserve .StartingItems(1 To .StartingItemsQty) As eTypeClassStartingItem
+            .StartingItemsQty = Val(Leer.GetValue("CLASS" & index, "StartingItems"))
+            .StartingSpellsQty = Val(Leer.GetValue("CLASS" & index, "StartingSpells"))
             
-            For J = 1 To .StartingItemsQty
-                StartingItem = Leer.GetValue("CLASS" & Index, "StartingItem" & J)
+            If .StartingItemsQty > 0 Then
+                ReDim Preserve .StartingItems(1 To .StartingItemsQty) As eTypeClassStartingItem
+                For J = 1 To .StartingItemsQty
+                    StartingItem = Leer.GetValue("CLASS" & index, "StartingItem" & J)
                 
-                .StartingItems(J).ItemNumber = CInt(Val(ReadField(1, StartingItem, 45)))
-                .StartingItems(J).Quantity = CInt(Val(ReadField(2, StartingItem, 45)))
-                .StartingItems(J).Equipped = CByte(Val(ReadField(3, StartingItem, 45)))
-            Next J
+                    .StartingItems(J).ItemNumber = CInt(Val(ReadField(1, StartingItem, 45)))
+                    .StartingItems(J).Quantity = CInt(Val(ReadField(2, StartingItem, 45)))
+                    .StartingItems(J).Equipped = CByte(Val(ReadField(3, StartingItem, 45)))
+                Next J
+            End If
+            
+            If .StartingSpellsQty > 0 Then
+                ReDim Preserve .StartingSpells(1 To .StartingSpellsQty) As Integer
+                For J = 1 To .StartingSpellsQty
+                    .StartingSpells(J) = CInt(Leer.GetValue("CLASS" & index, "StartingSpell" & J))
+                Next J
+            End If
             
             .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & Index, "DistanceDmgReduction"))
             .ClassMods.DistanceDamageReductionStart = CByte(Val(Leer.GetValue("CLASS" & Index, "DistanceDamageReductionStart")))
