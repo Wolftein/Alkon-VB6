@@ -494,7 +494,7 @@ With UserList(UserIndex)
     Next I
     
     ' Initial skills for each class.
-    .Stats.SkillPts = InitialSkillsByClass(.clase)
+    .Stats.SkillPts = Classes(.clase).ClassMods.SkillsStarter
     
     .Char.heading = eHeading.SOUTH
     

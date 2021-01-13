@@ -682,7 +682,7 @@ On Error GoTo ErrHandler
                 .Stats.Exp = .Stats.Exp - .Stats.ELU
                 
                             
-                Pts = Pts + FreeSkillsByClass(.clase)
+                Pts = Pts + Classes(.clase).ClassMods.SkillsPerLevel
                 
                 'Store it!
                 Call Statistics.UserLevelUp(UserIndex)

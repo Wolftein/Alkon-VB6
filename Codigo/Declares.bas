@@ -1465,6 +1465,9 @@ Public Type ModClase
     StaminaPerLevel As Integer
     StaminaStarter As Integer
     
+    SkillsPerLevel As Integer
+    SkillsStarter As Integer
+    
     BaseDamagePerLevelMin As Byte
     BaseDamagePerLevelMax As Byte
     BaseDamageStarterMin As Byte

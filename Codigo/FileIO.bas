@@ -3568,6 +3568,9 @@ On Error GoTo Errhandler
             
             .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaStarter")))
             .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaPerLevel")))
+			
+            .ClassMods.SkillsStarter = CInt(Val(Leer.GetValue("CLASS" & index, "SkillsStarter")))
+            .ClassMods.SkillsPerLevel = CInt(Val(Leer.GetValue("CLASS" & index, "SkillsPerLevel")))
             
             .ClassMods.BaseDamagePerLevelMin = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamagePerLevelMin")))
             .ClassMods.BaseDamagePerLevelMax = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamagePerLevelMax")))
