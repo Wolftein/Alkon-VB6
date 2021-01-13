@@ -19257,7 +19257,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If (.Stats.ELV <= GuildConfiguration.CreationLeaderRequiredLevel) Then
+        If (.Stats.ELV < GuildConfiguration.CreationLeaderRequiredLevel) Then
             Call WriteConsoleMsg(UserIndexLeader, "Necesitas ser nivel " & GuildConfiguration.CreationLeaderRequiredLevel & " para crear un Clan.", FONTTYPE_INFO, info)
             Exit Sub
         End If
