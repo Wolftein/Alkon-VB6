@@ -19585,11 +19585,19 @@ On Error GoTo ErrHandler
                         If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER Then
                             Exit Sub
                         End If
+                        
+                        If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_RIGHTHAND Then
+                            GuildList(GuildIndex).IdRightHand = 0
+                        End If
                     End If
                 Next I
                 Call modGuild_DB.AssignRoleFromDB(UserIndex, TargetUserId, RoleId)
                 
                 With GuildList(GuildIndex)
+                    If RoleId = ID_ROLE_RIGHTHAND Then
+                        .IdRightHand = TargetUserId
+                    End If
+                    
                     For I = 1 To UBound(.Members)
                         If .Members(I).IdUser = TargetUserId Then
                             .Members(I).IdRole = RoleId
@@ -19603,6 +19611,7 @@ On Error GoTo ErrHandler
                             Call WriteGuildMemberStatusChange(.OnlineMembers(I).MemberUserIndex, TargetUserId, eChangeMember.RoleChange, RoleId, 0)
                         End If
                         Call WriteGuildMembersList(.OnlineMembers(I).MemberUserIndex)
+                        Call WriteGuildInfo(.OnlineMembers(I).MemberUserIndex)
                     Next I
                     
                 End With

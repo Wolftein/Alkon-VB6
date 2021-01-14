@@ -663,6 +663,11 @@ On Error GoTo ErrHandler
     
     Flag = False
     Size = GuildList(GuildIndex).MemberCount - 1
+    
+    If GuildList(GuildIndex).IdRightHand = MemberRequestId Then
+        GuildList(GuildIndex).IdRightHand = 0
+    End If
+    
     For I = 1 To GuildList(GuildIndex).MemberCount
         If GuildList(GuildIndex).Members(I).IdUser = MemberRequestId Then
             Flag = True
@@ -694,6 +699,7 @@ On Error GoTo ErrHandler
         With GuildList(GuildIndex).OnlineMembers(I)
             If UserList(.MemberUserIndex).ID = .IdUser Then
                 Call WriteGuildMembersList(.MemberUserIndex)
+                Call WriteGuildInfo(.MemberUserIndex)
                 ' agregar el caso de expulsion a member status change
                 'Call WriteGuildMemberStatusChange(.MemberUserIndex, .MemberUserIndex, eChangeMember.OnlineChange, 0, 0)
                 Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha sido expulsado", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
