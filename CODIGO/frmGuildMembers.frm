@@ -78,6 +78,10 @@ Private Sub Form_Load()
 End Sub
 
 Public Sub InitializeUCs()
+    If ((Not UserGuild.Members) = -1) Then
+        Exit Sub
+    End If
+    
     LastControlPosition = 0
     
     ReDim CreatedControls(1 To UBound(UserGuild.Roles))

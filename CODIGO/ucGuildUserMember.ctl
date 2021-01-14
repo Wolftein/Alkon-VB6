@@ -31,7 +31,7 @@ Begin VB.UserControl ucGuildUserMember
       Left            =   120
       TabIndex        =   0
       Top             =   90
-      Width           =   5415
+      Width           =   3975
    End
    Begin VB.Image ImgRoleAssign 
       Height          =   450

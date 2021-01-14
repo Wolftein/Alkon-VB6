@@ -117,6 +117,7 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     Dim I As Integer
     Dim Messege As String, Title As String
     Dim ActionToSend As eMemberAction
+    Dim IsRightHand As Boolean
     
     KickedId = 0
     
@@ -133,6 +134,7 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     For I = 1 To UserGuild.MemberCount
         If UserGuild.Members(I).UserName = MemberName Then
             KickedId = UserGuild.Members(I).UserId
+            IsRightHand = UserGuild.Members(I).RoleId = ID_ROLE_RIGHTHAND
         End If
     Next I
     
@@ -182,10 +184,8 @@ Public Sub UpdateFormInfo()
         Call frmGuildBank.EnableButtons
     End If
     
-    If frmGuildMembers.Visible Then
-        frmGuildMembers.CleanUCs
-        frmGuildMembers.InitializeUCs
-    End If
+    frmGuildMembers.CleanUCs
+    frmGuildMembers.InitializeUCs
     
     
 End Sub

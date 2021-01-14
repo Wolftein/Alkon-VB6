@@ -108,7 +108,7 @@ Public Sub CreateMembersControls()
         DoEvents
     Next I
         
-    UserControl.Height = FirstElementPosition + ControlHeight
+     UserControl.Height = FirstElementPosition + (ControlHeight * UBound(Members))
     
     
 End Sub

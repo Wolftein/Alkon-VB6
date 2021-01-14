@@ -41,7 +41,18 @@ Public Sub LoadRoles(ByVal RoleId As Integer, ByVal TargetUser As Integer)
     OldRoleId = RoleId
     TargetUserId = TargetUser
     For I = 1 To UBound(UserGuild.Roles)
-        Call CboRoles.AddItem(UserGuild.Roles(I).RoleName)
+        If UserGuild.Roles(I).RoleId = RoleId Then
+            'siempre muestro el rol actual como opcion
+            Call CboRoles.AddItem(UserGuild.Roles(I).RoleName)
+        Else
+            If UserGuild.Roles(I).RoleId <> ID_ROLE_LEADER Then
+                If UserGuild.Roles(I).RoleId <> ID_ROLE_RIGHTHAND Or UserGuild.IdRightHand = 0 Then
+                    Call CboRoles.AddItem(UserGuild.Roles(I).RoleName)
+                End If
+            End If
+        End If
+       
+        
         If UserGuild.Roles(I).RoleId = RoleId Then
             CboRoles.text = UserGuild.Roles(I).RoleName
         End If
