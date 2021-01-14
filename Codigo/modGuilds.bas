@@ -636,8 +636,8 @@ On Error GoTo ErrHandler
 
     Call AddOnlineMember(TargetRequestIndex)
     
-    Call NotifyMemberConnection(TargetRequestIndex, True)
-                
+    Call NotifyMemberJoin(TargetRequestIndex)
+    
     Call RefreshCharStatus(TargetRequestIndex, False)
     
     With GuildList(GuildIndex)
@@ -851,4 +851,28 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
+End Sub
+Public Sub NotifyMemberJoin(ByVal UserIndex As Long)
+    Dim I As Integer, GuildIndex As Integer
+    Dim Message As String
+    
+    If UserList(UserIndex).Guild.IdGuild <= 0 Then Exit Sub
+    
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    For I = 1 To GuildLastMemberOnline(GuildIndex)
+        With GuildList(GuildIndex).OnlineMembers(I)
+                Message = UserList(UserIndex).Name & " se unio al clan."
+                Call WriteGuildMemberStatusChange(.MemberUserIndex, UserList(UserIndex).ID, eChangeMember.OnlineChange, 1, 0)
+            
+            If .MemberUserIndex <> UserIndex Then
+                Call WriteConsoleMsg(.MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            End If
+        End With
+    Next I
+    
+    Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifyMembers de modGuild_Functions.bas")
 End Sub
