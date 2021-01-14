@@ -15,7 +15,7 @@ Begin VB.Form frmGuildMain
    StartUpPosition =   1  'CenterOwner
    Begin VB.PictureBox PboContainer 
       Appearance      =   0  'Flat
-      BackColor       =   &H00004080&
+      BackColor       =   &H00292929&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000008&
       Height          =   4938
@@ -253,6 +253,7 @@ Private Sub Form_Unload(Cancel As Integer)
     Unload frmGuildUpgrades
     Unload frmGuildRoleAssign
     Unload frmGuildMemberAdd
+    Unload frmGuildRolesPermissions
     
 End Sub
 

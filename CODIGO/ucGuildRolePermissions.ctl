@@ -74,13 +74,13 @@ Private Sub UserControl_Click()
 End Sub
 
 Private Sub Edit()
-    frmGuildRolesPermissions.Visible = True
+    Call frmGuildMain.LoadForm(frmGuildRolesPermissions, "Permisos")
     
-   Call frmGuildRolesPermissions.CleanData
+    Call frmGuildRolesPermissions.CleanData
    
-   Call frmGuildRolesPermissions.SetRoleData(LblRoleName.Caption, RoleId, CanEdit, PermissionsQty)
+    Call frmGuildRolesPermissions.SetRoleData(LblRoleName.Caption, RoleId, CanEdit, PermissionsQty)
    
-   For J = 1 To PermissionsQty
-        Call frmGuildRolesPermissions.CheckPermission(Permissions(J), J)
-   Next
+    For J = 1 To PermissionsQty
+         Call frmGuildRolesPermissions.CheckPermission(Permissions(J), J)
+    Next
 End Sub

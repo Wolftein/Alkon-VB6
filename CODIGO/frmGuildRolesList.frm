@@ -2,24 +2,25 @@ VERSION 5.00
 Begin VB.Form frmGuildRolesList 
    BorderStyle     =   0  'None
    Caption         =   "Form1"
-   ClientHeight    =   1845
+   ClientHeight    =   5115
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   7335
+   ClientWidth     =   8145
    LinkTopic       =   "Form1"
-   ScaleHeight     =   1845
-   ScaleWidth      =   7335
+   ScaleHeight     =   876.869
+   ScaleMode       =   0  'User
+   ScaleWidth      =   602.963
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
    Begin VB.PictureBox PboRoles 
       BackColor       =   &H00292929&
       BorderStyle     =   0  'None
-      Height          =   1815
-      Left            =   0
-      ScaleHeight     =   1815
+      Height          =   4935
+      Left            =   120
+      ScaleHeight     =   4935
       ScaleWidth      =   4995
       TabIndex        =   3
-      Top             =   0
+      Top             =   120
       Width           =   5000
    End
    Begin VB.PictureBox PboRolesContainer 
@@ -33,7 +34,7 @@ Begin VB.Form frmGuildRolesList
       Width           =   5000
    End
    Begin VB.VScrollBar VScroll 
-      Height          =   1815
+      Height          =   5055
       Left            =   5100
       Max             =   100
       TabIndex        =   1
@@ -58,10 +59,11 @@ Private Const ControlNamePattern As String = "roleItem_"
 Dim CreatedControls() As String
 
 Private Sub BtnNewRole_Click()
-    frmGuildRolesPermissions.Visible = True
-    Call frmGuildRolesPermissions.CleanData
     
-    Call frmGuildRolesPermissions.SetRoleData("Nuevo rol", 0, True, 0)
+    Call frmGuildMain.LoadForm(frmGuildRolesPermissions, "Permisos de Roles")
+    
+    Call frmGuildRolesPermissions.CleanData
+
 End Sub
 
 Private Sub Form_Load()
@@ -86,7 +88,7 @@ Private Function ShowRole(ByRef Role As tGuildRole, ByVal Position As Long, ByVa
         .Visible = True
         
         SetParent .hwnd, PboRoles.hwnd
-        .Move 300, Position, .Width, .Height
+        .Move 20, Position, .Width, .Height
         
         Call MemberListCtl.ShowRole(Role.RoleId, Role.RoleName, Role.PermissionsQty, Role.IsDeleteable)
         
@@ -128,7 +130,7 @@ End Sub
 Public Sub DrawRoles()
     Dim I As Integer
     Dim LastControlPosition As Long
-    LastControlPosition = 0
+    LastControlPosition = 20
     
     ReDim CreatedControls(1 To UBound(UserGuild.Roles)) As String
     

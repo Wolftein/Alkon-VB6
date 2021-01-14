@@ -1176,5 +1176,7 @@ Public MD5 As clsMD5
 
 Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
+Public Declare Function IsNullArray Lib "oleaut32.dll" Alias "SafeArrayGetDim" (ByRef saArray() As Any) As Long
+
 Public GameMetadata As tGameMetadata
 Public PlayerData As tPlayerData

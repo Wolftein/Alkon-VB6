@@ -41,13 +41,7 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Private Sub Form_Load()
-    
-    Call frmGuildRolesPermissions.Show
-    
-    SetParent frmGuildRolesPermissions.hwnd, pboRolesPermissions.hwnd
-    frmGuildRolesPermissions.Move 0, 0, pboRolesPermissions.ScaleWidth, pboRolesPermissions.ScaleHeight
-    frmGuildRolesPermissions.Visible = False
-    
+
     Call frmGuildRolesList.Show
     
     SetParent frmGuildRolesList.hwnd, pboRolesList.hwnd
@@ -58,6 +52,5 @@ End Sub
 
 
 Private Sub Form_Unload(Cancel As Integer)
-    Unload frmGuildRolesPermissions
     Unload frmGuildRolesList
 End Sub

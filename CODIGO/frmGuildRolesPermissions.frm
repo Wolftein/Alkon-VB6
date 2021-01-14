@@ -1,221 +1,110 @@
 VERSION 5.00
 Begin VB.Form frmGuildRolesPermissions 
+   BackColor       =   &H00292929&
    BorderStyle     =   0  'None
    Caption         =   "Form1"
-   ClientHeight    =   3405
+   ClientHeight    =   5115
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   7200
+   ClientWidth     =   8145
    LinkTopic       =   "Form1"
-   ScaleHeight     =   3405
-   ScaleWidth      =   7200
+   ScaleHeight     =   316.29
+   ScaleMode       =   0  'User
+   ScaleWidth      =   543
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
    Begin VB.TextBox txtRoleName 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
+      BackColor       =   &H00292929&
+      BeginProperty Font 
+         Name            =   "Verdana"
+         Size            =   9.75
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
       Height          =   375
-      Left            =   5880
-      TabIndex        =   18
-      Text            =   "Text1"
-      Top             =   120
-      Width           =   1095
-   End
-   Begin VB.CommandButton BtnGuardar 
-      Caption         =   "Guardar"
-      Height          =   495
-      Left            =   2880
-      TabIndex        =   17
-      Top             =   2760
-      Width           =   1215
-   End
-   Begin VB.CheckBox CboPermissionMemberKick 
-      Caption         =   "Expulsar"
-      Height          =   315
-      Left            =   4080
-      TabIndex        =   16
-      Top             =   2280
-      Width           =   1215
-   End
-   Begin VB.CheckBox CboPermissionMemberAccept 
-      Caption         =   "Aceptar/rechazar solicitudes"
-      Height          =   315
-      Left            =   4080
-      TabIndex        =   15
-      Top             =   1920
-      Width           =   1695
-   End
-   Begin VB.CheckBox CboPermissionWithdrawGold 
-      Caption         =   "Retirar"
-      Height          =   315
-      Left            =   2160
-      TabIndex        =   13
-      Top             =   2280
-      Width           =   1215
-   End
-   Begin VB.CheckBox CboPermissionDepositGold 
-      Caption         =   "Depositar"
-      Height          =   315
-      Left            =   2160
-      TabIndex        =   12
-      Top             =   1920
-      Width           =   1215
-   End
-   Begin VB.CheckBox CboPermissionWithdrawItem 
-      Caption         =   "Retirar"
-      Height          =   315
-      Left            =   120
-      TabIndex        =   10
-      Top             =   2280
-      Width           =   1215
-   End
-   Begin VB.CheckBox CboPermissionDepositItem 
-      Caption         =   "Depositar"
-      Height          =   315
-      Left            =   120
-      TabIndex        =   9
-      Top             =   1920
-      Width           =   1215
-   End
-   Begin VB.CheckBox CboPermissionDeleteRole 
-      Caption         =   "Eliminar"
-      Height          =   315
-      Left            =   4080
-      TabIndex        =   7
-      Top             =   1080
-      Width           =   1335
-   End
-   Begin VB.CheckBox CboPermissionModifyRole 
-      Caption         =   "Crear y modificar"
-      Height          =   200
-      Left            =   4080
-      TabIndex        =   6
-      Top             =   720
-      Width           =   1575
-   End
-   Begin VB.CheckBox CboPermissionOtherRoles 
-      Caption         =   "Otros roles"
-      Height          =   315
-      Left            =   2160
-      TabIndex        =   5
-      Top             =   1080
-      Width           =   1215
-   End
-   Begin VB.CheckBox CboPermissionRightHand 
-      Caption         =   "Mano derecha"
-      Height          =   435
-      Left            =   2160
-      TabIndex        =   4
-      Top             =   600
-      Width           =   1335
-   End
-   Begin VB.CheckBox CboPermissionChangeDesc 
-      Caption         =   "Modificar descripción"
-      Height          =   435
-      Left            =   120
-      TabIndex        =   3
-      Top             =   600
-      Width           =   1335
-   End
-   Begin VB.Label Label6 
-      Caption         =   "MIEMBROS"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   255
-      Left            =   4080
-      TabIndex        =   14
-      Top             =   1560
-      Width           =   1695
-   End
-   Begin VB.Label Label5 
-      Caption         =   "BÓVEDA (ORO)"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   255
-      Left            =   2160
-      TabIndex        =   11
-      Top             =   1560
-      Width           =   1695
-   End
-   Begin VB.Label Label4 
-      Caption         =   "BÓVEDA (ITEMS)"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   255
-      Left            =   120
-      TabIndex        =   8
-      Top             =   1560
-      Width           =   1695
-   End
-   Begin VB.Label Label3 
-      Caption         =   "ROLES"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   255
-      Left            =   4080
-      TabIndex        =   2
-      Top             =   240
-      Width           =   1215
-   End
-   Begin VB.Label Label2 
-      Caption         =   "ASIGNAR ROL"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   255
-      Left            =   2160
-      TabIndex        =   1
-      Top             =   240
-      Width           =   1335
-   End
-   Begin VB.Label Label1 
-      Caption         =   "CLAN"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   255
-      Left            =   240
+      Left            =   1920
       TabIndex        =   0
-      Top             =   240
-      Width           =   735
+      Text            =   "Nombre del Rol"
+      Top             =   360
+      Width           =   4575
+   End
+   Begin VB.Image imgButtonSave 
+      Height          =   525
+      Left            =   3480
+      Top             =   4200
+      Width           =   1230
+   End
+   Begin VB.Image imgCheckMemberKick 
+      Height          =   210
+      Left            =   5595
+      Top             =   3428
+      Width           =   210
+   End
+   Begin VB.Image imgCheckMemberInvite 
+      Height          =   210
+      Left            =   5595
+      Top             =   3089
+      Width           =   210
+   End
+   Begin VB.Image imgCheckBankGoldWithdrawn 
+      Height          =   210
+      Left            =   3330
+      Top             =   3428
+      Width           =   210
+   End
+   Begin VB.Image imgCheckBankGoldDeposit 
+      Height          =   210
+      Left            =   3330
+      Top             =   3089
+      Width           =   210
+   End
+   Begin VB.Image imgCheckBankItemWithdrawn 
+      Height          =   210
+      Left            =   1140
+      Top             =   3428
+      Width           =   210
+   End
+   Begin VB.Image imgCheckBankItemDeposit 
+      Height          =   210
+      Left            =   1140
+      Top             =   3089
+      Width           =   210
+   End
+   Begin VB.Image imgCheckRoleEdit 
+      Height          =   210
+      Left            =   5595
+      Top             =   2130
+      Width           =   210
+   End
+   Begin VB.Image imgCheckRoleCreateDelete 
+      Height          =   210
+      Left            =   5595
+      Top             =   1800
+      Width           =   210
+   End
+   Begin VB.Image imgAssignRoleOthers 
+      Height          =   210
+      Left            =   3345
+      Top             =   2130
+      Width           =   210
+   End
+   Begin VB.Image imgAssignRoleRightHand 
+      Height          =   210
+      Left            =   3345
+      Top             =   1800
+      Width           =   210
+   End
+   Begin VB.Image imgCheckEditDesc 
+      Height          =   210
+      Left            =   1095
+      Top             =   1800
+      Width           =   210
    End
 End
 Attribute VB_Name = "frmGuildRolesPermissions"
@@ -223,53 +112,127 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Option Explicit
+
+Private cButtonCheckEditDesc As clsGraphicalButton
+Private cButtonAssignRoleRightHand As clsGraphicalButton
+Private cButtonAssignRoleOthers As clsGraphicalButton
+Private cButtonRoleCreateDelete As clsGraphicalButton
+Private cButtonRoleEdit As clsGraphicalButton
+Private cButtonBankItemDeposit As clsGraphicalButton
+Private cButtonBankItemWithdrawn As clsGraphicalButton
+Private cButtonBankGoldDeposit As clsGraphicalButton
+Private cButtonBankGoldWithdrawn As clsGraphicalButton
+Private cButtonMemberInvite As clsGraphicalButton
+Private cButtonMemberKick As clsGraphicalButton
+
+Private picCheckBox As Picture
+Private picCheckBoxDisabled As Picture
+
+Private cButtonSave As clsGraphicalButton
+
+Public LastButtonPressed As clsGraphicalButton
+
+
 Dim QtyPermission As Integer
 Dim OldPermissions() As String
+Dim NewPermissions() As String
 Dim OldRoleName As String
 Dim RoleId As Integer
+
+Private CanEditRole As Boolean
+
+Public Sub LoadControls()
+    Set cButtonCheckEditDesc = New clsGraphicalButton
+    Set cButtonAssignRoleRightHand = New clsGraphicalButton
+    Set cButtonAssignRoleOthers = New clsGraphicalButton
+    Set cButtonRoleCreateDelete = New clsGraphicalButton
+    Set cButtonRoleEdit = New clsGraphicalButton
+    Set cButtonBankItemDeposit = New clsGraphicalButton
+    Set cButtonBankItemWithdrawn = New clsGraphicalButton
+    Set cButtonBankGoldDeposit = New clsGraphicalButton
+    Set cButtonBankGoldWithdrawn = New clsGraphicalButton
+    Set cButtonMemberInvite = New clsGraphicalButton
+    Set cButtonMemberKick = New clsGraphicalButton
+    
+    Set cButtonSave = New clsGraphicalButton
+    
+    Set LastButtonPressed = New clsGraphicalButton
+    
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    Me.Picture = LoadPicture(GrhPath & "VentanaGuildRolePermission.jpg")
+    Set picCheckBox = LoadPicture(GrhPath & "BotonGuildCheckbox.jpg")
+    Set picCheckBoxDisabled = LoadPicture(GrhPath & "BotonGuildCheckbox_Disabled.jpg")
+  
+    Call cButtonSave.Initialize(imgButtonSave, GrhPath & "BotonGuildRolePermissionGuardar.jpg", _
+                               GrhPath & "BotonGuildRolePermissionGuardar.jpg", _
+                               GrhPath & "BotonGuildRolePermissionGuardar.jpg", Me, _
+                               GrhPath & "BotonGuildRolePermissionGuardar_Disabled.jpg")
+
+End Sub
 
 Public Sub CleanData()
     QtyPermission = 0
     RoleId = 0
-    CboPermissionChangeDesc = vbUnchecked
-    CboPermissionRightHand = vbUnchecked
-    CboPermissionOtherRoles = vbUnchecked
-    CboPermissionModifyRole = vbUnchecked
-    CboPermissionDeleteRole = vbUnchecked
-    CboPermissionDepositItem = vbUnchecked
-    CboPermissionWithdrawItem = vbUnchecked
-    CboPermissionDepositGold = vbUnchecked
-    CboPermissionWithdrawGold = vbUnchecked
-    CboPermissionMemberAccept = vbUnchecked
-    CboPermissionMemberKick = vbUnchecked
+    Erase OldPermissions
+    Erase NewPermissions
+    QtyPermission = 0
+    CanEditRole = True
+    txtRoleName.Enabled = True
+    txtRoleName.text = "Nuevo Rol"
+    
+    Call CleanButtonToggle(imgCheckEditDesc)
+    Call CleanButtonToggle(imgAssignRoleRightHand)
+    
+    Call CleanButtonToggle(imgAssignRoleRightHand)
+    Call CleanButtonToggle(imgAssignRoleOthers)
+    Call CleanButtonToggle(imgCheckRoleCreateDelete)
+    Call CleanButtonToggle(imgCheckRoleEdit)
+    Call CleanButtonToggle(imgCheckBankItemDeposit)
+    Call CleanButtonToggle(imgCheckBankItemWithdrawn)
+    Call CleanButtonToggle(imgCheckBankGoldDeposit)
+    Call CleanButtonToggle(imgCheckBankGoldWithdrawn)
+    Call CleanButtonToggle(imgCheckMemberInvite)
+    Call CleanButtonToggle(imgCheckMemberKick)
+
 End Sub
 
 
 Public Sub CheckPermission(ByVal Permission As String, ByVal Index As Integer)
     OldPermissions(Index) = Permission
+    Dim PicToUse As Picture
+
+    If CanEditRole Then
+        Set PicToUse = picCheckBox
+    Else
+        Set PicToUse = picCheckBoxDisabled
+    End If
+    
     Select Case Permission
         Case GP_EDIT_GUILD_DESC
-            CboPermissionChangeDesc = vbChecked
+            Call TogglePermission(imgCheckEditDesc, PicToUse)
         Case GP_RIGHT_HAND_ASSIGN
-            CboPermissionRightHand = vbChecked
+            Call TogglePermission(imgAssignRoleRightHand, PicToUse)
         Case GP_ROLE_ASSIGN
-            CboPermissionOtherRoles = vbChecked
+            Call TogglePermission(imgAssignRoleOthers, PicToUse)
         Case GP_ROLE_CREATE
-            CboPermissionModifyRole = vbChecked
+            Call TogglePermission(imgCheckRoleCreateDelete, PicToUse)
         Case GP_ROLE_DELETE
-            CboPermissionDeleteRole = vbChecked
+            Call TogglePermission(imgCheckRoleEdit, PicToUse)
         Case GP_BANK_DEPOSIT_ITEM
-            CboPermissionDepositItem = vbChecked
+            Call TogglePermission(imgCheckBankItemDeposit, PicToUse)
         Case GP_BANK_WITHDRAW_ITEM
-            CboPermissionWithdrawItem = vbChecked
+            Call TogglePermission(imgCheckBankItemWithdrawn, PicToUse)
         Case GP_BANK_DEPOSIT_GOLD
-            CboPermissionDepositGold = vbChecked
+            Call TogglePermission(imgCheckBankGoldDeposit, PicToUse)
         Case GP_BANK_WITHDRAW_GOLD
-            CboPermissionWithdrawGold = vbChecked
+            Call TogglePermission(imgCheckBankGoldWithdrawn, PicToUse)
         Case GP_MEMBER_ACCEPT
-            CboPermissionMemberAccept = vbChecked
+            Call TogglePermission(imgCheckMemberInvite, PicToUse)
         Case GP_MEMBER_KICK
-            CboPermissionMemberKick = vbChecked
+            Call TogglePermission(imgCheckMemberKick, PicToUse)
     End Select
 End Sub
 
@@ -277,107 +240,68 @@ Public Sub SetRoleData(ByVal RoleName As String, ByVal Id As Integer, ByVal CanE
     txtRoleName.text = RoleName
     OldRoleName = RoleName
     RoleId = Id
+    
+    CanEditRole = CanEdit
+    
     If Id <> 0 And PermissionsCount > 0 Then
         'its an update
-        
         ReDim OldPermissions(1 To PermissionsCount)
     End If
        
-    BtnGuardar.Enabled = CanEdit
     txtRoleName.Enabled = CanEdit
-    CboPermissionChangeDesc.Enabled = CanEdit
-    CboPermissionRightHand.Enabled = CanEdit
-    CboPermissionOtherRoles.Enabled = CanEdit
-    CboPermissionModifyRole.Enabled = CanEdit
-    CboPermissionDeleteRole.Enabled = CanEdit
-    CboPermissionDepositItem.Enabled = CanEdit
-    CboPermissionWithdrawItem.Enabled = CanEdit
-    CboPermissionDepositGold.Enabled = CanEdit
-    CboPermissionWithdrawGold.Enabled = CanEdit
-    CboPermissionMemberAccept.Enabled = CanEdit
-    CboPermissionMemberKick.Enabled = CanEdit
+        
+    imgCheckEditDesc.Picture = Nothing
+    imgAssignRoleRightHand.Picture = Nothing
+    imgAssignRoleOthers.Picture = Nothing
+    imgCheckRoleCreateDelete.Picture = Nothing
+    imgCheckRoleEdit.Picture = Nothing
+    imgCheckBankItemDeposit.Picture = Nothing
+    imgCheckBankItemWithdrawn.Picture = Nothing
+    imgCheckBankGoldDeposit.Picture = Nothing
+    imgCheckBankGoldWithdrawn.Picture = Nothing
+    imgCheckMemberInvite.Picture = Nothing
+    imgCheckMemberKick.Picture = Nothing
 End Sub
 
-Private Sub BtnGuardar_Click()
-    If QtyPermission = 0 Then
-        MsgBox ("Seleccione al menos un permiso para el rol.")
+
+Private Sub imgButtonSave_Click()
+    Dim RoleName As String
+    
+    ' If there's not permission to edit the role then we exit
+    If Not CanEditRole Then
+        Call frmGuildMain.LoadForm(frmGuildRolesList, "Guild Roles")
         Exit Sub
     End If
     
-    If txtRoleName.text = "" Or txtRoleName.text = " " Then
+    RoleName = Trim(txtRoleName.text)
+    
+    If RoleName = vbNullString Then
         MsgBox ("Seleccione un nombre para el rol.")
         Exit Sub
     End If
     
-    Dim Permissions() As String
-    ReDim Permissions(1 To QtyPermission)
+    Dim NewPermissions() As String
         
     Dim I As Integer
     Dim J As Integer
     Dim PermissionsChanged As Boolean
     Dim PermissionExists As Boolean
+
+    Call AddPermissionIfChecked(NewPermissions, imgCheckEditDesc, GP_EDIT_GUILD_DESC)
+    Call AddPermissionIfChecked(NewPermissions, imgAssignRoleRightHand, GP_RIGHT_HAND_ASSIGN)
     
-    I = 1
-    
-    If CboPermissionChangeDesc = vbChecked Then
-        Permissions(I) = GP_EDIT_GUILD_DESC
-        I = I + 1
-    End If
-    
-    If CboPermissionRightHand = vbChecked Then
-        Permissions(I) = GP_RIGHT_HAND_ASSIGN
-        I = I + 1
-    End If
-    
-    If CboPermissionOtherRoles = vbChecked Then
-        Permissions(I) = GP_ROLE_ASSIGN
-        I = I + 1
-    End If
-    
-        
-    If CboPermissionModifyRole = vbChecked Then
-        Permissions(I) = GP_ROLE_CREATE
-        I = I + 1
-    End If
-    
-    If CboPermissionDeleteRole = vbChecked Then
-        Permissions(I) = GP_ROLE_DELETE
-        I = I + 1
-    End If
-    
-    If CboPermissionDepositItem = vbChecked Then
-        Permissions(I) = GP_BANK_DEPOSIT_ITEM
-        I = I + 1
-    End If
-    
-    If CboPermissionWithdrawItem = vbChecked Then
-        Permissions(I) = GP_BANK_WITHDRAW_ITEM
-        I = I + 1
-    End If
-    
-    If CboPermissionDepositGold = vbChecked Then
-        Permissions(I) = GP_BANK_DEPOSIT_GOLD
-        I = I + 1
-    End If
-    
-    If CboPermissionWithdrawGold = vbChecked Then
-        Permissions(I) = GP_BANK_WITHDRAW_GOLD
-        I = I + 1
-    End If
-    
-    If CboPermissionMemberAccept = vbChecked Then
-        Permissions(I) = GP_MEMBER_ACCEPT
-        I = I + 1
-    End If
-    
-    If CboPermissionMemberKick = vbChecked Then
-        Permissions(I) = GP_MEMBER_KICK
-        I = I + 1
-    End If
-    
+    Call AddPermissionIfChecked(NewPermissions, imgAssignRoleRightHand, GP_RIGHT_HAND_ASSIGN)
+    Call AddPermissionIfChecked(NewPermissions, imgAssignRoleOthers, GP_ROLE_ASSIGN)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckRoleCreateDelete, GP_ROLE_CREATE)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckRoleEdit, GP_ROLE_DELETE)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckBankItemDeposit, GP_BANK_DEPOSIT_ITEM)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckBankItemWithdrawn, GP_BANK_WITHDRAW_ITEM)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckBankGoldDeposit, GP_BANK_DEPOSIT_GOLD)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckBankGoldWithdrawn, GP_BANK_WITHDRAW_ITEM)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckMemberInvite, GP_MEMBER_ACCEPT)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckMemberKick, GP_MEMBER_KICK)
     
     PermissionsChanged = False
-    
     
     'check if data has changed
     If RoleId <> 0 Then
@@ -390,12 +314,18 @@ Private Sub BtnGuardar_Click()
         'check if permissions changed
         If Not PermissionsChanged Then
             'before everything, check if there is more or less permissions
-            If UBound(Permissions) = UBound(OldPermissions) Then
+            Dim PermissionCount As Integer
+            Dim OldPermissionCount As Integer
+            If IsNullArray(NewPermissions) <> 0 Then PermissionCount = UBound(NewPermissions)
+            If IsNullArray(OldPermissions) <> 0 Then OldPermissionCount = UBound(OldPermissions)
+            
+            
+            If PermissionCount = OldPermissionCount Then
                 'check any permission
-                For I = 1 To UBound(Permissions)
+                For I = 1 To PermissionCount
                     PermissionExists = False
-                    For J = 1 To UBound(OldPermissions)
-                        If Permissions(I) = OldPermissions(J) Then
+                    For J = 1 To OldPermissionCount
+                        If NewPermissions(I) = OldPermissions(J) Then
                             PermissionExists = True
                         End If
                     Next J
@@ -415,61 +345,133 @@ Private Sub BtnGuardar_Click()
     End If
     
     If PermissionsChanged Then
-        Call Me.Hide
-        Call WriteGuildRole_Create(eRoleAction.Create, RoleId, txtRoleName.text, Permissions)
+        Call WriteGuildRole_Create(eRoleAction.Create, RoleId, RoleName, NewPermissions)
     End If
     
+    Call frmGuildMain.LoadForm(frmGuildRolesList, "Guild Roles")
     
 End Sub
 
-Private Sub CheckPermissionsCount(ByVal Cbo As CheckBox)
-    If Cbo = vbChecked Then
+Private Sub CheckPermissionsCount(ByRef Cbo As clsGraphicalButton)
+    If Cbo.IsEnabled() Then
         QtyPermission = QtyPermission + 1
     ElseIf QtyPermission > 0 Then
         QtyPermission = QtyPermission - 1
     End If
 End Sub
 
-Private Sub CboPermissionChangeDesc_Click()
-    Call CheckPermissionsCount(CboPermissionChangeDesc)
+
+Private Sub Form_Load()
+    
+    Call LoadControls
 End Sub
 
-Private Sub CboPermissionDeleteRole_Click()
-    Call CheckPermissionsCount(CboPermissionDeleteRole)
+Private Sub imgCheckBankGoldDeposit_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgCheckBankGoldDeposit, picCheckBox)
 End Sub
 
-Private Sub CboPermissionDepositGold_Click()
-    Call CheckPermissionsCount(CboPermissionDepositGold)
+Private Sub imgCheckBankGoldWithdrawn_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgCheckBankGoldWithdrawn, picCheckBox)
 End Sub
 
-Private Sub CboPermissionDepositItem_Click()
-    Call CheckPermissionsCount(CboPermissionDepositItem)
+Private Sub imgCheckBankItemDeposit_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgCheckBankItemDeposit, picCheckBox)
 End Sub
 
-Private Sub CboPermissionMemberAccept_Click()
-    Call CheckPermissionsCount(CboPermissionMemberAccept)
+Private Sub imgCheckBankItemWithdrawn_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgCheckBankItemWithdrawn, picCheckBox)
 End Sub
 
-Private Sub CboPermissionMemberKick_Click()
-    Call CheckPermissionsCount(CboPermissionMemberKick)
+Private Sub imgCheckEditDesc_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgCheckEditDesc, picCheckBox)
 End Sub
 
-Private Sub CboPermissionModifyRole_Click()
-    Call CheckPermissionsCount(CboPermissionModifyRole)
+Private Sub imgAssignRoleRightHand_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgAssignRoleRightHand, picCheckBox)
 End Sub
 
-Private Sub CboPermissionOtherRoles_Click()
-    Call CheckPermissionsCount(CboPermissionOtherRoles)
+Private Sub imgCheckRoleEdit_Click()
+    If Not CanEditRole Then Exit Sub
+   
+     Call TogglePermission(imgCheckRoleEdit, picCheckBox)
 End Sub
 
-Private Sub CboPermissionRightHand_Click()
-    Call CheckPermissionsCount(CboPermissionRightHand)
+Private Sub imgAssignRoleOthers_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgAssignRoleOthers, picCheckBox)
 End Sub
 
-Private Sub CboPermissionWithdrawGold_Click()
-    Call CheckPermissionsCount(CboPermissionWithdrawGold)
+Private Sub imgCheckMemberInvite_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgCheckMemberInvite, picCheckBox)
 End Sub
 
-Private Sub CboPermissionWithdrawItem_Click()
-    Call CheckPermissionsCount(CboPermissionWithdrawItem)
+Private Sub imgCheckMemberKick_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgCheckMemberKick, picCheckBox)
 End Sub
+
+Private Sub AddPermissionIfChecked(ByRef Permissions() As String, ByRef Image As Image, ByVal Key As String)
+    Dim CurrentElementAt As Integer
+    
+    If IsNullArray(Permissions) <> 0 Then CurrentElementAt = UBound(Permissions)
+    
+    
+    
+    If IsCheckToggled(Image) Then
+        CurrentElementAt = CurrentElementAt + 1
+    
+        ReDim Preserve Permissions(1 To CurrentElementAt)
+        Permissions(CurrentElementAt) = Key
+    End If
+End Sub
+
+Private Sub imgCheckRoleCreateDelete_Click()
+    If Not CanEditRole Then Exit Sub
+    
+    Call TogglePermission(imgCheckRoleCreateDelete, picCheckBox)
+End Sub
+
+Private Sub CleanButtonToggle(ByRef Image As Image)
+    Image.Tag = ""
+    Image.Picture = Nothing
+End Sub
+
+Private Sub TogglePermission(ByRef Image As Image, ByRef ImageToUse As Picture)
+    Dim Enabled As Boolean
+
+    Enabled = IsCheckToggled(Image)
+    
+    If Enabled Then
+        Image.Tag = "0"
+        Image.Picture = Nothing
+    Else
+        Image.Tag = "1"
+        Image.Picture = ImageToUse
+    End If
+    
+    Debug.Print Image.Name & ": " & CStr(IsCheckToggled(Image))
+    
+End Sub
+
+Private Function IsCheckToggled(ByRef Image As Image) As Boolean
+    
+    IsCheckToggled = CBool(IIf(Image.Tag = "" Or Image.Tag = "0", False, True))
+
+End Function
+
