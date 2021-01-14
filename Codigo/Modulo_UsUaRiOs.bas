@@ -1117,7 +1117,7 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(sendIndex, "Hogar: " & ListaCiudades(.Hogar), FontTypeNames.FONTTYPE_INFO)
         
         If .Stats.ELV = ConstantesBalance.MaxLvl Then
-            Call WriteConsoleMsg(sendIndex, "Puntos de maestrï¿½a: " & .Stats.MasteryPoints, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Puntos de maestría: " & .Stats.MasteryPoints, FontTypeNames.FONTTYPE_INFO)
         End If
         
     End With
