@@ -16,6 +16,26 @@ Begin VB.Form frmGuildInformation
    ScaleWidth      =   543
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
+   Begin VB.Label LblAlignament 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "LblAlignament"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   13.5
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   495
+      Left            =   4200
+      TabIndex        =   3
+      Top             =   4560
+      Width           =   4695
+   End
    Begin VB.Label lblMemberCount 
       BackStyle       =   0  'Transparent
       Caption         =   "0"
@@ -107,7 +127,7 @@ Private Sub FillControlInfo()
     lblGuildLeader.Caption = GetGuildLeaderName()
     lblMemberCount.Caption = UserGuild.MemberCount
     lblContribution.Caption = UserGuild.ContributionAvailable
-
+    LblAlignament.Caption = GetNameOfAlignment(UserGuild.Alignment)
 End Sub
 
 Private Function GetGuildLeaderName() As String

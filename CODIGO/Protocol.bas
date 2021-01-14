@@ -1582,6 +1582,10 @@ Private Sub HandleBankInit()
 End Sub
 
 Private Sub HandleShowGuildCreate()
+    Dim Faccion As eGuildAlignment
+    
+    Faccion = Reader.ReadInt8()
+    Call frmGuildCreateStep1.SetAlignment(Faccion)
     frmGuildCreateStep1.Show , frmMain
 End Sub
 
@@ -13444,7 +13448,7 @@ Private Sub HandleGuildInfo()
 
     Dim IdGuild As Integer
     Dim IdCurrentQuest As Integer
-    Dim Alignament As Byte
+    Dim Alignment As Byte
     Dim Status As Byte
     Dim MemberCount As Byte
     Dim Name As String
@@ -13461,7 +13465,7 @@ Private Sub HandleGuildInfo()
     IdGuild = Reader.ReadInt32
     Name = Reader.ReadString16
     Description = Reader.ReadString16
-    Alignament = Reader.ReadInt8
+    Alignment = Reader.ReadInt8
     CreationTime = Reader.ReadString16
     Status = Reader.ReadInt8
     IdLeader = Reader.ReadInt32
@@ -13477,6 +13481,7 @@ Private Sub HandleGuildInfo()
     With UserGuild
         .Name = Name
         .IdGuild = IdGuild
+        .Alignment = Alignment
         .Description = Description
         .CreationTime = CreationTime
         .Status = Status

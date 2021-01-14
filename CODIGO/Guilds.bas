@@ -58,8 +58,15 @@ Public Type tGuildBank
     CanUse As Boolean
 End Type
 
+Public Enum eGuildAlignment
+    IsNeutral = 1
+    IsReal
+    IsEvil
+End Enum
+
 Public Type tGuildInfo
     Name                    As String
+    Alignment               As eGuildAlignment
     IdLeader                As Long
     IdRightHand             As Long
     MemberCount             As Integer
@@ -222,3 +229,16 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ResetGuildInfo de Guilds.bas")
 End Sub
+
+Public Function GetNameOfAlignment(ByVal Align As eGuildAlignment)
+    
+    Select Case Align
+        Case IsNeutral
+            GetNameOfAlignment = "Neutral"
+        Case IsReal
+            GetNameOfAlignment = "Real"
+        Case IsEvil
+            GetNameOfAlignment = "Del Caos"
+    End Select
+    Exit Function
+End Function

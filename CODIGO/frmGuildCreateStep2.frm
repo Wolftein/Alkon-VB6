@@ -74,13 +74,20 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Private Sub BtnNext_Click()
+    Dim Resu As Integer
+
     If TxtNombreClan.text = "" Then
         MsgBox ("¡Ingrese un nombre para el clan!")
     Else
         GuildCreation.Name = TxtNombreClan.text
+        Resu = MsgBox("Vas a crear el clan " & GuildCreation.Name & " de alineacion " & GetNameOfAlignment(GuildCreation.Alignment) & ".", vbYesNo, "Creacion de Clan")
+        
+        If Resu = vbYes Then
+            Call WriteGuildCreate(TxtNombreClan.text)
+        End If
+        
         Unload frmGuildCreateStep1
         Unload frmGuildCreateStep2
-        Call WriteGuildCreate(TxtNombreClan.text)
     End If
 End Sub
 
@@ -92,5 +99,4 @@ End Sub
 Private Sub Form_Load()
     TxtNombreClan.text = GuildCreation.Name
 End Sub
-
 
