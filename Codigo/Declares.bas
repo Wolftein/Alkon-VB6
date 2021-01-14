@@ -3276,8 +3276,8 @@ Public Type GuildMembersOnline
 End Type
 
 Public Enum eGuildAlignment
-    IsReal = 1
-    IsNeutral
+    IsNeutral = 1
+    IsReal
     IsEvil
 End Enum
 
