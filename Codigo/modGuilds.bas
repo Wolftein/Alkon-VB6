@@ -185,7 +185,6 @@ On Error GoTo ErrHandler
     GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     With GuildList(GuildIndex)
-        'GuildIndex = GuildIndexOf(UserList(UserIndex).IdGuild)
         QtyOnlineMember = GuildLastMemberOnline(GuildIndex) + 1
         ReDim Preserve .OnlineMembers(1 To QtyOnlineMember) As GuildMembersOnline
         UserId = UserList(UserIndex).ID
@@ -867,6 +866,8 @@ Public Sub NotifyMemberJoin(ByVal UserIndex As Long)
             
             If .MemberUserIndex <> UserIndex Then
                 Call WriteConsoleMsg(.MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Else
+                Call WriteConsoleMsg(.MemberUserIndex, "Te has unido al clan " & GuildList(GuildIndex).Name, FontTypeNames.FONTTYPE_INFO, eMessageType.info)
             End If
         End With
     Next I
