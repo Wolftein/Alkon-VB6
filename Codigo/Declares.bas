@@ -3275,6 +3275,11 @@ Public Type GuildMembersOnline
     IdRole As Long
 End Type
 
+Public Enum eGuildAlignment
+    IsReal = 1
+    IsNeutral
+    IsEvil
+End Enum
 
 Public Type GuildType
     'guild info

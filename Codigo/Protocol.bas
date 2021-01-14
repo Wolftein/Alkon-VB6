@@ -14408,8 +14408,18 @@ Public Sub WriteAddForumMsg(ByVal UserIndex As Integer, ByVal ForumType As eForu
 End Sub
 
 Public Sub WriteShowGuildCreate(ByVal UserIndex As Integer)
-
+    Dim Faccion As eGuildAlignment
+    
+    If UserList(UserIndex).Faccion.ArmadaReal = 1 Then
+        Faccion = IsReal
+    ElseIf UserList(UserIndex).Faccion.FuerzasCaos = 1 Then
+        Faccion = IsEvil
+    Else
+        Faccion = IsNeutral
+    End If
+    
     Call Writer.WriteInt8(ServerPacketID.ShowGuildCreate)
+    Call Writer.WriteInt8(Faccion)
     Call SendData(ToUser, UserIndex, vbNullString)
     
 End Sub
@@ -19247,6 +19257,7 @@ On Error GoTo ErrHandler
     Dim GuildName As String
     Dim CreatedGuildIndex As Integer
     Dim QtyGoldOfMember As Long
+    Dim Alignment As eGuildAlignment
     
     GuildName = Reader.ReadString16()
     
@@ -19282,8 +19293,15 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
+        If UserList(UserIndexLeader).Faccion.ArmadaReal = 1 Then
+            Alignment = IsReal
+        ElseIf UserList(UserIndexLeader).Faccion.FuerzasCaos = 1 Then
+            Alignment = IsEvil
+        Else
+            Alignment = IsNeutral
+        End If
         'TODO: implement alignment
-        CreatedGuildIndex = CreateGuildFromDB(GuildName, .ID, 1)
+        CreatedGuildIndex = CreateGuildFromDB(GuildName, .ID, Alignment)
         
         If CreatedGuildIndex <> -1 Then
             .Guild.IdGuild = GuildList(CreatedGuildIndex).IdGuild

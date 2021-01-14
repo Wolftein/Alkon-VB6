@@ -103,6 +103,7 @@ On Error GoTo ErrHandler
         If Not Rs.EOF Then
             'guild info
             .Name = CStr(Rs.Fields("NAME"))
+            .Alignment = CInt(Rs.Fields("ALIGNMENT"))
             .IdLeader = CLng(Rs.Fields("ID_LEADER"))
             .IdRightHand = CLng(IIf(IsNull(Rs.Fields("ID_RIGHTHAND")), 0, Rs.Fields("ID_RIGHTHAND")))
             .MemberCount = CInt(Rs.Fields("MEMBER_COUNT"))
