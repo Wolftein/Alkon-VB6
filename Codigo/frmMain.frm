@@ -915,6 +915,7 @@ On Error GoTo hayerror
                         If .flags.AdminInvisible <> 1 Then
                             If .flags.invisible = 1 Then Call EfectoInvisibilidad(iUserIndex)
                             If .flags.Oculto = 1 Then Call DoPermanecerOculto(iUserIndex)
+                            If .flags.Inmunidad > 0 Then Call EfectoInmunidad(iUserIndex)
                         End If
                         
                         If .flags.Mimetizado <> 0 Then Call EfectoMimetismo(iUserIndex)

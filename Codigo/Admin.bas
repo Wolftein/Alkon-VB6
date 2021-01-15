@@ -79,6 +79,7 @@ Public IntervaloPuedeSerAtacado As Long
 Public IntervaloAtacable As Long
 Public IntervaloOwnedNpc As Long
 Public IntervaloOcultar As Long
+Public IntervaloInmunidad As Long
 
 'BALANCE
 

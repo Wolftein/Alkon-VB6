@@ -3,14 +3,14 @@ Begin VB.Form FrmInterv
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Intervalos"
-   ClientHeight    =   5445
+   ClientHeight    =   6375
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   7650
    Icon            =   "FrmInterv.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
-   ScaleHeight     =   5445
+   ScaleHeight     =   6375
    ScaleWidth      =   7650
    StartUpPosition =   2  'CenterScreen
    Begin VB.CommandButton cmdReloadIntervals 
@@ -29,7 +29,7 @@ Begin VB.Form FrmInterv
       Left            =   4680
       Style           =   1  'Graphical
       TabIndex        =   35
-      Top             =   4920
+      Top             =   6000
       Width           =   2895
    End
    Begin VB.Frame Frame11 
@@ -47,7 +47,7 @@ Begin VB.Form FrmInterv
       Height          =   2055
       Left            =   2880
       TabIndex        =   48
-      Top             =   2760
+      Top             =   3840
       Width           =   1695
       Begin VB.Frame Frame4 
          BackColor       =   &H00FFC0C0&
@@ -157,7 +157,7 @@ Begin VB.Form FrmInterv
       Height          =   2055
       Left            =   4680
       TabIndex        =   38
-      Top             =   2760
+      Top             =   3840
       Width           =   2865
       Begin VB.Frame Frame7 
          BackColor       =   &H00FFC0C0&
@@ -338,7 +338,7 @@ Begin VB.Form FrmInterv
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      Height          =   2655
+      Height          =   3735
       Left            =   120
       TabIndex        =   2
       Top             =   0
@@ -355,11 +355,28 @@ Begin VB.Form FrmInterv
             Italic          =   0   'False
             Strikethrough   =   0   'False
          EndProperty
-         Height          =   2310
+         Height          =   3390
          Left            =   90
          TabIndex        =   23
          Top             =   210
          Width           =   1410
+         Begin VB.TextBox txtIntervaloInmunidad 
+            BackColor       =   &H00C0FFFF&
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   300
+            Left            =   240
+            TabIndex        =   56
+            Top             =   2520
+            Width           =   915
+         End
          Begin VB.TextBox txtIntervaloOcultar 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
@@ -413,6 +430,25 @@ Begin VB.Form FrmInterv
             Text            =   "0"
             Top             =   1200
             Width           =   930
+         End
+         Begin VB.Label lblInmunidad 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Inmunidad"
+            BeginProperty Font 
+               Name            =   "Arial"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   240
+            TabIndex        =   57
+            Top             =   2280
+            Width           =   630
          End
          Begin VB.Label Label21 
             AutoSize        =   -1  'True
@@ -856,7 +892,7 @@ Begin VB.Form FrmInterv
       Height          =   2055
       Left            =   120
       TabIndex        =   1
-      Top             =   2760
+      Top             =   3840
       Width           =   2655
       Begin VB.Frame Frame10 
          BackColor       =   &H00FFC0C0&
@@ -1042,7 +1078,7 @@ Begin VB.Form FrmInterv
       Left            =   120
       Style           =   1  'Graphical
       TabIndex        =   0
-      Top             =   4920
+      Top             =   6000
       Width           =   1695
    End
 End
@@ -1080,8 +1116,6 @@ Attribute VB_Exposed = False
 'Pablo Ignacio Márquez
 
 Option Explicit
-
-
 
 Private Sub cmdReloadIntervals_Click()
     Call LoadIntervals

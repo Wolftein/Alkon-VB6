@@ -2124,6 +2124,8 @@ On Error GoTo ErrHandler
         Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
         
         If OldMap <> Map Then
+            .flags.Inmunidad = 1
+            .Counters.Inmunidad = IntervaloInmunidad
             Call WriteChangeMap(UserIndex, Map, MapInfo(.Pos.Map).MapVersion)
 
             If .flags.Privilegios And PlayerType.User Then 'El chequeo de invi/ocultar solo afecta a Usuarios (C4b3z0n)
@@ -2203,9 +2205,8 @@ On Error GoTo ErrHandler
         
         ' Step on trigger?
         Call CheckTriggerActivation(UserIndex, 0, Map, X, Y, False)
-        
+ 
         'Force a flush, so user index is in there before it's destroyed for teleporting
-        
         
         'Seguis invisible al pasar de mapa, excepto si es mapa de desafio
         If (.flags.invisible = 1 Or .flags.Oculto = 1) And (Not .flags.AdminInvisible = 1) Then

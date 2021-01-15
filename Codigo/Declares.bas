@@ -1720,6 +1720,7 @@ Public Type UserFlags
     Inmovilizado As Byte
     Estupidez As Byte
     Ceguera As Byte
+    Inmunidad As Byte
     invisible As Byte
     Maldicion As Byte
     Bendicion As Byte
@@ -1856,6 +1857,7 @@ Public Type UserCounters
     Putrefaccion As Integer
     Petrificado As Integer
     
+    Inmunidad As Integer
     Invisibilidad As Integer
     TiempoOculto As Integer
     

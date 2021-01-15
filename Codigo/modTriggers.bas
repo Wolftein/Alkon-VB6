@@ -42,6 +42,9 @@ On Error GoTo ErrHandler
         ' Doesn't affect dead users
         If UserList(UserIndex).flags.Muerto = 1 Then Exit Sub
         
+        ' It does not affect immune users
+        If UserList(UserIndex).flags.Inmunidad = 1 Then Exit Sub
+        
         ' Doesn't affect Admins
         If EsGm(UserIndex) Then Exit Sub
     End If

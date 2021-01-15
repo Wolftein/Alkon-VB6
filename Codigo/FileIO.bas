@@ -1607,6 +1607,9 @@ On Error GoTo Errhandler
     IntervaloOcultar = Val(Leer.GetValue("INTERVALS", "IntervaloOcultar"))
     FrmInterv.txtIntervaloOcultar.Text = IntervaloOcultar
     
+    IntervaloInmunidad = Val(Leer.GetValue("INTERVALS", "IntervaloInmunidad"))
+    FrmInterv.txtIntervaloInmunidad.Text = IntervaloInmunidad
+    
     '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
     
     IntervaloPuedeSerAtacado = 5000 ' Cargar desde balance.dat

@@ -1863,6 +1863,28 @@ Errhandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoMimetismo de General.bas")
 End Sub
 
+Public Sub EfectoInmunidad(ByVal UserIndex As Integer)
+
+    With UserList(UserIndex)
+
+        If .Counters.Inmunidad > 0 Then
+            .Counters.Inmunidad = .Counters.Inmunidad - 1
+            Exit Sub
+
+        End If
+        
+        .Counters.Inmunidad = 0
+        .flags.Inmunidad = 0
+        
+        ' Step on trigger?
+        Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, False)
+        
+        'Call WriteConsoleMsg(UserIndex, "Has Perdido la proteccion a las trampas.", FontTypeNames.FONTTYPE_INFO)
+
+    End With
+
+End Sub
+
 Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
