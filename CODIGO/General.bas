@@ -2024,6 +2024,7 @@ On Error GoTo ErrHandler
     frmMain.IsPlaying = PlayLoop.plNone
     
     Call ResetGuildInfo
+    Call GuildTempInviClear
     
     ' Reset flags
     pausa = False

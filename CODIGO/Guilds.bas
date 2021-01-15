@@ -110,6 +110,14 @@ Public Enum eMemberAction
     LeaveGuild
 End Enum
 
+Public Type tGuildTempInvitacion
+    UserNameRequest     As String
+    UserIndexRequest    As Integer
+    GuildName           As String
+    GuildId         As Long
+End Type
+
+Private TempInvitation As tGuildTempInvitacion
 
 Public Sub KickGuildMember(ByVal MemberName As String)
     Dim Resp As Byte
@@ -242,3 +250,41 @@ Public Function GetNameOfAlignment(ByVal Align As eGuildAlignment)
     End Select
     Exit Function
 End Function
+
+Public Sub GuildTempInviSave(ByVal UserNameRequest As String, ByVal UserIndexRequest As Integer, _
+                                ByVal GuildName As String, ByVal GuildId As Long)
+    With TempInvitation
+        .UserNameRequest = UserNameRequest
+        .UserIndexRequest = UserIndexRequest
+        .GuildName = GuildName
+        .GuildId = GuildId
+    End With
+End Sub
+
+Public Sub GuildPendingInvitation()
+    
+    'TODO : sacar este msjbox  y agregar notificacion
+    Reply = MsgBox(TempInvitation.UserNameRequest & " te ha enviado una invitación para unirte al clan " & TempInvitation.GuildName, vbYesNo, "Invitacion de Clan")
+    
+    If Reply = vbYes Then
+        Call WriteGuildMember(TempInvitation.GuildId, TempInvitation.UserIndexRequest, eMemberAction.AcceptInvitation, , True)
+    Else
+        Call WriteGuildMember(TempInvitation.GuildId, TempInvitation.UserIndexRequest, eMemberAction.AcceptInvitation, , False)
+    End If
+End Sub
+
+Public Sub GuildTempInviClear()
+    TempInvitation.GuildId = 0
+    TempInvitation.GuildName = ""
+    TempInvitation.UserIndexRequest = 0
+    TempInvitation.UserNameRequest = ""
+End Sub
+
+
+Public Function InvitationEmpty() As Boolean
+
+    
+    InvitationEmpty = (TempInvitation.GuildId = 0) And (TempInvitation.UserIndexRequest = 0) And _
+                            (TempInvitation.GuildName = "") And (TempInvitation.UserNameRequest = "")
+End Function
+

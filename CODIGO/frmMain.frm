@@ -1949,10 +1949,17 @@ End Sub
 
 Private Sub imgClanes_Click()
 On Error GoTo ErrHandler
+
+    If Not Guilds.InvitationEmpty Then
+        Call Guilds.GuildPendingInvitation
+        Call Guilds.GuildTempInviClear
+        Exit Sub
+    End If
     If UserGuild.IdGuild = 0 Then
         Call ShowConsoleMsg("No pertences a ningún clan.", 100, 100, 100, False, False)
         Exit Sub
     End If
+    
     Call frmGuildMain.LoadForm(frmGuildInformation, "")
     Call frmGuildMain.ShowPartial
   Exit Sub
