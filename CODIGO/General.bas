@@ -1147,7 +1147,7 @@ Sub Main()
     
     Set MD5 = New clsMD5
 
-    fMD5HushYo = MD5.GetMD5File(App.path & "\" & App.EXEName & ".exe")
+    fMD5HushYo = MD5.GetMD5File(App.Path & "\" & App.EXEName & ".exe")
 
     Call MD5.MD5Reset
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
@@ -1181,7 +1181,8 @@ End Sub
 Public Sub StartGame()
     ' Load constants, classes, flags, graphics.
 'On Error GoTo ErrHandler
-  
+    Dim WasStillDrawing As Boolean
+    
     LoadInitialConfig
 
 #If Testeo <> 1 Then
@@ -1226,7 +1227,7 @@ Public Sub StartGame()
         
         DoEvents
 
-        Call wGL_Graphic.Commit
+        WasStillDrawing = wGL_Graphic.Commit
         
         Call CheckKeys
 
@@ -1236,7 +1237,7 @@ Public Sub StartGame()
             FramesPerSecCounter = FPS
             lFrameTimer = GetTickCount
             Mod_TileEngine.FPS = 0
-        Else
+        ElseIf Not WasStillDrawing Then
            Mod_TileEngine.FPS = Mod_TileEngine.FPS + 1
         End If
 #If EnableSecurity Then
@@ -1317,7 +1318,7 @@ On Error GoTo ErrHandler
     
     Call modNetwork.Initialise
 #If EnableSecurity Then
-    call Security.StartSecurity
+    Call Security.StartSecurity
 #End If
 
     '#######
