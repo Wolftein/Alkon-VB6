@@ -13549,14 +13549,14 @@ End Sub
 
 Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
-                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal isDead As Boolean)
+                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CharacterChange" message to the given user's outgoing data buffer
 '***************************************************
 
-    Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(body, head, heading, CharIndex, Weapon, shield, FX, FXLoops, helmet, isSailing, isDead))
+    Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(body, head, heading, CharIndex, Weapon, shield, FX, FXLoops, helmet, isSailing, IsDead))
 
 End Sub
 
@@ -15768,7 +15768,7 @@ End Function
 
 Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
-                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal isDead As Boolean) As String
+                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -15788,7 +15788,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt16(FX)
         Call Writer.WriteInt16(FXLoops)
         Call Writer.WriteBool(isSailing)
-        Call Writer.WriteBool(isDead)
+        Call Writer.WriteBool(IsDead)
 
   Exit Function
   
@@ -19343,9 +19343,15 @@ On Error GoTo ErrHandler
     Dim GuildID As Long
     Dim I As Integer
     Dim UserIdTarget As Integer
+    Dim Accepted As Boolean
     
     MemberAction = Reader.ReadInt8()
-    
+    UserIndexMember = Reader.ReadInt8()
+    GuildID = Reader.ReadInt16()
+    If MemberAction = 3 Then
+        UserName = Reader.ReadString16()
+    End If
+    Accepted = Reader.ReadBool()
     
     With UserList(UserIndex)
         
@@ -19353,12 +19359,18 @@ On Error GoTo ErrHandler
             
             Case eMemberAction.AcceptInvitation
                 
-                UserIndexMember = Reader.ReadInt8()
-                GuildID = Reader.ReadInt16()
                 GuildIndex = GuildIndexOf(GuildID)
                 
-                Call GuildMemberAdd(GuildIndex, UserIndexMember, UserIndex, GuildList(GuildIndex).Roles(UBound(GuildList(GuildIndex).Roles())).IdRole)
-            
+                If Accepted Then
+                    Call GuildMemberAdd(GuildIndex, UserIndexMember, UserIndex, GuildList(GuildIndex).Roles(UBound(GuildList(GuildIndex).Roles())).IdRole)
+                Else
+                    For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
+                        If GuildList(GuildIndex).OnlineMembers(I).IdUser = UserList(UserIndexMember).ID Then
+                            Call WriteConsoleMsg(UserIndexMember, GuildList(GuildIndex).Name & " ha rechazado unirse al clan ", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+                        End If
+                    Next I
+                End If
+                
             Case eMemberAction.KickMember
                 
                 If Not HasPermission(UserIndex, EGuildPermission.MEMBER_KICK) Then
@@ -19366,8 +19378,6 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                 UserIdTarget = Reader.ReadInt8() ' in this case it is an id, because it may not be connected
-                 GuildID = Reader.ReadInt16()
                  GuildIndex = GuildIndexOf(GuildID)
                  
                  For I = 1 To GuildList(GuildIndex).MemberCount
@@ -19379,7 +19389,7 @@ On Error GoTo ErrHandler
                     End If
                  Next I
                  
-                 Call GuildMemberKick(GuildIndex, UserIdTarget)
+                 Call GuildMemberKick(GuildIndex, UserIndexMember)
                         
             Case eMemberAction.SendInvitation
                 
@@ -19387,10 +19397,6 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
                     Exit Sub
                 End If
-                
-                UserIndexMember = Reader.ReadInt8()
-                GuildID = Reader.ReadInt16()
-                UserName = Reader.ReadString16()
                 
                 GuildIndex = GuildIndexOf(GuildID)
                 UserIndexInvited = NameIndex(UserName)
@@ -19405,8 +19411,6 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "El usuario no se encuentra online.", FONTTYPE_INFO, info)
                 End If
             Case eMemberAction.LeaveGuild
-                UserIndexMember = Reader.ReadInt8() ' in this case it is an id, because it may not be connected
-                GuildID = Reader.ReadInt16()
                 GuildIndex = GuildIndexOf(GuildID)
                  
                 If UserList(UserIndex).Guild.RoleId = ID_ROLE_LEADER Then
