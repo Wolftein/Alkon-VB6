@@ -19415,6 +19415,7 @@ On Error GoTo ErrHandler
                 If UserIndexInvited > 0 Then
                     If UserList(UserIndexInvited).Guild.IdGuild = 0 Then
                         Call WriteGuildInvitation(UserIndex, GuildIndex, UserIndexInvited)
+                        Call WriteConsoleMsg(UserIndexInvited, "El usuario " & UserList(UserIndex).Name & " te invitó al clan " & GuildList(GuildIndex).Name & ". Presiona el boton Clanes para aceptar esta invitación.", FONTTYPE_INFO, info)
                     Else
                         Call WriteConsoleMsg(UserIndex, "El usuario ya se encuentra en un Clan.", FONTTYPE_INFO, info)
                     End If
