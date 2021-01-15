@@ -205,7 +205,6 @@ Public UserEstupido As Boolean
 Public UserCompletedQuests() As Integer
 
 Public NoRes As Boolean 'no cambiar la resolucion
-Public GraphicsFile As String 'Que graficos.ind usamos
 
 Public RainBufferIndex As Long
 Public FogataBufferIndex As Long
@@ -674,7 +673,7 @@ Type Inventory
     MaxHit As Integer
     MinHit As Integer
     MaxAmount As Long
-    canUse As Boolean
+    CanUse As Boolean
 End Type
 
 Type NpCinV
@@ -688,7 +687,7 @@ Type NpCinV
     MinDef As Integer
     MaxHit As Integer
     MinHit As Integer
-    canUse As Boolean
+    CanUse As Boolean
     C1 As String
     C2 As String
     C3 As String

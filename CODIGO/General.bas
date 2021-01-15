@@ -1635,7 +1635,6 @@ Error:
     End If
 End Sub
 
-
 Private Sub LoadClientSetup()
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -1647,12 +1646,6 @@ On Error GoTo ErrHandler
     Dim fHandle As Integer
           
     NoRes = Not GameConfig.Graphics.bUseFullScreen
-    
-    If InStr(1, GameConfig.Graphics.GraphicsIndToUse, "Graficos") Then
-        GraphicsFile = GameConfig.Graphics.GraphicsIndToUse
-    Else
-        GraphicsFile = "Graficos3.ind"
-    End If
     
     Set DialogosClanes = New clsGuildDlg
     DialogosClanes.Activo = Not GameConfig.Guilds.bShowDialogsInConsole

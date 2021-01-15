@@ -1056,7 +1056,7 @@ On Error GoTo ErrorHandler
     'Open files
     handle = FreeFile()
     
-    Open IniPath & GraphicsFile For Binary Access Read As handle
+    Open IniPath & "Graficos.ind" For Binary Access Read As handle
     Seek #1, 1
     
     'Get file version
