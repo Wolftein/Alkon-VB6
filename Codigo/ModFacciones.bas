@@ -234,15 +234,8 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
-    If .clase <> eClass.Worker Then
-        If .Faccion.CriminalesMatados < 15 Then
-            Call WriteChatOverHead(UserIndex, "Para unirte a nuestras fuerzas debes matar al menos 15 criminales, sólo has matado " & .Faccion.CriminalesMatados & ".", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
-            Exit Sub
-        End If
-    End If
-    
-    If .Stats.ELV < 25 Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡Para unirte a nuestras fuerzas debes ser al menos de nivel 25!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+    If .Stats.ELV < 20 Then
+        Call WriteChatOverHead(UserIndex, "¡¡¡Para unirte a nuestras fuerzas debes ser al menos nivel 20!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
      
@@ -727,15 +720,8 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
-    If .clase <> eClass.Worker Then
-        If .Faccion.CiudadanosMatados < 35 Then
-            Call WriteChatOverHead(UserIndex, "Para unirte a nuestras fuerzas debes matar al menos 35 ciudadanos, sólo has matado " & .Faccion.CiudadanosMatados & ".", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
-            Exit Sub
-        End If
-    End If
-    
-    If .Stats.ELV < 25 Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡Para unirte a nuestras fuerzas debes ser al menos nivel 25!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+    If .Stats.ELV < 20 Then
+        Call WriteChatOverHead(UserIndex, "¡¡¡Para unirte a nuestras fuerzas debes ser al menos nivel 20!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
