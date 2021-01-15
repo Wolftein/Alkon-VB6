@@ -13342,7 +13342,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildCreation de Protocol.bas")
 End Sub
 
-Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal UserIndexMember As Integer, ByVal Action As Integer, Optional ByVal NamePlayer As String)
+Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal UserIndexMember As Integer, ByVal Action As Integer, Optional ByVal NamePlayer As String, Optional ByVal Accepted As Boolean)
 On Error GoTo ErrHandler
     
     'Member Action: Accept/Reject Invitation = 1   Kick Member = 2  send invitation =3
@@ -13355,6 +13355,7 @@ On Error GoTo ErrHandler
     If Action = 3 Then
         Call Writer.WriteString16(NamePlayer)
     End If
+    Call Writer.WriteBool(Accepted)
     
     Call modNetwork.Send(False)
     
@@ -13640,7 +13641,9 @@ Private Sub HandleGuildSendInvitation()
     Reply = MsgBox(UserNameRequest & " te ha enviado una invitación para unirte al clan " & GuildName, vbYesNo, "Invitacion de Clan")
     
     If Reply = vbYes Then
-        Call WriteGuildMember(GuildId, UserIndexRequest, eMemberAction.AcceptInvitation)
+        Call WriteGuildMember(GuildId, UserIndexRequest, eMemberAction.AcceptInvitation, , True)
+    Else
+        Call WriteGuildMember(GuildId, UserIndexRequest, eMemberAction.AcceptInvitation, , False)
     End If
 End Sub
 
