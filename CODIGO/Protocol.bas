@@ -13391,17 +13391,22 @@ Public Sub WriteGuildRole_Create(ByVal RoleAction As Integer, ByVal RoleId As In
 On Error GoTo ErrHandler
 
     ' Role: Assign = 1  Create = 2  Delete = 3
-    Dim I As Integer
+    Dim I As Integer, QtyPermissions As Integer
+    
+    If ((Not Permissions) = -1) Then
+        QtyPermissions = 0
+    Else
+        QtyPermissions = UBound(Permissions)
+    End If
     
     Call Writer.WriteInt8(ClientPacketID.GuildRole)
 
     Call Writer.WriteInt8(RoleAction)
     Call Writer.WriteInt8(RoleId)
-    
     Call Writer.WriteString8(RoleName)
+    Call Writer.WriteInt8(QtyPermissions)
     
-    Call Writer.WriteInt8(UBound(Permissions))
-    For I = 1 To UBound(Permissions)
+    For I = 1 To QtyPermissions
         Call Writer.WriteString8(Permissions(I))
     Next I
     

@@ -91,7 +91,14 @@ Private MemberListCtl As Control
 
 Private Sub Form_Load()
 
+    Dim AddRolePermission As Boolean
+    
+    AddRolePermission = HasPermission(GP_ROLE_CREATE)
+       
     Call LoadControls
+    
+    ImgNewRole.Enabled = AddRolePermission
+    cButtonNewRole.EnableButton (AddRolePermission)
     
     Call DrawRoles
     Me.Width = 8000
@@ -145,7 +152,8 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Private Sub ImgNewRole_Click()
-        
+    If Not cButtonNewRole.IsEnabled Then Exit Sub
+    
     Call frmGuildMain.LoadForm(frmGuildRolesPermissions, "Permisos de Roles")
     
     Call frmGuildRolesPermissions.CleanData

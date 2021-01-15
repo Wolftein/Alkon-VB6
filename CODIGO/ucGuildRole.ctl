@@ -78,7 +78,7 @@ Public Sub CreateMembersControls()
     Dim LastControlPosition As Long
     Dim HasEditPermission As Integer
     LastControlPosition = 0
-    KickMemberPermission = HasPermission("MEMBER_KICK")
+    KickMemberPermission = HasPermission(GP_MEMBER_KICK)
     
     If MemberCount = 0 Then
         ControlHeight = CreateEmptyControl()

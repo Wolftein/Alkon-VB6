@@ -70,7 +70,7 @@ Private Sub Form_Load()
     Dim LastControlPosition As Long
     Dim AddMemberPermission As Boolean
     
-    AddMemberPermission = HasPermission("MEMBER_ACCEPT")
+    AddMemberPermission = HasPermission(GP_MEMBER_ACCEPT)
         
     Call LoadControls
     ImgInvite.Enabled = AddMemberPermission
