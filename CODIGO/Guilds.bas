@@ -175,7 +175,7 @@ Public Sub UpdateFormInfo()
         Call frmGuildMain.DisableOptions
     End If
     
-    If frmGuildEditRoles.Visible Then
+    If frmGuildEditRoles.Visible Or frmGuildRolesList.Visible Then
         Call frmGuildRolesList.CleanUCs
         Call frmGuildRolesList.DrawRoles
     End If
