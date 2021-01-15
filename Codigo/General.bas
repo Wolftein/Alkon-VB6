@@ -2098,7 +2098,7 @@ On Error GoTo Errhandler
            MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
         
         
-        Dim massta As Integer
+        Dim AddStamina As Integer
         If .Stats.MinSta < .Stats.MaxSta Then
             If .Counters.STACounter < Intervalo Then
                 .Counters.STACounter = .Counters.STACounter + 1
@@ -2116,14 +2116,14 @@ On Error GoTo Errhandler
                     CampfireObj = MapData(.RestObjectCoords.Map, .RestObjectCoords.X, .RestObjectCoords.Y).ObjInfo.ObjIndex
                     
                     If ObjData(CampfireObj).OBJType = otFogata Then
-                        massta = RandomNumber(1, Porcentaje(.Stats.MaxSta, ObjData(CampfireObj).MaxStaRecoveryPerc))
+                        AddStamina = RandomNumber(1, Porcentaje(.Stats.MaxSta, ObjData(CampfireObj).MaxStaRecoveryPerc))
                     End If
                     
                 Else
-                    massta = RandomNumber(1, Porcentaje(.Stats.MaxSta, 2))
+                    AddStamina = RandomNumber(0, Porcentaje(.Stats.MaxSta, 4))
                 End If
                 
-                .Stats.MinSta = .Stats.MinSta + massta
+                .Stats.MinSta = .Stats.MinSta + AddStamina
                 If .Stats.MinSta > .Stats.MaxSta Then
                     .Stats.MinSta = .Stats.MaxSta
                 End If
