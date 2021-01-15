@@ -19635,14 +19635,17 @@ On Error GoTo ErrHandler
                 RoleName = Reader.ReadString8
                 QtyPermission = Reader.ReadInt8
                 
-                ReDim Permissions(1 To QtyPermission) As String
-                 For I = 1 To QtyPermission
-                    Permissions(I) = Reader.ReadString8
-                    PermissionStr = PermissionStr & Permissions(I)
-                    If I <> QtyPermission Then
-                        PermissionStr = PermissionStr & ","
-                    End If
-                Next I
+                If QtyPermission > 0 Then
+                
+                    ReDim Permissions(1 To QtyPermission) As String
+                    For I = 1 To QtyPermission
+                        Permissions(I) = Reader.ReadString8
+                        PermissionStr = PermissionStr & Permissions(I)
+                        If I <> QtyPermission Then
+                            PermissionStr = PermissionStr & ","
+                        End If
+                    Next I
+                End If
                 
                 If HasPermission(UserIndex, ROLE_CREATE) Then
                     GuildIndex = .Guild.GuildIndex
