@@ -1,53 +1,76 @@
 VERSION 5.00
 Begin VB.Form frmGuildRolesList 
+   BackColor       =   &H00292929&
    BorderStyle     =   0  'None
    Caption         =   "Form1"
-   ClientHeight    =   5115
+   ClientHeight    =   6090
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   8145
+   ClientWidth     =   8385
    LinkTopic       =   "Form1"
-   ScaleHeight     =   876.869
+   ScaleHeight     =   1044.014
    ScaleMode       =   0  'User
-   ScaleWidth      =   602.963
+   ScaleWidth      =   620.73
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
    Begin VB.PictureBox PboRoles 
       BackColor       =   &H00292929&
       BorderStyle     =   0  'None
       Height          =   4935
-      Left            =   120
+      Left            =   12968
       ScaleHeight     =   4935
-      ScaleWidth      =   4995
-      TabIndex        =   3
-      Top             =   120
-      Width           =   5000
+      ScaleWidth      =   6075
+      TabIndex        =   2
+      Top             =   240
+      Width           =   6079
    End
    Begin VB.PictureBox PboRolesContainer 
+      BackColor       =   &H00292929&
       BorderStyle     =   0  'None
-      Height          =   1815
-      Left            =   0
-      ScaleHeight     =   1815
+      Height          =   4455
+      Left            =   480
+      ScaleHeight     =   4455
       ScaleWidth      =   4995
-      TabIndex        =   2
-      Top             =   0
+      TabIndex        =   1
+      Top             =   875
       Width           =   5000
    End
    Begin VB.VScrollBar VScroll 
-      Height          =   5055
-      Left            =   5100
+      Height          =   4935
+      Left            =   6120
       Max             =   100
-      TabIndex        =   1
-      Top             =   0
+      TabIndex        =   0
+      Top             =   600
       Width           =   300
    End
-   Begin VB.CommandButton BtnNewRole 
-      Caption         =   "Nuevo"
+   Begin VB.Image ImgNewRole 
+      Appearance      =   0  'Flat
+      Height          =   525
+      Left            =   6600
+      Top             =   600
+      Width           =   555
+   End
+   Begin VB.Label lblFormName 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      Caption         =   "Listado de Roles"
+      BeginProperty Font 
+         Name            =   "Verdana"
+         Size            =   15.75
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H0000C0C0&
       Height          =   375
-      Left            =   5520
-      TabIndex        =   0
-      Top             =   720
-      Width           =   1575
+      Left            =   2160
+      TabIndex        =   3
+      Top             =   240
+      Width           =   3375
    End
 End
 Attribute VB_Name = "frmGuildRolesList"
@@ -55,26 +78,34 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Option Explicit
+
+Private cButtonNewRole As clsGraphicalButton
+Public LastButtonPressed As clsGraphicalButton
+
 Private Const ControlNamePattern As String = "roleItem_"
 Dim CreatedControls() As String
+Private MemberListCtl As Control
 
-Private Sub BtnNewRole_Click()
-    
-    Call frmGuildMain.LoadForm(frmGuildRolesPermissions, "Permisos de Roles")
-    
-    Call frmGuildRolesPermissions.CleanData
 
-End Sub
 
 Private Sub Form_Load()
+
+    Call LoadControls
+    
     Call DrawRoles
+    Me.Width = 8000
 End Sub
 
 Private Function ShowRole(ByRef Role As tGuildRole, ByVal Position As Long, ByVal Index As Integer) As Long
     Dim MemberListCtl As Control
     Dim ControlName As String
+    Dim LastControlPosition As Long
+    Dim J As Integer
     
     ControlName = ControlNamePattern & Role.RoleId
+    
+    If Position = 0 Then Position = 400
     
     Set MemberListCtl = Controls.Add("ARGENTUM.ucGuildRolePermissions", ControlName)
     CreatedControls(Index) = ControlName
@@ -113,6 +144,14 @@ Private Sub Form_Unload(Cancel As Integer)
     Set MemberListCtl = Nothing
 End Sub
 
+Private Sub ImgNewRole_Click()
+        
+    Call frmGuildMain.LoadForm(frmGuildRolesPermissions, "Permisos de Roles")
+    
+    Call frmGuildRolesPermissions.CleanData
+
+End Sub
+
 Private Sub VScroll_Change()
     Call DoScroll
 End Sub
@@ -122,20 +161,39 @@ Private Sub VScroll_Scroll()
 End Sub
 
 Public Sub CleanUCs()
+    Dim I As Integer
     For I = 1 To UBound(CreatedControls)
         Me.Controls.Remove (CreatedControls(I))
     Next
 End Sub
 
+Private Sub LoadControls()
+
+    Set cButtonNewRole = New clsGraphicalButton
+    Set LastButtonPressed = New clsGraphicalButton
+    
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    
+    Call cButtonNewRole.Initialize(ImgNewRole, GrhPath & "BotonGuildRoleAdd.jpg", _
+                                    GrhPath & "BotonGuildRoleAdd.jpg", _
+                                    GrhPath & "BotonGuildRoleAdd.jpg", Me, _
+                                    GrhPath & "BotonGuildRoleAdd_Disabled.jpg")
+End Sub
+
 Public Sub DrawRoles()
     Dim I As Integer
     Dim LastControlPosition As Long
+    Dim ControlSize As Long
     LastControlPosition = 20
+    
     
     ReDim CreatedControls(1 To UBound(UserGuild.Roles)) As String
     
     For I = 1 To UBound(UserGuild.Roles)
-        LastControlPosition = LastControlPosition + ShowRole(UserGuild.Roles(I), LastControlPosition, I)
+        ControlSize = ShowRole(UserGuild.Roles(I), LastControlPosition, I)
+        LastControlPosition = LastControlPosition + ControlSize
     Next
     
     If frmGuildRolesList.PboRolesContainer.Height > LastControlPosition Then
@@ -145,7 +203,7 @@ Public Sub DrawRoles()
     VScroll.LargeChange = PboRolesContainer.Height / LastControlPosition * 100
     PboRoles.Height = LastControlPosition
     PboRoles.Left = 0
-    PboRoles.Top = 0
+    PboRoles.Top = 150
     
     'to move scroll to last position in case its a re-load
     Call DoScroll

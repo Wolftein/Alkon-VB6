@@ -1,23 +1,26 @@
 VERSION 5.00
 Begin VB.UserControl ucGuildRolePermissions 
-   ClientHeight    =   420
+   BackColor       =   &H000000FF&
+   ClientHeight    =   525
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   4650
-   ScaleHeight     =   420
-   ScaleWidth      =   4650
-   Begin VB.CommandButton BtnEdit 
-      Caption         =   "Editar"
-      Height          =   375
-      Left            =   3360
-      TabIndex        =   1
-      Top             =   0
-      Width           =   1215
+   ClientWidth     =   5685
+   ScaleHeight     =   525
+   ScaleWidth      =   5685
+   Begin VB.Image ImgEdRole 
+      Appearance      =   0  'Flat
+      Height          =   435
+      Left            =   5160
+      Top             =   45
+      Width           =   435
    End
    Begin VB.Label LblRoleName 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
       Caption         =   "Label1"
       BeginProperty Font 
-         Name            =   "MS Sans Serif"
+         Name            =   "Verdana"
          Size            =   12
          Charset         =   0
          Weight          =   400
@@ -25,11 +28,12 @@ Begin VB.UserControl ucGuildRolePermissions
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      Height          =   255
-      Left            =   0
+      ForeColor       =   &H00FFFFFF&
+      Height          =   495
+      Left            =   120
       TabIndex        =   0
-      Top             =   0
-      Width           =   3255
+      Top             =   120
+      Width           =   4335
    End
 End
 Attribute VB_Name = "ucGuildRolePermissions"
@@ -42,9 +46,14 @@ Private PermissionsQty As Integer
 Private RoleId As Integer
 Private CanEdit As Boolean
 
+Private cButtonEditRole As clsGraphicalButton
+Public LastButtonPressed As clsGraphicalButton
+
 Public Property Get hwnd() As Long
     hwnd = UserControl.hwnd
 End Property
+
+
 
 Public Sub ShowRole(ByVal Id As Integer, ByVal Name As String, ByVal PermissionCount As Integer, ByVal IsDeleteable As Boolean)
     LblRoleName.Caption = Name
@@ -61,7 +70,7 @@ Public Sub AddPermission(ByVal Index As Integer, ByVal Permission As String)
     Permissions(Index) = Permission
 End Sub
 
-Private Sub BtnEdit_Click()
+Private Sub ImgEdRole_Click()
     Call Edit
 End Sub
 
@@ -71,6 +80,23 @@ End Sub
 
 Private Sub UserControl_Click()
     Call Edit
+End Sub
+
+Private Sub LoadControls()
+
+    Set cButtonEditRole = New clsGraphicalButton
+    Set LastButtonPressed = New clsGraphicalButton
+    
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    UserControl.Picture = LoadPicture(GrhPath & "VentanaGuildBankMemberItem.jpg")
+    
+    
+    Call cButtonEditRole.Initialize(ImgEdRole, GrhPath & "BotonGuildMemberConfig.jpg", _
+                                    GrhPath & "BotonGuildMemberConfig.jpg", _
+                                    GrhPath & "BotonGuildMemberConfig.jpg", frmGuildRolesList, _
+                                    GrhPath & "BotonGuildMemberConfig.jpg")
 End Sub
 
 Private Sub Edit()
@@ -83,4 +109,8 @@ Private Sub Edit()
     For J = 1 To PermissionsQty
          Call frmGuildRolesPermissions.CheckPermission(Permissions(J), J)
     Next
+End Sub
+
+Private Sub UserControl_Initialize()
+    Call LoadControls
 End Sub

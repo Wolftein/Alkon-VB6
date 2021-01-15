@@ -45,7 +45,7 @@ Private Sub Form_Load()
     Call frmGuildRolesList.Show
     
     SetParent frmGuildRolesList.hwnd, pboRolesList.hwnd
-    frmGuildRolesList.Move 0, 0, pboRolesList.ScaleWidth, pboRolesList.ScaleHeight
+    frmGuildRolesList.Move 0, 0, pboRolesList.Width, pboRolesList.Height
     frmGuildRolesList.Visible = True
 End Sub
 

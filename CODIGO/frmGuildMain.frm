@@ -28,8 +28,8 @@ Begin VB.Form frmGuildMain
    End
    Begin VB.Image ImgClose 
       Height          =   525
-      Left            =   5400
-      Top             =   6794
+      Left            =   6480
+      Top             =   6750
       Width           =   1215
    End
    Begin VB.Image ImgGuildSettings 
@@ -280,7 +280,7 @@ Private Sub ImgBank_Click()
 End Sub
 
 Private Sub ImgGuildSettings_Click()
-    Call LoadForm(frmGuildEditRoles, "Edición de Roles")
+    Call LoadForm(frmGuildRolesList, "Edición de Roles")
 End Sub
 
 Private Sub ImgInfo_Click()
