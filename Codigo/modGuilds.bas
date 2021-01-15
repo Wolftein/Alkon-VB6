@@ -873,7 +873,7 @@ Public Sub NotifyMemberJoin(ByVal UserIndex As Long)
             If .MemberUserIndex <> UserIndex Then
                 Call WriteConsoleMsg(.MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
             Else
-                Call WriteConsoleMsg(.MemberUserIndex, "Te has unido al clan " & GuildList(GuildIndex).Name, FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+                Call WriteConsoleMsg(.MemberUserIndex, "Te has unido al clan " & GuildList(GuildIndex).Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
             End If
         End With
     Next I
