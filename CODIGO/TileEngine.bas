@@ -290,10 +290,9 @@ Public TilePixelWidth As Integer
 Public ScrollPixelsPerFrameX As Integer
 Public ScrollPixelsPerFrameY As Integer
 
-Dim timerEngine        As Currency
-Dim timerElapsedTime   As Single
-Dim timerTicksPerFrame As Single
-
+Private timerEngine        As Currency
+Private timerElapsedTime   As Single
+Private timerTicksPerFrame As Single
 
 Public NumBodies As Integer
 Public Numheads As Integer
@@ -387,7 +386,7 @@ On Error GoTo ErrHandler
     Dim Miscabezas() As tIndiceCabeza
     
     N = FreeFile()
-    Open App.path & "\init\Cabezas.ind" For Binary Access Read As #N
+    Open App.Path & "\init\Cabezas.ind" For Binary Access Read As #N
     
     'cabecera
     Get #N, , MiCabecera
@@ -428,7 +427,7 @@ On Error GoTo ErrHandler
     Dim Miscabezas() As tIndiceCabeza
     
     N = FreeFile()
-    Open App.path & "\init\Cascos.ind" For Binary Access Read As #N
+    Open App.Path & "\init\Cascos.ind" For Binary Access Read As #N
     
     'cabecera
     Get #N, , MiCabecera
@@ -468,7 +467,7 @@ On Error GoTo ErrHandler
     Dim MisCuerpos() As tIndiceCuerpo
     
     N = FreeFile()
-    Open App.path & "\init\Personajes.ind" For Binary Access Read As #N
+    Open App.Path & "\init\Personajes.ind" For Binary Access Read As #N
     
     'cabecera
     Get #N, , MiCabecera
@@ -510,7 +509,7 @@ On Error GoTo ErrHandler
     Dim NumFxs As Integer
     
     N = FreeFile()
-    Open App.path & "\init\Fxs.ind" For Binary Access Read As #N
+    Open App.Path & "\init\Fxs.ind" For Binary Access Read As #N
     
     'cabecera
     Get #N, , MiCabecera
@@ -541,7 +540,7 @@ On Error GoTo ErrHandler
     Dim Nu As Integer
 
     N = FreeFile()
-    Open App.path & "\init\fk.ind" For Binary Access Read As #N
+    Open App.Path & "\init\fk.ind" For Binary Access Read As #N
 
     'cabecera
     Get #N, , MiCabecera
@@ -1477,7 +1476,7 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
 'Creates all DX objects and configures the engine to start running.
 '***************************************************
 
-    IniPath = App.path & "\Init\"
+    IniPath = App.Path & "\Init\"
     
     'Fill startup variables
 
@@ -1517,7 +1516,7 @@ On Error Resume Next
     End If
 
     Dim Mode As Long
-    Mode = IIf(GameConfig.Graphics.bUseVerticalSync, MODE_SYNCHRONISED, 0) Or IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
+    Mode = IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
     
     If (wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, Mode, frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)) = False Then
         MsgBox "No se pudo encontrar d3d9.dll. Esto puede deberse a que tu sistema operativo no es compatible, o que alguna de las librerías no está correctamente instalada o actualizada. " _
@@ -1594,7 +1593,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeinitTileEngine de TileEngine.bas")
 End Sub
 
-Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
+Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer) As Boolean
 
     '***************************************************
     'Author: Arron Perkins
@@ -1605,107 +1604,120 @@ Sub ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
 
     Static OffsetCounterX As Single
     Static OffsetCounterY As Single
+                
+    Static FrameTime      As Currency
+    Static FrameNextTime  As Currency
 
     If EngineRun Then
-
-        If UserMoving Then
-
-            '****** Move screen Left and Right if needed ******
-            If AddtoUserPos.X <> 0 Then
-                OffsetCounterX = OffsetCounterX - ScrollPixelsPerFrameX * AddtoUserPos.X * timerTicksPerFrame
-
-                If Abs(OffsetCounterX) >= Abs(TilePixelWidth * AddtoUserPos.X) Then
-                    OffsetCounterX = 0
-                    AddtoUserPos.X = 0
-                    UserMoving = False
+    
+        FrameTime = FrameTime + GetFrameElapsedTime()
+        
+        If (Not GameConfig.Graphics.bUseVerticalSync Or FrameTime >= FrameNextTime) Then
+            
+            If UserMoving Then
+    
+                '****** Move screen Left and Right if needed ******
+                If AddtoUserPos.X <> 0 Then
+                    OffsetCounterX = OffsetCounterX - ScrollPixelsPerFrameX * AddtoUserPos.X * timerTicksPerFrame
+    
+                    If Abs(OffsetCounterX) >= Abs(TilePixelWidth * AddtoUserPos.X) Then
+                        OffsetCounterX = 0
+                        AddtoUserPos.X = 0
+                        UserMoving = False
+                    End If
+    
                 End If
-
+                
+                '****** Move screen Up and Down if needed ******
+                If AddtoUserPos.Y <> 0 Then
+                    OffsetCounterY = OffsetCounterY - ScrollPixelsPerFrameY * AddtoUserPos.Y * timerTicksPerFrame
+    
+                    If Abs(OffsetCounterY) >= Abs(TilePixelHeight * AddtoUserPos.Y) Then
+                        OffsetCounterY = 0
+                        AddtoUserPos.Y = 0
+                        UserMoving = False
+                    End If
+    
+                End If
+    
             End If
             
-            '****** Move screen Up and Down if needed ******
-            If AddtoUserPos.Y <> 0 Then
-                OffsetCounterY = OffsetCounterY - ScrollPixelsPerFrameY * AddtoUserPos.Y * timerTicksPerFrame
-
-                If Abs(OffsetCounterY) >= Abs(TilePixelHeight * AddtoUserPos.Y) Then
-                    OffsetCounterY = 0
-                    AddtoUserPos.Y = 0
-                    UserMoving = False
-                End If
-
+            'Update mouse position within view area
+            Call ConvertCPtoTP(MouseViewX, MouseViewY, MouseTileX, MouseTileY)
+    
+            '****** Update screen ******
+            
+            Call wGL_Graphic.Use_Device(&H0)
+            Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
+    
+            If (UserEstado = 1) Then
+                g_Post_Effect_Uniform.Effect.X = 1
+            Else
+                g_Post_Effect_Uniform.Effect.X = 0
+    
             End If
-
-        End If
-        
-        'Update mouse position within view area
-        Call ConvertCPtoTP(MouseViewX, MouseViewY, MouseTileX, MouseTileY)
-
-        '****** Update screen ******
-        
-        Call wGL_Graphic.Use_Device(&H0)
-        Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
-
-        If (UserEstado = 1) Then
-            g_Post_Effect_Uniform.Effect.X = 1
-        Else
-            g_Post_Effect_Uniform.Effect.X = 0
-
-        End If
-                    
-        Call wGL_Graphic.Use_Uniform(&H0, False, g_Post_Effect_Uniform, 1)
-    
-        Dim Destination As wGL_Rectangle, Source As wGL_Rectangle
-        Destination.X1 = 0#
-        Destination.X2 = frmMain.picMain.ScaleWidth
-        Destination.Y1 = 0#
-        Destination.Y2 = frmMain.picMain.ScaleHeight
-        Source.X1 = 0#
-        Source.X2 = 1#
-        Source.Y1 = 0#
-        Source.Y2 = 1#
-        Call wGL_Graphic_Renderer.Draw(Destination, Source, 0#, 0#, -1, g_Post_Effect_Material, g_Post_Effect_Technique)
                         
-        Call wGL_Graphic_Renderer.Flush
-
-        '****** Update screen ******
-        Call wGL_Graphic.Use_Device(g_Post_Effect_Device)
-                    
-        Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-        Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
-       
-        If (Not UserCiego) Then
-            Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
-
-        End If
+            Call wGL_Graphic.Use_Uniform(&H0, False, g_Post_Effect_Uniform, 1)
+        
+            Dim Destination As wGL_Rectangle, Source As wGL_Rectangle
+            Destination.X1 = 0#
+            Destination.X2 = frmMain.picMain.ScaleWidth
+            Destination.Y1 = 0#
+            Destination.Y2 = frmMain.picMain.ScaleHeight
+            Source.X1 = 0#
+            Source.X2 = 1#
+            Source.Y1 = 0#
+            Source.Y2 = 1#
+            Call wGL_Graphic_Renderer.Draw(Destination, Source, 0#, 0#, -1, g_Post_Effect_Material, g_Post_Effect_Technique)
+                            
+            Call wGL_Graphic_Renderer.Flush
     
-        Call Dialogos.Render
-        Call DialogosClanes.Draw(FuentesJuego.Guild)
-        Call DibujarCartel
-                    
-        If (bRain And bLluvia(UserMap)) Then
-            Call DrawRain
-
+            '****** Update screen ******
+            Call wGL_Graphic.Use_Device(g_Post_Effect_Device)
+                        
+            Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
+            Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
+           
+            If (Not UserCiego) Then
+                Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
+    
+            End If
+        
+            Call Dialogos.Render
+            Call DialogosClanes.Draw(FuentesJuego.Guild)
+            Call DibujarCartel
+                        
+            If (bRain And bLluvia(UserMap)) Then
+                Call DrawRain
+    
+            End If
+                        
+            If ShowPerformanceData Then
+                        
+                DrawText frmMain.picMain.ScaleWidth, 0, 0#, "FPS: " & FramesPerSecCounter, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT Or FONT_ALIGNMENT_TOP, _
+                        FuentesJuego.Info
+                        
+                DrawText frmMain.picMain.ScaleWidth, FuentesJuego.Info.Tamanio * 2, 0#, "PING: " & currentPingTime, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT, _
+                        FuentesJuego.Info
+                        
+            End If
+     
+            Call wGL_Graphic_Renderer.Flush
+        
+            FrameNextTime = FrameTime + (1000 / 144) ' 144 = Target FPS
+            
+            ShowNextFrame = True
+                
+            'Get timing info
+            timerElapsedTime = GetElapsedTime()
+            timerTicksPerFrame = timerElapsedTime * ENGINE_SPEED
+            timerEngine = timerEngine + timerElapsedTime
+            
         End If
-                    
-        If ShowPerformanceData Then
-                    
-            DrawText frmMain.picMain.ScaleWidth, 0, 0#, "FPS: " & FramesPerSecCounter, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT Or FONT_ALIGNMENT_TOP, _
-                    FuentesJuego.Info
-                    
-            DrawText frmMain.picMain.ScaleWidth, FuentesJuego.Info.Tamanio * 2, 0#, "PING: " & currentPingTime, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT, _
-                    FuentesJuego.Info
-                    
-        End If
- 
-        Call wGL_Graphic_Renderer.Flush
-
-        'Get timing info
-        timerElapsedTime = GetElapsedTime()
-        timerTicksPerFrame = timerElapsedTime * ENGINE_SPEED
-        timerEngine = timerEngine + timerElapsedTime
 
     End If
 
-End Sub
+End Function
 
 Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal color As Long, ByVal Alignment As wGL_Graphic_Font_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
     If (Outline) Then
@@ -1717,6 +1729,41 @@ Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef W
     
     Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y, Z, color, Alignment, Word)
 End Sub
+
+Private Function GetFrameElapsedTime() As Single
+'**************************************************************
+'Author: Aaron Perkins
+'Last Modify Date: 10/07/2002
+'Gets the time that past since the last call
+'**************************************************************
+On Error GoTo ErrHandler
+  
+    Dim start_time As Currency
+    Static end_time As Currency
+    Static timer_freq As Currency
+
+    'Get the timer frequency
+    If timer_freq = 0 Then
+        Call QueryPerformanceFrequency(timer_freq)
+    End If
+    If end_time = 0 Then
+        Call QueryPerformanceCounter(end_time)
+    End If
+    
+    'Get current time
+    Call QueryPerformanceCounter(start_time)
+    
+    'Calculate elapsed time
+    GetFrameElapsedTime = (start_time - end_time) / timer_freq * 1000
+    
+    'Get next end time
+    Call QueryPerformanceCounter(end_time)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFrameElapsedTime de TileEngine.bas")
+End Function
 
 Private Function GetElapsedTime() As Single
 '**************************************************************
@@ -2070,11 +2117,11 @@ On Error GoTo ErrHandler
   
     Dim InfoHead As INFOHEADER
     
-    If Get_InfoHeader(App.path & "\" & GFX_PATH & "\", fileNum & ".BMP", InfoHead) Then
-        Call Extract_File(App.path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
+    If Get_InfoHeader(App.Path & "\" & GFX_PATH & "\", fileNum & ".BMP", InfoHead) Then
+        Call Extract_File(App.Path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
     Else
-        If Get_InfoHeader(App.path & "\" & GFX_PATH & "\", fileNum & ".PNG", InfoHead) Then
-            Call Extract_File(App.path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
+        If Get_InfoHeader(App.Path & "\" & GFX_PATH & "\", fileNum & ".PNG", InfoHead) Then
+            Call Extract_File(App.Path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
         Else
             GoTo ErrHandler
         End If
@@ -2267,7 +2314,7 @@ End Function
 
 Public Function LoadBytes(ByVal fileName As String) As Byte()
 
-    Open App.path + "\" + fileName For Binary Access Read Lock Read As #1
+    Open App.Path + "\" + fileName For Binary Access Read Lock Read As #1
 
         ReDim LoadBytes(LOF(1) - 1)
     

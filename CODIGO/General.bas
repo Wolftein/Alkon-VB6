@@ -1181,8 +1181,7 @@ End Sub
 Public Sub StartGame()
     ' Load constants, classes, flags, graphics.
 'On Error GoTo ErrHandler
-    Dim WasStillDrawing As Boolean
-    
+
     LoadInitialConfig
 
 #If Testeo <> 1 Then
@@ -1217,7 +1216,9 @@ Public Sub StartGame()
 
         'Sólo dibujamos si la ventana no está minimizada
         If frmMain.WindowState <> 1 And frmMain.Visible Then
-            Call ShowNextFrame(frmMain.MouseX, frmMain.MouseY)
+            If (ShowNextFrame(frmMain.MouseX, frmMain.MouseY)) Then
+                Mod_TileEngine.FPS = Mod_TileEngine.FPS + 1
+            End If
         
             'Play ambient sounds
             Call RenderSounds
@@ -1227,23 +1228,21 @@ Public Sub StartGame()
         
         DoEvents
 
-        WasStillDrawing = wGL_Graphic.Commit
+        wGL_Graphic.Commit
         
         Call CheckKeys
 
         'FPS Counter - mostramos las FPS
         If GetTickCount - lFrameTimer >= 1000 Then
-            
             FramesPerSecCounter = FPS
             lFrameTimer = GetTickCount
             Mod_TileEngine.FPS = 0
-        ElseIf Not WasStillDrawing Then
-           Mod_TileEngine.FPS = Mod_TileEngine.FPS + 1
         End If
+        
 #If EnableSecurity Then
         Call CheckSecurity
 #End If
-    
+
         ' If there is anything to be sent, we send it and poll all network events
         Call modNetwork.Flush
         Call modNetwork.Poll
