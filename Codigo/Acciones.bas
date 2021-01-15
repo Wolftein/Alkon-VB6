@@ -424,10 +424,10 @@ End Sub
 
 Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
 
-    Dim TrapPos As WorldPos
+    Dim TrapPos  As WorldPos
     Dim ObjIndex As Integer
     
-On Error GoTo ErrHandler
+    On Error GoTo ErrHandler
 
     TrapPos.Map = Map
     TrapPos.X = X
@@ -474,37 +474,50 @@ On Error GoTo ErrHandler
     If ObjIndex <= 0 Then
         Exit Sub
     End If
-    
-    ' If the object is not defined then do nothing
-    If ObjData(ObjIndex).TrapActivatedObject <= 0 Then
-        Exit Sub
-    End If
-    
-    If ObjData(ObjIndex).OBJType = eOBJType.otTrampa Then
-        Dim Obj As Obj
+
+    With ObjData(ObjIndex)
+
+        ' If the object is not defined then do nothing
+        If .TrapActivatedObject <= 0 Then Exit Sub
+   
+        If .OBJType = eOBJType.otTrampa Then
+           
+            If .TrapActivable Then
+                If (UserList(UserIndex).Stats.ELV < .TrapActivableLevelActivate) Then
+                    Call WriteConsoleMsg(UserIndex, "Necesitas ser nivel " & .TrapActivableLevelActivate & " o superior para armar esta trampa..", FontTypeNames.FONTTYPE_INFOBOLD)
+                    Exit Sub
+                End If
+            Else
+                If (UserList(UserIndex).Stats.ELV < .TrapActivableLevelDeactivate) Then
+                    Call WriteConsoleMsg(UserIndex, "Necesitas ser nivel : " & .TrapActivableLevelDeactivate & " o superior para desactivar esta trampa.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+            End If
+           
+            Dim Obj As Obj
+            Obj.ObjIndex = .TrapActivatedObject
+            Obj.Amount = 1
+            Obj.ActivatedByUser = UserList(UserIndex).ID
         
-        Obj.ObjIndex = ObjData(ObjIndex).TrapActivatedObject
-        Obj.Amount = 1
-        Obj.ActivatedByUser = UserList(UserIndex).ID
+            ' Create the trigger item in the same position
+            Call MakeObj(Obj, Map, X, Y)
         
-        ' Create the trigger item in the same position
-        Call MakeObj(Obj, Map, X, Y)
-        
-        If ObjData(ObjIndex).TrapActivable Then
-            Call AddTrapToList(UserIndex, Map, X, Y)
-            Call WriteConsoleMsg(UserIndex, "Activaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)
-        Else
-            Call DelTrapFromList(UserIndex, Map, X, Y)
-            Call WriteConsoleMsg(UserIndex, "Desactivaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)
+            If .TrapActivable Then
+                Call AddTrapToList(UserIndex, Map, X, Y)
+                Call WriteConsoleMsg(UserIndex, "Activaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)
+            Else
+                Call DelTrapFromList(UserIndex, Map, X, Y)
+                Call WriteConsoleMsg(UserIndex, "Desactivaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)
+            End If
         End If
         
-    End If
+    End With
     
-
     Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
+
 End Sub
 
 Public Sub UserRest(ByVal UserIndex As Integer, Optional ByVal FromClick As Boolean = False)

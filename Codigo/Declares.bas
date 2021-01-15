@@ -1055,6 +1055,8 @@ Public Type ObjData
     Cupos As Byte 'Cupos que le da al clan al usarlo
     
     TrapActivatedObject As Integer
+    TrapActivableLevelActivate As Integer
+    TrapActivableLevelDeactivate As Integer
     TrapActivable As Byte
     
     ReduccionApu As Byte

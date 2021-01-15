@@ -1040,7 +1040,7 @@ On Error GoTo Errhandler
     Exit Sub
 
 
-ErrHandler:
+Errhandler:
     MsgBox "error cargando recurso " & Index & ": " & Err.Number & ": " & Err.Description
 
 End Sub
@@ -1094,7 +1094,7 @@ On Error GoTo Errhandler
     Exit Sub
 
 
-ErrHandler:
+Errhandler:
     MsgBox "Error cargando profesion " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
 
@@ -1350,6 +1350,8 @@ On Error GoTo Errhandler
                     End With
                     
                     .TrapActivatedObject = CInt(Val(Leer.GetValue("OBJ" & Object, "ActivateObject")))
+                    .TrapActivableLevelActivate = CInt(Val(Leer.GetValue("OBJ" & Object, "TrapActivableLevelActivate")))
+                    .TrapActivableLevelDeactivate = CInt(Val(Leer.GetValue("OBJ" & Object, "TrapActivableLevelDeactivate")))
                     .TrapActivable = CByte(Val(Leer.GetValue("OBJ" & Object, "TrapActivable")))
                     
                     If .OBJType = eOBJType.otTrigger Then
@@ -3536,13 +3538,13 @@ On Error GoTo Errhandler
             .Name = Leer.GetValue("CLASS" & Index, "Name")
             .Enabled = Val(Leer.GetValue("CLASS" & Index, "Enabled"))
             
-            .StartingItemsQty = Val(Leer.GetValue("CLASS" & index, "StartingItems"))
-            .StartingSpellsQty = Val(Leer.GetValue("CLASS" & index, "StartingSpells"))
+            .StartingItemsQty = Val(Leer.GetValue("CLASS" & Index, "StartingItems"))
+            .StartingSpellsQty = Val(Leer.GetValue("CLASS" & Index, "StartingSpells"))
             
             If .StartingItemsQty > 0 Then
                 ReDim Preserve .StartingItems(1 To .StartingItemsQty) As eTypeClassStartingItem
                 For J = 1 To .StartingItemsQty
-                    StartingItem = Leer.GetValue("CLASS" & index, "StartingItem" & J)
+                    StartingItem = Leer.GetValue("CLASS" & Index, "StartingItem" & J)
                 
                     .StartingItems(J).ItemNumber = CInt(Val(ReadField(1, StartingItem, 45)))
                     .StartingItems(J).Quantity = CInt(Val(ReadField(2, StartingItem, 45)))
@@ -3553,7 +3555,7 @@ On Error GoTo Errhandler
             If .StartingSpellsQty > 0 Then
                 ReDim Preserve .StartingSpells(1 To .StartingSpellsQty) As Integer
                 For J = 1 To .StartingSpellsQty
-                    .StartingSpells(J) = CInt(Leer.GetValue("CLASS" & index, "StartingSpell" & J))
+                    .StartingSpells(J) = CInt(Leer.GetValue("CLASS" & Index, "StartingSpell" & J))
                 Next J
             End If
             
@@ -3571,9 +3573,9 @@ On Error GoTo Errhandler
             
             .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaStarter")))
             .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaPerLevel")))
-			
-            .ClassMods.SkillsStarter = CInt(Val(Leer.GetValue("CLASS" & index, "SkillsStarter")))
-            .ClassMods.SkillsPerLevel = CInt(Val(Leer.GetValue("CLASS" & index, "SkillsPerLevel")))
+                        
+            .ClassMods.SkillsStarter = CInt(Val(Leer.GetValue("CLASS" & Index, "SkillsStarter")))
+            .ClassMods.SkillsPerLevel = CInt(Val(Leer.GetValue("CLASS" & Index, "SkillsPerLevel")))
             
             .ClassMods.BaseDamagePerLevelMin = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamagePerLevelMin")))
             .ClassMods.BaseDamagePerLevelMax = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamagePerLevelMax")))
@@ -3625,7 +3627,7 @@ On Error GoTo Errhandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     MsgBox "error cargando clase " & Index & ": " & Err.Number & ": " & Err.Description
 
 End Sub
@@ -3655,7 +3657,7 @@ Public Function AreResourcesPathsSet() As Boolean
 End Function
 
 Public Sub LoadMasteries()
-    On Error GoTo ErrHandler
+    On Error GoTo Errhandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando maestrías."
     
@@ -3778,7 +3780,7 @@ Public Sub LoadMasteries()
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     MsgBox "Error cargando maestria " & Index & ": " & Err.Number & ": " & Err.Description
 End Sub
 
