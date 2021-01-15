@@ -4804,8 +4804,19 @@ On Error GoTo ErrHandler
         ElseIf .flags.TargetUser > 0 Then
             'User commerce...
             'Can he commerce??
-            If .flags.Privilegios And PlayerType.Consejero Then
-                Call WriteConsoleMsg(UserIndex, "No puedes vender ítems.", FontTypeNames.FONTTYPE_WARNING)
+            Dim Priv As PlayerType
+            Dim Valid As Boolean
+            ' Privilegios
+            Priv = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
+            
+            If .flags.Privilegios And Priv Then
+                Valid = (UserList(.flags.TargetUser).flags.Privilegios And Priv)
+            Else
+                Valid = (UserList(.flags.TargetUser).flags.Privilegios And Priv) = 0
+            End If
+            
+            If Not Valid Then
+                Call WriteConsoleMsg(UserIndex, "No puedes comerciar con alguien de esta jerarquía.", FontTypeNames.FONTTYPE_WARNING)
                 Exit Sub
             End If
             
@@ -19737,7 +19748,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt32(.IdGuild)
         Call Writer.WriteString16(.Name)
         Call Writer.WriteString16(.Description)
-        Call Writer.WriteInt8(.alignment)
+        Call Writer.WriteInt8(.Alignment)
         Call Writer.WriteString16(.CreationTime)
         Call Writer.WriteInt8(.Status)
         Call Writer.WriteInt32(.IdLeader)
