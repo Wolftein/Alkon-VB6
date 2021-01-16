@@ -126,7 +126,8 @@ Public Sub Listen(ByVal Address As String, ByVal Service As String)
     
     Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerSend, AddressOf OnServerRecv)
     
-    Server.Listen MaxUsers, Address, Service
+    ' Por ahora tenemos MaxUsers * 2 hasta arreglarlo
+    Server.Listen MaxUsers * 2, Address, Service
 End Sub
 
 Public Sub Disconnect()
