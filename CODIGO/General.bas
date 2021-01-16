@@ -585,7 +585,7 @@ On Error GoTo ErrHandler
     Unload frmConnect
     
     frmMain.Second.Enabled = True
-    frmMain.lblName.Caption = UserName
+    frmMain.LblName.Caption = UserName
     'Load main form
     Call TempClearForm
     frmMain.Visible = True
@@ -641,6 +641,8 @@ On Error GoTo ErrHandler
     Else
         If charlist(UserCharIndex).Heading <> Direccion Then
             If UserMeditar = False Then
+                charlist(UserCharIndex).Heading = Direccion
+                
                 Call WriteChangeHeading(Direccion)
             End If
         End If
@@ -699,8 +701,9 @@ On Error GoTo ErrHandler
     'TODO: Debería informarle por consola?
     If Traveling Then Exit Sub
 
-    If (GetTickCount() - LastMovement >= 16) Then
-    
+    'If (GetTickCount() - LastMovement >= 16) Then
+    '    LastMovement = GetTickCount()
+        
         ' This entire block will prevent the user from getting his position out of sync
         ' when meditating and moving.
         If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
@@ -787,8 +790,7 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        LastMovement = GetTickCount()
-    End If
+    'End If
 
   Exit Sub
   
