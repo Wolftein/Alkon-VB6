@@ -19392,7 +19392,7 @@ On Error GoTo ErrHandler
                 Else
                     For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
                         If GuildList(GuildIndex).OnlineMembers(I).IdUser = UserList(UserIndexMember).ID Then
-                            Call WriteConsoleMsg(UserIndexMember, GuildList(GuildIndex).Name & " ha rechazado unirse al clan ", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+                            Call WriteConsoleMsg(UserIndexMember, UserList(UserIndex).Name & " ha rechazado la invitacion al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
                         End If
                     Next I
                 End If
