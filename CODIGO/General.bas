@@ -617,7 +617,7 @@ Sub MoveTo(ByVal Direccion As E_Heading)
 On Error GoTo ErrHandler
   
     Dim LegalOk As Boolean
-    
+
     If Cartel Then Cartel = False
     
     Select Case Direccion
@@ -699,93 +699,97 @@ On Error GoTo ErrHandler
     'TODO: Debería informarle por consola?
     If Traveling Then Exit Sub
 
-
-    ' This entire block will prevent the user from getting his position out of sync
-    ' when meditating and moving.
-    If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
-       (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
-       (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
-       (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
-            
-        If UserMeditar Then
-            If Not MeditateRequested Then
-                Call RequestMeditate
-            End If
-            Exit Sub
-        End If
-        
-        If MeditateRequested Then Exit Sub
-    End If
-        
+    If (GetTickCount() - LastMovement >= 16) Then
     
-    'Don't allow any these keys during movement..
-    If UserMoving = 0 Then
-        If frmMapa.OnFocus = 1 Then Exit Sub
-        
-        If Autorun_Activado Then
-            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
-               (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
-               (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
-               (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
-                    Call CancelAutorun
-            End If
-        End If
+        ' This entire block will prevent the user from getting his position out of sync
+        ' when meditating and moving.
+        If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
+           (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
+           (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
+           (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
                 
-        If Not UserEstupido Then
-            'Move Up
-            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or IsAutorun(eAutorun.arNorte) Then
-                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                Call MoveTo(NORTH)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+            If UserMeditar Then
+                If Not MeditateRequested Then
+                    Call RequestMeditate
+                End If
                 Exit Sub
             End If
             
-            'Move Right
-            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or IsAutorun(eAutorun.arEste) Then
-                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                Call MoveTo(EAST)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
-                Exit Sub
-            End If
+            If MeditateRequested Then Exit Sub
+        End If
+            
         
-            'Move down
-            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or IsAutorun(eAutorun.arSur) Then
-                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                Call MoveTo(SOUTH)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
-                Exit Sub
-            End If
-        
-            'Move left
-            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Or IsAutorun(eAutorun.arOeste) Then
-                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                Call MoveTo(WEST)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
-                Exit Sub
-            End If
+        'Don't allow any these keys during movement..
+        If UserMoving = 0 Then
+            If frmMapa.OnFocus = 1 Then Exit Sub
             
-            ' We haven't moved - Update 3D sounds!
-            Call Audio.MoveListener(UserPos.X, UserPos.Y)
-        Else
-            Dim kp As Boolean
-            kp = (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
-                GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0 Or _
-                GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0 Or _
-                GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0
+            If Autorun_Activado Then
+                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
+                   (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
+                   (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
+                   (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
+                        Call CancelAutorun
+                End If
+            End If
+                    
+            If Not UserEstupido Then
+                'Move Up
+                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or IsAutorun(eAutorun.arNorte) Then
+                    If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                    Call MoveTo(NORTH)
+                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+                    Exit Sub
+                End If
+                
+                'Move Right
+                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or IsAutorun(eAutorun.arEste) Then
+                    If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                    Call MoveTo(EAST)
+                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+                    Exit Sub
+                End If
             
-            If kp Then
-                Call RandomMove
-            Else
+                'Move down
+                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or IsAutorun(eAutorun.arSur) Then
+                    If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                    Call MoveTo(SOUTH)
+                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+                    Exit Sub
+                End If
+            
+                'Move left
+                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Or IsAutorun(eAutorun.arOeste) Then
+                    If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                    Call MoveTo(WEST)
+                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+                    Exit Sub
+                End If
+                
                 ' We haven't moved - Update 3D sounds!
                 Call Audio.MoveListener(UserPos.X, UserPos.Y)
+            Else
+                Dim kp As Boolean
+                kp = (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
+                    GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0 Or _
+                    GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0 Or _
+                    GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0
+                
+                If kp Then
+                    Call RandomMove
+                Else
+                    ' We haven't moved - Update 3D sounds!
+                    Call Audio.MoveListener(UserPos.X, UserPos.Y)
+                End If
+                
+                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                'frmMain.Coord.Caption = "(" & UserPos.x & "," & UserPos.y & ")"
+                frmMain.Coord.Caption = "X: " & UserPos.X & " Y: " & UserPos.Y
             End If
-            
-            If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-            'frmMain.Coord.Caption = "(" & UserPos.x & "," & UserPos.y & ")"
-            frmMain.Coord.Caption = "X: " & UserPos.X & " Y: " & UserPos.Y
         End If
+        
+        LastMovement = GetTickCount()
     End If
-  
+
   Exit Sub
   
 ErrHandler:
