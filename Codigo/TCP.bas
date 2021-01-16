@@ -53,7 +53,7 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
 
     UserList(Connection).ConnIDValida = True
     
-    If Connection <= MaxUsers Then
+    If Connection < MaxUsers Then
 
         UserList(Connection).IP = GetStringIp(Address)
         UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
@@ -97,9 +97,9 @@ On Error GoTo ErrHandler
     Else
         Call CloseSocket(Connection)
     End If
-      
+
     UserList(Connection).ConnIDValida = False
-       
+
   Exit Sub
   
 ErrHandler:
@@ -126,8 +126,7 @@ Public Sub Listen(ByVal Address As String, ByVal Service As String)
     
     Call Server.Attach(AddressOf OnServerConnect, AddressOf OnServerClose, AddressOf OnServerSend, AddressOf OnServerRecv)
     
-    ' Por ahora tenemos MaxUsers * 2 hasta arreglarlo
-    Server.Listen MaxUsers * 2, Address, Service
+    Server.Listen MaxUsers, Address, Service
 End Sub
 
 Public Sub Disconnect()
