@@ -1157,9 +1157,9 @@ On Error GoTo ErrHandler
   
     Select Case Index
         Case 0
-            UserHead = CheckCabeza(UserHead + 1)
-        Case 1
             UserHead = CheckCabeza(UserHead - 1)
+        Case 1
+            UserHead = CheckCabeza(UserHead + 1)
     End Select
 
   Exit Sub
@@ -1383,27 +1383,13 @@ ErrHandler:
 End Sub
 
 Private Sub picHead_Click(Index As Integer)
-    ' No se mueve si clickea al medio
 On Error GoTo ErrHandler
-  
-    If Index = 2 Then Exit Sub
-    
-    Dim Counter As Integer
-    Dim Head As Integer
-    
-    Head = UserHead
-    
-    If Index > 2 Then
-        For Counter = Index - 2 To 1 Step -1
-            Head = CheckCabeza(Head + 1)
-        Next Counter
-    Else
-        For Counter = 2 - Index To 1 Step -1
-            Head = CheckCabeza(Head - 1)
-        Next Counter
+
+    If Index = 0 Then
+        UserHead = CheckCabeza(UserHead - 1)
+    ElseIf Index = 2 Then
+        UserHead = CheckCabeza(UserHead + 1)
     End If
-    
-    UserHead = Head
 
   Exit Sub
   
