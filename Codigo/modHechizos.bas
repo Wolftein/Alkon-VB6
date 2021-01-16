@@ -1894,13 +1894,6 @@ With UserList(UserIndex)
             '    End If
             'End If
             
-            'No podemos resucitar si nuestra barra de energía no está llena. (GD: 29/04/07)
-            If .Stats.MinSta < .Stats.MaxSta - Hechizos(HechizoIndex).StaRequerido Then
-                Call WriteConsoleMsg(UserIndex, "No puedes resucitar si no tienes tu barra de energía llena.", FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = False
-                Exit Sub
-            End If
-            
             ' Chequea si el status permite ayudar al otro usuario
             HechizoCasteado = CanSupportUser(UserIndex, TargetIndex, True)
             If Not HechizoCasteado Then Exit Sub
