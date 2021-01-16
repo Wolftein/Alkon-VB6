@@ -217,9 +217,9 @@ Public Sub CheckPermission(ByVal Permission As String, ByVal Index As Integer)
             Call TogglePermission(imgAssignRoleRightHand, PicToUse)
         Case GP_ROLE_ASSIGN
             Call TogglePermission(imgAssignRoleOthers, PicToUse)
-        Case GP_ROLE_CREATE
+        Case GP_ROLE_CREATE_DELETE
             Call TogglePermission(imgCheckRoleCreateDelete, PicToUse)
-        Case GP_ROLE_DELETE
+        Case GP_ROLE_MODIFY
             Call TogglePermission(imgCheckRoleEdit, PicToUse)
         Case GP_BANK_DEPOSIT_ITEM
             Call TogglePermission(imgCheckBankItemDeposit, PicToUse)
@@ -292,8 +292,8 @@ Private Sub imgButtonSave_Click()
     
     Call AddPermissionIfChecked(NewPermissions, imgAssignRoleRightHand, GP_RIGHT_HAND_ASSIGN)
     Call AddPermissionIfChecked(NewPermissions, imgAssignRoleOthers, GP_ROLE_ASSIGN)
-    Call AddPermissionIfChecked(NewPermissions, imgCheckRoleCreateDelete, GP_ROLE_CREATE)
-    Call AddPermissionIfChecked(NewPermissions, imgCheckRoleEdit, GP_ROLE_DELETE)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckRoleCreateDelete, GP_ROLE_CREATE_DELETE)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckRoleEdit, GP_ROLE_MODIFY)
     Call AddPermissionIfChecked(NewPermissions, imgCheckBankItemDeposit, GP_BANK_DEPOSIT_ITEM)
     Call AddPermissionIfChecked(NewPermissions, imgCheckBankItemWithdrawn, GP_BANK_WITHDRAW_ITEM)
     Call AddPermissionIfChecked(NewPermissions, imgCheckBankGoldDeposit, GP_BANK_DEPOSIT_GOLD)

@@ -93,7 +93,7 @@ Private Sub Form_Load()
 
     Dim AddRolePermission As Boolean
     
-    AddRolePermission = HasPermission(GP_ROLE_CREATE)
+    AddRolePermission = HasPermission(GP_ROLE_CREATE_DELETE)
        
     Call LoadControls
     
