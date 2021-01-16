@@ -72,6 +72,7 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
         
         If Connection > LastUser Then LastUser = Connection
         
+        Call WriteConnectedMessage(Connection)
     Else
         Call SendAndClose(Connection, PrepareMessageErrorMsg("El servidor se encuentra lleno en este momento. Disculpe las molestias ocasionadas."))
         Exit Sub

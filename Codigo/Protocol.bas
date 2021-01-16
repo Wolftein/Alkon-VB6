@@ -58,6 +58,7 @@ Public Reader  As Network.Reader
 
 #If EnableSecurity = 0 Then
 Private Enum ServerPacketID
+    Connected               ' CONNECTED
     logged                  ' LOGGED
     RemoveDialogs           ' QTDL
     RemoveCharDialog        ' QDL
@@ -12764,6 +12765,14 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestQuestReward de Protocol.bas")
+End Sub
+
+Public Sub WriteConnectedMessage(ByVal UserIndex As Integer)
+
+    Call Writer.WriteInt8(ServerPacketID.Connected)
+    
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
 End Sub
 
 ''
