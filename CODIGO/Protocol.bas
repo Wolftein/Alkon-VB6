@@ -80,6 +80,7 @@ End Type
 #If EnableSecurity = 0 Then
 
 Private Enum ServerPacketID
+    Connected               ' CONNECTED
     Logged                  ' LOGGED
     RemoveDialogs           ' QTDL
     RemoveCharDialog        ' QDL
@@ -660,6 +661,9 @@ On Error GoTo ErrHandler
     PacketID = Reader.ReadInt8
 
     Select Case PacketID
+        Case ServerPacketID.Connected               ' CONNECTED
+            Call HandleConnected
+        
         Case ServerPacketID.Logged                  ' LOGGED
             Call HandleLogged
         
@@ -1355,6 +1359,12 @@ Private Sub HandleMultiMessage()
 
 End Sub
 
+Private Sub HandleConnected()
+
+    Call HandleLogin
+    
+End Sub
+
 ''
 ' Handles the Logged message.
 
@@ -1899,8 +1909,8 @@ Private Sub HandleUpdateGold()
     
     frmMain.GldLbl.Caption = UserGLD
     If UserGuild.IdGuild > 0 Then
-    	frmGuildBank.LblUserGold.Caption = UserGLD
-	End If 
+        frmGuildBank.LblUserGold.Caption = UserGLD
+    End If
 
 End Sub
 

@@ -13,8 +13,6 @@ Public Sub OnNetworkConnect()
     IsConnected = True
 
     Call Writer.Clear
-
-    Call Protocol.HandleLogin
 End Sub
 
 Public Sub OnNetworkClose()
