@@ -19647,55 +19647,61 @@ On Error GoTo ErrHandler
                     Next I
                 End If
                 
-                If HasPermission(UserIndex, ROLE_CREATE) Then
-                    GuildIndex = .Guild.GuildIndex
-                    
-                    With GuildList(.Guild.GuildIndex)
-                    
-                        If RoleId = 0 Then
-                            'create role on DB
-                            RoleId = CreateRoleFromDB(.IdGuild, RoleName, PermissionStr)
-                            RoleIndex = UBound(.Roles) + 1
-                            ReDim Preserve .Roles(1 To RoleIndex) As GuildRoleType
-                            .Roles(RoleIndex).IdRole = RoleId
-                            .Roles(RoleIndex).IsDeleteable = True
-                            .Roles(RoleIndex).RoleName = RoleName
-                            
-                            Call InitializeGuildRolePermissions(GuildIndex, RoleIndex)
-                            Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
-                            Call WriteGuildRolesList(UserIndex)
-                        Else
-                        
-                            For I = 1 To UBound(.Roles)
-                                If .Roles(I).IdRole = RoleId Then
-                                    If .Roles(I).IsDeleteable Then
-                                    
-                                        'modify role on DB
-                                        Call modGuild_DB.ModifyRoleFromDB(RoleId, RoleName, PermissionStr)
-                                        
-                                        .Roles(I).RoleName = RoleName
-                                        Call InitializeGuildRolePermissions(GuildIndex, I)
-                                        Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
-                                        
-                                        For J = 1 To UBound(.OnlineMembers)
-                                            Call WriteGuildRolesList(.OnlineMembers(J).MemberUserIndex)
-                                        Next J
-                                        
-                                        
-                                    End If
-                                    Exit For
-                                End If
-                            Next I
-                        End If
-                    End With
-                Else
+                If RoleId = 0 And Not HasPermission(UserIndex, ROLE_CREATE_DELETE) Then
                     Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
                     Exit Sub
                 End If
                 
+                If RoleId <> 0 And Not HasPermission(UserIndex, ROLE_MODIFY) Then
+                    Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
+                    Exit Sub
+                End If
+                
+                GuildIndex = .Guild.GuildIndex
+                
+                With GuildList(.Guild.GuildIndex)
+                
+                    If RoleId = 0 Then
+                        'create role on DB
+                        RoleId = CreateRoleFromDB(.IdGuild, RoleName, PermissionStr)
+                        RoleIndex = UBound(.Roles) + 1
+                        ReDim Preserve .Roles(1 To RoleIndex) As GuildRoleType
+                        .Roles(RoleIndex).IdRole = RoleId
+                        .Roles(RoleIndex).IsDeleteable = True
+                        .Roles(RoleIndex).RoleName = RoleName
+                        
+                        Call InitializeGuildRolePermissions(GuildIndex, RoleIndex)
+                        Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
+                        Call WriteGuildRolesList(UserIndex)
+                    Else
+                    
+                        For I = 1 To UBound(.Roles)
+                            If .Roles(I).IdRole = RoleId Then
+                                If .Roles(I).IsDeleteable Then
+                                
+                                    'modify role on DB
+                                    Call modGuild_DB.ModifyRoleFromDB(RoleId, RoleName, PermissionStr)
+                                    
+                                    .Roles(I).RoleName = RoleName
+                                    Call InitializeGuildRolePermissions(GuildIndex, I)
+                                    Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
+                                    
+                                    For J = 1 To UBound(.OnlineMembers)
+                                        Call WriteGuildRolesList(.OnlineMembers(J).MemberUserIndex)
+                                    Next J
+                                    
+                                    
+                                End If
+                                Exit For
+                            End If
+                        Next I
+                    End If
+                End With
+            
+                
             Case eRoleAction.Delete
             
-                If Not HasPermission(UserIndex, ROLE_DELETE) Then
+                If Not HasPermission(UserIndex, ROLE_CREATE_DELETE) Then
                     Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
                     Exit Sub
                 End If
