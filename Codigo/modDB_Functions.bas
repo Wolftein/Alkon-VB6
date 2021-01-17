@@ -511,7 +511,7 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
         
         ' USER_STATS
         Cmd.Parameters.Append Cmd.CreateParameter("Gold", DataTypeEnum.adInteger, adParamInput, 1, .Stats.GLD)
-        Cmd.Parameters.Append Cmd.CreateParameter("GoldBank", DataTypeEnum.adInteger, adParamInput, 1, .Stats.GLD)
+        Cmd.Parameters.Append Cmd.CreateParameter("GoldBank", DataTypeEnum.adInteger, adParamInput, 1, .Stats.Banco)
         Cmd.Parameters.Append Cmd.CreateParameter("HpMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxHp)
         Cmd.Parameters.Append Cmd.CreateParameter("HpMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinHp)
         
