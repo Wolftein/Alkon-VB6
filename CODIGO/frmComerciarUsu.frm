@@ -547,8 +547,6 @@ On Error GoTo ErrHandler
   
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
-
-    Me.Picture = LoadPicture(DirGraficos & "VentanaComercioUsuario.jpg")
     
     Set InvComUsu.dropInventory = InvOfferComUsu(0)
     Set dragUsrToConfirm = InvComUsu
@@ -562,7 +560,7 @@ On Error GoTo ErrHandler
     Set InvOroComUsu(1).dropInventory = InvOroComUsu(0)
     Set dragConfirmToUsrGold = InvOroComUsu(1)
         
-    LoadButtons
+    Call LoadControls
     
     Call PrintCommerceMsg("> Una vez termines de formar tu oferta, debes presionar en ""Confirmar"", tras lo cual ya no podrás modificarla.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Luego que el otro usuario confirme su oferta, podrás aceptarla o rechazarla. Si la rechazas, se terminará el comercio.", FontTypeNames.FONTTYPE_GUILDMSG)
@@ -575,12 +573,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmComerciarUsu.frm")
 End Sub
 
-Private Sub LoadButtons()
+Private Sub LoadControls()
 On Error GoTo ErrHandler
   
-
     Dim GrhPath As String
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    Me.Picture = LoadPicture(GrhPath & "VentanaComercioUsuario.jpg")
+    
     
     Set cBotonAceptar = New clsGraphicalButton
     Set cBotonConfirmar = New clsGraphicalButton

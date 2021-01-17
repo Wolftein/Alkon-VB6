@@ -380,11 +380,8 @@ On Error GoTo ErrHandler
     
     If Not dragBankInventory Is Nothing Then Set dragUserInventory.dropInventory = dragBankInventory
     If Not dragUserInventory Is Nothing Then Set dragBankInventory.dropInventory = dragUserInventory
-    
-    'Cargamos la interfase
-    Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
-    
-    Call LoadButtons
+
+    Call LoadControls
 
   Exit Sub
   
@@ -392,15 +389,16 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmBancoAcc.frm")
 End Sub
 
-Private Sub LoadButtons()
+Private Sub LoadControls()
 On Error GoTo ErrHandler
   
-
     Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    Me.Picture = LoadPicture(GrhPath & "Boveda.jpg")
     
-    GrhPath = DirGraficos
-    CmdMoverBov(1).Picture = LoadPicture(App.path & "\Graficos\FlechaSubirObjeto.jpg")
-    CmdMoverBov(0).Picture = LoadPicture(App.path & "\Graficos\FlechaBajarObjeto.jpg")
+    CmdMoverBov(1).Picture = LoadPicture(GrhPath & "FlechaSubirObjeto.jpg")
+    CmdMoverBov(0).Picture = LoadPicture(GrhPath & "FlechaBajarObjeto.jpg")
     
     Set cBotonRetirarOro = New clsGraphicalButton
     Set cBotonDepositarOro = New clsGraphicalButton

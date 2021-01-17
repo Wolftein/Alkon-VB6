@@ -1,4 +1,5 @@
 VERSION 5.00
+Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmBancoObj 
    BackColor       =   &H80000000&
    BorderStyle     =   0  'None
@@ -421,7 +422,7 @@ On Error GoTo ErrHandler
   
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me, , False
-
+    
     ' Inventories.
     Set dragBankInventory = InvBanco(1)
     Set dragUserInventory = InvBanco(0)
@@ -429,10 +430,7 @@ On Error GoTo ErrHandler
     If Not dragBankInventory Is Nothing Then Set dragUserInventory.dropInventory = dragBankInventory
     If Not dragUserInventory Is Nothing Then Set dragBankInventory.dropInventory = dragUserInventory
     
-    'Cargamos la interfase
-    Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
-    
-    Call LoadButtons
+    Call LoadControls
 
   Exit Sub
   
@@ -440,15 +438,16 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmBancoObj.frm")
 End Sub
 
-Private Sub LoadButtons()
+Private Sub LoadControls()
 On Error GoTo ErrHandler
   
-
     Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    Me.Picture = LoadPicture(GrhPath & "Boveda.jpg")
     
-    GrhPath = DirGraficos
-    CmdMoverBov(1).Picture = LoadPicture(App.path & "\Graficos\FlechaSubirObjeto.jpg")
-    CmdMoverBov(0).Picture = LoadPicture(App.path & "\Graficos\FlechaBajarObjeto.jpg")
+    CmdMoverBov(1).Picture = LoadPicture(GrhPath & "FlechaSubirObjeto.jpg")
+    CmdMoverBov(0).Picture = LoadPicture(GrhPath & "FlechaBajarObjeto.jpg")
     
     Set cBotonRetirarOro = New clsGraphicalButton
     Set cBotonDepositarOro = New clsGraphicalButton
