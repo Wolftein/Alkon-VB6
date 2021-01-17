@@ -2869,6 +2869,8 @@ Public Type tConstantes
     MaxGuildMembers As Integer
     ElfCampfireDuration As Long
     NormalCampfireDuration As Long
+    MinStaRecoveryPerc As Long
+    MaxStaRecoveryPerc As Long
 End Type
 
 Public Constantes As tConstantes

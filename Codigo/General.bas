@@ -616,6 +616,8 @@ On Error Resume Next
         .MaxGuildMembers = Val(Leer.GetValue("Misc", "MaxGuildMembers"))
         .ElfCampfireDuration = Val(Leer.GetValue("Misc", "ElfCampfireDuration"))
         .NormalCampfireDuration = Val(Leer.GetValue("Misc", "NormalCampfireDuration"))
+        .MinStaRecoveryPerc = Val(Leer.GetValue("Misc", "MinStaRecoveryPerc"))
+        .MaxStaRecoveryPerc = Val(Leer.GetValue("Misc", "MaxStaRecoveryPerc"))
     End With
     
     With ConstantesFX
@@ -2116,11 +2118,11 @@ On Error GoTo Errhandler
                     CampfireObj = MapData(.RestObjectCoords.Map, .RestObjectCoords.X, .RestObjectCoords.Y).ObjInfo.ObjIndex
                     
                     If ObjData(CampfireObj).OBJType = otFogata Then
-                        AddStamina = RandomNumber(1, Porcentaje(.Stats.MaxSta, ObjData(CampfireObj).MaxStaRecoveryPerc))
+                        AddStamina = RandomNumber(Porcentaje(.Stats.MaxSta, Constantes.MinStaRecoveryPerc), Porcentaje(.Stats.MaxSta, ObjData(CampfireObj).MaxStaRecoveryPerc))
                     End If
                     
                 Else
-                    AddStamina = RandomNumber(0, Porcentaje(.Stats.MaxSta, 4))
+                    AddStamina = RandomNumber(Porcentaje(.Stats.MaxSta, Constantes.MinStaRecoveryPerc), Porcentaje(.Stats.MaxSta, Constantes.MaxStaRecoveryPerc))
                 End If
                 
                 .Stats.MinSta = .Stats.MinSta + AddStamina
