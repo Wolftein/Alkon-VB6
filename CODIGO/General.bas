@@ -632,19 +632,21 @@ On Error GoTo ErrHandler
     End Select
     
     If LegalOk And Not UserParalizado Then
+        
+        If (UserMeditar) Then
+            Call RequestMeditate
+        Else
+            Call WriteWalk(Direccion)
 
-        Call WriteWalk(Direccion)
-        If Not UserDescansar And Not UserMeditar Then
             MoveCharbyHead UserCharIndex, Direccion
             MoveScreen Direccion
         End If
+
     Else
         If charlist(UserCharIndex).Heading <> Direccion Then
-            If UserMeditar = False Then
-                charlist(UserCharIndex).Heading = Direccion
+            charlist(UserCharIndex).Heading = Direccion
                 
-                Call WriteChangeHeading(Direccion)
-            End If
+            Call WriteChangeHeading(Direccion)
         End If
     End If
     
@@ -681,10 +683,10 @@ Private Sub CheckKeys()
 '*****************************************************************
 On Error GoTo ErrHandler
   
-    Static LastMovement As Long
+    Static LastTick As Single
     
-    'No input allowed while Argentum is not the active window and Autorun is disabled
-    If Not Application.IsAppActive() And Not Autorun_Activado Then Exit Sub
+    'No input allowed while Argentum is not the active window
+    If Not Application.IsAppActive() Then Exit Sub
        
     ' Form main visible?
     If Not frmMain.Visible Then Exit Sub
@@ -700,97 +702,43 @@ On Error GoTo ErrHandler
     
     'TODO: Debería informarle por consola?
     If Traveling Then Exit Sub
+    
+    LastTick = LastTick + GetInputElapsedTime()
+    
+    If (LastTick >= 16) Then
 
-    'If (GetTickCount() - LastMovement >= 16) Then
-    '    LastMovement = GetTickCount()
-        
         ' This entire block will prevent the user from getting his position out of sync
         ' when meditating and moving.
         If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
            (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
            (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
            (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
-                
-            If UserMeditar Then
-                If Not MeditateRequested Then
-                    Call RequestMeditate
-                End If
-                Exit Sub
-            End If
             
-            If MeditateRequested Then Exit Sub
-        End If
-            
-        
-        'Don't allow any these keys during movement..
-        If UserMoving = 0 Then
-            If frmMapa.OnFocus = 1 Then Exit Sub
-            
-            If Autorun_Activado Then
-                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
-                   (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
-                   (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
-                   (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
-                        Call CancelAutorun
-                End If
-            End If
-                    
-            If Not UserEstupido Then
-                'Move Up
-                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or IsAutorun(eAutorun.arNorte) Then
-                    If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                    Call MoveTo(NORTH)
-                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
-                    Exit Sub
-                End If
-                
-                'Move Right
-                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or IsAutorun(eAutorun.arEste) Then
-                    If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                    Call MoveTo(EAST)
-                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
-                    Exit Sub
-                End If
-            
-                'Move down
-                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or IsAutorun(eAutorun.arSur) Then
-                    If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                    Call MoveTo(SOUTH)
-                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
-                    Exit Sub
-                End If
-            
-                'Move left
-                If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Or IsAutorun(eAutorun.arOeste) Then
-                    If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                    Call MoveTo(WEST)
-                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
-                    Exit Sub
-                End If
-                
-                ' We haven't moved - Update 3D sounds!
-                Call Audio.MoveListener(UserPos.X, UserPos.Y)
-            Else
-                Dim kp As Boolean
-                kp = (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
-                    GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0 Or _
-                    GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0 Or _
-                    GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0
-                
-                If kp Then
-                    Call RandomMove
-                Else
-                    ' We haven't moved - Update 3D sounds!
-                    Call Audio.MoveListener(UserPos.X, UserPos.Y)
-                End If
-                
+            If Not UserMoving And Not WaitInput Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
-                'frmMain.Coord.Caption = "(" & UserPos.x & "," & UserPos.y & ")"
-                frmMain.Coord.Caption = "X: " & UserPos.X & " Y: " & UserPos.Y
+                    
+                    If Not UserEstupido Then
+                        'Move Up
+                        If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Then
+                            Call MoveTo(NORTH)
+                        ElseIf (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Then
+                            Call MoveTo(EAST)
+                        ElseIf (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Then
+                            Call MoveTo(SOUTH)
+                        ElseIf (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
+                            Call MoveTo(WEST)
+                        End If
+                    Else
+                        Call RandomMove
+                    End If
+                    
+                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+                
             End If
+
+            LastTick = 0
         End If
-        
-    'End If
+    End If
 
   Exit Sub
   
@@ -1208,10 +1156,7 @@ Public Sub StartGame()
     
     ' Intervals
     LoadTimerIntervals
-    
-    ' Initializes Autorun
-    InicializarAutorun
-        
+
     'Set the dialog's font
     'Dialogos.font = frmMain.font
     'DialogosClanes.font = frmMain.font
@@ -2115,138 +2060,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetAllInfo de General.bas")
 End Sub
 
-Public Sub InicializarAutorun()
-'***************************************************
-'Author: CHOTS
-'Last Modification: 07/06/2011
-'Put the AutoRun mode in "nada", which means that the Character is not using it
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Autorun = arNada
-    Autorun_Activado = False
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializarAutorun de General.bas")
-End Sub
-
-Public Sub SetAutorun(ByRef Direccion As eAutorun)
-'***************************************************
-'Author: CHOTS
-'Last Modification: 07/06/2011
-'Put the AutoRun mode in the direction passed by parameter
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Autorun = Direccion
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetAutorun de General.bas")
-End Sub
-
-Public Function IsAutorun(ByRef Direccion As eAutorun) As Boolean
-'***************************************************
-'Author: CHOTS
-'Last Modification: 07/06/2011
-'Returns TRUE if Autorun is setted with the direction passed by parameter
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    IsAutorun = (Autorun = Direccion)
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsAutorun de General.bas")
-End Function
-
-Public Sub ActivateAutorun()
-'***************************************************
-'Author: CHOTS
-'Last Modification: 07/06/2011
-'Activates the Autorun, when a character clicks, it call the Sub "SetAutorun()"
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Call frmMain.ActivarAutorun
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActivateAutorun de General.bas")
-End Sub
-
-Public Function ObtenerDireccion(ByVal clickX As Integer, ByVal clickY As Integer, ByVal posX As Integer, ByVal posY As Integer) As eAutorun
-'***************************************************
-'Author: CHOTS
-'Last Modification: 08/06/2011
-'Return the direction where the character is going to run at, depending on the screen click
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim diferenciaX As Double
-    Dim diferenciaY As Double
-    Dim Resultado As eAutorun
-    
-    Resultado = arNada
-    
-    diferenciaX = clickX - posX
-    diferenciaY = clickY - posY
-    
-    If diferenciaX = 0 And diferenciaY = 0 Then
-        ObtenerDireccion = arNada
-        Exit Function
-    End If
-    
-    If Abs(diferenciaY) < Abs(diferenciaX) Then
-        If diferenciaX > 0 Then
-            Resultado = arEste
-        Else
-            Resultado = arOeste
-        End If
-    Else
-        If diferenciaY > 0 Then
-            Resultado = arSur
-        Else
-            Resultado = arNorte
-        End If
-    End If
-    
-    ObtenerDireccion = Resultado
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ObtenerDireccion de General.bas")
-End Function
-
-Public Sub CancelAutorun()
-'***************************************************
-'Author: CHOTS
-'Last Modification: 07/06/2011
-'Put the AutoRun mode in "nada" and call the method in frmMain, which put the message in console
-'***************************************************
-On Error GoTo ErrHandler
-  
-    If Autorun_Activado = False Then Exit Sub
-    
-    Autorun = arNada
-    Call frmMain.DesactivarAutorun
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CancelAutorun de General.bas")
-End Sub
-
 Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As String
 '***************************************************
 'Author: Torres Patricio (Pato)
@@ -2501,10 +2314,10 @@ Public Sub Invalidate(ByVal hwnd As Long)
 End Sub
 
 Public Sub RequestMeditate()
-    MeditateRequested = True
+    WaitInput = True
+    
     Call WriteMeditate
 End Sub
-
 
 Sub LoadMasteries()
 On Error GoTo ErrHandler

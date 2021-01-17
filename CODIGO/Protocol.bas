@@ -1293,9 +1293,6 @@ Private Sub HandleMultiMessage()
                     Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_FUNDIRMETAL, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
                 
                 Case Proyectiles
-                    If Autorun_Activado Then
-                        CancelAutorun
-                    End If
                     Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_PROYECTILES, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
             End Select
 
@@ -2790,8 +2787,8 @@ Private Sub HandlePlayMIDI()
     If currentMidi Then
         'If currentMidi > MP3_INITIAL_INDEX Then
         
-        If FileExist(App.path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
-            Call Audio.MusicMP3Play(App.path & "\MP3\" & currentMidi & ".mp3")
+        If FileExist(App.Path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
+            Call Audio.MusicMP3Play(App.Path & "\MP3\" & currentMidi & ".mp3")
         Else
             Call Audio.PlayMIDI(CStr(currentMidi) & ".mid", Loops)
         End If
@@ -3551,7 +3548,7 @@ Private Sub HandleRestOK()
 '***************************************************
 
     UserDescansar = Not UserDescansar
- 
+
 End Sub
 
 ''
@@ -3602,7 +3599,6 @@ Private Sub HandleDumb()
 '***************************************************
 
     UserEstupido = True
-    Call CancelAutorun
 
 End Sub
 
@@ -3885,8 +3881,9 @@ Private Sub HandleMeditateToggle()
 '***************************************************
 
     UserMeditar = Not UserMeditar
-    MeditateRequested = False
 
+    WaitInput = False
+    
 End Sub
 
 ''
@@ -4954,7 +4951,7 @@ Private Sub HandleGetPunishmentTypeList()
         ReDim ModPunishments.punishmentList(amountOfTypes)
         
         For I = 0 To amountOfTypes
-            ModPunishments.punishmentList(I).Id = Reader.ReadInt16()
+            ModPunishments.punishmentList(I).ID = Reader.ReadInt16()
             ModPunishments.punishmentList(I).Name = Reader.ReadString8()
             ModPunishments.punishmentList(I).BaseType = frmPunishmentAdm.punishmentType
         Next I

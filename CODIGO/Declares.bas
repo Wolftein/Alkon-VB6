@@ -626,10 +626,6 @@ Public Const MENSAJE_ERA_NIVEL As String = " era nivel "
 Public Const MENSAJE_HOGAR As String = "Has llegado a tu hogar. El viaje ha finalizado."
 Public Const MENSAJE_HOGAR_CANCEL As String = "Tu viaje ha sido cancelado."
 
-'CHOTS | Mensaes Autorun
-Public Const MENSAJE_AUTORUN_ACTIVADO As String = "Autorun Activado, haz click en el punto cardinal hacia donde quieres dirigirte."
-Public Const MENSAJE_AUTORUN_DESACTIVADO As String = "Autorun Desactivado."
-
 Public Enum eMessages
     DontSeeAnything
     NPCSwing
@@ -745,7 +741,6 @@ Public UserHechizos(1 To MAXHECHI) As Integer
 Public NPCInventory() As NpCinV
 Public UserGuild As tGuildInfo
 Public UserMeditar As Boolean
-Public MeditateRequested As Boolean
 Public UserName As String
 Public uName As String 'nick con caracteres especiales
 Public UserPassword As String
@@ -1064,18 +1059,6 @@ Public Enum eMoveType
 End Enum
 
 Public Const MP3_INITIAL_INDEX As Integer = 1000
-
-Public Enum eAutorun
-    arActivado '1
-    arNada '2
-    arNorte '3
-    arOeste '4
-    arSur '5
-    arEste '6
-End Enum
-
-Public Autorun As eAutorun
-Public Autorun_Activado As Boolean
 
 'Caracteres
 Public Const CAR_ESPECIALES = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ'"

@@ -40,7 +40,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   36
+      TabIndex        =   35
       Top             =   8445
       Width           =   420
    End
@@ -53,7 +53,7 @@ Begin VB.Form frmMain
       CausesValidation=   0   'False
       Height          =   6240
       Left            =   150
-      TabIndex        =   34
+      TabIndex        =   33
       Top             =   2070
       Width           =   8160
       _ExtentX        =   14393
@@ -170,6 +170,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -200,7 +201,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   1
       Left            =   135
-      TabIndex        =   31
+      TabIndex        =   30
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -211,6 +212,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -229,7 +231,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   2
       Left            =   135
-      TabIndex        =   32
+      TabIndex        =   31
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -240,6 +242,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -258,7 +261,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   3
       Left            =   135
-      TabIndex        =   33
+      TabIndex        =   32
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -269,6 +272,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -346,7 +350,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00C0C0C0&
       Height          =   210
       Left            =   10095
-      TabIndex        =   37
+      TabIndex        =   36
       Top             =   1080
       Width           =   270
    End
@@ -366,7 +370,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFF00&
       Height          =   225
       Left            =   9120
-      TabIndex        =   35
+      TabIndex        =   34
       Top             =   1440
       Width           =   2025
    End
@@ -421,16 +425,6 @@ Begin VB.Form frmMain
       MousePointer    =   99  'Custom
       Top             =   1636
       Width           =   1245
-   End
-   Begin VB.Label Label1 
-      Caption         =   "RUN"
-      ForeColor       =   &H000000FF&
-      Height          =   255
-      Left            =   10080
-      TabIndex        =   30
-      Top             =   7560
-      Visible         =   0   'False
-      Width           =   495
    End
    Begin VB.Image imgMapa 
       Height          =   195
@@ -1565,7 +1559,6 @@ On Error GoTo ErrHandler
                         End With
                     Else
                         Call WriteWork(eSkill.Robar)
-                        CancelAutorun
                     End If
                     
                 Case CustomKeys.BindedKey(eKeyType.mKeyHide)
@@ -1575,7 +1568,6 @@ On Error GoTo ErrHandler
                         End With
                     Else
                         Call WriteWork(eSkill.Ocultarse)
-                        CancelAutorun
                     End If
                                     
                 Case CustomKeys.BindedKey(eKeyType.mKeyDropObject)
@@ -1704,8 +1696,6 @@ On Error GoTo ErrHandler
             If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
             If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
 
-            CancelAutorun
-            
             If frmCustomKeys.Visible Then Exit Sub 'Chequeo si está visible la ventana de configuración de teclas.
             
             Call WriteAttack
@@ -2004,23 +1994,6 @@ Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, X As Single, Y
 
 End Sub
 
-Private Sub Label1_Click()
-On Error GoTo ErrHandler
-  
-    If Autorun_Activado Then
-        CancelAutorun
-        Label1.ForeColor = vbRed
-    Else
-        ActivateAutorun
-        Label1.ForeColor = vbGreen
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Label1_Click de frmMain.frm")
-End Sub
-
 Private Sub lblMinimizar_Click()
     Me.WindowState = 1
   
@@ -2085,33 +2058,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DesactivarMacroTrabajo de frmMain.frm")
 End Sub
-
-Public Sub ActivarAutorun()
-On Error GoTo ErrHandler
-  
-    Autorun_Activado = True
-    Label1.ForeColor = vbGreen
-    Call ShowConsoleMsg(MENSAJE_AUTORUN_ACTIVADO, 255, 0, 0, False, True)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActivarAutorun de frmMain.frm")
-End Sub
-
-Public Sub DesactivarAutorun()
-On Error GoTo ErrHandler
-  
-    Autorun_Activado = False
-    Label1.ForeColor = vbRed
-    Call ShowConsoleMsg(MENSAJE_AUTORUN_DESACTIVADO, 255, 0, 0, False, True)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DesactivarAutorun de frmMain.frm")
-End Sub
-
 
 Private Sub mnuEquipar_Click()
     Call EquiparItem
@@ -2512,7 +2458,6 @@ On Error GoTo ErrHandler
             Call WriteCastSpell(hlst.ListIndex + 1)
             Call WriteWork(eSkill.Magia)
             UsaMacro = True
-            CancelAutorun
         End If
     End If
   
@@ -2580,12 +2525,6 @@ End If
                 End If
                 '[/ybarra]
                 If UsingSkill = 0 Then
-                    If Autorun_Activado Then
-                        Dim destino As eAutorun
-                        destino = ObtenerDireccion(tX, tY, UserPos.X, UserPos.Y)
-                        SetAutorun (destino)
-                    End If
-                    
                     Call WriteLeftClick(tX, tY)
                 Else
                 

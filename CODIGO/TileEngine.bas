@@ -265,7 +265,8 @@ Public MaxYBorder As Byte
 'Status del user
 Public CurMap As Integer 'Mapa actual
 Public UserIndex As Integer
-Public UserMoving As Byte
+Public WaitInput As Boolean
+Public UserMoving As Boolean
 Public UserBody As Integer
 Public UserHead As Integer
 Public UserPos As Position 'Posicion
@@ -1001,7 +1002,7 @@ On Error GoTo ErrHandler
         UserPos.X = tX
         AddtoUserPos.Y = Y
         UserPos.Y = tY
-        UserMoving = 1
+        UserMoving = True
         
         bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
                 MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
@@ -1800,6 +1801,41 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetElapsedTime de TileEngine.bas")
 End Function
 
+Public Function GetInputElapsedTime() As Single
+'**************************************************************
+'Author: Aaron Perkins
+'Last Modify Date: 10/07/2002
+'Gets the time that past since the last call
+'**************************************************************
+On Error GoTo ErrHandler
+  
+    Dim start_time As Currency
+    Static end_time As Currency
+    Static timer_freq As Currency
+
+    'Get the timer frequency
+    If timer_freq = 0 Then
+        Call QueryPerformanceFrequency(timer_freq)
+    End If
+    If end_time = 0 Then
+        Call QueryPerformanceCounter(end_time)
+    End If
+    
+    'Get current time
+    Call QueryPerformanceCounter(start_time)
+    
+    'Calculate elapsed time
+    GetInputElapsedTime = (start_time - end_time) / timer_freq * 1000
+    
+    'Get next end time
+    Call QueryPerformanceCounter(end_time)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetElapsedTime de TileEngine.bas")
+End Function
+
 Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Single, ByVal PixelOffsetY As Single)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -2018,7 +2054,7 @@ Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal Pixe
 End Function
 
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal Loops As Integer, Optional ByVal Slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2032,7 +2068,7 @@ On Error GoTo ErrHandler
     Dim cantFx As Byte
     
     With charlist(CharIndex)
-        If slot = 255 Then
+        If Slot = 255 Then
             If Fx = 0 Then Exit Sub
             
             For I = 1 To .LastFx
@@ -2052,7 +2088,7 @@ On Error GoTo ErrHandler
             End If
         Else
             cantFx = UBound(.Fx)
-            If slot = 0 And Fx = 0 Then
+            If Slot = 0 And Fx = 0 Then
                 'reset all fx
                 For I = 0 To cantFx
                         .Fx(I).FxGrh.FrameTimer = 0
@@ -2066,8 +2102,8 @@ On Error GoTo ErrHandler
                 .LastFx = 0
             End If
             'check for ilegal access
-            If slot <= cantFx Then
-                MyIndex = slot
+            If Slot <= cantFx Then
+                MyIndex = Slot
             Else
                 Exit Sub
             End If
