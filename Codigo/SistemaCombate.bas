@@ -649,7 +649,7 @@ Public Sub NpcDanio(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim Daño As Integer
+    Dim Damage As Integer
     Dim Lugar As Integer
     Dim Obj As ObjData
     
@@ -662,14 +662,14 @@ On Error GoTo ErrHandler
     Dim ArmourIndex As Integer
     Dim ShieldIndex As Integer
     
-    Daño = RandomNumber(Npclist(NpcIndex).Stats.MinHit, Npclist(NpcIndex).Stats.MaxHit)
+    Damage = RandomNumber(Npclist(NpcIndex).Stats.MinHit, Npclist(NpcIndex).Stats.MaxHit)
     
     With Npclist(NpcIndex)
         If .Movement = TipoAI.BossDI Then
             If .Stats.MinHp < (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then 'Si tiene dos tercio de vida
-                Daño = Daño * 3
+                Damage = Damage * 3
             ElseIf .Stats.MinHp < (.Stats.MaxHp - (.Stats.MaxHp / 3)) Then  'Si tiene un tercios de vida
-                Daño = Daño * 2
+                Damage = Damage * 2
             End If
         End If
     End With
@@ -729,15 +729,15 @@ On Error GoTo ErrHandler
         
         End Select
         
-        ' Daño final
-        Daño = Max(1, Daño - HeadDefense - BodyDefense - BoatDefense)
+        ' Damage final
+        Damage = Max(1, Damage - HeadDefense - BodyDefense - BoatDefense)
         
-        Call WriteMultiMessage(UserIndex, eMessages.NPCHitUser, Lugar, Daño)
+        Call WriteMultiMessage(UserIndex, eMessages.NPCHitUser, Lugar, Damage)
         
-        If .flags.Privilegios And PlayerType.User Then .Stats.MinHp = .Stats.MinHp - Daño
+        If .flags.Privilegios And PlayerType.User Then .Stats.MinHp = .Stats.MinHp - Damage
         
         If .flags.Meditando Then
-            If Daño > Fix(.Stats.MinHp / 100 * .Stats.UserAtributos(eAtributos.Inteligencia) * _
+            If Damage > Fix(.Stats.MinHp / 100 * .Stats.UserAtributos(eAtributos.Inteligencia) * _
                GetSkills(UserIndex, eSkill.Meditar) / 100 * 12 / (RandomNumber(0, 5) + 7)) Then
                 .flags.Meditando = False
                 Call WriteMeditateToggle(UserIndex)
@@ -1004,12 +1004,12 @@ Public Sub NpcDanioNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim Daño As Integer
+    Dim Damage As Integer
     Dim MasterIndex As Integer
     
     With Npclist(Atacante)
-        Daño = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
-        Npclist(Victima).Stats.MinHp = Npclist(Victima).Stats.MinHp - Daño
+        Damage = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
+        Npclist(Victima).Stats.MinHp = Npclist(Victima).Stats.MinHp - Damage
         
         If Npclist(Victima).Stats.MinHp < 1 Then
             .Movement = .flags.OldMovement
@@ -1154,9 +1154,6 @@ On Error GoTo ErrHandler
     
         Call WriteMultiMessage(UserIndex, eMessages.UserSwing)
     End If
-    
-    'Quitamos stamina
-    Call QuitarSta(UserIndex, GetStaminaRequiredToAttack(UserIndex))
     
     ' Reveló su condición de usuario al atacar, los npcs lo van a atacar
     UserList(UserIndex).flags.Ignorado = False
@@ -1395,9 +1392,6 @@ On Error GoTo ErrHandler
            Call WriteConsoleMsg(AtacanteIndex, "Estás muy lejos para disparar.", FontTypeNames.FONTTYPE_FIGHT)
            Exit Function
         End If
-        
-        ' Substract the stamina required for attacking
-        Call QuitarSta(AtacanteIndex, GetStaminaRequiredToAttack(AtacanteIndex))
         
         Call UsuarioAtacadoPorUsuario(AtacanteIndex, VictimaIndex)
         
