@@ -3756,7 +3756,7 @@ Private Function IsValidUserPositionArea(ByVal nUserIndex As Integer, ByVal Allo
 On Error GoTo ErrHandler
 
     With UserList(nUserIndex)
-        IsValidUserPositionArea = RhombLegalPos(.Pos.Map, .Pos.X, .Pos.Y, 1, AllowWater, AllowLand)
+        IsValidUserPositionArea = RhombLegalPos(.Pos.Map, .Pos.X, .Pos.Y, 1, AllowWater, AllowLand, UpdatePos:=False)
     End With
   
   Exit Function

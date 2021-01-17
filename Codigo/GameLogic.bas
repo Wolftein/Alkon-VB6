@@ -386,10 +386,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InMapBounds de GameLogic.bas")
     End Function
 
+
 Function RhombLegalPos(ByVal Map As Integer, ByRef X As Integer, ByRef Y As Integer, _
                                ByVal Distance As Long, Optional PuedeAgua As Boolean = False, _
                                Optional PuedeTierra As Boolean = True, _
-                               Optional ByVal CheckExitTile As Boolean = False) As Boolean
+                               Optional ByVal CheckExitTile As Boolean = False, Optional ByVal UpdatePos As Boolean = True) As Boolean
 '***************************************************
 'Author: Marco Vanotti (Marco)
 'Last Modification: -
@@ -408,8 +409,10 @@ On Error GoTo ErrHandler
     
     For I = 0 To Distance - 1
         If (LegalPos(Map, vX + I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            X = vX + I
-            Y = vY - I
+            If UpdatePos Then
+                X = vX + I
+                Y = vY - I
+            End If
             RhombLegalPos = True
             Exit Function
         End If
@@ -420,8 +423,10 @@ On Error GoTo ErrHandler
     
     For I = 0 To Distance - 1
         If (LegalPos(Map, vX + I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            X = vX + I
-            Y = vY + I
+            If UpdatePos Then
+                X = vX + I
+                Y = vY + I
+            End If
             RhombLegalPos = True
             Exit Function
         End If
@@ -432,8 +437,10 @@ On Error GoTo ErrHandler
     
     For I = 0 To Distance - 1
         If (LegalPos(Map, vX - I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            X = vX - I
-            Y = vY + I
+            If UpdatePos Then
+                X = vX - I
+                Y = vY + I
+            End If
             RhombLegalPos = True
             Exit Function
         End If
@@ -444,8 +451,10 @@ On Error GoTo ErrHandler
     
     For I = 0 To Distance - 1
         If (LegalPos(Map, vX - I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            X = vX - I
-            Y = vY - I
+            If UpdatePos Then
+                X = vX - I
+                Y = vY - I
+            End If
             RhombLegalPos = True
             Exit Function
         End If
