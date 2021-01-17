@@ -386,7 +386,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InMapBounds de GameLogic.bas")
     End Function
 
-Function RhombLegalPos(ByVal Map As Integer, ByVal X As Long, ByVal Y As Long, _
+Function RhombLegalPos(ByVal Map As Integer, ByRef X As Integer, ByRef Y As Integer, _
                                ByVal Distance As Long, Optional PuedeAgua As Boolean = False, _
                                Optional PuedeTierra As Boolean = True, _
                                Optional ByVal CheckExitTile As Boolean = False) As Boolean
@@ -408,8 +408,8 @@ On Error GoTo ErrHandler
     
     For I = 0 To Distance - 1
         If (LegalPos(Map, vX + I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX + I
-            vY = vY - I
+            X = vX + I
+            Y = vY - I
             RhombLegalPos = True
             Exit Function
         End If
@@ -420,8 +420,8 @@ On Error GoTo ErrHandler
     
     For I = 0 To Distance - 1
         If (LegalPos(Map, vX + I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX + I
-            vY = vY + I
+            X = vX + I
+            Y = vY + I
             RhombLegalPos = True
             Exit Function
         End If
@@ -432,8 +432,8 @@ On Error GoTo ErrHandler
     
     For I = 0 To Distance - 1
         If (LegalPos(Map, vX - I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX - I
-            vY = vY + I
+            X = vX - I
+            Y = vY + I
             RhombLegalPos = True
             Exit Function
         End If
@@ -444,8 +444,8 @@ On Error GoTo ErrHandler
     
     For I = 0 To Distance - 1
         If (LegalPos(Map, vX - I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX - I
-            vY = vY - I
+            X = vX - I
+            Y = vY - I
             RhombLegalPos = True
             Exit Function
         End If
@@ -755,8 +755,8 @@ On Error GoTo ErrHandler
 
     Dim Found As Boolean
     Dim LoopC As Integer
-    Dim tX As Long
-    Dim tY As Long
+    Dim tX As Integer
+    Dim tY As Integer
     
     nPos = Pos
     tX = Pos.X
