@@ -187,15 +187,9 @@ On Error GoTo ErrHandler
     
     lstMembers.Clear
         
-    If EsPartyLeader Then
-        Me.Picture = LoadPicture(App.path & "\graficos\VentanaPartyLider.jpg")
-        Me.Height = LEADER_FORM_HEIGHT
-    Else
-        Me.Picture = LoadPicture(App.path & "\graficos\VentanaPartyMiembro.jpg")
-        Me.Height = NORMAL_FORM_HEIGHT
-    End If
+
     
-    Call LoadButtons
+    Call LoadControls
 
     MirandoParty = True
   
@@ -205,13 +199,22 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmParty.frm")
 End Sub
 
-Private Sub LoadButtons()
+Private Sub LoadControls()
 On Error GoTo ErrHandler
   
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
-
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    
+    If EsPartyLeader Then
+        Me.Picture = LoadPicture(GrhPath & "VentanaPartyLider.jpg")
+        Me.Height = LEADER_FORM_HEIGHT
+    Else
+        Me.Picture = LoadPicture(GrhPath & "VentanaPartyMiembro.jpg")
+        Me.Height = NORMAL_FORM_HEIGHT
+    End If
+    
     Set cBotonAgregar = New clsGraphicalButton
     Set cBotonCerrar = New clsGraphicalButton
     Set cBotonDisolver = New clsGraphicalButton
@@ -426,16 +429,16 @@ On Error GoTo ErrHandler
         sPartyChat = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim I As Long
+        Dim i As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendTxt.text)
-            CharAscii = Asc(mid$(SendTxt.text, I, 1))
+        For i = 1 To Len(SendTxt.text)
+            CharAscii = Asc(mid$(SendTxt.text, i, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next I
+        Next i
         
         If tempstr <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
