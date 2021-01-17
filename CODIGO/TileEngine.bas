@@ -2025,7 +2025,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
+  'Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
 Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal PixelOffsetY As Integer, ByVal TilePixelHeight As Integer) As Integer
