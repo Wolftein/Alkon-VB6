@@ -249,11 +249,6 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
-    If .Reputacion.NobleRep < 500000 Then
-        Call WriteChatOverHead(UserIndex, "Necesitas ser aún más noble para integrar el ejército real, sólo tienes " & .Reputacion.NobleRep & "/500.000 puntos de nobleza", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
-        Exit Sub
-    End If
-    
     .Faccion.ArmadaReal = 1
     .Faccion.Reenlistadas = .Faccion.Reenlistadas + 1
     
