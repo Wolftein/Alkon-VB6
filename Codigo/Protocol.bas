@@ -19389,7 +19389,7 @@ On Error GoTo ErrHandler
                 GuildIndex = GuildIndexOf(GuildID)
                 
                 If Accepted Then
-                    Call GuildMemberAdd(GuildIndex, UserIndexMember, UserIndex, GuildList(GuildIndex).Roles(UBound(GuildList(GuildIndex).Roles())).IdRole)
+                    Call GuildMemberAdd(GuildIndex, UserIndexMember, UserIndex, GuildList(GuildIndex).IdDefaultRole)
                 Else
                     For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
                         If GuildList(GuildIndex).OnlineMembers(I).IdUser = UserList(UserIndexMember).ID Then
