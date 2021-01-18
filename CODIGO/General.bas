@@ -2318,7 +2318,9 @@ Public Sub Invalidate(ByVal hwnd As Long)
 End Sub
 
 Public Sub RequestMeditate()
-    WaitInput = True
+    If (Not esGM(UserCharIndex)) Then
+        WaitInput = True
+    End If
     
     Call WriteMeditate
 End Sub
