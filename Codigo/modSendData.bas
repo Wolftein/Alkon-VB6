@@ -72,7 +72,7 @@ Public Enum SendTarget
 End Enum
 
 Public Sub SendData(ByVal sndRoute As SendTarget, ByVal sndIndex As Integer, ByVal sndData As String, _
-                    Optional ByVal IsDenounce As Boolean = False)
+                    Optional ByVal IsDenounce As Boolean = False, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus) - Rewrite of original
 'Last Modify Date: 14/11/2010
@@ -87,11 +87,11 @@ On Error Resume Next
     Select Case sndRoute
         Case SendTarget.ToUser
             If UserList(sndIndex).ConnIDValida Then
-                TCP.Send sndIndex
+                TCP.Send sndIndex, IsUrgent
             End If
             
         Case SendTarget.ToPCArea
-            Call SendToUserArea(sndIndex, sndData)
+            Call SendToUserArea(sndIndex, sndData, IsUrgent)
             
         Case SendTarget.ToAdmins
             For LoopC = 1 To LastUser
@@ -100,10 +100,10 @@ On Error Resume Next
                         ' Denounces can be desactivated
                         If IsDenounce Then
                             If UserList(LoopC).flags.SendDenounces Then
-                                TCP.Send LoopC
+                                TCP.Send LoopC, IsUrgent
                             End If
                         Else
-                            TCP.Send LoopC
+                            TCP.Send LoopC, IsUrgent
                         End If
                    End If
                 End If
@@ -113,7 +113,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If UserList(LoopC).ConnIDValida Then
                     If UserList(LoopC).flags.UserLogged Then 'Esta logeado como usuario?
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -123,49 +123,49 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) And (LoopC <> sndIndex) Then
                     If UserList(LoopC).flags.UserLogged Then 'Esta logeado como usuario?
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
         
         Case SendTarget.toMap
-            Call SendToMap(sndIndex, sndData)
+            Call SendToMap(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToMapButIndex
-            Call SendToMapButIndex(sndIndex, sndData)
+            Call SendToMapButIndex(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToGuildMembers
-            Call SendToGuildMembers(sndIndex, sndData)
+            Call SendToGuildMembers(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToDeadArea
-            Call SendToDeadUserArea(sndIndex, sndData)
+            Call SendToDeadUserArea(sndIndex, sndData, IsUrgent)
         
         Case SendTarget.ToPCAreaButIndex
-            Call SendToUserAreaButindex(sndIndex, sndData)
+            Call SendToUserAreaButindex(sndIndex, sndData, IsUrgent)
         
         Case SendTarget.ToClanArea
-            Call SendToUserGuildArea(sndIndex, sndData)
+            Call SendToUserGuildArea(sndIndex, sndData, IsUrgent)
         
         Case SendTarget.ToPartyArea
-            Call SendToUserPartyArea(sndIndex, sndData)
+            Call SendToUserPartyArea(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToAdminsAreaButConsejeros
-            Call SendToAdminsButConsejerosArea(sndIndex, sndData)
+            Call SendToAdminsButConsejerosArea(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToNPCArea
-            Call SendToNpcArea(sndIndex, sndData)
+            Call SendToNpcArea(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToNPCAreaButCounselors
-            Call SendToNpcAreaButCounselors(sndIndex, sndData)
+            Call SendToNpcAreaButCounselors(sndIndex, sndData, IsUrgent)
         
         Case SendTarget.ToDiosesYclan
-            Call SendToDiosesYclan(sndIndex, sndData)
+            Call SendToDiosesYclan(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToConsejo
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.RoyalCouncil Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -174,7 +174,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.ChaosCouncil Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -183,7 +183,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -192,7 +192,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If Not criminal(LoopC) Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -201,7 +201,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If criminal(LoopC) Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -210,7 +210,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.ArmadaReal = 1 Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -219,7 +219,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.FuerzasCaos = 1 Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -228,7 +228,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If Not criminal(LoopC) Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -237,7 +237,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If criminal(LoopC) Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -246,7 +246,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.ArmadaReal = 1 Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -255,7 +255,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).Faccion.FuerzasCaos = 1 Or (UserList(LoopC).flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -264,19 +264,19 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If UserList(LoopC).ConnIDValida Then
                     If UserList(LoopC).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                    End If
                 End If
             Next LoopC
 
         Case SendTarget.ToGMsAreaButRmsOrCounselors
-            Call SendToGMsAreaButRmsOrCounselors(sndIndex, sndData)
+            Call SendToGMsAreaButRmsOrCounselors(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToUsersAreaButGMs
-            Call SendToUsersAreaButGMs(sndIndex, sndData)
+            Call SendToUsersAreaButGMs(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs
-            Call SendToUsersAndRmsAndCounselorsAreaButGMs(sndIndex, sndData)
+            Call SendToUsersAndRmsAndCounselorsAreaButGMs(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToAdminsButCounselorsAndRms
             For LoopC = 1 To LastUser
@@ -284,7 +284,7 @@ On Error Resume Next
                     If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                TCP.Send LoopC
+                                TCP.Send LoopC, IsUrgent
                             End If
                        End If
                     End If
@@ -297,7 +297,7 @@ On Error Resume Next
                     If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                TCP.Send LoopC
+                                TCP.Send LoopC, IsUrgent
                             End If
                        End If
                     End If
@@ -310,7 +310,7 @@ On Error Resume Next
                     If .ConnIDValida Then
                         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Or _
                             ((.flags.Privilegios And (PlayerType.RoleMaster)) <> 0 And (.flags.Privilegios And (PlayerType.Consejero)) <> 0) Then
-                            TCP.Send LoopC
+                            TCP.Send LoopC, IsUrgent
                        End If
                     End If
                 End With
@@ -320,7 +320,7 @@ On Error Resume Next
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnIDValida) Then
                     If UserList(LoopC).flags.Privilegios And (PlayerType.RoleMaster Or PlayerType.Admin Or PlayerType.Dios) Then
-                        TCP.Send LoopC
+                        TCP.Send LoopC, IsUrgent
                     End If
                 End If
             Next LoopC
@@ -331,7 +331,7 @@ On Error Resume Next
                     If .ConnIDValida Then
                         If UserList(LoopC).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
                             If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
-                                TCP.Send LoopC
+                                TCP.Send LoopC, IsUrgent
                             End If
                        End If
                     End If
@@ -343,7 +343,7 @@ On Error Resume Next
                 For LoopC = 1 To LastUser
                     If (UserList(LoopC).ConnIDValida) Then
                         If UserList(LoopC).flags.DueloIndex = sndIndex Then
-                            TCP.Send LoopC
+                            TCP.Send LoopC, IsUrgent
                         End If
                     End If
                 Next LoopC
@@ -359,7 +359,7 @@ ErrHandler:
     End If
 End Sub
 
-Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -386,7 +386,7 @@ On Error GoTo ErrHandler
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida Then
-                    TCP.Send tempIndex
+                    TCP.Send tempIndex, IsUrgent
                 End If
             End If
         End If
@@ -398,7 +398,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUserArea de modSendData.bas")
 End Sub
 
-Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -429,7 +429,7 @@ On Error GoTo ErrHandler
             If TempInt Then
                 If tempIndex <> UserIndex Then
                     If UserList(tempIndex).ConnIDValida Then
-                        TCP.Send tempIndex
+                        TCP.Send tempIndex, IsUrgent
                     End If
                 End If
             End If
@@ -442,7 +442,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUserAreaButindex de modSendData.bas")
 End Sub
 
-Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: Unknow
@@ -470,7 +470,7 @@ On Error GoTo ErrHandler
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 'Dead and admins read
                 If UserList(tempIndex).ConnIDValida = True And (UserList(tempIndex).flags.Muerto = 1 Or (UserList(tempIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)) <> 0) Then
-                    TCP.Send tempIndex
+                    TCP.Send tempIndex, IsUrgent
                 End If
             End If
         End If
@@ -482,7 +482,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToDeadUserArea de modSendData.bas")
 End Sub
 
-Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: Unknow
@@ -511,7 +511,7 @@ On Error GoTo ErrHandler
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida And (UserList(tempIndex).Guild.IdGuild = UserList(UserIndex).Guild.IdGuild Or ((UserList(tempIndex).flags.Privilegios And PlayerType.Dios) And (UserList(tempIndex).flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
-                    TCP.Send tempIndex
+                    TCP.Send tempIndex, IsUrgent
                 End If
             End If
         End If
@@ -523,7 +523,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUserGuildArea de modSendData.bas")
 End Sub
 
-Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: Unknow
@@ -552,7 +552,7 @@ On Error GoTo ErrHandler
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida And UserList(tempIndex).PartyIndex = UserList(UserIndex).PartyIndex Then
-                    TCP.Send tempIndex
+                    TCP.Send tempIndex, IsUrgent
                 End If
             End If
         End If
@@ -564,7 +564,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUserPartyArea de modSendData.bas")
 End Sub
 
-Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: Unknow
@@ -592,7 +592,7 @@ On Error GoTo ErrHandler
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then _
-                        TCP.Send tempIndex
+                        TCP.Send tempIndex, IsUrgent
                 End If
             End If
         End If
@@ -604,7 +604,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToAdminsButConsejerosArea de modSendData.bas")
 End Sub
 
-Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
+Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -634,7 +634,7 @@ On Error GoTo ErrHandler
             TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
-                    TCP.Send tempIndex
+                    TCP.Send tempIndex, IsUrgent
                 End If
             End If
         End If
@@ -646,7 +646,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToNpcArea de modSendData.bas")
 End Sub
 
-Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As String)
+Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Lex
 'Last Modify Date: 31/03/2012
@@ -677,7 +677,7 @@ On Error GoTo ErrHandler
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
-                        TCP.Send tempIndex
+                        TCP.Send tempIndex, IsUrgent
                     End If
                 End If
             End If
@@ -690,7 +690,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToNpcAreaButCounselors de modSendData.bas")
 End Sub
 
-Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
+Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -715,7 +715,7 @@ On Error GoTo ErrHandler
             TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
-                    TCP.Send tempIndex
+                    TCP.Send tempIndex, IsUrgent
                 End If
             End If
         End If
@@ -730,7 +730,7 @@ ErrHandler:
     End If
 End Sub
 
-Public Sub SendToAreaByPosButCounselors(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
+Public Sub SendToAreaByPosButCounselors(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Lex
 'Last Modify Date: 31/03/2012
@@ -756,7 +756,7 @@ On Error GoTo ErrHandler
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then
-                        TCP.Send tempIndex
+                        TCP.Send tempIndex, IsUrgent
                     End If
                 End If
             End If
@@ -772,7 +772,7 @@ ErrHandler:
     End If
 End Sub
 
-Private Sub SendToMap(ByVal Map As Integer, ByVal sdData As String)
+Private Sub SendToMap(ByVal Map As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 5/24/2007
@@ -789,7 +789,7 @@ On Error GoTo ErrHandler
         tempIndex = ConnGroups(Map).UserEntrys(LoopC)
         
         If UserList(tempIndex).ConnIDValida Then
-            TCP.Send tempIndex
+            TCP.Send tempIndex, IsUrgent
         End If
     Next LoopC
   
@@ -800,7 +800,7 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToMap de modSendData.bas")
 End Sub
 
-Private Sub SendToMapButIndex(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToMapButIndex(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 5/24/2007
@@ -820,7 +820,7 @@ On Error GoTo ErrHandler
         tempIndex = ConnGroups(Map).UserEntrys(LoopC)
         
         If tempIndex <> UserIndex And UserList(tempIndex).ConnIDValida Then
-            TCP.Send tempIndex
+            TCP.Send tempIndex, IsUrgent
         End If
     Next LoopC
   
@@ -831,7 +831,7 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToMapButIndex de modSendData.bas")
 End Sub
 
-Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Torres Patricio(Pato)
 'Last Modify Date: 12/02/2010
@@ -863,7 +863,7 @@ On Error GoTo ErrHandler
                         ' Exclusivo para dioses, admins y gms
                         If (.flags.Privilegios And Not PlayerType.User And Not PlayerType.Consejero _
                             And Not PlayerType.RoleMaster) = .flags.Privilegios Then
-                            TCP.Send tempIndex
+                            TCP.Send tempIndex, IsUrgent
                         End If
                     End If
                 End If
@@ -877,7 +877,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToGMsAreaButRmsOrCounselors de modSendData.bas")
 End Sub
 
-Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Torres Patricio(Pato)
 'Last Modify Date: 10/17/2009
@@ -905,7 +905,7 @@ On Error GoTo ErrHandler
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And PlayerType.User Then
-                        TCP.Send tempIndex
+                        TCP.Send tempIndex, IsUrgent
                     End If
                 End If
             End If
@@ -918,7 +918,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUsersAreaButGMs de modSendData.bas")
 End Sub
 
-Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String)
+Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
 'Author: Torres Patricio(Pato)
 'Last Modify Date: 10/17/2009
@@ -946,7 +946,7 @@ On Error GoTo ErrHandler
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 If UserList(tempIndex).ConnIDValida Then
                     If UserList(tempIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
-                        TCP.Send tempIndex
+                        TCP.Send tempIndex, IsUrgent
                     End If
                 End If
             End If

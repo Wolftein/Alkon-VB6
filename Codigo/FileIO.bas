@@ -570,57 +570,39 @@ Errhandler:
 End Sub
 
 Public Sub DoBackUp()
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo Errhandler
-  
+
+    '***************************************************
+    'Author: Unknown
+    'Last Modification: -
+    '
+    '***************************************************
+    On Error GoTo Errhandler
 
     haciendoBK = True
     
-    
-    
-    ' Lo saco porque elimina elementales y mascotas - Maraxus
-    ''''''''''''''lo pongo aca x sugernecia del yind
-    'For i = 1 To LastNPC
-    '    If Npclist(i).flags.NPCActive Then
-    '        If Npclist(i).Contadores.TiempoExistencia > 0 Then
-    '            Call MuereNpc(i, 0)
-    '        End If
-    '    End If
-    'Next i
-    '''''''''''/'lo pongo aca x sugernecia del yind
-    
-    
-    
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
-    
     
     Call LimpiarMundo
     Call WorldSave
     'Call modGuilds.CheckGuildsElections
     
-    
-    Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
-    
-    'Call EstadisticasWeb.Informar(EVENTO_NUEVO_CLAN, 0)
+    Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle(), IsUrgent:=True)
     
     haciendoBK = False
     
     'Log
     On Error Resume Next
+
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open ServerConfiguration.ResourcesPaths.Logs & "BackUps.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time
     Close #nfile
   
-  Exit Sub
+    Exit Sub
   
 Errhandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoBackUp de FileIO.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoBackUp de FileIO.bas")
 End Sub
 
 Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)

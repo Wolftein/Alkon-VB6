@@ -163,7 +163,7 @@ On Error Resume Next
     Dim loopX As Integer
     Dim hFile As Integer
     
-    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Iniciando WorldSave", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
+    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Iniciando WorldSave", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin), IsUrgent:=True)
     
     If Not FileExist(ServerConfiguration.ResourcesPaths.WorldBackup, vbDirectory) Then
         Call MkDir(ServerConfiguration.ResourcesPaths.WorldBackup)

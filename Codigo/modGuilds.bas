@@ -810,14 +810,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberLeave de modGuild_Functions.bas")
 End Sub
 
-Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String)
+Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String, Optional ByVal IsUrgent As Boolean = False)
 On Error GoTo ErrHandler
   
     
     ' Send to members
-    Call SendToGuildMembers(GuildIndex, sndData)
+    Call SendToGuildMembers(GuildIndex, sndData, IsUrgent)
     ' Send to admins
-    Call SendToOnlineAdmins(GuildIndex, sndData)
+    Call SendToOnlineAdmins(GuildIndex, sndData, IsUrgent)
   
   Exit Sub
   
@@ -825,7 +825,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToDiosesYclan de modGuilds.bas")
 End Sub
 
-Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As String)
+Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As String, Optional ByVal IsUrgent As Boolean = False)
 On Error GoTo ErrHandler
 
     Dim I As Integer
@@ -836,7 +836,7 @@ On Error GoTo ErrHandler
         
         If (UserList(UserIndex).ConnIDValida) Then
             'Call SendData(ToUser, UserIndex, sndData)
-            TCP.Send UserIndex
+            TCP.Send UserIndex, IsUrgent
         End If
     Next I
         
@@ -845,7 +845,7 @@ On Error GoTo ErrHandler
 ErrHandler:
 End Sub
 
-Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String)
+Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String, Optional ByVal IsUrgent As Boolean = False)
 On Error GoTo ErrHandler
 
     ' TODO: Add a way for administrators to listen to messages sent by other guilds.
