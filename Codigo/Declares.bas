@@ -544,10 +544,6 @@ Public Enum eHeading
     WEST = 4
 End Enum
 
-''
-' Cantidad maxima de mascotas
-Public Const MaxMascotas As Byte = 3
-
 '%%%%%%%%%% CONSTANTES DE INDICES %%%%%%%%%%%%%%%
 Public Const vlASALTO As Integer = 100
 Public Const vlASESINO As Integer = 1000
@@ -1479,6 +1475,7 @@ Public Type ModClase
     MagicDamageBonus As Integer
     MagicCastPower As Integer
     
+    MaxPets As Integer
 End Type
 
 Public Type ModRaza
@@ -2883,7 +2880,6 @@ Public Type tConstantesBalance
     MaxUsersMatados As Long
     MaxAtributos As Byte
     MinAtributos As Byte
-    MaxMascotas As Byte
     MaxLvl As Byte
     MaxHp As Integer
     MaxSta As Integer

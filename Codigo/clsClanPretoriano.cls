@@ -1442,11 +1442,6 @@ ErrHandler:
 End Sub
 
 Private Sub DealWandDamageToPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 26/09/2010
-'Deals massive wand damage to user pets.
-'***************************************************
 On Error GoTo ErrHandler
 
     Dim PetIndex As Integer
@@ -1461,16 +1456,17 @@ On Error GoTo ErrHandler
     NpcX = Npclist(NpcIndex).Pos.X
     NpcY = Npclist(NpcIndex).Pos.Y
     
-    For PetCounter = 1 To ConstantesBalance.MaxMascotas
-                                    
-        PetIndex = UserList(UserIndex).TammedPets(PetCounter).NpcIndex
-        Call DealWandDamageToIndividualPet(PetIndex, SpellIndex)
-        
-        PetIndex = UserList(UserIndex).InvokedPets(PetCounter).NpcIndex
-        Call DealWandDamageToIndividualPet(PetIndex, SpellIndex)
-        
-        
-    Next PetCounter
+    With UserList(UserIndex)
+        For PetCounter = 1 To Classes(.clase).ClassMods.MaxPets
+                                        
+            PetIndex = .TammedPets(PetCounter).NpcIndex
+            Call DealWandDamageToIndividualPet(PetIndex, SpellIndex)
+            
+            PetIndex = .InvokedPets(PetCounter).NpcIndex
+            Call DealWandDamageToIndividualPet(PetIndex, SpellIndex)
+            
+        Next PetCounter
+    End With
     
     Exit Sub
     
@@ -2307,7 +2303,7 @@ On Error GoTo ErrHandler
         
         If .InvokedPetsCount = 0 Then Exit Function
         
-        For PetCounter = 1 To ConstantesBalance.MaxMascotas
+        For PetCounter = 1 To Classes(.clase).ClassMods.MaxPets
         
             PetIndex = .InvokedPets(PetCounter).NpcIndex
             If PetIndex > 0 Then

@@ -1803,7 +1803,7 @@ On Error GoTo ErrorHandler
             .Char.body = ConstantesGRH.FragataFantasmal
         End If
         
-        For I = 1 To ConstantesBalance.MaxMascotas
+        For I = 1 To Classes(.clase).ClassMods.MaxPets
         
             ' Remove invoked pets.
             If .InvokedPets(I).NpcIndex > 0 Then
@@ -2243,7 +2243,7 @@ On Error GoTo ErrHandler
         
         If .InvokedPetsCount > 0 Then
             Dim I As Integer
-            For I = 1 To ConstantesBalance.MaxMascotas
+            For I = 1 To Classes(.clase).ClassMods.MaxPets
                 Call QuitarInvocacion(UserIndex, I)
             Next I
             
@@ -2307,108 +2307,111 @@ On Error GoTo ErrHandler
     Dim InvocadosMatados As Integer
     Dim canWarp As Boolean
     Dim canSummon As Boolean
-    Dim index As Integer
+    Dim Index As Integer
     Dim iMinHP As Integer
     Dim SpawnPos As WorldPos
     Dim isWaterTile As Boolean
     Dim canMarpIndividualPet As Boolean
     
-    SpawnPos.Map = UserList(UserIndex).Pos.Map
-    SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
-    SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
+    With UserList(UserIndex)
+        SpawnPos.Map = .Pos.Map
+        SpawnPos.X = .Pos.X + RandomNumber(-3, 3)
+        SpawnPos.Y = .Pos.Y + RandomNumber(-3, 3)
     
-    isWaterTile = HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y)
+        isWaterTile = HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y)
        
-    'If HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y) Then
-    '    Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
-    '    Exit Sub
-    'End If
+        'If HayAgua(SpawnPos.Map, SpawnPos.X, SpawnPos.Y) Then
+        '    Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
+        '    Exit Sub
+        'End If
     
-    NroPets = UserList(UserIndex).TammedPetsCount
-    canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
-    'recupero el valor de InvocarSinEfecto (Aclaracion: si el mapa no posee la propiedad devuelve False)
-    canSummon = Not (MapInfo(UserList(UserIndex).Pos.Map).InvocarSinEfecto = 1)
+        NroPets = .TammedPetsCount
+        canWarp = (MapInfo(.Pos.Map).Pk = True)
+        'recupero el valor de InvocarSinEfecto (Aclaracion: si el mapa no posee la propiedad devuelve False)
+        canSummon = Not (MapInfo(.Pos.Map).InvocarSinEfecto = 1)
 
-    For I = 1 To ConstantesBalance.MaxMascotas
-        index = UserList(UserIndex).TammedPets(I).NpcIndex
+        For I = 1 To Classes(.clase).ClassMods.MaxPets
+            Index = .TammedPets(I).NpcIndex
                 
-        If index > 0 Then
-            ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
-            If Npclist(index).Contadores.TiempoExistencia > 0 Then
-                Call QuitarNPC(index)
-                UserList(UserIndex).TammedPets(I).NpcIndex = 0
-                InvocadosMatados = InvocadosMatados + 1
-                NroPets = NroPets - 1
-                UserList(UserIndex).TammedPetsCount = NroPets
+            If Index > 0 Then
+                ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
+                If Npclist(Index).Contadores.TiempoExistencia > 0 Then
+                    Call QuitarNPC(Index)
+                    .TammedPets(I).NpcIndex = 0
+                    InvocadosMatados = InvocadosMatados + 1
+                    NroPets = NroPets - 1
+                    .TammedPetsCount = NroPets
                 
-                petType = 0
-            Else
-                'Store data and remove NPC to recreate it after warp
-                'PetRespawn = Npclist(index).flags.Respawn = 0
-                petType = UserList(UserIndex).TammedPets(I).NpcNumber
-                'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
+                    petType = 0
+                Else
+                    'Store data and remove NPC to recreate it after warp
+                    'PetRespawn = Npclist(index).flags.Respawn = 0
+                    petType = .TammedPets(I).NpcNumber
+                    'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
                 
-                ' Guardamos el hp, para restaurarlo uando se cree el npc
-                iMinHP = Npclist(index).Stats.MinHp
-                UserList(UserIndex).TammedPets(I).RemainingLife = iMinHP
+                    ' Guardamos el hp, para restaurarlo uando se cree el npc
+                    iMinHP = Npclist(Index).Stats.MinHp
+                    .TammedPets(I).RemainingLife = iMinHP
                 
-                Call QuitarNPC(index)
+                    Call QuitarNPC(Index)
                 
-                ' Restauramos el valor de la variable
-                UserList(UserIndex).TammedPets(I).NpcNumber = petType
-                UserList(UserIndex).TammedPets(I).RemainingLife = iMinHP
+                    ' Restauramos el valor de la variable
+                    .TammedPets(I).NpcNumber = petType
+                    .TammedPets(I).RemainingLife = iMinHP
                 
-            End If
-        ElseIf UserList(UserIndex).InvokedPets(I).NpcIndex > 0 And UserList(UserIndex).InvokedPets(I).RemainingLife > 0 Then
-            'Store data and remove NPC to recreate it after warp
-            PetRespawn = True
-            petType = UserList(UserIndex).InvokedPets(I).NpcNumber
-            PetTiempoDeVida = 0
-        Else
-            petType = 0
-        End If
-                
-        If petType > 0 And (canWarp And canSummon) Then
-            canMarpIndividualPet = True
-            
-             ' Check whether the Pet can be invoked or not based on his ability to walk over the water or ground.
-            If isWaterTile And NpcData(petType).flags.AguaValida = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(petType).Name & " no puede transitar sobre el agua. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
-                canMarpIndividualPet = False
-            End If
-            If Not isWaterTile And NpcData(petType).flags.TierraInvalida = 1 Then
-                Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(petType).Name & " no puede transitar sobre la tierra. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
-                canMarpIndividualPet = False
-            End If
-        
-            If canMarpIndividualPet Then
-                index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
-                UserList(UserIndex).TammedPets(I).NpcIndex = index
-    
-                ' Nos aseguramos de que conserve el hp, si estaba dañado
-                If (UserList(UserIndex).TammedPets(I).RemainingLife <> 0) Then
-                    Npclist(index).Stats.MinHp = UserList(UserIndex).TammedPets(I).RemainingLife
                 End If
-                Npclist(index).MenuIndex = eMenues.ieMascota
-                Npclist(index).MaestroUser = UserIndex
-                Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
-                Call FollowAmo(index)
+            ElseIf .InvokedPets(I).NpcIndex > 0 And .InvokedPets(I).RemainingLife > 0 Then
+                'Store data and remove NPC to recreate it after warp
+                PetRespawn = True
+                petType = .InvokedPets(I).NpcNumber
+                PetTiempoDeVida = 0
+            Else
+                petType = 0
             End If
+                
+            If petType > 0 And (canWarp And canSummon) Then
+                canMarpIndividualPet = True
+            
+                 ' Check whether the Pet can be invoked or not based on his ability to walk over the water or ground.
+                If isWaterTile And NpcData(petType).flags.AguaValida = 0 Then
+                    Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(petType).Name & " no puede transitar sobre el agua. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+                    canMarpIndividualPet = False
+                End If
+                If Not isWaterTile And NpcData(petType).flags.TierraInvalida = 1 Then
+                    Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(petType).Name & " no puede transitar sobre la tierra. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
+                    canMarpIndividualPet = False
+                End If
+        
+                If canMarpIndividualPet Then
+                    index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
+                    .TammedPets(I).NpcIndex = index
+    
+                    ' Nos aseguramos de que conserve el hp, si estaba dañado
+                    If (.TammedPets(I).RemainingLife <> 0) Then
+                        Npclist(index).Stats.MinHp = .TammedPets(I).RemainingLife
+                    End If
+                    Npclist(index).MenuIndex = eMenues.ieMascota
+                    Npclist(index).MaestroUser = UserIndex
+                    Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
+                    Call FollowAmo(index)
+                End If
+            End If
+        Next I
+    
+        If InvocadosMatados > 0 Then
+            Call WriteConsoleMsg(UserIndex, "Pierdes el control de tus mascotas invocadas.", FontTypeNames.FONTTYPE_INFO)
         End If
-    Next I
     
-    If InvocadosMatados > 0 Then
-        Call WriteConsoleMsg(UserIndex, "Pierdes el control de tus mascotas invocadas.", FontTypeNames.FONTTYPE_INFO)
-    End If
-    
-    If Not canWarp Then
-        Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
-    End If
+        If Not canWarp Then
+            Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+        End If
                         'evito que escriba 2 mensajes
-    If Not canSummon And canWarp Then
-        Call WriteConsoleMsg(UserIndex, "No se permiten invocar mascotas en esta zona. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
-    End If
-    UserList(UserIndex).PetAliveCount = NroPets
+        If Not canSummon And canWarp Then
+            Call WriteConsoleMsg(UserIndex, "No se permiten invocar mascotas en esta zona. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+        End If
+        .PetAliveCount = NroPets
+	
+    End With
 
   
   Exit Sub
@@ -3027,7 +3030,7 @@ On Error GoTo ErrHandler
             If CheckPets Then
                 ' Dejan de atacar las mascotas
                 If .InvokedPetsCount > 0 Or .TammedPetsCount > 0 Then
-                    For PetCounter = 1 To ConstantesBalance.MaxMascotas
+                    For PetCounter = 1 To Classes(.clase).ClassMods.MaxPets
                     
                         ' Tammed pets
                         PetIndex = .TammedPets(PetCounter).NpcIndex
@@ -3185,7 +3188,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .TammedPetsCount = 0 Then Exit Function
     
-        For PetIndex = 1 To ConstantesBalance.MaxMascotas
+        For PetIndex = 1 To Classes(.clase).ClassMods.MaxPets
             ' Solo pos invocar criaturas que exitan!
             If .TammedPets(PetIndex).NpcIndex > 0 Then
                 ' Solo aplica a mascota, nada de elementales..

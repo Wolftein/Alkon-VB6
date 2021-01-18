@@ -56,7 +56,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
     
     With UserList(UserIndex)
-        For I = 1 To ConstantesBalance.MaxMascotas
+        For I = 1 To Classes(.clase).ClassMods.MaxPets
             If .TammedPets(I).NpcIndex = NpcIndex Then
                 .TammedPets(I).NpcIndex = 0
                 .TammedPets(I).RemainingLife = 0
@@ -78,7 +78,7 @@ Public Function AlivePetCount(ByVal UserIndex As Integer) As Byte
     Count = 0
     
     With UserList(UserIndex)
-        For I = 1 To ConstantesBalance.MaxMascotas
+        For I = 1 To Classes(.clase).ClassMods.MaxPets
             If .TammedPets(I).RemainingLife > 0 Then
                 Count = Count + 1
             End If
@@ -198,7 +198,7 @@ On Error GoTo ErrHandler
             'El user que lo mato tiene mascotas?
             If .TammedPetsCount > 0 Or .InvokedPetsCount Then
                 Dim T As Integer
-                For T = 1 To ConstantesBalance.MaxMascotas
+                For T = 1 To Classes(.clase).ClassMods.MaxPets
                       ' La mascota domada está invocada? y viva?
                       If .TammedPets(T).NpcIndex > 0 And .TammedPets(T).RemainingLife Then
                           If Npclist(.TammedPets(T).NpcIndex).TargetNPC = NpcIndex Then
@@ -1725,7 +1725,7 @@ Public Function GetInvokedPetIndexByNpcIndex(ByVal UserIndex As Integer, ByVal N
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        For I = 1 To ConstantesBalance.MaxMascotas
+        For I = 1 To Classes(.clase).ClassMods.MaxPets
             If .InvokedPets(I).NpcIndex = NpcIndex Then
                 GetInvokedPetIndexByNpcIndex = I
                 Exit Function
@@ -1746,7 +1746,7 @@ Public Function GetTammedPetIndexByNpcIndex(ByVal UserIndex As Integer, ByVal Np
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        For I = 1 To ConstantesBalance.MaxMascotas
+        For I = 1 To Classes(.clase).ClassMods.MaxPets
             If .TammedPets(I).NpcIndex = NpcIndex Then
                 GetTammedPetIndexByNpcIndex = I
                 Exit Function

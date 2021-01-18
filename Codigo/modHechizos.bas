@@ -1059,7 +1059,7 @@ With UserList(UserIndex)
     
     SpellIndex = .flags.Hechizo
     
-    For I = 1 To ConstantesBalance.MaxMascotas
+    For I = 1 To Classes(.clase).ClassMods.MaxPets
         If .TammedPets(I).NpcIndex <> 0 Then
             CantTammedPetInvoked = CantTammedPetInvoked + 1
         End If
@@ -1073,7 +1073,7 @@ With UserList(UserIndex)
             Exit Sub
         End If
     
-        If (CantTammedPetInvoked + .InvokedPetsCount >= ConstantesBalance.MaxMascotas) And .TammedPets(.SelectedPet).NpcIndex = 0 Then
+        If (CantTammedPetInvoked + .InvokedPetsCount >= Classes(.clase).ClassMods.MaxPets) And .TammedPets(.SelectedPet).NpcIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
@@ -1151,7 +1151,7 @@ With UserList(UserIndex)
     ' Invocacion normal
     Else
         
-        If CantTammedPetInvoked + .InvokedPetsCount >= ConstantesBalance.MaxMascotas Then
+        If CantTammedPetInvoked + .InvokedPetsCount >= Classes(.clase).ClassMods.MaxPets Then
             Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
@@ -1159,7 +1159,7 @@ With UserList(UserIndex)
         
         For NroNpcs = 1 To Hechizos(SpellIndex).cant
             
-            If .InvokedPetsCount < ConstantesBalance.MaxMascotas Then
+            If .InvokedPetsCount < Classes(.clase).ClassMods.MaxPets Then
                 NpcIndex = SpawnNpc(Hechizos(SpellIndex).NumNpc, TargetPos, False, False)
                 .flags.LastNpcInvoked = NpcIndex
                 If NpcIndex > 0 Then

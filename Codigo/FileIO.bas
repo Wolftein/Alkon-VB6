@@ -871,7 +871,6 @@ On Error GoTo Errhandler
         .MaxUsersMatados = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxUsersMatados"))
         .MaxAtributos = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxAtributos"))
         .MinAtributos = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MinAtributos"))
-        .MaxMascotas = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxMascotas"))
         .MaxLvl = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxLvl"))
         .MaxHp = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxHP"))
         .MaxSta = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxSta"))
@@ -1940,7 +1939,7 @@ On Error GoTo Errhandler
         .TammedPetsCount = CInt(UserFile.GetValue("MASCOTAS", "NroMascotas"))
         .SelectedPet = CInt(UserFile.GetValue("MASCOTAS", "SelectedPet"))
         
-        For LoopC = 1 To ConstantesBalance.MaxMascotas
+        For LoopC = 1 To Classes(.clase).ClassMods.MaxPets
             .TammedPets(LoopC).NpcNumber = Val(UserFile.GetValue("MASCOTAS", "MAS" & LoopC))
         Next LoopC
         
@@ -3585,6 +3584,8 @@ On Error GoTo Errhandler
             
             .ClassMods.MagicDamageBonus = CInt(Val(Leer.GetValue("CLASS" & Index, "MagicDamageBonus")))
             .ClassMods.MagicCastPower = CInt(Val(Leer.GetValue("CLASS" & Index, "MagicCastPower")))
+            
+            .ClassMods.MaxPets = CInt(Val(Leer.GetValue("CLASS" & Index, "MaxPets")))
             
             ' Masteries assigned to the class
             .MasteryGroupsQty = CInt(Val(Leer.GetValue("CLASS" & Index, "MasteryGroups")))

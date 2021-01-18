@@ -878,11 +878,6 @@ With UserList(UserIndex)
     End If
     
     ReDim .Mensajes(1 To Constantes.MaxPrivateMessages) As tUserMensaje
-
-    ReDim .TammedPets(1 To ConstantesBalance.MaxMascotas) As tPet
-    ReDim .InvokedPets(1 To ConstantesBalance.MaxMascotas) As tPet
-    .TammedPetsCount = 0
-    .InvokedPetsCount = 0
     
     '¿Existe el personaje?
     If Not IsNewChar Then
@@ -935,6 +930,10 @@ With UserList(UserIndex)
     
     'Now we have userId
     Call LoadCharFromDB(UserIndex, UserID)
+    ReDim .TammedPets(1 To Classes(.clase).ClassMods.MaxPets) As tPet
+    ReDim .InvokedPets(1 To Classes(.clase).ClassMods.MaxPets) As tPet
+    .TammedPetsCount = 0
+    .InvokedPetsCount = 0
     
     ' Is the user banned?
     'Call GetBanDetails(UserId, sAdminName, sDesc, dEndDate)
@@ -1686,29 +1685,28 @@ ErrHandler:
 End Sub
 
 Sub ResetUserPets(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
 On Error GoTo ErrHandler
-  
 
     Dim LoopC As Long
     
-    UserList(UserIndex).TammedPetsCount = 0
-    UserList(UserIndex).InvokedPetsCount = 0
+    With UserList(UserIndex)
+            
+        For LoopC = 1 To .TammedPetsCount
+            .TammedPets(LoopC).NpcIndex = 0
+            .TammedPets(LoopC).NpcNumber = 0
+            .TammedPets(LoopC).RemainingLife = 0
+        Next LoopC
         
-    For LoopC = 1 To ConstantesBalance.MaxMascotas
-        UserList(UserIndex).TammedPets(LoopC).NpcIndex = 0
-        UserList(UserIndex).TammedPets(LoopC).NpcNumber = 0
-        UserList(UserIndex).TammedPets(LoopC).RemainingLife = 0
-              
-        UserList(UserIndex).InvokedPets(LoopC).NpcIndex = 0
-        UserList(UserIndex).InvokedPets(LoopC).NpcNumber = 0
-        UserList(UserIndex).InvokedPets(LoopC).RemainingLife = 0
+        For LoopC = 1 To .InvokedPetsCount
+            .InvokedPets(LoopC).NpcIndex = 0
+            .InvokedPets(LoopC).NpcNumber = 0
+            .InvokedPets(LoopC).RemainingLife = 0
+        Next LoopC
         
-    Next LoopC
+        .TammedPetsCount = 0
+        .InvokedPetsCount = 0
+        
+    End With
   
   Exit Sub
   
@@ -1938,7 +1936,7 @@ With UserList(UserIndex)
     End If
     
     'Borrar mascotas
-    For I = 1 To ConstantesBalance.MaxMascotas
+    For I = 1 To Classes(.clase).ClassMods.MaxPets
         If .TammedPets(I).NpcIndex > 0 Then
             If Npclist(.TammedPets(I).NpcIndex).flags.NPCActive Then _
                 Call QuitarNPC(.TammedPets(I).NpcIndex)

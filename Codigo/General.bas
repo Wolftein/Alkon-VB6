@@ -931,16 +931,6 @@ On Error GoTo Errhandler:
     Dim LoopC
     For LoopC = 1 To MaxUsers
         With UserList(LoopC)
-            'Pets
-            
-            
-            'ReDim .MascotasIndex(1 To ConstantesBalance.MaxMascotas)
-            'ReDim .MascotasType(1 To ConstantesBalance.MaxMascotas)
-            'ReDim .MascotasLife(1 To ConstantesBalance.MaxMascotas)
-            
-            ReDim .TammedPets(1 To ConstantesBalance.MaxMascotas)
-            ReDim .InvokedPets(1 To ConstantesBalance.MaxMascotas)
-            
             'Private Messages
             ReDim .Mensajes(1 To Constantes.MaxPrivateMessages)
             
@@ -1651,11 +1641,10 @@ Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
 '
 '***************************************************
 On Error GoTo Errhandler
-  
 
     Dim I As Integer
-    For I = 1 To ConstantesBalance.MaxMascotas
-        With UserList(UserIndex)
+    With UserList(UserIndex)
+        For I = 1 To Classes(.clase).ClassMods.MaxPets
             If .InvokedPets(I).NpcIndex > 0 Then
                 If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia > 0 Then
                     Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = _
@@ -1676,9 +1665,9 @@ On Error GoTo Errhandler
                     
                 End If
             End If
-        End With
-    Next I
-  
+        Next I
+    End With
+
   Exit Sub
   
 Errhandler:

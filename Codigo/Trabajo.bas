@@ -898,13 +898,15 @@ Function FreeInvokedPetIndex(ByVal UserIndex As Integer) As Integer
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim j As Integer
-    For j = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).InvokedPets(j).NpcIndex = 0 Then
-            FreeInvokedPetIndex = j
-            Exit Function
-        End If
-    Next j
+    Dim J As Integer
+    With UserList(UserIndex)
+        For J = 1 To Classes(.clase).ClassMods.MaxPets
+            If .InvokedPets(J).NpcIndex = 0 Then
+                FreeInvokedPetIndex = J
+                Exit Function
+            End If
+        Next J
+    End With
   
   Exit Function
   
@@ -920,13 +922,15 @@ Function FreeMascotaIndex(ByVal UserIndex As Integer) As Integer
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim j As Integer
-    For j = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).TammedPets(j).NpcNumber = 0 Then
-            FreeMascotaIndex = j
-            Exit Function
-        End If
-    Next j
+    Dim J As Integer
+    With UserList(UserIndex)
+        For J = 1 To Classes(.clase).ClassMods.MaxPets
+            If .TammedPets(J).NpcNumber = 0 Then
+                FreeMascotaIndex = J
+                Exit Function
+            End If
+        Next J
+    End With
   
   Exit Function
   
@@ -950,7 +954,7 @@ On Error GoTo ErrHandler
     End If
 
     With UserList(UserIndex)
-        If .TammedPetsCount < ConstantesBalance.MaxMascotas Then
+        If .TammedPetsCount < Classes(.clase).ClassMods.MaxPets Then
                 
             If Npclist(NpcIndex).flags.ItemToTame <> 0 And Npclist(NpcIndex).flags.ItemToTame <> .Invent.AnilloEqpObjIndex Then
                 Call WriteConsoleMsg(UserIndex, "No posees el objeto necesario para domar esta criatura.", FontTypeNames.FONTTYPE_INFO)
@@ -976,27 +980,27 @@ On Error GoTo ErrHandler
             
             If puntosRequeridos <= puntosDomar And RandomNumber(1, 5) = 1 Then
                 
-                Dim index As Integer
+                Dim Index As Integer
                 
                 'El user que lo domo tiene otras mascotas?
                 If .TammedPetsCount > 0 Then
-                    For index = 1 To ConstantesBalance.MaxMascotas
-                        If .TammedPets(index).NpcIndex > 0 Then
+                    For Index = 1 To Classes(.clase).ClassMods.MaxPets
+                        If .TammedPets(Index).NpcIndex > 0 Then
                             ' Si estaba atacando a la nueva mascota, deja de atacar
-                            If Npclist(.TammedPets(index).NpcIndex).TargetNPC = NpcIndex Then
-                                Call FollowAmo(.TammedPets(index).NpcIndex)
+                            If Npclist(.TammedPets(Index).NpcIndex).TargetNPC = NpcIndex Then
+                                Call FollowAmo(.TammedPets(Index).NpcIndex)
                             End If
                         End If
-                    Next index
+                    Next Index
                 End If
                 
                 If .flags.AtacadoPorNpc = NpcIndex Then .flags.AtacadoPorNpc = 0
                 .TammedPetsCount = .TammedPetsCount + 1
                 
-                index = FreeMascotaIndex(UserIndex)
-                .TammedPets(index).NpcIndex = NpcIndex
-                .TammedPets(index).NpcNumber = Npclist(NpcIndex).Numero
-                .TammedPets(index).RemainingLife = Npclist(NpcIndex).Stats.MinHp
+                Index = FreeMascotaIndex(UserIndex)
+                .TammedPets(Index).NpcIndex = NpcIndex
+                .TammedPets(Index).NpcNumber = Npclist(NpcIndex).Numero
+                .TammedPets(Index).RemainingLife = Npclist(NpcIndex).Stats.MinHp
                 
                 Npclist(NpcIndex).MaestroUser = UserIndex
                 Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
@@ -1021,7 +1025,7 @@ On Error GoTo ErrHandler
                     
                     Call QuitarNPC(NpcIndex)
                     
-                    .TammedPets(index).NpcNumber = petType
+                    .TammedPets(Index).NpcNumber = petType
                     .TammedPetsCount = NroPets
                     
                     Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
@@ -1065,11 +1069,13 @@ On Error GoTo ErrHandler
     Dim I As Long
     Dim numMascotas As Long
     
-    For I = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).TammedPets(I).NpcNumber = Npclist(NpcIndex).Numero Then
-            numMascotas = numMascotas + 1
-        End If
-    Next I
+    With UserList(UserIndex)
+        For I = 1 To Classes(.clase).ClassMods.MaxPets
+            If .TammedPets(I).NpcNumber = Npclist(NpcIndex).Numero Then
+                numMascotas = numMascotas + 1
+            End If
+        Next I
+    End With
     
     If numMascotas < 1 Then PuedeDomarMascota = True
     

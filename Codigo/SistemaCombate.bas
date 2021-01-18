@@ -598,7 +598,7 @@ On Error GoTo ErrHandler
             
             ' Para que las mascotas no sigan intentando luchar y
             ' comiencen a seguir al amo
-            For I = 1 To ConstantesBalance.MaxMascotas
+            For I = 1 To Classes(UserList(UserIndex).clase).ClassMods.MaxPets
                 ' Tammed pets
                 If UserList(UserIndex).TammedPets(I).NpcIndex > 0 Then
                     If Npclist(UserList(UserIndex).TammedPets(I).NpcIndex).TargetNPC = NpcIndex Then
@@ -836,7 +836,7 @@ Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Opti
 On Error GoTo ErrHandler
   
 
-    Dim j As Integer
+    Dim J As Integer
 
     ' TODO: Make sure TammedPetsCount and InvokedPetsCount holds the right values
     ' and use these properties to prevent looping through both arrays.
@@ -847,26 +847,26 @@ On Error GoTo ErrHandler
     If Not PuedeAtacarNPC(UserIndex, NpcIndex, , True) Then Exit Sub
     
     With UserList(UserIndex)
-        For j = 1 To ConstantesBalance.MaxMascotas
-            If .TammedPets(j).NpcIndex > 0 Then
-                If .TammedPets(j).NpcIndex <> NpcIndex Then
-                    If Npclist(.TammedPets(j).NpcIndex).TargetNPC = 0 Then Npclist(.TammedPets(j).NpcIndex).TargetNPC = NpcIndex
-                    Npclist(.TammedPets(j).NpcIndex).Movement = TipoAI.NpcAtacaNpc
+        For J = 1 To Classes(.clase).ClassMods.MaxPets
+            If .TammedPets(J).NpcIndex > 0 Then
+                If .TammedPets(J).NpcIndex <> NpcIndex Then
+                    If Npclist(.TammedPets(J).NpcIndex).TargetNPC = 0 Then Npclist(.TammedPets(J).NpcIndex).TargetNPC = NpcIndex
+                    Npclist(.TammedPets(J).NpcIndex).Movement = TipoAI.NpcAtacaNpc
                 End If
             End If
-        Next j
+        Next J
         
-        For j = 1 To 3
-            If .InvokedPets(j).NpcIndex > 0 Then
-               If .InvokedPets(j).NpcIndex <> NpcIndex Then
-                If CheckElementales Or (Npclist(.InvokedPets(j).NpcIndex).Numero <> ConstantesNPCs.EleFuego And Npclist(.InvokedPets(j).NpcIndex).Numero <> ConstantesNPCs.EleTierra) Then
+        For J = 1 To 3
+            If .InvokedPets(J).NpcIndex > 0 Then
+               If .InvokedPets(J).NpcIndex <> NpcIndex Then
+                If CheckElementales Or (Npclist(.InvokedPets(J).NpcIndex).Numero <> ConstantesNPCs.EleFuego And Npclist(.InvokedPets(J).NpcIndex).Numero <> ConstantesNPCs.EleTierra) Then
                     
-                    If Npclist(.InvokedPets(j).NpcIndex).TargetNPC = 0 Then Npclist(.InvokedPets(j).NpcIndex).TargetNPC = NpcIndex
-                    Npclist(.InvokedPets(j).NpcIndex).Movement = TipoAI.NpcAtacaNpc
+                    If Npclist(.InvokedPets(J).NpcIndex).TargetNPC = 0 Then Npclist(.InvokedPets(J).NpcIndex).TargetNPC = NpcIndex
+                    Npclist(.InvokedPets(J).NpcIndex).Movement = TipoAI.NpcAtacaNpc
                 End If
                End If
             End If
-        Next j
+        Next J
     End With
   
   Exit Sub
@@ -884,18 +884,20 @@ Public Sub AllFollowAmo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim j As Integer
+    Dim J As Integer
     
-    For j = 1 To ConstantesBalance.MaxMascotas
-    
-        If UserList(UserIndex).TammedPets(j).NpcIndex > 0 Then
-            Call FollowAmo(UserList(UserIndex).TammedPets(j).NpcIndex)
-        End If
-    
-        If UserList(UserIndex).InvokedPets(j).NpcIndex > 0 Then
-            Call FollowAmo(UserList(UserIndex).InvokedPets(j).NpcIndex)
-        End If
-    Next j
+    With UserList(UserIndex)
+        For J = 1 To Classes(.clase).ClassMods.MaxPets
+        
+            If .TammedPets(J).NpcIndex > 0 Then
+                Call FollowAmo(.TammedPets(J).NpcIndex)
+            End If
+        
+            If .InvokedPets(J).NpcIndex > 0 Then
+                Call FollowAmo(.InvokedPets(J).NpcIndex)
+            End If
+        Next J
+    End With
   
   Exit Sub
   
@@ -1605,24 +1607,24 @@ On Error GoTo ErrHandler
             
             ' Para que las mascotas no sigan intentando luchar y
             ' comiencen a seguir al amo
-            Dim j As Integer
-            For j = 1 To ConstantesBalance.MaxMascotas
+            Dim J As Integer
+            For J = 1 To Classes(.clase).ClassMods.MaxPets
                 ' Tammed pets
-                If .TammedPets(j).NpcIndex > 0 Then
-                    If Npclist(.TammedPets(j).NpcIndex).Target = VictimaIndex Then
-                        Npclist(.TammedPets(j).NpcIndex).Target = 0
-                        Call FollowAmo(.TammedPets(j).NpcIndex)
+                If .TammedPets(J).NpcIndex > 0 Then
+                    If Npclist(.TammedPets(J).NpcIndex).Target = VictimaIndex Then
+                        Npclist(.TammedPets(J).NpcIndex).Target = 0
+                        Call FollowAmo(.TammedPets(J).NpcIndex)
                     End If
                 End If
                 
                 ' Invoked Pets
-                If .InvokedPets(j).NpcIndex > 0 Then
-                    If Npclist(.InvokedPets(j).NpcIndex).Target = VictimaIndex Then
-                        Npclist(.InvokedPets(j).NpcIndex).Target = 0
-                        Call FollowAmo(.InvokedPets(j).NpcIndex)
+                If .InvokedPets(J).NpcIndex > 0 Then
+                    If Npclist(.InvokedPets(J).NpcIndex).Target = VictimaIndex Then
+                        Npclist(.InvokedPets(J).NpcIndex).Target = 0
+                        Call FollowAmo(.InvokedPets(J).NpcIndex)
                     End If
                 End If
-            Next j
+            Next J
             
             Call ActStats(VictimaIndex, AtacanteIndex)
             Call UserDie(VictimaIndex)
@@ -1720,31 +1722,27 @@ ErrHandler:
 End Sub
 
 Sub AllMascotasAtacanUser(ByVal victim As Integer, ByVal Maestro As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-    'Reaccion de las mascotas
 On Error GoTo ErrHandler
   
     Dim iCount As Integer
     
-    For iCount = 1 To ConstantesBalance.MaxMascotas
-        ' Tammed pets
-        If UserList(Maestro).TammedPets(iCount).NpcIndex > 0 Then
-            Npclist(UserList(Maestro).TammedPets(iCount).NpcIndex).flags.AttackedBy = UserList(victim).Name
-            Npclist(UserList(Maestro).TammedPets(iCount).NpcIndex).Movement = TipoAI.NPCDEFENSA
-            Npclist(UserList(Maestro).TammedPets(iCount).NpcIndex).Hostile = 1
-        End If
-        
-        'Invoked pets
-        If UserList(Maestro).InvokedPets(iCount).NpcIndex > 0 Then
-            Npclist(UserList(Maestro).InvokedPets(iCount).NpcIndex).flags.AttackedBy = UserList(victim).Name
-            Npclist(UserList(Maestro).InvokedPets(iCount).NpcIndex).Movement = TipoAI.NPCDEFENSA
-            Npclist(UserList(Maestro).InvokedPets(iCount).NpcIndex).Hostile = 1
-        End If
-    Next iCount
+    With UserList(Maestro)
+        For iCount = 1 To Classes(.clase).ClassMods.MaxPets
+            ' Tammed pets
+            If .TammedPets(iCount).NpcIndex > 0 Then
+                Npclist(.TammedPets(iCount).NpcIndex).flags.AttackedBy = UserList(victim).Name
+                Npclist(.TammedPets(iCount).NpcIndex).Movement = TipoAI.NPCDEFENSA
+                Npclist(.TammedPets(iCount).NpcIndex).Hostile = 1
+            End If
+            
+            'Invoked pets
+            If .InvokedPets(iCount).NpcIndex > 0 Then
+                Npclist(.InvokedPets(iCount).NpcIndex).flags.AttackedBy = UserList(victim).Name
+                Npclist(.InvokedPets(iCount).NpcIndex).Movement = TipoAI.NPCDEFENSA
+                Npclist(.InvokedPets(iCount).NpcIndex).Hostile = 1
+            End If
+        Next iCount
+    End With
   
   Exit Sub
   

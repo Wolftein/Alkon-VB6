@@ -379,19 +379,19 @@ On Error GoTo ErrHandler:
         
         
             ' Store actual
-            Dim index As Long
+            Dim Index As Long
             Dim StorePet As Boolean
             Dim ProcessedCount As Byte
             ProcessedCount = 0
             
             Sql = "INSERT INTO USER_PETS VALUES "
-            For index = 1 To ConstantesBalance.MaxMascotas
+            For Index = 1 To Classes(.clase).ClassMods.MaxPets
                 
                 StorePet = False
-                If (.TammedPets(index).NpcIndex <> 0) Then
+                If (.TammedPets(Index).NpcIndex <> 0) Then
                     ' Don't save summons
-                    StorePet = (Npclist(.TammedPets(index).NpcIndex).Contadores.TiempoExistencia = 0)
-                ElseIf (.TammedPets(index).NpcNumber <> 0) Then
+                    StorePet = (Npclist(.TammedPets(Index).NpcIndex).Contadores.TiempoExistencia = 0)
+                ElseIf (.TammedPets(Index).NpcNumber <> 0) Then
                     StorePet = True
                 End If
                 
@@ -405,15 +405,15 @@ On Error GoTo ErrHandler:
                     Sql = _
                         "('" & _
                             CStr(ID) & "','" & _
-                            CStr(index) & "','" & _
+                            CStr(Index) & "','" & _
                             "0','" & _
-                            CStr(.TammedPets(index).NpcNumber) & "','" & _
-                            CStr(.TammedPets(index).RemainingLife) & "' " & _
+                            CStr(.TammedPets(Index).NpcNumber) & "','" & _
+                            CStr(.TammedPets(Index).RemainingLife) & "' " & _
                         ")"
                         
                     ProcessedCount = ProcessedCount + 1
                 End If
-            Next index
+            Next Index
             
         End If
     End With
