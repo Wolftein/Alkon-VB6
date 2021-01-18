@@ -346,7 +346,7 @@ On Error GoTo ErrHandler
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Call LoadButtons
+    Call LoadControls
     
     ' Initial config
     ForoActual = eForumType.ieGeneral
@@ -372,12 +372,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmForo.frm")
 End Sub
 
-Private Sub LoadButtons()
+Private Sub LoadControls()
 On Error GoTo ErrHandler
   
-
     Dim GrhPath As String
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
     
     ' Load pictures
     Set FondosListaMsg(eForumType.ieGeneral) = LoadPicture(GrhPath & "ForoGeneral.jpg")
@@ -419,7 +418,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmForo.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadControls de frmForo.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

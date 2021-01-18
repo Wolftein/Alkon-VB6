@@ -120,10 +120,8 @@ On Error GoTo ErrHandler
   
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
-        
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaEntrenador.jpg")
-    
-    Call LoadButtons
+
+    Call LoadControls
     
   
   Exit Sub
@@ -132,13 +130,15 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmEntrenador.frm")
 End Sub
 
-Private Sub LoadButtons()
+Private Sub LoadControls()
 On Error GoTo ErrHandler
   
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
-
+    GrhPath = DirGraficos & SELECTED_UI
+        
+    Me.Picture = LoadPicture(GrhPath & "VentanaEntrenador.jpg")
+    
     Set cBotonLuchar = New clsGraphicalButton
     Set cBotonSalir = New clsGraphicalButton
     
@@ -157,7 +157,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmEntrenador.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadControls de frmEntrenador.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
