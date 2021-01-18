@@ -798,8 +798,9 @@ Public MirandoPanelQuest As Boolean
 
 '<-------------------------PET SYSTEM-------------------------->
 Public HasPets As Boolean
-Public PetList(1 To 3) As Integer
 Public PetSelectedIndex As Byte
+Public PetList() As Integer
+Public PetListQty As Integer
 '<-------------------------PET SYSTEM-------------------------->
 
 

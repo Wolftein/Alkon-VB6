@@ -1995,10 +1995,13 @@ On Error GoTo ErrHandler
     MirandoHerreria = False
     MirandoParty = False
     
-    ' Pets related stuff
-    For I = 1 To 3
-        PetList(I) = 0
-    Next I
+    '  related stuff
+    If PetListQty Then
+        For I = 1 To PetListQty
+            PetList(I) = 0
+        Next I
+    End If
+    PetListQty = 0
     PetSelectedIndex = 0
     HasPets = False
         

@@ -5313,8 +5313,10 @@ Private Sub HandleSendPetList()
     Dim I As Integer
 
     HasPets = False
+    PetListQty = Reader.ReadInt8
+    ReDim PetList(1 To PetListQty)
 
-    For I = 1 To 3
+    For I = 1 To PetListQty
         PetList(I) = Reader.ReadInt16
 
         If PetList(I) > 0 Then
