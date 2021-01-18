@@ -914,9 +914,9 @@ On Error GoTo ErrHandler
             If .TammedPetsCount = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Debes poseer alguna mascota para poder lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 Exit Function
-            ElseIf (.Invent.AnilloEqpObjIndex <> FlautaElfica) And (.Invent.AnilloEqpObjIndex <> ConstantesItems.AmuletoLigero) Then 'Verifica que tenga equipados los objetos necesarios.
-                Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto ligero o una flauta élfica para lanzar este hechizo.", _
-                                    FontTypeNames.FONTTYPE_INFO)
+            ElseIf Not MagicObjectEquipped(UserIndex) Then
+            'ElseIf (.Invent.AnilloEqpObjIndex <> ConstantesItems.FlautaElfica) And (.Invent.AnilloEqpObjIndex <> ConstantesItems.AmuletoLigero) Then 'Verifica que tenga equipados los objetos necesarios.
+                Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto ligero o una flauta élfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
         End If

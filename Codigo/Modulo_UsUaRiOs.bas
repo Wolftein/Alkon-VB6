@@ -2433,7 +2433,7 @@ On Error GoTo ErrHandler
         End If
         
         ' Check for required items
-        If (.Invent.AnilloEqpObjIndex <> FlautaElfica) Then
+        If (.Invent.AnilloEqpObjIndex <> ConstantesItems.FlautaElfica) Then
             Call WriteConsoleMsg(UserIndex, "Necesitas una flauta élfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If

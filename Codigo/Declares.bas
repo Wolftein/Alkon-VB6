@@ -286,16 +286,16 @@ Public Const NingunCasco As Integer = 2
 Public Const NingunArma As Integer = 2
 
 Public Const EspadaMataDragonesIndex As Integer = 402
-Public Const LaudMagico As Integer = 696
-Public Const FlautaMagica As Integer = 208
-Public Const AnilloResMagica As Integer = 697
-Public Const AnilloDefMagica As Integer = 698
-Public Const AnilloDisMagica As Integer = 699
-Public Const AmuletoLigero As Integer = 1128
 
-Public Const LaudElfico As Integer = 1049
-Public Const FlautaElfica As Integer = 1050
-Public Const Engarzado As Integer = 660
+
+
+
+
+
+
+
+
+
 
 Public Const APOCALIPSIS_SPELL_INDEX As Integer = 25
 Public Const DESCARGA_SPELL_INDEX As Integer = 23
