@@ -2030,6 +2030,7 @@ On Error GoTo ErrHandler
     UserRaza = 0
     UserHogar = 0
     UserEmail = ""
+    UserEstado = 0
     SkillPoints = 0
     Alocados = 0
     

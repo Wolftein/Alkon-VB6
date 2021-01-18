@@ -188,10 +188,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeselectItem de clsGrapchicalInventory.cls")
 End Sub
 
-Public Sub ChangeSlotItemPrice(ByVal slot As Byte, ByVal Price As Long)
+Public Sub ChangeSlotItemPrice(ByVal Slot As Byte, ByVal Price As Long)
 On Error GoTo ErrHandler
   
-    Inventory(slot).Valor = Price
+    Inventory(Slot).Valor = Price
     
     'Update Price
     Call Invalidate(InventoryWindow.hwnd)
@@ -202,7 +202,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ChangeSlotItemPrice de clsGrapchicalInventory.cls")
 End Sub
 
-Public Sub ChangeSlotItemAmount(ByVal slot As Byte, ByVal Amount As Long)
+Public Sub ChangeSlotItemAmount(ByVal Slot As Byte, ByVal Amount As Long)
 '***************************************************
 'Author: ZaMa
 'Created Date: 30/11/2009
@@ -212,7 +212,7 @@ Public Sub ChangeSlotItemAmount(ByVal slot As Byte, ByVal Amount As Long)
 On Error GoTo ErrHandler
   
     
-    Inventory(slot).Amount = Amount
+    Inventory(Slot).Amount = Amount
     
     'Update Amount
     Call Invalidate(InventoryWindow.hwnd)
@@ -249,113 +249,113 @@ Public Property Get SelectedItem() As Long
     SelectedItem = InvSelectedItem
 End Property
 
-Public Property Get MaxHit(ByVal slot As Byte) As Integer
+Public Property Get MaxHit(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the max hit of the selected item
 '***************************************************
-    MaxHit = Inventory(slot).MaxHit
+    MaxHit = Inventory(Slot).MaxHit
 End Property
 
-Public Property Get MinHit(ByVal slot As Byte) As Integer
+Public Property Get MinHit(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the min hit of the selected item
 '***************************************************
-    MinHit = Inventory(slot).MinHit
+    MinHit = Inventory(Slot).MinHit
 End Property
 
-Public Property Get MaxDef(ByVal slot As Byte) As Integer
+Public Property Get MaxDef(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the defense of the selected item
 '***************************************************
-    MaxDef = Inventory(slot).MaxDef
+    MaxDef = Inventory(Slot).MaxDef
 End Property
 
-Public Property Get MinDef(ByVal slot As Byte) As Integer
+Public Property Get MinDef(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Budi
 'Last Modify Date: 02/1209
 'Retrieves the defense of the selected item
 '***************************************************
-    MinDef = Inventory(slot).MinDef
+    MinDef = Inventory(Slot).MinDef
 End Property
 
-Public Property Get grhIndex(ByVal slot As Byte) As Integer
+Public Property Get grhIndex(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the grh index of the selected item
 '***************************************************
-    grhIndex = Inventory(slot).grhIndex
+    grhIndex = Inventory(Slot).grhIndex
 End Property
 
-Public Property Get Valor(ByVal slot As Byte) As Single
+Public Property Get Valor(ByVal Slot As Byte) As Single
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the value of the selected item
 '***************************************************
-    Valor = Inventory(slot).Valor
+    Valor = Inventory(Slot).Valor
 End Property
 
-Public Property Get Amount(ByVal slot As Byte) As Long
+Public Property Get Amount(ByVal Slot As Byte) As Long
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's amount
 '***************************************************
-    If slot = FLAGORO Then
+    If Slot = FLAGORO Then
         Amount = UserGLD
-    ElseIf slot >= LBound(Inventory) And slot <= UBound(Inventory) Then
-        Amount = Inventory(slot).Amount
+    ElseIf Slot >= LBound(Inventory) And Slot <= UBound(Inventory) Then
+        Amount = Inventory(Slot).Amount
     End If
 End Property
 
-Public Property Get ObjIndex(ByVal slot As Byte) As Integer
+Public Property Get ObjIndex(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object index
 '***************************************************
-    ObjIndex = Inventory(slot).ObjIndex
+    ObjIndex = Inventory(Slot).ObjIndex
 End Property
 
-Public Property Get OBJType(ByVal slot As Byte) As Integer
+Public Property Get OBJType(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object type
 '***************************************************
-    OBJType = Inventory(slot).OBJType
+    OBJType = Inventory(Slot).OBJType
 End Property
 
-Public Property Get ItemName(ByVal slot As Byte) As String
+Public Property Get ItemName(ByVal Slot As Byte) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's name
 '***************************************************
-    ItemName = Inventory(slot).Name
+    ItemName = Inventory(Slot).Name
 End Property
 
-Public Property Get Equipped(ByVal slot As Byte) As Boolean
+Public Property Get Equipped(ByVal Slot As Byte) As Boolean
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves True if the item at the given pos is eqiupped
 '***************************************************
-    Equipped = Inventory(slot).Equipped
+    Equipped = Inventory(Slot).Equipped
 End Property
 
-Public Property Get canUse(ByVal indexSlot As Byte) As Boolean
+Public Property Get CanUse(ByVal indexSlot As Byte) As Boolean
 'Autor: G Toyz
 'Fecha: 5/17 (mm/aa)
-    canUse = Inventory(indexSlot).canUse
+    CanUse = Inventory(indexSlot).CanUse
 End Property
 
 Public Property Get MaxObjs() As Byte
@@ -456,10 +456,10 @@ Public Sub ClearAllSlots()
 On Error GoTo ErrHandler
   
 
-    Dim slot As Long
-    For slot = 1 To Me.MaxObjs
-        Call SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0, True)
-    Next slot
+    Dim Slot As Long
+    For Slot = 1 To Me.MaxObjs
+        Call SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0, True)
+    Next Slot
 
   
   Exit Sub
@@ -468,10 +468,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearAllSlots de clsGrapchicalInventory.cls")
 End Sub
 
-Public Sub SetItem(ByVal slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
+Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
     ByVal eGrhIndex As Integer, ByVal eObjType As Integer, ByVal eMaxHit As Integer, ByVal eMinHit As Integer, _
     ByVal MaxDef As Integer, ByVal MinDef As Integer, ByVal eValor As Single, ByVal eName As String, _
-    ByVal MaxAmount As Long, Optional ByVal canUse As Boolean = True)
+    ByVal MaxAmount As Long, Optional ByVal CanUse As Boolean = True)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/04/06
@@ -479,9 +479,9 @@ Public Sub SetItem(ByVal slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
 '***************************************************
 On Error GoTo ErrHandler
   
-    If slot < 1 Or slot > UBound(Inventory) Then Exit Sub
+    If Slot < 1 Or Slot > UBound(Inventory) Then Exit Sub
     
-    With Inventory(slot)
+    With Inventory(Slot)
         .Amount = eAmount
         .MaxDef = MaxDef
         .MinDef = MinDef
@@ -494,7 +494,7 @@ On Error GoTo ErrHandler
         .OBJType = eObjType
         .Valor = eValor
         .MaxAmount = MaxAmount
-        .canUse = canUse
+        .CanUse = CanUse
     End With
     
     'If InventoryWindow.Visible = False Then InventoryWindow.Visible = True
@@ -565,6 +565,8 @@ On Error GoTo ErrHandler
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
     Call wGL_Graphic_Renderer.Update_Projection(&H0, InventoryWindow.ScaleWidth, InventoryWindow.ScaleHeight)
     
+    Call SetEffect(False)
+    
     For I = 0 To UBound(Inventory) - 1
         With Inventory(I + 1)
             If .grhIndex Then
@@ -574,7 +576,7 @@ On Error GoTo ErrHandler
                 DestY = (I \ lastTileRow) * ownTilePixelHeight
                     
                 'Render the item grh and the amount
-                If Not .canUse Then
+                If Not .CanUse Then
                     Call DrawGrhIndex(.grhIndex, DestX, DestY, -1#, 0, &HFFFF0000)
                 Else
                     Call DrawGrhIndex(.grhIndex, DestX, DestY, -1#, 0, &HFFFFFFFF)

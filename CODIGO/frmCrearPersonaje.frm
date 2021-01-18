@@ -961,9 +961,9 @@ On Error GoTo ErrHandler
     Dim I As Integer
         
     For I = LBound(mDevice) To UBound(mDevice) - 1
-        mDevice(I) = wGL_Graphic.Create_Device_From_Display(picHead(I).hwnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
+        mDevice(I) = wGL_Graphic.Create_Device_From_Display(picHead(I).hWnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
     Next I
-     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPj.hwnd, picPj.ScaleWidth, picPj.ScaleHeight)
+     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPJ.hWnd, picPJ.ScaleWidth, picPJ.ScaleHeight)
 
 #If EnableSecurity Then
     Call ProtectForm(Me)
@@ -1407,7 +1407,7 @@ On Error GoTo ErrHandler
     Call wGL_Graphic.Use_Device(mDevice(PicIndex))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
     Call wGL_Graphic_Renderer.Update_Projection(&H0, frmCrearPersonaje.picHead(PicIndex).ScaleWidth, frmCrearPersonaje.picHead(PicIndex).ScaleHeight)
-      
+
         Call Mod_TileEngine.DrawGrhIndex(Grh, picHead(PicIndex).ScaleWidth / 2 - GrhData(Grh).pixelWidth / 2, 1, 0, 0)
         
     Call wGL_Graphic_Renderer.Flush
@@ -1440,19 +1440,18 @@ Private Sub tAnimacion_Timer()
         
     Call wGL_Graphic.Use_Device(mDevice(3))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, picPj.ScaleWidth, picPj.ScaleHeight)
-
+    Call wGL_Graphic_Renderer.Update_Projection(&H0, picPJ.ScaleWidth, picPJ.ScaleHeight)
 
     Grh = GrhData(currentGrh).Frames(Frame)
                 
-    X = picPj.Width / 2 - GrhData(Grh).pixelWidth / 2
-    Y = (picPj.Height - GrhData(Grh).pixelHeight)
+    X = picPJ.Width / 2 - GrhData(Grh).pixelWidth / 2
+    Y = (picPJ.Height - GrhData(Grh).pixelHeight)
         
     Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, 0#, 0)
                     
     Grh = HeadData(UserHead).Head(Dir).grhIndex
             
-    X = picPj.Width / 2 - GrhData(Grh).pixelWidth / 2
+    X = picPJ.Width / 2 - GrhData(Grh).pixelWidth / 2
     Y = Y + BodyData(UserBody).HeadOffset.Y - 5
         
     Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, 0#, 0)

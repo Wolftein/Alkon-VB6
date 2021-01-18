@@ -232,14 +232,16 @@ End Sub
 
 Public Sub MapWindow_Paint()
 On Error GoTo ErrHandler
-  
+
     Dim X As Long
     Dim Y As Long
     
     Call wGL_Graphic.Use_Device(Device)
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
     Call wGL_Graphic_Renderer.Update_Projection(&H0, MapWindow.ScaleWidth, MapWindow.ScaleHeight)
-
+    
+    Call SetEffect(False)
+    
     For X = 1 To 9
         For Y = 1 To 9
             If GraphicMap(X + MapOffsetX, Y + MapOffsetY) > 0 Then

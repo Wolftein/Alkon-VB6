@@ -2154,6 +2154,8 @@ Private Sub picSM_Paint(Index As Integer)
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
     Call wGL_Graphic_Renderer.Update_Projection(&H0, picSM(Index).ScaleWidth, picSM(Index).ScaleHeight)
     
+    Call SetEffect(False)
+    
     Call DrawGrhIndex(Images(Index), 0, 0, 0, 0)
                 
     Call wGL_Graphic_Renderer.Flush

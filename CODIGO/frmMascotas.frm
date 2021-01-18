@@ -237,7 +237,9 @@ Private Sub picMascota_Paint(Index As Integer)
     Call wGL_Graphic.Use_Device(Devices(Index))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
     Call wGL_Graphic_Renderer.Update_Projection(&H0, picMascota(Index).ScaleWidth, picMascota(Index).ScaleHeight)
-                    
+    
+    Call SetEffect(False)
+                
     If PetList(petIndex) <> 0 Then
         Grh = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).grhIndex)
 

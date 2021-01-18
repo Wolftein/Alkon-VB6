@@ -374,6 +374,8 @@ Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal grhIndex As Inte
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
     Call wGL_Graphic_Renderer.Update_Projection(&H0, ScaleWidth, ScaleHeight)
     
+    Call SetEffect(False)
+    
     If LastMastery Then
         Call DrawGrhIndex(grhIndex, 0, 0, -1#, 0, &HFF262626)
     Else
@@ -392,8 +394,7 @@ Public Sub DrawEmptySlot(ByVal MasterySlot As Integer)
 
     Call wGL_Graphic.Use_Device(MasterySlotsDevices(MasterySlot))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-    Call wGL_Graphic_Renderer.Update_Projection(&H0, ScaleWidth, ScaleHeight)
-    
+
 End Sub
 
 
@@ -402,7 +403,7 @@ Public Sub InitializeDevices(ByVal DevicesQty As Integer)
     ReDim MasterySlotsDevices(1 To DevicesQty)
     
     For I = 1 To DevicesQty
-        MasterySlotsDevices(I) = wGL_Graphic.Create_Device_From_Display(picMastery(I).hwnd, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight)
+        MasterySlotsDevices(I) = wGL_Graphic.Create_Device_From_Display(picMastery(I).hWnd, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight)
     Next I
 
 End Sub

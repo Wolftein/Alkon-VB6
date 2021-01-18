@@ -360,20 +360,17 @@ Public MaxLimiteY As Integer
 ''' WGL (TEMPORALLY)
 '''''''''''''''''''''''''''''''''''''''''''''''
 
-Private g_Material(0 To 65535) As Integer
-Private g_Technique_1 As Integer
-Private g_Technique_2 As Integer
-Public g_Swarm As New wGL_Temp_Swarm
-
-
-Private Type PostEffectUniform
+Private Type Uniform
     Effect  As wGL_Uniform
 End Type
 
-Private g_Post_Effect_Device    As Integer
-Private g_Post_Effect_Material  As Integer
-Private g_Post_Effect_Technique As Integer
-Private g_Post_Effect_Uniform   As PostEffectUniform
+Private g_Material(0 To 65535) As Integer
+Private g_Technique_1 As Integer
+Private g_Technique_2 As Integer
+Private g_Uniform     As Uniform
+
+Public g_Swarm As wGL_Temp_Swarm
+
 Private g_Rain_Material         As Integer
 Public g_Last_OffsetX           As Single
 Public g_Last_OffsetY           As Single
@@ -1348,19 +1345,19 @@ Sub DrawGrhIndex(ByVal grhIndex As Integer, ByVal X As Integer, ByVal Y As Integ
 End Sub
 
 Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX As Integer, ByVal OffsetY As Integer)
-    Dim ScreenMinY  As Integer  'Start Y pos on current screen
-    Dim ScreenMaxY  As Integer  'End Y pos on current screen
-    Dim ScreenMinX  As Integer  'Start X pos on current screen
-    Dim ScreenMaxX  As Integer  'End X pos on current screen
-    Dim MinY        As Integer  'Start Y pos on current map
-    Dim MaxY        As Integer  'End Y pos on current map
-    Dim MinX        As Integer  'Start X pos on current map
-    Dim MaxX        As Integer  'End X pos on current map
-    Dim X           As Integer
-    Dim Y           As Integer
-    Dim Drawable    As Integer
-    Dim DrawableX   As Integer
-    Dim DrawableY   As Integer
+    Dim ScreenMinY  As Long  'Start Y pos on current screen
+    Dim ScreenMaxY  As Long  'End Y pos on current screen
+    Dim ScreenMinX  As Long  'Start X pos on current screen
+    Dim ScreenMaxX  As Long  'End X pos on current screen
+    Dim MinY        As Long  'Start Y pos on current map
+    Dim MaxY        As Long  'End Y pos on current map
+    Dim MinX        As Long  'Start X pos on current map
+    Dim MaxX        As Long  'End X pos on current map
+    Dim X           As Long
+    Dim Y           As Long
+    Dim Drawable    As Long
+    Dim DrawableX   As Long
+    Dim DrawableY   As Long
     
     'Calculate ceiling alpha
     Dim Alpha As Long
@@ -1404,27 +1401,30 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
         Next X
     Next Y
     
-    For Drawable = 0 To (g_Swarm.Query(MinX, MinY, MaxX, MaxY) - 1)
-        X = g_Swarm.Query_X(Drawable)
-        Y = g_Swarm.Query_Y(Drawable)
-
-        DrawableX = (X - ScreenMinX) * TilePixelWidth + OffsetX
-        DrawableY = (Y - ScreenMinY) * TilePixelHeight + OffsetY
-
-        Select Case (g_Swarm.Query_Layer(Drawable))
-            Case 1
-                Call DrawGrh(MapData(X, Y).Graphic(2), DrawableX, DrawableY, GetDepth(2, X, Y), 1, 1)
-            Case 2
-                Call DrawGrh(MapData(X, Y).Graphic(3), DrawableX, DrawableY, GetDepth(3, X, Y, 2), 1, 1, , , , True)
-            Case 3
-                If Not bTecho Then
-                    Call DrawGrh(MapData(X, Y).Graphic(4), DrawableX, DrawableY, GetDepth(4, X, Y), 1, 1)
-                End If
-            Case 4
-                Call DrawGrh(MapData(X, Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, X, Y, 1), 1, 1, , , , True)
-            Case 5
-                Call CharRender(MapData(X, Y).CharIndex, DrawableX, DrawableY)
-        End Select
+    Dim Results() As wGL_Swarm_Result
+    Call g_Swarm.Query(MinX, MinY, MaxX, MaxY, Results)
+    
+    For Drawable = 0 To UBound(Results)
+        With Results(Drawable)
+            
+            DrawableX = (.X - ScreenMinX) * TilePixelWidth + OffsetX
+            DrawableY = (.Y - ScreenMinY) * TilePixelHeight + OffsetY
+    
+            Select Case (.Layer)
+                Case 1
+                    Call DrawGrh(MapData(.X, .Y).Graphic(2), DrawableX, DrawableY, GetDepth(2, .X, .Y), 1, 1)
+                Case 2
+                    Call DrawGrh(MapData(.X, .Y).Graphic(3), DrawableX, DrawableY, GetDepth(3, .X, .Y, 2), 1, 1, , , , True)
+                Case 3
+                    If Not bTecho Then
+                        Call DrawGrh(MapData(.X, .Y).Graphic(4), DrawableX, DrawableY, GetDepth(4, .X, .Y), 1, 1)
+                    End If
+                Case 4
+                    Call DrawGrh(MapData(.X, .Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, .X, .Y, 1), 1, 1, , , , True)
+                Case 5
+                    Call CharRender(MapData(.X, .Y).CharIndex, DrawableX, DrawableY)
+            End Select
+        End With
     Next Drawable
 End Sub
 
@@ -1526,6 +1526,7 @@ On Error Resume Next
     End If
 
     ' TEMPORALLY (New lib's version will remove all of this)
+    Set g_Swarm = New wGL_Temp_Swarm
     
     g_Technique_1 = wGL_Graphic_Renderer.Create_Technique
     Call wGL_Graphic_Renderer.Update_Technique_Program(g_Technique_1, wGL_Graphic.Create_Program(LoadBytes("Shader\Basic.vs"), LoadBytes("Shader\Basic-1.fs")))
@@ -1550,17 +1551,7 @@ On Error Resume Next
     Descriptor.Blend_Color_Destination = BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
     Descriptor.Depth_Mask = False
     Call wGL_Graphic_Renderer.Update_Technique_Descriptor(g_Technique_2, Descriptor)
-    
-    Dim Texture As Integer
-    Texture = wGL_Graphic.Create_Texture(FORMAT_BGRA8, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight, &H0, True, True)
-    g_Post_Effect_Material = wGL_Graphic_Renderer.Create_Material
-    Call wGL_Graphic_Renderer.Update_Material_Texture(g_Post_Effect_Material, 0, Texture)
 
-    g_Post_Effect_Device = wGL_Graphic.Create_Device(Texture, 0, 0, 0, wGL_Graphic.Create_Texture(FORMAT_D24S8, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight, 0, False, True))
-    
-    g_Post_Effect_Technique = wGL_Graphic_Renderer.Create_Technique
-    Call wGL_Graphic_Renderer.Update_Technique_Program(g_Post_Effect_Technique, wGL_Graphic.Create_Program(LoadBytes("Shader\Effect.vs"), LoadBytes("Shader\Effect.fs")))
-    
     g_Rain_Material = wGL_Graphic_Renderer.Create_Material
     Call wGL_Graphic_Renderer.Update_Material_Texture(g_Rain_Material, 0, wGL_Graphic.Create_Texture_From_Image(GetImageFromNum(15168)))
     
@@ -1649,39 +1640,13 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
             '****** Update screen ******
             
             Call wGL_Graphic.Use_Device(&H0)
-            Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
-    
-            If (UserEstado = 1) Then
-                g_Post_Effect_Uniform.Effect.X = 1
-            Else
-                g_Post_Effect_Uniform.Effect.X = 0
-    
-            End If
-                        
-            Call wGL_Graphic.Use_Uniform(&H0, False, g_Post_Effect_Uniform, 1)
-        
-            Dim Destination As wGL_Rectangle, Source As wGL_Rectangle
-            Destination.X1 = 0#
-            Destination.X2 = frmMain.picMain.ScaleWidth
-            Destination.Y1 = 0#
-            Destination.Y2 = frmMain.picMain.ScaleHeight
-            Source.X1 = 0#
-            Source.X2 = 1#
-            Source.Y1 = 0#
-            Source.Y2 = 1#
-            Call wGL_Graphic_Renderer.Draw(Destination, Source, 0#, 0#, -1, g_Post_Effect_Material, g_Post_Effect_Technique)
-                            
-            Call wGL_Graphic_Renderer.Flush
-    
-            '****** Update screen ******
-            Call wGL_Graphic.Use_Device(g_Post_Effect_Device)
-                        
             Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
             Call wGL_Graphic_Renderer.Update_Projection(&H0, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)
-           
+            
+            Call SetEffect(UserEstado = 1)
+
             If (Not UserCiego) Then
                 Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
-    
             End If
         
             Call Dialogos.Render
@@ -1690,7 +1655,6 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                         
             If (bRain And bLluvia(UserMap)) Then
                 Call DrawRain
-    
             End If
                         
             If ShowPerformanceData Then
@@ -2372,7 +2336,8 @@ Public Sub TempClearForm()
            
     Call wGL_Graphic.Use_Device(&H0)
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-
+    Call wGL_Graphic.Commit
+    
 End Sub
 ' [/WGL]
 
@@ -2423,4 +2388,14 @@ On Error GoTo ErrHandler
 
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CambioDeArea de ModAreas.bas")
+End Sub
+
+Public Sub SetEffect(ByVal Grayscale As Boolean)
+    If (Grayscale) Then
+        g_Uniform.Effect.X = 1
+    Else
+        g_Uniform.Effect.X = 0
+    End If
+    
+    Call wGL_Graphic.Use_Uniform(&H4, False, g_Uniform, 1)
 End Sub
