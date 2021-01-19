@@ -248,23 +248,26 @@ On Error GoTo ErrHandler
         QtyOnlineMember = GuildLastMemberOnline(GuildIndex)
         
         If QtyOnlineMember > 1 Then
-        
-            For I = 1 To QtyOnlineMember
-                If GuildList(GuildIndex).OnlineMembers(I).IdUser = UserList(UserIndex).ID Then
-                    GuildList(GuildIndex).OnlineMembers(I).IdUser = 0
-                    GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex = 0
-                    GuildList(GuildIndex).OnlineMembers(I).IdRole = 0
-                End If
-            Next I
+            With GuildList(GuildIndex)
             
-            For I = 1 To QtyOnlineMember - 1
-                If GuildList(GuildIndex).OnlineMembers(I).IdUser = 0 Then
-                    GuildList(GuildIndex).OnlineMembers(I).IdUser = GuildList(GuildIndex).OnlineMembers(I + 1).IdUser
-                    GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex = GuildList(GuildIndex).OnlineMembers(I + 1).MemberUserIndex
-                    GuildList(GuildIndex).OnlineMembers(I).IdRole = GuildList(GuildIndex).OnlineMembers(I + 1).IdRole
+                For I = 1 To QtyOnlineMember
+                    If .OnlineMembers(I).IdUser = UserList(UserIndex).ID Then
+                        .OnlineMembers(I).IdUser = 0
+                        .OnlineMembers(I).MemberUserIndex = 0
+                        .OnlineMembers(I).IdRole = 0
+                        Exit For
+                    End If
+                Next I
+                
+                If I <> QtyOnlineMember Then
+                    For I = I To QtyOnlineMember - 1
+                        .OnlineMembers(I).IdUser = .OnlineMembers(I + 1).IdUser
+                        .OnlineMembers(I).MemberUserIndex = .OnlineMembers(I + 1).MemberUserIndex
+                        .OnlineMembers(I).IdRole = .OnlineMembers(I + 1).IdRole
+                    Next I
                 End If
-            Next I
-            
+               
+            End With
             
             ReDim Preserve GuildList(GuildIndex).OnlineMembers(1 To QtyOnlineMember - 1) As GuildMembersOnline
             
