@@ -261,13 +261,18 @@ On Error GoTo ErrHandler
             End If
             
         ElseIf Hechizos(SpellIndex).Inmoviliza = 1 Then
-            .flags.Inmovilizado = 1
-            .flags.Paralizado = 0
+            If .flags.AfectaParalisis = 0 Then
             
-            If SpellInterval <> 0 Then
-                .Contadores.Paralisis = SpellInterval
+                .flags.Inmovilizado = 1
+                .flags.Paralizado = 0
+                
+                If SpellInterval <> 0 Then
+                    .Contadores.Paralisis = SpellInterval
+                Else
+                    .Contadores.Paralisis = IntervaloParalizado
+                End If
             Else
-                .Contadores.Paralisis = IntervaloParalizado
+                Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             End If
             
         ElseIf Hechizos(SpellIndex).RemoverParalisis = 1 Then
