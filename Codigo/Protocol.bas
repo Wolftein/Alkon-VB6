@@ -1603,12 +1603,12 @@ With UserList(UserIndex)
         Else
             Call WriteConsoleMsg(UserIndex, "Debes estar muerto para utilizar este comando.", FontTypeNames.FONTTYPE_INFO)
         End If
-
-        Call EndTravel(UserIndex, Cancelled)
             
     End If
     
-End With
+    Call EndTravel(UserIndex, Cancelled)
+    
+    End With
   
   Exit Sub
   
