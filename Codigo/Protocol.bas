@@ -19371,6 +19371,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
     Dim UserIdTarget As Integer
     Dim Accepted As Boolean
+    Dim MemberAlignment As eGuildAlignment
     
     MemberAction = Reader.ReadInt8()
     UserIndexMember = Reader.ReadInt8()
@@ -19428,16 +19429,32 @@ On Error GoTo ErrHandler
                 GuildIndex = GuildIndexOf(GuildID)
                 UserIndexInvited = NameIndex(UserName)
                 
-                If UserIndexInvited > 0 Then
-                    If UserList(UserIndexInvited).Guild.IdGuild = 0 Then
-                        Call WriteGuildInvitation(UserIndex, GuildIndex, UserIndexInvited)
-                        Call WriteConsoleMsg(UserIndexInvited, "El usuario " & UserList(UserIndex).Name & " te invitó al clan " & GuildList(GuildIndex).Name & ". Presiona el boton Clanes para aceptar esta invitación.", FONTTYPE_INFO, info)
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "El usuario ya se encuentra en un Clan.", FONTTYPE_INFO, info)
-                    End If
-                Else
+                If UserIndexInvited = 0 Then
                     Call WriteConsoleMsg(UserIndex, "El usuario no se encuentra online.", FONTTYPE_INFO, info)
+                    Exit Sub
                 End If
+                
+                If UserList(UserIndexInvited).Guild.IdGuild > 0 Then
+                    Call WriteConsoleMsg(UserIndex, "El usuario ya se encuentra en un Clan.", FONTTYPE_INFO, info)
+                    Exit Sub
+                End If
+                        
+                If UserList(UserIndexInvited).Faccion.ArmadaReal = 1 Then
+                    MemberAlignment = IsReal
+                ElseIf UserList(UserIndexInvited).Faccion.FuerzasCaos = 1 Then
+                    MemberAlignment = IsEvil
+                Else
+                    MemberAlignment = IsNeutral
+                End If
+                
+                If MemberAlignment <> GuildList(GuildIndex).Alignment Then
+                    Call WriteConsoleMsg(UserIndex, "El usuario que intenta invitar se encuentra en una faccion distinta a la del clan.", FONTTYPE_INFO, info)
+                    Exit Sub
+                End If
+                        
+                Call WriteGuildInvitation(UserIndex, GuildIndex, UserIndexInvited)
+                Call WriteConsoleMsg(UserIndexInvited, "El usuario " & UserList(UserIndex).Name & " te invitó al clan " & GuildList(GuildIndex).Name & ". Presiona el boton Clanes para aceptar esta invitación.", FONTTYPE_INFO, info)
+                                    
             Case eMemberAction.LeaveGuild
                 GuildIndex = GuildIndexOf(GuildID)
                  
