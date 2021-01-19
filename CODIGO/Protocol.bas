@@ -3187,18 +3187,13 @@ Private Sub HandleChangeInventorySlot()
             Set tempInventory = InvComUsu
         ElseIf Not (AccBank(1) Is Nothing) Then
             Set tempInventory = AccBank(1)
+        ElseIf Not (frmGuildBank.GMemberInv Is Nothing) Then
+            Set tempInventory = frmGuildBank.GMemberInv
         End If
 
         If Not (tempInventory Is Nothing) Then
             Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, 0, Name, 0, CanUse)
-            Call tempInventory.RaiseUpdateSlotInfoEvent(0)
-        End If
-        
-        If Not (frmGuildBank.GMemberInv Is Nothing) Then
-            Call frmGuildBank.GMemberInv.SetItem(Slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
-                MaxHit, MinHit, MaxDef, MinDef, 0, Name, 0, CanUse)
-            Call frmGuildBank.GMemberInv.RaiseUpdateSlotInfoEvent(0)
         End If
 
     End If
@@ -3315,7 +3310,6 @@ Private Sub HandleChangeBankSlot()
                 Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .grhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .CanUse)
-                Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
             End If
         End With
     End If
@@ -5205,7 +5199,6 @@ Private Sub HandleAccBankChangeSlot()
                 Call AccBank(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .grhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .CanUse)
-                Call AccBank(0).RaiseUpdateSlotInfoEvent(0)
             End If
         End With
     End If
@@ -13711,7 +13704,6 @@ Private Sub HandleGuildBankChangeSlot()
                 Call frmGuildBank.GBankInv.SetItem(Slot, .IdObject, .Amount, _
                     0, grhIndex, OBJType, 0, _
                     0, 0, 0, 0, NameObj, 0, .CanUse)
-                Call frmGuildBank.GBankInv.RaiseUpdateSlotInfoEvent(0)
             End If
             
         End With

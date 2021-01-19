@@ -59,8 +59,6 @@ Attribute InventoryWindow.VB_VarHelpID = -1
 
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, ByVal moveType As eMoveType)
 
-Public Event updateSlotInfo(ByVal nSlot As Integer)
-
 Public dropInventory As clsGraphicalInventory
 Private inventoryMoveType As eMoveType
 
@@ -69,6 +67,8 @@ Private Device As Integer
 Private Const INV_SELECTOR_RED_GRH As Integer = 8553
 Private Const INV_SELECTOR_GREEN_GRH As Integer = 8554
 Private Const INV_SELECTOR_BLUE_GRH As Integer = 8555
+
+Private Invalidated As Boolean
 
 Private Sub Class_Terminate()
 '***************************************************
@@ -102,7 +102,10 @@ On Error GoTo ErrHandler
         InventoryOffset = InventoryOffset + IIf(Up, 1, -1)
         
         'Redraw the inventory if needed
-        Call Invalidate(InventoryWindow.hwnd)
+        If Not Invalidated Then
+            Call Invalidate(InventoryWindow.hwnd)
+            Invalidated = True
+        End If
     End If
 
   
@@ -152,7 +155,10 @@ On Error GoTo ErrHandler
     
     'Redraw old item to deselect it
     If prevSelectedItem <> FLAGORO Then
-        Call Invalidate(InventoryWindow.hwnd)
+        If Not Invalidated Then
+            Call Invalidate(InventoryWindow.hwnd)
+            Invalidated = True
+        End If
     End If
   
   Exit Sub
@@ -179,7 +185,10 @@ On Error GoTo ErrHandler
     InvSelectedItem = 0
     
     'Redraw old item to deselect it
-    Call Invalidate(InventoryWindow.hwnd)
+    If Not Invalidated Then
+        Call Invalidate(InventoryWindow.hwnd)
+        Invalidated = True
+    End If
 
   
   Exit Sub
@@ -194,7 +203,10 @@ On Error GoTo ErrHandler
     Inventory(Slot).Valor = Price
     
     'Update Price
-    Call Invalidate(InventoryWindow.hwnd)
+    If Not Invalidated Then
+        Call Invalidate(InventoryWindow.hwnd)
+        Invalidated = True
+    End If
   
   Exit Sub
   
@@ -215,7 +227,10 @@ On Error GoTo ErrHandler
     Inventory(Slot).Amount = Amount
     
     'Update Amount
-    Call Invalidate(InventoryWindow.hwnd)
+    If Not Invalidated Then
+        Call Invalidate(InventoryWindow.hwnd)
+        Invalidated = True
+    End If
 
   
   Exit Sub
@@ -440,7 +455,10 @@ On Error GoTo ErrHandler
   
     ShowValue = bShow
     
-    Call Invalidate(InventoryWindow.hwnd)
+    If Not Invalidated Then
+        Call Invalidate(InventoryWindow.hwnd)
+        Invalidated = True
+    End If
   Exit Sub
   
 ErrHandler:
@@ -499,7 +517,10 @@ On Error GoTo ErrHandler
     
     'If InventoryWindow.Visible = False Then InventoryWindow.Visible = True
     
-    Call Invalidate(InventoryWindow.hwnd)
+    If Not Invalidated Then
+        Call Invalidate(InventoryWindow.hwnd)
+        Invalidated = True
+    End If
         
   Exit Sub
   
@@ -559,6 +580,8 @@ On Error GoTo ErrHandler
     If InventoryWindow Is Nothing Then
         Exit Sub
     End If
+    
+    Invalidated = False
     
     'Clear the inventory window
     Call wGL_Graphic.Use_Device(Device)
@@ -750,7 +773,10 @@ On Error GoTo ErrHandler
     If ImgContainer Then _
         InvSelectedItem = ClickItem(1, 1)   'If there is anything there we select the top left item
 
-    Call Invalidate(InventoryWindow.hwnd)
+    If Not Invalidated Then
+        Call Invalidate(InventoryWindow.hwnd)
+        Invalidated = True
+    End If
     
   Exit Sub
   
@@ -768,7 +794,12 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
         
     'Update needed inventory slots
     If prevSelItem <> InvSelectedItem Then
-        If prevSelItem <> 0 And prevSelItem <> FLAGORO Or InvSelectedItem Then Call Invalidate(InventoryWindow.hwnd)
+        If prevSelItem <> 0 And prevSelItem <> FLAGORO Or InvSelectedItem Then
+            If Not Invalidated Then
+                Call Invalidate(InventoryWindow.hwnd)
+                Invalidated = True
+            End If
+        End If
     End If
 
 End Sub
@@ -789,22 +820,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RaiseDragDoneEvent de clsGrapchicalInventory.cls")
-End Sub
-
-Public Sub RaiseUpdateSlotInfoEvent(ByVal nSlot As Integer)
-'***************************************************
-'Author: D'Artagnan
-'Last Modify Date: 24/08/14
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-    RaiseEvent updateSlotInfo(nSlot)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RaiseUpdateSlotInfoEvent de clsGrapchicalInventory.cls")
 End Sub
 
 Public Sub Release()

@@ -115,6 +115,7 @@ Form=CODIGO\frmGuildRoleAssign.frm
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
+NoControlUpgrade=1
 Title="Argentum Online"
 ExeName32="Argentum.exe"
 Command32="/uptodate"
