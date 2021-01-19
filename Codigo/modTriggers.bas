@@ -197,15 +197,17 @@ On Error GoTo ErrHandler
         ' Spell deals damage??
         If Hechizos(SpellIndex).SubeHP = 2 Then
             
+            If .flags.Snd2 > 0 Then
+                Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(Npclist(NpcIndex).flags.Snd2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
+            End If
+        
             Danio = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
             
             ' Deal damage
             .Stats.MinHp = .Stats.MinHp - Danio
             
-            Accion = "quitado"
-            
             If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
-                Call WriteConsoleMsg(UserIndex, "Has " & Accion & " " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Has quitado " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             End If
             
             ' Muere?
@@ -233,11 +235,11 @@ On Error GoTo ErrHandler
             If .Stats.MinHp > .Stats.MaxHp Then
                 .Stats.MinHp = .Stats.MaxHp
             End If
-            Accion = "restaurado"
-        End If
+
+            If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
+                Call WriteConsoleMsg(UserIndex, "Has restaurado " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            End If
         
-        If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
-            Call WriteConsoleMsg(UserIndex, "Has " & Accion & " " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         ' Spell Adds/Removes poison?
