@@ -946,11 +946,10 @@ On Error GoTo hayerror
                                 End If
                             Else
                             'esta descansando
-                                If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration) Then
+                                If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And Not finishResting Then
+                                ' Then
                                     Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
-                                    finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
-                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2))
-                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2))
+                                    finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration)
 
                                 Else
                                     Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
@@ -1337,7 +1336,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckMQListener_ConnectionRequest de frmMain.frm")
 End Sub
 
-Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long)
+Private Sub sckMQReceiver_DataArrival(Index As Integer, ByVal bytesTotal As Long)
 
     On Error GoTo ErrHandler:
     
@@ -1418,11 +1417,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckStateServer_DataArrival de frmMain.frm")
 End Sub
 
-Private Sub sckMQReceiver_Close(index As Integer)
-    sckMQReceiver(index).Close
+Private Sub sckMQReceiver_Close(Index As Integer)
+    sckMQReceiver(Index).Close
 On Error GoTo ErrHandler
   
-    Debug.Print "Closed " & CStr(index)
+    Debug.Print "Closed " & CStr(Index)
   
   Exit Sub
   
