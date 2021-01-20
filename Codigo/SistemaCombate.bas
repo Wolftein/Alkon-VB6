@@ -856,7 +856,7 @@ On Error GoTo ErrHandler
             End If
         Next J
         
-        For J = 1 To 3
+        For J = 1 To Classes(.clase).ClassMods.MaxPets
             If .InvokedPets(J).NpcIndex > 0 Then
                If .InvokedPets(J).NpcIndex <> NpcIndex Then
                 If CheckElementales Or (Npclist(.InvokedPets(J).NpcIndex).Numero <> ConstantesNPCs.EleFuego And Npclist(.InvokedPets(J).NpcIndex).Numero <> ConstantesNPCs.EleTierra) Then
