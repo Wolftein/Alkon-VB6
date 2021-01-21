@@ -612,6 +612,9 @@ On Error GoTo ErrHandler
             .MoveOffsetY = g_Last_OffsetY
             g_Last_OffsetX = 0
             g_Last_OffsetY = 0
+            
+            ' Update 3D sounds!
+            Call Audio.MoveListener(X, Y)
         End If
         
         .Moving = (.MoveOffsetX <> 0 Or .MoveOffsetY <> 0)
