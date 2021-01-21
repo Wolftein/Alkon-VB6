@@ -1718,11 +1718,7 @@ On Error GoTo ErrHandler
                                     If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) And UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then Call NpcLanzaUnSpell(NpcIndex, UI)
                                  Else
                                     If Distancia(UserList(UI).Pos, Npclist(NpcIndex).Pos) <= 1 Then
-                                        ' TODO : Set this a separate AI for Elementals and Druid's pets
-                                        If Npclist(NpcIndex).Contadores.TiempoExistencia = 0 Then
-                                            'it's user pet
-                                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcAtacaUser(NpcIndex, UI)
-                                        End If
+                                        If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcAtacaUser(NpcIndex, UI)
                                     End If
                                  End If
                                  Exit Sub
@@ -1768,11 +1764,7 @@ On Error GoTo ErrHandler
                                     End If
                                  Else
                                     If Distancia(UserList(UI).Pos, Npclist(NpcIndex).Pos) <= 1 Then
-                                        ' TODO : Set this a separate AI for Elementals and Druid's pets
-                                         If Npclist(NpcIndex).Contadores.TiempoExistencia = 0 Then
-                                            'it's user pet
-                                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcAtacaUser(NpcIndex, UI)
-                                        End If
+                                        If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcAtacaUser(NpcIndex, UI)
                                     End If
                                  End If
                                  
