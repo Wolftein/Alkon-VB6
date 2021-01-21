@@ -2219,8 +2219,8 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        'Admins can't attack.
-        If (.flags.Privilegios And PlayerType.User) = 0 Then Exit Sub
+        'Conses can't attack.
+        If .flags.Privilegios And PlayerType.Consejero Then Exit Sub
       
         'If equiped weapon is ranged, can't attack this way
         If .Invent.WeaponEqpObjIndex > 0 Then

@@ -1658,7 +1658,7 @@ ErrHandler:
 End Sub
 
 
-Public Sub DoAcuchillar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Integer)
+Public Sub DoAcuchillar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal Damage As Integer)
 '***************************************************
 'Autor: ZaMa
 'Last Modification: 12/01/2010
@@ -1667,21 +1667,21 @@ On Error GoTo ErrHandler
   
 
     If RandomNumber(1, 100) <= ConstantesCombate.ProbAcuchillar Then
-        daño = Int(daño * ConstantesCombate.DañoAcuchillar)
+        Damage = Int(Damage * ConstantesCombate.DañoAcuchillar)
         
         If VictimUserIndex <> 0 Then
         
             With UserList(VictimUserIndex)
-                .Stats.MinHp = .Stats.MinHp - daño
-                Call WriteConsoleMsg(UserIndex, "Has acuchillado a " & .Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call WriteConsoleMsg(VictimUserIndex, UserList(UserIndex).Name & " te ha acuchillado por " & daño, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                .Stats.MinHp = .Stats.MinHp - Damage
+                Call WriteConsoleMsg(UserIndex, "Has acuchillado a " & .Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(VictimUserIndex, UserList(UserIndex).Name & " te ha acuchillado por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             End With
             
         Else
         
-            Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - daño
-            Call WriteConsoleMsg(UserIndex, "Has acuchillado a la criatura por " & daño, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call CalcularDarExp(UserIndex, VictimNpcIndex, daño)
+            Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Damage
+            Call WriteConsoleMsg(UserIndex, "Has acuchillado a la criatura por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage)
         
         End If
     End If
@@ -1693,7 +1693,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoAcuchillar de Trabajo.bas")
 End Sub
 
-Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long)
+Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal Damage As Long)
 '***************************************************
 'Autor: Pablo (ToxicWaste)
 'Last Modification: 28/01/2007
@@ -1725,21 +1725,21 @@ On Error GoTo ErrHandler
     
         If RandomNumber(1, 100) <= Suerte Then
     
-            daño = Int(daño * 0.75)
+            Damage = Int(Damage * 0.75)
         
             If VictimUserIndex <> 0 Then
             
                 With UserList(VictimUserIndex)
-                    .Stats.MinHp = .Stats.MinHp - daño
-                    Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a " & .Name & " por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call WriteConsoleMsg(VictimUserIndex, UserList(UserIndex).Name & " te ha golpeado críticamente por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    .Stats.MinHp = .Stats.MinHp - Damage
+                    Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a " & .Name & " por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call WriteConsoleMsg(VictimUserIndex, UserList(UserIndex).Name & " te ha golpeado críticamente por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End With
             
             Else
         
-                Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - daño
-                Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a la criatura por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call CalcularDarExp(UserIndex, VictimNpcIndex, daño)
+                Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Damage
+                Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a la criatura por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage)
             
             End If
         
@@ -2082,7 +2082,7 @@ On Error GoTo ErrHandler
         
         WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
         
-        Probabilidad = WrestlingSkill * 0.2 + .Stats.ELV * 0.66
+        Probabilidad = WrestlingSkill * 0 + .Stats.ELV * 0
    End With
    
    With UserList(VictimIndex)
@@ -2228,10 +2228,8 @@ On Error GoTo ErrHandler
     
     Dim res As Integer
     res = RandomNumber(0, 100)
-    
-    Debug.Print ("Formula: " & GetSkills(UserIndex, eSkill.Wrestling) * 0.2 + UserList(UserIndex).Stats.ELV * 0.75)
-    
-    If res < (GetSkills(UserIndex, eSkill.Wrestling) * 0.2 + UserList(UserIndex).Stats.ELV * 0.75) Then
+        
+    If res < (GetSkills(UserIndex, eSkill.Wrestling) * 0.25 + UserList(UserIndex).Stats.ELV * 0) Then
     
         If HasPassiveAssigned(VictimaIndex, Berserk) And HasPassiveEnabled(VictimaIndex, Berserk) Then
             Call WriteConsoleMsg(UserIndex, "Las habilidades de " & UserList(VictimaIndex).Name & " lo protegen de tu habilidad inmovilizante.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
