@@ -364,6 +364,17 @@ On Error GoTo ErrHandler
     
     
     With UserList(UserIndex)
+        If (Classes(.clase).ClassMods.MaxTammedPets > 0) Then
+            ReDim .TammedPets(1 To Classes(.clase).ClassMods.MaxTammedPets) As tPet
+        End If
+        
+        If (Classes(.clase).ClassMods.MaxInvokedPets > 0) Then
+            ReDim .InvokedPets(1 To Classes(.clase).ClassMods.MaxInvokedPets) As tPet
+        End If
+    
+        .TammedPetsCount = 0
+        .InvokedPetsCount = 0
+    
         While Not rs.EOF
             
             .TammedPetsCount = .TammedPetsCount + 1

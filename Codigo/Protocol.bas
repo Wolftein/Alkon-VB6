@@ -4331,7 +4331,7 @@ On Error GoTo ErrHandler
                 Exit Sub
             End If
             
-            If petIndexFromForm < 1 Or petIndexFromForm > Classes(.clase).ClassMods.MaxPets Then
+            If petIndexFromForm < 1 Or petIndexFromForm > Classes(.clase).ClassMods.MaxTammedPets Then
                 Call WriteConsoleMsg(UserIndex, "Debes seleccionar un slot válido.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -4350,7 +4350,7 @@ On Error GoTo ErrHandler
         invokedPet = GetInvokedPetIndexByNpcIndex(UserIndex, UserList(UserIndex).flags.TargetNPC)
                    
         ' if its an invoked pet.
-        If invokedPet >= 1 And invokedPet <= Classes(.clase).ClassMods.MaxPets Then
+        If invokedPet >= 1 And invokedPet <= Classes(.clase).ClassMods.MaxInvokedPets Then
             If UserList(UserIndex).InvokedPetsCount = 0 Then
                 Call WriteConsoleMsg(UserIndex, "No tienes ninguna invocación.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
@@ -4367,7 +4367,7 @@ On Error GoTo ErrHandler
         tammedPet = GetTammedPetIndexByNpcIndex(UserIndex, .flags.TargetNPC)
                 
         ' if its a tammed pet
-        If tammedPet >= 1 And tammedPet <= Classes(.clase).ClassMods.MaxPets Then
+        If tammedPet >= 1 And tammedPet <= Classes(.clase).ClassMods.MaxTammedPets Then
             If .TammedPetsCount = 0 Then
                 Call WriteConsoleMsg(UserIndex, "No tienes ninguna mascota domada.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
@@ -19093,7 +19093,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(ServerPacketID.SendPetSelection)
         Call Writer.WriteInt8(.SelectedPet)
         
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
             If .TammedPets(I).NpcIndex > 0 Then
                 Call Writer.WriteString8(NpcData(.TammedPets(I).NpcIndex).Name)
                 Call Writer.WriteInt16(NpcData(.TammedPets(I).NpcIndex).Char.body)
@@ -19121,9 +19121,9 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         Call Writer.WriteInt8(ServerPacketID.SendPetList)
-        Call Writer.WriteInt8(Classes(.clase).ClassMods.MaxPets)
+        Call Writer.WriteInt8(Classes(.clase).ClassMods.MaxTammedPets)
         
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
             If .TammedPets(I).NpcNumber > 0 Then
                 Call Writer.WriteInt16(NpcData(.TammedPets(I).NpcNumber).Char.body)
             Else

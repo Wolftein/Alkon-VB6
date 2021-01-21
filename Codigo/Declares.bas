@@ -1475,7 +1475,9 @@ Public Type ModClase
     MagicDamageBonus As Integer
     MagicCastPower As Integer
     
-    MaxPets As Integer
+    MaxInvokedPets As Integer
+    MaxTammedPets As Integer
+    MaxActivePets As Integer
 End Type
 
 Public Type ModRaza

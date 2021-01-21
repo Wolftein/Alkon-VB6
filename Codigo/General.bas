@@ -1644,7 +1644,7 @@ On Error GoTo Errhandler
 
     Dim I As Integer
     With UserList(UserIndex)
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxInvokedPets
             If .InvokedPets(I).NpcIndex > 0 Then
                 If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia > 0 Then
                     Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = _

@@ -1457,11 +1457,15 @@ On Error GoTo ErrHandler
     NpcY = Npclist(NpcIndex).Pos.Y
     
     With UserList(UserIndex)
-        For PetCounter = 1 To Classes(.clase).ClassMods.MaxPets
+        For PetCounter = 1 To Classes(.clase).ClassMods.MaxTammedPets
                                         
             PetIndex = .TammedPets(PetCounter).NpcIndex
             Call DealWandDamageToIndividualPet(PetIndex, SpellIndex)
             
+        Next PetCounter
+        
+        For PetCounter = 1 To Classes(.clase).ClassMods.MaxInvokedPets
+                                        
             PetIndex = .InvokedPets(PetCounter).NpcIndex
             Call DealWandDamageToIndividualPet(PetIndex, SpellIndex)
             
@@ -2303,7 +2307,7 @@ On Error GoTo ErrHandler
         
         If .InvokedPetsCount = 0 Then Exit Function
         
-        For PetCounter = 1 To Classes(.clase).ClassMods.MaxPets
+        For PetCounter = 1 To Classes(.clase).ClassMods.MaxInvokedPets
         
             PetIndex = .InvokedPets(PetCounter).NpcIndex
             If PetIndex > 0 Then

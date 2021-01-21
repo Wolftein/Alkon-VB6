@@ -900,7 +900,7 @@ On Error GoTo ErrHandler
   
     Dim J As Integer
     With UserList(UserIndex)
-        For J = 1 To Classes(.clase).ClassMods.MaxPets
+        For J = 1 To Classes(.clase).ClassMods.MaxInvokedPets
             If .InvokedPets(J).NpcIndex = 0 Then
                 FreeInvokedPetIndex = J
                 Exit Function
@@ -924,7 +924,7 @@ On Error GoTo ErrHandler
   
     Dim J As Integer
     With UserList(UserIndex)
-        For J = 1 To Classes(.clase).ClassMods.MaxPets
+        For J = 1 To Classes(.clase).ClassMods.MaxTammedPets
             If .TammedPets(J).NpcNumber = 0 Then
                 FreeMascotaIndex = J
                 Exit Function
@@ -954,7 +954,8 @@ On Error GoTo ErrHandler
     End If
 
     With UserList(UserIndex)
-        If .TammedPetsCount < Classes(.clase).ClassMods.MaxPets Then
+        If .TammedPetsCount < Classes(.clase).ClassMods.MaxTammedPets And _
+           (.TammedPetsCount + .InvokedPetsCount) < Classes(.clase).ClassMods.MaxActivePets Then
                 
             If Npclist(NpcIndex).flags.ItemToTame <> 0 And Npclist(NpcIndex).flags.ItemToTame <> .Invent.AnilloEqpObjIndex Then
                 Call WriteConsoleMsg(UserIndex, "No posees el objeto necesario para domar esta criatura.", FontTypeNames.FONTTYPE_INFO)
@@ -984,7 +985,7 @@ On Error GoTo ErrHandler
                 
                 'El user que lo domo tiene otras mascotas?
                 If .TammedPetsCount > 0 Then
-                    For Index = 1 To Classes(.clase).ClassMods.MaxPets
+                    For Index = 1 To Classes(.clase).ClassMods.MaxTammedPets
                         If .TammedPets(Index).NpcIndex > 0 Then
                             ' Si estaba atacando a la nueva mascota, deja de atacar
                             If Npclist(.TammedPets(Index).NpcIndex).TargetNPC = NpcIndex Then
@@ -1070,7 +1071,7 @@ On Error GoTo ErrHandler
     Dim numMascotas As Long
     
     With UserList(UserIndex)
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
             If .TammedPets(I).NpcNumber = Npclist(NpcIndex).Numero Then
                 numMascotas = numMascotas + 1
             End If

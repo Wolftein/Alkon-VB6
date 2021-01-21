@@ -56,7 +56,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
     
     With UserList(UserIndex)
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
             If .TammedPets(I).NpcIndex = NpcIndex Then
                 .TammedPets(I).NpcIndex = 0
                 .TammedPets(I).RemainingLife = 0
@@ -78,7 +78,7 @@ Public Function AlivePetCount(ByVal UserIndex As Integer) As Byte
     Count = 0
     
     With UserList(UserIndex)
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
             If .TammedPets(I).RemainingLife > 0 Then
                 Count = Count + 1
             End If
@@ -195,17 +195,23 @@ On Error GoTo ErrHandler
             .flags.TargetNPC = 0
             .flags.TargetNpcTipo = eNPCType.Comun
             
+            Dim T As Integer
+            
             'El user que lo mato tiene mascotas?
-            If .TammedPetsCount > 0 Or .InvokedPetsCount Then
-                Dim T As Integer
-                For T = 1 To Classes(.clase).ClassMods.MaxPets
+            If .TammedPetsCount > 0 Then
+                For T = 1 To Classes(.clase).ClassMods.MaxTammedPets
                       ' La mascota domada está invocada? y viva?
                       If .TammedPets(T).NpcIndex > 0 And .TammedPets(T).RemainingLife Then
                           If Npclist(.TammedPets(T).NpcIndex).TargetNPC = NpcIndex Then
                                   Call FollowAmo(.TammedPets(T).NpcIndex)
                           End If
                       End If
-                      
+                Next T
+            End If
+            
+            'El user que lo mato tiene mascotas?
+            If .InvokedPetsCount > 0 Then
+                For T = 1 To Classes(.clase).ClassMods.MaxInvokedPets
                       ' La mascota invocada está invocada? y viva?
                       If .InvokedPets(T).NpcIndex > 0 And .InvokedPets(T).RemainingLife Then
                           If Npclist(.InvokedPets(T).NpcIndex).TargetNPC = NpcIndex Then
@@ -214,7 +220,6 @@ On Error GoTo ErrHandler
                       End If
                 Next T
             End If
-            
             
             '[KEVIN]
             If MiNPC.MaestroUser = 0 Then
@@ -1725,7 +1730,7 @@ Public Function GetInvokedPetIndexByNpcIndex(ByVal UserIndex As Integer, ByVal N
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxInvokedPets
             If .InvokedPets(I).NpcIndex = NpcIndex Then
                 GetInvokedPetIndexByNpcIndex = I
                 Exit Function
@@ -1746,7 +1751,7 @@ Public Function GetTammedPetIndexByNpcIndex(ByVal UserIndex As Integer, ByVal Np
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
             If .TammedPets(I).NpcIndex = NpcIndex Then
                 GetTammedPetIndexByNpcIndex = I
                 Exit Function

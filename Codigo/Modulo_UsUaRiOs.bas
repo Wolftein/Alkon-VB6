@@ -1803,7 +1803,7 @@ On Error GoTo ErrorHandler
             .Char.body = ConstantesGRH.FragataFantasmal
         End If
         
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxInvokedPets
         
             ' Remove invoked pets.
             If .InvokedPets(I).NpcIndex > 0 Then
@@ -1814,6 +1814,10 @@ On Error GoTo ErrorHandler
             End If
             .InvokedPets(I).RemainingLife = 0
             
+        Next I
+        
+        For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
+
             ' Remove tammed pets, but don't "release" the slot.
             If .TammedPets(I).NpcIndex > 0 Then
                 Call MuereNpc(.TammedPets(I).NpcIndex, 0)
@@ -2243,7 +2247,7 @@ On Error GoTo ErrHandler
         
         If .InvokedPetsCount > 0 Then
             Dim I As Integer
-            For I = 1 To Classes(.clase).ClassMods.MaxPets
+            For I = 1 To Classes(.clase).ClassMods.MaxInvokedPets
                 Call QuitarInvocacion(UserIndex, I)
             Next I
             
@@ -2330,7 +2334,7 @@ On Error GoTo ErrHandler
         'recupero el valor de InvocarSinEfecto (Aclaracion: si el mapa no posee la propiedad devuelve False)
         canSummon = Not (MapInfo(.Pos.Map).InvocarSinEfecto = 1)
 
-        For I = 1 To Classes(.clase).ClassMods.MaxPets
+        For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
             Index = .TammedPets(I).NpcIndex
                 
             If Index > 0 Then
@@ -2360,11 +2364,6 @@ On Error GoTo ErrHandler
                     .TammedPets(I).RemainingLife = iMinHP
                 
                 End If
-            ElseIf .InvokedPets(I).NpcIndex > 0 And .InvokedPets(I).RemainingLife > 0 Then
-                'Store data and remove NPC to recreate it after warp
-                PetRespawn = True
-                petType = .InvokedPets(I).NpcNumber
-                PetTiempoDeVida = 0
             Else
                 petType = 0
             End If
@@ -3029,8 +3028,8 @@ On Error GoTo ErrHandler
             
             If CheckPets Then
                 ' Dejan de atacar las mascotas
-                If .InvokedPetsCount > 0 Or .TammedPetsCount > 0 Then
-                    For PetCounter = 1 To Classes(.clase).ClassMods.MaxPets
+                If .TammedPetsCount > 0 Then
+                    For PetCounter = 1 To Classes(.clase).ClassMods.MaxTammedPets
                     
                         ' Tammed pets
                         PetIndex = .TammedPets(PetCounter).NpcIndex
@@ -3042,6 +3041,12 @@ On Error GoTo ErrHandler
                             End If
                         End If
                         
+                    Next PetCounter
+                End If
+                
+                If .InvokedPetsCount > 0 Then
+                    For PetCounter = 1 To Classes(.clase).ClassMods.MaxInvokedPets
+                    
                         ' Invoked pets
                         PetIndex = .InvokedPets(PetCounter).NpcIndex
                         
@@ -3188,7 +3193,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .TammedPetsCount = 0 Then Exit Function
     
-        For PetIndex = 1 To Classes(.clase).ClassMods.MaxPets
+        For PetIndex = 1 To Classes(.clase).ClassMods.MaxTammedPets
             ' Solo pos invocar criaturas que exitan!
             If .TammedPets(PetIndex).NpcIndex > 0 Then
                 ' Solo aplica a mascota, nada de elementales..

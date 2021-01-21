@@ -930,10 +930,6 @@ With UserList(UserIndex)
     
     'Now we have userId
     Call LoadCharFromDB(UserIndex, UserID)
-    ReDim .TammedPets(1 To Classes(.clase).ClassMods.MaxPets) As tPet
-    ReDim .InvokedPets(1 To Classes(.clase).ClassMods.MaxPets) As tPet
-    .TammedPetsCount = 0
-    .InvokedPetsCount = 0
     
     ' Is the user banned?
     'Call GetBanDetails(UserId, sAdminName, sDesc, dEndDate)
@@ -1936,12 +1932,14 @@ With UserList(UserIndex)
     End If
     
     'Borrar mascotas
-    For I = 1 To Classes(.clase).ClassMods.MaxPets
+    For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
         If .TammedPets(I).NpcIndex > 0 Then
             If Npclist(.TammedPets(I).NpcIndex).flags.NPCActive Then _
                 Call QuitarNPC(.TammedPets(I).NpcIndex)
         End If
-        
+    Next I
+    
+    For I = 1 To Classes(.clase).ClassMods.MaxInvokedPets
         If .InvokedPets(I).NpcIndex > 0 Then
             If Npclist(.InvokedPets(I).NpcIndex).flags.NPCActive Then _
                 Call QuitarNPC(.InvokedPets(I).NpcIndex)

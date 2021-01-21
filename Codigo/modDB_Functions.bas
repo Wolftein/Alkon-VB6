@@ -385,7 +385,7 @@ On Error GoTo ErrHandler:
             ProcessedCount = 0
             
             Sql = "INSERT INTO USER_PETS VALUES "
-            For Index = 1 To Classes(.clase).ClassMods.MaxPets
+            For Index = 1 To Classes(.clase).ClassMods.MaxTammedPets
                 
                 StorePet = False
                 If (.TammedPets(Index).NpcIndex <> 0) Then
@@ -402,7 +402,7 @@ On Error GoTo ErrHandler:
                         Sql = Sql & ","
                     End If
                 
-                    Sql = _
+                    Sql = Sql & _
                         "('" & _
                             CStr(ID) & "','" & _
                             CStr(Index) & "','" & _
