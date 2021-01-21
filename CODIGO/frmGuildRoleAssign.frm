@@ -33,9 +33,9 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Private cButtonSave As clsGraphicalButton
 Private OldRoleId As Integer
-Private TargetUserId As Integer
+Private TargetUserId As Long
 
-Public Sub LoadRoles(ByVal RoleId As Integer, ByVal TargetUser As Integer)
+Public Sub LoadRoles(ByVal RoleId As Integer, ByVal TargetUser As Long)
     Dim I As Integer
     Call CboRoles.Clear
     OldRoleId = RoleId
@@ -84,6 +84,7 @@ Private Sub ImgSave_Click()
     For I = 1 To UBound(UserGuild.Roles)
         If UserGuild.Roles(I).RoleName = CboRoles.text Then
             NewRoleId = UserGuild.Roles(I).RoleId
+            Exit For
         End If
     Next I
     

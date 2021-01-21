@@ -53,7 +53,7 @@ Public Sub SetRole(ByVal RoleName As String, ByVal RoleMemberCount As Integer)
     MemberCount = RoleMemberCount
 End Sub
 
-Public Sub AddMember(ByVal Index As Integer, ByVal UserId As Integer, ByVal UserName As String, ByVal IsOnline As Boolean, ByVal RoleId As Integer)
+Public Sub AddMember(ByVal Index As Integer, ByVal UserId As Long, ByVal UserName As String, ByVal IsOnline As Boolean, ByVal RoleId As Integer)
     With Members(Index)
         .IsOnline = IsOnline
         .UserId = UserId
@@ -145,7 +145,7 @@ Private Sub UserControl_Terminate()
     Set myCtl = Nothing
 End Sub
 
-Public Sub ChangeMember(ByVal IdUser As Integer, ByVal OnlineStatus As Boolean)
+Public Sub ChangeMember(ByVal IdUser As Long, ByVal OnlineStatus As Boolean)
     Dim I As Integer
     
     If ((Not Members) <> -1) Then

@@ -56,14 +56,14 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Public UserName As String
 Public IdRole As Integer
-Public IdUser As Integer
+Public IdUser As Long
 Private cButtonKick As clsGraphicalButton
 Private cButtonAssignRole As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
 
-Public Sub LoadData(ByVal UserName As String, ByVal RoleId As Integer, ByVal UserId As Integer, ByVal IsOnline As Boolean, ByVal CanEdit As Boolean)
+Public Sub LoadData(ByVal UserName As String, ByVal RoleId As Integer, ByVal UserId As Long, ByVal IsOnline As Boolean, ByVal CanEdit As Boolean)
     LblUsername.Alignment = AlignmentConstants.vbLeftJustify
     LblUsername.Caption = UserName
     

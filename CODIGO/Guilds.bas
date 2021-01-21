@@ -24,7 +24,7 @@ End Enum
 
 Public Type tGuildUserMember
     UserName    As String
-    UserId      As String
+    UserId      As Long
     RoleId      As Integer
     IsOnline    As Boolean
     IsRightHand As Boolean

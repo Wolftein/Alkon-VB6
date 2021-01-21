@@ -13347,7 +13347,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildCreation de Protocol.bas")
 End Sub
 
-Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal UserIndexMember As Integer, ByVal Action As Integer, Optional ByVal NamePlayer As String, Optional ByVal Accepted As Boolean)
+Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal UserIndexMember As Long, ByVal Action As Integer, Optional ByVal NamePlayer As String, Optional ByVal Accepted As Boolean)
 On Error GoTo ErrHandler
     
     'Member Action: Accept/Reject Invitation = 1   Kick Member = 2  send invitation =3
@@ -13355,7 +13355,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GuildMember)
     
     Call Writer.WriteInt8(Action)
-    Call Writer.WriteInt8(UserIndexMember)
+    Call Writer.WriteInt(UserIndexMember)
     Call Writer.WriteInt16(GuildId)
     If Action = 3 Then
         Call Writer.WriteString16(NamePlayer)
@@ -13423,14 +13423,14 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRole_Create de Protocol.bas")
 End Sub
 
-Public Sub WriteGuildRole_Assign(ByVal RoleAction As Integer, ByVal RoleId As Integer, ByVal TargetUserId As Integer)
+Public Sub WriteGuildRole_Assign(ByVal RoleAction As Integer, ByVal RoleId As Integer, ByVal TargetUserId As Long)
 On Error GoTo ErrHandler
 
     ' Role: Assign = 1  Create = 2  Delete = 3
     Call Writer.WriteInt8(ClientPacketID.GuildRole)
     Call Writer.WriteInt8(RoleAction)
     Call Writer.WriteInt8(RoleId)
-    Call Writer.WriteInt8(TargetUserId)
+    Call Writer.WriteInt(TargetUserId)
     
     Call modNetwork.Send(False)
     
