@@ -113,6 +113,8 @@ Private cBotonCerrar As clsGraphicalButton
 Private cBotonLiberar As clsGraphicalButton
 Private cBotonSeleccionar As clsGraphicalButton
 
+Public LastButtonPressed As clsGraphicalButton
+
 Private Devices(0 To 2) As Integer
 
 Private Sub Form_KeyDown2(KeyCode As Integer, Shift As Integer)
@@ -146,6 +148,9 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMascotas.frm")
 End Sub
 
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    LastButtonPressed.ToggleToNormal
+End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
     
@@ -166,6 +171,7 @@ On Error GoTo ErrHandler
     Set cBotonCerrar = New clsGraphicalButton
     Set cBotonLiberar = New clsGraphicalButton
     Set cBotonSeleccionar = New clsGraphicalButton
+    Set LastButtonPressed = New clsGraphicalButton
     
     Me.Picture = LoadPicture(GrhPath & "VentanaMascotas.jpg")
 
@@ -231,17 +237,18 @@ Private Sub picMascota_Paint(Index As Integer)
     Dim X As Integer
     Dim Y As Integer
                     
-    Dim petIndex As Long
-    petIndex = Index + 1
+    Dim PetIndex As Long
+    PetIndex = Index + 1
         
     Call wGL_Graphic.Use_Device(Devices(Index))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
     Call wGL_Graphic_Renderer.Update_Projection(&H0, picMascota(Index).ScaleWidth, picMascota(Index).ScaleHeight)
     
     Call SetEffect(False)
-                
-    If PetList(petIndex) <> 0 Then
-        Grh = GrhData(BodyData(PetList(petIndex)).Walk(SOUTH).grhIndex)
+    
+    If PetIndex > PetListQty Then Exit Sub
+    If PetList(PetIndex) <> 0 Then
+        Grh = GrhData(BodyData(PetList(PetIndex)).Walk(SOUTH).grhIndex)
 
         X = (picMascota(Index).ScaleWidth / 2) - (Grh.pixelWidth / 2)
         Y = (picMascota(Index).ScaleHeight / 2) - (Grh.pixelHeight / 2)

@@ -5307,15 +5307,18 @@ Private Sub HandleSendPetList()
 
     HasPets = False
     PetListQty = Reader.ReadInt8
-    ReDim PetList(1 To PetListQty)
-
-    For I = 1 To PetListQty
-        PetList(I) = Reader.ReadInt16
-
-        If PetList(I) > 0 Then
-            HasPets = True
-        End If
-    Next I
+    
+    If PetListQty > 0 Then
+        ReDim PetList(1 To PetListQty)
+    
+        For I = 1 To PetListQty
+            PetList(I) = Reader.ReadInt16
+    
+            If PetList(I) > 0 Then
+                HasPets = True
+            End If
+        Next I
+    End If
     
     If Not HasPets Then
         PetSelectedIndex = 0
