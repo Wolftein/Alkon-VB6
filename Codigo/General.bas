@@ -2784,12 +2784,12 @@ On Error GoTo Errhandler
     haciendoBK = True
     
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
-    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Grabando Personajes", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
+    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Grabando Personajes", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin), IsUrgent:=True)
     
-    Dim I As Integer
+    Dim I As Long
     For I = 1 To LastUser
         If UserList(I).flags.UserLogged Then
-            Call SaveUserDB(I, False, False, "")
+            Call SaveUserDB(I, False, False, vbNullString)
         End If
     Next I
     
@@ -2797,7 +2797,7 @@ On Error GoTo Errhandler
     Call SaveRecords
     
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Personajes Grabados", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
-    Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
+    Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle(), IsUrgent:=True)
 
     haciendoBK = False
   
