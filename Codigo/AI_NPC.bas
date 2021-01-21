@@ -1807,18 +1807,27 @@ End Sub
 Private Sub NpcAttacksAndSpellUser(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 
     With Npclist(NpcIndex)
-        If .Timers.Check(TimersIndex.Hit) Then
+        If .Timers.Check(TimersIndex.Hit, False) Then
             If .flags.LanzaSpells Then
-                Call NpcLanzaUnSpell(NpcIndex, UserIndex)
-                If .flags.AtacaDoble Then
-                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) <= 1 Then
-                        Call NpcAtacaUser(NpcIndex, UserIndex)
-                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, GetHeading(UserIndex, NpcIndex))
+            
+                If UserList(UserIndex).flags.invisible <> 1 And UserList(UserIndex).flags.Oculto <> 1 Then
+                    Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                    .Timers.Restart (TimersIndex.Hit)
+                    If .flags.AtacaDoble = 0 Then
+                        Exit Sub
                     End If
                 End If
+                
+                If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) <= 1 Then
+                    Call NpcAtacaUser(NpcIndex, UserIndex)
+                    .Timers.Restart (TimersIndex.Hit)
+                    Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, GetHeading(UserIndex, NpcIndex))
+                End If
+                
             Else
                 If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) + Abs(UserList(UserIndex).Pos.X - .Pos.X) <= 1 Then
                     Call NpcAtacaUser(NpcIndex, UserIndex)
+                    .Timers.Restart (TimersIndex.Hit)
                     Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, GetHeading(UserIndex, NpcIndex))
                 End If
             End If
