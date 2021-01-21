@@ -427,9 +427,12 @@ On Error GoTo ErrHandler
                 ClassModifier = ModClase(.clase).DañoProyectiles
                 WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
                 MaxWeaponDamage = Weapon.MaxHit
-                 
-                If Weapon.Municion = 1 Then
-                    proyectil = ObjData(.Invent.MunicionEqpObjIndex)
+                
+                ' Sharing the same functionallity for both bows+arrows and throwing knifes
+                If Weapon.Municion = 1 Or Weapon.Acuchilla = 1 Then
+                    If Weapon.Municion = 1 Then proyectil = ObjData(.Invent.MunicionEqpObjIndex)
+                    If Weapon.Acuchilla = 1 Then proyectil = Weapon
+                    
                     WeaponDamage = WeaponDamage + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
                     
                     Dim ClassDamageReduction As Byte
