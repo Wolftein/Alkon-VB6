@@ -177,7 +177,7 @@ End Function
 Public Sub AddOnlineMember(ByVal UserIndex As Long)
 On Error GoTo ErrHandler
 
-    Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer, UserId As Integer
+    Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer, UserID As Long
     
     If UserList(UserIndex).Guild.IdGuild <= 0 Then Exit Sub
     
@@ -187,13 +187,13 @@ On Error GoTo ErrHandler
     With GuildList(GuildIndex)
         QtyOnlineMember = GuildLastMemberOnline(GuildIndex) + 1
         ReDim Preserve .OnlineMembers(1 To QtyOnlineMember) As GuildMembersOnline
-        UserId = UserList(UserIndex).ID
+        UserID = UserList(UserIndex).ID
         
-        .OnlineMembers(QtyOnlineMember).IdUser = UserId
+        .OnlineMembers(QtyOnlineMember).IdUser = UserID
         .OnlineMembers(QtyOnlineMember).MemberUserIndex = UserIndex
         
         For I = 1 To UBound(.Members)
-            If .Members(I).IdUser = UserId Then
+            If .Members(I).IdUser = UserID Then
                 .OnlineMembers(QtyOnlineMember).IdRole = .Members(I).IdRole
                 Exit For
             End If
@@ -301,7 +301,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildLastIndex de modGuild_Functions.bas")
 End Function
 
-Public Function IsMemberOnline(ByVal GuildIndex As Integer, ByVal UserID As Integer) As Boolean
+Public Function IsMemberOnline(ByVal GuildIndex As Integer, ByVal UserID As Long) As Boolean
 On Error GoTo ErrHandler
 
     Dim I As Integer
@@ -655,24 +655,24 @@ ErrHandler:
 End Sub
 
 
-Public Sub GuildMemberKick(ByVal GuildIndex As Long, ByVal MemberRequestId As Long)
+Public Sub GuildMemberKick(ByVal GuildIndex As Long, ByVal UserId As Long)
 On Error GoTo ErrHandler
     
     Dim I As Integer, Size As Integer, KickedIndex As Integer, ExMemberIndex As Integer
     Dim Flag As Boolean
     Dim KickedName As String
 
-    Call GuildMemberDeleteDB(GuildList(GuildIndex).IdGuild, MemberRequestId)
+    Call GuildMemberDeleteDB(GuildList(GuildIndex).IdGuild, UserId)
     
     Flag = False
     Size = GuildList(GuildIndex).MemberCount - 1
     
-    If GuildList(GuildIndex).IdRightHand = MemberRequestId Then
+    If GuildList(GuildIndex).IdRightHand = UserId Then
         GuildList(GuildIndex).IdRightHand = 0
     End If
     
     For I = 1 To GuildList(GuildIndex).MemberCount
-        If GuildList(GuildIndex).Members(I).IdUser = MemberRequestId Then
+        If GuildList(GuildIndex).Members(I).IdUser = UserId Then
             Flag = True
             KickedName = GuildList(GuildIndex).Members(I).NameUser
         End If

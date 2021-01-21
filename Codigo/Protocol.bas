@@ -19363,7 +19363,7 @@ Private Sub HandleGuildMember(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
     Dim MemberAction As Byte
-    Dim UserIndexMember As Integer
+    Dim UserIndexMember As Long
     Dim UserIndexInvited As Integer
     Dim UserName As String
     Dim GuildIndex As Integer
@@ -19374,7 +19374,7 @@ On Error GoTo ErrHandler
     Dim MemberAlignment As eGuildAlignment
     
     MemberAction = Reader.ReadInt8()
-    UserIndexMember = Reader.ReadInt8()
+    UserIndexMember = Reader.ReadInt()
     GuildID = Reader.ReadInt16()
     If MemberAction = 3 Then
         UserName = Reader.ReadString16()
@@ -19456,14 +19456,14 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndexInvited, "El usuario " & UserList(UserIndex).Name & " te invitó al clan " & GuildList(GuildIndex).Name & ". Presiona el boton Clanes para aceptar esta invitación.", FONTTYPE_INFO, info)
                                     
             Case eMemberAction.LeaveGuild
-                GuildIndex = GuildIndexOf(GuildID)
+                
                  
                 If UserList(UserIndex).Guild.RoleId = ID_ROLE_LEADER Then
                     Call WriteConsoleMsg(UserIndex, "El Lider no puede salir del clan.", FONTTYPE_INFO, info)
                     Exit Sub
                 End If
                  
-                Call GuildMemberLeave(GuildIndex, UserIndexMember)
+                Call GuildMemberLeave(UserList(UserIndex).Guild.GuildIndex, UserIndexMember)
         End Select
             
     End With
@@ -19595,7 +19595,7 @@ On Error GoTo ErrHandler
     Dim J As Integer
     Dim I As Integer
     Dim GuildIndex As Integer
-    Dim TargetUserId As Integer
+    Dim TargetUserId As Long
     Dim QtyPermission As Integer
     Dim RoleId As Integer
     Dim Permissions() As String
@@ -19611,7 +19611,7 @@ On Error GoTo ErrHandler
                     
             Case eRoleAction.Assign
                 
-                TargetUserId = Reader.ReadInt8()
+                TargetUserId = Reader.ReadInt()
                 GuildIndex = .Guild.GuildIndex
                 
                 If RoleId = ID_ROLE_LEADER Then
@@ -19919,7 +19919,7 @@ ErrHandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildUpgradesList del Módulo Protocol")
 End Sub
 
-Public Sub WriteGuildMemberStatusChange(ByVal UserIndex As Integer, ByVal IdUser As Integer, ByVal TypeChanged As Byte, Optional ByVal ValueChangedByte As Byte, Optional ByVal ValueChangedLong As Long)
+Public Sub WriteGuildMemberStatusChange(ByVal UserIndex As Integer, ByVal IdUser As Long, ByVal TypeChanged As Byte, Optional ByVal ValueChangedByte As Byte, Optional ByVal ValueChangedLong As Long)
 On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ServerPacketID.GuildMemberStatusChange)
