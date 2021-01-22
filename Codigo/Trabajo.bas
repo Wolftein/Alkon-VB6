@@ -1818,7 +1818,7 @@ With UserList(UserIndex)
                                         ObjData(ToolIndex).ToolPower >= .Resources(ResourceIndex).MinToolPower
                                         
                 ' Calculate the probability
-                If RandomNumber(1, 100) <= (.Resources(ResourceIndex).ExtractionProbability) And CanExtractFromResource Then
+                If RandomDecimalNumber(0, 100) <= (.Resources(ResourceIndex).ExtractionProbability) And CanExtractFromResource Then
                     
                     If UserList(UserIndex).clase = eClass.Worker Then
                         MinQty = .Resources(ResourceIndex).MinPerTickWorker
