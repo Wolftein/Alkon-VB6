@@ -59,7 +59,7 @@ Public Const MAX_LIST_ITEMS As Byte = 7
 Public Const MAX_CRAFT_MATERIAL As Byte = 8
 Public InvCraftItem(1 To MAX_LIST_ITEMS) As clsGraphicalInventory
 Public InvCraftSelItem As clsGraphicalInventory
-Public InvCraftMaterial(1 To 8) As clsGraphicalInventory
+Public InvCraftMaterial(1 To MAX_CRAFT_MATERIAL) As clsGraphicalInventory
 
 Public CustomKeys As clsCustomKeys
 Public CustomMessages As clsCustomMessages

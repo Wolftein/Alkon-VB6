@@ -1,4 +1,5 @@
 VERSION 5.00
+Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmCraft 
    Appearance      =   0  'Flat
    BackColor       =   &H80000005&
@@ -506,6 +507,7 @@ Private TabType(0 To 2) As Byte
 
 Private clsFormulario As clsFormMovementManager
 Private CraftList() As tItemsConstruibles
+Private LastTickCount As Long
 
 Private Sub CargarImagenes()
 On Error GoTo ErrHandler
@@ -542,15 +544,15 @@ On Error GoTo ErrHandler
         TabType(1) = eSubStation.Armaduras
         
         ' Position the buttons
-        imgTab1.left = 144
-        imgTab2.left = 315
+        imgTab1.Left = 144
+        imgTab2.Left = 315
     ElseIf Station = eStation.Carpinteria Then
         Call cPicPestania(0).Initialize(imgTab1, ImgPath & "BotonItems.jpg", ImgPath & "BotonItemsHover.jpg", ImgPath & "BotonItemsClick.jpg", Me, ImgPath & "BotonItemsDisabled.jpg")
         imgTab1.Visible = True
         TabType(0) = eSubStation.ObjCarpinteria
         
         ' Position the button
-        imgTab1.left = 230
+        imgTab1.Left = 230
     End If
     
     Call cPicCerrar.Initialize(imgCerrar, ImgPath & "BotonCrafteoSalir.jpg", ImgPath & "BotonCrafteoSalirRollover.jpg", ImgPath & "BotonCrafteoSalirClick.jpg", Me, ImgPath & "BotonCrafteoSalirDisabled.jpg")
@@ -611,6 +613,7 @@ On Error GoTo ErrHandler
     
     Station = nStation
     SelItem = 0
+    LastTickCount = 0
     
     If Station = eStation.Herreria Then
         SubStation = eSubStation.Armas
@@ -927,7 +930,7 @@ ErrHandler:
 End Sub
 
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1044,7 +1047,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TabClick de frmCraft.frm")
 End Sub
 
-Private Sub picMaterial_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMaterial_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1132,7 +1135,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picItem7_Click de frmCraft.frm")
 End Sub
 
-Private Sub picSelItem_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picSelItem_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1140,14 +1143,20 @@ Private Sub Scroll_Change()
 On Error GoTo ErrHandler
   
     Dim I As Long
+    Dim ActualTick As Long
     
     If Cargando Then Exit Sub
     
     I = Scroll.value
     ' Cargo inventarios e imagenes
 
-    Call RenderList(I + 1)
-  
+    ActualTick = GetTickCount
+    
+    If (ActualTick - LastTickCount > 100) Then
+        LastTickCount = ActualTick
+        Call RenderList(I + 1)
+    End If
+    
   Exit Sub
   
 ErrHandler:
