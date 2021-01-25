@@ -1563,16 +1563,24 @@ With UserList(UserIndex)
             Exit Sub
         End If
         
+        If UserList(TargetIndex).flags.invisible = 1 Then
+            If UserIndex <> TargetIndex Then
+                Call WriteConsoleMsg(UserIndex, "¡El usuario ya se encuentra invisible!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Else
+                Call WriteConsoleMsg(UserIndex, "¡Ya eres invisible!", FontTypeNames.FONTTYPE_WARNING)
+            End If
+            HechizoCasteado = False
+            Exit Sub
+        End If
+        
         If UserList(TargetIndex).Counters.Saliendo Then
             If UserIndex <> TargetIndex Then
                 Call WriteConsoleMsg(UserIndex, "¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-                HechizoCasteado = False
-                Exit Sub
             Else
                 Call WriteConsoleMsg(UserIndex, "¡No puedes hacerte invisible mientras te encuentras saliendo!", FontTypeNames.FONTTYPE_WARNING)
-                HechizoCasteado = False
-                Exit Sub
             End If
+            HechizoCasteado = False
+            Exit Sub
         End If
         
         'No usar invi mapas InviSinEfecto
