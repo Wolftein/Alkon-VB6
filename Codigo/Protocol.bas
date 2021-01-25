@@ -19409,7 +19409,7 @@ On Error GoTo ErrHandler
                  GuildIndex = GuildIndexOf(GuildID)
                  
                  For I = 1 To GuildList(GuildIndex).MemberCount
-                    If GuildList(GuildIndex).Members(I).IdUser = UserIdTarget Then
+                    If GuildList(GuildIndex).Members(I).IdUser = UserList(UserIndexMember).ID Then
                         If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER Then
                             'leader cannot be kicked
                             Exit Sub
