@@ -580,7 +580,7 @@ On Error GoTo ErrHandler
             Label1(0).Caption = .ItemName(InvBanco(1).SelectedItem)
             
             Select Case .OBJType(InvBanco(1).SelectedItem)
-                Case eObjType.otWeapon, eObjType.otFlechas
+                Case eObjType.otWeapon, eObjType.otFlechas, eObjType.otTool
                     Label1(1).Caption = "Máx Golpe:" & .MaxHit(InvBanco(1).SelectedItem)
                     Label1(2).Caption = "Mín Golpe:" & .MinHit(InvBanco(1).SelectedItem)
                     Label1(1).Visible = True

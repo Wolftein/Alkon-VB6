@@ -374,6 +374,7 @@ Public Enum eObjType
     otManchas = 35          'No se usa
     otArbolElfico = 36
     otMochilas = 37
+    otTool = 46
     otCualquiera = 1000
 End Enum
 

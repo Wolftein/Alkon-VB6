@@ -552,7 +552,7 @@ On Error GoTo ErrHandler
     If NPCInventory(ItemSlot).Amount <> 0 Then
     
         Select Case NPCInventory(ItemSlot).OBJType
-            Case eObjType.otWeapon
+            Case eObjType.otWeapon, eObjType.otTool
                 Label1(2).Caption = "Máx Golpe:" & NPCInventory(ItemSlot).MaxHit
                 Label1(3).Caption = "Mín Golpe:" & NPCInventory(ItemSlot).MinHit
                 Label1(2).Visible = True
@@ -611,7 +611,7 @@ On Error GoTo ErrHandler
     If Inventario.Amount(ItemSlot) <> 0 Then
     
         Select Case Inventario.OBJType(ItemSlot)
-            Case eObjType.otWeapon
+            Case eObjType.otWeapon, eObjType.otTool
                 Label1(2).Caption = "Máx Golpe:" & Inventario.MaxHit(ItemSlot)
                 Label1(3).Caption = "Mín Golpe:" & Inventario.MinHit(ItemSlot)
                 Label1(2).Visible = True

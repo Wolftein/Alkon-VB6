@@ -3129,7 +3129,7 @@ Private Sub HandleChangeInventorySlot()
         
         If Equipped Then
             Select Case OBJType
-                Case eObjType.otWeapon
+                Case eObjType.otWeapon, eObjType.otTool
                     frmMain.lblWeapon = MinHit & "/" & MaxHit
                     UserWeaponEqpSlot = Slot
                 Case eObjType.otArmadura
@@ -6869,7 +6869,7 @@ End Sub
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteReleaseTammedPet(ByVal petIndex As Byte)
+Public Sub WriteReleaseTammedPet(ByVal PetIndex As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/11/2009
@@ -13274,7 +13274,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCraftItem de Protocol.bas")
 End Sub
 
-Public Sub WriteSelectPet(ByVal petIndex As Byte)
+Public Sub WriteSelectPet(ByVal PetIndex As Byte)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 12/08/2017
@@ -13283,7 +13283,7 @@ Public Sub WriteSelectPet(ByVal petIndex As Byte)
 On Error GoTo ErrHandler
   
     Call Writer.WriteInt8(ClientPacketID.SelectPet)
-    Call Writer.WriteInt8(petIndex)
+    Call Writer.WriteInt8(PetIndex)
         
     Call modNetwork.Send(False)
     
