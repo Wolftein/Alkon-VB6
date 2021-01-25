@@ -104,14 +104,17 @@ End Sub
 
 Private Sub imgConfirmar_Click()
 On Error GoTo ErrHandler
-  
+    
     If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
+    
     If txtToken = "" Then
         MsgBox "Debes indicar un token para borrar el personaje"
         Exit Sub
     End If
-    Call Set_Acc_Data_To_Delete
-    Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
+    If MsgBox("Esta seguro que desea eliminar a " & Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name & "?", vbYesNo, "Eliminar Personaje") = vbYes Then
+        Call Set_Acc_Data_To_Delete
+        Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
+    End If
     Call CerrarVentana
   
   Exit Sub
