@@ -914,10 +914,6 @@ On Error GoTo ErrHandler
             If .TammedPetsCount = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Debes poseer alguna mascota para poder lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 Exit Function
-            ElseIf Not MagicObjectEquipped(UserIndex) Then
-            'ElseIf (.Invent.AnilloEqpObjIndex <> ConstantesItems.FlautaElfica) And (.Invent.AnilloEqpObjIndex <> ConstantesItems.AmuletoLigero) Then 'Verifica que tenga equipados los objetos necesarios.
-                Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto ligero o una flauta élfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
-                Exit Function
             End If
         End If
         
@@ -1315,14 +1311,6 @@ Err:
 End Sub
 
 Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: 12/01/2010
-'13/02/2009: ZaMa - Agregada 50% bonificacion en coste de mana a mimetismo para druidas
-'17/11/2009: ZaMa - Optimizacion de codigo.
-'12/01/2010: ZaMa - Bonificacion para druidas de 10% para todos hechizos excepto apoca y descarga.
-'12/01/2010: ZaMa - Los druidas mimetizados con npcs ahora son ignorados.
-'***************************************************
 On Error GoTo ErrHandler
   
     Dim HechizoCasteado As Boolean
@@ -1356,26 +1344,8 @@ On Error GoTo ErrHandler
                         
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
-                ' Se mostró como usuario, puede ser atacado por npcs
-                .flags.Ignorado = False
-                
-                If Hechizos(HechizoIndex).Mimetiza = 1 Then
-                    ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
-                    .flags.Ignorado = True
-                End If
-                
-                ' Solo con flauta equipada
-                If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
-                    If Hechizos(HechizoIndex).Mimetiza = 1 Then
-                        ' 50% menos de mana para mimetismo
-                        ManaRequerida = ManaRequerida * 0.5
-                    Else
-                        ' 10% menos de mana para hechizos
-                        If HechizoIndex <> ConstantesHechizos.Apocalipsis Then
-                             ManaRequerida = ManaRequerida * 0.9
-                        End If
-                    End If
-                End If
+                ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
+                .flags.Ignorado = (Hechizos(HechizoIndex).Mimetiza = 1)
             End If
             
             ' Quito la mana requerida
@@ -1395,10 +1365,6 @@ ErrHandler:
 End Sub
 
 Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer, ByVal X As Integer, ByVal Y As Integer)
-'***************************************************
-'Author: Lex
-'Last Modification: 25/08/2012
-'***************************************************
 On Error GoTo ErrHandler
   
     Dim HechizoCasteado As Boolean
@@ -1425,23 +1391,8 @@ On Error GoTo ErrHandler
             
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
-                ' Se mostró como usuario, puede ser atacado por npcs
-                .flags.Ignorado = False
-                
-                ' Solo con flauta equipada
-                If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
-                    If Hechizos(HechizoIndex).Mimetiza = 1 Then
-                        ' 50% menos de mana para mimetismo
-                        ManaRequerida = ManaRequerida * 0.5
-                        ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
-                        .flags.Ignorado = True
-                    Else
-                        ' 10% menos de mana para hechizos
-                        If HechizoIndex <> ConstantesHechizos.Apocalipsis Then
-                             ManaRequerida = ManaRequerida * 0.9
-                        End If
-                    End If
-                End If
+                ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
+                .flags.Ignorado = (Hechizos(HechizoIndex).Mimetiza = 1)
             End If
             
             ' Quito la mana requerida

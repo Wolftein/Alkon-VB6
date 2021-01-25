@@ -2241,6 +2241,8 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxWarp, 0))
         End If
         
+        Call DisableAllTrapsForUser(UserIndex)
+        
         If .TammedPetsCount > 0 Then
             Call WarpMascotas(UserIndex)
         End If
@@ -2431,12 +2433,6 @@ On Error GoTo ErrHandler
         
         If .flags.TargetUser <> UserIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes revivir las mascotas de otros usuarios.", FontTypeNames.FONTTYPE_INFO)
-            Exit Function
-        End If
-        
-        ' Check for required items
-        If (.Invent.AnilloEqpObjIndex <> ConstantesItems.FlautaElfica) Then
-            Call WriteConsoleMsg(UserIndex, "Necesitas una flauta élfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         

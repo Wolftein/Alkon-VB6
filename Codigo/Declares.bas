@@ -2968,15 +2968,6 @@ Public ConstantesGRH As tConstantesGRH
 
 Public Type tConstantesItems
     EspadaMataDragones As Integer
-    LaudMagico As Integer
-    LaudElfico As Integer
-    FlautaMagica As Integer
-    FlautaElfica As Integer
-    AnilloResMagica As Integer
-    AnilloDefMagica As Integer
-    AnilloDisMagica As Integer
-    AmuletoLigero As Integer
-    Engarzado As Integer
     LingoteHierro As Integer
     LingotePlata As Integer
     LingoteOro As Integer

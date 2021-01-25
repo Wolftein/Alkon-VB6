@@ -684,15 +684,6 @@ On Error Resume Next
     
     With ConstantesItems
         .EspadaMataDragones = Val(Leer.GetValue("Items", "EspadaMataDragones"))
-        .LaudMagico = Val(Leer.GetValue("Items", "LaudMagico"))
-        .LaudElfico = Val(Leer.GetValue("Items", "LaudElfico"))
-        .FlautaMagica = Val(Leer.GetValue("Items", "FlautaMagica"))
-        .FlautaElfica = Val(Leer.GetValue("Items", "FlautaElfica"))
-        .AnilloResMagica = Val(Leer.GetValue("Items", "AnilloResMagica"))
-        .AnilloDefMagica = Val(Leer.GetValue("Items", "AnilloDefMagica"))
-        .AnilloDisMagica = Val(Leer.GetValue("Items", "AnilloDisMagica"))
-        .AmuletoLigero = Val(Leer.GetValue("Items", "AmuletoLigero"))
-        .Engarzado = Val(Leer.GetValue("Items", "Engarzado"))
         .LingoteHierro = Val(Leer.GetValue("Items", "LingoteHierro"))
         .LingotePlata = Val(Leer.GetValue("Items", "LingotePlata"))
         .LingoteOro = Val(Leer.GetValue("Items", "LingoteOro"))
