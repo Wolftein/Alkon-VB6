@@ -1413,6 +1413,9 @@ On Error GoTo ErrHandler
   
     Dim EraCriminal As Boolean
     
+    'Las mascotas no atacan a sus owners
+    If Npclist(NpcIndex).MaestroUser = UserIndex Then Exit Sub
+    
     'Guardamos el usuario que ataco el npc.
     Npclist(NpcIndex).flags.AttackedBy = UserList(UserIndex).Name
     
@@ -1449,6 +1452,8 @@ On Error GoTo ErrHandler
     End If
     
     If EsMascotaCiudadano(NpcIndex, UserIndex) Then
+        'El atacante no tiene el seguro puesto. Recibe penalizaci�n.
+        Call WriteConsoleMsg(UserIndex, "Has atacado la Mascota de un ciudadano. Eres un criminal.", FontTypeNames.FONTTYPE_INFO)
         Call VolverCriminal(UserIndex)
         Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
         Npclist(NpcIndex).Hostile = 1
@@ -1468,12 +1473,10 @@ On Error GoTo ErrHandler
         End If
         
         If UserList(UserIndex).flags.AdminPerseguible = True Then
-            If Npclist(NpcIndex).MaestroUser <> UserIndex Then
-                'hacemos que el npc se defienda
-                If Npclist(NpcIndex).flags.Boss = 0 Then 'Si es un boss no se ve afectado
-                    Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
-                    Npclist(NpcIndex).Hostile = 1
-                End If
+            'hacemos que el npc se defienda
+            If Npclist(NpcIndex).flags.Boss = 0 Then 'Si es un boss no se ve afectado
+                Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
+                Npclist(NpcIndex).Hostile = 1
             End If
         End If
         

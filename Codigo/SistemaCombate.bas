@@ -2094,9 +2094,6 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(AttackerIndex, "Para atacar mascotas de ciudadanos debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                     Else
-                        'El atacante no tiene el seguro puesto. Recibe penalización.
-                        Call WriteConsoleMsg(AttackerIndex, "Has atacado la Mascota de un ciudadano. Eres un criminal.", FontTypeNames.FONTTYPE_INFO)
-                        Call VolverCriminal(AttackerIndex)
                         PuedeAtacarNPC = True
                         Exit Function
                     End If
