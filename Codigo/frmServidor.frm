@@ -411,9 +411,7 @@ Private Sub cmdGuildMenu_Click()
 End Sub
 
 Private Sub cmdReloadGuilds_Click()
-    'TODO - Sistema de Clanes: Chequear si esto sigue aplicando en el nuevo motor
-    'Call LoadGuilds(True)
-  
+    Call LoadGuilds
 End Sub
 
 Private Sub cmdReloadProfessions_Click()

@@ -19367,7 +19367,7 @@ On Error GoTo ErrHandler
     Dim UserIndexInvited As Integer
     Dim UserName As String
     Dim GuildIndex As Integer
-    Dim GuildID As Long
+    Dim GuildId As Long
     Dim I As Integer
     Dim UserIdTarget As Integer
     Dim Accepted As Boolean
@@ -19375,7 +19375,7 @@ On Error GoTo ErrHandler
     
     MemberAction = Reader.ReadInt8()
     UserIndexMember = Reader.ReadInt()
-    GuildID = Reader.ReadInt16()
+    GuildId = Reader.ReadInt16()
     If MemberAction = 3 Then
         UserName = Reader.ReadString16()
     End If
@@ -19387,7 +19387,7 @@ On Error GoTo ErrHandler
             
             Case eMemberAction.AcceptInvitation
                 
-                GuildIndex = GuildIndexOf(GuildID)
+                GuildIndex = GuildIndexOf(GuildId)
                 
                 If Accepted Then
                     Call GuildMemberAdd(GuildIndex, UserIndexMember, UserIndex, GuildList(GuildIndex).IdDefaultRole)
@@ -19406,7 +19406,7 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                 GuildIndex = GuildIndexOf(GuildID)
+                 GuildIndex = GuildIndexOf(GuildId)
                  
                  For I = 1 To GuildList(GuildIndex).MemberCount
                     If GuildList(GuildIndex).Members(I).IdUser = UserList(UserIndexMember).ID Then
@@ -19426,7 +19426,7 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                GuildIndex = GuildIndexOf(GuildID)
+                GuildIndex = GuildIndexOf(GuildId)
                 UserIndexInvited = NameIndex(UserName)
                 
                 If UserIndexInvited = 0 Then
@@ -19457,13 +19457,61 @@ On Error GoTo ErrHandler
                                     
             Case eMemberAction.LeaveGuild
                 
-                 
-                If UserList(UserIndex).Guild.RoleId = ID_ROLE_LEADER Then
-                    Call WriteConsoleMsg(UserIndex, "El Lider no puede salir del clan.", FONTTYPE_INFO, info)
+                GuildIndex = .Guild.GuildIndex
+                Dim CurrentLeaderId As Long
+                Dim CurrentLeaderIndex As Integer
+                Dim NewLeaderId As Long
+                
+                If UserList(UserIndex).Guild.RoleId = ID_ROLE_LEADER And GuildList(.Guild.GuildIndex).IdRightHand <= 0 Then
+                    Call WriteConsoleMsg(UserIndex, "Para salir del clan primero tienes que asignar una mano derecha", FONTTYPE_INFO, info)
                     Exit Sub
                 End If
-                 
-                Call GuildMemberLeave(UserList(UserIndex).Guild.GuildIndex, UserIndexMember)
+                
+                
+                If UserList(UserIndex).Guild.RoleId = ID_ROLE_LEADER Then
+                    CurrentLeaderId = GuildList(GuildIndex).IdLeader
+                    CurrentLeaderIndex = UserIndex
+                    NewLeaderId = GuildList(GuildIndex).IdRightHand
+                
+                     ' Clean the right hand role
+                    GuildList(GuildIndex).IdLeader = GuildList(GuildIndex).IdRightHand
+                    GuildList(GuildIndex).IdRightHand = 0
+                    GuildList(GuildIndex).IsDirty = True
+                    
+                    
+                    ' Is the new leader online?
+                    Dim NewLeaderIndex As Integer
+                    NewLeaderIndex = GetUserIndexFromUserId(GuildList(GuildIndex).IdLeader)
+                    
+                    If NewLeaderIndex > 0 Then
+                        UserList(NewLeaderIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
+                        UserList(NewLeaderIndex).Guild.GuildIndex = GuildIndex
+                        UserList(NewLeaderIndex).Guild.GuildMemberIndex = GetMemberIndexOf(NewLeaderIndex)
+                        UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
+                    End If
+                    
+                    ' Assign the leader role to the current righthand
+                    Call modGuild_DB.AssignRoleFromDB(CurrentLeaderId, GuildList(GuildIndex).IdGuild, NewLeaderId, ID_ROLE_LEADER)
+                    Call modGuild_Functions.ChangeUserRole(GuildIndex, NewLeaderId, ID_ROLE_LEADER, CurrentLeaderId)
+                    
+                    ' Update guild leadership again
+                    Call UpdateGuildLeadership(GuildList(GuildIndex).IdGuild, NewLeaderId, GuildList(GuildIndex).IdRightHand)
+                End If
+               
+                ' Expell the old member
+                Call GuildMemberLeave(GuildIndex, .ID, UserIndex)
+                
+                ' notify all the members again
+                For I = 1 To GuildLastMemberOnline(GuildIndex)
+                    With GuildList(GuildIndex).OnlineMembers(I)
+                        'If UserList(.MemberUserIndex).ID = .IdUser Then
+                            Call WriteGuildMembersList(.MemberUserIndex)
+                        'End If
+                    End With
+                Next I
+                
+                GuildList(GuildIndex).IsDirty = True
+                
         End Select
             
     End With
@@ -19629,18 +19677,17 @@ On Error GoTo ErrHandler
                 End If
                     
                 'check if target id is leader
-                For I = 1 To GuildList(GuildIndex).MemberCount
-                    If GuildList(GuildIndex).Members(I).IdUser = TargetUserId Then
-                        If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER Then
-                            Exit Sub
-                        End If
-                        
-                        If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_RIGHTHAND Then
-                            GuildList(GuildIndex).IdRightHand = 0
-                        End If
-                    End If
-                Next I
-                Call modGuild_DB.AssignRoleFromDB(UserIndex, TargetUserId, RoleId)
+                If GuildList(GuildIndex).IdLeader = TargetUserId Then
+                    Exit Sub
+                End If
+                
+                ' If the target user is the righthand and we're assigning a role different to the ID_ROLE_RIGHTHAND
+                ' Then we should remove it from the guild metadata
+                If GuildList(GuildIndex).IdRightHand = TargetUserId And RoleId <> ID_ROLE_RIGHTHAND Then
+                    GuildList(GuildIndex).IdRightHand = 0
+                End If
+                
+                Call modGuild_DB.AssignRoleFromDB(.ID, .Guild.IdGuild, TargetUserId, RoleId)
                 
                 With GuildList(GuildIndex)
                     If RoleId = ID_ROLE_RIGHTHAND Then

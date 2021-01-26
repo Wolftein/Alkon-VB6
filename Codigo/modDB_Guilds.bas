@@ -62,7 +62,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateGuildFromDB de modDB_Guild.bas")
 End Function
 
-Public Sub LoadGuildDB(ByVal GuildIndex As Integer, ByVal GuildID As Long)
+Public Sub LoadGuildDB(ByVal GuildIndex As Integer, ByVal GuildId As Long)
 '***************************************************
 'Author:
 'Last Modification: 17/09/2020
@@ -78,7 +78,7 @@ On Error GoTo ErrHandler
     Cmd.CommandType = adCmdStoredProc
     Cmd.CommandText = "sp_LoadGuild"
     
-    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildID)
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
         
     Set Rs = ExecuteSqlCommand(Cmd)
     
@@ -665,7 +665,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModifyRoleFromDB de modGuild_DB.bas")
 End Sub
 
-Public Function CreateRoleFromDB(ByVal GuildID As Integer, ByVal RoleName As String, ByVal Permissions As String) As Integer
+Public Function CreateRoleFromDB(ByVal GuildId As Integer, ByVal RoleName As String, ByVal Permissions As String) As Integer
     On Error GoTo ErrHandler
       
     Dim Cmd As ADODB.Command
@@ -676,7 +676,7 @@ Public Function CreateRoleFromDB(ByVal GuildID As Integer, ByVal RoleName As Str
     Cmd.CommandType = adCmdStoredProc
     Cmd.CommandText = "sp_CreateRole"
 
-    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildID)
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
     Cmd.Parameters.Append Cmd.CreateParameter("RoleName", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, RoleName)
     Cmd.Parameters.Append Cmd.CreateParameter("Permissions", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, Permissions)
         
@@ -700,7 +700,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModifyRoleFromDB de modGuild_DB.bas")
 End Function
 
-Public Sub LoadRolePermissionsFromDB(ByVal GuildID As Integer, ByVal RoleId As String)
+Public Sub LoadRolePermissionsFromDB(ByVal GuildId As Integer, ByVal RoleId As String)
     On Error GoTo ErrHandler
 
     Dim Sql As String
@@ -709,7 +709,7 @@ Public Sub LoadRolePermissionsFromDB(ByVal GuildID As Integer, ByVal RoleId As S
     Dim Size As Integer
     Dim GuildIndex As Integer
     
-    GuildIndex = GuildIndexOf(GuildID)
+    GuildIndex = GuildIndexOf(GuildId)
 
     Sql = "" & _
         "SELECT " & _
@@ -735,7 +735,7 @@ ErrHandler:
 End Sub
 
 
-Public Sub AssignRoleFromDB(ByVal UserIndex As Integer, ByVal TargetUserId As Integer, ByVal RoleId As Integer)
+Public Sub AssignRoleFromDB(ByVal UserIdAssigner As Long, ByVal GuildId As Integer, ByVal TargetUserId As Long, ByVal RoleId As Integer)
     On Error GoTo ErrHandler
 
     Dim Sql As String
@@ -744,11 +744,32 @@ Public Sub AssignRoleFromDB(ByVal UserIndex As Integer, ByVal TargetUserId As In
     Sql = "" & _
             "UPDATE GUILD_MEMBER " & _
             "  SET ID_ROLE = " & RoleId & _
-            ", ROLE_ASSIGNED_BY = " & UserList(UserIndex).ID & _
+            ", ROLE_ASSIGNED_BY = " & UserIdAssigner & _
             " WHERE ID_USER = " & TargetUserId & _
-            " AND ID_GUILD = " & UserList(UserIndex).Guild.IdGuild
+            " AND ID_GUILD = " & GuildId
 
     Call ExecuteSql(Sql)
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AssignRoleFromDB de modGuild_DB.bas")
+
+End Sub
+
+Public Sub UpdateGuildLeadership(ByVal GuildId As Integer, ByVal LeaderId As Long, ByVal RightHand As Long)
+    On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Dim I As Integer
+    
+    Sql = "" & _
+            "UPDATE GUILD_INFO " & _
+            "  SET ID_LEADER = " & LeaderId & _
+            ", ID_RIGHTHAND = " & RightHand & _
+            " WHERE ID_GUILD = " & GuildId
+
+    Call ExecuteSql(Sql)
+    
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AssignRoleFromDB de modGuild_DB.bas")

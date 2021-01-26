@@ -177,7 +177,7 @@ End Function
 Public Sub AddOnlineMember(ByVal UserIndex As Long)
 On Error GoTo ErrHandler
 
-    Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer, UserID As Long
+    Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer, UserId As Long
     
     If UserList(UserIndex).Guild.IdGuild <= 0 Then Exit Sub
     
@@ -187,13 +187,13 @@ On Error GoTo ErrHandler
     With GuildList(GuildIndex)
         QtyOnlineMember = GuildLastMemberOnline(GuildIndex) + 1
         ReDim Preserve .OnlineMembers(1 To QtyOnlineMember) As GuildMembersOnline
-        UserID = UserList(UserIndex).ID
+        UserId = UserList(UserIndex).ID
         
-        .OnlineMembers(QtyOnlineMember).IdUser = UserID
+        .OnlineMembers(QtyOnlineMember).IdUser = UserId
         .OnlineMembers(QtyOnlineMember).MemberUserIndex = UserIndex
         
         For I = 1 To UBound(.Members)
-            If .Members(I).IdUser = UserID Then
+            If .Members(I).IdUser = UserId Then
                 .OnlineMembers(QtyOnlineMember).IdRole = .Members(I).IdRole
                 Exit For
             End If
@@ -301,21 +301,21 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildLastIndex de modGuild_Functions.bas")
 End Function
 
-Public Function IsMemberOnline(ByVal GuildIndex As Integer, ByVal UserID As Long) As Boolean
+Public Function IsMemberOnline(ByVal GuildIndex As Integer, ByVal UserId As Long) As Boolean
 On Error GoTo ErrHandler
 
     Dim I As Integer
-    Dim Ret As Boolean
+    Dim ret As Boolean
     
-    Ret = False
+    ret = False
     
     For I = 1 To GuildLastMemberOnline(GuildIndex)
-        If GuildList(GuildIndex).OnlineMembers(I).IdUser = UserID Then
-            Ret = True
+        If GuildList(GuildIndex).OnlineMembers(I).IdUser = UserId Then
+            ret = True
         End If
     Next I
     
-    IsMemberOnline = Ret
+    IsMemberOnline = ret
     
     Exit Function
 
@@ -763,42 +763,87 @@ ErrHandler:
 End Function
 
 
-Public Sub GuildMemberLeave(ByVal GuildIndex As Long, ByVal MemberRequestId As Long)
+Public Function ChangeUserRole(ByVal GuildIndex As Integer, ByVal UserId As Long, ByVal UserRole As Integer, ByVal AssignedBy As Long)
+      
+      Dim I As Integer
+      
+      With GuildList(GuildIndex)
+      
+        For I = 1 To .MemberCount
+            If .Members(I).IdUser = UserId Then
+                .Members(I).IdRole = UserRole
+                .Members(I).RoleAssignedBy = AssignedBy
+                .Members(I).IsDirty = True
+                Exit Function
+            End If
+        Next I
+      
+      End With
+
+End Function
+
+
+Public Sub GuildMemberLeave(ByVal GuildIndex As Long, ByVal UserId As Long, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
-    Dim I As Integer, Size As Integer, KickedIndex As Integer, ExMemberIndex As Integer
-    Dim Flag As Boolean
+    Dim I As Integer, NewGuildSize As Integer, KickedIndex As Integer, ExMemberIndex As Integer
+    Dim Found As Boolean
     Dim KickedName As String
-
-    Call GuildMemberDeleteDB(GuildList(GuildIndex).IdGuild, MemberRequestId)
     
-    Flag = False
-    Size = GuildList(GuildIndex).MemberCount - 1
+
+    'Found = False
+    'NewGuildSize = GuildList(GuildIndex).MemberCount - 1
+    
+    ' Get the name of the user that will be kicked
     For I = 1 To GuildList(GuildIndex).MemberCount
-        If GuildList(GuildIndex).Members(I).IdUser = MemberRequestId Then
-            Flag = True
+        If GuildList(GuildIndex).Members(I).IdUser = UserId Then
+            Found = True
             KickedName = GuildList(GuildIndex).Members(I).NameUser
         End If
-        
-        If Flag = True And I > 1 And I <= Size Then
+        If Found = True And I < GuildList(GuildIndex).MemberCount Then
             GuildList(GuildIndex).Members(I) = GuildList(GuildIndex).Members(I + 1)
         End If
     Next I
-    If Size < 1 Then Exit Sub
-    ReDim Preserve GuildList(GuildIndex).Members(1 To Size) As GuildMemberType
-    GuildList(GuildIndex).MemberCount = Size
     
-    KickedIndex = NameIndex(KickedName)
-    If KickedIndex > 0 Then
-        Call RemoveOnlineMember(KickedIndex)
-        Call ResetGuildInfo(KickedIndex)
-        Call WriteConsoleMsg(KickedIndex, "Has salido del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-        Call WriteGuildMemberKicked(KickedIndex)
-        Call RefreshCharStatus(KickedIndex, False)
+    ' Resize the member's array
+    GuildList(GuildIndex).MemberCount = GuildList(GuildIndex).MemberCount - 1
+    ReDim Preserve GuildList(GuildIndex).Members(1 To GuildList(GuildIndex).MemberCount) As GuildMemberType
+    
+    ' Remove the member from the database
+    Call GuildMemberDeleteDB(GuildList(GuildIndex).IdGuild, UserId)
+    
+    'If NewGuildSize < 1 Then Exit Sub
+    
+    'ReDim Preserve GuildList(GuildIndex).Members(1 To NewGuildSize) As GuildMemberType
+    'GuildList(GuildIndex).MemberCount = NewGuildSize
+    
+
+    'KickedIndex =
+    
+    If UserIndex = 0 Then UserIndex = GetUserIndexFromUserId(UserId)
+
+    'KickedIndex = NameIndex(KickedName)
+    If UserIndex > 0 Then
+    'If KickedIndex > 0 Then
+        Call RemoveOnlineMember(UserIndex)
+        Call ResetGuildInfo(UserIndex)
+        Call WriteConsoleMsg(UserIndex, "Has salido del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        Call WriteGuildMemberKicked(UserIndex)
+        Call RefreshCharStatus(UserIndex, False)
     End If
     
-        ' notify
+    Dim TempMemberIndex As Integer
+    'For I = 1 To GuildLastMemberOnline(GuildIndex)
+
+    'Next I
+    
+    ' notify
     For I = 1 To GuildLastMemberOnline(GuildIndex)
+    
+        ' Reassign the Member Index of the online members. This value is for easlily identify a member in the list of members
+        TempMemberIndex = GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex
+        UserList(TempMemberIndex).Guild.GuildMemberIndex = I
+        
         With GuildList(GuildIndex).OnlineMembers(I)
             If UserList(.MemberUserIndex).ID = .IdUser Then
                 Call WriteGuildMembersList(.MemberUserIndex)
