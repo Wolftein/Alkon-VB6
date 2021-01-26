@@ -70,18 +70,22 @@ Public Sub LoadData(ByVal UserName As String, ByVal RoleId As Integer, ByVal Use
     ShpIsOnline.Visible = True
     ShpIsOnline.BackColor = IIf(IsOnline, &HFF00&, &HFF&)
     
-    ImgKickMember.Visible = True
+    ImgKickMember.Visible = CanEdit
     ImgKickMember.Enabled = CanEdit
-    cButtonKick.EnableButton (CanEdit)
+    Call cButtonKick.EnableButton(CanEdit)
     
-    ImgRoleAssign.Visible = True
-    cButtonAssignRole.EnableButton (HasPermission(GP_ROLE_ASSIGN) Or HasPermission(GP_RIGHT_HAND_ASSIGN))
+    Dim CanAssignRole As Boolean
+    CanAssignRole = HasPermission(GP_ROLE_ASSIGN) Or HasPermission(GP_RIGHT_HAND_ASSIGN)
+    
+    ImgRoleAssign.Visible = CanAssignRole
+    Call cButtonAssignRole.EnableButton(CanAssignRole)
+        
     IdRole = RoleId
     IdUser = UserId
     
     If IdRole = ID_ROLE_LEADER Then
         Call cButtonAssignRole.EnableButton(False)
-        Call cButtonKick.EnableButton(False)
+        'Call cButtonKick.EnableButton(False)
     End If
 End Sub
 

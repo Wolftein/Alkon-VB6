@@ -13606,8 +13606,9 @@ Private Sub HandleGuildMemberStatusChange()
             For I = 1 To UBound(UserGuild.Members)
                 If (UserGuild.Members(I).UserId = IdUser) Then
                     UserGuild.Members(I).IsOnline = CBool(ValueChanged)
-                    
-                    Call frmGuildMembers.MemberListUpdate(UserGuild.Members(I).UserId, UserGuild.Members(I).IsOnline)
+                    If frmGuildMembers.Visible Then
+                        Call frmGuildMembers.MemberListUpdate(UserGuild.Members(I).UserId, UserGuild.Members(I).IsOnline)
+                    End If
                 End If
             Next I
         Case 2 ' role changed
@@ -13621,11 +13622,9 @@ Private Sub HandleGuildMemberStatusChange()
         Case 3 ' GoldBank changed
             UserGuild.BankGold = ValueChangedLong
 
-            For Each ObjForm In Forms
-            If ObjForm.Name = "frmGuildBank" Then
+            If frmGuildBank.Visible Then
                 frmGuildBank.LblBankGold.Caption = ValueChangedLong
             End If
-            Next
     End Select
 End Sub
 
@@ -13704,9 +13703,11 @@ Private Sub HandleGuildBankChangeSlot()
             .CanUse = CanUse
             
             If Not (frmGuildBank.GBankInv Is Nothing) Then
-                Call frmGuildBank.GBankInv.SetItem(Slot, .IdObject, .Amount, _
-                    0, grhIndex, OBJType, 0, _
-                    0, 0, 0, 0, NameObj, 0, .CanUse)
+                If frmGuildBank.Visible Then
+                    Call frmGuildBank.GBankInv.SetItem(Slot, .IdObject, .Amount, _
+                        0, grhIndex, OBJType, 0, _
+                        0, 0, 0, 0, NameObj, 0, .CanUse)
+                End If
             End If
             
         End With

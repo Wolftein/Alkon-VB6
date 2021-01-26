@@ -344,7 +344,7 @@ On Error GoTo ErrHandler
             End If
         Next I
         
-		Call FillGuildBankInv
+        Call FillGuildBankInv
     End If
     
     Exit Sub

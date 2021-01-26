@@ -192,10 +192,11 @@ Public Sub UpdateFormInfo()
         Call frmGuildBank.EnableButtons
     End If
     
-    frmGuildMembers.CleanUCs
-    frmGuildMembers.InitializeUCs
-    
-    
+    If frmGuildMembers.Visible Then
+        frmGuildMembers.CleanUCs
+        frmGuildMembers.InitializeUCs
+    End If
+        
 End Sub
 
 Public Function GetQtyGuildBankObjects() As Integer

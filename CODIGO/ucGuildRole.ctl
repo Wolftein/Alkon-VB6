@@ -70,7 +70,7 @@ Public Sub CreateMembersControls()
 
     Dim I As Integer
     Dim KickMemberPermission As Boolean
-    Dim KickBottonVisible As Boolean
+    Dim KickButtonVisible As Boolean
     
     Call RemoveControls
     
@@ -98,10 +98,11 @@ Public Sub CreateMembersControls()
         SetParent myCtl.hwnd, Me.hwnd
         myCtl.Move myCtl.Left, myCtl.Top, myCtl.Width, myCtl.Height
 
-        KickBottonVisible = KickMemberPermission Or (Members(I).UserName = UserName)
+        KickButtonVisible = KickMemberPermission Or (Members(I).UserName = UserName)
+        
+        If Members(I).RoleId = ID_ROLE_LEADER And UserGuild.IdRolOwn <> ID_ROLE_LEADER Then KickButtonVisible = False
 
-        'LoadData(ByVal UserName As String, ByVal RoleId As Integer, ByVal UserId As Integer, ByVal IsOnline As Boolean, ByVal CanEdit As Boolean)
-        Call myCtl.LoadData(Members(I).UserName, Members(I).RoleId, Members(I).UserId, Members(I).IsOnline, KickBottonVisible)
+        Call myCtl.LoadData(Members(I).UserName, Members(I).RoleId, Members(I).UserId, Members(I).IsOnline, KickButtonVisible)
         
         LastControlPosition = myCtl.Top
         
@@ -139,7 +140,6 @@ Private Sub RemoveControls()
         End If
     Next
 End Sub
-
 
 Private Sub UserControl_Terminate()
     Set myCtl = Nothing
