@@ -2972,9 +2972,9 @@ On Error GoTo ErrHandler
             UserList(GMIndex).flags.HelpingUser = 0
             UserList(GMIndex).flags.HelpingUserName = vbNullString
             
-            'If .IdGuild > 0 Then
-            '    sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.IdGuild) & ">"
-            'End If
+            If .Guild.IdGuild > 0 Then
+                sndNick = sndNick & " <" & GuildList(.Guild.GuildIndex).Name & ">"
+            End If
         End If
         
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChangeNick(.Char.CharIndex, sndNick))
