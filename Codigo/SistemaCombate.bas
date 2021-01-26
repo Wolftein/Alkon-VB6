@@ -2863,8 +2863,8 @@ On Error GoTo ErrHandler
                 
         Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Damage
         Call WriteConsoleMsg(UserIndex, "Has apuñalado a la criatura por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-        '[Alejo]
-        Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage * 2)
+
+        Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage)
     End If
     
     Call SubirSkill(UserIndex, eSkill.Apuñalar, True)
