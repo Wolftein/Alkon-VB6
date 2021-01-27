@@ -1395,6 +1395,8 @@ On Error GoTo Errhandler
                     
                 Case eOBJType.otTool
                     .WeaponAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
                     .ProfessionType = CByte(Val(Leer.GetValue("OBJ" & Object, "ProfessionType")))
                     .ToolPower = CByte(Val(Leer.GetValue("OBJ" & Object, "ToolPower")))
                     .SoundNumber = CLng(Val(Leer.GetValue("OBJ" & Object, "SoundNumber")))
