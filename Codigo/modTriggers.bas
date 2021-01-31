@@ -187,100 +187,105 @@ Public Sub CastSpellNpc(ByVal NpcIndex As Integer, _
 On Error GoTo ErrHandler
   
     
-    Dim Danio As Integer
+    Dim Damage As Integer
     Dim Accion As String
     
     With Npclist(NpcIndex)
     
         Dim MaxHp As Integer
-    
-        ' Spell deals damage??
-        If Hechizos(SpellIndex).SubeHP = 2 Then
-            
-            If .flags.Snd2 > 0 Then
-                Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(Npclist(NpcIndex).flags.Snd2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
-            End If
         
-            Danio = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
+        If Hechizos(SpellIndex).Tipo = uPropiedades Then
+            ' Spell deals damage??
+            If Hechizos(SpellIndex).SubeHP = 2 Then
+                
+                If .flags.Snd2 > 0 Then
+                    Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(Npclist(NpcIndex).flags.Snd2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
+                End If
             
-            ' Deal damage
-            .Stats.MinHp = .Stats.MinHp - Danio
-            
-            If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
-                Call WriteConsoleMsg(UserIndex, "Has quitado " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            End If
-            
-            ' Muere?
-            If .Stats.MinHp < 1 Then
-                .Stats.MinHp = 0
-            
-                ' Pet?
-                If .MaestroUser > 0 Then
-                    Call MuereNpc(NpcIndex, .MaestroUser)
-                Else
-                    Call MuereNpc(NpcIndex, UserIndex)
+                Damage = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
+                
+                ' Deal damage
+                .Stats.MinHp = .Stats.MinHp - Damage
+                
+                If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
+                    Call WriteConsoleMsg(UserIndex, "Has quitado " & Damage & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End If
                 
-                NpcDied = True
+                ' Muere?
+                If .Stats.MinHp < 1 Then
+                    .Stats.MinHp = 0
                 
-            End If
-        ' Spell recovers health??
-        ElseIf Hechizos(SpellIndex).SubeHP = 1 Then
+                    ' Pet?
+                    If .MaestroUser > 0 Then
+                        Call MuereNpc(NpcIndex, .MaestroUser)
+                    Else
+                        Call MuereNpc(NpcIndex, UserIndex)
+                    End If
+                    
+                    NpcDied = True
+                    
+                End If
+            ' Spell recovers health??
+            ElseIf Hechizos(SpellIndex).SubeHP = 1 Then
+                
+                Damage = RandomNumber(MinHit, MaxHit)
             
-            Danio = RandomNumber(MinHit, MaxHit)
+                ' Recovers health
+                .Stats.MinHp = .Stats.MinHp + Damage
+                
+                If .Stats.MinHp > .Stats.MaxHp Then
+                    .Stats.MinHp = .Stats.MaxHp
+                End If
+    
+                If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
+                    Call WriteConsoleMsg(UserIndex, "Has restaurado " & Damage & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                End If
+            
+            End If
         
-            ' Recovers health
-            .Stats.MinHp = .Stats.MinHp + Danio
+        Else
             
-            If .Stats.MinHp > .Stats.MaxHp Then
-                .Stats.MinHp = .Stats.MaxHp
+            ' Spell Adds/Removes poison?
+            If Hechizos(SpellIndex).Envenena = 1 Then
+                .flags.Envenenado = 1
+            ElseIf Hechizos(SpellIndex).CuraVeneno = 1 Then
+                .flags.Envenenado = 0
             End If
-
-            If UserIndex > 0 Then 'This check is because if the user is offline it throws an error
-                Call WriteConsoleMsg(UserIndex, "Has restaurado " & Danio & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            End If
-        
-        End If
-        
-        ' Spell Adds/Removes poison?
-        If Hechizos(SpellIndex).Envenena = 1 Then
-            .flags.Envenenado = 1
-        ElseIf Hechizos(SpellIndex).CuraVeneno = 1 Then
-            .flags.Envenenado = 0
-        End If
-
-        ' Spells Adds/Removes Paralisis/Inmobility?
-        If Hechizos(SpellIndex).Paraliza = 1 Then
-            .flags.Paralizado = 1
-            .flags.Inmovilizado = 0
-            
-            If SpellInterval <> 0 Then
-                .Contadores.Paralisis = SpellInterval
-            Else
-                .Contadores.Paralisis = IntervaloParalizado
-            End If
-            
-        ElseIf Hechizos(SpellIndex).Inmoviliza = 1 Then
-            If .flags.AfectaParalisis = 0 Then
-            
-                .flags.Inmovilizado = 1
-                .flags.Paralizado = 0
+    
+            ' Spells Adds/Removes Paralisis/Inmobility?
+            If Hechizos(SpellIndex).Paraliza = 1 Then
+                .flags.Paralizado = 1
+                .flags.Inmovilizado = 0
                 
                 If SpellInterval <> 0 Then
                     .Contadores.Paralisis = SpellInterval
                 Else
                     .Contadores.Paralisis = IntervaloParalizado
                 End If
-            Else
-                Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                
+            ElseIf Hechizos(SpellIndex).Inmoviliza = 1 Then
+                If .flags.AfectaParalisis = 0 Then
+                
+                    .flags.Inmovilizado = 1
+                    .flags.Paralizado = 0
+                    
+                    If SpellInterval <> 0 Then
+                        .Contadores.Paralisis = SpellInterval
+                    Else
+                        .Contadores.Paralisis = IntervaloParalizado
+                    End If
+                Else
+                    Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                End If
+                
+            ElseIf Hechizos(SpellIndex).RemoverParalisis = 1 Then
+                If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
+                    .flags.Paralizado = 0
+                    .flags.Inmovilizado = 0
+                    .Contadores.Paralisis = 0
+                End If
             End If
-            
-        ElseIf Hechizos(SpellIndex).RemoverParalisis = 1 Then
-            If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
-                .flags.Paralizado = 0
-                .flags.Inmovilizado = 0
-                .Contadores.Paralisis = 0
-            End If
+        
         End If
     
     End With
@@ -303,7 +308,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
 On Error GoTo ErrHandler
   
     
-    Dim Danio As Integer
+    Dim Damage As Integer
     Dim Accion As String
     Dim ReduceMagicDamage As Integer
     
@@ -319,11 +324,11 @@ On Error GoTo ErrHandler
             ' Health
             If Hechizos(SpellIndex).SubeHP <> 0 Then
                    
-                Danio = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
+                Damage = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
                 
                 ' Health (+)
                 If Hechizos(SpellIndex).SubeHP = 1 Then
-                    .Stats.MinHp = .Stats.MinHp + Danio
+                    .Stats.MinHp = .Stats.MinHp + Damage
                     If .Stats.MinHp > .Stats.MaxHp Then _
                         .Stats.MinHp = .Stats.MaxHp
                     
@@ -344,18 +349,18 @@ On Error GoTo ErrHandler
                     
                     ReduceMagicDamage = Fix(ReduceMagicDamage * (1 - (Hechizos(SpellIndex).IgnoreMagicDefensePerc / 100)))
                     
-                    If ReduceMagicDamage > Danio Then ReduceMagicDamage = Danio 'maximum magic reduction equal to damage
+                    If ReduceMagicDamage > Damage Then ReduceMagicDamage = Damage 'maximum magic reduction equal to damage
                     
-                    Danio = Max(1, Danio - ReduceMagicDamage)
+                    Damage = Max(1, Damage - ReduceMagicDamage)
                 
-                    .Stats.MinHp = .Stats.MinHp - Danio
+                    .Stats.MinHp = .Stats.MinHp - Damage
                     
                     Accion = "quitado"
                 End If
                 
-                'Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call WriteConsoleMsg(UserIndex, UserList(OriginIndex).Name + " te ha " & Accion & " " & Danio & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call WriteConsoleMsg(OriginIndex, "Has " & Accion & " " & Danio & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida a " + .Name, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                'Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, UserList(OriginIndex).Name + " te ha " & Accion & " " & Damage & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(OriginIndex, "Has " & Accion & " " & Damage & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida a " + .Name, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                  
                 Call WriteUpdateHP(UserIndex)
                 
@@ -371,12 +376,12 @@ On Error GoTo ErrHandler
             ' Hunger
             If Hechizos(SpellIndex).SubeHam <> 0 Then
                 
-                Danio = RandomNumber(Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam)
+                Damage = RandomNumber(Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam)
                 
                 ' Hunger (+)
                 If Hechizos(SpellIndex).SubeHam = 1 Then
                 
-                    .Stats.MinHam = .Stats.MinHam + Danio
+                    .Stats.MinHam = .Stats.MinHam + Damage
                     If .Stats.MinHam > .Stats.MaxHam Then .Stats.MinHam = .Stats.MaxHam
                     
                     Accion = "restaurado"
@@ -384,7 +389,7 @@ On Error GoTo ErrHandler
                 ' Hunger (-)
                 ElseIf Hechizos(SpellIndex).SubeHam = 2 Then
                 
-                    .Stats.MinHam = .Stats.MinHam - Danio
+                    .Stats.MinHam = .Stats.MinHam - Damage
                     If .Stats.MinHam < 1 Then
                         .Stats.MinHam = 0
                         .flags.Hambre = 1
@@ -393,7 +398,7 @@ On Error GoTo ErrHandler
                     Accion = "quitado"
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 Call WriteUpdateHungerAndThirst(UserIndex)
             End If
@@ -401,12 +406,12 @@ On Error GoTo ErrHandler
             ' Thirst
             If Hechizos(SpellIndex).SubeSed <> 0 Then
                 
-                Danio = RandomNumber(Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed)
+                Damage = RandomNumber(Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed)
                 
                 ' Thirst (+)
                 If Hechizos(SpellIndex).SubeSed = 1 Then
                     
-                    .Stats.MinAGU = .Stats.MinAGU + Danio
+                    .Stats.MinAGU = .Stats.MinAGU + Damage
                     If .Stats.MinAGU > .Stats.MaxAGU Then .Stats.MinAGU = .Stats.MaxAGU
                 
                     Accion = "restaurado"
@@ -414,7 +419,7 @@ On Error GoTo ErrHandler
                 ' Thirst (-)
                 ElseIf Hechizos(SpellIndex).SubeSed = 2 Then
                     
-                    .Stats.MinAGU = .Stats.MinAGU - Danio
+                    .Stats.MinAGU = .Stats.MinAGU - Damage
                     
                     If .Stats.MinAGU < 1 Then
                         .Stats.MinAGU = 0
@@ -424,7 +429,7 @@ On Error GoTo ErrHandler
                     Accion = "quitado"
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 Call WriteUpdateHungerAndThirst(UserIndex)
             End If
@@ -432,13 +437,13 @@ On Error GoTo ErrHandler
             ' Dexerity
             If Hechizos(SpellIndex).SubeAgilidad <> 0 Then
                 
-                Danio = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
+                Damage = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
                 
                 ' Dexerity (+)
                 If Hechizos(SpellIndex).SubeAgilidad = 1 Then
                 
                     .flags.DuracionEfecto = 1200
-                    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + Danio
+                    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + Damage
                     If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
                         .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
                     
@@ -448,13 +453,13 @@ On Error GoTo ErrHandler
                 ElseIf Hechizos(SpellIndex).SubeAgilidad = 2 Then
                 
                     .flags.DuracionEfecto = 700
-                    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Danio
+                    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Damage
                     If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
                     
                     Accion = "disminuído"
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de agilidad.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de agilidad.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 Call WriteUpdateDexterity(UserIndex)
             End If
@@ -462,13 +467,13 @@ On Error GoTo ErrHandler
             ' Strenght
             If Hechizos(SpellIndex).SubeFuerza <> 0 Then
                 
-                Danio = RandomNumber(Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza)
+                Damage = RandomNumber(Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza)
                 
                 ' Strenght (+)
                 If Hechizos(SpellIndex).SubeFuerza = 1 Then
                     .flags.DuracionEfecto = 1200
                 
-                    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + Danio
+                    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + Damage
                     If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
                         .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
                     
@@ -478,13 +483,13 @@ On Error GoTo ErrHandler
                 ElseIf Hechizos(SpellIndex).SubeFuerza = 2 Then
                 
                     .flags.DuracionEfecto = 700
-                    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Danio
+                    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Damage
                     If .Stats.UserAtributos(eAtributos.Fuerza) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MinAtributos
                 
                     Accion = "disminuído"
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de fuerza.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de fuerza.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 Call WriteUpdateStrenght(UserIndex)
             End If
@@ -492,11 +497,11 @@ On Error GoTo ErrHandler
             ' Mana
             If Hechizos(SpellIndex).SubeMana <> 0 Then
                 
-                Danio = RandomNumber(Hechizos(SpellIndex).MinMana, Hechizos(SpellIndex).MaxMana)
+                Damage = RandomNumber(Hechizos(SpellIndex).MinMana, Hechizos(SpellIndex).MaxMana)
                 
                 ' Mana (+)
                 If Hechizos(SpellIndex).SubeMana = 1 Then
-                    .Stats.MinMAN = .Stats.MinMAN + Danio
+                    .Stats.MinMAN = .Stats.MinMAN + Damage
                     If .Stats.MinMAN > .Stats.MaxMan Then .Stats.MinMAN = .Stats.MaxMan
                     
                     Accion = "restaurado"
@@ -504,13 +509,13 @@ On Error GoTo ErrHandler
                 ' Mana (-)
                 ElseIf Hechizos(SpellIndex).SubeMana = 2 Then
                     
-                    .Stats.MinMAN = .Stats.MinMAN - Danio
+                    .Stats.MinMAN = .Stats.MinMAN - Damage
                     If .Stats.MinMAN < 1 Then .Stats.MinMAN = 0
                     
                     Accion = "quitado"
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 Call WriteUpdateMana(UserIndex)
             End If
@@ -520,14 +525,14 @@ On Error GoTo ErrHandler
                 
                 ' Stamina (+)
                 If Hechizos(SpellIndex).SubeSta = 1 Then
-                    .Stats.MinSta = .Stats.MinSta + Danio
+                    .Stats.MinSta = .Stats.MinSta + Damage
                     If .Stats.MinSta > .Stats.MaxSta Then .Stats.MinSta = .Stats.MaxSta
                     
                     Accion = "restaurado"
                     
                 ' Stamina (-)
                 ElseIf Hechizos(SpellIndex).SubeSta = 1 Then
-                    .Stats.MinSta = .Stats.MinSta - Danio
+                    .Stats.MinSta = .Stats.MinSta - Damage
                     If .Stats.MinSta < 1 Then .Stats.MinSta = 0
                     
                     Accion = "quitado"
@@ -535,7 +540,7 @@ On Error GoTo ErrHandler
                 
                 Call WriteUpdateSta(UserIndex)
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             End If
             
         ElseIf Hechizos(SpellIndex).Tipo = TipoHechizo.uEstado Then
