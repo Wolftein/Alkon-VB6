@@ -177,7 +177,7 @@ On Error GoTo ErrHandler
                         If LegalPos(DestPos.Map, DestPos.X, DestPos.Y, PuedeAtravesarAgua(UserIndex)) Then
                             Call WarpUserChar(UserIndex, DestPos.Map, DestPos.X, DestPos.Y, FxFlag)
                         Else
-                            Call ClosestLegalPos(DestPos, nPos)
+                            Call ClosestLegalPos(DestPos, nPos, , , True)
                             If nPos.X <> 0 And nPos.Y <> 0 Then
                                 Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, FxFlag)
                             End If
@@ -196,7 +196,7 @@ On Error GoTo ErrHandler
                         If LegalPos(DestPos.Map, DestPos.X, DestPos.Y, PuedeAtravesarAgua(UserIndex)) Then
                             Call WarpUserChar(UserIndex, DestPos.Map, DestPos.X, DestPos.Y, FxFlag)
                         Else
-                            Call ClosestLegalPos(DestPos, nPos)
+                            Call ClosestLegalPos(DestPos, nPos, , , True)
                             If nPos.X <> 0 And nPos.Y <> 0 Then
                                 Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, FxFlag)
                             End If
@@ -215,7 +215,7 @@ On Error GoTo ErrHandler
                         If LegalPos(DestPos.Map, DestPos.X, DestPos.Y, PuedeAtravesarAgua(UserIndex)) Then
                             Call WarpUserChar(UserIndex, DestPos.Map, DestPos.X, DestPos.Y, FxFlag)
                         Else
-                            Call ClosestLegalPos(DestPos, nPos)
+                            Call ClosestLegalPos(DestPos, nPos, , , True)
                             If nPos.X <> 0 And nPos.Y <> 0 Then
                                 Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, FxFlag)
                             End If
@@ -234,7 +234,7 @@ On Error GoTo ErrHandler
                         If LegalPos(DestPos.Map, DestPos.X, DestPos.Y, PuedeAtravesarAgua(UserIndex)) Then
                             Call WarpUserChar(UserIndex, DestPos.Map, DestPos.X, DestPos.Y, FxFlag)
                         Else
-                            Call ClosestLegalPos(DestPos, nPos)
+                            Call ClosestLegalPos(DestPos, nPos, , , True)
                             If nPos.X <> 0 And nPos.Y <> 0 Then
                                 Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, FxFlag)
                             End If
@@ -251,7 +251,7 @@ On Error GoTo ErrHandler
                     If LegalPos(DestPos.Map, DestPos.X, DestPos.Y, PuedeAtravesarAgua(UserIndex)) Then
                         Call WarpUserChar(UserIndex, DestPos.Map, DestPos.X, DestPos.Y, FxFlag)
                     Else
-                        Call ClosestLegalPos(DestPos, nPos)
+                        Call ClosestLegalPos(DestPos, nPos, , , True)
                         If nPos.X <> 0 And nPos.Y <> 0 Then
                             Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, FxFlag)
                         End If
