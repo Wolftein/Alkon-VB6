@@ -1216,6 +1216,7 @@ On Error GoTo Errhandler
                     
                     .SplashDamage = CBool(Val(Leer.GetValue("OBJ" & Object, "SplashDamage")))
                     .SplashDamageType = Val(Leer.GetValue("OBJ" & Object, "SplashDamageType"))
+                    .SplashDamageReduction = Val(Leer.GetValue("OBJ" & Object, "SplashDamageReduction"))
                 
                 Case eOBJType.otInstrumentos
                     .Snd1 = Val(Leer.GetValue("OBJ" & Object, "SND1"))

@@ -348,7 +348,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NpcImpacto de SistemaCombate.bas")
 End Function
 
-Public Function CalculateDamage(ByVal UserIndex As Integer, Optional ByVal NpcIndex As Integer = 0) As Long
+Public Function CalculateDamage(ByVal UserIndex As Integer, Optional ByVal NpcIndex As Integer = 0, Optional ByVal IsFirstHitFromArea As Boolean = True) As Long
 
 On Error GoTo ErrHandler
   
@@ -362,6 +362,7 @@ On Error GoTo ErrHandler
     Dim ObjIndex As Integer
     Dim RangedMod As Double
     Dim DistToTarget As Byte
+    Dim ReduceBaseDamagePerc As Integer
     
     DistToTarget = 1
     RangedMod = 1
@@ -373,7 +374,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .Invent.WeaponEqpObjIndex > 0 Then
             Weapon = ObjData(.Invent.WeaponEqpObjIndex)
-
+            
             If NpcIndex > 0 Then
                 If Weapon.proyectil = 1 Then
                     DistToTarget = Distancia(.Pos, Npclist(NpcIndex).Pos)
@@ -448,6 +449,12 @@ On Error GoTo ErrHandler
                 End If
             End If
             
+            ' We should apply a reduction in the base damage if we're using a weapon with SplashDamage
+            ' And this is not the first hit from the Damage Vector
+            If Weapon.SplashDamage = True And Not IsFirstHitFromArea Then
+                ReduceBaseDamagePerc = Weapon.SplashDamageReduction
+            End If
+            
         Else
             ' The user is Wrestling (hitting without a weapon)
             
@@ -475,6 +482,9 @@ On Error GoTo ErrHandler
         Else
             CalculateDamage = ((3 * WeaponDamage + ((MaxWeaponDamage / 5) * MaximoInt(0, .Stats.UserAtributos(eAtributos.Fuerza) - 15))) * ClassModifier + UserDamage) * RangedMod
         End If
+        
+        CalculateDamage = CalculateDamage - Porcentaje(CalculateDamage, ReduceBaseDamagePerc)
+        
     End With
   
   Exit Function
@@ -483,7 +493,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CalculateDamage de SistemaCombate.bas")
 End Function
 
-Public Sub UserDanioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+Public Sub UserDanioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal IsFirstHitFromArea As Boolean)
 '***************************************************
 'Author: Unknown
 'Last Modification: 07/04/2010 (Pato)
@@ -505,8 +515,8 @@ On Error GoTo ErrHandler
     
     Dim BoatIndex As Integer
     
-    DanioBase = CalculateDamage(UserIndex, NpcIndex)
-    
+    DanioBase = CalculateDamage(UserIndex, NpcIndex, IsFirstHitFromArea)
+        
     'esta navegando? si es asi le sumamos el Danio del barco
     If UserList(UserIndex).flags.Navegando = 1 Then
     
@@ -548,6 +558,7 @@ On Error GoTo ErrHandler
                         .TengoFlechas(6) = .TengoFlechas(6) + 1
                 End Select
             End If
+            
         End If
         
         If .Stats.MinHp > 0 Then
@@ -1119,7 +1130,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcAtacaNpc de SistemaCombate.bas")
 End Sub
 
-Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
+Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal IsFirstHitFromArea As Boolean) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/08/2012 (Amraphen)
@@ -1151,7 +1162,7 @@ On Error GoTo ErrHandler
             Call DoHandInmoNpc(UserIndex, NpcIndex)
         End If
             
-        Call UserDanioNpc(UserIndex, NpcIndex)
+        Call UserDanioNpc(UserIndex, NpcIndex, IsFirstHitFromArea)
     Else
         ' Si no impacta, apuñalar sube como fallido
         If PuedeApuñalar(UserIndex) Then
@@ -1216,7 +1227,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
     
-        Dim AttackVector() As WorldPos
+        Dim AttackVector() As tAttackPosition
         AttackVector = GetAttackVector(UserIndex, .Char.heading, .Invent.WeaponEqpObjIndex)
         
         Dim I As Integer
@@ -1226,7 +1237,7 @@ On Error GoTo ErrHandler
         For I = 1 To UBound(AttackVector)
             CanHitToTarget = True
             
-            AttackPos = AttackVector(I)
+            AttackPos = AttackVector(I).Pos
             
             If AttackPos.X < XMinMapSize Or AttackPos.X > XMaxMapSize Or AttackPos.Y <= YMinMapSize Or AttackPos.Y > YMaxMapSize Then
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
@@ -1239,7 +1250,7 @@ On Error GoTo ErrHandler
                 
                 'Look for user
                 If TargetIndex > 0 Then
-                    Call UsuarioAtacaUsuario(UserIndex, TargetIndex)
+                    Call UsuarioAtacaUsuario(UserIndex, TargetIndex, Not AttackVector(I).ReducedDamageFromSplash)
                     Call WriteUpdateUserStats(TargetIndex)
                     
                     AttackSucceeded = True
@@ -1252,7 +1263,7 @@ On Error GoTo ErrHandler
                 If TargetIndex > 0 Then
                     If Npclist(TargetIndex).Attackable And (Npclist(TargetIndex).MaestroUser = 0 Or (Npclist(TargetIndex).MaestroUser > 0 And MapInfo(Npclist(TargetIndex).Pos.Map).Pk = True)) Then
                         AttackSucceeded = True
-                        Call UsuarioAtacaNpc(UserIndex, TargetIndex)
+                        Call UsuarioAtacaNpc(UserIndex, TargetIndex, Not AttackVector(I).ReducedDamageFromSplash)
                     End If
                 End If
             End If
@@ -1384,7 +1395,7 @@ ErrHandler:
              AtacanteIndex & " Nick: " & AtacanteNick & " VictimaIndex: " & VictimaIndex & " Nick: " & VictimaNick)
 End Function
 
-Public Function UsuarioAtacaUsuario(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer) As Boolean
+Public Function UsuarioAtacaUsuario(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer, ByVal IsFirstHitFromArea As Boolean) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/08/2012
@@ -1426,7 +1437,7 @@ On Error GoTo ErrHandler
             End If
             
             Call SubirSkill(VictimaIndex, eSkill.Tacticas, False)
-            Call UserDanioUser(AtacanteIndex, VictimaIndex)
+            Call UserDanioUser(AtacanteIndex, VictimaIndex, IsFirstHitFromArea)
         Else
             
             ' Si apuñala sube como fallido
@@ -1463,7 +1474,7 @@ ErrHandler:
     Call LogError("Error en UsuarioAtacaUsuario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
-Public Sub UserDanioUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer)
+Public Sub UserDanioUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer, ByVal IsFirstHitFromArea As Boolean)
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/06/2011 (Amraphen)
@@ -1490,7 +1501,7 @@ On Error GoTo ErrHandler
     Dim ArmourIndex As Integer
     Dim ShieldIndex As Integer
     
-    Danio = CalculateDamage(AtacanteIndex)
+    Danio = CalculateDamage(AtacanteIndex, 0, IsFirstHitFromArea)
     
     Call UserEnvenena(AtacanteIndex, VictimaIndex)
     
@@ -2648,7 +2659,7 @@ On Error GoTo ErrHandler
             End If
             
             'Attack!
-            Threw = UsuarioAtacaUsuario(UserIndex, TargetUserIndex)
+            Threw = UsuarioAtacaUsuario(UserIndex, TargetUserIndex, True)
             
         ElseIf TargetNpcIndex > 0 Then
             'Only allow to atack if the other one can retaliate (can see us)
@@ -2660,7 +2671,7 @@ On Error GoTo ErrHandler
             'Is it attackable???
             If Npclist(TargetNpcIndex).Attackable <> 0 Then
                 'Attack!
-                Threw = UsuarioAtacaNpc(UserIndex, TargetNpcIndex)
+                Threw = UsuarioAtacaNpc(UserIndex, TargetNpcIndex, True)
             End If
         End If
         
@@ -2729,12 +2740,12 @@ Public Function GetStaminaRequiredToAttack(ByVal UserIndex As Integer) As Intege
 End Function
 
 
-Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal heading As eHeading, ByVal WeaponIndex As Integer) As WorldPos()
+Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal heading As eHeading, ByVal WeaponIndex As Integer) As tAttackPosition()
 '***************************************************
 ' Generate a vector of different attack positions
 ' if the weapon can generate a splash damage
 '***************************************************
-    Dim AttackVector() As WorldPos
+    Dim AttackVector() As tAttackPosition
     Dim BaseAttackPos As WorldPos
     Dim SplashDamage As Boolean
     Dim SplashDamageType As Byte
@@ -2763,38 +2774,51 @@ Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal heading As eHe
             '   X 1
             '   O 3
             '
-            ReDim AttackVector(1 To 3) As WorldPos
-            AttackVector(1) = BaseAttackPos
+            ReDim AttackVector(1 To 3) As tAttackPosition
+            AttackVector(1).Pos = BaseAttackPos
             
-            AttackVector(2) = HeadToPosLateral(heading, -1, BaseAttackPos)
-            AttackVector(3) = HeadToPosLateral(heading, 1, BaseAttackPos)
+            AttackVector(2).Pos = HeadToPosLateral(heading, -1, BaseAttackPos)
+            AttackVector(2).ReducedDamageFromSplash = True
+            
+            AttackVector(3).Pos = HeadToPosLateral(heading, 1, BaseAttackPos)
+            AttackVector(3).ReducedDamageFromSplash = True
+            
         Case eSplashDamageType.Lance
-            ReDim AttackVector(1 To 2) As WorldPos
+            ReDim AttackVector(1 To 2) As tAttackPosition
             ' This example shows how the vector will be calculated if the user is heading to
             ' the East, where X is the attacker and 1 and 2 will be the target positions
             '   O O O
             '   X 1 2
             '   O O O
-            AttackVector(1) = BaseAttackPos
-            AttackVector(2) = BaseAttackPos
+            AttackVector(1).Pos = BaseAttackPos
             
-            Call HeadtoPos(heading, AttackVector(2))
+            AttackVector(2).Pos = BaseAttackPos
+            AttackVector(2).ReducedDamageFromSplash = True
+            
+            Call HeadtoPos(heading, AttackVector(2).Pos)
         Case eSplashDamageType.Pike
             ' This example shows how the vector will be calculated if the user is heading to
             ' the East, where X is the attacker and 1, 2, 3 and 4 will be the target positions
             '   O 2 O
             '   X 1 4
             '   O 3 O
-            ReDim AttackVector(1 To 4) As WorldPos
-            AttackVector(1) = BaseAttackPos
-            AttackVector(2) = HeadToPosLateral(heading, -1, BaseAttackPos)
-            AttackVector(3) = HeadToPosLateral(heading, 1, BaseAttackPos)
-            AttackVector(4) = BaseAttackPos
-            Call HeadtoPos(heading, AttackVector(4))
+            ReDim AttackVector(1 To 4) As tAttackPosition
+            AttackVector(1).Pos = BaseAttackPos
+            
+            AttackVector(2).Pos = HeadToPosLateral(heading, -1, BaseAttackPos)
+            AttackVector(2).ReducedDamageFromSplash = True
+            
+            AttackVector(3).Pos = HeadToPosLateral(heading, 1, BaseAttackPos)
+            AttackVector(3).ReducedDamageFromSplash = True
+            
+            AttackVector(4).Pos = BaseAttackPos
+            AttackVector(4).ReducedDamageFromSplash = True
+            
+            Call HeadtoPos(heading, AttackVector(4).Pos)
         Case Else
             ' No splash damage, so we are going to hit only to the base target
-            ReDim AttackVector(1 To 1) As WorldPos
-            AttackVector(1) = BaseAttackPos
+            ReDim AttackVector(1 To 1) As tAttackPosition
+            AttackVector(1).Pos = BaseAttackPos
             
     End Select
 

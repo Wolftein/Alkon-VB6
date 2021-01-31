@@ -990,6 +990,11 @@ Private Type tTriggerData
     ' Damage over time triggers
 End Type
 
+Public Type tAttackPosition
+    ReducedDamageFromSplash As Boolean
+    Pos As WorldPos
+End Type
+
 Public Const PROB_MULTIPLIER As Long = 10000000
 Public Const MAX_DIGIT_SB_RND As Long = 100 * PROB_MULTIPLIER
 
@@ -1217,6 +1222,7 @@ Public Type ObjData
     
     SplashDamage As Boolean
     SplashDamageType As Byte
+    SplashDamageReduction As Double
 
 End Type
 
