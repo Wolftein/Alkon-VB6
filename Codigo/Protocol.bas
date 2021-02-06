@@ -19488,6 +19488,7 @@ On Error GoTo ErrHandler
                         UserList(NewLeaderIndex).Guild.GuildIndex = GuildIndex
                         UserList(NewLeaderIndex).Guild.GuildMemberIndex = GetMemberIndexOf(NewLeaderIndex)
                         UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
+                        Call WriteGuildInfo(NewLeaderIndex)
                     End If
                     
                     ' Assign the leader role to the current righthand
