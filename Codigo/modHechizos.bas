@@ -1873,17 +1873,6 @@ With UserList(UserIndex)
                 Call RefreshCharStatus(UserIndex, True)
             End If
             
-            With UserList(TargetIndex)
-                'Pablo Toxic Waste (GD: 29/04/07)
-                .Stats.MinAGU = 0
-                .flags.Sed = 1
-                .Stats.MinHam = 0
-                .flags.Hambre = 1
-                Call WriteUpdateHungerAndThirst(TargetIndex)
-                Call InfoHechizo(UserIndex)
-                .Stats.MinMAN = 0
-                .Stats.MinSta = 0
-            End With
             
             'Agregado para quitar la penalización de vida en el ring y cambio de ecuacion. (NicoNZ)
             If (TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE) Then
@@ -1906,6 +1895,7 @@ With UserList(UserIndex)
                 Call EndTravel(TargetIndex, True)
             End If
             
+            Call InfoHechizo(UserIndex)
             Call RevivirUsuario(TargetIndex)
         
         Else

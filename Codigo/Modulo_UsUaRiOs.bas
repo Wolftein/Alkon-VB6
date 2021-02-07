@@ -109,6 +109,13 @@ On Error GoTo ErrHandler
         .flags.Muerto = 0
         .Stats.MinHp = .Stats.UserAtributos(eAtributos.Constitucion)
         
+        .Stats.MinAGU = 0
+        .flags.Sed = 1
+        .Stats.MinHam = 0
+        .flags.Hambre = 1
+        .Stats.MinMAN = 0
+        .Stats.MinSta = 0
+        
         If .Stats.MinHp > .Stats.MaxHp Then
             .Stats.MinHp = .Stats.MaxHp
         End If
@@ -127,6 +134,7 @@ On Error GoTo ErrHandler
         
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         Call WriteUpdateUserStats(UserIndex)
+        Call WriteUpdateHungerAndThirst(UserIndex)
         
         If EnMapaDuelos(UserIndex) Then
             If UserList(UserIndex).flags.DueloIndex > 0 Then
