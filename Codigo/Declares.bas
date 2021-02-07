@@ -1461,6 +1461,7 @@ Public Type ModClase
     DamageWeapons As Double
     DamageProjectiles As Double
     DamageWrestling As Double
+    PhysicalDamage As Double
     Escudo As Double
     Taming As Double
     Work As Double
@@ -1482,12 +1483,6 @@ Public Type ModClase
     
     SkillsPerLevel As Integer
     SkillsStarter As Integer
-    
-    BaseDamagePerLevelMin As Byte
-    BaseDamagePerLevelMax As Byte
-    BaseDamageStarterMin As Byte
-    BaseDamageStarterMax As Byte
-    BaseDamageMaxValue As Integer
     
     MagicDamageBonus As Integer
     MagicCastPower As Integer
@@ -1681,9 +1676,7 @@ Public Type UserStats
     MinSta As Integer
     MaxMan As Integer
     MinMAN As Integer
-    MaxHit As Integer
-    MinHit As Integer
-    
+
     MaxHam As Integer
     MinHam As Integer
     

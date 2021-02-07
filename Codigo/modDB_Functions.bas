@@ -519,9 +519,7 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
         Cmd.Parameters.Append Cmd.CreateParameter("StaminaMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinSta)
         Cmd.Parameters.Append Cmd.CreateParameter("ManaMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxMan)
         Cmd.Parameters.Append Cmd.CreateParameter("ManaMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinMAN)
-        
-        Cmd.Parameters.Append Cmd.CreateParameter("HitMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxHit)
-        Cmd.Parameters.Append Cmd.CreateParameter("HitMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinHit)
+
         Cmd.Parameters.Append Cmd.CreateParameter("ThirstMax", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MaxAGU)
         Cmd.Parameters.Append Cmd.CreateParameter("ThirstMin", DataTypeEnum.adSmallInt, adParamInput, 1, .Stats.MinAGU)
         

@@ -384,8 +384,7 @@ CREATE OR REPLACE procedure sp_SaveCharacterHeader(IN UserID int, IN UserName va
                                                         IN Paralized tinyint, IN LastMap smallint,
                                                         IN LastTammedPet mediumint, IN Gold int, IN GoldBank int,
                                                         IN HpMax smallint, IN HpMin smallint, IN StaminaMax smallint,
-                                                        IN StaminaMin smallint, IN ManaMax smallint,
-                                                        IN ManaMin smallint, IN HitMax smallint, IN HitMin smallint,
+                                                        IN StaminaMin smallint, IN ManaMax smallint, IN ManaMin smallint, 
                                                         IN ThirstMax smallint, IN ThirstMin smallint,
                                                         IN HungerMax smallint, IN HungerMin smallint,
                                                         IN Skills smallint, IN Exp bigint, IN Level tinyint,
@@ -443,7 +442,7 @@ DECLARE NewCharacterId INT;
                                 
                                 
 		INSERT INTO USER_STATS (`ID_USER`,`ORO`,`ORO_BANCO`,`HP_MAX`,`HP_MIN`,`STAMINA_MAX`,`STAMINA_MIN`,`MANA_MAX`,
-								`MANA_MIN`,`HIT_MAX`,`HIT_MIN`,`AGUA_MAX`,`AGUA_MIN`,`HAMBRE_MAX`,`HAMBRE_MIN`,
+								`MANA_MIN`,`AGUA_MAX`,`AGUA_MIN`,`HAMBRE_MAX`,`HAMBRE_MIN`,
 								`SKILLS`,`EXP`,`NIVEL`,`EXP_NEXT`,`USERS_KILLED`,`NPCS_KILLED`,`PLAYER_POINTS`,
 								`MASTERY_POINTS`,`DUELOS_GANADOS`,`DUELOS_PERDIDOS`,`ORO_DUELOS`)
 					VALUES		(NewCharacterId,
@@ -455,8 +454,6 @@ DECLARE NewCharacterId INT;
                                 StaminaMin,
                                 ManaMax,
                                 ManaMin,
-                                HitMax,
-                                HitMin,
                                 ThirstMax,
                                 ThirstMin,
                                 HungerMax,
@@ -575,8 +572,6 @@ DECLARE NewCharacterId INT;
 			`STAMINA_MIN` = StaminaMin,
 			`MANA_MAX` = ManaMax,
 			`MANA_MIN` = ManaMin,
-			`HIT_MAX` = HitMax,
-			`HIT_MIN` = HitMin,
 			`AGUA_MAX` = ThirstMax,
 			`AGUA_MIN` = ThirstMin,
 			`HAMBRE_MAX` = HungerMax,

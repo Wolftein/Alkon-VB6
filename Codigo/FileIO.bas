@@ -1662,9 +1662,6 @@ With UserList(UserIndex)
         .MaxMan = CInt(UserFile.GetValue("STATS", "MaxMAN"))
         .MinMAN = CInt(UserFile.GetValue("STATS", "MinMAN"))
         
-        .MaxHit = CInt(UserFile.GetValue("STATS", "MaxHIT"))
-        .MinHit = CInt(UserFile.GetValue("STATS", "MinHIT"))
-        
         .MaxAGU = CByte(UserFile.GetValue("STATS", "MaxAGU"))
         .MinAGU = CByte(UserFile.GetValue("STATS", "MinAGU"))
         
@@ -3537,12 +3534,6 @@ On Error GoTo Errhandler
             .ClassMods.SkillsStarter = CInt(Val(Leer.GetValue("CLASS" & Index, "SkillsStarter")))
             .ClassMods.SkillsPerLevel = CInt(Val(Leer.GetValue("CLASS" & Index, "SkillsPerLevel")))
             
-            .ClassMods.BaseDamagePerLevelMin = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamagePerLevelMin")))
-            .ClassMods.BaseDamagePerLevelMax = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamagePerLevelMax")))
-            .ClassMods.BaseDamageStarterMin = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamageStarterMin")))
-            .ClassMods.BaseDamageStarterMax = CByte(Val(Leer.GetValue("CLASS" & Index, "BaseDamageStarterMax")))
-            .ClassMods.BaseDamageMaxValue = CInt(Val(Leer.GetValue("CLASS" & Index, "BaseDamageMaxValue")))
-            
             .ClassMods.MagicDamageBonus = CInt(Val(Leer.GetValue("CLASS" & Index, "MagicDamageBonus")))
             .ClassMods.MagicCastPower = CInt(Val(Leer.GetValue("CLASS" & Index, "MagicCastPower")))
             
@@ -3555,6 +3546,8 @@ On Error GoTo Errhandler
             .ClassMods.AtaqueArmas = CDbl(Val(Leer.GetValue("CLASS" & Index, "WeaponAttackMod")))
             .ClassMods.AtaqueProyectiles = CDbl(Val(Leer.GetValue("CLASS" & Index, "ProjectileAttackMod")))
             .ClassMods.AtaqueWrestling = CDbl(Val(Leer.GetValue("CLASS" & Index, "WrestlingAttackMod")))
+            .ClassMods.PhysicalDamage = CDbl(Val(Leer.GetValue("CLASS" & Index, "PhyisicalDamageMod ")))
+            
             
             .ClassMods.DamageWeapons = CDbl(Val(Leer.GetValue("CLASS" & Index, "WeaponDamageMod")))
             .ClassMods.DamageProjectiles = CDbl(Val(Leer.GetValue("CLASS" & Index, "ProjectileDamageMod")))

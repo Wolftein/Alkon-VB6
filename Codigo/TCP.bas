@@ -524,9 +524,6 @@ With UserList(UserIndex)
     .Stats.MaxMan = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaStarterMultiplier
     .Stats.MinMAN = .Stats.MaxMan
     
-    .Stats.MaxHit = Classes(.clase).ClassMods.BaseDamageStarterMax
-    .Stats.MinHit = Classes(.clase).ClassMods.BaseDamageStarterMin
-    
     .Stats.GLD = 0
     
     .Stats.Exp = 0

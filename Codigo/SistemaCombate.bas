@@ -475,7 +475,7 @@ On Error GoTo ErrHandler
             
         End If
         
-        UserDamage = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
+        UserDamage = .Stats.ELV * Classes(.clase).ClassMods.PhysicalDamage
         
         If OneShotKill Then
             CalculateDamage = Npclist(NpcIndex).Stats.MinHp + Npclist(NpcIndex).Stats.def

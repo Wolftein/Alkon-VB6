@@ -220,9 +220,6 @@ On Error GoTo ErrHandler
                 .MaxMan = CInt(rs.Fields("MANA_MAX"))
                 .MinMAN = CInt(rs.Fields("MANA_MIN"))
                 
-                .MaxHit = CInt(rs.Fields("HIT_MAX"))
-                .MinHit = CInt(rs.Fields("HIT_MIN"))
-                
                 .MaxAGU = CByte(rs.Fields("AGUA_MAX"))
                 .MinAGU = CByte(rs.Fields("AGUA_MIN"))
                 

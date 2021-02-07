@@ -716,21 +716,6 @@ On Error GoTo ErrHandler
                 NewMana = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier
                 .Stats.MaxMan = .Stats.MaxMan + NewMana
                 If .Stats.MaxMan > ConstantesBalance.MaxMan Then .Stats.MaxMan = ConstantesBalance.MaxMan
-                
-                ' Update the MIN hit
-                NewMinHit = Classes(.clase).ClassMods.BaseDamagePerLevelMin
-                If .Stats.MinHit + NewMinHit > Classes(.clase).ClassMods.BaseDamageMaxValue Then
-                    NewMinHit = Classes(.clase).ClassMods.BaseDamagePerLevelMin - .Stats.MinHit
-                End If
-                .Stats.MinHit = .Stats.MinHit + NewMinHit
-                
-                ' Update the MAX hit
-                NewMaxHit = Classes(.clase).ClassMods.BaseDamagePerLevelMax
-                If .Stats.MaxHit + NewMaxHit > Classes(.clase).ClassMods.BaseDamageMaxValue Then
-                    NewMaxHit = Classes(.clase).ClassMods.BaseDamagePerLevelMax - .Stats.MaxHit
-                End If
-                .Stats.MaxHit = .Stats.MaxHit + NewMaxHit
-               
                                 
                 'Notificamos al user
                 If NewHp > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewHp & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
@@ -738,11 +723,7 @@ On Error GoTo ErrHandler
                 If NewStamina > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewStamina & " puntos de energía.", FontTypeNames.FONTTYPE_INFO)
 
                 If NewMana > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewMana & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
-                
-                If NewMinHit > 0 Then Call WriteConsoleMsg(UserIndex, "Tu golpe mínimo aumentó en " & NewMinHit & " puntos.", FontTypeNames.FONTTYPE_INFO)
-                
-                If NewMaxHit > 0 Then Call WriteConsoleMsg(UserIndex, "Tu golpe máximo aumentó en " & NewMaxHit & " puntos.", FontTypeNames.FONTTYPE_INFO)
-     
+
                 Call LogDesarrollo(.Name & " paso a nivel " & .Stats.ELV & " gano HP: " & NewHp)
     
                 'If user is in a party, we modify the variable p_sumaniveleselevados
@@ -1068,13 +1049,7 @@ On Error GoTo ErrHandler
         Call WriteConsoleMsg(sendIndex, "Estadísticas de: " & .Name, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Nivel: " & .Stats.ELV & "  EXP: " & .Stats.Exp & "/" & .Stats.ELU, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Salud: " & .Stats.MinHp & "/" & .Stats.MaxHp & "  Maná: " & .Stats.MinMAN & "/" & .Stats.MaxMan & "  Energía: " & .Stats.MinSta & "/" & .Stats.MaxSta, FontTypeNames.FONTTYPE_INFO)
-        
-        If .Invent.WeaponEqpObjIndex > 0 Then
-            Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & .Stats.MinHit & "/" & .Stats.MaxHit & " (" & ObjData(.Invent.WeaponEqpObjIndex).MinHit & "/" & ObjData(.Invent.WeaponEqpObjIndex).MaxHit & ")", FontTypeNames.FONTTYPE_INFO)
-        Else
-            Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & .Stats.MinHit & "/" & .Stats.MaxHit, FontTypeNames.FONTTYPE_INFO)
-        End If
-        
+                
         If .Invent.ArmourEqpObjIndex > 0 Then
             If .Invent.FactionArmourEqpObjIndex > 0 Then ModificadorDefensa = ConstantesBalance.ModDefSegJerarquia Else ModificadorDefensa = 1
             If .Invent.EscudoEqpObjIndex > 0 Then
@@ -2417,7 +2392,7 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "No se permiten invocar mascotas en esta zona. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
         End If
         .PetAliveCount = NroPets
-	
+        
     End With
 
   
