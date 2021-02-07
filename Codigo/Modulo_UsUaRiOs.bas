@@ -695,11 +695,14 @@ On Error GoTo ErrHandler
                 Else
                     .Stats.ELU = .Stats.ELU * 2.1
                 End If
-                   
-               
-                
+            
                 'Update the health
-                NewHp = RandomNumber(Classes(.clase).ClassMods.HealthPerLevelMin, Classes(.clase).ClassMods.HealthPerLevelMax)
+                NewHp = RandomNumber(Classes(.clase).RaceMods(.raza).HealthPerLevelMin, Classes(.clase).RaceMods(.raza).HealthPerLevelMax)
+                
+                If Classes(.clase).RaceMods(.raza).ExtraHealtAtLevel(.Stats.ELV) > 0 Then
+                    NewHp = NewHp + Classes(.clase).RaceMods(.raza).ExtraHealtAtLevel(.Stats.ELV)
+                End If
+                
                 .Stats.MaxHp = .Stats.MaxHp + NewHp
                 If .Stats.MaxHp > ConstantesBalance.MaxHp Then .Stats.MaxHp = ConstantesBalance.MaxHp
                 .Stats.MinHp = .Stats.MaxHp

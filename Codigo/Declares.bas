@@ -1444,16 +1444,27 @@ Public Enum eQuestUpdateInfo
 End Enum
 #End If
 
+Public Type tModClassRace
+    StartingHealth As Integer
+    HealthPerLevelMin As Integer
+    HealthPerLevelMax As Integer
+    
+    ExtraHealtAtLevel() As Integer
+End Type
+
 '[Pablo ToxicWaste]
 Public Type ModClase
     Evasion As Double
     AtaqueArmas As Double
     AtaqueProyectiles As Double
     AtaqueWrestling As Double
-    DañoArmas As Double
-    DañoProyectiles As Double
-    DañoWrestling As Double
+    DamageWeapons As Double
+    DamageProjectiles As Double
+    DamageWrestling As Double
     Escudo As Double
+    Taming As Double
+    Work As Double
+    
     DistanceDmgReduction As Double
     DistanceDamageReductionStart As Byte
     
@@ -1484,6 +1495,9 @@ Public Type ModClase
     MaxInvokedPets As Integer
     MaxTammedPets As Integer
     MaxActivePets As Integer
+    
+    StartingHealth As Integer
+    
 End Type
 
 Public Type ModRaza
@@ -2495,10 +2509,7 @@ Public ForbidenNames() As String
 Public MD5s() As String
 Public BanIps As Collection
 Public Parties(1 To MAX_PARTIES) As clsParty
-Public ModClase(1 To NUMCLASES) As ModClase
 Public ModRaza(1 To NUMRAZAS) As ModRaza
-Public ModVida(1 To NUMCLASES) As Double
-Public ModDoma(1 To NUMCLASES) As Double
 Public ModTrabajo(1 To NUMCLASES) As Double
 Public TablaExperiencia(1 To 50) As Long
 Public DistribucionEnteraVida(1 To 5) As Integer
@@ -3187,6 +3198,8 @@ Public Type eTypeClassConfiguration
     StartingSpells() As Integer
     
     ClassMods As ModClase 'We should move the old class mods here
+    
+    RaceMods() As tModClassRace
         
     MasteryGroupsQty As Integer
     MasteryGroups() As tMasteryBoostGroupConfig

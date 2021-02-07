@@ -974,7 +974,7 @@ On Error GoTo ErrHandler
                         
             'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
             puntosDomar = (CInt(GetSkills(UserIndex, eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
-                          ModDoma(.clase)) + .Masteries.Boosts.AddTamingPoints
+                          Classes(.clase).ClassMods.Taming) + .Masteries.Boosts.AddTamingPoints
                                         
             puntosRequeridos = Npclist(NpcIndex).flags.Domable
             
@@ -1798,7 +1798,7 @@ With UserList(UserIndex)
     'res = RandomNumber(1, Suerte)
     
     'New Formula
-    ModClass = ModTrabajo(.clase)
+    ModClass = Classes(.clase).ClassMods.Work
     'With low skill level, probability is REALLY low
     Probability = 20 + skill * ModClass
     res = RandomNumber(1, 100)

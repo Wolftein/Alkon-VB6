@@ -877,20 +877,6 @@ On Error GoTo Errhandler
         .MaxActiveTrapQty = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "CantMaxTrapActivated"))
     End With
     
-    'Modificadores de Clase
-    For I = 1 To NUMCLASES
-        With ModClase(I)
-            .Evasion = Val(GetVar(DatPath & "Balance.dat", "MODEVASION", ListaClases(I)))
-            .AtaqueArmas = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEARMAS", ListaClases(I)))
-            .AtaqueProyectiles = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEPROYECTILES", ListaClases(I)))
-            .AtaqueWrestling = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEWRESTLING", ListaClases(I)))
-            .DañoArmas = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOARMAS", ListaClases(I)))
-            .DañoProyectiles = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOPROYECTILES", ListaClases(I)))
-            .DañoWrestling = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOWRESTLING", ListaClases(I)))
-            .Escudo = Val(GetVar(DatPath & "Balance.dat", "MODESCUDO", ListaClases(I)))
-        End With
-    Next I
-    
     'Modificadores de Raza
     For I = 1 To NUMRAZAS
         With ModRaza(I)
@@ -901,12 +887,7 @@ On Error GoTo Errhandler
             .Constitucion = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(I) + "Constitucion"))
         End With
     Next I
-    
-    'Modificadores de Vida
-    For I = 1 To NUMCLASES
-        ModVida(I) = Val(GetVar(DatPath & "Balance.dat", "MODVIDA", ListaClases(I)))
-    Next I
-    
+        
     'Distribución de Vida
     For I = 1 To 5
         DistribucionEnteraVida(I) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "E" + CStr(I)))
@@ -915,10 +896,7 @@ On Error GoTo Errhandler
         DistribucionSemienteraVida(I) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "S" + CStr(I)))
     Next I
     
-     'Modificadores de Doma
-    For I = 1 To NUMCLASES
-        ModDoma(I) = Val(GetVar(DatPath & "Balance.dat", "MODDOMA", ListaClases(I)))
-    Next I
+
     
     'Extra
     PorcentajeRecuperoMana = Val(GetVar(DatPath & "Balance.dat", "EXTRA", "PorcentajeRecuperoMana"))
@@ -936,10 +914,7 @@ On Error GoTo Errhandler
         TablaExperiencia(I) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & I)))
     Next I
     
-    'Work System modifiers
-    For I = 1 To NUMCLASES
-        ModTrabajo(I) = Val(GetVar(DatPath & "Balance.dat", "MODTRABAJO", ListaClases(I)))
-    Next I
+
   
   Exit Sub
   
@@ -3498,6 +3473,7 @@ On Error GoTo Errhandler
     '*****************************************************************
     Dim Index As Integer
     Dim J As Integer
+    Dim X As Integer
     Dim Leer As clsIniManager
     Dim ClassesQty As Integer
     Set Leer = New clsIniManager
@@ -3574,12 +3550,42 @@ On Error GoTo Errhandler
             .ClassMods.MaxTammedPets = CInt(Val(Leer.GetValue("CLASS" & Index, "MaxTammedPets")))
             .ClassMods.MaxActivePets = CInt(Val(Leer.GetValue("CLASS" & Index, "MaxActivePets")))
             
+            ' This are the same mods that were previously stored in Balance.dat
+            .ClassMods.Evasion = CDbl(Val(Leer.GetValue("CLASS" & Index, "Evasion")))
+            .ClassMods.AtaqueArmas = CDbl(Val(Leer.GetValue("CLASS" & Index, "WeaponAttackMod")))
+            .ClassMods.AtaqueProyectiles = CDbl(Val(Leer.GetValue("CLASS" & Index, "ProjectileAttackMod")))
+            .ClassMods.AtaqueWrestling = CDbl(Val(Leer.GetValue("CLASS" & Index, "WrestlingAttackMod")))
+            
+            .ClassMods.DamageWeapons = CDbl(Val(Leer.GetValue("CLASS" & Index, "WeaponDamageMod")))
+            .ClassMods.DamageProjectiles = CDbl(Val(Leer.GetValue("CLASS" & Index, "ProjectileDamageMod")))
+            .ClassMods.DamageWrestling = CDbl(Val(Leer.GetValue("CLASS" & Index, "WrestlingDamageMod")))
+            
+            .ClassMods.Escudo = CDbl(Val(Leer.GetValue("CLASS" & Index, "ShieldMod")))
+            .ClassMods.Taming = CDbl(Val(Leer.GetValue("CLASS" & Index, "TamingMod")))
+            .ClassMods.Work = CDbl(Val(Leer.GetValue("CLASS" & Index, "WorkMod")))
+            
+            ' Get the racial mods for this class.
+            ReDim .RaceMods(1 To UBound(ListaRazas))
+            For J = 1 To UBound(ListaRazas)
+                .RaceMods(J).StartingHealth = CInt(Val(Leer.GetValue("CLASS" & Index, "Race" & ListaRazas(J) & "_StartingHealth")))
+                .RaceMods(J).HealthPerLevelMin = CInt(Val(Leer.GetValue("CLASS" & Index, "Race" & ListaRazas(J) & "_HealthPerLevelMin")))
+                .RaceMods(J).HealthPerLevelMax = CInt(Val(Leer.GetValue("CLASS" & Index, "Race" & ListaRazas(J) & "_HealthPerLevelMax")))
+                
+                ReDim .RaceMods(J).ExtraHealtAtLevel(1 To ConstantesBalance.MaxLvl)
+                
+                ' Now we can configure different bonuses to the health on different levels. This way we can give the character extra health
+                ' when reaching certain levels
+                For X = 1 To ConstantesBalance.MaxLvl
+                    .RaceMods(J).ExtraHealtAtLevel(X) = CInt(Val(Leer.GetValue("CLASS" & Index, "Race" & ListaRazas(J) & "_ExtraHealthForLevel" & X)))
+                Next X
+            Next J
+            
             ' Masteries assigned to the class
             .MasteryGroupsQty = CInt(Val(Leer.GetValue("CLASS" & Index, "MasteryGroups")))
             
             If .MasteryGroupsQty > 0 Then
                 ReDim .MasteryGroups(1 To .MasteryGroupsQty)
-                Dim X As Integer
+
                 Dim UnsplitMasteries As String
                 Dim SplitMasteries() As String
                 

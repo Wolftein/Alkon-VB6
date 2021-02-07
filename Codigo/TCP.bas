@@ -506,7 +506,7 @@ With UserList(UserIndex)
     
     Dim MiInt As Long
 
-    .Stats.MaxHp = 50 + (.Stats.UserAtributos(eAtributos.Constitucion) - 18) * 20
+    .Stats.MaxHp = Classes(.clase).ClassMods.StartingHealth + Classes(.clase).RaceMods(.raza).StartingHealth
     .Stats.MinHp = .Stats.MaxHp
     
     MiInt = RandomNumber(1, .Stats.UserAtributos(eAtributos.Agilidad) \ 6)

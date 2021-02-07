@@ -311,6 +311,10 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando Masteries.dat"
     Call LoadMasteries
     
+    ' Balance.dat
+    frmCargando.Label1(2).Caption = "Cargando Balance.Dat"
+    Call LoadBalance
+    
     ' Classes.dat
     frmCargando.Label1(2).Caption = "Cargando Classes.dat"
     Call LoadClasses
@@ -354,11 +358,7 @@ On Error Resume Next
     ' Estaciones de Crafteo
     frmCargando.Label1(2).Caption = "Cargando Estaciones de Crafteo"
     Call LoadCraftingStations
-    
-    ' Balance.dat
-    frmCargando.Label1(2).Caption = "Cargando Balance.Dat"
-    Call LoadBalance
-    
+        
     ' Armaduras faccionarias
     frmCargando.Label1(2).Caption = "Cargando ArmadurasFaccionarias.dat"
     Call LoadArmadurasFaccion

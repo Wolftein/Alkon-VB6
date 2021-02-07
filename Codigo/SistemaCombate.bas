@@ -110,7 +110,7 @@ On Error GoTo ErrHandler
   
     With UserList(UserIndex)
         PoderEvasionEscudo = (GetSkills(UserIndex, eSkill.Defensa) + _
-            GetSkills(UserIndex, eSkill.Defensa) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).Escudo
+            GetSkills(UserIndex, eSkill.Defensa) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.Escudo
     End With
   
   Exit Function
@@ -130,7 +130,7 @@ On Error GoTo ErrHandler
     Dim lTemp As Long
     With UserList(UserIndex)
         lTemp = (GetSkills(UserIndex, eSkill.Tacticas) + _
-          GetSkills(UserIndex, eSkill.Tacticas) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).Evasion
+          GetSkills(UserIndex, eSkill.Tacticas) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.Evasion
        
         PoderEvasion = (lTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
     End With
@@ -154,13 +154,13 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         If GetSkills(UserIndex, eSkill.Armas) < 31 Then
-            PoderAtaqueTemp = GetSkills(UserIndex, eSkill.Armas) * ModClase(.clase).AtaqueArmas
+            PoderAtaqueTemp = GetSkills(UserIndex, eSkill.Armas) * Classes(.clase).ClassMods.AtaqueArmas
         ElseIf GetSkills(UserIndex, eSkill.Armas) < 61 Then
-            PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
+            PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueArmas
         ElseIf GetSkills(UserIndex, eSkill.Armas) < 91 Then
-            PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
+            PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueArmas
         Else
-           PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
+           PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueArmas
         End If
         
         PoderAtaqueArma = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
@@ -188,13 +188,13 @@ On Error GoTo ErrHandler
         SkillProyectiles = GetSkills(UserIndex, eSkill.Proyectiles)
     
         If SkillProyectiles < 31 Then
-            PoderAtaqueTemp = SkillProyectiles * ModClase(.clase).AtaqueProyectiles
+            PoderAtaqueTemp = SkillProyectiles * Classes(.clase).ClassMods.AtaqueProyectiles
         ElseIf SkillProyectiles < 61 Then
-            PoderAtaqueTemp = (SkillProyectiles + .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueProyectiles
+            PoderAtaqueTemp = (SkillProyectiles + .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueProyectiles
         ElseIf SkillProyectiles < 91 Then
-            PoderAtaqueTemp = (SkillProyectiles + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueProyectiles
+            PoderAtaqueTemp = (SkillProyectiles + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueProyectiles
         Else
-            PoderAtaqueTemp = (SkillProyectiles + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueProyectiles
+            PoderAtaqueTemp = (SkillProyectiles + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueProyectiles
         End If
         
         PoderAtaqueProyectil = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
@@ -222,13 +222,13 @@ On Error GoTo ErrHandler
         WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
     
         If WrestlingSkill < 31 Then
-            PoderAtaqueTemp = WrestlingSkill * ModClase(.clase).AtaqueWrestling
+            PoderAtaqueTemp = WrestlingSkill * Classes(.clase).ClassMods.AtaqueWrestling
         ElseIf WrestlingSkill < 61 Then
-            PoderAtaqueTemp = (WrestlingSkill + .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueWrestling
+            PoderAtaqueTemp = (WrestlingSkill + .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueWrestling
         ElseIf WrestlingSkill < 91 Then
-            PoderAtaqueTemp = (WrestlingSkill + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueWrestling
+            PoderAtaqueTemp = (WrestlingSkill + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueWrestling
         Else
-            PoderAtaqueTemp = (WrestlingSkill + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueWrestling
+            PoderAtaqueTemp = (WrestlingSkill + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * Classes(.clase).ClassMods.AtaqueWrestling
         End If
         
         PoderAtaqueWrestling = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
@@ -378,7 +378,7 @@ On Error GoTo ErrHandler
             If NpcIndex > 0 Then
                 If Weapon.proyectil = 1 Then
                     DistToTarget = Distancia(.Pos, Npclist(NpcIndex).Pos)
-                    ClassModifier = ModClase(.clase).DañoProyectiles
+                    ClassModifier = Classes(.clase).ClassMods.DamageProjectiles
                     WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
                     MaxWeaponDamage = Weapon.MaxHit
                     
@@ -387,7 +387,7 @@ On Error GoTo ErrHandler
                         WeaponDamage = WeaponDamage + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
                     End If
                 Else
-                    ClassModifier = ModClase(.clase).DañoArmas
+                    ClassModifier = Classes(.clase).ClassMods.DamageWeapons
                     
                     ' The Great Dragon should be killed with one shot
                     If .Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then ' Usa la mata Dragones?
@@ -408,10 +408,10 @@ On Error GoTo ErrHandler
             
                 If Weapon.proyectil <> 1 Then
                     
-                    ClassModifier = ModClase(.clase).DañoArmas
+                    ClassModifier = Classes(.clase).ClassMods.DamageWeapons
                     
                     If .Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then
-                        ClassModifier = ModClase(.clase).DañoArmas
+                        ClassModifier = Classes(.clase).ClassMods.DamageWeapons
                         WeaponDamage = 1 ' Si usa la espada mataDragones daño es 1
                         MaxWeaponDamage = 1
                     Else
@@ -425,7 +425,7 @@ On Error GoTo ErrHandler
             End If
                 
             If Weapon.proyectil = 1 Then
-                ClassModifier = ModClase(.clase).DañoProyectiles
+                ClassModifier = Classes(.clase).ClassMods.DamageProjectiles
                 WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
                 MaxWeaponDamage = Weapon.MaxHit
                 
@@ -458,7 +458,7 @@ On Error GoTo ErrHandler
         Else
             ' The user is Wrestling (hitting without a weapon)
             
-            ClassModifier = ModClase(.clase).DañoWrestling
+            ClassModifier = Classes(.clase).ClassMods.DamageWrestling
             
             MinWeaponDamage = 4
             MaxWeaponDamage = 9
