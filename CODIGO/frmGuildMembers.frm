@@ -68,15 +68,19 @@ Private Sub Form_Load()
 
     Dim I As Integer
     Dim LastControlPosition As Long
+
+    Call LoadControls
+    Call InviteButtonEnable
+End Sub
+Public Sub InviteButtonEnable()
     Dim AddMemberPermission As Boolean
     
     AddMemberPermission = HasPermission(GP_MEMBER_ACCEPT)
-        
-    Call LoadControls
     ImgInvite.Enabled = AddMemberPermission
     cButtonInvite.EnableButton (AddMemberPermission)
+    
+    Exit Sub
 End Sub
-
 Public Sub InitializeUCs()
     If ((Not UserGuild.Members) = -1) Then
         Exit Sub

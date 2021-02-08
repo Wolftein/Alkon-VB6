@@ -13429,7 +13429,7 @@ On Error GoTo ErrHandler
     ' Role: Assign = 1  Create = 2  Delete = 3
     Call Writer.WriteInt8(ClientPacketID.GuildRole)
     Call Writer.WriteInt8(RoleAction)
-    Call Writer.WriteInt8(RoleId)
+    Call Writer.WriteInt32(RoleId)
     Call Writer.WriteInt(TargetUserId)
     
     Call modNetwork.Send(False)
