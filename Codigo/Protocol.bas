@@ -19372,6 +19372,8 @@ On Error GoTo ErrHandler
     Dim UserIdTarget As Integer
     Dim Accepted As Boolean
     Dim MemberAlignment As eGuildAlignment
+    Dim Message As String
+    Dim RoleName As String
     
     MemberAction = Reader.ReadInt8()
     UserIndexMember = Reader.ReadInt()
@@ -19491,12 +19493,29 @@ On Error GoTo ErrHandler
                         Call WriteGuildInfo(NewLeaderIndex)
                     End If
                     
+                    UserName = UserList(NewLeaderIndex).Name
+                    RoleName = GuildList(GuildIndex).Roles(ID_ROLE_LEADER).RoleName
+                    
                     ' Assign the leader role to the current righthand
                     Call modGuild_DB.AssignRoleFromDB(CurrentLeaderId, GuildList(GuildIndex).IdGuild, NewLeaderId, ID_ROLE_LEADER)
                     Call modGuild_Functions.ChangeUserRole(GuildIndex, NewLeaderId, ID_ROLE_LEADER, CurrentLeaderId)
                     
                     ' Update guild leadership again
                     Call UpdateGuildLeadership(GuildList(GuildIndex).IdGuild, NewLeaderId, GuildList(GuildIndex).IdRightHand)
+                    
+                    For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
+                        Message = UserName & " ha sido cambiado al rol " & RoleName & "."
+                        If GuildList(GuildIndex).OnlineMembers(I).IdUser = NewLeaderId Then
+                            'affected user is online, update his info
+                            Message = "Has sido cambiado al rol " & RoleName & "."
+                        End If
+                        Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, NewLeaderId, eChangeMember.RoleChange, UserList(NewLeaderIndex).Guild.RoleId, 0)
+                        're-send guild info at all members
+                        Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
+                        If UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER Then
+                            Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                        End If
+                    Next I
                 End If
                
                 ' Expell the old member
@@ -19651,9 +19670,11 @@ On Error GoTo ErrHandler
     Dim PermissionStr As String
     Dim RoleName As String
     Dim RoleIndex As Integer
+    Dim Message As String
+    Dim UserName As String
     
     RoleType = Reader.ReadInt8()
-    RoleId = Reader.ReadInt8()
+    RoleId = Reader.ReadInt32()
     
     With UserList(UserIndex)
         Select Case RoleType
@@ -19695,20 +19716,38 @@ On Error GoTo ErrHandler
                         .IdRightHand = TargetUserId
                     End If
                     
+                     'pickup data of role
+                    For I = 1 To UBound(.Roles)
+                        If .Roles(I).IdRole = RoleId Then
+                            RoleIndex = I
+                            RoleName = .Roles(I).RoleName
+                        End If
+                    Next I
+                    
+                    
                     For I = 1 To UBound(.Members)
                         If .Members(I).IdUser = TargetUserId Then
                             .Members(I).IdRole = RoleId
+                            UserName = .Members(I).NameUser
                         End If
                     Next I
                     
                     For I = 1 To UBound(.OnlineMembers)
+                        Message = UserName & " ha sido cambiado al rol " & RoleName & "."
                         If .OnlineMembers(I).IdUser = TargetUserId Then
+                            'update user info
+                            UserList(.OnlineMembers(I).MemberUserIndex).Guild.RoleId = RoleId
+                            UserList(.OnlineMembers(I).MemberUserIndex).Guild.RoleIndex = RoleIndex
                             'TODO update rol for online member
                             'affected user is online, update his info
                             Call WriteGuildMemberStatusChange(.OnlineMembers(I).MemberUserIndex, TargetUserId, eChangeMember.RoleChange, RoleId, 0)
+                            Message = "Has sido cambiado al rol " & RoleName & "."
                         End If
                         Call WriteGuildMembersList(.OnlineMembers(I).MemberUserIndex)
                         Call WriteGuildInfo(.OnlineMembers(I).MemberUserIndex)
+                        If RoleId = ID_ROLE_RIGHTHAND Or RoleId = ID_ROLE_LEADER Then
+                            Call WriteConsoleMsg(.OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                        End If
                     Next I
                     
                 End With
