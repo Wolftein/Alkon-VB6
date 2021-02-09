@@ -13407,7 +13407,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ClientPacketID.GuildRole)
 
     Call Writer.WriteInt8(RoleAction)
-    Call Writer.WriteInt8(RoleId)
+    Call Writer.WriteInt32(RoleId)
     Call Writer.WriteString8(RoleName)
     Call Writer.WriteInt8(QtyPermissions)
     
