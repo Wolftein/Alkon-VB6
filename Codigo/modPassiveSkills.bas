@@ -70,6 +70,8 @@ On Error GoTo ErrHandler
     BerzerkConditionMet = False
     With UserList(TargetIndex)
     
+        If Not HasPassiveAssigned(TargetIndex, Berserk) Then Exit Function
+        
         If .clase <> Warrior And .clase <> Worker Then Exit Function
         
         If .Invent.EscudoEqpSlot > 0 Then Exit Function
@@ -77,6 +79,8 @@ On Error GoTo ErrHandler
         If .flags.Navegando And Not .Masteries.Boosts.EnableBerserkWhileSailing Then Exit Function
         
         If Not HasMaxAttributes(TargetIndex) Then Exit Function
+         
+        If .flags.invisible = 1 Or .flags.Oculto = 1 Then Exit Function
         
         If .Invent.WeaponEqpSlot = 0 Then
             BerzerkConditionMet = True
@@ -104,7 +108,7 @@ On Error GoTo ErrHandler
         Select Case Passive
             ' Berserker Conditions
             Case ePassiveSpells.Berserk
-                If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
+                If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True And .flags.invisible = False Then
                     If .Invent.WeaponEqpSlot = 0 Then
                         PassiveConditionMet = True
                     Else

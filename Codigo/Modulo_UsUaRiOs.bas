@@ -2635,7 +2635,6 @@ On Error GoTo ErrHandler
             
             isNotVisible = (.flags.Oculto Or .flags.invisible)
             If isNotVisible Then
-                .flags.invisible = 0
                 
                 If .flags.Oculto Then
                     If .flags.Navegando = 1 Then
@@ -2649,16 +2648,7 @@ On Error GoTo ErrHandler
                         End If
                     End If
                 End If
-                
-                .flags.Oculto = 0
-                
-                ' Para no repetir mensajes
-                If Not HiddenPirat Then Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
-                
-                ' Si esta navegando ya esta visible
-                If .flags.Navegando = 0 Then
-                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                End If
+               
             End If
             
             ' The sailing flag will cause no head the next time, so remove it

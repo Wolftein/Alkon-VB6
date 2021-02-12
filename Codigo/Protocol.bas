@@ -1815,6 +1815,13 @@ On Error GoTo ErrHandler
             If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
                 Call UsUaRiOs.SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, False)
                 Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
+                
+                ' Enable the Berzerk if needed
+                If BerzerkConditionMet(UserIndex) Then
+                    Call EnablePassive(UserIndex, Berserk, True)
+                    Call SendBerserkEffect(UserIndex, Berserk, True)
+                End If
+                
             End If
         End If
         
@@ -2143,6 +2150,12 @@ On Error GoTo ErrHandler
                                 Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
                                 Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                             End If
+                        End If
+                        
+                        ' Enable the Berzerk if needed
+                        If BerzerkConditionMet(UserIndex) Then
+                            Call EnablePassive(UserIndex, Berserk, True)
+                            Call SendBerserkEffect(UserIndex, Berserk, True)
                         End If
                     End If
 
@@ -4118,11 +4131,7 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     With UserList(UserIndex)
-        If .flags.Paralizado = 1 Then
-            Call WriteConsoleMsg(UserIndex, "No puedes salir estando paralizado.", FontTypeNames.FONTTYPE_WARNING)
-            Exit Sub
-        End If
-        
+       
         Call ExitSecureCommerce(UserIndex)
         Call Cerrar_Usuario(UserIndex, True)
     End With

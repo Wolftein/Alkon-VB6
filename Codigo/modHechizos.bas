@@ -1610,6 +1610,12 @@ With UserList(UserIndex)
                 Exit Sub
             End If
         End If
+        
+        ' Disable Berserk of the target if it has it enabled
+        If HasPassiveEnabled(TargetIndex, ePassiveSpells.Berserk) Then
+            Call EnablePassive(TargetIndex, ePassiveSpells.Berserk, False)
+            Call modPassiveSkills.SendBerserkEffect(TargetIndex, ePassiveSpells.Berserk, False)
+        End If
        
         UserList(TargetIndex).flags.invisible = 1
         
@@ -2492,7 +2498,7 @@ With UserList(TargetIndex)
         
         ' Enable Berserk
         If HasPassiveAssigned(TargetIndex, Berserk) And HasPassiveEnabled(TargetIndex, Berserk) = False Then
-            If PassiveConditionMet(TargetIndex, Berserk) Then
+            If BerzerkConditionMet(TargetIndex) Then
                 Call EnablePassive(TargetIndex, Berserk)
             End If
         End If

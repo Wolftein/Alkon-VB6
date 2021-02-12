@@ -62,6 +62,11 @@ On Error GoTo ErrHandler
                     Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                 End If
             End If
+            
+            If BerzerkConditionMet(UserIndex) Then
+                Call EnablePassive(UserIndex, Berserk, True)
+                Call SendBerserkEffect(UserIndex, Berserk, True)
+            End If
         End If
     End With
     
@@ -109,6 +114,14 @@ On Error GoTo ErrHandler
             Else
                 .Counters.TiempoOculto = Suerte
             End If
+            
+            
+            ' Disable berserk
+            If HasPassiveEnabled(UserIndex, Berserk) Then
+                Call EnablePassive(UserIndex, Berserk, False)
+                Call SendBerserkEffect(UserIndex, Berserk, False)
+            End If
+            
             
             ' No es pirata o es uno sin barca
             If .flags.Navegando = 0 Then
@@ -198,6 +211,12 @@ On Error GoTo ErrHandler
                     .flags.Oculto = 0
                     Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                     Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
+                    
+                    ' If the users was hidden and we made it visible again, let's check the berserk passive
+                    'If BerzerkConditionMet(UserIndex) Then
+                    '    Call EnablePassive(UserIndex, Berserk, True)
+                    '    Call SendBerserkEffect(UserIndex, Berserk, True)
+                    'End If
                 End If
                 
                 ' Disable the Berzerk

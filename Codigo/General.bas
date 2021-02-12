@@ -1896,6 +1896,12 @@ On Error GoTo Errhandler
             End If
 
         End If
+                
+        If BerzerkConditionMet(UserIndex) Then
+            Call EnablePassive(UserIndex, Berserk, True)
+            Call SendBerserkEffect(UserIndex, Berserk, True)
+        End If
+        
     End With
 
 
