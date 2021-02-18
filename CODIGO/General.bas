@@ -571,14 +571,14 @@ Sub SetConnected()
 '*****************************************************************
     'Set Connected
 On Error GoTo ErrHandler
-  
-    Connected = True
-    
+
+    Mod_Declaraciones.Connected = True
+
 #If EnableSecurity Then
     'Unprotect character creation form
     Call UnprotectForm
 #End If
-    
+
     'Unload the connect form
     Unload frmCrearPersonaje
     Unload frmAccount
@@ -1933,9 +1933,9 @@ On Error GoTo ErrHandler
     frmMain.Second.Enabled = False
     frmMain.macrotrabajo.Enabled = False
     frmMain.tmrBlink.Enabled = False
-    
-    Connected = False
-    
+
+    Mod_Declaraciones.Connected = False
+
     'Unload all forms except frmMain, frmConnect and frmCrearPersonaje
     If (CloseAll) Then
         Dim frm As Form
