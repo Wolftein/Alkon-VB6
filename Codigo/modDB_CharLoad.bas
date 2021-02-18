@@ -211,6 +211,7 @@ On Error GoTo ErrHandler
                 .GLD = CLng(rs.Fields("ORO"))
                 .Banco = CLng(rs.Fields("ORO_BANCO"))
                 
+                ' HP should be re-calculated on every load (done outside this function) as the character can have a mastery assigned
                 .MaxHp = CInt(rs.Fields("HP_MAX"))
                 .MinHp = CInt(rs.Fields("HP_MIN"))
                 

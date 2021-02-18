@@ -703,34 +703,34 @@ On Error GoTo ErrHandler
                 Else
                     .Stats.ELU = .Stats.ELU * 2.1
                 End If
-            
-                'Update the health
-                NewHp = RandomNumber(Classes(.clase).RaceMods(.raza).HealthPerLevelMin, Classes(.clase).RaceMods(.raza).HealthPerLevelMax)
                 
-                If Classes(.clase).RaceMods(.raza).ExtraHealtAtLevel(.Stats.ELV) > 0 Then
-                    NewHp = NewHp + Classes(.clase).RaceMods(.raza).ExtraHealtAtLevel(.Stats.ELV)
-                End If
+                Dim HpGained As Integer, MpGained As Integer
+                HpGained = .Stats.MaxHp
+                MpGained = .Stats.MaxMan
                 
-                .Stats.MaxHp = .Stats.MaxHp + NewHp
-                If .Stats.MaxHp > ConstantesBalance.MaxHp Then .Stats.MaxHp = ConstantesBalance.MaxHp
-                .Stats.MinHp = .Stats.MaxHp
+                ' Recalculate the Max HP
+                NewHp = RecalculateCharacterMaxHealth(UserIndex)
+                HpGained = NewHp - .Stats.MaxHp
+                .Stats.MaxHp = NewHp
+                .Stats.MinHp = NewHp
+                
+                'Actualizamos Mana
+                NewMana = RecalculateCharacterMaxMana(UserIndex)
+                MpGained = NewMana - .Stats.MaxMan
+                .Stats.MaxMan = NewMana
+                .Stats.MinMAN = NewMana
                 
                 'Actualizamos Stamina
                 NewStamina = Classes(.clase).ClassMods.StaminaPerLevel
                 .Stats.MaxSta = .Stats.MaxSta + NewStamina
                 If .Stats.MaxSta > ConstantesBalance.MaxSta Then .Stats.MaxSta = ConstantesBalance.MaxSta
-                
-                'Actualizamos Mana
-                NewMana = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier
-                .Stats.MaxMan = .Stats.MaxMan + NewMana
-                If .Stats.MaxMan > ConstantesBalance.MaxMan Then .Stats.MaxMan = ConstantesBalance.MaxMan
-                                
+                                              
                 'Notificamos al user
-                If NewHp > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewHp & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
+                If HpGained > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & HpGained & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
                 
                 If NewStamina > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewStamina & " puntos de energía.", FontTypeNames.FONTTYPE_INFO)
 
-                If NewMana > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & NewMana & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
+                If MpGained > 0 Then Call WriteConsoleMsg(UserIndex, "Has ganado " & MpGained & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
 
                 Call LogDesarrollo(.Name & " paso a nivel " & .Stats.ELV & " gano HP: " & NewHp)
     
@@ -1089,9 +1089,9 @@ On Error GoTo ErrHandler
         Dim TempSecs As Long
         Dim TempStr As String
         TempDate = Now - .LogOnTime
-        TempSecs = (.UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + (Hour(TempDate) * 3600) + (minute(TempDate) * 60) + second(TempDate))
+        TempSecs = (.UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + (Hour(TempDate) * 3600) + (minute(TempDate) * 60) + Second(TempDate))
         TempStr = (TempSecs \ 86400) & " Dias, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
-        Call WriteConsoleMsg(sendIndex, "Logeado hace: " & Hour(TempDate) & ":" & minute(TempDate) & ":" & second(TempDate), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Logeado hace: " & Hour(TempDate) & ":" & minute(TempDate) & ":" & Second(TempDate), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Total: " & TempStr, FontTypeNames.FONTTYPE_INFO)
 #End If
         If .flags.Traveling = 1 Then
@@ -3769,6 +3769,74 @@ On Error GoTo ErrHandler
     Next I
   
   Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUsersCount de Modulo_UsUaRiOs.bas")
+End Function
+
+Public Function GetStartingHealth(ByVal Class As Byte, ByVal race As Byte) As Integer
+    GetStartingHealth = Classes(Class).ClassMods.StartingHealth + Classes(Class).RaceMods(race).StartingHealth
+End Function
+
+Public Function GetStartingMana(ByVal UserIndex As Integer) As Integer
+    With UserList(UserIndex)
+        GetStartingMana = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaStarterMultiplier
+    End With
+End Function
+
+Public Function RecalculateCharacterMaxMana(ByVal UserIndex As Integer) As Integer
+On Error GoTo ErrHandler
+    Dim AccumulatedMana As Integer
+    Dim I As Integer
+    Dim BaseHealth As Integer
+    With UserList(UserIndex)
+        
+        ' Starting health
+        RecalculateCharacterMaxMana = GetStartingMana(UserIndex)
+        
+        ' Health per level
+        RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + ((.Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier) * (.Stats.ELV - 1))
+                
+        ' Add the extra health based on masteries
+        RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + .Masteries.Boosts.AddMaxMana
+            
+    End With
+
+    
+    Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUsersCount de Modulo_UsUaRiOs.bas")
+End Function
+
+Public Function RecalculateCharacterMaxHealth(ByVal UserIndex As Integer) As Integer
+On Error GoTo ErrHandler
+    Dim AccumulatedHp As Integer
+    Dim I As Integer
+    Dim BaseHealth As Integer
+    With UserList(UserIndex)
+        
+        ' Starting health
+        RecalculateCharacterMaxHealth = GetStartingHealth(.clase, .raza)
+        
+        ' Health per level
+        RecalculateCharacterMaxHealth = RecalculateCharacterMaxHealth + RandomNumber(Classes(.clase).RaceMods(.raza).HealthPerLevelMin, Classes(.clase).RaceMods(.raza).HealthPerLevelMax) * (.Stats.ELV - 1)
+        
+        ' Add extra health based on different levels
+        For I = 1 To .Stats.ELV
+            ' Get the extra health given on certain extra levels
+             If Classes(.clase).RaceMods(.raza).ExtraHealthAtLevel(I) > 0 Then
+                RecalculateCharacterMaxHealth = RecalculateCharacterMaxHealth + Classes(.clase).RaceMods(.raza).ExtraHealthAtLevel(I)
+            End If
+        Next I
+        
+        ' Add the extra health based on masteries
+        RecalculateCharacterMaxHealth = RecalculateCharacterMaxHealth + .Masteries.Boosts.AddMaxHealth
+    
+    End With
+
+    
+    Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUsersCount de Modulo_UsUaRiOs.bas")

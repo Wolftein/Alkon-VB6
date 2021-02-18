@@ -24,6 +24,17 @@ Public Type tMasteryBoost
     
     EnableBerserkWhileSailing As Boolean
     
+    ' Stats Masteries
+    AddMaxHealth As Integer
+    AddMaxMana As Integer
+    AddBaseWeaponDamagePercent As Integer
+    AddBaseWrestlingDamagePercent As Integer
+    AddBaseRangedDamagePercent As Integer
+    AddBaseMagicDamagePercent As Integer
+    AddEnergyRegeneration As Integer
+    AddExtraHitChance As Integer
+    '
+    
     AddInviMinDuration  As Integer
     AddInviMaxDuration  As Integer
     AddTamingPoints  As Integer
@@ -112,6 +123,15 @@ Public Sub AssignMasteryPropertiesToUser(ByVal UserIndex As Integer, ByVal Maste
             .Masteries.Boosts.AddMagicCastPower = .Masteries.Boosts.AddMagicCastPower + Masteries(MasteryID).AddMagicCastPower
             .Masteries.Boosts.MagicSpellDamageLeechPerc = .Masteries.Boosts.MagicSpellDamageLeechPerc + Masteries(MasteryID).MagicSpellDamageLeechPerc
             .Masteries.Boosts.MagicSpellManaConversionPerc = .Masteries.Boosts.MagicSpellManaConversionPerc + Masteries(MasteryID).MagicSpellManaConversionPerc
+            
+            .Masteries.Boosts.AddMaxHealth = .Masteries.Boosts.AddMaxHealth + Masteries(MasteryID).AddMaxHealth
+            .Masteries.Boosts.AddMaxMana = .Masteries.Boosts.AddMaxMana + Masteries(MasteryID).AddMaxMana
+            .Masteries.Boosts.AddBaseWeaponDamagePercent = .Masteries.Boosts.AddBaseWeaponDamagePercent + Masteries(MasteryID).AddBaseWeaponDamagePercent
+            .Masteries.Boosts.AddBaseWrestlingDamagePercent = .Masteries.Boosts.AddBaseWrestlingDamagePercent + Masteries(MasteryID).AddBaseWrestlingDamagePercent
+            .Masteries.Boosts.AddBaseRangedDamagePercent = .Masteries.Boosts.AddBaseRangedDamagePercent + Masteries(MasteryID).AddBaseRangedDamagePercent
+            .Masteries.Boosts.AddBaseMagicDamagePercent = .Masteries.Boosts.AddBaseMagicDamagePercent + Masteries(MasteryID).AddBaseMagicDamagePercent
+            .Masteries.Boosts.AddEnergyRegeneration = .Masteries.Boosts.AddEnergyRegeneration + Masteries(MasteryID).AddEnergyRegeneration
+            .Masteries.Boosts.AddExtraHitChance = .Masteries.Boosts.AddExtraHitChance + Masteries(MasteryID).AddExtraHitChance
                 
             
             ' Masteries that enables certain features

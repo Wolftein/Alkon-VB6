@@ -1043,6 +1043,11 @@ On Error GoTo ErrHandler
                 Exit Sub
             End If
         End If
+        
+        If Obj.ItemGM And Not EsGm(UserIndex) Then
+            Call WriteConsoleMsg(UserIndex, "Sólo los Game Masters pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
                 
         Select Case Obj.OBJType
             Case eOBJType.otWeapon, eOBJType.otTool

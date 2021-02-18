@@ -506,7 +506,7 @@ With UserList(UserIndex)
     
     Dim MiInt As Long
 
-    .Stats.MaxHp = Classes(.clase).ClassMods.StartingHealth + Classes(.clase).RaceMods(.raza).StartingHealth
+    .Stats.MaxHp = GetStartingHealth(.clase, .raza)
     .Stats.MinHp = .Stats.MaxHp
     
     MiInt = RandomNumber(1, .Stats.UserAtributos(eAtributos.Agilidad) \ 6)
@@ -521,7 +521,7 @@ With UserList(UserIndex)
     .Stats.MaxHam = 100
     .Stats.MinHam = 100
         
-    .Stats.MaxMan = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaStarterMultiplier
+    .Stats.MaxMan = GetStartingMana(UserIndex)
     .Stats.MinMAN = .Stats.MaxMan
     
     .Stats.GLD = 0
@@ -928,6 +928,14 @@ With UserList(UserIndex)
     'Now we have userId
     Call LoadCharFromDB(UserIndex, UserID)
     
+    ' HP and Mana needs to be recalculated after logging in
+    .Stats.MaxHp = RecalculateCharacterMaxHealth(UserIndex)
+    If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
+    
+    .Stats.MaxMan = RecalculateCharacterMaxMana(UserIndex)
+    If .Stats.MinMAN > .Stats.MaxMan Then .Stats.MinMAN = .Stats.MaxMan
+    
+        
     ' Is the user banned?
     'Call GetBanDetails(UserId, sAdminName, sDesc, dEndDate)
     If .Punishment.ID > 0 Then

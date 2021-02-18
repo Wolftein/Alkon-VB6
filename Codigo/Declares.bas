@@ -1079,6 +1079,7 @@ Public Type ObjData
     
     Crucial As Byte
     Newbie As Integer
+    ItemGM As Byte
     
     'Puntos de Stamina que da
     MinSta As Integer ' Minimo puntos de stamina
@@ -1449,7 +1450,7 @@ Public Type tModClassRace
     HealthPerLevelMin As Integer
     HealthPerLevelMax As Integer
     
-    ExtraHealtAtLevel() As Integer
+    ExtraHealthAtLevel() As Integer
 End Type
 
 '[Pablo ToxicWaste]

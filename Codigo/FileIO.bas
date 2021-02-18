@@ -1131,6 +1131,7 @@ On Error GoTo Errhandler
             .Agarrable = Val(Leer.GetValue("OBJ" & Object, "Agarrable"))
             
             .Luminous = Val(Leer.GetValue("OBJ" & Object, "Luminous"))
+            .ItemGM = Val(Leer.GetValue("OBJ" & Object, "ItemGM"))
             
             If .Luminous Then
                 .LightOffsetX = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetX")))
@@ -3564,12 +3565,12 @@ On Error GoTo Errhandler
                 .RaceMods(J).HealthPerLevelMin = CInt(Val(Leer.GetValue("CLASS" & Index, "Race" & ListaRazas(J) & "_HealthPerLevelMin")))
                 .RaceMods(J).HealthPerLevelMax = CInt(Val(Leer.GetValue("CLASS" & Index, "Race" & ListaRazas(J) & "_HealthPerLevelMax")))
                 
-                ReDim .RaceMods(J).ExtraHealtAtLevel(1 To ConstantesBalance.MaxLvl)
+                ReDim .RaceMods(J).ExtraHealthAtLevel(1 To ConstantesBalance.MaxLvl)
                 
                 ' Now we can configure different bonuses to the health on different levels. This way we can give the character extra health
                 ' when reaching certain levels
                 For X = 1 To ConstantesBalance.MaxLvl
-                    .RaceMods(J).ExtraHealtAtLevel(X) = CInt(Val(Leer.GetValue("CLASS" & Index, "Race" & ListaRazas(J) & "_ExtraHealthForLevel" & X)))
+                    .RaceMods(J).ExtraHealthAtLevel(X) = CInt(Val(Leer.GetValue("CLASS" & Index, "Race" & ListaRazas(J) & "_ExtraHealthForLevel" & X)))
                 Next X
             Next J
             
@@ -3708,6 +3709,16 @@ Public Sub LoadMasteries()
             .AddInviMaxDuration = Val(Leer.GetValue("MASTERY" & Index, "AddInviMaxDuration"))
             .AddStabChanceWhenInviPerc = Val(Leer.GetValue("MASTERY" & Index, "AddStabChanceWhenInviPerc"))
             .AddBackstabDamageBonusPerc = Val(Leer.GetValue("MASTERY" & Index, "AddBackstabDamageBonusPerc"))
+            
+            .AddMaxHealth = Val(Leer.GetValue("MASTERY" & Index, "AddMaxHealth"))
+            .AddMaxMana = Val(Leer.GetValue("MASTERY" & Index, "AddMaxMana"))
+            .AddBaseWeaponDamagePercent = Val(Leer.GetValue("MASTERY" & Index, "AddBaseWeaponDamagePercent"))
+            .AddBaseWrestlingDamagePercent = Val(Leer.GetValue("MASTERY" & Index, "AddBaseWrestlingDamagePercent"))
+            .AddBaseRangedDamagePercent = Val(Leer.GetValue("MASTERY" & Index, "AddBaseRangedDamagePercent"))
+            .AddBaseMagicDamagePercent = Val(Leer.GetValue("MASTERY" & Index, "AddBaseMagicDamagePercent"))
+            .AddEnergyRegeneration = Val(Leer.GetValue("MASTERY" & Index, "AddEnergyRegeneration"))
+            .AddExtraHitChance = Val(Leer.GetValue("MASTERY" & Index, "AddExtraHitChance"))
+            
             
             Dim TmpValues() As String
             
