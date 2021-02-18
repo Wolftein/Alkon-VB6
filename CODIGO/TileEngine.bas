@@ -35,6 +35,8 @@ Option Explicit
 
 Public Const ENGINE_SPEED As Single = 0.018
 
+Public ExtendRender As clsExtendRenderBase
+
 ''''''''''''''''''''''''''''''''''''''''''
 'Map sizes in tiles
 Public Const XMaxMapSize As Byte = 100
@@ -280,8 +282,8 @@ Public FramesPerSecCounter As Long
 Private fpsLastCheck As Long
 
 
-Private HalfWindowTileWidth As Integer
-Private HalfWindowTileHeight As Integer
+Public HalfWindowTileWidth As Integer
+Public HalfWindowTileHeight As Integer
 
 'Tamaño de los tiles en pixels
 Public TilePixelHeight As Integer
@@ -1406,13 +1408,13 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     
     Dim Results() As wGL_Swarm_Result
     Call g_Swarm.Query(MinX, MinY, MaxX, MaxY, Results)
-    
+
     For Drawable = 0 To UBound(Results)
         With Results(Drawable)
-            
+
             DrawableX = (.X - ScreenMinX) * TilePixelWidth + OffsetX
             DrawableY = (.Y - ScreenMinY) * TilePixelHeight + OffsetY
-    
+
             Select Case (.Layer)
                 Case 1
                     Call DrawGrh(MapData(.X, .Y).Graphic(2), DrawableX, DrawableY, GetDepth(2, .X, .Y), 1, 1)
@@ -1429,6 +1431,8 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
             End Select
         End With
     Next Drawable
+
+    Call ExtendRender.Render(TileX, TileY, OffsetX, OffsetY)
 End Sub
 
 
@@ -1566,7 +1570,7 @@ On Error Resume Next
     Call CargarCascos
     Call CargarFxs
     Call LoadMasteries
-    
+    Set ExtendRender = New clsExtendRenderBase
     InitTileEngine = True
 End Function
 

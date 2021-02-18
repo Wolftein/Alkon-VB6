@@ -112,6 +112,7 @@ Form=CODIGO\frmGuildRolesList.frm
 UserControl=CODIGO\ucQuest.ctl
 Form=CODIGO\frmGuildMemberAdd.frm
 Form=CODIGO\frmGuildRoleAssign.frm
+Class=clsExtendRenderBase; CODIGO\clsExtendRenderBase.cls
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
