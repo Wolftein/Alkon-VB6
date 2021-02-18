@@ -3348,9 +3348,11 @@ On Error GoTo ErrHandler
                 End If
         End Select
     End With
-  
-  Exit Sub
-  
+#If EnableSecurity Then
+    Call Security.CheckClick(UserIndex,X,Y,skill)
+#End If
+        Exit Sub
+
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorkLeftClick de Protocol.bas")
 End Sub
