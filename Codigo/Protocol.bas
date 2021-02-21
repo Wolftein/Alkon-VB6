@@ -2785,7 +2785,9 @@ On Error GoTo ErrHandler
         
         X = .ReadInt8()
         Y = .ReadInt8()
-        
+#If EnableSecurity Then
+    Call Security.CheckClick(UserIndex,X,Y,1)
+#End If
         Call LookatTile(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
     End With
   
@@ -3143,7 +3145,9 @@ On Error GoTo ErrHandler
         
         skill = Reader.ReadInt8()
         
-        
+#If EnableSecurity Then
+    Call Security.CheckClick(UserIndex,X,Y,skill)
+#End If
         If .flags.Muerto = 1 Or .flags.Descansar Or .flags.Meditando _
         Or Not InMapBounds(.Pos.Map, X, Y) Then Exit Sub
 
@@ -3348,10 +3352,8 @@ On Error GoTo ErrHandler
                 End If
         End Select
     End With
-#If EnableSecurity Then
-    Call Security.CheckClick(UserIndex,X,Y,skill)
-#End If
-        Exit Sub
+
+	Exit Sub
 
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorkLeftClick de Protocol.bas")
