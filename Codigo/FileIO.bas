@@ -3712,6 +3712,8 @@ Public Sub LoadMasteries()
             
             .AddMaxHealth = Val(Leer.GetValue("MASTERY" & Index, "AddMaxHealth"))
             .AddMaxMana = Val(Leer.GetValue("MASTERY" & Index, "AddMaxMana"))
+            .AddMaxManaPerc = Val(Leer.GetValue("MASTERY" & Index, "AddMaxManaPerc"))
+            
             .AddBaseWeaponDamagePercent = Val(Leer.GetValue("MASTERY" & Index, "AddBaseWeaponDamagePercent"))
             .AddBaseWrestlingDamagePercent = Val(Leer.GetValue("MASTERY" & Index, "AddBaseWrestlingDamagePercent"))
             .AddBaseRangedDamagePercent = Val(Leer.GetValue("MASTERY" & Index, "AddBaseRangedDamagePercent"))

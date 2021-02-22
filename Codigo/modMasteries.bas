@@ -27,6 +27,7 @@ Public Type tMasteryBoost
     ' Stats Masteries
     AddMaxHealth As Integer
     AddMaxMana As Integer
+    AddMaxManaPerc As Integer
     AddBaseWeaponDamagePercent As Integer
     AddBaseWrestlingDamagePercent As Integer
     AddBaseRangedDamagePercent As Integer
@@ -126,6 +127,7 @@ Public Sub AssignMasteryPropertiesToUser(ByVal UserIndex As Integer, ByVal Maste
             
             .Masteries.Boosts.AddMaxHealth = .Masteries.Boosts.AddMaxHealth + Masteries(MasteryID).AddMaxHealth
             .Masteries.Boosts.AddMaxMana = .Masteries.Boosts.AddMaxMana + Masteries(MasteryID).AddMaxMana
+            .Masteries.Boosts.AddMaxManaPerc = .Masteries.Boosts.AddMaxManaPerc + Masteries(MasteryID).AddMaxManaPerc
             .Masteries.Boosts.AddBaseWeaponDamagePercent = .Masteries.Boosts.AddBaseWeaponDamagePercent + Masteries(MasteryID).AddBaseWeaponDamagePercent
             .Masteries.Boosts.AddBaseWrestlingDamagePercent = .Masteries.Boosts.AddBaseWrestlingDamagePercent + Masteries(MasteryID).AddBaseWrestlingDamagePercent
             .Masteries.Boosts.AddBaseRangedDamagePercent = .Masteries.Boosts.AddBaseRangedDamagePercent + Masteries(MasteryID).AddBaseRangedDamagePercent

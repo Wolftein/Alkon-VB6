@@ -3791,17 +3791,17 @@ On Error GoTo ErrHandler
     Dim BaseHealth As Integer
     With UserList(UserIndex)
         
-        ' Starting health
+        ' Starting mana
         RecalculateCharacterMaxMana = GetStartingMana(UserIndex)
         
-        ' Health per level
+        ' Mana per level
         RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + ((.Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier) * (.Stats.ELV - 1))
-                
-        ' Add the extra health based on masteries
+        
+        ' Add the extra mana based on masteries
+        RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + Porcentaje(RecalculateCharacterMaxMana, .Masteries.Boosts.AddMaxManaPerc)
         RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + .Masteries.Boosts.AddMaxMana
-            
+                    
     End With
-
     
     Exit Function
   
