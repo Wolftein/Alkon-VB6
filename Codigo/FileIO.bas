@@ -3589,7 +3589,7 @@ On Error GoTo Errhandler
                     
                     If UnsplitMasteries <> vbNullString Then
                         
-                        SplitMasteries = Split(UnsplitMasteries, ",")
+                        SplitMasteries = Split(UnsplitMasteries, "-")
                         .MasteryGroups(X).MasteriesQty = UBound(SplitMasteries) + 1
                         ReDim .MasteryGroups(X).Masteries(1 To .MasteryGroups(X).MasteriesQty)
                         
