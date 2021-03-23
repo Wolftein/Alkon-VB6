@@ -52,9 +52,9 @@ Public SanaIntervaloSinDescansar As Integer
 Public StaminaIntervaloSinDescansar As Integer
 Public SanaIntervaloDescansar As Integer
 Public StaminaIntervaloDescansar As Integer
-Public IntervaloSed As Integer
-Public IntervaloHambre As Integer
-Public IntervaloVeneno As Integer
+Public IntervaloSed As Long
+Public IntervaloHambre As Long
+Public IntervaloVeneno As Long
 Public IntervaloParalizado As Integer
 Public Const IntervaloParalizadoReducido As Integer = 37
 Public IntervaloInvisible As Integer
@@ -63,7 +63,7 @@ Public IntervaloWavFx As Integer
 Public IntervaloLanzaHechizo As Integer
 Public IntervaloNPCPuedeAtacar As Integer
 Public IntervaloNPCAI As Integer
-Public IntervaloInvocacion As Integer
+Public IntervaloInvocacion As Long
 Public IntervaloOculto As Integer '[Nacho]
 Public IntervaloUserPuedeAtacar As Long
 Public IntervaloGolpeUsar As Long
