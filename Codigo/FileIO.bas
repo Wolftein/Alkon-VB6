@@ -1535,16 +1535,16 @@ On Error GoTo Errhandler
     Call Leer.Initialize(DatPath & "Intervals.dat")
     
     'Intervalos
-    SanaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloSinDescansar"))
+    SanaIntervaloSinDescansar = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "SanaIntervaloSinDescansar")))
     FrmInterv.txtSanaIntervaloSinDescansar.Text = SanaIntervaloSinDescansar
     
-    StaminaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloSinDescansar"))
+    StaminaIntervaloSinDescansar = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "StaminaIntervaloSinDescansar")))
     FrmInterv.txtStaminaIntervaloSinDescansar.Text = StaminaIntervaloSinDescansar
     
-    SanaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloDescansar"))
+    SanaIntervaloDescansar = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "SanaIntervaloDescansar")))
     FrmInterv.txtSanaIntervaloDescansar.Text = SanaIntervaloDescansar
     
-    StaminaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloDescansar"))
+    StaminaIntervaloDescansar = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "StaminaIntervaloDescansar")))
     FrmInterv.txtStaminaIntervaloDescansar.Text = StaminaIntervaloDescansar
     
     IntervaloSed = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloSed")))
@@ -1562,16 +1562,13 @@ On Error GoTo Errhandler
     IntervaloInvisible = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloInvisible")))
     FrmInterv.txtIntervaloInvisible.Text = IntervaloInvisible
     
-    IntervaloFrio = GetGameTimerCycles(Val(Val(Leer.GetValue("INTERVALS", "IntervaloFrio"))))
+    IntervaloFrio = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloFrio")))
     FrmInterv.txtIntervaloFrio.Text = IntervaloFrio
-    
-    IntervaloWavFx = Val(Leer.GetValue("INTERVALS", "IntervaloWAVFX"))
-    FrmInterv.txtIntervaloWAVFX.Text = IntervaloWavFx
     
     IntervaloInvocacion = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloInvocacion")))
     FrmInterv.txtInvocacion.Text = IntervaloInvocacion
     
-    IntervaloParaConexion = Val(Leer.GetValue("INTERVALS", "IntervaloParaConexion"))
+    IntervaloParaConexion = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloParaConexion")))
     FrmInterv.txtIntervaloParaConexion.Text = IntervaloParaConexion
     
     IntervaloOcultar = Val(Leer.GetValue("INTERVALS", "IntervaloOcultar"))
@@ -1582,9 +1579,9 @@ On Error GoTo Errhandler
     
     '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
     
-    IntervaloPuedeSerAtacado = 5000 ' Cargar desde balance.dat
-    IntervaloAtacable = 60000 ' Cargar desde balance.dat
-    IntervaloOwnedNpc = 18000 ' Cargar desde balance.dat
+    IntervaloPuedeSerAtacado = Val(Leer.GetValue("INTERVALS", "IntervaloPuedeSerAtacado"))
+    IntervaloAtacable = Val(Leer.GetValue("INTERVALS", "IntervaloAtacable"))
+    IntervaloOwnedNpc = Val(Leer.GetValue("INTERVALS", "IntervaloOwnedNpc"))
     
     IntervaloUserPuedeCastear = Val(Leer.GetValue("INTERVALS", "IntervaloLanzaHechizo"))
     FrmInterv.txtIntervaloLanzaHechizo.Text = IntervaloUserPuedeCastear
@@ -3713,8 +3710,8 @@ Public Sub LoadMasteries()
             .EnableBerserkWhileSailing = CBool(Val(Leer.GetValue("MASTERY" & Index, "EnableBerserkWhileSailing")))
             .AddMagicLifeLeechPerc = Val(Leer.GetValue("MASTERY" & Index, "AddMagicLifeLeechPerc"))
             .AddMagicCastPower = Val(Leer.GetValue("MASTERY" & Index, "AddMagicCastPower"))
-            .AddInviMinDuration = Val(Leer.GetValue("MASTERY" & Index, "AddInviMinDuration"))
-            .AddInviMaxDuration = Val(Leer.GetValue("MASTERY" & Index, "AddInviMaxDuration"))
+			.AddInviMinDuration = GetGameTimerCycles(Val(Leer.GetValue("MASTERY" & index, "AddInviMinDuration")))
+            .AddInviMaxDuration = GetGameTimerCycles(Val(Leer.GetValue("MASTERY" & index, "AddInviMaxDuration")))
             .AddStabChanceWhenInviPerc = Val(Leer.GetValue("MASTERY" & Index, "AddStabChanceWhenInviPerc"))
             .AddBackstabDamageBonusPerc = Val(Leer.GetValue("MASTERY" & Index, "AddBackstabDamageBonusPerc"))
             

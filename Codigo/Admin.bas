@@ -59,7 +59,6 @@ Public IntervaloParalizado As Integer
 Public Const IntervaloParalizadoReducido As Integer = 37
 Public IntervaloInvisible As Integer
 Public IntervaloFrio As Integer
-Public IntervaloWavFx As Integer
 Public IntervaloLanzaHechizo As Integer
 Public IntervaloNPCPuedeAtacar As Integer
 Public IntervaloNPCAI As Integer
