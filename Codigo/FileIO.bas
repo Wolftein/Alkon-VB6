@@ -1520,9 +1520,10 @@ End Sub
 Public Function GetGameTimerCycles(ByVal Miliseconds As Long) As Long
 On Error GoTo ErrHandler
     GetGameTimerCycles = Round(Miliseconds / frmMain.GameTimer.Interval)
+    Exit Function
 
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetInterval del M�dulo FileIO.bas")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetGameTimerCycles de FileIO.bas")
 End Function
 
 
