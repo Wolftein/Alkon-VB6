@@ -151,6 +151,8 @@ Public Type Char
     
     Nombre As String
     
+    OverheadIcon As Integer
+    
     scrollDirectionX As Integer
     scrollDirectionY As Integer
     
@@ -1991,12 +1993,21 @@ On Error GoTo ErrHandler
                 .glowFxIndex = 0
         End If
         
+        ' Draw the overhead icon on top of the character (both player and npc) to determine the type of action that can be performed.
+        If .OverheadIcon <> 0 Then
+            Dim GrhIcon As Grh
+            GrhIcon.grhIndex = .OverheadIcon
+            GrhIcon.FrameCounter = 1
+            
+            Call DrawGrh(GrhIcon, PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD - (OFFSET_HEAD / -2), GetDepth(3, .Pos.X, .Pos.Y, 4), 1, 0, , , , True)
+        End If
+        
     End With
   
-  Exit Sub
+    Exit Sub
   
 ErrHandler:
-  'Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
 Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal PixelOffsetY As Integer, ByVal TilePixelHeight As Integer) As Integer

@@ -71,6 +71,35 @@ Public MainTimer As clsTimer
 'Random client token. This will be generated when the client starts
 Public RandomClientToken As String
 
+Public Type tCraftingStoreItemMaterial
+    ItemNumber As Integer
+    Quantity As Integer
+End Type
+
+Public Type tCraftingStoreItem
+    ConstructionPrice As Long
+    MaterialsPrice As Long
+    RecipeNumber As Integer
+    ItemNumber As Integer
+    MaterialsQty As Integer
+    Materials() As tCraftingStoreItemMaterial
+End Type
+
+Public Type tCurrentOpenStore
+    OwnerUserIndex As Integer
+    OwnerName As String
+    Type As Byte
+    ItemsQty As Integer
+    Items() As tCraftingStoreItem
+End Type
+
+Public WorkerStoreItemsToSell As tCurrentOpenStore
+Public CurrentOpenStore As tCurrentOpenStore
+
+Public CraftingStoreWeapons As tCurrentOpenStore
+Public CraftingStoreArmors As tCurrentOpenStore
+Public CraftingStoreCarpentry As tCurrentOpenStore
+
 'Error code
 Public Const TOO_FAST As Long = 24036
 Public Const REFUSED As Long = 24061

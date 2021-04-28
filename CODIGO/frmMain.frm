@@ -28,6 +28,14 @@ Begin VB.Form frmMain
    ScaleWidth      =   798
    StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
+   Begin VB.CommandButton cmdCreateWorkerStore 
+      Caption         =   "Create"
+      Height          =   255
+      Left            =   8400
+      TabIndex        =   37
+      Top             =   480
+      Width           =   855
+   End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
       BackColor       =   &H80000005&
@@ -1063,6 +1071,11 @@ Dim CtrlMaskOn As Boolean
 
 Private Devices(0 To 4) As Integer ' WGL
 Private Images(0 To 4) As Integer
+
+Private Sub cmdCreateWorkerStore_Click()
+
+    Call WriteWorkerStore_WorkerStoreGetRecipes
+End Sub
 
 Private Sub dragInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                    ByVal moveType As eMoveType)

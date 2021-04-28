@@ -70,6 +70,13 @@ Public Enum eConsoleType
     Last '4 (Used for redim)
 End Enum
 
+Public Enum eWorkerStoreAction
+    WorkerStoreGetRecipes
+    WorkerStoreCreate
+    WorkerStoreClose
+    WorkerStoreCraftItem
+End Enum
+
 Private Type tFont
     red As Byte
     green As Byte
@@ -251,6 +258,8 @@ Private Enum ServerPacketID
     GuildSendInvitation
     GuildMemberKicked
     
+    WorkerStore
+    
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum
@@ -422,6 +431,9 @@ Private Enum ClientPacketID
     GuildRole
     GuildUpgrade
     GuildBankEnd
+    
+    ' Crafting Store
+    WorkerStore
     
     'Put new packets before this one. LastClientPacketId should be the last element of the enum
     LastClientPacketId
@@ -1107,6 +1119,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.GuildSendInvitation
             Call HandleGuildSendInvitation
+            
+        Case ServerPacketID.WorkerStore
+            Call HandleWorkerStore
             
 #If EnableSecurity Then
         Case Else
@@ -2414,6 +2429,7 @@ Private Sub HandleCharacterCreate()
     Dim privs As Integer
     Dim NickColor As Byte
     Dim NpcNumber As Integer
+    Dim OverheadIcon As Integer
     
     CharIndex = Reader.ReadInt16()
     Body = Reader.ReadInt16()
@@ -2442,6 +2458,7 @@ Private Sub HandleCharacterCreate()
     IsMerchant = Reader.ReadBool()
     IsSailing = Reader.ReadBool()
     NpcNumber = Reader.ReadInt16()
+    OverheadIcon = Reader.ReadInt
 
     With charlist(CharIndex)
         Call SetCharacterFx(CharIndex, Fx, Loops)
@@ -2482,6 +2499,7 @@ Private Sub HandleCharacterCreate()
         .bMerchant = IsMerchant
         .IsSailing = IsSailing
         .NpcNumber = NpcNumber
+        .OverheadIcon = OverheadIcon
     
     End With
         
@@ -2596,6 +2614,7 @@ Private Sub HandleCharacterChange()
     Dim CascoAnim As Integer
     Dim IsSailing As Integer
     Dim IsDead As Byte
+    Dim OverheadIcon As Integer
     
     CharIndex = Reader.ReadInt16()
     Body = Reader.ReadInt16()
@@ -2608,6 +2627,7 @@ Private Sub HandleCharacterChange()
     FxLoops = Reader.ReadInt16()
     IsSailing = Reader.ReadBool()
     IsDead = Reader.ReadBool()
+    OverheadIcon = Reader.ReadInt
     
     With charlist(CharIndex)
         
@@ -2633,6 +2653,8 @@ Private Sub HandleCharacterChange()
         .muerto = IsDead
         
         .Heading = Heading
+        
+        .OverheadIcon = OverheadIcon
         
         If WeaponAnim <> 0 Then .Arma = WeaponAnimData(WeaponAnim)
         
@@ -13728,4 +13750,219 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildBankEnd de Protocol.bas")
 End Sub
+
+
+Public Sub WriteWorkerStore_Create(ByRef ItemsToCraft As tCurrentOpenStore)
+    
+    Dim I As Integer
+    
+    
+    If ItemsToCraft.ItemsQty <= 0 Then Exit Sub
+    
+    Call Writer.WriteInt8(ClientPacketID.WorkerStore)
+    
+    ' Packet Subtype
+    Call Writer.WriteInt8(eWorkerStoreAction.WorkerStoreCreate)
+    
+    ' Qty Items
+    Call Writer.WriteInt16(ItemsToCraft.ItemsQty)
+    
+    For I = 1 To ItemsToCraft.ItemsQty
+        With ItemsToCraft.Items(I)
+        
+            Call Writer.WriteInt16(.RecipeNumber)
+            Call Writer.WriteInt32(.ConstructionPrice)
+            Call Writer.WriteInt32(.MaterialsPrice)
+            
+        End With
+        
+    Next I
+
+    Call modNetwork.Send(False)
+    
+End Sub
+
+Public Sub WriteWorkerStore_Close()
+    
+    Call Writer.WriteInt8(ClientPacketID.WorkerStore)
+    
+    ' Packet Subtype
+    Call Writer.WriteInt8(eWorkerStoreAction.WorkerStoreClose)
+    
+    Call modNetwork.Send(False)
+    
+End Sub
+
+Public Sub HandleWorkerStore()
+    
+    Select Case Reader.ReadInt8
+        Case 1
+            Call HandleWorkerStore_Show
+        Case 2
+            Call HandleWorkerStore_GetWorkerRecipes
+    
+    End Select
+    
+
+End Sub
+
+Public Sub HandleWorkerStore_Show()
+    Dim WorkerName As String
+    Dim StoreType As Integer
+    Dim ItemsQty As Integer
+    
+    
+    CurrentOpenStore.OwnerName = Reader.ReadString16
+    CurrentOpenStore.Type = Reader.ReadInt8
+
+    CurrentOpenStore.ItemsQty = Reader.ReadInt16
+    
+    If CurrentOpenStore.ItemsQty > 0 Then
+        Dim I As Integer
+        ReDim CurrentOpenStore.Items(1 To CurrentOpenStore.ItemsQty) As tCraftingStoreItem
+        
+        For I = 1 To CurrentOpenStore.ItemsQty
+            With CurrentOpenStore.Items(I)
+                .ItemNumber = Reader.ReadInt16
+                .RecipeNumber = Reader.ReadInt16
+                .ConstructionPrice = Reader.ReadInt32
+                .MaterialsPrice = Reader.ReadInt32
+                .MaterialsQty = Reader.ReadInt16
+                
+                If .MaterialsQty > 0 Then
+                    ReDim .Materials(1 To .MaterialsQty)
+                    Dim J As Integer
+                    
+                    For J = 1 To .MaterialsQty
+                        .Materials(J).ItemNumber = Reader.ReadInt16
+                        .Materials(J).Quantity = Reader.ReadInt16
+                    Next J
+                End If
+            End With
+            
+            
+        Next I
+        
+    End If
+    
+    Call frmCraftingStore.Show
+    Call frmCraftingStore.SetStoreMode(True)
+    Call frmCraftingStore.RefreshInventories
+
+    
+    
+End Sub
+
+Public Sub HandleWorkerStore_GetWorkerRecipes()
+    Dim WorkerName As String
+    Dim StoreType As Integer
+    Dim ItemsQty As Integer
+    Dim I As Integer
+    Dim J As Integer
+
+    ' Blacksmith Weapons
+    CraftingStoreWeapons.ItemsQty = Reader.ReadInt16
+    If CraftingStoreWeapons.ItemsQty > 0 Then
+        ReDim CraftingStoreWeapons.Items(1 To CraftingStoreWeapons.ItemsQty) As tCraftingStoreItem
+        
+        ' Blacksmith Weapons
+        For I = 1 To CraftingStoreWeapons.ItemsQty
+            With CraftingStoreWeapons.Items(I)
+                .RecipeNumber = Reader.ReadInt16
+                .ItemNumber = Reader.ReadInt16
+                
+                .MaterialsQty = Reader.ReadInt16
+                
+                If .MaterialsQty > 0 Then
+                    ReDim .Materials(1 To .MaterialsQty)
+                    
+                    For J = 1 To .MaterialsQty
+                        .Materials(J).ItemNumber = Reader.ReadInt16
+                        .Materials(J).Quantity = Reader.ReadInt16
+                    Next J
+                End If
+            End With
+
+        Next I
+    End If
+    
+    ' Blacksmith Armors
+    CraftingStoreArmors.ItemsQty = Reader.ReadInt16
+    If CraftingStoreArmors.ItemsQty > 0 Then
+        ReDim CraftingStoreArmors.Items(1 To CraftingStoreArmors.ItemsQty) As tCraftingStoreItem
+        
+        ' Blacksmith Weapons
+        For I = 1 To CraftingStoreArmors.ItemsQty
+            With CraftingStoreArmors.Items(I)
+                .RecipeNumber = Reader.ReadInt16
+                .ItemNumber = Reader.ReadInt16
+                
+                .MaterialsQty = Reader.ReadInt16
+                
+                If .MaterialsQty > 0 Then
+                    ReDim .Materials(1 To .MaterialsQty)
+                    
+                    For J = 1 To .MaterialsQty
+                        .Materials(J).ItemNumber = Reader.ReadInt16
+                        .Materials(J).Quantity = Reader.ReadInt16
+                    Next J
+                End If
+            End With
+
+        Next I
+    End If
+    
+    ' Carpentry items
+    CraftingStoreCarpentry.ItemsQty = Reader.ReadInt16
+    If CraftingStoreCarpentry.ItemsQty > 0 Then
+        ReDim CraftingStoreCarpentry.Items(1 To CraftingStoreCarpentry.ItemsQty) As tCraftingStoreItem
+        
+        ' Blacksmith Weapons
+        For I = 1 To CraftingStoreCarpentry.ItemsQty
+            With CraftingStoreCarpentry.Items(I)
+                .RecipeNumber = Reader.ReadInt16
+                .ItemNumber = Reader.ReadInt16
+                
+                .MaterialsQty = Reader.ReadInt16
+                
+                If .MaterialsQty > 0 Then
+                    ReDim .Materials(1 To .MaterialsQty)
+                    
+                    For J = 1 To .MaterialsQty
+                        .Materials(J).ItemNumber = Reader.ReadInt16
+                        .Materials(J).Quantity = Reader.ReadInt16
+                    Next J
+                End If
+            End With
+
+        Next I
+    End If
+    
+    Call frmCraftingStore.Show
+    Call frmCraftingStore.SetStoreMode(False)
+    Call frmCraftingStore.DrawBlacksmithWeapons
+
+End Sub
+
+
+Public Sub WriteWorkerStore_CraftItem(ByVal SelectedItemIndex As Integer)
+    
+    Call Writer.WriteInt8(ClientPacketID.WorkerStore)
+    Call Writer.WriteInt8(eWorkerStoreAction.WorkerStoreCraftItem)
+    
+    Call Writer.WriteInt16(SelectedItemIndex)
+    
+    Call modNetwork.Send(False)
+    
+End Sub
+
+Public Sub WriteWorkerStore_WorkerStoreGetRecipes()
+
+    Call Writer.WriteInt8(ClientPacketID.WorkerStore)
+    Call Writer.WriteInt8(eWorkerStoreAction.WorkerStoreGetRecipes)
+    
+    Call modNetwork.Send(False)
+    
+End Sub
+
 
