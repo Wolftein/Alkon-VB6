@@ -618,6 +618,8 @@ On Error Resume Next
         .NormalCampfireDuration = Val(Leer.GetValue("Misc", "NormalCampfireDuration"))
         .MinStaRecoveryPerc = Val(Leer.GetValue("Misc", "MinStaRecoveryPerc"))
         .MaxStaRecoveryPerc = Val(Leer.GetValue("Misc", "MaxStaRecoveryPerc"))
+        .CraftingStoreMap = Val(Leer.GetValue("Misc", "CraftingStoreMap"))
+        .CraftingStoreOverheadIcon = Val(Leer.GetValue("Misc", "CraftingStoreOverheadIcon"))
     End With
     
     With ConstantesFX
@@ -2666,6 +2668,9 @@ On Error GoTo Errhandler
                 .OffsetModificator = Val(Leer.GetValue("NPC" & NpcNumber, "OffsetModificator"))
                 
                 .MasteryStarter = CBool(Val(Leer.GetValue("NPC" & NpcNumber, "MasteryStarter")))
+                
+                .OverHeadIcon = Val(Leer.GetValue("NPC" & NpcNumber, "OverHeadIcon"))
+                
 
             End With
         End If

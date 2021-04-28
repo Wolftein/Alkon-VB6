@@ -21,6 +21,10 @@ End Type
 Public Type tCraftingRecipes
     ObjIndex As Integer
     CraftItem() As tCraftingItem
+    
+    CraftingProbability As Integer
+    BlacksmithSkillNeeded As Integer
+    CarpenterSkillNeeded As Integer
 End Type
 
 Public Enum eCraftingStation
@@ -66,6 +70,8 @@ On Error GoTo ErrHandler
                 Tmp = GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "CraftItem" & a)
                 .CraftItem(a).ObjIndex = Val(ReadField(1, Tmp, Asc("-")))
                 .CraftItem(a).Amount = Val(ReadField(2, Tmp, Asc("-")))
+                .BlacksmithSkillNeeded = Val(GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "BlacksmithSkillNeeded"))
+                .CarpenterSkillNeeded = Val(GetVar(DatPath & "CraftingRecipes.dat", "Recipe" & I, "CarpenterSkillNeeded"))
             Next a
         End With
     Next I
@@ -626,3 +632,354 @@ On Error GoTo ErrHandler:
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCarpenterStation de modCrafting.bas")
 End Sub
+
+
+Public Sub CloseWorkerStore(ByVal UserIndex)
+On Error GoTo ErrHandler:
+
+    With UserList(UserIndex)
+        Erase .CraftingStore.Items
+        
+        Call WriteConsoleMsg(UserIndex, "Cerraste tu tienda de construcción.", FontTypeNames.FONTTYPE_INFO)
+        
+        If .CraftingStore.CraftedObjectsQty > 0 Then
+            Call WriteConsoleMsg(UserIndex, "Mientras estuvo abierta, construíste " & .CraftingStore.CraftedObjectsQty & " objetos y ganaste " & .CraftingStore.MoneyEarned & " monedas de oro.", FontTypeNames.FONTTYPE_INFO)
+        End If
+        
+        .CraftingStore.ItemsQty = 0
+        .CraftingStore.IsOpen = False
+        .CraftingStore.LastCraftedObjectAt = DateSerial(1900, 1, 1)
+        .CraftingStore.MoneyEarned = 0
+        .CraftingStore.CraftedObjectsQty = 0
+        
+        .OverheadIcon = 0
+        
+
+        
+        ' Send the change
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+    End With
+    
+    
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWorkerStore de modCrafting.bas")
+End Sub
+
+Public Sub CreateWorkerStoreTest(ByVal UserIndex As Integer)
+
+    Dim Items() As tCraftingStoreItem
+    
+    ReDim Items(1 To 2) As tCraftingStoreItem
+    
+    With Items(1)
+        .Recipe = 1
+        .ConstructionPrice = 100
+    End With
+    
+    With Items(2)
+        .Recipe = 2
+        .ConstructionPrice = 200
+    End With
+    
+    Call CreateWorkerStore(UserIndex, Items)
+        
+End Sub
+
+Public Sub CloseWorkerStoreTest(ByVal UserIndex As Integer)
+    Call CloseWorkerStore(UserIndex)
+End Sub
+
+Public Sub CreateWorkerStore(ByVal UserIndex As Integer, ByRef CraftingList() As tCraftingStoreItem)
+
+On Error GoTo ErrHandler:
+
+    With UserList(UserIndex)
+        
+        If .clase <> eClass.Worker Then
+            Call WriteConsoleMsg(UserIndex, "Solo los trabajadores pueden abrir tiendas de construcción.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If .CraftingStore.IsOpen Then
+            Call WriteConsoleMsg(UserIndex, "Tu tienda ya se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+       
+        Dim I As Integer
+        Dim Cancel As Boolean
+        Dim ValidationErrorMessage As String
+        ReDim .CraftingStore.Items(1 To UBound(CraftingList))
+        
+        ' Validate the recipes
+        For I = 1 To UBound(CraftingList)
+        
+            Dim Recipe As Integer
+            Recipe = CraftingList(I).Recipe
+            
+            If Recipe > UBound(CraftingRecipes) Or Recipe < 1 Then
+                ValidationErrorMessage = "Recipe inválido."
+                Exit For
+            End If
+                       
+            If CraftingRecipes(Recipe).BlacksmithSkillNeeded > GetSkills(UserIndex, eSkill.Herreria) Then
+                ValidationErrorMessage = "No tienes los suficientes puntos de herrería."
+                Exit For
+            End If
+            
+            If CraftingRecipes(Recipe).CarpenterSkillNeeded > GetSkills(UserIndex, eSkill.Carpinteria) Then
+                ValidationErrorMessage = "No tienes los suficientes puntos de carpintería."
+                Exit For
+            End If
+            
+            .CraftingStore.Items(I).Recipe = Recipe
+            .CraftingStore.Items(I).RecipeItem = CraftingRecipes(Recipe).ObjIndex
+            .CraftingStore.Items(I).ConstructionPrice = CraftingList(I).ConstructionPrice
+            .CraftingStore.Items(I).MaterialsPrice = CraftingList(I).MaterialsPrice
+            .CraftingStore.ItemsQty = .CraftingStore.ItemsQty + 1
+        Next I
+        
+        If ValidationErrorMessage <> vbNullString Then
+            Call WriteConsoleMsg(UserIndex, ValidationErrorMessage, FontTypeNames.FONTTYPE_INFO)
+            ' Close and reset the crafting store because it's invalid at this point
+            Call CloseWorkerStore(UserIndex)
+            Exit Sub
+        End If
+                
+        ' The store is now open!
+        .CraftingStore.IsOpen = True
+        .CraftingStore.CraftedObjectsQty = 0
+        .CraftingStore.MoneyEarned = 0
+    
+        Call WriteConsoleMsg(UserIndex, "Tu tienda de construcción se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
+        
+        ' Write things related to the character icon
+        .OverheadIcon = Constantes.CraftingStoreOverheadIcon
+        
+        ' Send the change
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateWorkerStore de modCrafting.bas")
+End Sub
+
+Public Sub CraftItemOnDemand(ByVal UserIndex As Integer, ByVal WorkerIndex As Integer, ByVal StoreRecipeIndex As Integer)
+On Error GoTo ErrHandler:
+    
+    Dim SelectedRecipe As Integer
+    Dim CraftingStoreItem As tCraftingStoreItem
+    ' StoreRecipeIndex is the index of the element in WorkerIndex store, not the RecipeNumber
+    
+    WorkerIndex = UserList(UserIndex).flags.TargetUser
+    
+    If WorkerIndex <= 0 Then
+        Exit Sub
+    End If
+    
+    If WorkerIndex = UserIndex Then
+        Call WriteConsoleMsg(UserIndex, "No pudes utilizar tu propia tienda.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+            
+    ' Check if workerindex is online
+    With UserList(WorkerIndex)
+    
+        If .clase <> Worker Then Exit Sub
+    
+        If Not .CraftingStore.IsOpen Then
+            Call WriteConsoleMsg(UserIndex, "El usuario no tiene una tienda abierta.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If .CraftingStore.ItemsQty = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Esta tienda no tiene objetos disponibles para construir.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If StoreRecipeIndex < 1 Or StoreRecipeIndex > .CraftingStore.ItemsQty Then
+            Call WriteConsoleMsg(UserIndex, "El objeto seleccionado para construir es inválido.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        CraftingStoreItem = .CraftingStore.Items(StoreRecipeIndex)
+        
+        ' Check if the worker has the required skills to craft this recipe.
+        If CraftingRecipes(CraftingStoreItem.Recipe).BlacksmithSkillNeeded > GetSkills(WorkerIndex, eSkill.Herreria) Or _
+            CraftingRecipes(CraftingStoreItem.Recipe).CarpenterSkillNeeded > GetSkills(WorkerIndex, eSkill.Carpinteria) Then
+            
+            Call WriteConsoleMsg(UserIndex, "El trabajador no tiene los skills suficientes para construir este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+
+        Dim I As Integer
+        Dim CraftObj As tCraftingItem
+        Dim CraftObjInvIndex() As Byte
+        Dim FullConstructionPrice As Long
+        
+        ReDim CraftObjInvIndex(1 To UBound(CraftingRecipes(CraftingStoreItem.Recipe).CraftItem))
+        
+        
+        FullConstructionPrice = CraftingStoreItem.ConstructionPrice + CraftingStoreItem.MaterialsPrice
+        
+        ' Validate if the user has the required gold
+        If UserList(UserIndex).Stats.GLD < FullConstructionPrice Then
+            Call WriteConsoleMsg(UserIndex, "No tienes oro suficiente para pagar la contrucción de este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        ' Validate if it has all the objects required by the recipe
+        Dim UserIndexMaterials As Integer
+        UserIndexMaterials = IIf(.CraftingStore.StoreType = CustomerMaterials, UserIndex, WorkerIndex)
+        
+        For I = 1 To UBound(CraftingRecipes(CraftingStoreItem.Recipe).CraftItem)
+        
+            CraftObj = CraftingRecipes(CraftingStoreItem.Recipe).CraftItem(I)
+            
+            If Not TieneObjetos(CraftObj.ObjIndex, CraftObj.Amount, UserIndexMaterials) Then
+                Call WriteConsoleMsg(UserIndex, "No hay materiales suficientes para la construcción de este objeto.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+        Next I
+        
+        ' Remove the objects from the inventory
+        For I = 1 To UBound(CraftingRecipes(CraftingStoreItem.Recipe).CraftItem)
+            CraftObj = CraftingRecipes(CraftingStoreItem.Recipe).CraftItem(I)
+            
+            Call QuitarObjetos(CraftObj.ObjIndex, CraftObj.Amount, UserIndexMaterials)
+        Next I
+        
+        ' Create the item and give it to the player
+        Dim CraftedObj As Obj
+        CraftedObj.ObjIndex = CraftingStoreItem.RecipeItem
+        CraftedObj.Amount = 1
+                    
+        ' Substract the money required and give it to the worker
+        UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD - FullConstructionPrice
+        Call WriteUpdateGold(UserIndex)
+        
+        UserList(WorkerIndex).Stats.GLD = UserList(WorkerIndex).Stats.GLD + FullConstructionPrice
+        Call WriteUpdateGold(WorkerIndex)
+        
+        ' Increment historic values for this store instance
+        UserList(WorkerIndex).CraftingStore.MoneyEarned = UserList(WorkerIndex).CraftingStore.MoneyEarned + FullConstructionPrice
+        UserList(WorkerIndex).CraftingStore.CraftedObjectsQty = UserList(WorkerIndex).CraftingStore.CraftedObjectsQty + 1
+        UserList(WorkerIndex).CraftingStore.LastCraftedObjectAt = GetTickCount()
+        
+        Call MeterItemEnInventario(UserIndex, CraftedObj)
+        Call WriteConsoleMsg(UserIndex, "Compraste un objeto en la tienda de construcción de " & UserList(WorkerIndex).Name, FontTypeNames.FONTTYPE_INFO)
+        
+        Call WriteConsoleMsg(WorkerIndex, "Construiste un objeto para " & UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
+    
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CraftItemOnDemand de modCrafting.bas")
+End Sub
+
+Public Function GetCraftableArmors(ByVal UserIndex As Integer, ByRef Armors As tCraftStation) As Boolean
+    Dim ObjsFound As Integer
+    
+End Function
+
+Public Function GetCraftableWeapons(ByVal UserIndex As Integer, ByRef Weapons As tCraftStation) As Integer
+    Dim ObjsFound As Integer
+End Function
+
+Public Function GetCraftableCarpenterItems(ByVal UserIndex As Integer, ByRef CarpenterItems As tCraftStation) As Boolean
+    Dim ObjsFound As Integer
+End Function
+
+Public Function RecalculateCraftableElements(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler:
+
+    Dim ObjsFound As Integer
+    Dim RecipeIndex As Integer
+    Dim CarpentrySkills As Byte
+    Dim BlacksmithSkills As Byte
+    Dim I As Integer
+            
+    CarpentrySkills = GetSkills(UserIndex, eSkill.Carpinteria)
+    BlacksmithSkills = GetSkills(UserIndex, eSkill.Herreria)
+
+    ' Carpenter Items
+    ObjsFound = 0
+    ReDim UserList(UserIndex).CraftableElements.CarpentryItems(1 To UBound(ObjCarpintero))
+    
+    For I = 1 To UBound(ObjCarpintero)
+        RecipeIndex = ObjCarpintero(I).RecipeIndex
+    
+        With CraftingRecipes(RecipeIndex)
+            
+            If .BlacksmithSkillNeeded <= BlacksmithSkills And .CarpenterSkillNeeded <= CarpentrySkills Then
+                ObjsFound = ObjsFound + 1
+            
+                UserList(UserIndex).CraftableElements.CarpentryItems(ObjsFound) = RecipeIndex
+            
+            End If
+        End With
+    Next I
+    
+    If ObjsFound > 0 Then
+        ReDim Preserve UserList(UserIndex).CraftableElements.CarpentryItems(1 To ObjsFound)
+    End If
+    
+    UserList(UserIndex).CraftableElements.CarpentryItemsQty = ObjsFound
+    
+    
+    ' Blacksmith Weapons
+    ObjsFound = 0
+    ReDim UserList(UserIndex).CraftableElements.BlacksmithWeapons(1 To UBound(ArmasHerrero))
+    
+    For I = 1 To UBound(ArmasHerrero)
+        RecipeIndex = ArmasHerrero(I).RecipeIndex
+    
+        With CraftingRecipes(RecipeIndex)
+            
+            If .BlacksmithSkillNeeded <= BlacksmithSkills And .CarpenterSkillNeeded <= CarpentrySkills Then
+                ObjsFound = ObjsFound + 1
+                UserList(UserIndex).CraftableElements.BlacksmithWeapons(ObjsFound) = RecipeIndex
+            End If
+        End With
+    Next I
+    
+    If ObjsFound > 0 Then
+        ReDim Preserve UserList(UserIndex).CraftableElements.BlacksmithWeapons(1 To ObjsFound)
+    End If
+    UserList(UserIndex).CraftableElements.BlacksmithWeaponsQty = ObjsFound
+    
+    
+    
+    ' Blacksmith Armors
+    ObjsFound = 0
+    ReDim UserList(UserIndex).CraftableElements.BlacksmithArmors(1 To UBound(ArmadurasHerrero))
+    For I = 1 To UBound(ArmadurasHerrero)
+        RecipeIndex = ArmadurasHerrero(I).RecipeIndex
+    
+        With CraftingRecipes(RecipeIndex)
+            
+            If .BlacksmithSkillNeeded <= BlacksmithSkills And .CarpenterSkillNeeded <= CarpentrySkills Then
+                ObjsFound = ObjsFound + 1
+                UserList(UserIndex).CraftableElements.BlacksmithArmors(ObjsFound) = RecipeIndex
+            End If
+        
+        End With
+    
+    Next I
+    
+    If ObjsFound > 0 Then
+        ReDim Preserve UserList(UserIndex).CraftableElements.BlacksmithArmors(1 To ObjsFound)
+    End If
+    UserList(UserIndex).CraftableElements.BlacksmithArmorsQty = ObjsFound
+
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecalculateCraftableElements de modCrafting.bas")
+End Function
+
+

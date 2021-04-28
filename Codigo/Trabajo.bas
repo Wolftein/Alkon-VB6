@@ -1146,7 +1146,7 @@ On Error GoTo ErrHandler
             
             ' Solo el admin sabe que se hace visible
             Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
-            .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim, .flags.Navegando, .flags.Muerto = 1))
+                    .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim, .flags.Navegando, .flags.Muerto = 1, .OverheadIcon))
             Call SendData(ToUser, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
             'Le mandamos el mensaje para crear el personaje a los clientes que estén cerca

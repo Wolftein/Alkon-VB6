@@ -859,6 +859,8 @@ With UserList(UserIndex)
     .flags.TargetObj = 0
     .flags.TargetUser = 0
     .Char.FX = 0
+    
+    .OverheadIcon = 0 ' 0 Means NO ICON
         
     'Controlamos no pasar el maximo de usuarios
     If NumUsers >= MaxUsers Then
@@ -1470,7 +1472,7 @@ On Error GoTo ErrHandler
         .Genero = 0
         .Hogar = 0
         .raza = 0
-        
+            
         For LoopC = 1 To 8
             UserList(UserIndex).AccountCharNames(LoopC) = vbNullString
         Next LoopC
@@ -1480,6 +1482,8 @@ On Error GoTo ErrHandler
         
         .PartyIndex = 0
         .PartySolicitud = 0
+        
+        .OverheadIcon = 0
 
         With .Stats
             .Banco = 0
@@ -1740,6 +1744,30 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUserBanco de TCP.bas")
 End Sub
 
+
+Public Sub ResetUserWorkerStore(ByVal UserIndex)
+On Error GoTo ErrHandler
+    
+    With UserList(UserIndex).CraftingStore
+        .IsOpen = False
+        .ItemsQty = 0
+        Erase .Items
+        
+        .LastCraftedObjectAt = DateSerial(1900, 1, 1)
+        
+        .MoneyEarned = 0
+        .CraftedObjectsQty = 0
+    
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUserBanco de TCP.bas")
+End Sub
+
+
+
 Public Sub LimpiarComercioSeguro(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
@@ -1799,6 +1827,7 @@ Call LimpiarInventario(UserIndex)
 Call ResetUserSpells(UserIndex)
 Call ResetUserPets(UserIndex)
 Call ResetUserBanco(UserIndex)
+Call ResetUserWorkerStore(UserIndex)
 Call ResetQuestStats(UserIndex)
 Call ResetMasteries(UserIndex)
 Call LimpiarMensajes(UserIndex)

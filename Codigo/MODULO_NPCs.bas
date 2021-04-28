@@ -944,7 +944,7 @@ On Error GoTo ErrHandler
             End If
             
             Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
-                                      .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), NpcData(Npclist(NpcIndex).Numero).flags.TierraInvalida = 1, Npclist(NpcIndex).Numero)
+                                      .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), NpcData(Npclist(NpcIndex).Numero).flags.TierraInvalida = 1, Npclist(NpcIndex).Numero, .OverHeadIcon)
         End With
     Else
         Call AgregarNpc(NpcIndex)
@@ -973,7 +973,7 @@ On Error GoTo ErrHandler
             .head = head
             .heading = heading
             
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0, CBool(Npclist(NpcIndex).flags.TierraInvalida = 1), False))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0, CBool(Npclist(NpcIndex).flags.TierraInvalida = 1), False, Npclist(NpcIndex).OverHeadIcon))
         End With
     End If
   
@@ -1527,6 +1527,7 @@ On Error GoTo ErrHandler
         .OffsetReducedExp = NpcData(NpcNumber).OffsetReducedExp
         .OffsetModificator = NpcData(NpcNumber).OffsetModificator
         .MasteryStarter = NpcData(NpcNumber).MasteryStarter
+        .OverHeadIcon = NpcData(NpcNumber).OverHeadIcon
     End With
     
     'Update contadores de NPCs

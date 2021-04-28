@@ -229,6 +229,8 @@ Private Enum ServerPacketID
     GuildSendInvitation
     GuildMemberKicked
     
+    WorkerStore
+    
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum
@@ -397,6 +399,8 @@ Private Enum ClientPacketID
     GuildRole
     GuildUpgrade
     GuildBankEnd
+    
+    WorkerStore
     
     'Put new packets before this one. LastClientPacketId should be the last element of the enum
     LastClientPacketId
@@ -979,6 +983,10 @@ On Error Resume Next
         
         Case ClientPacketID.GuildBankEnd
             Call HandleGuildBankEnd(UserIndex)
+            
+        Case ClientPacketID.WorkerStore
+            Call HandleWorkerStore(UserIndex)
+        
         Case Else
 #If EnableSecurity Then
             Call HandleIncomingDataEx(UserIndex)
@@ -2113,6 +2121,11 @@ On Error GoTo ErrHandler
         'If exiting, cancel
         Call CancelExit(UserIndex)
         
+        ' Close the crafting store
+        If .CraftingStore.IsOpen Then
+            Call CloseWorkerStore(UserIndex)
+        End If
+        
         'TODO: Debería decirle por consola que no puede?
         'Esta usando el /HOGAR, no se puede mover
         If .flags.Traveling = 1 Then Exit Sub
@@ -2786,7 +2799,7 @@ On Error GoTo ErrHandler
         X = .ReadInt8()
         Y = .ReadInt8()
 #If EnableSecurity Then
-    Call Security.CheckClick(UserIndex,X,Y,1)
+    Call Security.CheckClick(UserIndex, X, Y, 1)
 #End If
         Call LookatTile(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
     End With
@@ -3146,7 +3159,7 @@ On Error GoTo ErrHandler
         skill = Reader.ReadInt8()
         
 #If EnableSecurity Then
-    Call Security.CheckClick(UserIndex,X,Y,skill)
+    Call Security.CheckClick(UserIndex, X, Y, skill)
 #End If
         If .flags.Muerto = 1 Or .flags.Descansar Or .flags.Meditando _
         Or Not InMapBounds(.Pos.Map, X, Y) Then Exit Sub
@@ -3353,7 +3366,7 @@ On Error GoTo ErrHandler
         End Select
     End With
 
-	Exit Sub
+        Exit Sub
 
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorkLeftClick de Protocol.bas")
@@ -12045,11 +12058,11 @@ On Error GoTo ErrHandler
         If ServerSoloGMs > 0 Then
             Call WriteConsoleMsg(UserIndex, "Servidor habilitado para todos.", FontTypeNames.FONTTYPE_INFO)
             ServerSoloGMs = 0
-            frmMain.chkServerHabilitado.Value = vbUnchecked
+            frmMain.chkServerHabilitado.value = vbUnchecked
         Else
             Call WriteConsoleMsg(UserIndex, "Servidor restringido a administradores.", FontTypeNames.FONTTYPE_INFO)
             ServerSoloGMs = 1
-            frmMain.chkServerHabilitado.Value = vbChecked
+            frmMain.chkServerHabilitado.value = vbChecked
         End If
     End With
   
@@ -13499,7 +13512,8 @@ End Sub
 Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal Weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
-                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0)
+                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0, _
+                                Optional ByVal OverHeadIcon As Integer = 0)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 17/09/14
@@ -13510,7 +13524,7 @@ Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Intege
     Call SendData(ToUser, UserIndex, _
         PrepareMessageCharacterCreate( _
             body, head, heading, CharIndex, X, Y, Weapon, shield, FX, FXLoops, _
-            helmet, Name, NickColor, Privileges, bHostile, bMerchant, isSailing, NpcNumber _
+            helmet, Name, NickColor, Privileges, bHostile, bMerchant, isSailing, NpcNumber, OverHeadIcon _
         ) _
     )
 
@@ -13582,14 +13596,14 @@ End Sub
 
 Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
-                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean)
+                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean, ByVal OverHeadIcon As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CharacterChange" message to the given user's outgoing data buffer
 '***************************************************
 
-    Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(body, head, heading, CharIndex, Weapon, shield, FX, FXLoops, helmet, isSailing, IsDead))
+    Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(body, head, heading, CharIndex, Weapon, shield, FX, FXLoops, helmet, isSailing, IsDead, OverHeadIcon))
 
 End Sub
 
@@ -14686,7 +14700,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As String, ByVal race As eRaza, ByVal Class As eClass, _
-    ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal bank As Long, ByVal reputation As Long, _
+    ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal Bank As Long, ByVal reputation As Long, _
     ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal currentPetitions As String, ByVal RoyalArmy As Boolean, _
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
     ByVal PlayerPoints As Long)
@@ -14707,7 +14721,7 @@ Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As Stri
         
         Call Writer.WriteInt8(level)
         Call Writer.WriteInt32(gold)
-        Call Writer.WriteInt32(bank)
+        Call Writer.WriteInt32(Bank)
         Call Writer.WriteInt32(reputation)
         
         Call Writer.WriteString8(previousPetitions)
@@ -15748,7 +15762,8 @@ End Function
 Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal Weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
-                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0) As String
+                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0, _
+                                Optional ByVal OverHeadIcon As Integer = 0) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 17/09/14
@@ -15777,6 +15792,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteBool(bMerchant)
         Call Writer.WriteBool(isSailing)
         Call Writer.WriteInt16(NpcNumber)
+        Call Writer.WriteInt(OverHeadIcon)
         
   Exit Function
   
@@ -15801,7 +15817,7 @@ End Function
 
 Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
-                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean) As String
+                                ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean, ByVal OverHeadIcon As Integer) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -15822,6 +15838,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt16(FXLoops)
         Call Writer.WriteBool(isSailing)
         Call Writer.WriteBool(IsDead)
+        Call Writer.WriteInt(OverHeadIcon)
 
   Exit Function
   
@@ -16401,7 +16418,7 @@ Public Sub HandleMoveItem(ByVal UserIndex As Integer)
             Case eMoveType.Inventory
                 Call InvUsuario.moveItem(UserIndex, originalSlot, newSlot)
             
-            Case eMoveType.bank
+            Case eMoveType.Bank
                 Call MoveBankItem(UserIndex, originalSlot, newSlot)
         End Select
         
@@ -20121,4 +20138,236 @@ On Error GoTo ErrHandler
     Exit Sub
 ErrHandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del Módulo Protocol")
+End Sub
+
+Public Sub HandleWorkerStore(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+
+    Dim MessageType As Byte
+    
+    MessageType = Reader.ReadInt8()
+    
+    Select Case MessageType
+        Case eWorkerStoreAction.WorkerStoreGetRecipes
+            Call HandleWorkerStore_WorkerStoreGetRecipes(UserIndex)
+        
+        Case eWorkerStoreAction.WorkerStoreCreate
+            Call HandleWorkerStore_Create(UserIndex)
+        
+        Case eWorkerStoreAction.WorkerStoreClose
+            Call HandleWorkerStore_Close(UserIndex)
+            
+        Case eWorkerStoreAction.WorkerStoreCraftItem
+            Call HandleWorkerStore_CraftItem(UserIndex)
+            
+    End Select
+    
+        
+    Exit Sub
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del Módulo Protocol")
+End Sub
+
+Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
+    
+    Dim CraftingItemsQty As Integer
+    Dim CraftingStoreItems() As tCraftingStoreItem
+
+    CraftingItemsQty = Reader.ReadInt16
+    If CraftingItemsQty <= 0 Then Exit Sub
+    
+    ReDim CraftingStoreItems(1 To CraftingItemsQty)
+        
+    Dim I As Integer
+    For I = 1 To CraftingItemsQty
+        CraftingStoreItems(I).Recipe = Reader.ReadInt16
+        CraftingStoreItems(I).ConstructionPrice = Reader.ReadInt32
+        CraftingStoreItems(I).MaterialsPrice = Reader.ReadInt32
+    Next I
+    
+    With UserList(UserIndex)
+        If .clase <> eClass.Worker Then Exit Sub
+   
+        If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
+            Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda en este lugar.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    End With
+        
+    Call modCrafting.CreateWorkerStore(UserIndex, CraftingStoreItems)
+
+End Sub
+
+Public Sub HandleWorkerStore_Close(ByVal UserIndex As Integer)
+    
+    ' Read the list of items
+    Call modCrafting.CloseWorkerStore(UserIndex)
+
+End Sub
+
+Public Sub HandleWorkerStore_CraftItem(ByVal UserIndex As Integer)
+    
+    Call modCrafting.CraftItemOnDemand(UserIndex, UserList(UserIndex).flags.TargetUser, Reader.ReadInt16)
+    
+    
+End Sub
+
+Public Sub WriteWorkerStore_Open(ByVal UserIndex As Integer)
+
+     With UserList(UserIndex)
+        
+        If Not .CraftingStore.IsOpen Then
+            Call WriteConsoleMsg(UserIndex, "Tu tienda ya se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    
+    End With
+End Sub
+
+
+Public Sub WriteWorkerStore_Show(ByVal UserIndex As Integer, ByVal WorkerUserIndex As Integer)
+    
+    With UserList(WorkerUserIndex)
+    
+        If UserIndex = WorkerUserIndex Then Exit Sub
+    
+        Call Writer.WriteInt8(ServerPacketID.WorkerStore)
+        Call Writer.WriteInt8(1)
+        
+        Call Writer.WriteString16(.Name)
+        Call Writer.WriteInt8(.CraftingStore.StoreType)
+        Call Writer.WriteInt16(.CraftingStore.ItemsQty)
+        
+        Dim I As Integer
+        For I = 1 To .CraftingStore.ItemsQty
+            Call Writer.WriteInt16(.CraftingStore.Items(I).RecipeItem)
+            Call Writer.WriteInt16(.CraftingStore.Items(I).Recipe)
+            Call Writer.WriteInt32(.CraftingStore.Items(I).ConstructionPrice)
+            Call Writer.WriteInt32(.CraftingStore.Items(I).MaterialsPrice)
+
+            ' Write the materials required
+            
+            Dim J As Integer
+            Dim RequiredMaterialsQty As Integer
+            Dim RecipeNumber As Integer
+            
+            RecipeNumber = .CraftingStore.Items(I).Recipe
+            RequiredMaterialsQty = UBound(CraftingRecipes(RecipeNumber).CraftItem)
+            
+            Call Writer.WriteInt16(RequiredMaterialsQty)
+            For J = 1 To RequiredMaterialsQty
+                
+                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).ObjIndex)
+                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).Amount)
+                
+            Next J
+
+        Next I
+    End With
+    
+    Call SendData(SendTarget.ToUser, UserIndex, vbNullString)
+    
+End Sub
+
+Public Sub HandleWorkerStore_WorkerStoreGetRecipes(ByVal UserIndex As Integer)
+    
+    With UserList(UserIndex)
+        If .clase <> eClass.Worker Then Exit Sub
+
+        If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
+            Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda en este lugar.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    
+        If .CraftingStore.IsOpen Then Exit Sub
+        
+        If MapInfo(.Pos.Map).Pk = True Then
+            Call WriteConsoleMsg(UserIndex, "No puedes abrir una tienda en zona insegura.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    
+    End With
+
+    Call WriteWorkerStore_WorkerStoreGetRecipes(UserIndex)
+    
+End Sub
+
+
+Public Sub WriteWorkerStore_WorkerStoreGetRecipes(ByVal UserIndex As Integer)
+
+On Error GoTo ErrHandler:
+
+    Dim I As Integer
+    Dim J As Integer
+    Dim RecipeNumber As Integer
+          
+    Call RecalculateCraftableElements(UserIndex)
+    
+    With UserList(UserIndex)
+            
+        Call Writer.WriteInt8(ServerPacketID.WorkerStore)
+        Call Writer.WriteInt8(2)
+    
+        ' Blacksmith Weapons
+        Call Writer.WriteInt16(.CraftableElements.BlacksmithWeaponsQty)
+        
+        If .CraftableElements.BlacksmithWeaponsQty > 0 Then
+            For I = 1 To .CraftableElements.BlacksmithWeaponsQty
+                RecipeNumber = .CraftableElements.BlacksmithWeapons(I)
+                ' Recipe Number
+                Call Writer.WriteInt16(RecipeNumber)
+                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).ObjIndex)
+                Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeNumber).CraftItem))
+                
+                For J = 1 To UBound(CraftingRecipes(RecipeNumber).CraftItem)
+                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).ObjIndex)
+                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).Amount)
+                Next J
+            Next I
+        End If
+
+        ' Blacksmith Armors
+        Call Writer.WriteInt16(.CraftableElements.BlacksmithArmorsQty)
+        
+        If .CraftableElements.BlacksmithArmorsQty > 0 Then
+            For I = 1 To .CraftableElements.BlacksmithArmorsQty
+                RecipeNumber = .CraftableElements.BlacksmithArmors(I)
+                ' Recipe Number
+                Call Writer.WriteInt16(RecipeNumber)
+                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).ObjIndex)
+                Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeNumber).CraftItem))
+                
+                For J = 1 To UBound(CraftingRecipes(RecipeNumber).CraftItem)
+                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).ObjIndex)
+                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).Amount)
+                Next J
+            Next I
+        End If
+    
+        ' Carpenter Items
+        Call Writer.WriteInt16(.CraftableElements.CarpentryItemsQty)
+        
+        If .CraftableElements.CarpentryItemsQty > 0 Then
+            For I = 1 To .CraftableElements.CarpentryItemsQty
+                RecipeNumber = .CraftableElements.CarpentryItems(I)
+                ' Recipe Number
+                Call Writer.WriteInt16(RecipeNumber)
+                Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).ObjIndex)
+                Call Writer.WriteInt16(UBound(CraftingRecipes(RecipeNumber).CraftItem))
+                
+                For J = 1 To UBound(CraftingRecipes(RecipeNumber).CraftItem)
+                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).ObjIndex)
+                    Call Writer.WriteInt16(CraftingRecipes(RecipeNumber).CraftItem(J).Amount)
+                Next J
+            Next I
+        End If
+
+    End With
+
+    Call SendData(SendTarget.ToUser, UserIndex, vbNullString)
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del Módulo Protocol")
 End Sub

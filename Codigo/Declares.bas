@@ -1985,11 +1985,54 @@ Public Type tUserGuild
     GuildMemberIndex As Integer
 End Type
 
+Public Enum eCraftingStoreMaterialProvider
+    StoreOwnerMaterials
+    CustomerMaterials
+End Enum
+
+Public Type tCraftingStoreItem
+    Recipe As Integer
+    RecipeItem As Integer
+    ConstructionPrice As Long
+    MaterialsPrice As Long
+
+    AmountCrafted As Long
+    MoneyEarned As Double
+End Type
+
+Public Type tCraftingStore
+    Items() As tCraftingStoreItem
+    ItemsQty As Integer
+    StoreType As eCraftingStoreMaterialProvider
+    IsOpen As Boolean
+    
+    CraftedObjectsQty As Long
+    MoneyEarned As Double
+    LastCraftedObjectAt As Long
+End Type
+
+Public Type tUserCraftingRecipes
+    Calculated As Boolean
+
+    CarpentryItemsQty As Integer
+    CarpentryItems() As Integer
+    
+    BlacksmithWeaponsQty As Integer
+    BlacksmithWeapons() As Integer
+    
+    BlacksmithArmorsQty As Integer
+    BlacksmithArmors() As Integer
+End Type
+
 'Tipo de los Usuarios
 Public Type User
     Name As String
     secName As String
     ID As Long
+    
+    CraftingStore As tCraftingStore
+    
+    OverHeadIcon As Integer
 
     LastCompletedPacket As Integer
 
@@ -2059,6 +2102,8 @@ Public Type User
     Reputacion As tReputacion
     
     Faccion As tFacciones
+    
+    CraftableElements As tUserCraftingRecipes
     
 #If EnableSecurity Then
     Security As SecurityData
@@ -2328,6 +2373,7 @@ Public Type npc
     OffsetModificator As Single
     
     MasteryStarter As Boolean
+    OverHeadIcon As Integer
     
     InstanceId As Long 'unique identifier for npc
 End Type
@@ -2881,6 +2927,8 @@ Public Type tConstantes
     NormalCampfireDuration As Long
     MinStaRecoveryPerc As Long
     MaxStaRecoveryPerc As Long
+    CraftingStoreMap As Integer
+    CraftingStoreOverheadIcon As Integer
 End Type
 
 Public Constantes As tConstantes
@@ -3343,6 +3391,14 @@ Public Enum eChangeMember
     RoleChange
     GoldGBChange
 End Enum
+
+Public Enum eWorkerStoreAction
+    WorkerStoreGetRecipes
+    WorkerStoreCreate
+    WorkerStoreClose
+    WorkerStoreCraftItem
+End Enum
+
 
 '''' QPT
 

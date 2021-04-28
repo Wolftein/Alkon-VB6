@@ -61,6 +61,17 @@ On Error Resume Next
     '¿Posicion valida?
     If InMapBounds(Map, X, Y) Then
         With UserList(UserIndex)
+            If MapData(Map, X, Y).UserIndex > 0 Then     'Acciones Usuarios
+                tempIndex = MapData(Map, X, Y).UserIndex
+                
+                If tempIndex = 0 Then Exit Sub
+                
+                If UserList(tempIndex).CraftingStore.IsOpen Then
+                    Call WriteWorkerStore_Show(UserIndex, tempIndex)
+                End If
+            
+            End If
+        
             If MapData(Map, X, Y).NpcIndex > 0 Then     'Acciones NPCs
                 tempIndex = MapData(Map, X, Y).NpcIndex
                 

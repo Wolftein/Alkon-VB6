@@ -291,7 +291,7 @@ On Error GoTo ErrHandler
         .CascoAnim = casco
     End With
     With UserList(UserIndex)
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .Char.CharIndex, Arma, Escudo, .Char.FX, .Char.Loops, casco, CBool(.flags.Navegando), .flags.Muerto = 1))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .Char.CharIndex, Arma, Escudo, .Char.FX, .Char.Loops, casco, CBool(.flags.Navegando), .flags.Muerto = 1, .OverHeadIcon))
     End With
   
   Exit Sub
@@ -551,7 +551,7 @@ On Error GoTo ErrHandler
                 Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, _
                                           .Char.CharIndex, X, Y, .Char.WeaponAnim, .Char.ShieldAnim, _
                                           .Char.FX, INFINITE_LOOPS, .Char.CascoAnim, UserName, NickColor, Privileges, _
-                                          False, False, CBool(.flags.Navegando))
+                                          False, False, CBool(.flags.Navegando), OverHeadIcon:=.OverHeadIcon)
             
             Else
                 'Hide the name and clan - set privs as normal user
@@ -1710,6 +1710,10 @@ On Error GoTo ErrorHandler
                 Call EnablePassive(UserIndex, Berserk, False)
                 Call SendBerserkEffect(UserIndex, Berserk, False)
             End If
+        End If
+        
+        If .CraftingStore.IsOpen Then
+            Call modCrafting.CloseWorkerStore(UserIndex)
         End If
         
         If TriggerZonaPelea(UserIndex, UserIndex) <> eTrigger6.TRIGGER6_PERMITE Then
