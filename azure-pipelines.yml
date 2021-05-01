@@ -7,7 +7,7 @@ pr:
   - master
   - development
   
-pool: BR-BUILD
+pool: Default
 
 variables:
 - name: OutputArtifactName
