@@ -103,20 +103,20 @@ On Error GoTo ErrHandler
             With .Spells(SpellIndex)
                 IsImmuneToSpell = False
                 
-                If .index <> 0 Then
+                If .Index <> 0 Then
                     ' Si el hechizo es de un solo uso, o si es de Damage Over Time
                     ' pero no hay que esperar al primer tick, entonces casteamos el hechizo
-                    If Not Hechizos(.index).DamageOverTime.IsDot Or (Hechizos(.index).DamageOverTime.IsDot And Not Hechizos(.index).DamageOverTime.WaitForFirstTick) Then
+                    If Not Hechizos(.Index).DamageOverTime.IsDot Or (Hechizos(.Index).DamageOverTime.IsDot And Not Hechizos(.Index).DamageOverTime.WaitForFirstTick) Then
                         ' Sound & fx
                         Call SendSpellEffects(UserIndex, NpcIndex, .WAV, .FXgrh, .Loops, X, Y)
                     
                         ' Chars effects
                         If UserIndex <> 0 Then
-                            IsImmuneToSpell = modMasteries.IsUserImmuneToSpell(TrapActivedBy, UserIndex, .index, False)
+                            IsImmuneToSpell = modMasteries.IsUserImmuneToSpell(TrapActivedBy, UserIndex, .Index, False)
                             
-                            If Not IsImmuneToSpell Then Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
+                            If Not IsImmuneToSpell Then Call CastSpellUser(UserIndex, .Index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
                         Else
-                            Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
+                            Call CastSpellNpc(NpcIndex, .Index, .Interval, .MaxHit, .MinHit, Died, OriginIndex)
                         End If
                     End If
                     
@@ -135,23 +135,23 @@ On Error GoTo ErrHandler
                     If Not UserList(UserIndex).flags.Muerto And .DamageOverTime.IsDot And Not IsImmuneToSpell Then
                     
                         ' If the tick count or tick interval is 0 or less, exit
-                        If Hechizos(.index).DamageOverTime.TickCount <= 0 Or Hechizos(.index).DamageOverTime.TickInterval <= 0 Then Exit Sub
+                        If Hechizos(.Index).DamageOverTime.TickCount <= 0 Or Hechizos(.Index).DamageOverTime.TickInterval <= 0 Then Exit Sub
                         
                         ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
-                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isUser, UserList(UserIndex).ID, UserList(UserIndex).InstanceId, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
+                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isUser, UserList(UserIndex).ID, UserList(UserIndex).InstanceId, UserList(UserIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .Index)
                     End If
                 Else
                     ' Damage over time Npc
                     If Npclist(NpcIndex).flags.NPCActive And .DamageOverTime.IsDot Then
                     
                         ' If the tick count or tick interval is 0 or less, exit
-                        If Hechizos(.index).DamageOverTime.TickCount <= 0 Or Hechizos(.index).DamageOverTime.TickInterval <= 0 Then Exit Sub
+                        If Hechizos(.Index).DamageOverTime.TickCount <= 0 Or Hechizos(.Index).DamageOverTime.TickInterval <= 0 Then Exit Sub
                         
                         ' marks the npc that it has an active dot to remove it from the stateServer at the time of its death
                         Npclist(NpcIndex).flags.isAffectedByDOT = True
                             
                         ' Send the message to the state server so we can be notified when a damage over time tick ocurred.
-                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId, Npclist(NpcIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .index)
+                        Call SendDamageOverTimeMessage(eTypeTarget.isUser, TrapActivedBy, InstanceId, UserName, eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId, Npclist(NpcIndex).Name, .DamageOverTime.TickCount, .DamageOverTime.TickInterval, .Index)
                     End If
                 End If
                 

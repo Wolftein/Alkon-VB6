@@ -1518,7 +1518,7 @@ On Error GoTo ErrHandler
             Else
                 TempDate = Now - UserList(UserIndex).LogOnTime
             End If
-            ElapsedTime = (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + minute(TempDate) * 60 + second(TempDate)
+            ElapsedTime = (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + minute(TempDate) * 60 + Second(TempDate)
         End If
     
         ' Adds and check quest time
@@ -1657,7 +1657,7 @@ On Error GoTo ErrHandler
             For Counter = 1 To .RequiredNpcs
                 tmpStr = Reader.GetValue(stageTitle, "RequiredNPC" & Counter)
                 
-                .RequiredNpc(Counter).index = Val(ReadField(1, tmpStr, 45))
+                .RequiredNpc(Counter).Index = Val(ReadField(1, tmpStr, 45))
                 .RequiredNpc(Counter).cant = Val(ReadField(2, tmpStr, 45))
                 '.RequiredNpc(Counter).DropQuestObjIndex = Val(ReadField(3, tmpStr, 45))
                 '.RequiredNpc(Counter).DropProbability = Val(ReadField(4, tmpStr, 45))
@@ -1731,7 +1731,7 @@ On Error GoTo ErrHandler
             
             MiNPC = Npclist(NpcIndex)
             
-            StageIndex = QuestList(QuestIndex).Stages(.CurrentStage).index
+            StageIndex = QuestList(QuestIndex).Stages(.CurrentStage).Index
             RequiredNpcs = QuestList(QuestIndex).Stages(.CurrentStage).RequiredNpcs
             
             If RequiredNpcs <> 0 Then
@@ -1739,7 +1739,7 @@ On Error GoTo ErrHandler
                     ' Same npc?
                     
                     Dim RequiredNpc As tQuestNpc
-                    RequiredNpc.NpcIndex = QuestList(QuestIndex).Stages(.CurrentStage).RequiredNpc(Counter).index
+                    RequiredNpc.NpcIndex = QuestList(QuestIndex).Stages(.CurrentStage).RequiredNpc(Counter).Index
                         
                     If RequiredNpc.NpcIndex = MiNPC.Numero Then
                         ' Need to kill?

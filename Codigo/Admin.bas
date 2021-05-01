@@ -130,8 +130,8 @@ On Error Resume Next
             End If
             
             'tildada por sugerencia de yind
-            'If Npclist(i).Contadores.TiempoExistencia > 0 Then
-            '        Call MuereNpc(i, 0)
+            'If Npclist(I).Contadores.TiempoExistencia > 0 Then
+            '        Call MuereNpc(I, 0)
             'End If
        End If
        
@@ -176,8 +176,8 @@ On Error Resume Next
         If MapInfo(J).BackUp = 1 Then k = k + 1
     Next J
     
-    FrmStat.ProgressBar1.min = 0
-    FrmStat.ProgressBar1.max = k
+    FrmStat.ProgressBar1.Min = 0
+    FrmStat.ProgressBar1.Max = k
     FrmStat.ProgressBar1.value = 0
     
     For loopX = 1 To NumMaps

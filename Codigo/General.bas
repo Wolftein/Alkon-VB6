@@ -800,10 +800,10 @@ On Error Resume Next
         .BossDINumDebuff = Val(Leer.GetValue("Bosses", "BossDINumDebuff"))
         ReDim .BossDISpellDebuff(1 To .BossDINumDebuff) As Integer
         
-        Dim BossID As Byte
-        For BossID = 1 To .BossDINumDebuff
-            .BossDISpellDebuff(BossID) = Val(Leer.GetValue("Bosses", "BossDISpellDebuff" & BossID))
-        Next BossID
+        Dim BossId As Byte
+        For BossId = 1 To .BossDINumDebuff
+            .BossDISpellDebuff(BossId) = Val(Leer.GetValue("Bosses", "BossDISpellDebuff" & BossId))
+        Next BossId
         .BossDISpellBola = Val(Leer.GetValue("Bosses", "BossDISpellBola"))
         .BossDACastTorrente = Val(Leer.GetValue("Bosses", "BossDACastTorrente"))
         .BossDACastTentaculo = Val(Leer.GetValue("Bosses", "BossDACastTentaculo"))
@@ -1943,7 +1943,7 @@ Public Sub EfectoPetrificado(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim daño As Integer
+    Dim Damage As Integer
     
     With UserList(UserIndex)
         If .Counters.Petrificado > 0 Then
@@ -1971,17 +1971,17 @@ Public Sub EfectoPutrefaccion(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim daño As Integer
+    Dim Damage As Integer
     
     With UserList(UserIndex)
         If .Counters.Putrefaccion > 0 Then
             .Counters.Putrefaccion = .Counters.Putrefaccion - 1
             
             If .Counters.Putrefaccion Mod 25 = 0 Then
-              daño = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
-              .Stats.MinHp = .Stats.MinHp - daño
+              Damage = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
+              .Stats.MinHp = .Stats.MinHp - Damage
             
-              Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & daño & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
+              Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & Damage & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
                                   eMessageType.Combate)
                                  
               If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
@@ -2364,8 +2364,8 @@ On Error GoTo ErrHandler
                     .MinHp = Val(Leer.GetValue("NPC" & NpcNumber, "MinHP"))
                     .MaxHit = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHIT"))
                     .MinHit = Val(Leer.GetValue("NPC" & NpcNumber, "MinHIT"))
-                    .def = Val(Leer.GetValue("NPC" & NpcNumber, "DEF"))
-                    .defM = Val(Leer.GetValue("NPC" & NpcNumber, "DEFm"))
+                    .Def = Val(Leer.GetValue("NPC" & NpcNumber, "DEF"))
+                    .DefM = Val(Leer.GetValue("NPC" & NpcNumber, "DEFm"))
                     .Alineacion = Val(Leer.GetValue("NPC" & NpcNumber, "Alineacion"))
                 End With
                 

@@ -17,7 +17,7 @@ Attribute VB_Name = "modGuild_DB"
 
 Option Explicit
 
-Public Function CreateGuildFromDB(ByVal GuildName As String, ByVal LeaderId As Long, ByVal alignment As Integer) As Integer
+Public Function CreateGuildFromDB(ByVal GuildName As String, ByVal LeaderId As Long, ByVal Alignment As Integer) As Integer
 On Error GoTo ErrHandler
   
        
@@ -32,7 +32,7 @@ On Error GoTo ErrHandler
     
     Cmd.Parameters.Append Cmd.CreateParameter("GuildName", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, GuildName)
     Cmd.Parameters.Append Cmd.CreateParameter("LeaderId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, LeaderId)
-    Cmd.Parameters.Append Cmd.CreateParameter("Alignment", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, alignment)
+    Cmd.Parameters.Append Cmd.CreateParameter("Alignment", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, Alignment)
     
     
     Set Rs = ExecuteSqlCommand(Cmd)

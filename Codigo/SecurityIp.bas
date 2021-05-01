@@ -154,7 +154,7 @@ ErrHandler:
 End Function
 
 
-Private Sub AddNewIpIntervalo(ByVal IP As Long, ByVal index As Long)
+Private Sub AddNewIpIntervalo(ByVal IP As Long, ByVal Index As Long)
 '*************************************************  *************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -172,8 +172,8 @@ On Error GoTo ErrHandler
     End If
     
     '4) Corro todo el array para arriba
-    Call CopyMemory(IpTables(index + 2), IpTables(index), (MaxValue - index \ 2) * 8)   '*4 (peso del long) * 2(cantidad de elementos por c/u)
-    IpTables(index) = IP
+    Call CopyMemory(IpTables(Index + 2), IpTables(Index), (MaxValue - Index \ 2) * 8)   '*4 (peso del long) * 2(cantidad de elementos por c/u)
+    IpTables(Index) = IP
     
     '3) Subo el indicador de el maximo valor almacenado y listo :)
     MaxValue = MaxValue + 1
@@ -233,19 +233,19 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IPSecuritySuperaLimiteConexiones de SecurityIp.bas")
 End Function
 
-Private Sub AddNewIpLimiteConexiones(ByVal IP As Long, ByVal index As Long)
+Private Sub AddNewIpLimiteConexiones(ByVal IP As Long, ByVal Index As Long)
 '*************************************************  *************
 'Author: (EL OSO)
 'Last Modify Date: 16/2/2006
 '05/21/10 - Pato: Saco el uso de buffer auxiliar
 '*************************************************  *************
     'Debug.Print "agrega conexion a " & ip
-    'Debug.Print "(Declaraciones.MaxUsers - index) = " & (Declaraciones.MaxUsers - Index)
+    'Debug.Print "(Declaraciones.MaxUsers - Index) = " & (Declaraciones.MaxUsers - Index)
     '4) Corro todo el array para arriba
-    Call CopyMemory(MaxConTables(index + 2), MaxConTables(index), (MaxConTablesEntry - index \ 2) * 8)    '*4 (peso del long) * 2(cantidad de elementos por c/u)
+    Call CopyMemory(MaxConTables(Index + 2), MaxConTables(Index), (MaxConTablesEntry - Index \ 2) * 8)    '*4 (peso del long) * 2(cantidad de elementos por c/u)
 On Error GoTo ErrHandler
   
-    MaxConTables(index) = IP
+    MaxConTables(Index) = IP
 
     '3) Subo el indicador de el maximo valor almacenado y listo :)
     MaxConTablesEntry = MaxConTablesEntry + 1
@@ -393,7 +393,7 @@ Dim I As Integer
 
     For I = 0 To MaxConTablesEntry * 2 - 1 Step 2
         'WOLFTEIN
-    'Call LogCriticEvent(GetAscIP(MaxConTables(i)) & " > " & MaxConTables(i + 1))
+    'Call LogCriticEvent(GetAscIP(MaxConTables(I)) & " > " & MaxConTables(I + 1))
     Next I
 
   

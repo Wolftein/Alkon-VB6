@@ -107,15 +107,15 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnClose de cSession.cls")
 End Sub
 
-Public Sub OnServerSend(ByVal Connection As Long, ByVal message As Network.Reader)
+Public Sub OnServerSend(ByVal Connection As Long, ByVal Message As Network.Reader)
 
 End Sub
 
-Public Sub OnServerRecv(ByVal Connection As Long, ByVal message As Network.Reader)
+Public Sub OnServerRecv(ByVal Connection As Long, ByVal Message As Network.Reader)
    
-    Set Reader = message
+    Set Reader = Message
     
-    While (message.GetAvailable() > 0)
+    While (Message.GetAvailable() > 0)
         HandleIncomingData Connection
     Wend
 
@@ -685,7 +685,7 @@ ErrHandler:
 End Sub
 
 
-Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
+Function EstaPCarea(Index As Integer, Index2 As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -695,10 +695,10 @@ On Error GoTo ErrHandler
   
 Dim X As Integer, Y As Integer
 
-For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBorder - 1
-        For X = UserList(index).Pos.X - MinXBorder + 1 To UserList(index).Pos.X + MinXBorder - 1
+For Y = UserList(Index).Pos.Y - MinYBorder + 1 To UserList(Index).Pos.Y + MinYBorder - 1
+        For X = UserList(Index).Pos.X - MinXBorder + 1 To UserList(Index).Pos.X + MinXBorder - 1
 
-            If MapData(UserList(index).Pos.Map, X, Y).UserIndex = Index2 Then
+            If MapData(UserList(Index).Pos.Map, X, Y).UserIndex = Index2 Then
                 EstaPCarea = True
                 Exit Function
             End If
@@ -1393,7 +1393,7 @@ On Error GoTo ErrHandler
             .ELV = 0
             .ELU = 0
             .Exp = 0
-            .def = 0
+            .Def = 0
             '.CriminalesMatados = 0
             .NPCsMuertos = 0
             .UsuariosMatados = 0

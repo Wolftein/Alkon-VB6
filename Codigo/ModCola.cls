@@ -42,7 +42,7 @@ Attribute VB_Exposed = False
 Option Explicit
 '                    Metodos publicos
 '
-' Public sub Push(byval i as variant) mete el elemento i
+' Public sub Push(byval I as variant) mete el elemento I
 ' al final de la cola.
 '
 ' Public Function Pop As Variant: quita de la cola el primer elem
@@ -63,13 +63,13 @@ Private MAXELEM As Integer
 
 Private Cola As Collection
 
-Public Property Let MaxLenght(ByVal max As Integer)
+Public Property Let MaxLenght(ByVal Max As Integer)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 14/11/2010
-'Sets the max queue lenght.
+'Sets the Max queue lenght.
 '***************************************************
-    MAXELEM = max
+    MAXELEM = Max
 End Property
 
 Public Sub Reset()
@@ -109,16 +109,16 @@ Set Cola = New Collection
   
 End Sub
 
-Public Function VerElemento(ByVal index As Integer, Optional ByVal ConvertUpper As Boolean = True) As String
+Public Function VerElemento(ByVal Index As Integer, Optional ByVal ConvertUpper As Boolean = True) As String
 On Error GoTo ErrHandler
   
 On Error Resume Next
-    If IndexValido(index) Then
+    If IndexValido(Index) Then
         'Pablo
         If ConvertUpper Then
-            VerElemento = UCase$(Cola.Item(index))
+            VerElemento = UCase$(Cola.Item(Index))
         Else
-            VerElemento = Cola.Item(index)
+            VerElemento = Cola.Item(Index)
         End If
         
         '/Pablo
@@ -154,7 +154,7 @@ On Error Resume Next
         aux = aux & Detalle
     End If
     
-    ' Validate that not exceed max lenght
+    ' Validate that not exceed Max lenght
     If MAXELEM <> 0 Then
         If Cola.Count = MAXELEM Then
             Call Cola.Remove(FRENTE) ' Quito el primer elemento
@@ -203,7 +203,7 @@ On Error Resume Next
         'Pablo
         V = mid$(Me.VerElemento(I), 10, Len(Me.VerElemento(I)))
         '/Pablo
-        'V = Me.VerElemento(i)
+        'V = Me.VerElemento(I)
         If V = NombreEnMayusculas Then
             Existe = True
             Exit Function
@@ -232,7 +232,7 @@ For I = 1 To Me.Longitud
     'Pablo
     V = mid$(Me.VerElemento(I), 10, Len(Me.VerElemento(I)))
     '/Pablo
-    'V = Me.VerElemento(i)
+    'V = Me.VerElemento(I)
     If V = NombreEnMayusculas Then
         Call Cola.Remove(I)
         Exit Sub

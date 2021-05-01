@@ -76,14 +76,14 @@ Public Function Search_sand() As Byte
 
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     
-    For i = 1 To Maximus
-        If SandsChallenge(i).InUse = 0 Then
-            Search_sand = i
+    For I = 1 To Maximus
+        If SandsChallenge(I).InUse = 0 Then
+            Search_sand = I
             Exit Function
         End If
-    Next i
+    Next I
   
   Exit Function
   
@@ -132,7 +132,7 @@ Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Inte
     
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     
     'team 1
     With UserList(UserIndex)
@@ -153,10 +153,10 @@ On Error GoTo ErrHandler
                 UserList(I).Challenge.TeamSelect = 1
                 
                 'mensaje
-                Call WriteConsoleMsg(i, "[DESAFIOS] El clan está en desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
-                Call WriteUpdateChallengeStat(i)
+                Call WriteConsoleMsg(I, "[DESAFIOS] El clan está en desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
+                Call WriteUpdateChallengeStat(I)
             End If
-        Next i
+        Next I
     End With
     
     'team 2
@@ -178,10 +178,10 @@ On Error GoTo ErrHandler
                 UserList(I).Challenge.TeamSelect = 2
                 
                 'mensaje
-                Call WriteConsoleMsg(i, "[DESAFIOS] El clan aceptó un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
-                Call WriteUpdateChallengeStat(i)
+                Call WriteConsoleMsg(I, "[DESAFIOS] El clan aceptó un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
+                Call WriteUpdateChallengeStat(I)
             End If
-        Next i
+        Next I
     End With
     
     'ocultamos formularios
@@ -239,20 +239,20 @@ On Error GoTo ErrHandler
         Call SendData(SendTarget.ToDiosesYclan, .Guild.IdGuild, "[DESAFIOS] Tu clan ha ganado el desafio.")
                  
         'resetear all users with the same sand
-        Dim i As Long
+        Dim I As Long
         
-        For i = 1 To LastUser
-            If UserList(i).Challenge.InSand = Num_Sand Then
-                UserList(i).Challenge.InSand = 0
-                UserList(i).Challenge.TeamSelect = 0
+        For I = 1 To LastUser
+            If UserList(I).Challenge.InSand = Num_Sand Then
+                UserList(I).Challenge.InSand = 0
+                UserList(I).Challenge.TeamSelect = 0
             End If
-        Next i
+        Next I
         
         'reset values sand
-        For i = 1 To 2
-            SandsChallenge(Num_Sand).DeadPoints(i) = 0
-            SandsChallenge(Num_Sand).IndexClan(i) = 0
-        Next i
+        For I = 1 To 2
+            SandsChallenge(Num_Sand).DeadPoints(I) = 0
+            SandsChallenge(Num_Sand).IndexClan(I) = 0
+        Next I
         
         SandsChallenge(Num_Sand).Elementary = 0
         SandsChallenge(Num_Sand).Invisibility = 0

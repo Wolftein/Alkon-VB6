@@ -1423,8 +1423,8 @@ On Error GoTo ErrHandler
             .MinHp = NpcData(NpcNumber).Stats.MinHp
             .MaxHit = NpcData(NpcNumber).Stats.MaxHit
             .MinHit = NpcData(NpcNumber).Stats.MinHit
-            .def = NpcData(NpcNumber).Stats.def
-            .defM = NpcData(NpcNumber).Stats.defM
+            .Def = NpcData(NpcNumber).Stats.Def
+            .DefM = NpcData(NpcNumber).Stats.DefM
             .Alineacion = NpcData(NpcNumber).Stats.Alineacion
         End With
         

@@ -447,7 +447,7 @@ On Error GoTo ErrHandler
         UserDamage = .Stats.ELV * Classes(.clase).ClassMods.PhysicalDamage
         
         If OneShotKill Then
-            CalculateDamage = Npclist(NpcIndex).Stats.MinHp + Npclist(NpcIndex).Stats.def
+            CalculateDamage = Npclist(NpcIndex).Stats.MinHp + Npclist(NpcIndex).Stats.Def
         Else
             CalculateDamage = ((3 * WeaponDamage + ((MaxWeaponDamage / 5) * MaximoInt(0, .Stats.UserAtributos(eAtributos.Fuerza) - 15))) * ClassModifier + UserDamage) * RangedMod
         End If
@@ -496,7 +496,7 @@ On Error GoTo ErrHandler
     End If
     
     With Npclist(NpcIndex)
-        Danio = max(1, DanioBase - .Stats.def)
+        Danio = Max(1, DanioBase - .Stats.Def)
                 
         Call WriteMultiMessage(UserIndex, eMessages.UserHitNPC, Danio)
         Call CalcularDarExp(UserIndex, NpcIndex, Danio)
@@ -718,7 +718,7 @@ On Error GoTo ErrHandler
         End Select
         
         ' Damage final
-        Damage = max(1, Damage - HeadDefense - BodyDefense - BoatDefense)
+        Damage = Max(1, Damage - HeadDefense - BodyDefense - BoatDefense)
         
         Call WriteMultiMessage(UserIndex, eMessages.NPCHitUser, Lugar, Damage)
         
@@ -1550,7 +1550,7 @@ On Error GoTo ErrHandler
                 
         End Select
         
-        Danio = max(1, Danio + WeaponBoost - HeadDefense - BodyDefense - BoatDefense)
+        Danio = Max(1, Danio + WeaponBoost - HeadDefense - BodyDefense - BoatDefense)
               
         Call WriteMultiMessage(AtacanteIndex, eMessages.UserHittedUser, UserList(VictimaIndex).Char.CharIndex, Lugar, Danio)
         Call WriteMultiMessage(VictimaIndex, eMessages.UserHittedByUser, .Char.CharIndex, Lugar, Danio)
@@ -2837,7 +2837,7 @@ On Error GoTo ErrHandler
         With UserList(VictimUserIndex)
             If head = 0 Then
                 If .Invent.EscudoEqpObjIndex > 0 Then
-                    Damage = max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
+                    Damage = Max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
                 End If
             End If
             .Stats.MinHp = .Stats.MinHp - Damage

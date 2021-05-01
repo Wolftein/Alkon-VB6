@@ -141,13 +141,13 @@ On Error GoTo ErrHandler
   
 
     Dim V As tVertice
-    Dim j As Integer
+    Dim J As Integer
     
     'Look to North
-    j = vfila - 1
-    If Limites(j, vcolu) Then
-        If IsWalkable(MapIndex, j, vcolu, NpcIndex) Then
-            With T(j, vcolu)
+    J = vfila - 1
+    If Limites(J, vcolu) Then
+        If IsWalkable(MapIndex, J, vcolu, NpcIndex) Then
+            With T(J, vcolu)
                 'Nos aseguramos que no hay un camino más corto
                 If .DistV = MAXINT Then
                     'Actualizamos la tabla de calculos intermedios
@@ -156,18 +156,18 @@ On Error GoTo ErrHandler
                     .PrevV.Y = vfila
                     'Mete el vertice en la cola
                     V.X = vcolu
-                    V.Y = j
+                    V.Y = J
                     Call Push(V)
                 End If
             End With
         End If
     End If
     
-    j = vfila + 1
+    J = vfila + 1
     'look to south
-    If Limites(j, vcolu) Then
-        If IsWalkable(MapIndex, j, vcolu, NpcIndex) Then
-            With T(j, vcolu)
+    If Limites(J, vcolu) Then
+        If IsWalkable(MapIndex, J, vcolu, NpcIndex) Then
+            With T(J, vcolu)
                 'Nos aseguramos que no hay un camino más corto
                 If .DistV = MAXINT Then
                     'Actualizamos la tabla de calculos intermedios
@@ -176,18 +176,18 @@ On Error GoTo ErrHandler
                     .PrevV.Y = vfila
                     'Mete el vertice en la cola
                     V.X = vcolu
-                    V.Y = j
+                    V.Y = J
                     Call Push(V)
                 End If
             End With
         End If
     End If
     
-    j = vcolu - 1
+    J = vcolu - 1
     'look to west
-    If Limites(vfila, j) Then
-        If IsWalkable(MapIndex, vfila, j, NpcIndex) Then
-            With T(vfila, j)
+    If Limites(vfila, J) Then
+        If IsWalkable(MapIndex, vfila, J, NpcIndex) Then
+            With T(vfila, J)
                 'Nos aseguramos que no hay un camino más corto
                 If .DistV = MAXINT Then
                     'Actualizamos la tabla de calculos intermedios
@@ -195,7 +195,7 @@ On Error GoTo ErrHandler
                     .PrevV.X = vcolu
                     .PrevV.Y = vfila
                     'Mete el vertice en la cola
-                    V.X = j
+                    V.X = J
                     V.Y = vfila
                     Call Push(V)
                 End If
@@ -203,11 +203,11 @@ On Error GoTo ErrHandler
         End If
     End If
     
-    j = vcolu + 1
+    J = vcolu + 1
     'look to east
-    If Limites(vfila, j) Then
-        If IsWalkable(MapIndex, vfila, j, NpcIndex) Then
-            With T(vfila, j)
+    If Limites(vfila, J) Then
+        If IsWalkable(MapIndex, vfila, J, NpcIndex) Then
+            With T(vfila, J)
                 'Nos aseguramos que no hay un camino más corto
                 If .DistV = MAXINT Then
                     'Actualizamos la tabla de calculos intermedios
@@ -215,7 +215,7 @@ On Error GoTo ErrHandler
                     .PrevV.X = vcolu
                     .PrevV.Y = vfila
                     'Mete el vertice en la cola
-                    V.X = j
+                    V.X = J
                     V.Y = vfila
                     Call Push(V)
                 End If
@@ -290,7 +290,7 @@ On Error GoTo ErrHandler
 
     Dim Pasos As Integer
     Dim miV As tVertice
-    Dim i As Integer
+    Dim I As Integer
     
     With Npclist(NpcIndex)
         Pasos = TmpArray(.PFINFO.Target.Y, .PFINFO.Target.X).DistV
@@ -308,10 +308,10 @@ On Error GoTo ErrHandler
         miV.X = .PFINFO.Target.X
         miV.Y = .PFINFO.Target.Y
         
-        For i = Pasos To 1 Step -1
-            .PFINFO.Path(i) = miV
+        For I = Pasos To 1 Step -1
+            .PFINFO.Path(I) = miV
             miV = TmpArray(miV.Y, miV.X).PrevV
-        Next i
+        Next I
         
         .PFINFO.CurPos = 1
         .PFINFO.NoPath = False
@@ -333,20 +333,20 @@ Private Sub InitializeTable(ByRef T() As tIntermidiateWork, ByRef S As tVertice,
 On Error GoTo ErrHandler
   
 
-Dim j As Integer, k As Integer
+Dim J As Integer, k As Integer
 Const anymap = 1
 
-For j = S.Y - MaxSteps To S.Y + MaxSteps
+For J = S.Y - MaxSteps To S.Y + MaxSteps
     For k = S.X - MaxSteps To S.X + MaxSteps
-        If InMapBounds(anymap, j, k) Then
-            With T(j, k)
+        If InMapBounds(anymap, J, k) Then
+            With T(J, k)
                 .DistV = MAXINT
                 .PrevV.X = 0
                 .PrevV.Y = 0
             End With
         End If
     Next k
-Next j
+Next J
 
 T(S.Y, S.X).DistV = 0
 

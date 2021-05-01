@@ -194,7 +194,7 @@ End Enum
 
 Public Enum eMoveType
     Inventory = 1
-    bank
+    Bank
 End Enum
 
 Public Type tCabecera 'Cabecera de los con
@@ -707,7 +707,7 @@ Public Type Char
 End Type
 
 Private Type tTriggerSpell
-    index As Integer    ' Spell Index
+    Index As Integer    ' Spell Index
     
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
@@ -850,7 +850,7 @@ Public Type ObjData
     MinHam As Integer
     MinSed As Integer
     
-    def As Integer
+    Def As Integer
     MinDef As Integer ' Armaduras
     MaxDef As Integer ' Armaduras
     
@@ -1045,13 +1045,13 @@ End Type
     End Type
     
     Private Type tNPCRequirementInfo
-        index As Integer
+        Index As Integer
         cant As Integer
     End Type
     
     Private Type tStage
         ' Stage info
-        index As Integer
+        Index As Integer
         Name As String
         desc As String
         
@@ -1426,7 +1426,7 @@ Public Type UserStats
     MaxAGU As Integer
     MinAGU As Integer
         
-    def As Integer
+    Def As Integer
     Exp As Double
     ELV As Byte
     ELU As Long
@@ -1912,8 +1912,8 @@ Public Type NPCStats
     MinHp As Long
     MaxHit As Integer
     MinHit As Integer
-    def As Integer
-    defM As Integer
+    Def As Integer
+    DefM As Integer
 End Type
 
 Public Type NpcCounters
@@ -3022,7 +3022,7 @@ Public Type GuildType
     IdGuild As Long
     Name As String
     Description As String
-    alignment As Integer
+    Alignment As Integer
     CreationTime As Date
     Status As Integer
     IdLeader As Long
@@ -3039,7 +3039,7 @@ Public Type GuildType
     
     IsDirty As Boolean ' this field is used for save
 
-    bank() As GuildBankType
+    Bank() As GuildBankType
     Members() As GuildMemberType
     Roles() As GuildRoleType
     Upgrades() As GuildUpgradeType

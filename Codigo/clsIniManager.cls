@@ -226,38 +226,38 @@ Private Sub SortChildNodes(ByRef Node As MainNode, ByVal First As Integer, ByVal
 'Sorts the list of values in a given MainNode using quicksort,
 'this allows the use of Binary Search for faster searches
 '**************************************************************
-    Dim min As Integer      'First item in the list
-    Dim max As Integer      'Last item in the list
+    Dim Min As Integer      'First item in the list
+    Dim Max As Integer      'Last item in the list
     Dim comp As String      'Item used to compare
 On Error GoTo ErrHandler
   
     Dim temp As ChildNode
     
-    min = First
-    max = Last
+    Min = First
+    Max = Last
     
     With Node
-        comp = .values((min + max) \ 2).Key
+        comp = .values((Min + Max) \ 2).Key
     
-        Do While min <= max
-            Do While .values(min).Key < comp And min < Last
-                min = min + 1
+        Do While Min <= Max
+            Do While .values(Min).Key < comp And Min < Last
+                Min = Min + 1
             Loop
-            Do While .values(max).Key > comp And max > First
-                max = max - 1
+            Do While .values(Max).Key > comp And Max > First
+                Max = Max - 1
             Loop
-            If min <= max Then
-                temp = .values(min)
-                .values(min) = .values(max)
-                .values(max) = temp
-                min = min + 1
-                max = max - 1
+            If Min <= Max Then
+                temp = .values(Min)
+                .values(Min) = .values(Max)
+                .values(Max) = temp
+                Min = Min + 1
+                Max = Max - 1
             End If
         Loop
     End With
     
-    If First < max Then SortChildNodes Node, First, max
-    If min < Last Then SortChildNodes Node, min, Last
+    If First < Max Then SortChildNodes Node, First, Max
+    If Min < Last Then SortChildNodes Node, Min, Last
   
   Exit Sub
   
@@ -278,36 +278,36 @@ Private Sub SortMainNodes(ByVal First As Integer, ByVal Last As Integer)
 'Sorts the MainNodes list using quicksort,
 'this allows the use of Binary Search for faster searches
 '**************************************************************
-    Dim min As Integer      'First item in the list
-    Dim max As Integer      'Last item in the list
+    Dim Min As Integer      'First item in the list
+    Dim Max As Integer      'Last item in the list
     Dim comp As String      'Item used to compare
 On Error GoTo ErrHandler
   
     Dim temp As MainNode
     
-    min = First
-    max = Last
+    Min = First
+    Max = Last
     
-    comp = fileData((min + max) \ 2).Name
+    comp = fileData((Min + Max) \ 2).Name
     
-    Do While min <= max
-        Do While fileData(min).Name < comp And min < Last
-            min = min + 1
+    Do While Min <= Max
+        Do While fileData(Min).Name < comp And Min < Last
+            Min = Min + 1
         Loop
-        Do While fileData(max).Name > comp And max > First
-            max = max - 1
+        Do While fileData(Max).Name > comp And Max > First
+            Max = Max - 1
         Loop
-        If min <= max Then
-            temp = fileData(min)
-            fileData(min) = fileData(max)
-            fileData(max) = temp
-            min = min + 1
-            max = max - 1
+        If Min <= Max Then
+            temp = fileData(Min)
+            fileData(Min) = fileData(Max)
+            fileData(Max) = temp
+            Min = Min + 1
+            Max = Max - 1
         End If
     Loop
     
-    If First < max Then SortMainNodes First, max
-    If min < Last Then SortMainNodes min, Last
+    If First < Max Then SortMainNodes First, Max
+    If Min < Last Then SortMainNodes Min, Last
   
   Exit Sub
   
@@ -405,20 +405,20 @@ Private Function FindKey(ByRef Node As MainNode, ByVal Key As String) As Long
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim min As Long
-    Dim max As Long
+    Dim Min As Long
+    Dim Max As Long
     Dim mid As Long
     
-    min = 0
-    max = Node.numValues - 1
+    Min = 0
+    Max = Node.numValues - 1
     
-    Do While min <= max
-        mid = (min + max) \ 2
+    Do While Min <= Max
+        mid = (Min + Max) \ 2
         
         If Node.values(mid).Key < Key Then
-            min = mid + 1
+            Min = mid + 1
         ElseIf Node.values(mid).Key > Key Then
-            max = mid - 1
+            Max = mid - 1
         Else
             'We found it
             FindKey = mid
@@ -428,7 +428,7 @@ On Error GoTo ErrHandler
     
     'Not found, return the negation of the position where it should be
     '(all higher values are to the right of the list and lower values are to the left)
-    FindKey = Not min
+    FindKey = Not Min
   
   Exit Function
   
@@ -451,20 +451,20 @@ Private Function FindMain(ByVal Name As String) As Long
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim min As Long
-    Dim max As Long
+    Dim Min As Long
+    Dim Max As Long
     Dim mid As Long
     
-    min = 0
-    max = MainNodes - 1
+    Min = 0
+    Max = MainNodes - 1
     
-    Do While min <= max
-        mid = (min + max) \ 2
+    Do While Min <= Max
+        mid = (Min + Max) \ 2
         
         If fileData(mid).Name < Name Then
-            min = mid + 1
+            Min = mid + 1
         ElseIf fileData(mid).Name > Name Then
-            max = mid - 1
+            Max = mid - 1
         Else
             'We found it
             FindMain = mid
@@ -474,7 +474,7 @@ On Error GoTo ErrHandler
     
     'Not found, return the negation of the position where it should be
     '(all higher values are to the right of the list and lower values are to the left)
-    FindMain = Not min
+    FindMain = Not Min
   
   Exit Function
   

@@ -108,7 +108,7 @@ On Error GoTo ErrHandler
 
     Dim clase As Integer
     Dim raza As Integer
-    Dim alignment As Integer
+    Dim Alignment As Integer
     
     If UserList(victim).Stats.ELV > 50 Or UserList(killer).Stats.ELV > 50 Then Exit Sub
     
@@ -157,15 +157,15 @@ On Error GoTo ErrHandler
     
     If criminal(killer) Then
         If esCaos(killer) Then
-            alignment = 2
+            Alignment = 2
         Else
-            alignment = 3
+            Alignment = 3
         End If
     Else
         If esArmada(killer) Then
-            alignment = 1
+            Alignment = 1
         Else
-            alignment = 4
+            Alignment = 4
         End If
     End If
     
@@ -173,7 +173,7 @@ On Error GoTo ErrHandler
     
     fragLvlLvlData(clase).matrix(UserList(killer).Stats.ELV, UserList(victim).Stats.ELV) = fragLvlLvlData(clase).matrix(UserList(killer).Stats.ELV, UserList(victim).Stats.ELV) + 1
     
-    fragAlignmentLvlData(UserList(killer).Stats.ELV, alignment) = fragAlignmentLvlData(UserList(killer).Stats.ELV, alignment) + 1
+    fragAlignmentLvlData(UserList(killer).Stats.ELV, Alignment) = fragAlignmentLvlData(UserList(killer).Stats.ELV, Alignment) + 1
   
   Exit Sub
   
@@ -194,8 +194,8 @@ On Error GoTo ErrHandler
     handle = FreeFile()
     
     Dim line As String
-    Dim i As Long
-    Dim j As Long
+    Dim I As Long
+    Dim J As Long
     
     Open ServerConfiguration.ResourcesPaths.Logs & "frags.txt" For Output As handle
     
@@ -206,98 +206,98 @@ On Error GoTo ErrHandler
     Print #handle, "# rows: 50"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 50
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlLvlData(1).matrix(i, j))
-        Next i
+    For J = 1 To 50
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlLvlData(1).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlLvl_Bar"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 50"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 50
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlLvlData(2).matrix(i, j))
-        Next i
+    For J = 1 To 50
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlLvlData(2).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlLvl_Mag"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 50"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 50
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlLvlData(3).matrix(i, j))
-        Next i
+    For J = 1 To 50
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlLvlData(3).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlLvl_Pal"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 50"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 50
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlLvlData(4).matrix(i, j))
-        Next i
+    For J = 1 To 50
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlLvlData(4).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlLvl_Gue"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 50"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 50
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlLvlData(5).matrix(i, j))
-        Next i
+    For J = 1 To 50
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlLvlData(5).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlLvl_Cle"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 50"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 50
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlLvlData(6).matrix(i, j))
-        Next i
+    For J = 1 To 50
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlLvlData(6).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlLvl_Caz"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 50"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 50
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlLvlData(7).matrix(i, j))
-        Next i
+    For J = 1 To 50
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlLvlData(7).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     
     
@@ -310,98 +310,98 @@ On Error GoTo ErrHandler
     Print #handle, "# rows: 5"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 5
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(1).matrix(i, j))
-        Next i
+    For J = 1 To 5
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(1).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlRace_Bar"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 5"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 5
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(2).matrix(i, j))
-        Next i
+    For J = 1 To 5
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(2).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlRace_Mag"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 5"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 5
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(3).matrix(i, j))
-        Next i
+    For J = 1 To 5
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(3).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlRace_Pal"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 5"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 5
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(4).matrix(i, j))
-        Next i
+    For J = 1 To 5
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(4).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlRace_Gue"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 5"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 5
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(5).matrix(i, j))
-        Next i
+    For J = 1 To 5
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(5).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlRace_Cle"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 5"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 5
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(6).matrix(i, j))
-        Next i
+    For J = 1 To 5
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(6).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlRace_Caz"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 5"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 5
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(7).matrix(i, j))
-        Next i
+    For J = 1 To 5
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(7).matrix(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     
     
@@ -415,70 +415,70 @@ On Error GoTo ErrHandler
     Print #handle, "# rows: 7"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 7
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(j).matrix(i, 1))
-        Next i
+    For J = 1 To 7
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(J).matrix(I, 1))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlClass_Dar"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 7"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 7
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(j).matrix(i, 2))
-        Next i
+    For J = 1 To 7
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(J).matrix(I, 2))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlClass_Dwa"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 7"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 7
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(j).matrix(i, 3))
-        Next i
+    For J = 1 To 7
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(J).matrix(I, 3))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlClass_Gno"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 7"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 7
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(j).matrix(i, 4))
-        Next i
+    For J = 1 To 7
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(J).matrix(I, 4))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Print #handle, "# name: fragLvlClass_Hum"
     Print #handle, "# type: matrix"
     Print #handle, "# rows: 7"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 7
-        For i = 1 To 50
-            line = line & " " & CStr(fragLvlRaceData(j).matrix(i, 5))
-        Next i
+    For J = 1 To 7
+        For I = 1 To 50
+            line = line & " " & CStr(fragLvlRaceData(J).matrix(I, 5))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     
     
@@ -490,14 +490,14 @@ On Error GoTo ErrHandler
     Print #handle, "# rows: 4"
     Print #handle, "# columns: 50"
     
-    For j = 1 To 4
-        For i = 1 To 50
-            line = line & " " & CStr(fragAlignmentLvlData(i, j))
-        Next i
+    For J = 1 To 4
+        For I = 1 To 50
+            line = line & " " & CStr(fragAlignmentLvlData(I, J))
+        Next I
         
         Print #handle, line
         line = vbNullString
-    Next j
+    Next J
     
     Close handle
     
@@ -511,15 +511,15 @@ On Error GoTo ErrHandler
     Dim Total As Currency
     
     'Compute total characters
-    For i = 0 To 255
-        Total = Total + keyOcurrencies(i)
-    Next i
+    For I = 0 To 255
+        Total = Total + keyOcurrencies(I)
+    Next I
     
     'Show each character's ocurrencies
     If Total <> 0 Then
-        For i = 0 To 255
-            Print #handle, CStr(i) & "    " & CStr(Round(keyOcurrencies(i) / Total, 8))
-        Next i
+        For I = 0 To 255
+            Print #handle, CStr(I) & "    " & CStr(Round(keyOcurrencies(I) / Total, 8))
+        Next I
     End If
     
     Print #handle, "TOTAL =    " & CStr(Total)
@@ -541,14 +541,14 @@ Public Sub ParseChat(ByRef S As String)
 On Error GoTo ErrHandler
   
 
-    Dim i As Long
+    Dim I As Long
     Dim Key As Integer
     
-    For i = 1 To Len(S)
-        Key = Asc(mid$(S, i, 1))
+    For I = 1 To Len(S)
+        Key = Asc(mid$(S, I, 1))
         
         keyOcurrencies(Key) = keyOcurrencies(Key) + 1
-    Next i
+    Next I
     
     'Add a NULL-terminated to consider that possibility too....
     keyOcurrencies(0) = keyOcurrencies(0) + 1

@@ -262,7 +262,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
 On Error GoTo ErrHandler
   
     Dim I As Integer
-    Dim j As Integer
+    Dim J As Integer
     Dim MemberIndex As Integer
     
     I = 1
@@ -276,14 +276,14 @@ On Error GoTo ErrHandler
         SaleMiembro = True
         Call MandarMensajeAConsola("El líder disuelve la party.", "Servidor")
         
-        For j = Constantes.MaxPartyMembers To 1 Step -1
+        For J = Constantes.MaxPartyMembers To 1 Step -1
             
-            With p_members(j)
+            With p_members(J)
             
                 If .UserIndex > 0 Then
                     
                     ' No envia el mensaje al lider
-                    If j <> 1 Then
+                    If J <> 1 Then
                         Call WriteConsoleMsg(.UserIndex, "Abandonas la party liderada por " & _
                             UserList(p_members(1).UserIndex).Name & ".", FontTypeNames.FONTTYPE_PARTY)
                     End If
@@ -307,7 +307,7 @@ On Error GoTo ErrHandler
                 
             End With
             
-        Next j
+        Next J
     Else
         If I <= Constantes.MaxPartyMembers Then
             
@@ -571,7 +571,7 @@ While I <= Constantes.MaxPartyMembers
         p_members(freeIndex).UserIndex = p_members(I).UserIndex
         p_members(I).UserIndex = 0
         p_members(I).Experiencia = 0
-        'muevo el de la pos i a freeindex
+        'muevo el de la pos I a freeindex
         I = freeIndex
         freeIndex = 0
     End If

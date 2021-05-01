@@ -187,7 +187,7 @@ On Error GoTo ErrHandler
     Dim AccountId As Long
     Dim BovAccIndex As Integer
     Dim query As String
-    Dim rs As Recordset
+    Dim Rs As Recordset
     
     AccountId = UserList(UserIndex).AccountId
     BovAccIndex = NextOpenAccBank(AccountId)
@@ -202,10 +202,10 @@ On Error GoTo ErrHandler
             "FROM ACCOUNT_INFO " & _
             "WHERE ID_ACCOUNT = '" & CStr(AccountId) & "' "
         
-    Set rs = ExecuteSql(query)
-    If Not rs.EOF Then
-        BovedaCuenta(BovAccIndex).Password = CStr(rs.Fields("BANK_PASSWORD"))
-        BovedaCuenta(BovAccIndex).Oro = CLng(rs.Fields("BANK_GOLD"))
+    Set Rs = ExecuteSql(query)
+    If Not Rs.EOF Then
+        BovedaCuenta(BovAccIndex).Password = CStr(Rs.Fields("BANK_PASSWORD"))
+        BovedaCuenta(BovAccIndex).Oro = CLng(Rs.Fields("BANK_GOLD"))
     Else
         Exit Sub
     End If
@@ -215,15 +215,15 @@ On Error GoTo ErrHandler
         "FROM ACCOUNT_BANK " & _
         "WHERE ID_ACCOUNT = '" & CStr(AccountId) & "' "
     
-    Set rs = ExecuteSql(query)
+    Set Rs = ExecuteSql(query)
     
     With BovedaCuenta(BovAccIndex)
-        Do While Not rs.EOF
-            Slot = CByte(rs.Fields("SLOT"))
-            .Object(Slot).ObjIndex = CInt(rs.Fields("OBJ_INDEX"))
-            .Object(Slot).Amount = CInt(rs.Fields("AMOUNT"))
+        Do While Not Rs.EOF
+            Slot = CByte(Rs.Fields("SLOT"))
+            .Object(Slot).ObjIndex = CInt(Rs.Fields("OBJ_INDEX"))
+            .Object(Slot).Amount = CInt(Rs.Fields("AMOUNT"))
             
-            rs.MoveNext
+            Rs.MoveNext
         Loop
     End With
     

@@ -2079,12 +2079,12 @@ With ObjData(ObjIndex).SurpriseDrops
         Obj.Amount = .Drop(Num).Amount
     End If
     
-    'Do While (i < .NroItems)
-    '    i = i + 1
+    'Do While (I < .NroItems)
+    '    I = I + 1
     '
-    '    If num <= .Drop(i).prob Then
-    '        Obj.ObjIndex = .Drop(i).ObjIndex
-    '        Obj.Amount = .Drop(i).Amount
+    '    If num <= .Drop(I).prob Then
+    '        Obj.ObjIndex = .Drop(I).ObjIndex
+    '        Obj.Amount = .Drop(I).Amount
     '        Exit Do
     '    End If
     'Loop
@@ -2125,7 +2125,7 @@ ErrHandler:
     Call LogError("Error en TirarTodo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
-Public Function ItemSeCae(ByVal index As Integer) As Boolean
+Public Function ItemSeCae(ByVal Index As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -2134,7 +2134,7 @@ Public Function ItemSeCae(ByVal index As Integer) As Boolean
 On Error GoTo ErrHandler
   
 
-    With ObjData(index)
+    With ObjData(Index)
         ItemSeCae = (.Real <> 1 Or .NoSeCae = 0) And _
                     (.Caos <> 1 Or .NoSeCae = 0) And _
                     .OBJType <> eOBJType.otLlaves And _

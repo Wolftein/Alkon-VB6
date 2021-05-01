@@ -718,11 +718,11 @@ On Error GoTo ErrHandler
                 '    GI = .IdGuild
                 '    If GI > 0 Then
                 '
-                '        Dim alignment As String
-                '        alignment = GuildAlignmentString(GI)
+                '        Dim Alignment As String
+                '        Alignment = GuildAlignmentString(GI)
                 '
-                '        If alignment = "Del Mal" Or alignment = "Real" Then
-                '            'We get here, so guild has factionary alignment, we have to expulse the user
+                '        If Alignment = "Del Mal" Or Alignment = "Real" Then
+                '            'We get here, so guild has factionary Alignment, we have to expulse the user
                 '            Call modGuilds.ExpellGuildMember(-1, .Name)
                 '            Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
                 '            Call WriteConsoleMsg(UserIndex, "¡Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearás! Por esta razón, hasta tanto no te enlistes en la facción bajo la cual tu clan está alineado, estarás excluído del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)

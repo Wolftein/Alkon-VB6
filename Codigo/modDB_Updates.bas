@@ -217,12 +217,12 @@ On Error GoTo ErrHandler
         "FROM CODES " & _
         "WHERE DESCRIP = 'UPDATE_CODE' "
     
-    Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
     
-    NextUpdateCode = CInt(rs.Fields("CODE"))
+    NextUpdateCode = CInt(Rs.Fields("CODE"))
     
-    Set rs = Nothing
+    Set Rs = Nothing
     
     Exit Function
 ErrHandler:
@@ -693,7 +693,7 @@ Public Sub RunStartupSQL()
 '***************************************************
     On Error GoTo ErrHandler
     
-    Dim nLocalVersion As Integer
+    Dim CharName As Integer
     Dim nRemoteVersion As Integer  ' Database version.
     Dim sBuffer As String
     Dim rsQuery As Recordset
@@ -714,7 +714,7 @@ Public Sub RunStartupSQL()
     Close #1
     
     ' Remove unnecessary spaces before converting.
-    nLocalVersion = CInt(Trim$(sBuffer))
+    CharName = CInt(Trim$(sBuffer))
     
     ' Get remote version.
     Set rsQuery = ExecuteSql("SELECT CODE FROM CODES WHERE DESCRIP='last_version'")
@@ -726,8 +726,8 @@ Public Sub RunStartupSQL()
     End If
     Set rsQuery = Nothing
     
-    If nLocalVersion > nRemoteVersion Then
-        For I = nRemoteVersion + 1 To nLocalVersion
+    If CharName > nRemoteVersion Then
+        For I = nRemoteVersion + 1 To CharName
             ' Struct.
             sFileName = sStructPath & I & ".sql"
             If FileExist(sFileName, vbArchive) Then
@@ -744,8 +744,8 @@ Public Sub RunStartupSQL()
             Call ExecuteSql( _
                 IIf( _
                     bInsert, _
-                    "INSERT INTO CODES VALUES ('last_version', " & CStr(nLocalVersion) & ")", _
-                    "UPDATE CODES SET CODE=" & CStr(nLocalVersion) & " WHERE DESCRIP='last_version'" _
+                    "INSERT INTO CODES VALUES ('last_version', " & CStr(CharName) & ")", _
+                    "UPDATE CODES SET CODE=" & CStr(CharName) & " WHERE DESCRIP='last_version'" _
                 ) _
             )
         Next I

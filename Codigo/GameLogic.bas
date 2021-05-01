@@ -1203,7 +1203,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalPosNPC de GameLogic.bas")
 End Function
 
-Sub SendHelp(ByVal index As Integer)
+Sub SendHelp(ByVal Index As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1218,7 +1218,7 @@ Dim LoopC As Integer
 NumHelpLines = Val(GetVar(DatPath & "Help.dat", "INIT", "NumLines"))
 
 For LoopC = 1 To NumHelpLines
-    Call WriteConsoleMsg(index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(Index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)
 Next LoopC
 
   
@@ -1857,7 +1857,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FindDirection de GameLogic.bas")
 End Function
 
-Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean) As Boolean
+Public Function ItemNoEsDeMapa(ByVal Index As Integer, ByVal bIsExit As Boolean) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1866,7 +1866,7 @@ Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean)
 On Error GoTo ErrHandler
   
 
-    With ObjData(index)
+    With ObjData(Index)
         ItemNoEsDeMapa = .OBJType <> eOBJType.otPuertas And _
                     .OBJType <> eOBJType.otForos And _
                     .OBJType <> eOBJType.otCarteles And _
@@ -1883,7 +1883,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ItemNoEsDeMapa de GameLogic.bas")
 End Function
 
-Public Function MostrarCantidad(ByVal index As Integer) As Boolean
+Public Function MostrarCantidad(ByVal Index As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1892,7 +1892,7 @@ Public Function MostrarCantidad(ByVal index As Integer) As Boolean
 On Error GoTo ErrHandler
   
 
-    With ObjData(index)
+    With ObjData(Index)
         MostrarCantidad = .OBJType <> eOBJType.otPuertas And _
                     .OBJType <> eOBJType.otForos And _
                     .OBJType <> eOBJType.otCarteles And _

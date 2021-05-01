@@ -97,7 +97,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomString de modSession.bas")
 End Function
 
-Public Function GetNewSession(ByVal UserIndex As Integer, ByRef ClientTempCode As String, ByRef accountName As String) As Integer
+Public Function GetNewSession(ByVal UserIndex As Integer, ByRef ClientTempCode As String, ByRef AccountName As String) As Integer
 On Error GoTo ErrHandler
 
     Dim SessionPreviousID As Integer
@@ -115,7 +115,7 @@ On Error GoTo ErrHandler
                 .ClientIP = UserList(UserIndex).IP
                 .ClientTempCode = ClientTempCode
                 .ServerTempCode = RandomString(ServerConfiguration.Session.TokenSize)
-                .sAccountName = accountName
+                .sAccountName = AccountName
                 .TokenGeneratedAtTick = GetTickCount()
                 
                 SessionPreviousID = I
@@ -203,11 +203,11 @@ ErrHandler:
     Call LogError("Error al limpiar el slot de sesión: " & SessionIndex)
 End Function
 
-Public Sub SetAccountDataToSession(ByVal SessionIndex As Integer, ByVal accountId As Integer, ByRef accountName As String)
+Public Sub SetAccountDataToSession(ByVal SessionIndex As Integer, ByVal accountId As Integer, ByRef AccountName As String)
     
     With aActiveSessions(SessionIndex)
-        .nAccountID = accountId
-        .sAccountName = accountName
+        .nAccountID = AccountName
+        .sAccountName = AccountName
     End With
     
 End Sub

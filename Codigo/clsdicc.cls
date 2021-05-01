@@ -103,17 +103,17 @@ End Sub
 Public Function At(ByVal key As String) As Integer
 On Error GoTo ErrHandler
   
-Dim i As Integer
+Dim I As Integer
 
     key = UCase$(key)
 
     At = Null
-    For i = 1 To NumKeys
-        If key = p_elementos(i).key Then
-            At = p_elementos(i).Counter
+    For I = 1 To NumKeys
+        If key = p_elementos(I).key Then
+            At = p_elementos(I).Counter
             Exit Function
         End If
-    Next i
+    Next I
 
   
   Exit Function
@@ -122,10 +122,10 @@ ErrHandler:
   Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function At de clsdicc.cls")
 End Function
 
-Public Function AtIndex(ByVal i As Integer) As String
+Public Function AtIndex(ByVal I As Integer) As String
 On Error GoTo ErrHandler
   
-    AtIndex = p_elementos(i).key
+    AtIndex = p_elementos(I).key
   
   Exit Function
   
@@ -176,12 +176,12 @@ End Function
 Public Sub DumpAll()
 On Error GoTo ErrHandler
   
-Dim i As Integer
+Dim I As Integer
 
-For i = 1 To MAX_ELEM
-    p_elementos(i).key = vbNullString
-    p_elementos(i).Counter = Null
-Next i
+For I = 1 To MAX_ELEM
+    p_elementos(I).key = vbNullString
+    p_elementos(I).Counter = Null
+Next I
 NumKeys = 0
 
   

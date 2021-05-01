@@ -138,8 +138,8 @@ On Error GoTo ErrHandler
     selectedGuild = lstGuilds.ItemData(lstGuilds.ListIndex)
     
     If selectedGuild > 0 And cboAlign.ListIndex > 0 Then
-        ' Assign the new alignment to the guild
-        'modGuilds.Guilds(selectedGuild).alignment = cboAlign.ListIndex
+        ' Assign the new Alignment to the guild
+        'modGuilds.Guilds(selectedGuild).Alignment = cboAlign.ListIndex
     Else
         lblError.Caption = "Seleccion inválida"
     End If
@@ -208,7 +208,7 @@ On Error GoTo Err:
     '       Call lstMembers.AddItem(guildMembers(I))
     '    Next I
         
-    '    cboAlign.ListIndex = modGuilds.Guilds(selectedGuildIndex).alignment
+    '    cboAlign.ListIndex = modGuilds.Guilds(selectedGuildIndex).Alignment
     '    frmActions.Visible = True
     'Else
     '    frmActions.Visible = False

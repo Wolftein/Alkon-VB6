@@ -137,7 +137,7 @@ End Sub
 
 
 Public Sub Inicializar(ByVal GuildName As String, ByVal GuildNumber As Integer, ByVal Alineacion As ALINEACION_GUILD, ByVal SecGuildName As String)
-Dim i As Integer
+Dim I As Integer
 On Error GoTo ErrHandler
   
 
@@ -161,19 +161,19 @@ On Error GoTo ErrHandler
     p_IteradorOnlineGMs = 0
     p_IteradorRelaciones = 0
     ReDim Preserve p_Relaciones(1 To CANTIDADDECLANES) As RELACIONES_GUILD
-    For i = 1 To CANTIDADDECLANES
-        p_Relaciones(i) = String2Relacion(GetVar(RELACIONESFILE, "RELACIONES", CStr(i)))
-    Next i
-    For i = 1 To CANTIDADDECLANES
-        If Trim$(GetVar(PROPUESTASFILE, CStr(i), "Pendiente")) = "1" Then
-            Select Case String2Relacion(Trim$(GetVar(PROPUESTASFILE, CStr(i), "Tipo")))
+    For I = 1 To CANTIDADDECLANES
+        p_Relaciones(I) = String2Relacion(GetVar(RELACIONESFILE, "RELACIONES", CStr(I)))
+    Next I
+    For I = 1 To CANTIDADDECLANES
+        If Trim$(GetVar(PROPUESTASFILE, CStr(I), "Pendiente")) = "1" Then
+            Select Case String2Relacion(Trim$(GetVar(PROPUESTASFILE, CStr(I), "Tipo")))
                 Case RELACIONES_GUILD.ALIADOS
-                    p_PropuestasDeAlianza.Add i
+                    p_PropuestasDeAlianza.Add I
                 Case RELACIONES_GUILD.PAZ
-                    p_PropuestasDePaz.Add i
+                    p_PropuestasDePaz.Add I
             End Select
         End If
-    Next i
+    Next I
   
   Exit Sub
   
@@ -241,11 +241,11 @@ Public Property Get Fundador() As String
 End Property
 
 'Public Property Get JugadoresOnline() As String
-'Dim i As Integer
+'Dim I As Integer
 '    'leve violacion de capas x aqui, je
-'    For i = 1 To p_OnlineMembers.Count
-'        JugadoresOnline = UserList(p_OnlineMembers.Item(i)).Name & "," & JugadoresOnline
-'    Next i
+'    For I = 1 To p_OnlineMembers.Count
+'        JugadoresOnline = UserList(p_OnlineMembers.Item(I)).Name & "," & JugadoresOnline
+'    Next I
 'End Property
 
 Public Property Get CantidadDeMiembros() As Integer
@@ -281,15 +281,15 @@ On Error GoTo ErrHandler
   
     Dim OldQ    As Integer
     Dim list() As String
-    Dim i As Long
+    Dim I As Long
     
     OldQ = Me.CantidadDeMiembros
     
     ReDim list(OldQ - 1) As String
     
-    For i = 1 To OldQ
-        list(i - 1) = UCase$(GetVar(MEMBERSFILE, "Members", "Member" & i))
-    Next i
+    For I = 1 To OldQ
+        list(I - 1) = UCase$(GetVar(MEMBERSFILE, "Members", "Member" & I))
+    Next I
     
     GetMemberList = list
   
@@ -330,10 +330,10 @@ Public Sub DesConectarMiembro(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
   
-Dim i   As Integer
-    For i = 1 To p_OnlineMembers.Count
-        If p_OnlineMembers.Item(i) = UserIndex Then
-            p_OnlineMembers.Remove i
+Dim I   As Integer
+    For I = 1 To p_OnlineMembers.Count
+        If p_OnlineMembers.Item(I) = UserIndex Then
+            p_OnlineMembers.Remove I
             
             With UserList(UserIndex)
                  ' No avisa cuando se desconecta un dios
@@ -344,7 +344,7 @@ Dim i   As Integer
 
             Exit Sub
         End If
-    Next i
+    Next I
     
 
   
@@ -394,25 +394,25 @@ On Error GoTo ErrHandler
   
 Dim OldQ        As Integer
 Dim Temps       As String
-Dim i           As Integer
+Dim I           As Integer
 Dim EsMiembro   As Boolean
 Dim MiembroDe   As String
 
     If LenB(dir$(CharPath & Nombre & ".chr")) <> 0 Then
         OldQ = CInt(GetVar(MEMBERSFILE, "INIT", "NroMembers"))
-        i = 1
+        I = 1
         Nombre = UCase$(Nombre)
-        While i <= OldQ And UCase$(Trim$(GetVar(MEMBERSFILE, "Members", "Member" & i))) <> Nombre
-            i = i + 1
+        While I <= OldQ And UCase$(Trim$(GetVar(MEMBERSFILE, "Members", "Member" & I))) <> Nombre
+            I = I + 1
         Wend
-        EsMiembro = i <= OldQ
+        EsMiembro = I <= OldQ
         
         If EsMiembro Then
             Call WriteVar(CharPath & Nombre & ".chr", "GUILD", "GuildIndex", vbNullString)
-            While i < OldQ
-                Temps = GetVar(MEMBERSFILE, "Members", "Member" & i + 1)
-                Call WriteVar(MEMBERSFILE, "Members", "Member" & i, Temps)
-                i = i + 1
+            While I < OldQ
+                Temps = GetVar(MEMBERSFILE, "Members", "Member" & I + 1)
+                Call WriteVar(MEMBERSFILE, "Members", "Member" & I, Temps)
+                I = I + 1
             Wend
             Call WriteVar(MEMBERSFILE, "Members", "Member" & OldQ, vbNullString)
             'seteo la cantidad de miembros nueva
@@ -446,7 +446,7 @@ On Error GoTo ErrHandler
   
     Dim OldQ    As Integer
     Dim list() As String
-    Dim i As Long
+    Dim I As Long
     
     OldQ = Me.CantidadAspirantes()
     
@@ -456,9 +456,9 @@ On Error GoTo ErrHandler
         ReDim list(0) As String
     End If
     
-    For i = 1 To OldQ
-        list(i - 1) = GetVar(SOLICITUDESFILE, "SOLICITUD" & i, "Nombre")
-    Next i
+    For I = 1 To OldQ
+        list(I - 1) = GetVar(SOLICITUDESFILE, "SOLICITUD" & I, "Nombre")
+    Next I
     
     GetAspirantes = list
   
@@ -501,16 +501,16 @@ End Function
 Public Function NumeroDeAspirante(ByRef Nombre As String) As Integer
 On Error GoTo ErrHandler
   
-Dim i       As Integer
+Dim I       As Integer
     
     NumeroDeAspirante = 0
     
-    For i = 1 To MAXASPIRANTES
-        If UCase$(Trim$(GetVar(SOLICITUDESFILE, "SOLICITUD" & i, "Nombre"))) = UCase$(Nombre) Then
-            NumeroDeAspirante = i
+    For I = 1 To MAXASPIRANTES
+        If UCase$(Trim$(GetVar(SOLICITUDESFILE, "SOLICITUD" & I, "Nombre"))) = UCase$(Nombre) Then
+            NumeroDeAspirante = I
             Exit Function
         End If
-    Next i
+    Next I
   
   Exit Function
   
@@ -521,7 +521,7 @@ End Function
 Public Sub NuevoAspirante(ByRef Nombre As String, ByRef Peticion As String)
 On Error GoTo ErrHandler
   
-Dim i       As Integer
+Dim I       As Integer
 Dim OldQ    As String
 Dim OldQI   As Integer
 
@@ -531,15 +531,15 @@ Dim OldQI   As Integer
     Else
         OldQI = 0
     End If
-    For i = 1 To MAXASPIRANTES
-        If GetVar(SOLICITUDESFILE, "SOLICITUD" & i, "Nombre") = vbNullString Then
-            Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & i, "Nombre", Nombre)
-            Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & i, "Detalle", IIf(Trim$(Peticion) = vbNullString, "Peticion vacia", Peticion))
+    For I = 1 To MAXASPIRANTES
+        If GetVar(SOLICITUDESFILE, "SOLICITUD" & I, "Nombre") = vbNullString Then
+            Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & I, "Nombre", Nombre)
+            Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & I, "Detalle", IIf(Trim$(Peticion) = vbNullString, "Peticion vacia", Peticion))
             Call WriteVar(SOLICITUDESFILE, "INIT", "CantSolicitudes", OldQI + 1)
             Call WriteVar(CharPath & Nombre & ".chr", "GUILD", "ASPIRANTEA", p_GuildNumber)
             Exit Sub
         End If
-    Next i
+    Next I
   
   Exit Sub
   
@@ -553,7 +553,7 @@ On Error GoTo ErrHandler
 Dim OldQ    As String
 Dim OldQI   As String
 Dim Pedidos As String
-Dim i       As Integer
+Dim I       As Integer
 
     OldQ = GetVar(SOLICITUDESFILE, "INIT", "CantSolicitudes")
     If IsNumeric(OldQ) Then
@@ -574,10 +574,10 @@ Dim i       As Integer
     End If
     
     Call WriteVar(SOLICITUDESFILE, "INIT", "CantSolicitudes", OldQI - 1)
-    For i = NroAspirante To modGuilds.MAXASPIRANTES - 1
-        Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & i, "Nombre", GetVar(SOLICITUDESFILE, "SOLICITUD" & (i + 1), "Nombre"))
-        Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & i, "Detalle", GetVar(SOLICITUDESFILE, "SOLICITUD" & (i + 1), "Detalle"))
-    Next i
+    For I = NroAspirante To modGuilds.MAXASPIRANTES - 1
+        Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & I, "Nombre", GetVar(SOLICITUDESFILE, "SOLICITUD" & (I + 1), "Nombre"))
+        Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & I, "Detalle", GetVar(SOLICITUDESFILE, "SOLICITUD" & (I + 1), "Detalle"))
+    Next I
     
     Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & modGuilds.MAXASPIRANTES, "Nombre", vbNullString)
     Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & modGuilds.MAXASPIRANTES, "Detalle", vbNullString)
@@ -781,7 +781,7 @@ End Function
 
 Private Function ContarVotos(ByRef CantGanadores As Integer) As String
 Dim q           As Integer
-Dim i           As Integer
+Dim I           As Integer
 Dim Temps       As String
 Dim tempV       As String
 Dim d           As diccionario
@@ -795,9 +795,9 @@ On Error GoTo errh
         'el diccionario tiene clave el elegido y valor la #votos
         Set d = New diccionario
         
-        For i = 1 To q
+        For I = 1 To q
             'miembro del clan
-            Temps = GetVar(MEMBERSFILE, "MEMBERS", "Member" & i)
+            Temps = GetVar(MEMBERSFILE, "MEMBERS", "Member" & I)
             
             'a quienvoto
             tempV = GetVar(VOTACIONESFILE, "VOTOS", Temps)
@@ -810,7 +810,7 @@ On Error GoTo errh
                     Call d.AtPut(tempV, 1)
                 End If
             End If
-        Next i
+        Next I
     
         'quien quedo con mas votos, y cuantos tuvieron esos votos?
         ContarVotos = d.MayorValor(CantGanadores)
@@ -833,7 +833,7 @@ Dim Temps           As String
 Dim Ganador         As String
 Dim CantGanadores   As Integer
 Dim list()          As String
-Dim i               As Long
+Dim I               As Long
 
     RevisarElecciones = False
     Temps = Trim$(GetVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "EleccionesFinalizan"))
@@ -851,11 +851,11 @@ Dim i               As Long
             ElseIf CantGanadores = 1 Then
                 list = Me.GetMemberList()
                 
-                For i = 0 To UBound(list())
-                    If Ganador = list(i) Then Exit For
-                Next i
+                For I = 0 To UBound(list())
+                    If Ganador = list(I) Then Exit For
+                Next I
                 
-                If i <= UBound(list()) Then
+                If I <= UBound(list()) Then
                     Call SetGuildNews("*" & Ganador & " ganó la elección del clan*")
                     Call Me.SetLeader(Ganador)
                     RevisarElecciones = True
@@ -899,17 +899,17 @@ Public Property Get CantidadPropuestas(ByVal Tipo As RELACIONES_GUILD) As Intege
 End Property
 
 Public Property Get CantidadEnemys() As Integer
-Dim i As Integer
-    For i = 1 To CANTIDADDECLANES
-        CantidadEnemys = CantidadEnemys + IIf(p_Relaciones(i) = GUERRA, 1, 0)
-    Next i
+Dim I As Integer
+    For I = 1 To CANTIDADDECLANES
+        CantidadEnemys = CantidadEnemys + IIf(p_Relaciones(I) = GUERRA, 1, 0)
+    Next I
 End Property
 
 Public Property Get CantidadAllies() As Integer
-Dim i As Integer
-    For i = 1 To CANTIDADDECLANES
-        CantidadAllies = CantidadAllies + IIf(p_Relaciones(i) = ALIADOS, 1, 0)
-    Next i
+Dim I As Integer
+    For I = 1 To CANTIDADDECLANES
+        CantidadAllies = CantidadAllies + IIf(p_Relaciones(I) = ALIADOS, 1, 0)
+    Next I
 End Property
 
 On Error GoTo ErrHandler
@@ -952,18 +952,18 @@ End Sub
 Public Sub AnularPropuestas(ByVal OtroGuild As Integer)
 On Error GoTo ErrHandler
   
-Dim i As Integer
+Dim I As Integer
 
     Call WriteVar(PROPUESTASFILE, CStr(OtroGuild), "Detalle", vbNullString)
     Call WriteVar(PROPUESTASFILE, CStr(OtroGuild), "Pendiente", "0")
-    For i = 1 To p_PropuestasDePaz.Count
-        If p_PropuestasDePaz.Item(i) = OtroGuild Then p_PropuestasDePaz.Remove (i)
+    For I = 1 To p_PropuestasDePaz.Count
+        If p_PropuestasDePaz.Item(I) = OtroGuild Then p_PropuestasDePaz.Remove (I)
         Exit Sub
-    Next i
-    For i = 1 To p_PropuestasDeAlianza.Count
-        If p_PropuestasDeAlianza.Item(i) = OtroGuild Then p_PropuestasDeAlianza.Remove (i)
+    Next I
+    For I = 1 To p_PropuestasDeAlianza.Count
+        If p_PropuestasDeAlianza.Item(I) = OtroGuild Then p_PropuestasDeAlianza.Remove (I)
         Exit Sub
-    Next i
+    Next I
     
   
   Exit Sub
@@ -986,24 +986,24 @@ ErrHandler:
 End Function
 
 Public Function HayPropuesta(ByVal OtroGuild As Integer, ByRef Tipo As RELACIONES_GUILD) As Boolean
-Dim i As Integer
+Dim I As Integer
 On Error GoTo ErrHandler
   
 
     HayPropuesta = False
     Select Case Tipo
         Case RELACIONES_GUILD.ALIADOS
-            For i = 1 To p_PropuestasDeAlianza.Count
-                If p_PropuestasDeAlianza.Item(i) = OtroGuild Then
+            For I = 1 To p_PropuestasDeAlianza.Count
+                If p_PropuestasDeAlianza.Item(I) = OtroGuild Then
                     HayPropuesta = True
                 End If
-            Next i
+            Next I
         Case RELACIONES_GUILD.PAZ
-            For i = 1 To p_PropuestasDePaz.Count
-                If p_PropuestasDePaz.Item(i) = OtroGuild Then
+            For I = 1 To p_PropuestasDePaz.Count
+                If p_PropuestasDePaz.Item(I) = OtroGuild Then
                     HayPropuesta = True
                 End If
-            Next i
+            Next I
         Case RELACIONES_GUILD.GUERRA
 
     End Select
@@ -1142,12 +1142,12 @@ End Sub
 Public Sub DesconectarGM(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
-Dim i As Integer
-    For i = 1 To p_GMsOnline.Count
-        If p_GMsOnline.Item(i) = UserIndex Then
-            p_GMsOnline.Remove (i)
+Dim I As Integer
+    For I = 1 To p_GMsOnline.Count
+        If p_GMsOnline.Item(I) = UserIndex Then
+            p_GMsOnline.Remove (I)
         End If
-    Next i
+    Next I
   
   Exit Sub
   

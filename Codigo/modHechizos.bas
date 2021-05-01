@@ -187,7 +187,7 @@ On Error GoTo ErrHandler
                                     Damage = Damage - RandomNumber(ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                                 End If
                                 
-                                Damage = max(1, Damage)
+                                Damage = Max(1, Damage)
                             
                                 UserList(UI).Stats.MinHp = UserList(UI).Stats.MinHp - Damage
                                 
@@ -314,7 +314,7 @@ On Error GoTo ErrHandler
                             Damage = Damage - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                         End If
                         
-                        Damage = max(1, Damage)
+                        Damage = Max(1, Damage)
                                             
                         UserList(UserTarget(I)).Stats.MinHp = UserList(UserTarget(I)).Stats.MinHp - Damage
                         
@@ -419,7 +419,7 @@ On Error GoTo ErrHandler
                     Damage = Damage - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                 End If
                 
-                Damage = max(1, Damage)
+                Damage = Max(1, Damage)
             
                 .Stats.MinHp = .Stats.MinHp - Damage
                                 
@@ -749,15 +749,15 @@ With UserList(UserIndex)
     
     'If Not TieneHechizo(hIndex, UserIndex) Then
     '    'Buscamos un slot vacio
-    '    For j = 1 To MAXUSERHECHIZOS
-    '        If .Stats.UserHechizos(j) = 0 Then Exit For
-    '    Next j
+    '    For J = 1 To MAXUSERHECHIZOS
+    '        If .Stats.UserHechizos(J) = 0 Then Exit For
+    '    Next J
     '
-    '    If .Stats.UserHechizos(j) <> 0 Then
+    '    If .Stats.UserHechizos(J) <> 0 Then
     '        Call WriteConsoleMsg(UserIndex, "No tienes espacio para más hechizos.", FontTypeNames.FONTTYPE_INFO)
     '    Else
-    '        .Stats.UserHechizos(j) = hIndex
-    '        Call UpdateUserHechizos(False, UserIndex, CByte(j))
+    '        .Stats.UserHechizos(J) = hIndex
+    '        Call UpdateUserHechizos(False, UserIndex, CByte(J))
     '        'Quitamos del inv el item
     '        Call QuitarUserInvItem(UserIndex, CByte(Slot), 1)
     '    End If
@@ -2193,7 +2193,7 @@ With Npclist(NpcIndex)
         End If
         
         'Quizas tenga defenza magica el NPC. Pablo (ToxicWaste)
-        Damage = max(1, Damage - .Stats.defM)
+        Damage = Max(1, Damage - .Stats.DefM)
                     
         .Stats.MinHp = .Stats.MinHp - Damage
         Call WriteConsoleMsg(UserIndex, "¡Le has quitado " & Damage & " puntos de vida a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -2681,7 +2681,7 @@ With UserList(TargetIndex)
             DamagePlusBonus = DamagePlusBonus - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
         End If
         
-        DamagePlusBonus = max(1, DamagePlusBonus)
+        DamagePlusBonus = Max(1, DamagePlusBonus)
         
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
@@ -3434,8 +3434,8 @@ Public Sub LifeLeechEffect(ByVal SourceType As eTargetType, ByVal SourceIndex As
             
             Dim LifeLeechPerc As Integer
             LifeLeechPerc = DamageSourceLifeLeech + .Masteries.Boosts.AddMagicLifeLeechPerc
-            LeechedLife = Porcentaje(DamageDone, min(LifeLeechPerc, 100))
-            LeechedLife = min(LeechedLife, .Stats.MaxHp - .Stats.MinHp)
+            LeechedLife = Porcentaje(DamageDone, Min(LifeLeechPerc, 100))
+            LeechedLife = Min(LeechedLife, .Stats.MaxHp - .Stats.MinHp)
                     
             .Stats.MinHp = .Stats.MinHp + LeechedLife
         End With
@@ -3450,8 +3450,8 @@ Public Sub LifeLeechEffect(ByVal SourceType As eTargetType, ByVal SourceIndex As
         With Npclist(SourceIndex)
             If .Stats.MinHp = .Stats.MaxHp Then Exit Sub
             
-            LeechedLife = Porcentaje(DamageDone, max(100, DamageSourceLifeLeech))
-            LeechedLife = max(.Stats.MaxHp - .Stats.MinHp, LeechedLife)
+            LeechedLife = Porcentaje(DamageDone, Max(100, DamageSourceLifeLeech))
+            LeechedLife = Max(.Stats.MaxHp - .Stats.MinHp, LeechedLife)
             
             .Stats.MinHp = .Stats.MinHp + LeechedLife
         End With
@@ -3476,7 +3476,7 @@ Public Sub ManaConversionEffect(ByVal UserIndex As Integer, ByVal DamageReceived
         
         ManaConverted = Porcentaje(DamageReceived, .Masteries.Boosts.MagicSpellManaConversionPerc)
         
-        .Stats.MinMAN = min(.Stats.MaxMan, .Stats.MinMAN + ManaConverted)
+        .Stats.MinMAN = Min(.Stats.MaxMan, .Stats.MinMAN + ManaConverted)
         
         Call WriteConsoleMsg(UserIndex, "Recuperaste " & ManaConverted & " de mana gracias a una de tus maestrias", FontTypeNames.FONTTYPE_TALK)
         

@@ -116,13 +116,13 @@ Private Sub Class_Terminate()
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     
     'Clean up
     If MainNodes Then
-        For i = 1 To MainNodes - 1
-            Erase fileData(i).values
-        Next i
+        For I = 1 To MainNodes - 1
+            Erase fileData(I).values
+        Next I
         
         Erase fileData
     End If
@@ -201,17 +201,17 @@ On Error GoTo ErrHandler
     
     Close handle
     
-    Dim i As Long
+    Dim I As Long
     
     If MainNodes Then
         'Sort main nodes to allow binary search
         Call SortMainNodes(0, MainNodes - 1)
         
         'Sort values of each node to allow binary search
-        For i = 0 To MainNodes - 1
-            If fileData(i).numValues Then _
-                Call SortChildNodes(fileData(i), 0, fileData(i).numValues - 1)
-        Next i
+        For I = 0 To MainNodes - 1
+            If fileData(I).numValues Then _
+                Call SortChildNodes(fileData(I), 0, fileData(I).numValues - 1)
+        Next I
     End If
   
   Exit Sub
@@ -234,38 +234,38 @@ Private Sub SortChildNodes(ByRef Node As MainNode, ByVal First As Integer, ByVal
 'Sorts the list of values in a given MainNode using quicksort,
 'this allows the use of Binary Search for faster searches
 '**************************************************************
-    Dim min As Integer      'First item in the list
-    Dim max As Integer      'Last item in the list
+    Dim Min As Integer      'First item in the list
+    Dim Max As Integer      'Last item in the list
     Dim comp As String      'Item used to compare
 On Error GoTo ErrHandler
   
     Dim temp As ChildNode
     
-    min = First
-    max = Last
+    Min = First
+    Max = Last
     
     With Node
-        comp = .values((min + max) \ 2).Key
+        comp = .values((Min + Max) \ 2).Key
     
-        Do While min <= max
-            Do While .values(min).Key < comp And min < Last
-                min = min + 1
+        Do While Min <= Max
+            Do While .values(Min).Key < comp And Min < Last
+                Min = Min + 1
             Loop
-            Do While .values(max).Key > comp And max > First
-                max = max - 1
+            Do While .values(Max).Key > comp And Max > First
+                Max = Max - 1
             Loop
-            If min <= max Then
-                temp = .values(min)
-                .values(min) = .values(max)
-                .values(max) = temp
-                min = min + 1
-                max = max - 1
+            If Min <= Max Then
+                temp = .values(Min)
+                .values(Min) = .values(Max)
+                .values(Max) = temp
+                Min = Min + 1
+                Max = Max - 1
             End If
         Loop
     End With
     
-    If First < max Then SortChildNodes Node, First, max
-    If min < Last Then SortChildNodes Node, min, Last
+    If First < Max Then SortChildNodes Node, First, Max
+    If Min < Last Then SortChildNodes Node, Min, Last
   
   Exit Sub
   
@@ -286,36 +286,36 @@ Private Sub SortMainNodes(ByVal First As Integer, ByVal Last As Integer)
 'Sorts the MainNodes list using quicksort,
 'this allows the use of Binary Search for faster searches
 '**************************************************************
-    Dim min As Integer      'First item in the list
-    Dim max As Integer      'Last item in the list
+    Dim Min As Integer      'First item in the list
+    Dim Max As Integer      'Last item in the list
     Dim comp As String      'Item used to compare
 On Error GoTo ErrHandler
   
     Dim temp As MainNode
     
-    min = First
-    max = Last
+    Min = First
+    Max = Last
     
-    comp = fileData((min + max) \ 2).name
+    comp = fileData((Min + Max) \ 2).name
     
-    Do While min <= max
-        Do While fileData(min).name < comp And min < Last
-            min = min + 1
+    Do While Min <= Max
+        Do While fileData(Min).name < comp And Min < Last
+            Min = Min + 1
         Loop
-        Do While fileData(max).name > comp And max > First
-            max = max - 1
+        Do While fileData(Max).name > comp And Max > First
+            Max = Max - 1
         Loop
-        If min <= max Then
-            temp = fileData(min)
-            fileData(min) = fileData(max)
-            fileData(max) = temp
-            min = min + 1
-            max = max - 1
+        If Min <= Max Then
+            temp = fileData(Min)
+            fileData(Min) = fileData(Max)
+            fileData(Max) = temp
+            Min = Min + 1
+            Max = Max - 1
         End If
     Loop
     
-    If First < max Then SortMainNodes First, max
-    If min < Last Then SortMainNodes min, Last
+    If First < Max Then SortMainNodes First, Max
+    If Min < Last Then SortMainNodes Min, Last
   
   Exit Sub
   
@@ -338,18 +338,18 @@ Public Function GetValue(ByVal Main As String, ByVal Key As String) As String
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
-    Dim j As Long
+    Dim I As Long
+    Dim J As Long
     
     'Search for the main node
-    i = FindMain(UCase$(Main))
+    I = FindMain(UCase$(Main))
     
-    If i >= 0 Then
+    If I >= 0 Then
         'If valid, binary search among keys
-        j = FindKey(fileData(i), UCase$(Key))
+        J = FindKey(fileData(I), UCase$(Key))
         
         'If we found it we return it
-        If j >= 0 Then GetValue = fileData(i).values(j).Value
+        If J >= 0 Then GetValue = fileData(I).values(J).Value
     End If
   
   Exit Function
@@ -373,18 +373,18 @@ Public Sub ChangeValue(ByVal Main As String, ByVal Key As String, ByVal Value As
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
-    Dim j As Long
+    Dim I As Long
+    Dim J As Long
     
     'Search for the main node
-    i = FindMain(UCase$(Main))
+    I = FindMain(UCase$(Main))
     
-    If i >= 0 Then
+    If I >= 0 Then
         'If valid, binary search among keys
-        j = FindKey(fileData(i), UCase$(Key))
+        J = FindKey(fileData(I), UCase$(Key))
         
         'If we found it we change it
-        If j >= 0 Then fileData(i).values(j).Value = Value
+        If J >= 0 Then fileData(I).values(J).Value = Value
     End If
   
   Exit Sub
@@ -409,20 +409,20 @@ Private Function FindKey(ByRef Node As MainNode, ByVal Key As String) As Long
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim min As Long
-    Dim max As Long
+    Dim Min As Long
+    Dim Max As Long
     Dim mid As Long
     
-    min = 0
-    max = Node.numValues - 1
+    Min = 0
+    Max = Node.numValues - 1
     
-    Do While min <= max
-        mid = (min + max) \ 2
+    Do While Min <= Max
+        mid = (Min + Max) \ 2
         
         If Node.values(mid).Key < Key Then
-            min = mid + 1
+            Min = mid + 1
         ElseIf Node.values(mid).Key > Key Then
-            max = mid - 1
+            Max = mid - 1
         Else
             'We found it
             FindKey = mid
@@ -455,20 +455,20 @@ Private Function FindMain(ByVal name As String) As Long
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim min As Long
-    Dim max As Long
+    Dim Min As Long
+    Dim Max As Long
     Dim mid As Long
     
-    min = 0
-    max = MainNodes - 1
+    Min = 0
+    Max = MainNodes - 1
     
-    Do While min <= max
-        mid = (min + max) \ 2
+    Do While Min <= Max
+        mid = (Min + Max) \ 2
         
         If fileData(mid).name < name Then
-            min = mid + 1
+            Min = mid + 1
         ElseIf fileData(mid).name > name Then
-            max = mid - 1
+            Max = mid - 1
         Else
             'We found it
             FindMain = mid

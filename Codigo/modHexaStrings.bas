@@ -45,15 +45,15 @@ Public Function hexMd52Asc(ByVal MD5 As String) As String
 On Error GoTo ErrHandler
   
 
-    Dim i As Long
+    Dim I As Long
     Dim L As String
     
     If Len(MD5) And &H1 Then MD5 = "0" & MD5
     
-    For i = 1 To Len(MD5) \ 2
-        L = mid$(MD5, (2 * i) - 1, 2)
+    For I = 1 To Len(MD5) \ 2
+        L = mid$(MD5, (2 * I) - 1, 2)
         hexMd52Asc = hexMd52Asc & Chr$(hexHex2Dec(L))
-    Next i
+    Next I
   
   Exit Function
   
@@ -87,13 +87,13 @@ Public Function txtOffset(ByVal Text As String, ByVal off As Integer) As String
 On Error GoTo ErrHandler
   
 
-    Dim i As Long
+    Dim I As Long
     Dim L As String
     
-    For i = 1 To Len(Text)
-        L = mid$(Text, i, 1)
+    For I = 1 To Len(Text)
+        L = mid$(Text, I, 1)
         txtOffset = txtOffset & Chr$((Asc(L) + off) And &HFF)
-    Next i
+    Next I
   
   Exit Function
   

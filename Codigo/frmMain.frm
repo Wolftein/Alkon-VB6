@@ -1301,7 +1301,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckMQListener_ConnectionRequest de frmMain.frm")
 End Sub
 
-Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long)
+Private Sub sckMQReceiver_DataArrival(Index As Integer, ByVal bytesTotal As Long)
 
     On Error GoTo ErrHandler:
     
@@ -1382,11 +1382,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckStateServer_DataArrival de frmMain.frm")
 End Sub
 
-Private Sub sckMQReceiver_Close(index As Integer)
-    sckMQReceiver(index).Close
+Private Sub sckMQReceiver_Close(Index As Integer)
+    sckMQReceiver(Index).Close
 On Error GoTo ErrHandler
   
-    Debug.Print "Closed " & CStr(index)
+    Debug.Print "Closed " & CStr(Index)
   
   Exit Sub
   

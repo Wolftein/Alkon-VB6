@@ -17,7 +17,7 @@ Option Explicit
 Public Sub LoadQuestData()
 On Error GoTo ErrHandler
   
-    Dim i As Integer
+    Dim I As Integer
     Dim CantQuests As Integer
     Dim sMain As String
     Dim sPath As String
@@ -37,10 +37,10 @@ On Error GoTo ErrHandler
     End If
     ReDim QuestList(1 To CantQuests)
     
-    For i = 1 To CantQuests
-        sMainQuest = "QUEST" & i
-        With QuestList(i)
-            .Number = i
+    For I = 1 To CantQuests
+        sMainQuest = "QUEST" & I
+        With QuestList(I)
+            .Number = I
             .Nombre = clsQuests.GetValue(sMainQuest, "Name")
             .desc = clsQuests.GetValue(sMainQuest, "Desc")
 
@@ -108,20 +108,20 @@ On Error GoTo ErrHandler
             End With
             
             ' Load stages
-            Dim j As Integer
+            Dim J As Integer
             Dim stageName As String
             .NumStages = CInt(Val(clsQuests.GetValue(sMainQuest, "NumStages")))
             
             If .NumStages > 0 Then
                 ReDim .Stages(1 To .NumStages)
                 
-                For j = 1 To .NumStages
-                    stageName = sMainQuest & "-S" & CStr(j)
+                For J = 1 To .NumStages
+                    stageName = sMainQuest & "-S" & CStr(J)
                     
-                    With .Stages(j)
+                    With .Stages(J)
                         .Name = ""
                         .desc = ""
-                        .index = j
+                        .Index = J
                         .NpcDest = CInt(Val(clsQuests.GetValue(stageName, "NpcDest")))
                         .Time.Amount = CInt(Val(clsQuests.GetValue(stageName, "Time")))
 
@@ -152,7 +152,7 @@ On Error GoTo ErrHandler
                             For lCounter = 1 To .RequiredNpcs
                                 sTemp = clsQuests.GetValue(stageName, "RequiredNPC" & lCounter)
         
-                                .RequiredNpc(lCounter).index = CInt(Val(ReadField(1, sTemp, 45)))
+                                .RequiredNpc(lCounter).Index = CInt(Val(ReadField(1, sTemp, 45)))
                                 .RequiredNpc(lCounter).cant = CInt(Val(ReadField(2, sTemp, 45)))
                             Next lCounter
                         End If
@@ -179,12 +179,12 @@ On Error GoTo ErrHandler
                         
                     End With
                     
-                Next j
+                Next J
             End If
 
         End With
 
-    Next i
+    Next I
     
   
   Exit Sub

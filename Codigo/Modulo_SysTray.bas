@@ -42,7 +42,7 @@ Option Explicit
 Type CWPSTRUCT
     lParam As Long
     wParam As Long
-    message As Long
+    Message As Long
     hWnd As Long
 End Type
 
@@ -68,7 +68,7 @@ On Error GoTo ErrHandler
 
     Dim CWP As CWPSTRUCT
     CopyMemory CWP, ByVal lParam, Len(CWP)
-    Select Case CWP.message
+    Select Case CWP.Message
         Case WM_CREATE
             SetForegroundWindow CWP.hWnd
             AppHook = CallNextHookEx(hHook, idHook, wParam, ByVal lParam)
