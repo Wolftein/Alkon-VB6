@@ -94,8 +94,8 @@ Private Const DELTA_FQ As Integer = 75
 Private Type SoundBuffer
     fileName As String
     looping As Boolean
-    x As Byte
-    y As Byte
+    X As Byte
+    Y As Byte
     normalFq As Long
     buffer As DirectSoundBuffer
 End Type
@@ -362,8 +362,8 @@ On Error GoTo ErrHandler
         End If
 
         'Store position
-        .x = srcX
-        .y = srcY
+        .X = srcX
+        .Y = srcY
 
 
     End With
@@ -414,8 +414,8 @@ On Error GoTo ErrHandler
     Dim distanceY As Long
 
     With DSBuffers(bufferIndex)
-        distanceX = .x - lastPosX
-        distanceY = .y - lastPosY
+        distanceX = .X - lastPosX
+        distanceY = .Y - lastPosY
 
         linearDistance = Sqr(distanceX ^ 2 + distanceY ^ 2)
 
@@ -442,12 +442,12 @@ End Sub
 ''
 ' Updates 3D sounds based on the movement of the listener.
 '
-' @param    x   The new coordinate of the listener in the x axis (consider 0 as the furthest point to the left).
-' @param    y   The new coordinate of the listener in the y axis (consider 0 as the furthest point to the front).
+' @param    X   The new coordinate of the listener in the X axis (consider 0 as the furthest point to the left).
+' @param    Y   The new coordinate of the listener in the Y axis (consider 0 as the furthest point to the front).
 '
 ' @return   The buffer index in which the sound is playing, or 0 in case of error.
 
-Public Sub MoveListener(ByVal x As Integer, ByVal y As Integer)
+Public Sub MoveListener(ByVal X As Integer, ByVal Y As Integer)
 On Error GoTo ErrHandler
 
     Dim I As Long
@@ -457,15 +457,15 @@ On Error GoTo ErrHandler
     For I = 1 To NumSoundBuffers
         If Not DSBuffers(I).buffer Is Nothing Then
             If DSBuffers(I).buffer.GetStatus And DSBSTATUS_PLAYING Then
-                If DSBuffers(I).x <> 0 And DSBuffers(I).y <> 0 Then
+                If DSBuffers(I).X <> 0 And DSBuffers(I).Y <> 0 Then
                     Call Update3DSound(I)
                 End If
             End If
         End If
     Next I
 
-    lastPosX = x
-    lastPosY = y
+    lastPosX = X
+    lastPosY = Y
 
   Exit Sub
 

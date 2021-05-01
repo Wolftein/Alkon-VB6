@@ -136,13 +136,13 @@ Private Sub Class_Terminate()
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     
     'Clean up
     If MainNodes Then
-        For i = 1 To MainNodes - 1
-            Erase fileData(i).values
-        Next i
+        For I = 1 To MainNodes - 1
+            Erase fileData(I).values
+        Next I
         
         Erase fileData
     End If
@@ -224,17 +224,17 @@ On Error GoTo ErrHandler
     
     Close handle
     
-    Dim i As Long
+    Dim I As Long
     
     If MainNodes Then
         'Sort main nodes to allow binary search
         Call SortMainNodes(0, MainNodes - 1)
         
         'Sort values of each node to allow binary search
-        For i = 0 To MainNodes - 1
-            If fileData(i).numValues Then _
-                Call SortChildNodes(fileData(i), 0, fileData(i).numValues - 1)
-        Next i
+        For I = 0 To MainNodes - 1
+            If fileData(I).numValues Then _
+                Call SortChildNodes(fileData(I), 0, fileData(I).numValues - 1)
+        Next I
     End If
   
   Exit Sub
@@ -361,18 +361,18 @@ Public Function GetValue(ByVal Main As String, ByVal key As String) As String
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     Dim J As Long
     
     'Search for the main node
-    i = FindMain(UCase$(Main))
+    I = FindMain(UCase$(Main))
     
-    If i >= 0 Then
+    If I >= 0 Then
         'If valid, binary search among keys
-        J = FindKey(fileData(i), UCase$(key))
+        J = FindKey(fileData(I), UCase$(key))
         
         'If we found it we return it
-        If J >= 0 Then GetValue = fileData(i).values(J).Value
+        If J >= 0 Then GetValue = fileData(I).values(J).Value
     End If
   
   Exit Function
@@ -396,22 +396,22 @@ Public Sub ChangeValue(ByVal Main As String, ByVal key As String, ByVal Value As
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     Dim J As Long
     
     'Search for the main node
-    i = FindMain(UCase$(Main))
+    I = FindMain(UCase$(Main))
     
-    If i < 0 Then i = AddNode(Main)
+    If I < 0 Then I = AddNode(Main)
     
     'If valid, binary search among keys
-    J = FindKey(fileData(i), UCase$(key))
+    J = FindKey(fileData(I), UCase$(key))
     
     If J < 0 Then
         Call AddKey(Main, key, Value)
     Else
         'If we found it we change it
-        fileData(i).values(J).Value = Value
+        fileData(I).values(J).Value = Value
     End If
   
   Exit Sub
@@ -543,7 +543,7 @@ Private Function AddNode(ByRef Name As String) As Long
 '**************************************************************
 On Error GoTo ErrHandler
   
-Dim i As Long
+Dim I As Long
 Dim MainPos As Long
 
 Name = UCase$(Name)
@@ -552,12 +552,12 @@ Name = UCase$(Name)
 ReDim Preserve fileData(MainNodes) As MainNode
 
 If MainNodes Then
-    i = MainNodes - 1
+    I = MainNodes - 1
     MainPos = Not FindMain(Name)
     
-    Do While i >= MainPos
-        fileData(i + 1) = fileData(i)
-        i = i - 1
+    Do While I >= MainPos
+        fileData(I + 1) = fileData(I)
+        I = I - 1
     Loop
     
     fileData(MainPos).numValues = 0
@@ -586,7 +586,7 @@ On Error GoTo ErrHandler
   
 Dim MainPos As Long
 Dim KeyPos As Long
-Dim i As Long
+Dim I As Long
 
 Main = UCase$(Main)
 key = UCase$(key)
@@ -600,12 +600,12 @@ With fileData(MainPos)
     ReDim Preserve .values(.numValues) As childNode
     
     If .numValues > 0 Then
-        i = .numValues - 1
+        I = .numValues - 1
         KeyPos = Not FindKey(fileData(MainPos), key)
         
-        Do While i >= KeyPos
-            .values(i + 1) = .values(i)
-            i = i - 1
+        Do While I >= KeyPos
+            .values(I + 1) = .values(I)
+            I = I - 1
         Loop
     End If
     
@@ -647,15 +647,15 @@ Public Sub DumpFile(ByRef File As String)
 On Error GoTo ErrHandler
   
 Dim hFile As Integer
-Dim i As Long
+Dim I As Long
 Dim J As Long
 
 hFile = FreeFile()
 
 Open File For Output As hFile
 
-    For i = 0 To MainNodes - 1
-        With fileData(i)
+    For I = 0 To MainNodes - 1
+        With fileData(I)
             Print #hFile, "[" & .Name & "]"
             
             For J = 0 To .numValues - 1
@@ -664,7 +664,7 @@ Open File For Output As hFile
             
             Print #hFile, ""
         End With
-    Next i
+    Next I
     
 Close hFile
   

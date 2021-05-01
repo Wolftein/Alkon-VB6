@@ -2601,7 +2601,7 @@ ErrHandler:
 End Sub
 
 Private Sub TabStrip_Click()
-    Call showTab(TabStrip.SelectedItem.index)
+    Call showTab(TabStrip.SelectedItem.Index)
 End Sub
 
 Private Sub showTab(TabId As Byte)

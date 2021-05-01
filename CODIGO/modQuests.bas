@@ -430,13 +430,13 @@ ErrHandler:
 End Sub
 
 
-Public Sub ClearQuestSlot(ByVal slot As Byte)
+Public Sub ClearQuestSlot(ByVal Slot As Byte)
 '***************************************************
 'Autor: ZaMa
 'Last modified: 26/01/2011 by ZaMa
-'Cleans the whole quest slot.
+'Cleans the whole quest Slot.
 '***************************************************
-    'With QuestList(slot)
+    'With QuestList(Slot)
         '.Index = 0
         '.Name = vbNullString
         '.Desc = vbNullString

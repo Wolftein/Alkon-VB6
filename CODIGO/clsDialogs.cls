@@ -64,7 +64,7 @@ Private Const MS_ADD_EXTRA As Integer = 5000
 ' The dialog structure
 '
 ' @param    textLine    Array of lines of a formated chat.
-' @param    x           X coord for rendering.
+' @param    X           X coord for rendering.
 ' @param    y           Y coord for rendering.
 ' @param    startTime   The time (in ms) at which the dialog was created.
 ' @param    lifeTime    Time (in ms) this dialog should last.
@@ -173,7 +173,7 @@ End Function
 
 ''
 ' Creates a new dialog. If the user already had a dialog, then it's replaced,
-' otherwise a new slot is used.
+' otherwise a new Slot is used.
 '
 ' @param    chat        The text of the chat being spoken.
 ' @param    charIndex   The character saying the chat.
@@ -192,25 +192,25 @@ Friend Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByVal 
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim slot As Integer
+    Dim Slot As Integer
     Dim I As Long
 
-    slot = BinarySearch(CharIndex)
+    Slot = BinarySearch(CharIndex)
     
-    If slot < 0 Then
+    If Slot < 0 Then
         If dialogCount = MAX_DIALOGS Then Exit Sub  'Out of space! Should never happen....
         
         'We need to add it. Get insertion index and move list backwards.
-        slot = Not slot
+        Slot = Not Slot
         
-        For I = dialogCount To slot + 1 Step -1
+        For I = dialogCount To Slot + 1 Step -1
             dialogs(I) = dialogs(I - 1)
         Next I
         
         dialogCount = dialogCount + 1
     End If
     
-    With dialogs(slot)
+    With dialogs(Slot)
         .CharIndex = CharIndex
         .color = color
         .renderable = False
@@ -309,7 +309,7 @@ End Function
 ''
 ' Updates the position where a given dialog will be rendered.
 '
-' @param    x           The X coord where to start rendering.
+' @param    X           The X coord where to start rendering.
 ' @param    y           The Y coord where to start rendering.
 ' @param    charIndex   The character whose dialog's position is being updated.
 
@@ -321,12 +321,12 @@ Public Sub UpdateDialogPos(ByVal X As Integer, ByVal Y As Integer, ByVal Z As Si
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim slot As Integer
+    Dim Slot As Integer
     
-    slot = BinarySearch(CharIndex)
+    Slot = BinarySearch(CharIndex)
     
-    If slot >= 0 Then
-        With dialogs(slot)
+    If Slot >= 0 Then
+        With dialogs(Slot)
             .X = X
             .Y = Y - (UBound(.textLine()) * userFont.Tamanio)
             .Z = Z
@@ -405,14 +405,14 @@ Public Sub RemoveDialog(ByVal CharIndex As Integer)
 '**************************************************************
 On Error GoTo ErrHandler
   
-    Dim slot As Integer
+    Dim Slot As Integer
     Dim I As Long
     
-    slot = BinarySearch(CharIndex)
+    Slot = BinarySearch(CharIndex)
     
-    If slot < 0 Then Exit Sub
+    If Slot < 0 Then Exit Sub
     
-    For I = slot To MAX_DIALOGS - 2
+    For I = Slot To MAX_DIALOGS - 2
         dialogs(I) = dialogs(I + 1)
     Next I
     

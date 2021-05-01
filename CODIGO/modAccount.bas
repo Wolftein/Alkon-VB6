@@ -96,7 +96,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim i As Integer
+    Dim I As Integer
     Dim tempCharacter As tAccChars
     Dim emptyCharacter As tAccChars
     
@@ -104,18 +104,18 @@ On Error GoTo ErrHandler
     
     ' Reorder array if necessary.
     If nCharSlot < Acc_Data.nCharCount Then
-        For i = nCharSlot + 1 To Acc_Data.nCharCount
+        For I = nCharSlot + 1 To Acc_Data.nCharCount
             ' Get character data at the current slot.
-            tempCharacter = Acc_Data.Acc_Char(i)
+            tempCharacter = Acc_Data.Acc_Char(I)
             
             If tempCharacter.Char_Name <> vbNullString Then
                 ' Store it in the previous slot.
-                Acc_Data.Acc_Char(i - 1) = tempCharacter
+                Acc_Data.Acc_Char(I - 1) = tempCharacter
                 ' Clear the slot that is moving
-                Acc_Data.Acc_Char(i) = emptyCharacter
-                Call AccountCleanGUISlot(i)
+                Acc_Data.Acc_Char(I) = emptyCharacter
+                Call AccountCleanGUISlot(I)
             End If
-        Next i
+        Next I
     Else
         Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     End If
@@ -148,7 +148,7 @@ Public Sub AccountReset()
 '******************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     Dim emptyData As tAccData
     Dim sToken As String
     
@@ -156,9 +156,9 @@ On Error GoTo ErrHandler
     Acc_Data = emptyData
     Acc_Data.Acc_Token = sToken
     
-    For i = 1 To ACCPJS
-        Call AccountCleanGUISlot(i)
-    Next i
+    For I = 1 To ACCPJS
+        Call AccountCleanGUISlot(I)
+    Next I
   
   Exit Sub
   

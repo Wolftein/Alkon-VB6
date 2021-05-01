@@ -1142,7 +1142,7 @@ Private Sub HandleMultiMessage()
 
   
     Dim BodyPart As Byte
-    Dim Daño As Integer
+    Dim Damage As Integer
 
 
     Select Case Reader.ReadInt8
@@ -1214,26 +1214,26 @@ Private Sub HandleMultiMessage()
             
             AttackerName = GetRawName(charlist(Reader.ReadInt16()).Nombre)
             BodyPart = Reader.ReadInt8()
-            Daño = Reader.ReadInt16()
+            Damage = Reader.ReadInt16()
             
             Select Case BodyPart
                 Case bCabeza
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_CABEZA & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_CABEZA & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoIzquierdo
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_BRAZO_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_BRAZO_IZQ & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoDerecho
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_BRAZO_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_BRAZO_DER & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaIzquierda
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_PIERNA_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_PIERNA_IZQ & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaDerecha
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_PIERNA_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_PIERNA_DER & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bTorso
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_TORSO & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_TORSO & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
             End Select
         
         Case eMessages.UserHittedUser
@@ -1242,26 +1242,26 @@ Private Sub HandleMultiMessage()
             
             VictimName = GetRawName(charlist(Reader.ReadInt16()).Nombre)
             BodyPart = Reader.ReadInt8()
-            Daño = Reader.ReadInt16()
+            Damage = Reader.ReadInt16()
             
             Select Case BodyPart
                 Case bCabeza
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_CABEZA & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_CABEZA & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoIzquierdo
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_BRAZO_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_BRAZO_IZQ & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoDerecho
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_BRAZO_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_BRAZO_DER & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaIzquierda
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_PIERNA_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_PIERNA_IZQ & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaDerecha
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_PIERNA_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_PIERNA_DER & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bTorso
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_TORSO & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_TORSO & Damage & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
             End Select
         
         Case eMessages.WorkRequestTarget
@@ -6005,7 +6005,7 @@ End Sub
 ''
 ' Writes the "LeftClick" message to the outgoing data buffer.
 '
-' @param    x Tile coord in the x-axis in which the user clicked.
+' @param    X Tile coord in the x-axis in which the user clicked.
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 

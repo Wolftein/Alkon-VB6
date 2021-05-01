@@ -420,7 +420,7 @@ On Error GoTo ErrHandler
                     Call InvOfferComUsu(0).SetItem(OfferSlot, .ObjIndex(InvSlot), _
                                                     Amount, 0, .GrhIndex(InvSlot), .ObjType(InvSlot), _
                                                     .MaxHit(InvSlot), .MinHit(InvSlot), .MaxDef(InvSlot), .MinDef(InvSlot), _
-                                                    .Valor(InvSlot), .ItemName(InvSlot), 0, .canUse(InvSlot))
+                                                    .Valor(InvSlot), .ItemName(InvSlot), 0, .CanUse(InvSlot))
                 End If
             End If
         End If
@@ -788,58 +788,58 @@ Private Function CheckAvailableSlot(ByVal InvSlot As Byte, ByVal Amount As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modify Date: 30/11/2009
-'Search for an available slot to put an item. If found returns the slot, else returns 0.
+'Search for an available Slot to put an item. If found returns the Slot, else returns 0.
 '***************************************************
-    Dim slot As Long
+    Dim Slot As Long
 On Error GoTo Err
-    ' Primero chequeo si puedo sumar esa cantidad en algun slot que ya tenga ese item
-    For slot = 1 To INV_OFFER_SLOTS
-        If InvComUsu.ObjIndex(InvSlot) = InvOfferComUsu(0).ObjIndex(slot) Then
-            If InvOfferComUsu(0).Amount(slot) + Amount <= MAX_INVENTORY_OBJS Then
+    ' Primero chequeo si puedo sumar esa cantidad en algun Slot que ya tenga ese item
+    For Slot = 1 To INV_OFFER_SLOTS
+        If InvComUsu.ObjIndex(InvSlot) = InvOfferComUsu(0).ObjIndex(Slot) Then
+            If InvOfferComUsu(0).Amount(Slot) + Amount <= MAX_INVENTORY_OBJS Then
                 ' Puedo sumarlo aca
-                CheckAvailableSlot = slot
+                CheckAvailableSlot = Slot
                 Exit Function
             End If
         End If
-    Next slot
+    Next Slot
     
     ' No lo puedo sumar, me fijo si hay alguno vacio
-    For slot = 1 To INV_OFFER_SLOTS
-        If InvOfferComUsu(0).ObjIndex(slot) = 0 Then
+    For Slot = 1 To INV_OFFER_SLOTS
+        If InvOfferComUsu(0).ObjIndex(Slot) = 0 Then
             ' Esta vacio, lo dejo aca
-            CheckAvailableSlot = slot
+            CheckAvailableSlot = Slot
             Exit Function
         End If
-    Next slot
+    Next Slot
     Exit Function
 Err:
-    Debug.Print "Slot: " & slot
+    Debug.Print "Slot: " & Slot
 End Function
 
 Public Sub UpdateInvCom(ByVal ObjIndex As Integer, ByVal Amount As Long)
 On Error GoTo ErrHandler
   
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim RemainingAmount As Long
     Dim DifAmount As Long
     
     RemainingAmount = Amount
     
-    For slot = 1 To MAX_INVENTORY_SLOTS
+    For Slot = 1 To MAX_INVENTORY_SLOTS
         
-        If InvComUsu.ObjIndex(slot) = ObjIndex Then
-            DifAmount = Inventario.Amount(slot) - InvComUsu.Amount(slot)
+        If InvComUsu.ObjIndex(Slot) = ObjIndex Then
+            DifAmount = Inventario.Amount(Slot) - InvComUsu.Amount(Slot)
             If DifAmount > 0 Then
                 If RemainingAmount > DifAmount Then
                     RemainingAmount = RemainingAmount - DifAmount
-                    Call InvComUsu.ChangeSlotItemAmount(slot, Inventario.Amount(slot))
+                    Call InvComUsu.ChangeSlotItemAmount(Slot, Inventario.Amount(Slot))
                 Else
-                    Call InvComUsu.ChangeSlotItemAmount(slot, InvComUsu.Amount(slot) + RemainingAmount)
+                    Call InvComUsu.ChangeSlotItemAmount(Slot, InvComUsu.Amount(Slot) + RemainingAmount)
                     Exit Sub
                 End If
             End If
         End If
-    Next slot
+    Next Slot
   
   Exit Sub
   
@@ -866,11 +866,11 @@ Public Function HasAnyItem(ByRef Inventory As clsGraphicalInventory) As Boolean
 On Error GoTo ErrHandler
   
 
-    Dim slot As Long
+    Dim Slot As Long
     
-    For slot = 1 To Inventory.MaxObjs
-        If Inventory.Amount(slot) > 0 Then HasAnyItem = True: Exit Function
-    Next slot
+    For Slot = 1 To Inventory.MaxObjs
+        If Inventory.Amount(Slot) > 0 Then HasAnyItem = True: Exit Function
+    Next Slot
     
   
   Exit Function

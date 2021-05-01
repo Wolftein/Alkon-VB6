@@ -70,22 +70,22 @@ Private Sub Class_Initialize()
 '***************************************************
 On Error GoTo ErrHandler
     Dim handle As Integer
-    Dim i As Long
+    Dim I As Long
     
     'Load custom messages
     handle = FreeFile()
     
     Open App.path & MESSAGE_FILE_PATH For Input As handle
     
-    Do While (i < MESSAGE_COUNT) And (Not EOF(handle))
-        Line Input #handle, CustomMessages(i)
+    Do While (I < MESSAGE_COUNT) And (Not EOF(handle))
+        Line Input #handle, CustomMessages(I)
         
         'Purge invalid messages
-        If Not MessageIsValid(CustomMessages(i)) Then
-            CustomMessages(i) = vbNullString
+        If Not MessageIsValid(CustomMessages(I)) Then
+            CustomMessages(I) = vbNullString
         End If
         
-        i = i + 1
+        I = I + 1
     Loop
     
     Close handle
@@ -107,7 +107,7 @@ Private Sub Class_Terminate()
 On Error GoTo ErrHandler
   
     Dim handle As Integer
-    Dim i As Long
+    Dim I As Long
     Dim directories() As String
     Dim path As String
     
@@ -115,22 +115,22 @@ On Error GoTo ErrHandler
     directories = Split(MESSAGE_FILE_PATH, "/")
     path = App.path
     
-    For i = 0 To UBound(directories()) - 1
-        path = path & "/" & directories(i)
+    For I = 0 To UBound(directories()) - 1
+        path = path & "/" & directories(I)
         
         If LenB(Dir(path, vbDirectory)) = 0 Then
             Call MkDir(path)
         End If
-    Next i
+    Next I
     
     'Serialize custom messages
     handle = FreeFile()
     
     Open App.path & MESSAGE_FILE_PATH For Output As handle
     
-    For i = 0 To MESSAGE_COUNT - 1
-        Print #handle, CustomMessages(i)
-    Next i
+    For I = 0 To MESSAGE_COUNT - 1
+        Print #handle, CustomMessages(I)
+    Next I
     
     Close handle
   
@@ -215,7 +215,7 @@ Private Function MessageIsValid(ByRef msg As String) As Boolean
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     Dim Char As String * 1
     Dim ascii As Byte
     
@@ -228,8 +228,8 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    For i = 1 To Len(msg)
-        Char = mid$(msg, i, 1)
+    For I = 1 To Len(msg)
+        Char = mid$(msg, I, 1)
         ascii = Asc(Char)
         
         'check for invalid chars...
@@ -246,7 +246,7 @@ On Error GoTo ErrHandler
           And Char <> "Ù" And Char <> "ñ" And Char <> "Ñ" And Char <> "¡" And Char <> "¿" Then
             Exit Function
         End If
-    Next i
+    Next I
     
     'Discard extremely long messages
     If Len(msg) > MAX_MESSAGE_LENGTH Then Exit Function

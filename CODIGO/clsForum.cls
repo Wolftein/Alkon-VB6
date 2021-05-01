@@ -194,21 +194,21 @@ End Function
 Private Sub MoveArray(ByVal ForumType As eForumType, ByVal Sticky As Boolean)
 On Error GoTo ErrHandler
   
-Dim i As Long
+Dim I As Long
 
 With Foros(ForumType)
     If Sticky Then
-        For i = CantStickys(ForumType) To 2 Step -1
-            .StickyTitle(i) = .StickyTitle(i - 1)
-            .StickyPost(i) = .StickyPost(i - 1)
-            .StickyAuthor(i) = .StickyAuthor(i - 1)
-        Next i
+        For I = CantStickys(ForumType) To 2 Step -1
+            .StickyTitle(I) = .StickyTitle(I - 1)
+            .StickyPost(I) = .StickyPost(I - 1)
+            .StickyAuthor(I) = .StickyAuthor(I - 1)
+        Next I
     Else
-        For i = CantPosts(ForumType) To 2 Step -1
-            .GeneralTitle(i) = .GeneralTitle(i - 1)
-            .GeneralPost(i) = .GeneralPost(i - 1)
-            .GeneralAuthor(i) = .GeneralAuthor(i - 1)
-        Next i
+        For I = CantPosts(ForumType) To 2 Step -1
+            .GeneralTitle(I) = .GeneralTitle(I - 1)
+            .GeneralPost(I) = .GeneralPost(I - 1)
+            .GeneralAuthor(I) = .GeneralAuthor(I - 1)
+        Next I
     End If
 End With
   

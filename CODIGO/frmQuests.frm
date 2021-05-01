@@ -217,18 +217,18 @@ Private Sub cmdAbandonar_Click()
     
 On Error GoTo ErrHandler
   
-    Dim slot As Byte
-    slot = SelectedQuestSlot
+    Dim Slot As Byte
+    Slot = SelectedQuestSlot
     
     'Chequeamos si tiene algun item seleccionado.
-    If slot = 0 Then
+    If Slot = 0 Then
         MsgBox "¡Primero debes seleccionar una misión!", vbOKOnly + vbExclamation
         Exit Sub
     End If
     
     If MsgBox("¿Estás seguro que deseas abandonar la misión?", vbYesNo + vbExclamation) = vbYes Then
         'Enviamos el paquete para abandonar la quest
-        Call WriteQuestAbandon(slot)
+        Call WriteQuestAbandon(Slot)
         txtInfo.text = ""
     End If
     
@@ -243,22 +243,22 @@ Private Function SelectedQuestSlot() As Byte
 '***************************************************
 'Autor: ZaMa
 'Last modified: 27/05/20112 by ZaMa
-'Returns selected quest slot
+'Returns selected quest Slot
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim slot As Byte
+    Dim Slot As Byte
     'With trvMisiones
     '    If .SelectedItem Is Nothing Then Exit Function
     '
     '    If Left$(.SelectedItem.Key, 1) = "Q" Then
-    '        slot = CByte(mid$(.SelectedItem.Key, 2))
+    '        Slot = CByte(mid$(.SelectedItem.Key, 2))
     '    ElseIf Left$(.SelectedItem.Key, 1) = "S" Then
-    '        slot = CByte(ReadField(1, mid$(.SelectedItem.Key, 2), Asc("-")))
+    '        Slot = CByte(ReadField(1, mid$(.SelectedItem.Key, 2), Asc("-")))
     '    End If
     'End With
     
-    SelectedQuestSlot = slot
+    SelectedQuestSlot = Slot
   
   Exit Function
   
@@ -270,20 +270,20 @@ Private Function SelectedStageSlot() As Byte
 '***************************************************
 'Autor: ZaMa
 'Last modified: 27/05/20112 by ZaMa
-'Returns selected stage slot
+'Returns selected stage Slot
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim slot As Byte
+    Dim Slot As Byte
     'With trvMisiones
     '    If .SelectedItem Is Nothing Then Exit Function
     '
     '    If Left$(.SelectedItem.Key, 1) = "S" Then
-    '        slot = CByte(ReadField(2, mid$(.SelectedItem.Key, 2), Asc("-")))
+    '        Slot = CByte(ReadField(2, mid$(.SelectedItem.Key, 2), Asc("-")))
     '    End If
     'End With
     
-    SelectedStageSlot = slot
+    SelectedStageSlot = Slot
 
   
   Exit Function
@@ -622,11 +622,11 @@ Private Sub cmdRecompensa_Click()
     
 On Error GoTo ErrHandler
   
-    Dim slot As Byte
-    slot = SelectedQuestSlot
-    If slot = 0 Then Exit Sub
+    Dim Slot As Byte
+    Slot = SelectedQuestSlot
+    If Slot = 0 Then Exit Sub
 
-    Call WriteRequestQuestReward(slot)
+    Call WriteRequestQuestReward(Slot)
   
   Exit Sub
   
@@ -642,9 +642,9 @@ Public Sub CheckUpdateNeeded(ByVal QuestSlot As Byte)
 On Error GoTo ErrHandler
   
 
-    Dim slot As Byte
-    slot = SelectedQuestSlot
-    If slot <> QuestSlot Then Exit Sub
+    Dim Slot As Byte
+    Slot = SelectedQuestSlot
+    If Slot <> QuestSlot Then Exit Sub
 
     Dim StageSlot As Byte
     StageSlot = SelectedStageSlot

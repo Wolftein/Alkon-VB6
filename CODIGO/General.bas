@@ -1800,15 +1800,15 @@ End Function
 Public Function getTagPosition(ByVal Nick As String) As Integer
 On Error GoTo ErrHandler
   
-Dim buf As Integer
-buf = InStr(Nick, "<")
-If buf > 0 Then
-    getTagPosition = buf
+Dim Buf As Integer
+Buf = InStr(Nick, "<")
+If Buf > 0 Then
+    getTagPosition = Buf
     Exit Function
 End If
-buf = InStr(Nick, "[")
-If buf > 0 Then
-    getTagPosition = buf
+Buf = InStr(Nick, "[")
+If Buf > 0 Then
+    getTagPosition = Buf
     Exit Function
 End If
 getTagPosition = Len(Nick) + 2
@@ -2259,7 +2259,7 @@ Err:
     Debug.Print (Err.Description)
 End Sub
 
-Public Sub LogError(ByVal errStr As String)
+Public Sub LogError(ByVal ErrStr As String)
 On Error GoTo ErrHandler
   
     Dim path As String
@@ -2277,10 +2277,10 @@ On Error GoTo ErrHandler
     oFile = FreeFile
     
     Open path For Append As #oFile
-        Print #oFile, Time & " - " & errStr
+        Print #oFile, Time & " - " & ErrStr
     Close #oFile
     
-    Call OutputDebugString("AO: C - " & errStr)
+    Call OutputDebugString("AO: C - " & ErrStr)
   
   Exit Sub
   

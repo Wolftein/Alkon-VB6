@@ -233,14 +233,14 @@ Public Function GetMD5File(ByVal filePath As String) As String
     Open filePath For Binary Access Read Lock Write As handle
 
     Dim buffer(BUFFER_SIZE - 1) As Byte
-    Dim i As Long
+    Dim I As Long
     
     'Read by blocks
-    For i = 1 To LOF(handle) \ BUFFER_SIZE
+    For I = 1 To LOF(handle) \ BUFFER_SIZE
         Get handle, , buffer
         
         Call UpdateChecksum(buffer, BUFFER_SIZE)
-    Next i
+    Next I
     
     'Read reamining bytes
     If LOF(handle) Mod BUFFER_SIZE <> 0 Then
@@ -538,15 +538,15 @@ Private Function MD5Final() As String
     Call CopyMemory(bits(0), Count(0), 8)
     
     'Pad out to 56 mod 64.
-    Dim index As Integer
+    Dim Index As Integer
     Dim padLen As Integer
     
-    index = ShiftRight(Count(0), 3) And &H3F&
+    Index = ShiftRight(Count(0), 3) And &H3F&
     
-    If index < 56 Then
-        padLen = 56 - index
+    If Index < 56 Then
+        padLen = 56 - Index
     Else
-        padLen = 120 - index
+        padLen = 120 - Index
     End If
     
     Call UpdateChecksum(PADDING, padLen)
@@ -557,24 +557,24 @@ Private Function MD5Final() As String
     'Store final state in 'arMD5'
     Dim arMD5(15) As Byte
     Dim longMD5(3) As Long
-    Dim i As Long
+    Dim I As Long
     
     ' Convert Currency array to long array
-    For i = 0 To 3
-        longMD5(i) = CurToLong(lMD5(i))
-    Next i
+    For I = 0 To 3
+        longMD5(I) = CurToLong(lMD5(I))
+    Next I
     
     'Copy byte blocks
     CopyMemory arMD5(0), longMD5(0), 16
     
     'Convert the hexadecimal checksum to a CString
-    For i = 0 To 15
-        If arMD5(i) <= 15 Then
-            MD5Final = MD5Final & "0" & hex$(arMD5(i))
+    For I = 0 To 15
+        If arMD5(I) <= 15 Then
+            MD5Final = MD5Final & "0" & hex$(arMD5(I))
         Else
-            MD5Final = MD5Final & hex$(arMD5(i))
+            MD5Final = MD5Final & hex$(arMD5(I))
         End If
-    Next i
+    Next I
 End Function
 
 Private Sub UpdateChecksum(ByRef arInput() As Byte, ByVal InputLen As Long)
@@ -583,10 +583,10 @@ Private Sub UpdateChecksum(ByRef arInput() As Byte, ByVal InputLen As Long)
 'Last Modify Date: 17/06/2006
 'Updates the partial hash
 '**************************************************************
-    Dim index As Long
+    Dim Index As Long
     
     'Compute number of bytes mod 64
-    index = ShiftRight(Count(0), 3) And &H3F&
+    Index = ShiftRight(Count(0), 3) And &H3F&
     
     'Update number of bits
     Count(0) = Count(0) + ShiftLeft(InputLen, 3)
@@ -596,9 +596,9 @@ Private Sub UpdateChecksum(ByRef arInput() As Byte, ByVal InputLen As Long)
     Count(1) = Count(1) + ShiftRight(InputLen, 29)
     
     'Transform as many times as possible.
-    Dim i As Long
+    Dim I As Long
     Dim PartLen As Integer
-    PartLen = 64 - index
+    PartLen = 64 - Index
     If InputLen >= PartLen Then
         Dim temp() As Byte
         
@@ -607,29 +607,29 @@ Private Sub UpdateChecksum(ByRef arInput() As Byte, ByVal InputLen As Long)
         temp = StrConv(MD5Buffer, vbFromUnicode)
         
         'replace bytes in the middle
-        Call CopyMemory(temp(index), arInput(0), PartLen)
+        Call CopyMemory(temp(Index), arInput(0), PartLen)
         'Transform and copy back the result
         Call Transform(temp)
         MD5Buffer = StrConv(temp, vbUnicode)
         
-        For i = PartLen To InputLen - 63 Step 64
+        For I = PartLen To InputLen - 63 Step 64
             'Transform each block
-            Call CopyMemory(temp(0), arInput(i), 64)
+            Call CopyMemory(temp(0), arInput(I), 64)
             Call Transform(temp)
-            Call CopyMemory(arInput(i), temp(0), 64)
-        Next i
-        index = 0
+            Call CopyMemory(arInput(I), temp(0), 64)
+        Next I
+        Index = 0
     Else
-        i = 0
+        I = 0
     End If
     
     'Buffer remaining input
-    If InputLen - i Then
+    If InputLen - I Then
         Dim auxBuf() As Byte
         'Copy sub block to temp array, and merge it in the partial hash
-        ReDim auxBuf(InputLen - i - 1) As Byte
-        Call CopyMemory(auxBuf(0), arInput(i), InputLen - i)
+        ReDim auxBuf(InputLen - I - 1) As Byte
+        Call CopyMemory(auxBuf(0), arInput(I), InputLen - I)
     
-        MD5Buffer = Left$(MD5Buffer, index) & StrConv(auxBuf, vbUnicode) & Right$(MD5Buffer, 64 - InputLen + i - index)
+        MD5Buffer = Left$(MD5Buffer, Index) & StrConv(auxBuf, vbUnicode) & Right$(MD5Buffer, 64 - InputLen + I - Index)
     End If
 End Sub

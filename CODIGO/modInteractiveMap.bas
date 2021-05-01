@@ -27,8 +27,8 @@ Public IntMapHeight As Byte
 Public Sub InicializarMapa(ByVal TIPO As Byte)
 On Error GoTo ErrHandler
   
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     Dim MapType As String
     
     If TIPO = 0 Then
@@ -42,11 +42,11 @@ On Error GoTo ErrHandler
     
     ReDim GraphicMap(1 To IntMapWidth, 1 To IntMapHeight) As Integer
     
-    For x = 1 To IntMapWidth
-        For y = 1 To IntMapHeight
-            GraphicMap(x, y) = Val(GetVar(IniPath & "MapOrg.dat", MapType, x & "-" & y))
-        Next y
-    Next x
+    For X = 1 To IntMapWidth
+        For Y = 1 To IntMapHeight
+            GraphicMap(X, Y) = Val(GetVar(IniPath & "MapOrg.dat", MapType, X & "-" & Y))
+        Next Y
+    Next X
     
     Call MapaGrafico.Initialize(frmMapa.picMapa, IntMapWidth, IntMapHeight)
     
