@@ -95,6 +95,7 @@ Public Type Grh
     Speed As Single
     Started As Byte
     Loops As Integer
+    Alpha As Single
 End Type
 
 'Lista de cuerpos
@@ -208,7 +209,7 @@ Public Type MapInfo
 End Type
 
 Public Type tFuente
-    ID As Integer
+    Id As Integer
     Tamanio As Long
     color As Long
 End Type
@@ -388,7 +389,7 @@ On Error GoTo ErrHandler
     Dim Miscabezas() As tIndiceCabeza
     
     N = FreeFile()
-    Open App.Path & "\init\Cabezas.ind" For Binary Access Read As #N
+    Open App.path & "\init\Cabezas.ind" For Binary Access Read As #N
     
     'cabecera
     Get #N, , MiCabecera
@@ -429,7 +430,7 @@ On Error GoTo ErrHandler
     Dim Miscabezas() As tIndiceCabeza
     
     N = FreeFile()
-    Open App.Path & "\init\Cascos.ind" For Binary Access Read As #N
+    Open App.path & "\init\Cascos.ind" For Binary Access Read As #N
     
     'cabecera
     Get #N, , MiCabecera
@@ -469,7 +470,7 @@ On Error GoTo ErrHandler
     Dim MisCuerpos() As tIndiceCuerpo
     
     N = FreeFile()
-    Open App.Path & "\init\Personajes.ind" For Binary Access Read As #N
+    Open App.path & "\init\Personajes.ind" For Binary Access Read As #N
     
     'cabecera
     Get #N, , MiCabecera
@@ -511,7 +512,7 @@ On Error GoTo ErrHandler
     Dim NumFxs As Integer
     
     N = FreeFile()
-    Open App.Path & "\init\Fxs.ind" For Binary Access Read As #N
+    Open App.path & "\init\Fxs.ind" For Binary Access Read As #N
     
     'cabecera
     Get #N, , MiCabecera
@@ -542,7 +543,7 @@ On Error GoTo ErrHandler
     Dim Nu As Integer
 
     N = FreeFile()
-    Open App.Path & "\init\fk.ind" For Binary Access Read As #N
+    Open App.path & "\init\fk.ind" For Binary Access Read As #N
 
     'cabecera
     Get #N, , MiCabecera
@@ -754,7 +755,8 @@ On Error GoTo ErrHandler
     Grh.FrameCounter = 1
     Grh.FrameTimer = timerEngine
     Grh.Speed = GrhData(Grh.grhIndex).Speed
-  
+    Grh.Alpha = 255
+    
   Exit Sub
   
 ErrHandler:
@@ -823,14 +825,7 @@ On Error GoTo ErrHandler
     End With
     
     If UserEstado = 0 Then Call DoPasosFx(CharIndex)
-    
-    'areas viejos
-    If (nY < MinLimiteY) Or (nY > MaxLimiteY) Or (nX < MinLimiteX) Or (nX > MaxLimiteX) Then
-        If CharIndex <> UserCharIndex Then
-            Call EraseChar(CharIndex)
-        End If
-    End If
-    
+
   Exit Sub
   
 ErrHandler:
@@ -956,11 +951,7 @@ On Error Resume Next
             .Fx(0).FxIndex = 0
         End If
     End With
-    
-    If (nY < MinLimiteY) Or (nY > MaxLimiteY) Or (nX < MinLimiteX) Or (nX > MaxLimiteX) Then
-        Call EraseChar(CharIndex)
-    End If
-    
+
   Exit Sub
   
 ErrHandler:
@@ -1154,39 +1145,6 @@ ErrorHandler:
     LoadGrhData = False
 End Function
 
-Function LegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
-'*****************************************************************
-'Checks to see if a tile position is legal
-'*****************************************************************
-    'Limites del mapa
-On Error GoTo ErrHandler
-  
-    If X < MinXBorder Or X > MaxXBorder Or Y < MinYBorder Or Y > MaxYBorder Then
-        Exit Function
-    End If
-    
-    'Tile Bloqueado?
-    If MapData(X, Y).Blocked = 1 Then
-        Exit Function
-    End If
-    
-    '¿Hay un personaje?
-    If MapData(X, Y).CharIndex > 0 Then
-        Exit Function
-    End If
-   
-    If charlist(UserCharIndex).IsSailing <> HayAgua(X, Y) Then
-        Exit Function
-    End If
-    
-    LegalPos = True
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalPos de TileEngine.bas")
-End Function
-
 Function MoveToLegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
 '*****************************************************************
 'Author: ZaMa
@@ -1303,18 +1261,18 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
             End If
         End If
                     
-        Dim Source As wGL_Rectangle, Destination As wGL_Rectangle
+        Dim source As wGL_Rectangle, destination As wGL_Rectangle
     
-        Source.X1 = .S0
-        Source.Y1 = .T0
-        Source.X2 = .S1
-        Source.Y2 = .T1
-        Destination.X1 = X
-        Destination.Y1 = Y
-        Destination.X2 = X + .pixelWidth
-        Destination.Y2 = Y + .pixelHeight
+        source.X1 = .S0
+        source.Y1 = .T0
+        source.X2 = .S1
+        source.Y2 = .T1
+        destination.X1 = X
+        destination.Y1 = Y
+        destination.X2 = X + .pixelWidth
+        destination.Y2 = Y + .pixelHeight
         
-        Call Draw(Destination, Source, Z, Angle, color, .fileNum, Alpha)
+        Call Draw(destination, source, Z, Angle, color, .fileNum, Alpha)
  
     End With
 
@@ -1334,18 +1292,18 @@ Sub DrawGrhIndex(ByVal grhIndex As Integer, ByVal X As Integer, ByVal Y As Integ
             End If
         End If
                     
-        Dim Source As wGL_Rectangle, Destination As wGL_Rectangle
+        Dim source As wGL_Rectangle, destination As wGL_Rectangle
     
-        Source.X1 = .S0
-        Source.Y1 = .T0
-        Source.X2 = .S1
-        Source.Y2 = .T1
-        Destination.X1 = X
-        Destination.Y1 = Y
-        Destination.X2 = X + .pixelWidth
-        Destination.Y2 = Y + .pixelHeight
+        source.X1 = .S0
+        source.Y1 = .T0
+        source.X2 = .S1
+        source.Y2 = .T1
+        destination.X1 = X
+        destination.Y1 = Y
+        destination.X2 = X + .pixelWidth
+        destination.Y2 = Y + .pixelHeight
         
-        Call Draw(Destination, Source, Z, Angle, color, .fileNum, False)
+        Call Draw(destination, source, Z, Angle, color, .fileNum, False)
  
     End With
   
@@ -1365,10 +1323,8 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     Dim Drawable    As Long
     Dim DrawableX   As Long
     Dim DrawableY   As Long
-    
-    'Calculate ceiling alpha
-    Dim Alpha As Long
-    Alpha = IIf(bTecho, &H60FFFFFF, -1)
+    Dim Alpha       As Single
+    Dim Value       As Single
     
     'Figure out Ends and Starts of screen
     ScreenMinY = TileY - HalfWindowTileHeight
@@ -1408,6 +1364,10 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
         Next X
     Next Y
     
+    Dim UserX As Long, UserY As Long
+    UserX = charlist(UserCharIndex).Pos.X
+    UserY = charlist(UserCharIndex).Pos.Y
+    
     Dim Results() As wGL_Swarm_Result
     Call g_Swarm.Query(MinX, MinY, MaxX, MaxY, Results)
 
@@ -1427,7 +1387,21 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
                         Call DrawGrh(MapData(.X, .Y).Graphic(4), DrawableX, DrawableY, GetDepth(4, .X, .Y), 1, 1)
                     End If
                 Case 4
-                    Call DrawGrh(MapData(.X, .Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, .X, .Y, 1), 1, 1, , , , True)
+                    Alpha = MapData(.X, .Y).ObjGrh.Alpha
+                    
+                    If (.Y > UserY And g_Swarm.Overlaps(UserX, UserY, 1, Results(Drawable))) Then
+                        Value = Alpha - 0.25 * timerElapsedTime
+                        
+                        If (Value < 127) Then Alpha = 127 Else Alpha = Value
+                    Else
+                        Value = Alpha + 0.25 * timerElapsedTime
+                        
+                        If (Value > 255) Then Alpha = 255 Else Alpha = Value
+                    End If
+                    
+                    Call DrawGrh(MapData(.X, .Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, .X, .Y, 1), 1, 1, ARGB(255, 255, 255, Alpha), , , True)
+                    
+                    MapData(.X, .Y).ObjGrh.Alpha = Alpha
                 Case 5
                     Call CharRender(MapData(.X, .Y).CharIndex, DrawableX, DrawableY)
             End Select
@@ -1486,7 +1460,7 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
 'Creates all DX objects and configures the engine to start running.
 '***************************************************
 
-    IniPath = App.Path & "\Init\"
+    IniPath = App.path & "\Init\"
     
     'Fill startup variables
 
@@ -1695,13 +1669,13 @@ End Function
 
 Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal color As Long, ByVal Alignment As wGL_Graphic_Font_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
     If (Outline) Then
-        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X - 1, Y, Z - 0.0000001, &HFF000000, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X + 1, Y, Z - 0.0000001, &HFF000000, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y - 1, Z - 0.0000001, &HFF000000, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y + 1, Z - 0.0000001, &HFF000000, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X - 1, Y, Z - 0.0000001, &HFF000000, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X + 1, Y, Z - 0.0000001, &HFF000000, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y - 1, Z - 0.0000001, &HFF000000, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y + 1, Z - 0.0000001, &HFF000000, Alignment, Word)
     End If
     
-    Call wGL_Graphic_Renderer.Draw_Text(Font.ID, Font.Tamanio, X, Y, Z, color, Alignment, Word)
+    Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y, Z, color, Alignment, Word)
 End Sub
 
 Private Function GetFrameElapsedTime() As Single
@@ -2135,11 +2109,11 @@ On Error GoTo ErrHandler
   
     Dim InfoHead As INFOHEADER
     
-    If Get_InfoHeader(App.Path & "\" & GFX_PATH & "\", fileNum & ".BMP", InfoHead) Then
-        Call Extract_File(App.Path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
+    If Get_InfoHeader(App.path & "\" & GFX_PATH & "\", fileNum & ".BMP", InfoHead) Then
+        Call Extract_File(App.path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
     Else
-        If Get_InfoHeader(App.Path & "\" & GFX_PATH & "\", fileNum & ".PNG", InfoHead) Then
-            Call Extract_File(App.Path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
+        If Get_InfoHeader(App.path & "\" & GFX_PATH & "\", fileNum & ".PNG", InfoHead) Then
+            Call Extract_File(App.path & "\" & GFX_PATH & "\", InfoHead, GetImageFromNum)
         Else
             GoTo ErrHandler
         End If
@@ -2174,9 +2148,9 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFontByPrivs de ModDDEX.bas")
 End Function
 
-Public Function CreateFont(ByVal ID As Integer, ByVal Tamanio As Long, ByVal color As Long) As tFuente
+Public Function CreateFont(ByVal Id As Integer, ByVal Tamanio As Long, ByVal color As Long) As tFuente
     
-    CreateFont.ID = ID
+    CreateFont.Id = Id
     CreateFont.Tamanio = Tamanio
     CreateFont.color = color
     
@@ -2235,15 +2209,15 @@ Public Sub DrawRain()
     Animation = timerEngine / 1000#
     
     ' Temporally like everything else :P
-    Dim Destination As wGL_Rectangle, Source As wGL_Rectangle
-    Destination.X1 = 0: Destination.Y1 = 0: Destination.X2 = frmMain.picMain.ScaleWidth: Destination.Y2 = frmMain.picMain.ScaleHeight
-    Source.X1 = 0#: Source.Y1 = 1 + Animation: Source.X2 = 1#: Source.Y2 = Animation
+    Dim destination As wGL_Rectangle, source As wGL_Rectangle
+    destination.X1 = 0: destination.Y1 = 0: destination.X2 = frmMain.picMain.ScaleWidth: destination.Y2 = frmMain.picMain.ScaleHeight
+    source.X1 = 0#: source.Y1 = 1 + Animation: source.X2 = 1#: source.Y2 = Animation
 
-    Call wGL_Graphic_Renderer.Draw(Destination, Source, 0#, 0#, -1, g_Rain_Material, g_Technique_1)
+    Call wGL_Graphic_Renderer.Draw(destination, source, 0#, 0#, -1, g_Rain_Material, g_Technique_1)
     
 End Sub
 
-Public Sub Draw(ByRef Destination As wGL_Rectangle, ByRef Source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
+Public Sub Draw(ByRef destination As wGL_Rectangle, ByRef source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal color As Long, ByVal Graphic As Long, ByVal Alpha As Boolean)
  
     If (g_Material(Graphic) = 0) Then
         g_Material(Graphic) = wGL_Graphic_Renderer.Create_Material
@@ -2252,9 +2226,9 @@ Public Sub Draw(ByRef Destination As wGL_Rectangle, ByRef Source As wGL_Rectangl
     End If
     
     If (Alpha) Then
-        Call wGL_Graphic_Renderer.Draw(Destination, Source, Depth, Angle, color, g_Material(Graphic), g_Technique_2)
+        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_2)
     Else
-        Call wGL_Graphic_Renderer.Draw(Destination, Source, Depth, Angle, color, g_Material(Graphic), g_Technique_1)
+        Call wGL_Graphic_Renderer.Draw(destination, source, Depth, Angle, color, g_Material(Graphic), g_Technique_1)
     End If
     
 End Sub
@@ -2332,7 +2306,7 @@ End Function
 
 Public Function LoadBytes(ByVal fileName As String) As Byte()
 
-    Open App.Path + "\" + fileName For Binary Access Read Lock Read As #1
+    Open App.path + "\" + fileName For Binary Access Read Lock Read As #1
 
         ReDim LoadBytes(LOF(1) - 1)
     
@@ -2342,11 +2316,11 @@ Public Function LoadBytes(ByVal fileName As String) As Byte()
     
 End Function
 
-Public Function ARGB(red As Byte, green As Byte, blue As Byte, Alpha As Byte) As Long
+Public Function ARGB(ByVal Red As Long, ByVal Green As Long, ByVal Blue As Long, ByVal Alpha As Long) As Long
     If Alpha > 127 Then
-       ARGB = ((Alpha - 128) * &H1000000 Or &H80000000) Or blue Or (green * &H100&) Or (red * &H10000)
+       ARGB = ((Alpha - 128) * &H1000000 Or &H80000000) Or Blue Or (Green * &H100&) Or (Red * &H10000)
     Else
-       ARGB = (Alpha * &H1000000) Or blue Or (green * &H100&) Or (red * &H10000)
+       ARGB = (Alpha * &H1000000) Or Blue Or (Green * &H100&) Or (Red * &H10000)
     End If
 End Function
 
@@ -2358,55 +2332,6 @@ Public Sub TempClearForm()
     
 End Sub
 ' [/WGL]
-
-Public Sub CambioDeArea(ByVal X As Byte, ByVal Y As Byte)
-On Error GoTo ErrHandler
-
-    Dim loopX As Long, loopY As Long
-
-    MinLimiteX = (X \ 9 - 1) * 9
-    MaxLimiteX = MinLimiteX + 26
-
-    MinLimiteY = (Y \ 9 - 1) * 9
-    MaxLimiteY = MinLimiteY + 26
-
-    For loopX = 1 To 100
-        For loopY = 1 To 100
-
-            If (loopY < MinLimiteY) Or (loopY > MaxLimiteY) Or (loopX < MinLimiteX) Or (loopX > MaxLimiteX) Then
-                'Erase NPCs
-
-                With MapData(loopX, loopY)
-
-                   If .CharIndex > 0 Then
-                       If .CharIndex <> UserCharIndex Then
-                           Call EraseChar(.CharIndex)
-                       End If
-                   End If
-
-                    'Erase OBJs
-                    If (.ObjGrh.grhIndex > 0) Then
-
-                        With GrhData(.ObjGrh.grhIndex)
-
-                            Call g_Swarm.Remove(4, -1, loopX, loopY, .TileWidth, .TileHeight)
-
-                        End With
-
-                        .ObjGrh.grhIndex = 0
-                    End If
-
-                End With
-
-            End If
-        Next loopY
-    Next loopX
-
-  Exit Sub
-
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CambioDeArea de ModAreas.bas")
-End Sub
 
 Public Sub SetEffect(ByVal Grayscale As Boolean)
     If (Grayscale) Then

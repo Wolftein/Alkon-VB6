@@ -44,7 +44,7 @@ Private lFrameTimer As Long
 Public Function DirGraficos() As String
 On Error GoTo ErrHandler
   
-    DirGraficos = App.Path & "\" & GFX_PATH & "\"
+    DirGraficos = App.path & "\" & GFX_PATH & "\"
   
   Exit Function
   
@@ -55,7 +55,7 @@ End Function
 Public Function DirInterfaces() As String
 On Error GoTo ErrHandler
   
-    DirInterfaces = App.Path & "\" & GFX_PATH & "\Interfaces\"
+    DirInterfaces = App.path & "\" & GFX_PATH & "\Interfaces\"
   
   Exit Function
   
@@ -66,7 +66,7 @@ End Function
 Public Function DirSound() As String
 On Error GoTo ErrHandler
   
-    DirSound = App.Path & "\" & SND_PATH & "\"
+    DirSound = App.path & "\" & SND_PATH & "\"
   
   Exit Function
   
@@ -77,7 +77,7 @@ End Function
 Public Function DirMidi() As String
 On Error GoTo ErrHandler
   
-    DirMidi = App.Path & "\" & MSC_PATH & "\"
+    DirMidi = App.path & "\" & MSC_PATH & "\"
   
   Exit Function
   
@@ -88,7 +88,7 @@ End Function
 Public Function DirMapas() As String
 On Error GoTo ErrHandler
   
-    DirMapas = App.Path & "\" & MAP_PATH & "\"
+    DirMapas = App.path & "\" & MAP_PATH & "\"
   
   Exit Function
   
@@ -99,7 +99,7 @@ End Function
 Public Function DirExtras() As String
 On Error GoTo ErrHandler
   
-    DirExtras = App.Path & "\EXTRAS\"
+    DirExtras = App.path & "\EXTRAS\"
   
   Exit Function
   
@@ -110,7 +110,7 @@ End Function
 Public Function DirLogs() As String
 On Error GoTo ErrHandler
   
-    DirLogs = App.Path & "\LOGS\"
+    DirLogs = App.path & "\LOGS\"
   
   Exit Function
   
@@ -169,7 +169,7 @@ On Error Resume Next
     Dim loopc As Long
     Dim arch As String
     
-    arch = App.Path & "\init\" & "armas.dat"
+    arch = App.path & "\init\" & "armas.dat"
     
     NumWeaponAnims = Val(GetVar(arch, "INIT", "NumArmas"))
     
@@ -197,7 +197,7 @@ On Error Resume Next
 '***************************************************
 Dim archivoC As String
     
-    archivoC = App.Path & "\init\dialogos.dat"
+    archivoC = App.path & "\init\dialogos.dat"
     
     If Not FileExist(archivoC, vbArchive) Then
 'TODO : Si hay que reinstalar, porque no cierra???
@@ -226,7 +226,7 @@ On Error GoTo ErrHandler
 On Error Resume Next
     Dim archivoC As String
     
-    archivoC = App.Path & "\init\colores.dat"
+    archivoC = App.path & "\init\colores.dat"
     
     If Not FileExist(archivoC, vbArchive) Then
 'TODO : Si hay que reinstalar, porque no cierra???
@@ -271,7 +271,7 @@ On Error Resume Next
     Dim loopc As Long
     Dim arch As String
     
-    arch = App.Path & "\init\" & "escudos.dat"
+    arch = App.path & "\init\" & "escudos.dat"
     
     NumEscudosAnims = Val(GetVar(arch, "INIT", "NumEscudos"))
     
@@ -763,20 +763,20 @@ On Error GoTo ErrHandler
     Dim Reader As Network.Reader
     
 
-    Dim Buffer() As Byte
+    Dim buffer() As Byte
     
     hFile = FreeFile()
     
     Open DirMapas & "Mapa" & Map & ".map" For Binary As #hFile
         Seek #hFile, 1
     
-        ReDim Buffer(LOF(hFile) - 1) As Byte
+        ReDim buffer(LOF(hFile) - 1) As Byte
     
-        Get #hFile, , Buffer
+        Get #hFile, , buffer
     Close #hFile
     
     Set Reader = New Network.Reader
-    Call Reader.SetData(Buffer)
+    Call Reader.SetData(buffer)
     
     'map Header
     MapInfo.MapVersion = Reader.ReadInt16
@@ -966,7 +966,7 @@ On Error GoTo errorH
     Dim c As Integer
     Dim I As Long
     
-    f = App.Path & "\init\sinfo.dat"
+    f = App.path & "\init\sinfo.dat"
     c = Val(GetVar(f, "INIT", "Cant"))
     
     ReDim ServersLst(1 To c) As tServerInfo
@@ -1088,10 +1088,10 @@ Sub Main()
     Call LeerLineaComandos
     
     'usaremos esto para ayudar en los parches
-    Call SaveSetting("ArgentumOnlineCliente", "Init", "Path", App.Path & "\")
+    Call SaveSetting("ArgentumOnlineCliente", "Init", "Path", App.path & "\")
     
-    ChDrive App.Path
-    ChDir App.Path
+    ChDrive App.path
+    ChDir App.path
     
     RandomClientToken = RandomString(32)
 
@@ -1101,7 +1101,7 @@ Sub Main()
     
     Set MD5 = New clsMD5
 
-    fMD5HushYo = MD5.GetMD5File(App.Path & "\" & App.EXEName & ".exe")
+    fMD5HushYo = MD5.GetMD5File(App.path & "\" & App.EXEName & ".exe")
 
     Call MD5.MD5Reset
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
@@ -1306,9 +1306,9 @@ On Error GoTo ErrHandler
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
         'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hwnd, App.Path & "\" & SND_PATH & "\", App.Path & "\" & MSC_PATH & "\")
+    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & SND_PATH & "\", App.path & "\" & MSC_PATH & "\")
     
-    Call Audio.MusicMP3Play(App.Path & "\MP3\" & MP3_Inicio & ".mp3", 1)
+    Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
     
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
     
@@ -1554,11 +1554,11 @@ On Error GoTo Error
     If Not UpToDate Then
         'No recibe update, ejecutar AU
         'Ejecuto el AoUpdate, sino me voy
-        If Dir(App.Path & "\AoUpdate.exe", vbArchive) = vbNullString Then
+        If Dir(App.path & "\AoUpdate.exe", vbArchive) = vbNullString Then
             MsgBox "No se encuentra el archivo de actualización AoUpdate.exe por favor descarguelo y vuelva a intentar", vbCritical
             End
         Else
-            FileCopy App.Path & "\AoUpdate.exe", App.Path & "\AoUpdateTMP.exe"
+            FileCopy App.path & "\AoUpdate.exe", App.path & "\AoUpdateTMP.exe"
             
             If NoRes Then
                 extraArgs = " /nores"
@@ -1568,11 +1568,11 @@ On Error GoTo Error
                 extraArgs = extraArgs & " /test"
             End If
             
-            Call ShellExecute(0, "Open", App.Path & "\AoUpdateTMP.exe", App.EXEName & ".exe" & extraArgs, App.Path, SW_SHOWNORMAL)
+            Call ShellExecute(0, "Open", App.path & "\AoUpdateTMP.exe", App.EXEName & ".exe" & extraArgs, App.path, SW_SHOWNORMAL)
             End
         End If
     Else
-        If FileExist(App.Path & "\AoUpdateTMP.exe", vbArchive) Then Kill App.Path & "\AoUpdateTMP.exe"
+        If FileExist(App.path & "\AoUpdateTMP.exe", vbArchive) Then Kill App.path & "\AoUpdateTMP.exe"
     End If
 Exit Sub
 
@@ -1602,8 +1602,6 @@ On Error GoTo ErrHandler
     DialogosClanes.Activo = Not GameConfig.Guilds.bShowDialogsInConsole
     DialogosClanes.CantidadDialogos = GameConfig.Guilds.MaxMessageQuantity
 
-    rightClickActivated = GameConfig.Extras.bRightClickEnabled
-  
   Exit Sub
   
 ErrHandler:
@@ -1684,7 +1682,7 @@ On Error GoTo ErrHandler
     
     ' Obj.dat
     Set clsObjs = New clsIniManager
-    sPath = App.Path & DAT_PATH & "OBJ.DAT"
+    sPath = App.path & DAT_PATH & "OBJ.DAT"
     
     If FileExist(sPath, vbArchive) Then
         clsObjs.Initialize sPath
@@ -1692,7 +1690,7 @@ On Error GoTo ErrHandler
     
     ' Npcs.dat
     Set clsNpcs = New clsIniManager
-    sPath = App.Path & DAT_PATH & "NPCS.DAT"
+    sPath = App.path & DAT_PATH & "NPCS.DAT"
     
     If FileExist(sPath, vbArchive) Then
         clsNpcs.Initialize sPath
@@ -1700,7 +1698,7 @@ On Error GoTo ErrHandler
     
     ' Quests.dat
     Set clsQuests = New clsIniManager
-    sPath = App.Path & DAT_PATH & "QUESTS.DAT"
+    sPath = App.path & DAT_PATH & "QUESTS.DAT"
     
     If FileExist(sPath, vbArchive) Then
         clsQuests.Initialize sPath
@@ -2109,11 +2107,11 @@ Public Sub LoadCustomConsole()
 On Error GoTo ErrHandler
   
     AdminMsg = 1
-    GuildMsg = GetVar(App.Path & CustomPath, "CONFIG", "Clan")
-    PartyMsg = GetVar(App.Path & CustomPath, "CONFIG", "Party")
-    CombateMsg = GetVar(App.Path & CustomPath, "CONFIG", "Combate")
-    TrabajoMsg = GetVar(App.Path & CustomPath, "CONFIG", "Trabajo")
-    InfoMsg = GetVar(App.Path & CustomPath, "CONFIG", "Info")
+    GuildMsg = GetVar(App.path & CustomPath, "CONFIG", "Clan")
+    PartyMsg = GetVar(App.path & CustomPath, "CONFIG", "Party")
+    CombateMsg = GetVar(App.path & CustomPath, "CONFIG", "Combate")
+    TrabajoMsg = GetVar(App.path & CustomPath, "CONFIG", "Trabajo")
+    InfoMsg = GetVar(App.path & CustomPath, "CONFIG", "Info")
 
   Exit Sub
   
@@ -2249,8 +2247,8 @@ On Error GoTo Err:
     
     NewFile = MusicFile(RandomNumber(1, UBound(MusicFile)))
     
-    If FileExist(App.Path & "\MP3\" & NewFile & ".mp3", vbNormal) Then
-        Call Audio.MusicMP3Play(App.Path & "\MP3\" & NewFile & ".mp3")
+    If FileExist(App.path & "\MP3\" & NewFile & ".mp3", vbNormal) Then
+        Call Audio.MusicMP3Play(App.path & "\MP3\" & NewFile & ".mp3")
     Else
         Call Audio.PlayMIDI(CStr(NewFile) & ".mid")
     End If
@@ -2264,7 +2262,7 @@ End Sub
 Public Sub LogError(ByVal errStr As String)
 On Error GoTo ErrHandler
   
-    Dim Path As String
+    Dim path As String
     Dim oFile As Integer
     
     Dim logsPath As String
@@ -2275,10 +2273,10 @@ On Error GoTo ErrHandler
         Call MkDir(logsPath)
     End If
     
-    Path = logsPath & "\Errores_" & Format(Now, "yyyyMMdd") & ".log"
+    path = logsPath & "\Errores_" & Format(Now, "yyyyMMdd") & ".log"
     oFile = FreeFile
     
-    Open Path For Append As #oFile
+    Open path For Append As #oFile
         Print #oFile, Time & " - " & errStr
     Close #oFile
     
@@ -2300,7 +2298,7 @@ On Error GoTo Err:
     Dim dirFile As String
     
     ' Primero chequea si existe la carpeta Screenshots
-    dirFile = App.Path & "\Screenshots"
+    dirFile = App.path & "\Screenshots"
     If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
 
     Call wGL_Graphic.Capture(frmMain.hwnd, dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".png")
@@ -2331,25 +2329,25 @@ On Error GoTo ErrHandler
 On Error Resume Next
 
     Dim I As Long
-    Dim Path As String
+    Dim path As String
     Dim MasteriesQty As Integer
     
-    Path = App.Path & "\dat\" & "Masteries.dat"
+    path = App.path & "\dat\" & "Masteries.dat"
 
-    GameMetadata.MasteriesQty = Val(GetVar(Path, "INIT", "Masteries"))
+    GameMetadata.MasteriesQty = Val(GetVar(path, "INIT", "Masteries"))
 
     ReDim GameMetadata.Masteries(1 To GameMetadata.MasteriesQty) As tMetadataMastery
     For I = 1 To GameMetadata.MasteriesQty
         With GameMetadata.Masteries(I)
-            .ID = I
-            .Name = GetVar(Path, "Mastery" & I, "Name")
-            .Description = GetVar(Path, "Mastery" & I, "Description")
-            .Enabled = CBool(Val(GetVar(Path, "Mastery" & I, "Enabled")))
-            .IconGrh = Val(GetVar(Path, "Mastery" & I, "IconGrh"))
+            .Id = I
+            .Name = GetVar(path, "Mastery" & I, "Name")
+            .Description = GetVar(path, "Mastery" & I, "Description")
+            .Enabled = CBool(Val(GetVar(path, "Mastery" & I, "Enabled")))
+            .IconGrh = Val(GetVar(path, "Mastery" & I, "IconGrh"))
             
-            .RequiredGold = Val(GetVar(Path, "Mastery" & I, "GoldRequired"))
-            .RequiredPoints = Val(GetVar(Path, "Mastery" & I, "PointsRequired"))
-            .RequiredMastery = Val(GetVar(Path, "Mastery" & I, "MasteryRequired"))
+            .RequiredGold = Val(GetVar(path, "Mastery" & I, "GoldRequired"))
+            .RequiredPoints = Val(GetVar(path, "Mastery" & I, "PointsRequired"))
+            .RequiredMastery = Val(GetVar(path, "Mastery" & I, "MasteryRequired"))
             
         End With
     Next I

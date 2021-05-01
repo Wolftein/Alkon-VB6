@@ -110,10 +110,6 @@ Public Const SND_CLICK As String = "click.Wav"
 Public Const SND_PASOS1 As String = "23.Wav"
 Public Const SND_PASOS2 As String = "24.Wav"
 Public Const SND_NAVEGANDO As String = "50.wav"
-Public Const SND_OVER As String = "click2.Wav"
-Public Const SND_DICE As String = "cupdice.Wav"
-Public Const SND_LLUVIAINEND As String = "lluviainend.wav"
-Public Const SND_LLUVIAOUTEND As String = "lluviaoutend.wav"
 
 ' Head index of the casper. Used to know if a char is killed
 
@@ -293,9 +289,6 @@ Public Const MAXATRIBUTOS As Byte = 40
 
 Public Const FLAGORO As Integer = MAX_INVENTORY_SLOTS + 1
 Public Const GOLD_OFFER_SLOT As Integer = INV_OFFER_SLOTS + 1
-
-Public Const FOGATA As Integer = 1521
-
 
 Public Enum eClass
     Mage = 1    'Mago
@@ -537,7 +530,6 @@ Public Enum eGMCommands
     SaveChars               '/GRABAR
     CleanSOS                '/BORRAR SOS
     ShowServerForm          '/SHOW INT
-    night                   '/NOCHE
     KickAllChars            '/ECHARTODOSPJS
     ReloadNPCs              '/RELOADNPCS
     ReloadServerIni         '/RELOADSINI
@@ -611,7 +603,6 @@ Public Const MENSAJE_GOLPE_TORSO  As String = "°°La criatura te ha pegado en el 
 ' MENSAJE_[12]: Aparecen antes y despues del valor de los mensajes anteriores (MENSAJE_GOLPE_*)
 Public Const MENSAJE_1 As String = "°°"
 Public Const MENSAJE_2 As String = "!!"
-Public Const MENSAJE_11 As String = "°"
 Public Const MENSAJE_22 As String = "!"
 
 Public Const MENSAJE_GOLPE_CRIATURA_1 As String = "°°Le has pegado a la criatura por "
@@ -641,15 +632,8 @@ Public Const MENSAJE_TRABAJO_MINERIA As String = "Haz click sobre el yacimiento.
 Public Const MENSAJE_TRABAJO_FUNDIRMETAL As String = "Haz click sobre la fragua..."
 Public Const MENSAJE_TRABAJO_PROYECTILES As String = "Haz click sobre la victima..."
 
-Public Const MENSAJE_ENTRAR_PARTY_1 As String = "Si deseas entrar en una party con "
-Public Const MENSAJE_ENTRAR_PARTY_2 As String = ", escribe /entrarparty"
-
-Public Const MENSAJE_NENE As String = "Cantidad de NPCs: "
-
 Public Const MENSAJE_NO_VES_NADA_INTERESANTE As String = "No ves nada interesante."
 Public Const MENSAJE_HAS_MATADO_A As String = "Has matado a "
-Public Const MENSAJE_HAS_GANADO_EXPE_1 As String = "Has ganado "
-Public Const MENSAJE_HAS_GANADO_EXPE_2 As String = " puntos de experiencia."
 Public Const MENSAJE_TE_HA_MATADO As String = " te ha matado!"
 Public Const MENSAJE_ERA_NIVEL As String = " era nivel "
 
@@ -880,15 +864,6 @@ Public Enum FxMeditar
     XXGRANDE = 34
 End Enum
 
-Public Enum eClanType
-    ct_RoyalArmy
-    ct_Evil
-    ct_Neutral
-    ct_GM
-    ct_Legal
-    ct_Criminal
-End Enum
-
 Public Enum eEditOptions
     eo_Gold = 1
     eo_Experience
@@ -1063,21 +1038,9 @@ Public Const SM_CANT As Byte = 4
 Public SMStatus(SM_CANT) As Boolean
 
 'Hardcoded grhs and items
-Public Const GRH_INI_SM As Integer = 4978
 
 Public Const ORO_INDEX As Integer = 12
 Public Const ORO_GRH As Integer = 511
-
-Public Const GRH_HALF_STAR As Integer = 5357
-Public Const GRH_FULL_STAR As Integer = 5358
-Public Const GRH_GLOW_STAR As Integer = 5359
-
-Public Const LH_GRH As Integer = 724
-Public Const LP_GRH As Integer = 725
-Public Const LO_GRH As Integer = 723
-
-Public Const MADERA_GRH As Integer = 550
-Public Const MADERA_ELFICA_GRH As Integer = 1999
 
 Public picMouseIcon As Picture
 
@@ -1089,8 +1052,6 @@ Public Enum eMoveType
     None
 End Enum
 
-Public Const MP3_INITIAL_INDEX As Integer = 1000
-
 'Caracteres
 Public Const CAR_ESPECIALES = "·‡‰‚¡¿ƒ¬ÈËÎÍ…»À ÌÏÔÓÕÃœŒÛÚˆÙ”“÷‘˙˘¸˚⁄Ÿ‹€Ò—'"
 Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN "
@@ -1098,13 +1059,9 @@ Public Const CAR_ESPECIALES_CLANES = ".;,'"
 Public Const CAR_COMUNES_CLANES = "    "
 
 Public Const DAT_PATH As String = "\DAT\"
-Public Const INIT_PATH As String = "\INIT\"
 
 'Modificador de defensa para armaduras de segunda jerarquÌa.
 Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
-
-'Right click
-Public rightClickActivated As Boolean
 
 Public Type tCabecera 'Cabecera de los con
     Desc As String * 255
@@ -1150,7 +1107,7 @@ End Type
 
 ' Game Metadata
 Public Type tMetadataMastery
-    ID As Integer
+    Id As Integer
     Name As String
     Description As String
     Enabled As Boolean

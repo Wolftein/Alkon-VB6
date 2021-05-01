@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "Richtx32.ocx"
 Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
@@ -178,7 +178,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -220,7 +219,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -250,7 +248,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -280,7 +277,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -2611,7 +2607,7 @@ End If
                 If UsingSkill = Magia Or UsingSkill = Proyectiles Then
                     frmMain.MousePointer = vbDefault
                     UsingSkill = 0
-                ElseIf rightClickActivated Then
+                ElseIf GameConfig.Extras.bRightClickEnabled Then
                     ' Store the place right clicked
                     LeftClicX = clicX
                     LeftClicY = clicY
@@ -2845,20 +2841,20 @@ On Error GoTo ErrHandler
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
         Dim I As Long
-        Dim Temp As String
+        Dim temp As String
         Dim CharAscii As Integer
         
         For I = 1 To Len(SendTxt.text)
             CharAscii = Asc(mid$(SendTxt.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
-                Temp = Temp & Chr$(CharAscii)
+                temp = temp & Chr$(CharAscii)
             End If
         Next I
 
-        If Temp <> SendTxt.text Then
+        If temp <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.text = Temp
+            SendTxt.text = temp
         End If
         
         stxtbuffer = SendTxt.text
@@ -2919,20 +2915,20 @@ On Error GoTo ErrHandler
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
         Dim I As Long
-        Dim Temp As String
+        Dim temp As String
         Dim CharAscii As Integer
         
         For I = 1 To Len(SendCMSTXT.text)
             CharAscii = Asc(mid$(SendCMSTXT.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
-                Temp = Temp & Chr$(CharAscii)
+                temp = temp & Chr$(CharAscii)
             End If
         Next I
 
-        If Temp <> SendCMSTXT.text Then
+        If temp <> SendCMSTXT.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendCMSTXT.text = Temp
+            SendCMSTXT.text = temp
         End If
         
         stxtbuffercmsg = SendCMSTXT.text

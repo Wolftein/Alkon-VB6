@@ -131,7 +131,6 @@ Private Enum ServerPacketID
     BlockPosition           ' BQ
     PlayMIDI                ' TM
     PlayWave                ' TW
-    AreaChanged             ' CA
     PauseToggle             ' BKW
     RainToggle              ' LLU
     CreateFX                ' CFX
@@ -169,7 +168,6 @@ Private Enum ServerPacketID
     TradeOK                 ' TRANSOK
     BankOK                  ' BANCOOK
     ChangeUserTradeSlot     ' COMUSUINV
-    SendNight               ' NOC
     Pong
     UpdateTagAndStatus
     
@@ -220,8 +218,7 @@ Private Enum ServerPacketID
     LoginScreenShow
     CloseForm
     EnableBerserker
-    StartLightTransition
-    
+
     ' Duelos
     Retar
     MensajeDuelo
@@ -289,7 +286,6 @@ Private Enum ClientPacketID
     UserCommerceOk          'COMUSUOK
     UserCommerceReject      'COMUSUNO
     Drop                    'TI
-    RequestMOTD
     DropXY                    'TIXY
     CastSpell               'LH
     LeftClick               'LC
@@ -395,12 +391,7 @@ Private Enum ClientPacketID
     Cancel_desafio
     Accept_desafio
     Enviardatos_desafio
-    
-    'Punishments
-    RequestPunishmentList
-    
-    'RequestPacketSaving
-    
+
     ' Duelos
     Retar
     Duelos
@@ -804,10 +795,7 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.PlayWave                ' TW
             Call HandlePlayWave
-        
-        Case ServerPacketID.AreaChanged             ' CA
-            Call HandleAreaChanged
-        
+
         Case ServerPacketID.PauseToggle             ' BKW
             Call HandlePauseToggle
         
@@ -918,10 +906,7 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.ChangeUserTradeSlot     ' COMUSUINV
             Call HandleChangeUserTradeSlot
-            
-        Case ServerPacketID.SendNight               ' NOC
-            Call HandleSendNight
-        
+
         Case ServerPacketID.Pong
             Call HandlePong
         
@@ -1038,11 +1023,7 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.EnableBerserker
             Call HandleEnableBerserker
-            
-        Case ServerPacketID.StartLightTransition
-            Call HandleStartLightTransition
-                
-            
+
         Case ServerPacketID.OkDueloPublico
             Call HandleOkDueloPublico
             
@@ -2701,13 +2682,6 @@ Private Sub HandleObjectCreate()
     LightSize = Reader.ReadInt16()
     
     With MapData(X, Y)
-        
-        ' Culpa del que programo el sistema de area (nos manda duplicado)
-        If (.ObjGrh.grhIndex <> 0) Then
-            With GrhData(.ObjGrh.grhIndex)
-                Call g_Swarm.Remove(4, -1, X, Y, .TileWidth, .TileHeight)
-            End With
-        End If
 
         .ObjGrh.grhIndex = grhIndex
         .OBJInfo.Luminous = Luminous
@@ -2809,8 +2783,8 @@ Private Sub HandlePlayMIDI()
     If currentMidi Then
         'If currentMidi > MP3_INITIAL_INDEX Then
         
-        If FileExist(App.Path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
-            Call Audio.MusicMP3Play(App.Path & "\MP3\" & currentMidi & ".mp3")
+        If FileExist(App.path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
+            Call Audio.MusicMP3Play(App.path & "\MP3\" & currentMidi & ".mp3")
         Else
             Call Audio.PlayMIDI(CStr(currentMidi) & ".mid", Loops)
         End If
@@ -2840,26 +2814,6 @@ Private Sub HandlePlayWave()
     srcY = Reader.ReadInt8()
         
     Call Audio.PlayWave(CStr(wave) & ".wav", srcX, srcY)
-
-End Sub
-
-''
-' Handles the AreaChanged message.
-
-Private Sub HandleAreaChanged()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    Dim X As Byte
-    Dim Y As Byte
-    
-    X = Reader.ReadInt8()
-    Y = Reader.ReadInt8()
-        
-    Call CambioDeArea(X, Y)
 
 End Sub
 
@@ -4093,16 +4047,7 @@ Private Sub HandleBankOK()
                     .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .CanUse(I))
             End With
         Next I
-        
-        'Alter order according to if we bought or sold so the labels and grh remain the same
-        If frmBancoObj.LasActionBuy Then
-            'frmBancoObj.List1(1).ListIndex = frmBancoObj.LastIndex2
-            'frmBancoObj.List1(0).ListIndex = frmBancoObj.LastIndex1
-        Else
-            'frmBancoObj.List1(0).ListIndex = frmBancoObj.LastIndex1
-            'frmBancoObj.List1(1).ListIndex = frmBancoObj.LastIndex2
-        End If
-        
+
         frmBancoObj.NoPuedeMover = False
     End If
 
@@ -4154,21 +4099,6 @@ Private Sub HandleChangeUserTradeSlot()
     End With
     
     Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
-
-End Sub
-
-''
-' Handles the SendNight message.
-
-Private Sub HandleSendNight()
-'***************************************************
-'Author: Fredy Horacio Treboux (liquid)
-'Last Modification: 01/08/07
-'
-'***************************************************
-
-    Dim tBool As Boolean 'CHECK, este handle no hace nada con lo que recibe.. porque, ehmm.. no hay noche?.. o si?
-    tBool = Reader.ReadBool()
 
 End Sub
 
@@ -4967,7 +4897,7 @@ Private Sub HandleGetPunishmentTypeList()
         ReDim ModPunishments.punishmentList(amountOfTypes)
         
         For I = 0 To amountOfTypes
-            ModPunishments.punishmentList(I).ID = Reader.ReadInt16()
+            ModPunishments.punishmentList(I).Id = Reader.ReadInt16()
             ModPunishments.punishmentList(I).Name = Reader.ReadString8()
             ModPunishments.punishmentList(I).BaseType = frmPunishmentAdm.punishmentType
         Next I
@@ -5021,45 +4951,6 @@ Private Sub HandleEnableBerserker()
     ' [WGL -> TODO] Remove this packet PLEASE!!!!
 
     Reader.ReadBool
-
-End Sub
-
-
-Private Sub HandleStartLightTransition()
-
-
-    Dim endR As Byte
-    Dim endG As Byte
-    Dim endB As Byte
-    Dim duration As Long
-    Dim currentServerTick As Long
-    Dim fromTick As Long
-
-    endR = Reader.ReadInt8
-    endG = Reader.ReadInt8
-    endB = Reader.ReadInt8
-    
-    duration = Reader.ReadInt32
-    fromTick = Reader.ReadInt32
-    'currentServerTick = Reader.ReadInt32
-    
-    ' Get the current light
-    'currentLight = DayLightAnimation.GetColor
-    
-    Dim CurrentTick As Long
- 
-    CurrentTick = GetTickCount() + fromTick
-
-    '[WGL]
-    'If fromTick >= duration Then
-    '    Call DayLightAnimation.Configure(DDEXRGBA(255, endR, endG, endB), DDEXRGBA(255, endR, endG, endB), duration, False)
-    '    Call DayLightAnimation.Start
-        
-    'Else
-    '    Call DayLightAnimation.Configure(currentLight, DDEXRGBA(255, endR, endG, endB), duration, False)
-    '    Call DayLightAnimation.StartWithTicks(CurrentTick)
-    'End If
-    '[/WGL]
 
 End Sub
 
@@ -7211,26 +7102,6 @@ ErrHandler:
 End Sub
 
 ''
-' Writes the "RequestMOTD" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteRequestMOTD()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "RequestMOTD" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-
-
-
-  Exit Sub
-
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestMOTD de Protocol.bas")
-End Sub
-''
 ' Writes the "UpTime" message to the outgoing data buffer.
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
@@ -8922,39 +8793,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteBanChar de Protocol.bas")
-End Sub
-
-''
-' Writes the "RequestPunishmentList" message to the outgoing data buffer.
-'
-' @param    username The user to be banned.
-' @param    reason The reason for which the user is to be banned.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteRequestPunishmentList(ByVal UserName As String, ByVal Reason As String, ByRef AdminNotes As String, ByVal PunishmentTypeId As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "BanChar" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    UserName = complexNameToSimple(UserName, True)
-    
-    
-        Call Writer.WriteInt8(ClientPacketID.GMCommands)
-        Call Writer.WriteInt8(eGMCommands.banChar)
-        Call Writer.WriteString8(UserName)
-        Call Writer.WriteString8(Reason)
-        Call Writer.WriteString8(AdminNotes)
-        Call Writer.WriteInt16(PunishmentTypeId)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestPunishmentList de Protocol.bas")
 End Sub
 
 ''
@@ -11362,30 +11200,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteEnableDenounces de Protocol.bas")
-End Sub
-
-''
-' Writes the "Night" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteNight()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "Night" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GMCommands)
-    Call Writer.WriteInt8(eGMCommands.night)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteNight de Protocol.bas")
 End Sub
 
 ''

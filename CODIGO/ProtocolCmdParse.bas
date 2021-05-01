@@ -275,10 +275,7 @@ On Error GoTo ErrHandler
                 
             Case "/RECOMPENSA"
                 Call WriteReward
-                
-            Case "/MOTD"
-                Call WriteRequestMOTD
-                
+
             Case "/UPTIME"
                 Call WriteUpTime
                 
@@ -1609,10 +1606,7 @@ On Error GoTo ErrHandler
                             
                     End Select
                 End If
-                
-            Case "/NOCHE"
-                Call WriteNight
-                
+
             Case "/ECHARTODOSPJS"
                 Call WriteKickAllChars
                 
