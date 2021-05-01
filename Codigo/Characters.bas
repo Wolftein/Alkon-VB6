@@ -41,7 +41,7 @@ Public Function CharIndexToUserIndex(ByVal CharIndex As Integer) As Integer
 '***************************************************
 On Error GoTo ErrHandler
   
-    CharIndexToUserIndex = CharList(CharIndex)
+    CharIndexToUserIndex = charList(CharIndex)
     
     If CharIndexToUserIndex < 1 Or CharIndexToUserIndex > MaxUsers Then
         CharIndexToUserIndex = INVALID_INDEX
@@ -56,5 +56,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CharIndexToUserIndex de Characters.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CharIndexToUserIndex de Characters.bas")
 End Function

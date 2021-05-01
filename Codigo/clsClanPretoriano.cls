@@ -617,13 +617,16 @@ On Error GoTo ErrHandler
         Dim CounterEnd As Long
         Dim CounterStep As Long
         
+        Dim Query() As Collision.UUID
+        Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
         ' To avoid that all attack the same target
         CounterStep = RandomNumber(0, 1)
         If CounterStep = 1 Then
             CounterStart = 1
-            CounterEnd = ModAreas.ConnGroups(mapa).CountEntrys
+            CounterEnd = UBound(Query)
         Else
-            CounterStart = ModAreas.ConnGroups(mapa).CountEntrys
+            CounterStart = UBound(Query)
             CounterEnd = 1
             CounterStep = -1
         End If
@@ -631,10 +634,8 @@ On Error GoTo ErrHandler
         ' Search for the best user target
         For Counter = CounterStart To CounterEnd Step CounterStep
         
-            UserIndex = ModAreas.ConnGroups(mapa).UserEntrys(Counter)
-            
-            'Is it in it's range of vision??
-            If InVisionRange(UserIndex, NPCPosX, NPCPosY) Then
+            UserIndex = Query(Counter).Name
+
                 ' Can be atacked? If it's blinded, doesn't count.
                 If UserAtacable(UserIndex, False) And UserList(UserIndex).flags.Ceguera = 0 Then
                     ' if previous user choosen, select the better
@@ -651,8 +652,7 @@ On Error GoTo ErrHandler
                         BestTargetDistance = UserDistance(UserIndex, NPCPosX, NPCPosY)
                     End If
                 End If
-            End If
-                
+
         Next Counter
         
         ' Any target found?
@@ -934,21 +934,24 @@ On Error GoTo ErrHandler
     Dim CounterStart As Long
     Dim CounterEnd As Long
     Dim CounterStep As Long
-    
+        
+    Dim Query() As Collision.UUID
+    Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
     ' To avoid that all attack the same target
     CounterStep = RandomNumber(0, 1)
     If CounterStep = 1 Then
         CounterStart = 1
-        CounterEnd = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterEnd = UBound(Query)
     Else
-        CounterStart = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterStart = UBound(Query)
         CounterEnd = 1
         CounterStep = -1
     End If
     
     For Counter = CounterStart To CounterEnd Step CounterStep
     
-        UserIndex = ModAreas.ConnGroups(CenterPos.Map).UserEntrys(Counter)
+        UserIndex = Query(Counter).Name
         
         ' Can be atacked (doesn't matter if invisible or hidden)?
         If UserAtacable(UserIndex, False) Then
@@ -960,10 +963,7 @@ On Error GoTo ErrHandler
                 Accion = eHealerAction.ParalizePet
                 Exit For
             End If
-                
-            'Is it in it's range of vision??
-            If InVisionRange(UserIndex, NpcX, NpcY) Then
-                
+
                 With UserList(UserIndex)
                     
                     ' It's Paralized?
@@ -988,9 +988,7 @@ On Error GoTo ErrHandler
                 End With
                 
             End If
-        
-        End If
-        
+
     Next Counter
     
     HealerBestTarget = BestTarget
@@ -1191,25 +1189,25 @@ On Error GoTo ErrHandler
     Dim CounterStart As Long
     Dim CounterEnd As Long
     Dim CounterStep As Long
-    
+            
+    Dim Query() As Collision.UUID
+    Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
     ' To avoid that all attack the same target
     CounterStep = RandomNumber(0, 1)
     If CounterStep = 1 Then
         CounterStart = 1
-        CounterEnd = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterEnd = UBound(Query)
     Else
-        CounterStart = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterStart = UBound(Query)
         CounterEnd = 1
         CounterStep = -1
     End If
     
     For Counter = CounterStart To CounterEnd Step CounterStep
     
-        UserIndex = ModAreas.ConnGroups(CenterPos.Map).UserEntrys(Counter)
-        
-        'Is it in it's range of vision??
-        If InVisionRange(UserIndex, NpcX, NpcY) Then
-            
+        UserIndex = Query(Counter).Name
+  
             ' Can be atacked?
             If UserAtacable(UserIndex, False) Then
                 
@@ -1251,9 +1249,7 @@ On Error GoTo ErrHandler
                 End With
                 
             End If
-        
-        End If
-        
+
     Next Counter
     
     SpellCasterBestTarget = BestTarget
@@ -1393,10 +1389,13 @@ On Error GoTo ErrHandler
         
         X = .Pos.X
         Y = .Pos.Y
-        
-        For Counter = 1 To ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+                    
+        Dim Query() As Collision.UUID
+        Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
+        For Counter = 1 To UBound(Query)
             
-            UserIndex = ModAreas.ConnGroups(CenterPos.Map).UserEntrys(Counter)
+            UserIndex = Query(Counter).Name
             
             If UserIndex <> 0 Then
             
@@ -1447,9 +1446,6 @@ On Error GoTo ErrHandler
     Dim PetIndex As Integer
     Dim PetCounter As Long
 
-    Dim Distancia As Integer
-    Dim Danio As Integer
-    
     Dim NpcX As Integer
     Dim NpcY As Integer
     
@@ -1565,25 +1561,25 @@ On Error GoTo ErrHandler
     Dim CounterStart As Long
     Dim CounterEnd As Long
     Dim CounterStep As Long
-    
+            
+    Dim Query() As Collision.UUID
+    Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
     ' To avoid that all attack the same target
     CounterStep = RandomNumber(0, 1)
     If CounterStep = 1 Then
         CounterStart = 1
-        CounterEnd = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterEnd = UBound(Query)
     Else
-        CounterStart = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterStart = UBound(Query)
         CounterEnd = 1
         CounterStep = -1
     End If
     
     For Counter = CounterStart To CounterEnd Step CounterStep
     
-        UserIndex = ModAreas.ConnGroups(CenterPos.Map).UserEntrys(Counter)
-        
-        'Is it in it's range of vision??
-        If InVisionRange(UserIndex, NpcX, NpcY) Then
-            
+        UserIndex = Query(Counter).Name
+
             ' Can be atacked?
             If UserAtacable(UserIndex) Then
                 ' Checks limits in order to avoid to separate it from the rest of the clan
@@ -1607,9 +1603,7 @@ On Error GoTo ErrHandler
                 End If
             
             End If
-        
-        End If
-        
+
     Next Counter
     
     SwordMasterBestTarget = BestTarget
@@ -1770,25 +1764,25 @@ On Error GoTo ErrHandler
     Dim CounterStart As Long
     Dim CounterEnd As Long
     Dim CounterStep As Long
-    
+            
+    Dim Query() As Collision.UUID
+    Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
     ' To avoid that all attack the same target
     CounterStep = RandomNumber(0, 1)
     If CounterStep = 1 Then
         CounterStart = 1
-        CounterEnd = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterEnd = UBound(Query)
     Else
-        CounterStart = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterStart = UBound(Query)
         CounterEnd = 1
         CounterStep = -1
     End If
     
     For Counter = CounterStart To CounterEnd Step CounterStep
     
-        UserIndex = ModAreas.ConnGroups(CenterPos.Map).UserEntrys(Counter)
-        
-        'Is it in it's range of vision??
-        If InVisionRange(UserIndex, NpcX, NpcY) Then
-            
+        UserIndex = Query(Counter).Name
+
             ' Can be atacked?
             If UserAtacable(UserIndex) Then
                 
@@ -1815,9 +1809,7 @@ On Error GoTo ErrHandler
                 End If
             
             End If
-        
-        End If
-        
+
     Next Counter
     
     ShooterBestTarget = BestTarget
@@ -1875,10 +1867,13 @@ On Error GoTo ErrHandler
             ' Search for aproaching enemies
             Dim Counter As Long
             Dim UserIndex As Integer
+                    
+            Dim Query() As Collision.UUID
+            Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
+            For Counter = 1 To UBound(Query)
             
-            For Counter = 1 To ModAreas.ConnGroups(CenterPos.Map).CountEntrys
-            
-                UserIndex = ModAreas.ConnGroups(CenterPos.Map).UserEntrys(Counter)
+                UserIndex = Query(Counter).Name
                 
                 'Is it in extended range of vision from center position??
                 If InVisionRange(UserIndex, CenterPos.X, CenterPos.Y, True) Then
@@ -1960,25 +1955,25 @@ On Error GoTo ErrHandler
     Dim CounterStart As Long
     Dim CounterEnd As Long
     Dim CounterStep As Long
-    
+            
+    Dim Query() As Collision.UUID
+    Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
     ' To avoid that all attack the same target
     CounterStep = RandomNumber(0, 1)
     If CounterStep = 1 Then
         CounterStart = 1
-        CounterEnd = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterEnd = UBound(Query)
     Else
-        CounterStart = ModAreas.ConnGroups(CenterPos.Map).CountEntrys
+        CounterStart = UBound(Query)
         CounterEnd = 1
         CounterStep = -1
     End If
     
     For Counter = CounterStart To CounterEnd Step CounterStep
     
-        UserIndex = ModAreas.ConnGroups(CenterPos.Map).UserEntrys(Counter)
-        
-        'Is it in it's range of vision??
-        If InVisionRange(UserIndex, NpcX, NpcY) Then
-            
+        UserIndex = Query(Counter).Name
+
             ' Can be atacked?
             If UserAtacable(UserIndex, False) Then
                 ' Checks limits in order to avoid to separate it from the rest of the clan
@@ -2009,9 +2004,7 @@ On Error GoTo ErrHandler
                 End If
             
             End If
-        
-        End If
-        
+
     Next Counter
     
     ' Couldn't find anyone

@@ -32,21 +32,9 @@ Option Explicit
 Public Const MAX_PARTIES As Integer = 300
 
 ''
-'nivel minimo para crear party
-Public Const MINPARTYLEVEL As Byte = 15
-
-''
-'Cantidad maxima de gente en la party
-Public Const PARTY_MAXMEMBERS As Byte = 5
-
-''
 'Si esto esta en True, la exp sale por cada golpe que le da
 'Si no, la exp la recibe al salirse de la party (pq las partys, floodean)
 Public Const PARTY_EXPERIENCIAPORGOLPE As Boolean = False
-
-''
-'maxima diferencia de niveles permitida en una party
-Public Const MAXPARTYDELTALEVEL As Byte = 7
 
 ''
 'distancia al leader para que este acepte el ingreso
@@ -87,19 +75,19 @@ Public Function NextParty() As Integer
 On Error GoTo ErrHandler
   
 
-Dim i As Integer
+Dim I As Integer
 NextParty = -1
-For i = 1 To MAX_PARTIES
-    If Parties(i) Is Nothing Then
-        NextParty = i
+For I = 1 To MAX_PARTIES
+    If Parties(I) Is Nothing Then
+        NextParty = I
         Exit Function
     End If
-Next i
+Next I
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NextParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NextParty de mdParty.bas")
 End Function
 
 Public Function PuedeCrearParty(ByVal UserIndex As Integer) As Boolean
@@ -129,7 +117,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeCrearParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeCrearParty de mdParty.bas")
 End Function
 
 Public Sub CrearParty(ByVal UserIndex As Integer)
@@ -178,7 +166,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CrearParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CrearParty de mdParty.bas")
 End Sub
 
 Public Sub SolicitarIngresoAParty(ByVal UserIndex As Integer)
@@ -256,7 +244,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SolicitarIngresoAParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SolicitarIngresoAParty de mdParty.bas")
 End Sub
 
 Public Sub SalirDeParty(ByVal UserIndex As Integer)
@@ -285,7 +273,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SalirDeParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SalirDeParty de mdParty.bas")
 End Sub
 
 Public Sub ExpulsarDeParty(ByVal leader As Integer, ByVal OldMember As Integer)
@@ -316,7 +304,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpulsarDeParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpulsarDeParty de mdParty.bas")
 End Sub
 
 ''
@@ -351,7 +339,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserPuedeEjecutarComandos de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserPuedeEjecutarComandos de mdParty.bas")
 End Function
 
 Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Integer)
@@ -423,7 +411,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AprobarIngresoAParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AprobarIngresoAParty de mdParty.bas")
 End Sub
 
 Public Sub BroadCastParty(ByVal UserIndex As Integer, ByRef texto As String)
@@ -447,7 +435,7 @@ Dim PI As Integer
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BroadCastParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BroadCastParty de mdParty.bas")
 End Sub
 
 Public Sub OnlineParty(ByVal UserIndex As Integer)
@@ -458,7 +446,7 @@ Public Sub OnlineParty(ByVal UserIndex As Integer)
 '*************************************************
 On Error GoTo ErrHandler
   
-Dim i As Integer
+Dim I As Integer
 Dim PI As Integer
 Dim Text As String
 Dim MembersOnline() As Integer
@@ -469,11 +457,11 @@ ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
     If PI > 0 Then
         Call Parties(PI).ObtenerMiembrosOnline(MembersOnline())
         Text = "Nombre(Exp): "
-        For i = 1 To Constantes.MaxPartyMembers
-            If MembersOnline(i) > 0 Then
-                Text = Text & " - " & UserList(MembersOnline(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(MembersOnline(i))) & ")"
+        For I = 1 To Constantes.MaxPartyMembers
+            If MembersOnline(I) > 0 Then
+                Text = Text & " - " & UserList(MembersOnline(I)).Name & " (" & Fix(Parties(PI).MiExperiencia(MembersOnline(I))) & ")"
             End If
-        Next i
+        Next I
         Text = Text & ". Experiencia total: " & Parties(PI).ObtenerExperienciaTotal
         Call WriteConsoleMsg(UserIndex, Text, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
     End If
@@ -482,7 +470,7 @@ ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub OnlineParty de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnlineParty de mdParty.bas")
 End Sub
 
 
@@ -519,7 +507,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TransformarEnLider de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TransformarEnLider de mdParty.bas")
 End Sub
 
 
@@ -535,7 +523,7 @@ On Error GoTo ErrHandler
 'esta funcion se invoca antes de worlsaves, y apagar servidores
 'en caso que la experiencia sea acumulada y no por golpe
 'para que grabe los datos en los charfiles
-Dim i As Integer
+Dim I As Integer
 
 If Not PARTY_EXPERIENCIAPORGOLPE Then
     
@@ -543,11 +531,11 @@ If Not PARTY_EXPERIENCIAPORGOLPE Then
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
     
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Distribuyendo experiencia en parties.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
-    For i = 1 To MAX_PARTIES
-        If Not Parties(i) Is Nothing Then
-            Call Parties(i).FlushExperiencia
+    For I = 1 To MAX_PARTIES
+        If Not Parties(I) Is Nothing Then
+            Call Parties(I).FlushExperiencia
         End If
-    Next i
+    Next I
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Experiencia distribuida.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
     haciendoBK = False
@@ -558,7 +546,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ActualizaExperiencias de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActualizaExperiencias de mdParty.bas")
 End Sub
 
 Public Sub ObtenerExito(ByVal UserIndex As Integer, ByVal Exp As Long, mapa As Integer, X As Integer, Y As Integer)
@@ -581,7 +569,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ObtenerExito de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ObtenerExito de mdParty.bas")
 End Sub
 
 Public Function CantMiembros(ByVal UserIndex As Integer) As Integer
@@ -602,7 +590,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CantMiembros de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CantMiembros de mdParty.bas")
 End Function
 
 ''
@@ -625,7 +613,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ActualizarSumaNivelesElevados de mdParty.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActualizarSumaNivelesElevados de mdParty.bas")
 End Sub
 
 

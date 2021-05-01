@@ -107,15 +107,15 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnClose de cSession.cls")
 End Sub
 
-Public Sub OnServerSend(ByVal Connection As Long, ByVal Message As Network.Reader)
+Public Sub OnServerSend(ByVal Connection As Long, ByVal message As Network.Reader)
 
 End Sub
 
-Public Sub OnServerRecv(ByVal Connection As Long, ByVal Message As Network.Reader)
+Public Sub OnServerRecv(ByVal Connection As Long, ByVal message As Network.Reader)
    
-    Set Reader = Message
+    Set Reader = message
     
-    While (Message.GetAvailable() > 0)
+    While (message.GetAvailable() > 0)
         HandleIncomingData Connection
     Wend
 
@@ -270,14 +270,14 @@ On Error GoTo ErrHandler
     
     For I = 1 To Len(cad)
         AsciiValidos = False
-        car = Asc(mid$(cad, I, 1))
+        car = Asc(Mid$(cad, I, 1))
         If ((car >= 97 And car <= 122)) Or (bIncludeSpaces And car = 32) Or _
            (bIncludeNumbers And car >= 48 And car <= 57) Then
             AsciiValidos = True
         Else
             If cEspec Then 'Asciivalidos especiales
                 For J = 1 To Len(CAR_ESPECIALES)
-                    If car = Asc(mid$(CAR_ESPECIALES, J, 1)) Then
+                    If car = Asc(Mid$(CAR_ESPECIALES, J, 1)) Then
                         AsciiValidos = True
                         Exit For
                     End If
@@ -295,40 +295,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AsciiValidos de TCP.bas")
 End Function
-
-Function Numeric(ByVal cad As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-Dim car As Byte
-Dim I As Integer
-
-cad = LCase$(cad)
-
-For I = 1 To Len(cad)
-    car = Asc(mid$(cad, I, 1))
-    
-    If (car < 48 Or car > 57) Then
-        Numeric = False
-        Exit Function
-    End If
-    
-Next I
-
-Numeric = True
-
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Numeric de TCP.bas")
-End Function
-
 
 Function NombrePermitido(ByVal Nombre As String) As Boolean
 '***************************************************
@@ -417,8 +383,8 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
-    Dim UserID As Long
-    If GetCharInfo(Name, UserID, False) Then
+    Dim UserId As Long
+    If GetCharInfo(Name, UserId, False) Then
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
         Exit Function
     End If
@@ -719,7 +685,7 @@ ErrHandler:
 End Sub
 
 
-Function EstaPCarea(Index As Integer, Index2 As Integer) As Boolean
+Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -729,10 +695,10 @@ On Error GoTo ErrHandler
   
 Dim X As Integer, Y As Integer
 
-For Y = UserList(Index).Pos.Y - MinYBorder + 1 To UserList(Index).Pos.Y + MinYBorder - 1
-        For X = UserList(Index).Pos.X - MinXBorder + 1 To UserList(Index).Pos.X + MinXBorder - 1
+For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBorder - 1
+        For X = UserList(index).Pos.X - MinXBorder + 1 To UserList(index).Pos.X + MinXBorder - 1
 
-            If MapData(UserList(Index).Pos.Map, X, Y).UserIndex = Index2 Then
+            If MapData(UserList(index).Pos.Map, X, Y).UserIndex = Index2 Then
                 EstaPCarea = True
                 Exit Function
             End If
@@ -775,33 +741,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayPCarea de TCP.bas")
 End Function
 
-Function HayOBJarea(Pos As WorldPos, ObjIndex As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-Dim X As Integer, Y As Integer
-For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
-        For X = Pos.X - MinXBorder + 1 To Pos.X + MinXBorder - 1
-            If MapData(Pos.Map, X, Y).ObjInfo.ObjIndex = ObjIndex Then
-                HayOBJarea = True
-                Exit Function
-            End If
-        
-        Next X
-Next Y
-HayOBJarea = False
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayOBJarea de TCP.bas")
-End Function
-
 Function Validatechr(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
@@ -822,7 +761,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserID As Long, _
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserId As Long, _
                             ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
@@ -928,7 +867,7 @@ With UserList(UserIndex)
     End If
     
     'Now we have userId
-    Call LoadCharFromDB(UserIndex, UserID)
+    Call LoadCharFromDB(UserIndex, UserId)
     
     ' HP and Mana needs to be recalculated after logging in
     .Stats.MaxHp = RecalculateCharacterMaxHealth(UserIndex)
@@ -943,7 +882,7 @@ With UserList(UserIndex)
     If .Punishment.ID > 0 Then
         If .Punishment.EndDate <= Now And .Punishment.EndDate > "0:00:00" Then
             Call UnBan(Name, .Name)
-            Call AddPunishmentDB(UserID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
+            Call AddPunishmentDB(UserId, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
         Else
             Call DisconnectWithMessage(UserIndex, _
             "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
@@ -1219,6 +1158,7 @@ With UserList(UserIndex)
     'Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
     MapInfo(.Pos.Map).NumUsers = MapInfo(.Pos.Map).NumUsers + 1
+    MapInfo(.Pos.Map).Players.Add UserIndex
     
     If .Stats.SkillPts > 0 Then
         Call WriteLevelUp(UserIndex, .Stats.SkillPts)
@@ -1227,7 +1167,7 @@ With UserList(UserIndex)
     If NumUsers > RECORDusuarios Then
         Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("RECORD de usuarios conectados simultaneamente." & "Hay " & NumUsers & " usuarios.", FontTypeNames.FONTTYPE_INFO))
         RECORDusuarios = NumUsers
-        Call WriteVar(IniPath & "Server.ini", "INIT", "RECORD", str(RECORDusuarios))
+        Call WriteVar(IniPath & "Server.ini", "INIT", "RECORD", Str(RECORDusuarios))
         
         'Call EstadisticasWeb.Informar(RECORD_USUARIOS, RECORDusuarios)
     End If
@@ -1257,9 +1197,7 @@ With UserList(UserIndex)
     Call WriteLoggedMessage(UserIndex)
     
     Call CheckIsBeingFollowed(UserIndex)
-    
-    Call SendCurrentLightToUser(CurrentLightTransition, UserIndex)
-    
+
     ' Esta protegido del ataque de npcs por 5 segundos, si no realiza ninguna accion
     Call IntervaloPermiteSerAtacado(UserIndex, True)
     
@@ -1293,41 +1231,6 @@ End With
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ConnectUser de TCP.bas")
 End Function
-
-Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 25/08/2012
-'Loads char info from File (.chr)
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    'Cargamos el personaje
-    Dim Leer As clsIniManager
-    Set Leer = New clsIniManager
-    
-    Call Leer.Initialize(CharPath & UCase$(Name) & ".chr")
-    
-    'Cargamos los datos del personaje
-    Call LoadUserInit(UserIndex, Leer)
-    
-    Call LoadUserStats(UserIndex, Leer)
-    
-    Call LoadQuestStats(UserIndex, Leer)
-        
-    'Cargamos los mensajes privados del usuario.
-    Call CargarMensajes(UserIndex, Leer)
-    
-    Call LoadUserReputacion(UserIndex, Leer)
-    
-    Set Leer = Nothing
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromFile de TCP.bas")
-End Sub
 
 Sub ResetFacciones(ByVal UserIndex As Integer)
 '*************************************************
@@ -1462,7 +1365,7 @@ On Error GoTo ErrHandler
         .ID = 0
         .Name = vbNullString
         .secName = vbNullString
-        .desc = vbNullString
+        .Desc = vbNullString
         .DescRM = vbNullString
         .Pos.Map = 0
         .Pos.X = 0
@@ -1954,7 +1857,8 @@ With UserList(UserIndex)
     
         'Update Map Users
         MapInfo(Map).NumUsers = MapInfo(Map).NumUsers - 1
-
+        MapInfo(Map).Players.Remove UserIndex
+    
         If MapInfo(Map).NumUsers < 0 Then
             MapInfo(Map).NumUsers = 0
         End If
@@ -2007,24 +1911,6 @@ ErrHandler:
         ".User: " & UserName & "(" & UserIndex & "). Map: " & Map)
 End Sub
 
-Public Sub EnviarNoche(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Call WriteSendNight(UserIndex, IIf(DeNoche And (MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_campo Or MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_ciudad), True, False))
-    'Call WriteSendNight(UserIndex, IIf(DeNoche, True, False))
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarNoche de TCP.bas")
-End Sub
-
 Public Sub EcharPjsNoPrivilegiados()
 '***************************************************
 'Author: Unknown
@@ -2065,19 +1951,11 @@ Public Function GetLongIp(IPAddress As String) As Long
     GetLongIp = UnsignedLongToSigned(lngTemp)
 End Function
 
-Public Function UnsignedLongToSigned(ByVal Value As Double) As Long
-    If Value <= 2147483647 Then
-        UnsignedLongToSigned = Value
+Public Function UnsignedLongToSigned(ByVal value As Double) As Long
+    If value <= 2147483647 Then
+        UnsignedLongToSigned = value
     Else
-        UnsignedLongToSigned = Value - 4294967296#
-    End If
-End Function
-
-Public Function SignedLongToUnsigned(ByVal Value As Long) As Double
-    SignedLongToUnsigned = Value
-    
-    If SignedLongToUnsigned < 0 Then
-        SignedLongToUnsigned = SignedLongToUnsigned + 4294967296#
+        UnsignedLongToSigned = value - 4294967296#
     End If
 End Function
 

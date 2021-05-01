@@ -38,7 +38,6 @@ Attribute VB_Name = "SistemaCombate"
 Option Explicit
 
 Public Const MAXDISTANCIAARCO As Byte = 18
-Public Const MAXDISTANCIAMAGIA As Byte = 18
 
 Public Function MinimoInt(ByVal a As Integer, ByVal b As Integer) As Integer
 On Error GoTo ErrHandler
@@ -68,36 +67,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MaximoInt de SistemaCombate.bas")
-End Function
-
-Public Function MinimoLong(ByVal a As Long, ByVal b As Long) As Long
-On Error GoTo ErrHandler
-  
-    If a > b Then
-        MinimoLong = b
-    Else
-        MinimoLong = a
-    End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MinimoLong de SistemaCombate.bas")
-End Function
-
-Public Function MaximoLong(ByVal a As Long, ByVal b As Long) As Long
-On Error GoTo ErrHandler
-  
-    If a > b Then
-        MaximoLong = a
-    Else
-        MaximoLong = b
-    End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MaximoLong de SistemaCombate.bas")
 End Function
 
 Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
@@ -527,7 +496,7 @@ On Error GoTo ErrHandler
     End If
     
     With Npclist(NpcIndex)
-        Danio = Max(1, DanioBase - .Stats.def)
+        Danio = max(1, DanioBase - .Stats.def)
                 
         Call WriteMultiMessage(UserIndex, eMessages.UserHitNPC, Danio)
         Call CalcularDarExp(UserIndex, NpcIndex, Danio)
@@ -749,7 +718,7 @@ On Error GoTo ErrHandler
         End Select
         
         ' Damage final
-        Damage = Max(1, Damage - HeadDefense - BodyDefense - BoatDefense)
+        Damage = max(1, Damage - HeadDefense - BodyDefense - BoatDefense)
         
         Call WriteMultiMessage(UserIndex, eMessages.NPCHitUser, Lugar, Damage)
         
@@ -1581,7 +1550,7 @@ On Error GoTo ErrHandler
                 
         End Select
         
-        Danio = Max(1, Danio + WeaponBoost - HeadDefense - BodyDefense - BoatDefense)
+        Danio = max(1, Danio + WeaponBoost - HeadDefense - BodyDefense - BoatDefense)
               
         Call WriteMultiMessage(AtacanteIndex, eMessages.UserHittedUser, UserList(VictimaIndex).Char.CharIndex, Lugar, Danio)
         Call WriteMultiMessage(VictimaIndex, eMessages.UserHittedByUser, .Char.CharIndex, Lugar, Danio)
@@ -2868,7 +2837,7 @@ On Error GoTo ErrHandler
         With UserList(VictimUserIndex)
             If head = 0 Then
                 If .Invent.EscudoEqpObjIndex > 0 Then
-                    Damage = Max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
+                    Damage = max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
                 End If
             End If
             .Stats.MinHp = .Stats.MinHp - Damage

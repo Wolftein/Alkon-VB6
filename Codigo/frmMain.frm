@@ -238,11 +238,6 @@ Begin VB.Form frmMain
       TabIndex        =   2
       Top             =   720
       Width           =   4935
-      Begin VB.Timer AmbientEffects 
-         Interval        =   30000
-         Left            =   3360
-         Top             =   2880
-      End
       Begin VB.Timer TimerDuelos 
          Enabled         =   0   'False
          Interval        =   1000
@@ -409,8 +404,6 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Public ESCUCHADAS As Long
-
 Private Type NOTIFYICONDATA
     cbSize As Long
     hWnd As Long
@@ -502,11 +495,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckIdleUser de frmMain.frm")
 End Sub
 
-Private Sub AmbientEffects_Timer()
-    Call modAmbientEffects.DoLightTransitions
-  
-End Sub
-
 Private Sub Auditoria_Timer()
 On Error GoTo errhand
     
@@ -594,11 +582,6 @@ MinsSendMotd = MinsSendMotd + 1
      
         HappyHour = tmpHappyHour
     End If
-    
-'¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
-Call ModAreas.AreasOptimizacion
-'¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
-
 
 If Minutos = MinutosWs - 1 Then
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Worldsave en 1 minuto ...", FontTypeNames.FONTTYPE_VENENO))
@@ -654,24 +637,6 @@ ErrHandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
-
-Private Function isHappyDay(ByVal iDay As Integer) As Boolean
-On Error GoTo ErrHandler
-  
-
-    Dim lDay As Long
-    For lDay = 1 To lNumHappyDays
-        If HappyHourDays(lDay) = iDay Then
-            isHappyDay = True
-            Exit Function
-        End If
-    Next lDay
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isHappyDay de frmMain.frm")
-End Function
 
 Private Sub chkServerHabilitado_Click()
     ServerSoloGMs = chkServerHabilitado.value
@@ -1336,7 +1301,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckMQListener_ConnectionRequest de frmMain.frm")
 End Sub
 
-Private Sub sckMQReceiver_DataArrival(Index As Integer, ByVal bytesTotal As Long)
+Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long)
 
     On Error GoTo ErrHandler:
     
@@ -1417,11 +1382,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckStateServer_DataArrival de frmMain.frm")
 End Sub
 
-Private Sub sckMQReceiver_Close(Index As Integer)
-    sckMQReceiver(Index).Close
+Private Sub sckMQReceiver_Close(index As Integer)
+    sckMQReceiver(index).Close
 On Error GoTo ErrHandler
   
-    Debug.Print "Closed " & CStr(Index)
+    Debug.Print "Closed " & CStr(index)
   
   Exit Sub
   

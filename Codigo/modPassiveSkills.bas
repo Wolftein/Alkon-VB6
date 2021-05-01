@@ -1,4 +1,6 @@
 Attribute VB_Name = "modPassiveSkills"
+Option Explicit
+
 Private Const REGENERATION_SKILL As Byte = 20
 Private Const PARALYSIS_IMMUNITY_SKILL As Byte = 40
 Private Const INDOMITABLE_WILL_SKILL As Byte = 60
@@ -13,7 +15,7 @@ Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
 'Checks if the user has immobilization immunity when the caster is an NPC
 '************************************************************************
 On Error GoTo ErrHandler
-  
+    Dim HasPassive As Boolean
 
     With UserList(UserIndex).Stats
         Dim I As Integer

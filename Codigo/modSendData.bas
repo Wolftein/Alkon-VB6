@@ -36,7 +36,6 @@ Public Enum SendTarget
     toMap
     ToPCArea
     ToAllButIndex
-    ToMapButIndex
     ToGM
     ToNPCArea
     ToNPCAreaButCounselors
@@ -130,9 +129,6 @@ On Error Resume Next
         
         Case SendTarget.toMap
             Call SendToMap(sndIndex, sndData, IsUrgent)
-
-        Case SendTarget.ToMapButIndex
-            Call SendToMapButIndex(sndIndex, sndData, IsUrgent)
 
         Case SendTarget.ToGuildMembers
             Call SendToGuildMembers(sndIndex, sndData, IsUrgent)
@@ -360,647 +356,188 @@ ErrHandler:
 End Sub
 
 Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Lucio N. Tourrilhes (DuNga)
-'Last Modify Date: Unknow
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        Call TCP.Send(query(I).Name, IsUrgent)
+    Next I
     
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
-            If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
-                If UserList(tempIndex).ConnIDValida Then
-                    TCP.Send tempIndex, IsUrgent
-                End If
-            End If
-        End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUserArea de modSendData.bas")
+    Call TCP.Send(UserIndex, IsUrgent)
 End Sub
 
 Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Lucio N. Tourrilhes (DuNga)
-'Last Modify Date: Unknow
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim TempInt As Integer
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-            
-        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
-        If TempInt Then  'Esta en el area?
-            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
-            If TempInt Then
-                If tempIndex <> UserIndex Then
-                    If UserList(tempIndex).ConnIDValida Then
-                        TCP.Send tempIndex, IsUrgent
-                    End If
-                End If
-            End If
-        End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUserAreaButindex de modSendData.bas")
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        Call TCP.Send(query(I).Name, IsUrgent)
+    Next I
 End Sub
 
 Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modify Date: Unknow
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
-            If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
-                'Dead and admins read
-                If UserList(tempIndex).ConnIDValida = True And (UserList(tempIndex).flags.Muerto = 1 Or (UserList(tempIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)) <> 0) Then
-                    TCP.Send tempIndex, IsUrgent
-                End If
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        With UserList(query(I).Name)
+            If (.flags.Muerto = 1 Or (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)) <> 0) Then
+                Call TCP.Send(query(I).Name, IsUrgent)
             End If
-        End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToDeadUserArea de modSendData.bas")
+        End With
+    Next I
+
+    Call TCP.Send(UserIndex, IsUrgent)
 End Sub
 
 Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modify Date: Unknow
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    If UserList(UserIndex).Guild.IdGuild = 0 Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
-            If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
-                If UserList(tempIndex).ConnIDValida And (UserList(tempIndex).Guild.IdGuild = UserList(UserIndex).Guild.IdGuild Or ((UserList(tempIndex).flags.Privilegios And PlayerType.Dios) And (UserList(tempIndex).flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
-                    TCP.Send tempIndex, IsUrgent
-                End If
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        With UserList(query(I).Name)
+            If (.Guild.IdGuild = UserList(UserIndex).Guild.IdGuild Or ((.flags.Privilegios And PlayerType.Dios) And (.flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
+                Call TCP.Send(query(I).Name, IsUrgent)
             End If
-        End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUserGuildArea de modSendData.bas")
+        End With
+    Next I
+
+    Call TCP.Send(UserIndex, IsUrgent)
 End Sub
 
 Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modify Date: Unknow
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    If UserList(UserIndex).PartyIndex = 0 Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
-            If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
-                If UserList(tempIndex).ConnIDValida And UserList(tempIndex).PartyIndex = UserList(UserIndex).PartyIndex Then
-                    TCP.Send tempIndex, IsUrgent
-                End If
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        With UserList(query(I).Name)
+            If (.PartyIndex = UserList(UserIndex).PartyIndex) Then
+                Call TCP.Send(query(I).Name, IsUrgent)
             End If
-        End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUserPartyArea de modSendData.bas")
+        End With
+    Next I
+
+    Call TCP.Send(UserIndex, IsUrgent)
 End Sub
 
 Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modify Date: Unknow
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
-            If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
-                If UserList(tempIndex).ConnIDValida Then
-                    If UserList(tempIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then _
-                        TCP.Send tempIndex, IsUrgent
-                End If
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        With UserList(query(I).Name)
+            If (.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) Then
+                Call TCP.Send(query(I).Name, IsUrgent)
             End If
-        End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToAdminsButConsejerosArea de modSendData.bas")
+        End With
+    Next I
+    
+    If (UserList(UserIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) Then
+        Call TCP.Send(UserIndex, IsUrgent)
+    End If
 End Sub
 
 Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Lucio N. Tourrilhes (DuNga)
-'Last Modify Date: Unknow
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim TempInt As Integer
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = Npclist(NpcIndex).Pos.Map
-    AreaX = Npclist(NpcIndex).AreasInfo.AreaPerteneceX
-    AreaY = Npclist(NpcIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
-        If TempInt Then  'Esta en el area?
-            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
-            If TempInt Then
-                If UserList(tempIndex).ConnIDValida Then
-                    TCP.Send tempIndex, IsUrgent
-                End If
-            End If
-        End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToNpcArea de modSendData.bas")
+    For I = 0 To ModAreas.QueryObservers(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER)
+        Call TCP.Send(query(I).Name, IsUrgent)
+    Next I
 End Sub
 
 Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Lex
-'Last Modify Date: 31/03/2012
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim TempInt As Integer
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
+    For I = 0 To ModAreas.QueryObservers(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER)
+        If (UserList(query(I).Name).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero)) Then
+            Call TCP.Send(query(I).Name, IsUrgent)
+        End If
+    Next I
+End Sub
+
+Public Sub SendToItemArea(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Map = Npclist(NpcIndex).Pos.Map
-    AreaX = Npclist(NpcIndex).AreasInfo.AreaPerteneceX
-    AreaY = Npclist(NpcIndex).AreasInfo.AreaPerteneceY
+    Dim ItemID  As Long
+    ItemID = Pack(Map, AreaX, AreaY)
     
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For I = 0 To ModAreas.QueryObservers(ItemID, ENTITY_TYPE_OBJECT, query, ENTITY_TYPE_PLAYER)
+        Call TCP.Send(query(I).Name, IsUrgent)
+    Next I
+End Sub
+
+Public Sub SendToItemAreaButCounselors(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
+    Dim query() As Collision.UUID
+    Dim I       As Long
         
-        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
-        If TempInt Then  'Esta en el area?
-            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
-            If TempInt Then
-                If UserList(tempIndex).ConnIDValida Then
-                    If UserList(tempIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
-                        TCP.Send tempIndex, IsUrgent
-                    End If
-                End If
-            End If
+    Dim ItemID  As Long
+    ItemID = Pack(Map, AreaX, AreaY)
+    
+    For I = 0 To ModAreas.QueryObservers(ItemID, ENTITY_TYPE_OBJECT, query, ENTITY_TYPE_PLAYER)
+        If (UserList(query(I).Name).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero)) Then
+            Call TCP.Send(query(I).Name, IsUrgent)
         End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToNpcAreaButCounselors de modSendData.bas")
-End Sub
-
-Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Lucio N. Tourrilhes (DuNga)
-'Last Modify Date: Unknow
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim TempInt As Integer
-    Dim tempIndex As Integer
-    
-    AreaX = 2 ^ (AreaX \ 9)
-    AreaY = 2 ^ (AreaY \ 9)
-    
-    If Not MapaValido(Map) Then Exit Sub
-
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-            
-        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
-        If TempInt Then  'Esta en el area?
-            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
-            If TempInt Then
-                If UserList(tempIndex).ConnIDValida Then
-                    TCP.Send tempIndex, IsUrgent
-                End If
-            End If
-        End If
-    Next LoopC
-  
-ErrHandler:
-
-    Protocol.Writer.Clear
-    
-    If (Err.Number <> 0) Then
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToAreaByPos de modSendData.bas")
-    End If
-End Sub
-
-Public Sub SendToAreaByPosButCounselors(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Lex
-'Last Modify Date: 31/03/2012
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim TempInt As Integer
-    Dim tempIndex As Integer
-    
-    AreaX = 2 ^ (AreaX \ 9)
-    AreaY = 2 ^ (AreaY \ 9)
-    
-    If Not MapaValido(Map) Then Exit Sub
-
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-            
-        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
-        If TempInt Then  'Esta en el area?
-            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
-            If TempInt Then
-                If UserList(tempIndex).ConnIDValida Then
-                    If UserList(tempIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then
-                        TCP.Send tempIndex, IsUrgent
-                    End If
-                End If
-            End If
-        End If
-    Next LoopC
-  
-ErrHandler:
-
-    Protocol.Writer.Clear
-    
-    If (Err.Number <> 0) Then
-        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToAreaByPosButCounselors de modSendData.bas")
-    End If
+    Next I
 End Sub
 
 Private Sub SendToMap(ByVal Map As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modify Date: 5/24/2007
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+
+    Call Server.Broadcast(MapInfo(Map).Players, IsUrgent, Writer)
     
-    If Not MapaValido(Map) Then Exit Sub
-
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).ConnIDValida Then
-            TCP.Send tempIndex, IsUrgent
-        End If
-    Next LoopC
-  
-  Exit Sub
-   
-ErrHandler:
-
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToMap de modSendData.bas")
-End Sub
-
-Private Sub SendToMapButIndex(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modify Date: 5/24/2007
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim Map As Integer
-    Dim tempIndex As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    
-    If Not MapaValido(Map) Then Exit Sub
-
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If tempIndex <> UserIndex And UserList(tempIndex).ConnIDValida Then
-            TCP.Send tempIndex, IsUrgent
-        End If
-    Next LoopC
-  
-  Exit Sub
-   
-ErrHandler:
-
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToMapButIndex de modSendData.bas")
 End Sub
 
 Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Torres Patricio(Pato)
-'Last Modify Date: 12/02/2010
-'12/02/2010: ZaMa - Restrinjo solo a dioses, admins y gms.
-'15/02/2010: ZaMa - Cambio el nombre de la funcion (viejo: ToGmsArea, nuevo: ToGmsAreaButRMsOrCounselors)
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        With UserList(tempIndex)
-            If .AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
-                If .AreasInfo.AreaReciveY And AreaY Then
-                    If .ConnIDValida Then
-                        ' Exclusivo para dioses, admins y gms
-                        If (.flags.Privilegios And Not PlayerType.User And Not PlayerType.Consejero _
-                            And Not PlayerType.RoleMaster) = .flags.Privilegios Then
-                            TCP.Send tempIndex, IsUrgent
-                        End If
-                    End If
-                End If
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        With UserList(query(I).Name)
+            If ((.flags.Privilegios And Not PlayerType.User And Not PlayerType.Consejero And Not PlayerType.RoleMaster) = .flags.Privilegios) Then
+                Call TCP.Send(query(I).Name, IsUrgent)
             End If
         End With
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToGMsAreaButRmsOrCounselors de modSendData.bas")
+    Next I
+    
+    With UserList(UserIndex)
+        If ((.flags.Privilegios And Not PlayerType.User And Not PlayerType.Consejero And Not PlayerType.RoleMaster) = .flags.Privilegios) Then
+            Call TCP.Send(UserIndex, IsUrgent)
+        End If
+    End With
 End Sub
 
 Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Torres Patricio(Pato)
-'Last Modify Date: 10/17/2009
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
-            If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
-                If UserList(tempIndex).ConnIDValida Then
-                    If UserList(tempIndex).flags.Privilegios And PlayerType.User Then
-                        TCP.Send tempIndex, IsUrgent
-                    End If
-                End If
-            End If
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        If (UserList(query(I).Name).flags.Privilegios And PlayerType.User) Then
+            Call TCP.Send(query(I).Name, IsUrgent)
         End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUsersAreaButGMs de modSendData.bas")
+    Next I
+
+    If (UserList(UserIndex).flags.Privilegios And PlayerType.User) Then
+        Call TCP.Send(UserIndex, IsUrgent)
+    End If
 End Sub
 
 Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
-'**************************************************************
-'Author: Torres Patricio(Pato)
-'Last Modify Date: 10/17/2009
-'
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
+    Dim query() As Collision.UUID
+    Dim I       As Long
     
-    Dim Map As Integer
-    Dim AreaX As Integer
-    Dim AreaY As Integer
-    
-    Map = UserList(UserIndex).Pos.Map
-    AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
-    AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
-    
-    If Not MapaValido(Map) Then Exit Sub
-    
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
-            If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
-                If UserList(tempIndex).ConnIDValida Then
-                    If UserList(tempIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
-                        TCP.Send tempIndex, IsUrgent
-                    End If
-                End If
-            End If
+    For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
+        If (UserList(query(I).Name).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) Then
+            Call TCP.Send(query(I).Name, IsUrgent)
         End If
-    Next LoopC
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToUsersAndRmsAndCounselorsAreaButGMs de modSendData.bas")
+    Next I
+
+    If (UserList(UserIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) Then
+        Call TCP.Send(UserIndex, IsUrgent)
+    End If
 End Sub
 
 Public Sub AlertarFaccionarios(ByVal UserIndex As Integer)
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 17/11/2009
-'Alerta a los faccionarios, dandoles una orientacion
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    Dim tempIndex As Integer
-    Dim Map As Integer
-    Dim Font As FontTypeNames
-    
-    If esCaos(UserIndex) Then
-        Font = FontTypeNames.FONTTYPE_CONSEJOCAOS
-    Else
-        Font = FontTypeNames.FONTTYPE_CONSEJO
-    End If
-    
-    Map = UserList(UserIndex).Pos.Map
-    
-    If Not MapaValido(Map) Then Exit Sub
-
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
-        
-        If UserList(tempIndex).ConnIDValida Then
-            If tempIndex <> UserIndex Then
-                ' Solo se envia a los de la misma faccion
-                If SameFaccion(UserIndex, tempIndex) Then
-                
-                    Call SendData(SendTarget.ToUser, tempIndex, _
-                            PrepareMessageConsoleMsg("Escuchas el llamado de un compañero que proviene del " & _
-                            GetDireccion(UserIndex, tempIndex), Font))
-                End If
-            End If
-        End If
-    Next LoopC
-
-    Exit Sub
-    
-ErrHandler:
-
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AlertarFaccionarios de modSendData.bas")
+      ' TODO
 End Sub

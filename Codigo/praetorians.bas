@@ -19,7 +19,7 @@ Attribute VB_Name = "PraetoriansCoopNPC"
 ''along with this program; if not, you can find it at http://www.affero.org/oagpl.html
 ''**************************************************************************
 '
-'Option Explicit
+Option Explicit
 ''''''''''''''''''''''''''''''''''''''''''
 ''' DECLARACIONES DEL MODULO PRETORIANO ''
 ''''''''''''''''''''''''''''''''''''''''''
@@ -92,7 +92,7 @@ On Error GoTo ErrHandler
     PretorianDat = DatPath & "Pretorianos.dat"
 
     Dim NroCombinaciones As Integer
-    NroCombinaciones = val(GetVar(PretorianDat, "MAIN", "Combinaciones"))
+    NroCombinaciones = Val(GetVar(PretorianDat, "MAIN", "Combinaciones"))
 
     ReDim PretorianDatNumbers(1 To NroCombinaciones)
 
@@ -103,85 +103,85 @@ On Error GoTo ErrHandler
     PretorianIndex = 1
 
     ' KINGS
-    TempInt = val(GetVar(PretorianDat, "KING", "Cantidad"))
+    TempInt = Val(GetVar(PretorianDat, "KING", "Cantidad"))
     PretorianAIOffset(ePretorianAI.King) = 1
     For Counter = 1 To TempInt
 
         ' Alto
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "KING", "Alto" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "KING", "Alto" & Counter))
         PretorianIndex = PretorianIndex + 1
         ' Bajo
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "KING", "Bajo" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "KING", "Bajo" & Counter))
         PretorianIndex = PretorianIndex + 1
 
     Next Counter
 
     ' HEALERS
-    TempInt = val(GetVar(PretorianDat, "HEALER", "Cantidad"))
+    TempInt = Val(GetVar(PretorianDat, "HEALER", "Cantidad"))
     PretorianAIOffset(ePretorianAI.Healer) = PretorianIndex
     For Counter = 1 To TempInt
 
         ' Alto
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "HEALER", "Alto" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "HEALER", "Alto" & Counter))
         PretorianIndex = PretorianIndex + 1
         ' Bajo
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "HEALER", "Bajo" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "HEALER", "Bajo" & Counter))
         PretorianIndex = PretorianIndex + 1
 
     Next Counter
 
     ' SPELLCASTER
-    TempInt = val(GetVar(PretorianDat, "SPELLCASTER", "Cantidad"))
+    TempInt = Val(GetVar(PretorianDat, "SPELLCASTER", "Cantidad"))
     PretorianAIOffset(ePretorianAI.SpellCaster) = PretorianIndex
     For Counter = 1 To TempInt
 
         ' Alto
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "SPELLCASTER", "Alto" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "SPELLCASTER", "Alto" & Counter))
         PretorianIndex = PretorianIndex + 1
         ' Bajo
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "SPELLCASTER", "Bajo" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "SPELLCASTER", "Bajo" & Counter))
         PretorianIndex = PretorianIndex + 1
 
     Next Counter
 
     ' SWORDSWINGER
-    TempInt = val(GetVar(PretorianDat, "SWORDSWINGER", "Cantidad"))
+    TempInt = Val(GetVar(PretorianDat, "SWORDSWINGER", "Cantidad"))
     PretorianAIOffset(ePretorianAI.SwordMaster) = PretorianIndex
     For Counter = 1 To TempInt
 
         ' Alto
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "SWORDSWINGER", "Alto" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "SWORDSWINGER", "Alto" & Counter))
         PretorianIndex = PretorianIndex + 1
         ' Bajo
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "SWORDSWINGER", "Bajo" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "SWORDSWINGER", "Bajo" & Counter))
         PretorianIndex = PretorianIndex + 1
 
     Next Counter
 
     ' LONGRANGE
-    TempInt = val(GetVar(PretorianDat, "LONGRANGE", "Cantidad"))
+    TempInt = Val(GetVar(PretorianDat, "LONGRANGE", "Cantidad"))
     PretorianAIOffset(ePretorianAI.Shooter) = PretorianIndex
     For Counter = 1 To TempInt
 
         ' Alto
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "LONGRANGE", "Alto" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "LONGRANGE", "Alto" & Counter))
         PretorianIndex = PretorianIndex + 1
         ' Bajo
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "LONGRANGE", "Bajo" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "LONGRANGE", "Bajo" & Counter))
         PretorianIndex = PretorianIndex + 1
 
     Next Counter
 
     ' THIEF
-    TempInt = val(GetVar(PretorianDat, "THIEF", "Cantidad"))
+    TempInt = Val(GetVar(PretorianDat, "THIEF", "Cantidad"))
     PretorianAIOffset(ePretorianAI.Thief) = PretorianIndex
     For Counter = 1 To TempInt
 
         ' Alto
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "THIEF", "Alto" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "THIEF", "Alto" & Counter))
         PretorianIndex = PretorianIndex + 1
         ' Bajo
-        PretorianDatNumbers(PretorianIndex) = val(GetVar(PretorianDat, "THIEF", "Bajo" & Counter))
+        PretorianDatNumbers(PretorianIndex) = Val(GetVar(PretorianDat, "THIEF", "Bajo" & Counter))
         PretorianIndex = PretorianIndex + 1
 
     Next Counter
@@ -198,7 +198,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadPretorianData de praetorians.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadPretorianData de praetorians.bas")
 End Sub
 
 

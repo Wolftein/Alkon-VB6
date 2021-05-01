@@ -542,8 +542,7 @@ On Error Resume Next
     If FileExist(LogPath & "Resurrecciones.log", vbNormal) Then Kill LogPath & "Resurrecciones.log"
     If FileExist(LogPath & "Teleports.Log", vbNormal) Then Kill LogPath & "Teleports.Log"
 
-    'WOLFTEIN
-    'Call apiclosesocket(SockListen)
+    Call Server.Close
     
     Dim LoopC As Integer
     
@@ -560,9 +559,8 @@ On Error Resume Next
     Call LoadSini
     Call CargarBackUp
     Call LoadOBJData
-    
-    'WOLFTEIN
-    'SockListen = ListenForConnect(Puerto, hWndMsg, "")
+
+    Call TCP.Listen("0.0.0.0", CStr(Puerto))
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
   
@@ -664,13 +662,10 @@ Private Sub cmdResetListen_Click()
     'Cierra el socket de escucha
 On Error GoTo ErrHandler
   
-    'WOLFTEIN
-    'If SockListen >= 0 Then Call apiclosesocket(SockListen)
+    Call Server.Close
     
-    'Inicia el socket de escucha
-    'WOLFTEIN
-    'SockListen = ListenForConnect(Puerto, hWndMsg, "")
-  
+    Call TCP.Listen("0.0.0.0", CStr(Puerto))
+    
   Exit Sub
   
 ErrHandler:

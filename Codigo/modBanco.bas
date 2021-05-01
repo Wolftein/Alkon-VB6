@@ -223,23 +223,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarBancoInvItem de modBanco.bas")
 End Sub
 
-Sub UpdateVentanaBanco(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Call WriteBankOK(UserIndex)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateVentanaBanco de modBanco.bas")
-End Sub
-
 Sub UserDepositaItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
 '***************************************************
 'Author: Unknown
@@ -356,14 +339,14 @@ On Error GoTo ErrHandler
   
 
 On Error Resume Next
-Dim j As Integer
+Dim J As Integer
 
 Call WriteConsoleMsg(sendIndex, UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
 Call WriteConsoleMsg(sendIndex, "Tiene " & UserList(UserIndex).BancoInvent.NroItems & " objetos.", FontTypeNames.FONTTYPE_INFO)
 
-For j = 1 To MAX_BANCOINVENTORY_SLOTS
-    If UserList(UserIndex).BancoInvent.Object(j).ObjIndex > 0 Then
-        Call WriteConsoleMsg(sendIndex, "Objeto " & j & " " & ObjData(UserList(UserIndex).BancoInvent.Object(j).ObjIndex).Name & " Cantidad:" & UserList(UserIndex).BancoInvent.Object(j).Amount, FontTypeNames.FONTTYPE_INFO)
+For J = 1 To MAX_BANCOINVENTORY_SLOTS
+    If UserList(UserIndex).BancoInvent.Object(J).ObjIndex > 0 Then
+        Call WriteConsoleMsg(sendIndex, "Objeto " & J & " " & ObjData(UserList(UserIndex).BancoInvent.Object(J).ObjIndex).Name & " Cantidad:" & UserList(UserIndex).BancoInvent.Object(J).Amount, FontTypeNames.FONTTYPE_INFO)
     End If
 Next
 
@@ -383,15 +366,15 @@ Sub SendUserBovedaTxtFromChar(ByVal sendIndex As Integer, ByVal charName As Stri
 On Error GoTo ErrHandler
   
 
-    Dim j As Integer
+    Dim J As Integer
     Dim CharFile As String, Tmp As String
     Dim ObjInd As Long, ObjCant As Long
-    Dim userID As Long
+    Dim UserId As Long
     
-    userID = GetUserID(charName)
+    UserId = GetUserID(charName)
     
-    If userID <> 0 Then
-        Call SendUserBovedaTxtFromDB(sendIndex, userID, charName)
+    If UserId <> 0 Then
+        Call SendUserBovedaTxtFromDB(sendIndex, UserId, charName)
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If

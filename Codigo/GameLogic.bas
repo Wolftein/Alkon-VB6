@@ -339,31 +339,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InVisionRangeAndMap de GameLogic.bas")
 End Function
 
-Function InRangoVisionNPC(ByVal NpcIndex As Integer, X As Integer, Y As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    If X > Npclist(NpcIndex).Pos.X - MinXBorder And X < Npclist(NpcIndex).Pos.X + MinXBorder Then
-        If Y > Npclist(NpcIndex).Pos.Y - MinYBorder And Y < Npclist(NpcIndex).Pos.Y + MinYBorder Then
-            InRangoVisionNPC = True
-            Exit Function
-        End If
-    End If
-    InRangoVisionNPC = False
-
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InRangoVisionNPC de GameLogic.bas")
-End Function
-
-
 Function InMapBounds(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
 '***************************************************
 'Author: Unknown
@@ -1934,22 +1909,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MostrarCantidad de GameLogic.bas")
-End Function
-
-Public Function EsObjetoFijo(ByVal OBJType As eOBJType) As Boolean
-On Error GoTo ErrHandler
-  
-
-    EsObjetoFijo = OBJType = eOBJType.otForos Or _
-                   OBJType = eOBJType.otCarteles Or _
-                   OBJType = eOBJType.otArboles Or _
-                   OBJType = eOBJType.otYacimiento Or _
-                   OBJType = eOBJType.otResource
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsObjetoFijo de GameLogic.bas")
 End Function
 
 Public Function RestrictStringToByte(ByRef restrict As String) As Byte

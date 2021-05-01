@@ -30,9 +30,6 @@ Attribute VB_Name = "modForum"
 
 Option Explicit
 
-Public Const MAX_MENSAJES_FORO As Byte = 30
-Public Const MAX_ANUNCIOS_FORO As Byte = 5
-
 Public Const FORO_REAL_ID As String = "REAL"
 Public Const FORO_CAOS_ID As String = "CAOS"
 
@@ -124,7 +121,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddForum de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddForum de modForum.bas")
 End Sub
 
 Public Function GetForumIndex(ByRef sForoID As String) As Integer
@@ -149,7 +146,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetForumIndex de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetForumIndex de modForum.bas")
 End Function
 
 Public Sub AddPost(ByVal ForumIndex As Integer, ByRef Post As String, ByRef Autor As String, _
@@ -196,7 +193,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddPost de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddPost de modForum.bas")
 End Sub
 
 Public Sub SaveForums()
@@ -216,7 +213,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveForums de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveForums de modForum.bas")
 End Sub
 
 
@@ -281,7 +278,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveForum de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveForum de modForum.bas")
 End Sub
 
 Public Sub CleanForum(ByVal ForumIndex As Integer)
@@ -328,7 +325,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CleanForum de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanForum de modForum.bas")
 End Sub
 
 Public Function SendPosts(ByVal UserIndex As Integer, ByRef ForoID As String) As Boolean
@@ -427,7 +424,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SendPosts de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SendPosts de modForum.bas")
 End Function
 
 Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
@@ -454,7 +451,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsAnuncio de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsAnuncio de modForum.bas")
 End Function
 
 Public Function ForumAlignment(ByVal yForumType As Byte) As Byte
@@ -481,7 +478,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ForumAlignment de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ForumAlignment de modForum.bas")
 End Function
 
 Public Sub ResetForums()
@@ -498,32 +495,32 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetForums de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetForums de modForum.bas")
 End Sub
 
 Private Sub MoveArray(ByVal ForumIndex As Integer, ByVal Sticky As Boolean)
 On Error GoTo ErrHandler
   
-Dim i As Long
+Dim I As Long
 
 With Foros(ForumIndex)
     If Sticky Then
-        For i = .CantAnuncios To 2 Step -1
-            .vsAnuncio(i).sTitulo = .vsAnuncio(i - 1).sTitulo
-            .vsAnuncio(i).sPost = .vsAnuncio(i - 1).sPost
-            .vsAnuncio(i).Autor = .vsAnuncio(i - 1).Autor
-        Next i
+        For I = .CantAnuncios To 2 Step -1
+            .vsAnuncio(I).sTitulo = .vsAnuncio(I - 1).sTitulo
+            .vsAnuncio(I).sPost = .vsAnuncio(I - 1).sPost
+            .vsAnuncio(I).Autor = .vsAnuncio(I - 1).Autor
+        Next I
     Else
-        For i = .CantPosts To 2 Step -1
-            .vsPost(i).sTitulo = .vsPost(i - 1).sTitulo
-            .vsPost(i).sPost = .vsPost(i - 1).sPost
-            .vsPost(i).Autor = .vsPost(i - 1).Autor
-        Next i
+        For I = .CantPosts To 2 Step -1
+            .vsPost(I).sTitulo = .vsPost(I - 1).sTitulo
+            .vsPost(I).sPost = .vsPost(I - 1).sPost
+            .vsPost(I).Autor = .vsPost(I - 1).Autor
+        Next I
     End If
 End With
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveArray de modForum.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveArray de modForum.bas")
 End Sub

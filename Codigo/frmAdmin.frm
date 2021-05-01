@@ -153,31 +153,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmAdmin.frm")
 End Sub
 
-Public Sub ActualizaListaPjs()
-On Error GoTo ErrHandler
-  
-    Dim LoopC As Long
-    
-    With cboPjs
-        .Clear
-        
-        For LoopC = 1 To LastUser
-            If UserList(LoopC).flags.UserLogged And UserList(LoopC).ConnIDValida Then
-                If UserList(LoopC).flags.Privilegios And PlayerType.User Then
-                    .AddItem UserList(LoopC).Name
-                    .ItemData(.NewIndex) = LoopC
-                End If
-            End If
-        Next LoopC
-    End With
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActualizaListaPjs de frmAdmin.frm")
-End Sub
-
 Private Sub Command3_Click()
     Call EcharPjsNoPrivilegiados
 

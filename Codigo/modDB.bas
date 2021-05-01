@@ -124,7 +124,7 @@ On Error GoTo ErrHandler
   
     Dim f As Integer
     Dim I As Long
-    Dim j As Long
+    Dim J As Long
     Dim sDelimiter As String
     Dim sNewDelimiter As String
     Dim sLine As String
@@ -173,9 +173,9 @@ On Error GoTo ErrHandler
     Loop
     Close #f
     
-    For j = 0 To I
-        Call ExecuteSql(sQueries(j))
-    Next j
+    For J = 0 To I
+        Call ExecuteSql(sQueries(J))
+    Next J
   
   Exit Sub
   

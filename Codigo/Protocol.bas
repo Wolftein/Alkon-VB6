@@ -38,7 +38,6 @@ Option Explicit
 'having too many string lengths in the queue. Yes, each string is NULL-terminated :P
 Private Const SEPARATOR As String * 1 = vbNullChar
 Private Const NOPERMISSIONOFGUILD As String = "No posees permiso para esta accion"
-Private Const NOREQUIREMENTOFGUILD As String = "No posees los requisitos para esta accion"
 
 Public Enum eMessageType
     info = 0
@@ -47,7 +46,6 @@ Public Enum eMessageType
     Party = 3
     Combate = 4
     Trabajo = 5
-    m_MOTD = 6
 End Enum
 
 ''
@@ -102,7 +100,6 @@ Private Enum ServerPacketID
     BlockPosition           ' BQ
     PlayMIDI                ' TM
     PlayWave                ' TW
-    AreaChanged             ' CA
     PauseToggle             ' BKW
     RainToggle              ' LLU
     CreateFX                ' CFX
@@ -140,7 +137,6 @@ Private Enum ServerPacketID
     TradeOK                 ' TRANSOK
     BankOK                  ' BANCOOK
     ChangeUserTradeSlot     ' COMUSUINV
-    SendNight               ' NOC
     Pong
     UpdateTagAndStatus
     
@@ -191,8 +187,7 @@ Private Enum ServerPacketID
     LoginScreenShow
     CloseForm
     EnableBerserker
-    StartLightTransition
-    
+
     ' Duelos
     Retar
     MensajeDuelo
@@ -257,7 +252,6 @@ Private Enum ClientPacketID
     UserCommerceOk          'COMUSUOK
     UserCommerceReject      'COMUSUNO
     Drop                    'TI
-    RequestMOTD
     DropXY                    'TIXY
     CastSpell               'LH
     LeftClick               'LC
@@ -363,12 +357,7 @@ Private Enum ClientPacketID
     Cancel_desafio
     Accept_desafio
     Enviardatos_desafio
-    
-    'Punishments
-    RequestPunishmentList
-    
-    'RequestPacketSaving
-    
+
     ' Duelos
     Retar
     Duelos
@@ -909,12 +898,7 @@ On Error Resume Next
             
         Case ClientPacketID.Enviardatos_desafio
             Call HandleDatosDesafio(UserIndex)
-        'Desafio
-        Case ClientPacketID.RequestPunishmentList
-            '
-        'Case ClientPacketID.RequestPacketSaving
-        '    Call HandleRequestPacketSaving(UserIndex)
-            
+
         Case ClientPacketID.Retar
             Call HandleRetar(UserIndex)
             
@@ -1444,10 +1428,7 @@ With UserList(UserIndex)
         
         Case eGMCommands.ShowServerForm          '/SHOW INT
             Call HandleShowServerForm(UserIndex)
-        
-        Case eGMCommands.night                   '/NOCHE
-            Call HandleNight(UserIndex)
-        
+
         Case eGMCommands.KickAllChars            '/ECHARTODOSPJS
             Call HandleKickAllChars(UserIndex)
         
@@ -1547,7 +1528,7 @@ With UserList(UserIndex)
         Case eGMCommands.RequestTournamentConfig
             Call HandleRequestTournamentConfig(UserIndex)
         
-        Case eGMCommands.GetPunishmentTypeList
+        Case eGMCommands.GetPunishmenttypelist
             Call HandleGetPunishmentList(UserIndex)
             
         Case eGMCommands.ChangeMapInfoNoInmo
@@ -5664,11 +5645,11 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "No puedes ver las penas de los administradores.", FontTypeNames.FONTTYPE_INFO)
             Else
 
-                Dim UserID As Long
-                UserID = GetUserID(Name)
+                Dim UserId As Long
+                UserId = GetUserID(Name)
                 
-                If UserID <> 0 Then
-                    Call SendUserPunishments(UserIndex, UserID)
+                If UserId <> 0 Then
+                    Call SendUserPunishments(UserIndex, UserId)
                 Else
                     Call WriteConsoleMsg(UserIndex, "Personaje """ & Name & """ inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -6229,17 +6210,17 @@ Private Sub HandleGMMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
+        Dim message As String
         
-        Message = Reader.ReadString8()
+        message = Reader.ReadString8()
 
         If Not .flags.Privilegios And PlayerType.User Then
-            Call LogGM(.Name, "Mensaje a Gms:" & Message)
+            Call LogGM(.Name, "Mensaje a Gms:" & message)
         
-            If LenB(Message) <> 0 Then
+            If LenB(message) <> 0 Then
                 'Analize chat...
-                Call Statistics.ParseChat(Message)
-                Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & "> " & Message, FontTypeNames.FONTTYPE_GMMSG))
+                Call Statistics.ParseChat(message)
+                Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & "> " & message, FontTypeNames.FONTTYPE_GMMSG))
             End If
         End If
         
@@ -6539,17 +6520,17 @@ On Error GoTo ErrHandler
             tUser = NameIndex(UserName)
             If tUser <= 0 Then
 
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID <> 0 Then
+                If UserId <> 0 Then
 
                     Dim CharPrivs As PlayerType
                     CharPrivs = GetCharPrivs(UserName)
                     
                     If (CharPrivs And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios)) <> 0 Or ((CharPrivs And (PlayerType.Dios Or PlayerType.Admin) <> 0) And (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
                         
-                        MiPos = GetCharData("USER_INFO", "LAST_POS", UserID)
+                        MiPos = GetCharData("USER_INFO", "LAST_POS", UserId)
 
                         Call WriteConsoleMsg(UserIndex, "Ubicación  " & UserName & " (Offline): " & ReadField(1, MiPos, 45) & ", " & ReadField(2, MiPos, 45) & ", " & ReadField(3, MiPos, 45) & ".", FontTypeNames.FONTTYPE_INFO)
                     End If
@@ -7147,11 +7128,11 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(UserIndex, "El usuario no está online.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
-                    Dim UserID As Long
+                    Dim UserId As Long
                     Dim Punishment As tPunishmentType
                     
-                    UserID = GetUserID(UserName)
-                    Punishment = GetPunishmentEndDate(UserID, PunishmentTypeId)
+                    UserId = GetUserID(UserName)
+                    Punishment = GetPunishmentEndDate(UserId, PunishmentTypeId)
 
                     If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
                         Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
@@ -7164,9 +7145,9 @@ On Error GoTo ErrHandler
                         End If
        
                         ' The user exists
-                        If UserID <> 0 Then
+                        If UserId <> 0 Then
                             'Call AddPunishmentDB2(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
-                            Call AddPunishmentDB(UserID, .ID, PunishmentTypeId, Punishment.EndDate, Reason, AdminNotes)
+                            Call AddPunishmentDB(UserId, .ID, PunishmentTypeId, Punishment.EndDate, Reason, AdminNotes)
                         
                             If Punishment.AddBan = True Then
                                 Call BanCharacter(UserIndex, UserName, Reason, AdminNotes, Punishment.NextPunishment)
@@ -7175,7 +7156,7 @@ On Error GoTo ErrHandler
                                 Dim banPunishmentID As Integer
                                 Dim newDate As Date
      
-                                banPunishmentID = CLng(GetUserNameDataByID("USER_INFO", "ID_BAN_PUNISHMENT", UserID))
+                                banPunishmentID = CLng(GetUserNameDataByID("USER_INFO", "ID_BAN_PUNISHMENT", UserId))
                                 
                                 ' newDate the new punishment date based on the severity of the base jail
                                 newDate = DateAdd("d", Punishment.Rules(0).severity, Now)
@@ -7192,8 +7173,6 @@ On Error GoTo ErrHandler
                                 
                                 If tUser >= 0 Then
                                     Call Encarcelar(tUser, jailTime, .Name)
-                                Else
-                                    Call EncarcelarUserOffline(UserID, jailTime, .Name)
                                 End If
                             End If
 
@@ -7305,12 +7284,12 @@ On Error GoTo ErrHandler
                             UserName = Replace(UserName, "/", "")
                     End If
 
-                    Dim UserID As Long
-                    UserID = GetUserID(UserName)
+                    Dim UserId As Long
+                    UserId = GetUserID(UserName)
                     
-                    If UserID <> 0 Then
+                    If UserId <> 0 Then
                     
-                        Call AddPunishmentDB(UserID, .ID, 46, "01/01/2050 00:01", Reason, vbNullString)
+                        Call AddPunishmentDB(UserId, .ID, 46, "01/01/2050 00:01", Reason, vbNullString)
 
                         Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
                         Call LogGM(.Name, " advirtio a " & UserName)
@@ -7423,13 +7402,13 @@ On Error GoTo ErrHandler
         End If
         
         If valido Then
-            Dim UserID As Long
+            Dim UserId As Long
             
             If tUser <= 0 Then
-                UserID = GetUserID(UserName)
+                UserId = GetUserID(UserName)
             End If
             
-            If tUser <= 0 And UserID = 0 Then
+            If tUser <= 0 And UserId = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Estás intentando editar un usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
                 Call LogGM(.Name, "Intentó editar un usuario inexistente.")
             Else
@@ -7440,7 +7419,7 @@ On Error GoTo ErrHandler
                     Case eEditOptions.eo_Gold
                         If Val(Arg1) <= MAX_ORO_EDIT Then
                             If tUser <= 0 Then ' Esta offline?
-                                Call UpdateCharData("USER_STATS", "ORO", UserID, Arg1)
+                                Call UpdateCharData("USER_STATS", "ORO", UserId, Arg1)
                                 
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
@@ -7460,7 +7439,7 @@ On Error GoTo ErrHandler
                         End If
                         
                         If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_STATS", "EXP", UserID, "EXP + '" & Val(Arg1) & "'", False)
+                            Call UpdateCharData("USER_STATS", "EXP", UserId, "EXP + '" & Val(Arg1) & "'", False)
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
@@ -7473,7 +7452,7 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_Body
                         If tUser <= 0 Then
-                            Call UpdateCharData("USER_INFO", "BODY", UserID, Arg1)
+                            Call UpdateCharData("USER_INFO", "BODY", UserId, Arg1)
                             
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else
@@ -7485,7 +7464,7 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_Head
                         If tUser <= 0 Then
-                            Call UpdateCharData("USER_INFO", "HEAD", UserID, Arg1)
+                            Call UpdateCharData("USER_INFO", "HEAD", UserId, Arg1)
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else
@@ -7499,7 +7478,7 @@ On Error GoTo ErrHandler
                         Var = IIf(Val(Arg1) > ConstantesBalance.MaxUsersMatados, ConstantesBalance.MaxUsersMatados, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_FACTION", "CRI_KILLED", UserID, CStr(Var))
+                            Call UpdateCharData("USER_FACTION", "CRI_KILLED", UserId, CStr(Var))
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
@@ -7513,7 +7492,7 @@ On Error GoTo ErrHandler
                         Var = IIf(Val(Arg1) > ConstantesBalance.MaxUsersMatados, ConstantesBalance.MaxUsersMatados, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_FACTION", "CITY_KILLED", UserID, CStr(Var))
+                            Call UpdateCharData("USER_FACTION", "CITY_KILLED", UserId, CStr(Var))
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
@@ -7530,7 +7509,7 @@ On Error GoTo ErrHandler
                         End If
                         
                         If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_STATS", "NIVEL", UserID, Arg1)
+                            Call UpdateCharData("USER_STATS", "NIVEL", UserId, Arg1)
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
@@ -7550,7 +7529,7 @@ On Error GoTo ErrHandler
                             Call WriteConsoleMsg(UserIndex, "Clase desconocida. Intente nuevamente.", FontTypeNames.FONTTYPE_INFO)
                         Else
                             If tUser <= 0 Then ' Offline
-                                Call UpdateCharData("USER_INFO", "CLASS", UserID, CStr(LoopC))
+                                Call UpdateCharData("USER_INFO", "CLASS", UserId, CStr(LoopC))
 
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
@@ -7576,7 +7555,7 @@ On Error GoTo ErrHandler
                                     EluSkill = ConstantesBalance.EluSkillInicial * 1.05 ^ Val(Arg2)
                                 End If
                                 
-                                Call UpdateCharSkills(UserID, CByte(LoopC), 0, CByte(Arg2), EluSkill, 0)
+                                Call UpdateCharSkills(UserId, CByte(LoopC), 0, CByte(Arg2), EluSkill, 0)
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
                                 Call ZeroSkills(tUser, LoopC)
@@ -7591,7 +7570,7 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_SkillPointsLeft
                         If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_STATS", "SKILLS", UserID, Arg1)
+                            Call UpdateCharData("USER_STATS", "SKILLS", UserId, Arg1)
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
@@ -7605,7 +7584,7 @@ On Error GoTo ErrHandler
                         Var = IIf(Val(Arg1) > ConstantesBalance.MaxRep, ConstantesBalance.MaxRep, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_REPUTATION", "NOBLE", UserID, CStr(Var))
+                            Call UpdateCharData("USER_REPUTATION", "NOBLE", UserId, CStr(Var))
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
@@ -7619,7 +7598,7 @@ On Error GoTo ErrHandler
                         Var = IIf(Val(Arg1) > ConstantesBalance.MaxRep, ConstantesBalance.MaxRep, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
-                            Call UpdateCharData("USER_REPUTATION", "ASSASIN", UserID, CStr(Var))
+                            Call UpdateCharData("USER_REPUTATION", "ASSASIN", UserId, CStr(Var))
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
@@ -7640,7 +7619,7 @@ On Error GoTo ErrHandler
                         
                         If Sex <> 0 Then ' Es Hombre o mujer?
                             If tUser <= 0 Then ' OffLine
-                                Call UpdateCharData("USER_INFO", "GENDER", UserID, CStr(Sex))
+                                Call UpdateCharData("USER_INFO", "GENDER", UserId, CStr(Sex))
 
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
@@ -7677,7 +7656,7 @@ On Error GoTo ErrHandler
                             Call WriteConsoleMsg(UserIndex, "Raza desconocida. Intente nuevamente.", FontTypeNames.FONTTYPE_INFO)
                         Else
                             If tUser <= 0 Then
-                                Call UpdateCharData("USER_INFO", "RACE", UserID, CStr(raza))
+                                Call UpdateCharData("USER_INFO", "RACE", UserId, CStr(raza))
 
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else
@@ -7699,7 +7678,7 @@ On Error GoTo ErrHandler
                                 Dim sConditionValue As String
                                 sConditionValue = "IF(ORO_BANCO + '" & Val(Arg1) & "' <= '0', '0', ORO_BANCO + '" & Val(Arg1) & "')"
                                 
-                                Call UpdateCharData("USER_STATS", "ORO_BANCO", UserID, sConditionValue, False)
+                                Call UpdateCharData("USER_STATS", "ORO_BANCO", UserId, sConditionValue, False)
 
                                 Call WriteConsoleMsg(UserIndex, "Se le ha agregado " & Arg1 & " monedas de oro a " & UserName & ".", FONTTYPE_TALK)
                             Else
@@ -7743,7 +7722,7 @@ On Error GoTo ErrHandler
                                 Dim sPos As String
                                 sPos = Map & "-" & X & "-" & Y
                                 
-                                Call UpdateCharData("USER_INFO", "LAST_POS", UserID, sPos)
+                                Call UpdateCharData("USER_INFO", "LAST_POS", UserId, sPos)
 
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else
@@ -7769,7 +7748,7 @@ On Error GoTo ErrHandler
                         End If
                         
                         If tUser <= 0 Then
-                            Call UpdateCharData("USER_STATS", "PLAYER_POINTS", UserID, Arg1)
+                            Call UpdateCharData("USER_STATS", "PLAYER_POINTS", UserId, Arg1)
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName & ". Puntos: " & Arg1 & ".", FONTTYPE_TALK)
                         Else
@@ -8103,7 +8082,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         Dim LoopC As Long
-        Dim Message As String
+        Dim message As String
         
         UserName = Reader.ReadString8()
 
@@ -8521,18 +8500,18 @@ On Error GoTo ErrHandler
                 UserName = Replace(UserName, "/", "")
             End If
             
-            Dim UserID As Long
+            Dim UserId As Long
             Dim bUserBanned As Boolean
-            Call GetCharInfo(UserName, UserID, bUserBanned)
+            Call GetCharInfo(UserName, UserId, bUserBanned)
             
-            If UserID = 0 Then
+            If UserId = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Charfile inexistente (no use +).", FontTypeNames.FONTTYPE_INFO)
             Else
 
                 If bUserBanned Then
                     Call UnBan(UserName, UserList(UserIndex).Name)
                 
-                    Call AddPunishmentDB(UserID, .ID, PunishmentStaticIds.UnBanChar, Now(), "UNBAN manual", "")
+                    Call AddPunishmentDB(UserId, .ID, PunishmentStaticIds.UnBanChar, Now(), "UNBAN manual", "")
 
                     Call LogGM(.Name, "/UNBAN a " & UserName)
                     Call WriteConsoleMsg(UserIndex, UserName & " unbanned.", FontTypeNames.FONTTYPE_INFO)
@@ -8768,13 +8747,13 @@ Private Sub HandleServerMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
-        Message = Reader.ReadString8()
+        Dim message As String
+        message = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
-            If LenB(Message) <> 0 Then
-                Call LogGM(.Name, "Mensaje Broadcast:" & Message)
-                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            If LenB(message) <> 0 Then
+                Call LogGM(.Name, "Mensaje Broadcast:" & message)
+                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
             End If
         End If
     End With
@@ -8800,17 +8779,17 @@ Private Sub HandleMapMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
-        Message = Reader.ReadString8()
+        Dim message As String
+        message = Reader.ReadString8()
 
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.RoleMaster)) <> 0) Then
-            If LenB(Message) <> 0 Then
+            If LenB(message) <> 0 Then
                 
                 Dim mapa As Integer
                 mapa = .Pos.Map
                 
-                Call LogGM(.Name, "Mensaje a mapa " & mapa & ":" & Message)
-                Call SendData(SendTarget.toMap, mapa, PrepareMessageConsoleMsg(Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+                Call LogGM(.Name, "Mensaje a mapa " & mapa & ":" & message)
+                Call SendData(SendTarget.toMap, mapa, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
             End If
         End If
     End With
@@ -9339,12 +9318,12 @@ Private Sub HandleRoyalArmyMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
-        Message = Reader.ReadString8()
+        Dim message As String
+        message = Reader.ReadString8()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToRealYRMs, 0, PrepareMessageConsoleMsg("EJÉRCITO REAL> " & Message, FontTypeNames.FONTTYPE_TALK))
+            Call SendData(SendTarget.ToRealYRMs, 0, PrepareMessageConsoleMsg("EJÉRCITO REAL> " & message, FontTypeNames.FONTTYPE_TALK))
         End If
     End With
 
@@ -9370,12 +9349,12 @@ Private Sub HandleChaosLegionMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
-        Message = Reader.ReadString8()
+        Dim message As String
+        message = Reader.ReadString8()
 
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCaosYRMs, 0, PrepareMessageConsoleMsg("FUERZAS DEL CAOS> " & Message, FontTypeNames.FONTTYPE_TALK))
+            Call SendData(SendTarget.ToCaosYRMs, 0, PrepareMessageConsoleMsg("FUERZAS DEL CAOS> " & message, FontTypeNames.FONTTYPE_TALK))
         End If
         
     End With
@@ -9402,12 +9381,12 @@ Private Sub HandleCitizenMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
-        Message = Reader.ReadString8()
+        Dim message As String
+        message = Reader.ReadString8()
 
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCiudadanosYRMs, 0, PrepareMessageConsoleMsg("CIUDADANOS> " & Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            Call SendData(SendTarget.ToCiudadanosYRMs, 0, PrepareMessageConsoleMsg("CIUDADANOS> " & message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
         End If
 
     End With
@@ -9434,12 +9413,12 @@ Private Sub HandleCriminalMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
-        Message = Reader.ReadString8()
+        Dim message As String
+        message = Reader.ReadString8()
 
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCriminalesYRMs, 0, PrepareMessageConsoleMsg("CRIMINALES> " & Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            Call SendData(SendTarget.ToCriminalesYRMs, 0, PrepareMessageConsoleMsg("CRIMINALES> " & message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
         End If
     
     End With
@@ -9466,14 +9445,14 @@ Private Sub HandleTalkAsNPC(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
-        Message = Reader.ReadString8()
+        Dim message As String
+        message = Reader.ReadString8()
 
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
             'Asegurarse haya un NPC seleccionado
             If .flags.TargetNPC > 0 Then
-                Call SendData(SendTarget.ToNPCArea, .flags.TargetNPC, PrepareMessageChatOverHead(Message, Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+                Call SendData(SendTarget.ToNPCArea, .flags.TargetNPC, PrepareMessageChatOverHead(message, Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
             Else
                 Call WriteConsoleMsg(UserIndex, "Debes seleccionar el NPC por el que quieres hablar antes de usar este comando.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -9781,12 +9760,12 @@ On Error GoTo ErrHandler
             tUser = NameIndex(UserName)
             If tUser <= 0 Then
 
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
-                If UserID <> 0 Then
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
+                If UserId <> 0 Then
                     Call WriteConsoleMsg(UserIndex, "Usuario offline, echando de los consejos.", FontTypeNames.FONTTYPE_INFO)
                     
-                    Call ExpellFromCouncilDB(UserID)
+                    Call ExpellFromCouncilDB(UserId)
                 Else
                     Call WriteConsoleMsg(UserIndex, "No se encuentra el charfile " & CharPath & UserName & ".chr", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -10307,12 +10286,12 @@ On Error GoTo ErrHandler
                 Call RefreshCharStatus(tUser, True)
             Else
 
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID <> 0 Then
-                    Call ExpellUserFromFactionDB(UserID, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB(UserID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                If UserId <> 0 Then
+                    Call ExpellUserFromFactionDB(UserId, "CHAOS", .Name, "200")
+                    Call AddPunishmentDB(UserId, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10377,12 +10356,12 @@ On Error GoTo ErrHandler
                 Call AddPunishmentDB(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
             Else
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID <> 0 Then
-                    Call ExpellUserFromFactionDB(UserID, "ARMY", .Name, "200")
-                    Call AddPunishmentDB(UserID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                If UserId <> 0 Then
+                    Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
+                    Call AddPunishmentDB(UserId, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10489,20 +10468,20 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Utilice /borrarpena Nick@NumeroDePena@NuevaPena", FontTypeNames.FONTTYPE_INFO)
             Else
             
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID <> 0 Then
+                If UserId <> 0 Then
                     
                     Dim punishmentID As Long
                     Dim PunishmentDescrip As String
-                    punishmentID = GetUserPunishmentDB(UserID, Punishment, PunishmentDescrip)
+                    punishmentID = GetUserPunishmentDB(UserId, Punishment, PunishmentDescrip)
                     
                     If punishmentID <> 0 Then
                         Call LogGM(.Name, " borro la pena: " & Punishment & "-" & _
                             PunishmentDescrip & " de " & UserName & " y la cambió por: " & NewText)
                       
-                        Call UpdateUserPunishmentDB(UserID, punishmentID, NewText)
+                        Call UpdateUserPunishmentDB(UserId, punishmentID, NewText)
                     Else
                         Call WriteConsoleMsg(UserIndex, "El usuario no posee esa pena.", FontTypeNames.FONTTYPE_INFO)
                     End If
@@ -10669,11 +10648,11 @@ On Error GoTo ErrHandler
             If validCheck Then
                 Call LogGM(.Name, "/LASTIP " & UserName)
 
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID <> 0 Then
-                    Call SendUserIps(UserIndex, UserID, UserName)
+                If UserId <> 0 Then
+                    Call SendUserIps(UserIndex, UserId, UserName)
                 Else
                     Call WriteConsoleMsg(UserIndex, "El usuario """ & UserName & """ no existe.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -11015,42 +10994,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKickAllChars de Protocol.bas")
-End Sub
-
-''
-' Handle the "Night" message
-'
-' @param userIndex The index of the user sending the message
-
-Public Sub HandleNight(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Lucas Tavolaro Ortiz (Tavo)
-'Last Modification: 12/23/06
-'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex)
-
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
-        If UCase$(.Name) <> "GAMEMASTER" Then Exit Sub
-        
-        DeNoche = Not DeNoche
-        
-        Dim I As Long
-        
-        For I = 1 To NumUsers
-            If UserList(I).flags.UserLogged And UserList(I).ConnIDValida Then
-                Call EnviarNoche(I)
-            End If
-        Next I
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNight de Protocol.bas")
 End Sub
 
 ''
@@ -11653,13 +11596,13 @@ On Error GoTo ErrHandler
                 If changeNameUI > 0 Then
                     Call WriteConsoleMsg(UserIndex, "El Pj está online, debe salir para hacer el cambio.", FontTypeNames.FONTTYPE_WARNING)
                 Else
-                    Dim UserID As Long
-                    UserID = GetUserID(UserName)
+                    Dim UserId As Long
+                    UserId = GetUserID(UserName)
                     
-                    If UserID = 0 Then
+                    If UserId = 0 Then
                         Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " es inexistente.", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        GuildIndex = CInt(Val(GetCharData("USER_INFO", "GUILD_ID", UserID)))
+                        GuildIndex = CInt(Val(GetCharData("USER_INFO", "GUILD_ID", UserId)))
                         
                         If GuildIndex > 0 Then
                             Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " pertenece a un clan, debe salir del mismo con /salirclan para ser transferido.", FontTypeNames.FONTTYPE_INFO)
@@ -11669,7 +11612,7 @@ On Error GoTo ErrHandler
                             
                             If TempID = 0 Then
                                 If BlacklistIsValidNickname(newName) Then
-                                    Call UpdateUserNameDB(UserID, newName)
+                                    Call UpdateUserNameDB(UserId, newName)
                                     Call BlacklistAppend(UserName)
                                     Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
                                     Call LogGM(.Name, "Ha cambiado de nombre al usuario " & _
@@ -11723,13 +11666,13 @@ On Error GoTo ErrHandler
             If LenB(UserName) = 0 Or LenB(newMail) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "usar /AEMAIL <pj>-<nuevomail>", FontTypeNames.FONTTYPE_INFO)
             Else
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID = 0 Then
+                If UserId = 0 Then
                     Call WriteConsoleMsg(UserIndex, "No existe el personaje.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    nAccountID = GetAccountIDByUserID(UserID)
+                    nAccountID = GetAccountIDByUserID(UserId)
                     If Not AccountEmailExists(newMail) Then
                         Call UpdateAccountMail(nAccountID, newMail)
                         Call WriteConsoleMsg(UserIndex, "Email de la cuenta perteneciente a " & _
@@ -11931,15 +11874,15 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
 
-        Dim Index As Byte
+        Dim index As Byte
         Dim ObjIndex As Integer
         
-        Index = Reader.ReadInt8()
+        index = Reader.ReadInt8()
         ObjIndex = Reader.ReadInt16()
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        Select Case Index
+        Select Case index
             Case 1
                 ArmaduraImperial1 = ObjIndex
             
@@ -11976,15 +11919,15 @@ On Error GoTo ErrHandler
   
     With UserList(UserIndex)
 
-        Dim Index As Byte
+        Dim index As Byte
         Dim ObjIndex As Integer
         
-        Index = Reader.ReadInt8()
+        index = Reader.ReadInt8()
         ObjIndex = Reader.ReadInt16()
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        Select Case Index
+        Select Case index
             Case 1
                 ArmaduraCaos1 = ObjIndex
             
@@ -12173,21 +12116,21 @@ On Error GoTo ErrHandler
             Call LogGM(.Name, "/RAJAR " & UserName)
             
             tUser = NameIndex(UserName)
-            Dim UserID As Long
+            Dim UserId As Long
             
             If tUser > 0 Then
-                UserID = UserList(tUser).ID
+                UserId = UserList(tUser).ID
             Else
-                UserID = GetUserID(UserName)
+                UserId = GetUserID(UserName)
             End If
             
-            If UserID <> 0 Then
+            If UserId <> 0 Then
                 If tUser > 0 Then
                     Call ResetFacciones(tUser)
                 Else
-                    Call ResetUserFactionDB(UserID)
+                    Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB(UserID, .ID, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call AddPunishmentDB(UserId, .ID, 45, Now, "Personaje reincorporado a la facción.", "")
                 Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -12225,11 +12168,11 @@ On Error GoTo ErrHandler
         UserName = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
-            Dim UserID As Long
-            UserID = GetUserID(UserName)
+            Dim UserId As Long
+            UserId = GetUserID(UserName)
             
-            If UserID <> 0 Then
-                mail = GetAccountData("EMAIL", GetAccountIDByUserID(UserID))
+            If UserId <> 0 Then
+                mail = GetAccountData("EMAIL", GetAccountIDByUserID(UserId))
                 Call WriteConsoleMsg(UserIndex, "Last email de " & UserName & ": " & mail, FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El usuario no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -12260,13 +12203,13 @@ Public Sub HandleSystemMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
-        Message = Reader.ReadString8()
+        Dim message As String
+        message = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
-            Call LogGM(.Name, "Mensaje de sistema:" & Message)
+            Call LogGM(.Name, "Mensaje de sistema:" & message)
             
-            Call SendData(SendTarget.ToAll, 0, PrepareMessageShowMessageBox(Message))
+            Call SendData(SendTarget.ToAll, 0, PrepareMessageShowMessageBox(message))
         End If
     
     End With
@@ -12465,7 +12408,7 @@ On Error GoTo ErrHandler
     Dim Map As Integer
     Dim X As Byte
     Dim Y As Byte
-    Dim Index As Long
+    Dim index As Long
     
     With UserList(UserIndex)
 
@@ -12484,21 +12427,21 @@ On Error GoTo ErrHandler
         
         ' Choose pretorian clan index
         If Map = MAPA_PRETORIANO Then
-            Index = 1 ' Default clan
+            index = 1 ' Default clan
         Else
-            Index = 2 ' Custom Clan
+            index = 2 ' Custom Clan
         End If
             
         ' Is already active any clan?
-        If Not ClanPretoriano(Index).Active Then
+        If Not ClanPretoriano(index).Active Then
             
-            If Not ClanPretoriano(Index).SpawnClan(Map, X, Y, Index) Then
+            If Not ClanPretoriano(index).SpawnClan(Map, X, Y, index) Then
                 Call WriteConsoleMsg(UserIndex, "La posición no es apropiada para crear el clan", FontTypeNames.FONTTYPE_INFO)
             End If
         
         Else
             Call WriteConsoleMsg(UserIndex, "El clan pretoriano se encuentra activo en el mapa " & _
-                ClanPretoriano(Index).ClanMap & ". Utilice /EliminarPretorianos MAPA y reintente.", FontTypeNames.FONTTYPE_INFO)
+                ClanPretoriano(index).ClanMap & ". Utilice /EliminarPretorianos MAPA y reintente.", FontTypeNames.FONTTYPE_INFO)
         End If
         
         Call LogGM(.Name, "Utilizó el comando /CREARPRETORIANOS " & Map & " " & X & " " & Y)
@@ -12525,7 +12468,7 @@ Public Sub HandleDeletePretorianClan(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
     Dim Map As Integer
-    Dim Index As Long
+    Dim index As Long
     
     With UserList(UserIndex)
 
@@ -12540,15 +12483,15 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
     
-        For Index = 1 To UBound(ClanPretoriano)
+        For index = 1 To UBound(ClanPretoriano)
          
             ' Search for the clan to be deleted
-            If ClanPretoriano(Index).ClanMap = Map Then
-                ClanPretoriano(Index).DeleteClan
+            If ClanPretoriano(index).ClanMap = Map Then
+                ClanPretoriano(index).DeleteClan
                 Exit For
             End If
         
-        Next Index
+        Next index
         
         Call LogGM(.Name, "Utilizó el comando /ELIMINARPRETORIANOS " & Map)
         
@@ -12622,7 +12565,7 @@ On Error GoTo ErrHandler
             End If
             
             Dim StageIndex As Integer
-            StageIndex = QuestList(QuestIndex).Stages(1).Index ' Initial stage index
+            StageIndex = QuestList(QuestIndex).Stages(1).index ' Initial stage index
             
             Call LoadStageInfo(UserIndex, QuestSlot, StageIndex)
             
@@ -13433,7 +13376,7 @@ End Sub
 ' @param    Message Text to be displayed in the message box.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal Message As String)
+Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal message As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -13441,7 +13384,7 @@ Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal Message As Stri
 '***************************************************
 
         Call Writer.WriteInt8(ServerPacketID.ShowMessageBox)
-        Call Writer.WriteString8(Message)
+        Call Writer.WriteString8(message)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -13711,27 +13654,6 @@ Public Sub WritePlayWave(ByVal UserIndex As Integer, ByVal wave As Byte, ByVal X
 
     Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(wave, X, Y))
 
-End Sub
-
-''
-' Writes the "AreaChanged" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteAreaChanged(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "AreaChanged" message to the given user's outgoing data buffer
-'***************************************************
-
-        Call Writer.WriteInt8(ServerPacketID.AreaChanged)
-        Call Writer.WriteInt8(UserList(UserIndex).Pos.X)
-        Call Writer.WriteInt8(UserList(UserIndex).Pos.Y)
-    
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
 End Sub
 
 ''
@@ -14205,7 +14127,7 @@ End Sub
 ' @param    message The error message to be displayed.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal Message As String, _
+Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal message As String, _
                          Optional ByVal bCloseConnection As Boolean = True)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -14214,7 +14136,7 @@ Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal Message As String, _
 '07/14/2014: D'Artagnan - New optional parameter: bCloseConnection.
 '***************************************************
 
-        Call SendData(ToUser, UserIndex, PrepareMessageErrorMsg(Message))
+        Call SendData(ToUser, UserIndex, PrepareMessageErrorMsg(message))
 
 
     
@@ -14436,7 +14358,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteAddForumMsg(ByVal UserIndex As Integer, ByVal ForumType As eForumType, _
-                    ByRef Title As String, ByRef Author As String, ByRef Message As String)
+                    ByRef Title As String, ByRef Author As String, ByRef message As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 02/01/2010
@@ -14448,7 +14370,7 @@ Public Sub WriteAddForumMsg(ByVal UserIndex As Integer, ByVal ForumType As eForu
         Call Writer.WriteInt8(ForumType)
         Call Writer.WriteString8(Title)
         Call Writer.WriteString8(Author)
-        Call Writer.WriteString8(Message)
+        Call Writer.WriteString8(message)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -14848,26 +14770,6 @@ Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot 
         Call Writer.WriteInt32(Amount)
         Call Writer.WriteBool(CanUse)
         
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-End Sub
-
-''
-' Writes the "SendNight" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteSendNight(ByVal UserIndex As Integer, ByVal night As Boolean)
-'***************************************************
-'Author: Fredy Horacio Treboux (liquid)
-'Last Modification: 01/08/07
-'Writes the "SendNight" message to the given user's outgoing data buffer
-'***************************************************
-
-    
-        Call Writer.WriteInt8(ServerPacketID.SendNight)
-        Call Writer.WriteBool(night)
     Call SendData(ToUser, UserIndex, vbNullString)
     
 End Sub
@@ -15929,7 +15831,7 @@ End Function
 ' @param    message The error message to be displayed.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageErrorMsg(ByVal Message As String, Optional ByVal bCloseConnection As Boolean = False) As String
+Public Function PrepareMessageErrorMsg(ByVal message As String, Optional ByVal bCloseConnection As Boolean = False) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -15938,7 +15840,7 @@ Public Function PrepareMessageErrorMsg(ByVal Message As String, Optional ByVal b
 On Error GoTo ErrHandler
   
         Call Writer.WriteInt8(ServerPacketID.ErrorMsg)
-        Call Writer.WriteString8(Message)
+        Call Writer.WriteString8(message)
         Call Writer.WriteBool(bCloseConnection)
             
   Exit Function
@@ -16129,10 +16031,10 @@ On Error GoTo ErrHandler
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             
             'Verificamos que exista el personaje
-            Dim UserID As Long
-            UserID = GetUserID(UserName)
+            Dim UserId As Long
+            UserId = GetUserID(UserName)
             
-            If UserID = 0 Then
+            If UserId = 0 Then
                 Call WriteShowMessageBox(UserIndex, "El personaje no existe")
             Else
                 'Agregamos el seguimiento
@@ -16295,7 +16197,7 @@ Dim TempDate As Date
         If tIndex > 0 Then
             'Tiempo logueado.
             TempDate = Now - UserList(tIndex).LogOnTime
-            tmpStr = Hour(TempDate) & ":" & minute(TempDate) & ":" & Second(TempDate)
+            tmpStr = Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate)
         Else
             'Envío string nulo.
             tmpStr = vbNullString
@@ -16489,33 +16391,33 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         Dim UserName As String
-        Dim Message As String
+        Dim message As String
         Dim TargetIndex As Integer
 
         UserName = Reader.ReadString8
-        Message = Reader.ReadString8
+        message = Reader.ReadString8
         
         TargetIndex = NameIndex(UserName)
 
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
             If TargetIndex = 0 Then 'Offline
 
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID <> 0 Then
-                    Call AddUserPrivateMsjDB(UserID, Message)
+                If UserId <> 0 Then
+                    Call AddUserPrivateMsjDB(UserId, message)
 
                     Call WriteConsoleMsg(UserIndex, "Mensaje enviado.", FontTypeNames.FONTTYPE_GM)
                 Else
                     Call WriteConsoleMsg(UserIndex, "Usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
             Else 'Online
-                Call AgregarMensaje(TargetIndex, .Name, Message)
+                Call AgregarMensaje(TargetIndex, .Name, message)
                 Call WriteConsoleMsg(UserIndex, "Mensaje enviado.", FontTypeNames.FONTTYPE_GM)
             End If
             
-            Call LogGM(.Name, "/ENVIARMP " & UserName & " Mensaje: " & Message)
+            Call LogGM(.Name, "/ENVIARMP " & UserName & " Mensaje: " & message)
         End If
     End With
     
@@ -16615,11 +16517,11 @@ On Error GoTo ErrHandler
             TargetIndex = NameIndex(UserName)
             If TargetIndex = 0 Then 'Offline
 
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID <> 0 Then
-                    Call DeleteUserPrivateMsjDB(UserID, MpIndex)
+                If UserId <> 0 Then
+                    Call DeleteUserPrivateMsjDB(UserId, MpIndex)
                     Call WriteConsoleMsg(UserIndex, "Mensaje/s borrado/s.", FontTypeNames.FONTTYPE_INFO)
 
                 Else
@@ -16670,11 +16572,11 @@ On Error GoTo ErrHandler
             TargetIndex = NameIndex(UserName)
             If TargetIndex = 0 Then 'Offline
             
-                Dim UserID As Long
-                UserID = GetUserID(UserName)
+                Dim UserId As Long
+                UserId = GetUserID(UserName)
                 
-                If UserID <> 0 Then
-                    Call SendUserMessagesDB(UserIndex, UserID, UserName, MpIndex)
+                If UserId <> 0 Then
+                    Call SendUserMessagesDB(UserIndex, UserId, UserName, MpIndex)
 
                 Else
                     Call WriteConsoleMsg(UserIndex, "Usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
@@ -16721,18 +16623,18 @@ Private Sub HandleHigherAdminsMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim Message As String
+        Dim message As String
         
-        Message = Reader.ReadString8()
+        message = Reader.ReadString8()
 
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0) And ((.flags.Privilegios And PlayerType.RoleMaster) = 0) Then
-            Call LogGM(.Name, "Mensaje a Dioses:" & Message)
+            Call LogGM(.Name, "Mensaje a Dioses:" & message)
         
-            If LenB(Message) <> 0 Then
+            If LenB(message) <> 0 Then
                 'Analize chat...
-                Call Statistics.ParseChat(Message)
+                Call Statistics.ParseChat(message)
             
-                Call SendData(SendTarget.ToHigherAdminsButRMs, 0, PrepareMessageConsoleMsg(.Name & "(Sólo Dioses)> " & Message, FontTypeNames.FONTTYPE_GMMSG))
+                Call SendData(SendTarget.ToHigherAdminsButRMs, 0, PrepareMessageConsoleMsg(.Name & "(Sólo Dioses)> " & message, FontTypeNames.FONTTYPE_GMMSG))
             End If
         End If
     End With
@@ -16908,17 +16810,17 @@ On Error GoTo ErrHandler
                 
                     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Torneo Finalizado.", FontTypeNames.FONTTYPE_SERVER))
                     
-                    Dim Index As Long
+                    Dim index As Long
                     Dim CompetitorIndex As Integer
                     
                     ' Reset remaining competitors state
-                    For Index = 1 To .CompetitorsList.Longitud
-                        CompetitorIndex = NameIndex(.CompetitorsList.VerElemento(Index))
+                    For index = 1 To .CompetitorsList.Longitud
+                        CompetitorIndex = NameIndex(.CompetitorsList.VerElemento(index))
                         If CompetitorIndex <> 0 Then
                             UserList(CompetitorIndex).flags.TournamentState = eTournamentState.ieNone
                             Call TournamentUserExpell(CompetitorIndex, eTournamentExpellMotive.ieMassiveExpell)
                         End If
-                    Next Index
+                    Next index
                     
                     .Active = False
                 End If
@@ -17163,16 +17065,16 @@ Public Sub WriteTournamentCompetitorList(ByVal UserIndex As Integer)
 'Writes the "TournamentCompetitorsList" message to the given user's outgoing data buffer
 '***************************************************
 
-    Dim Index As Long
+    Dim index As Long
     Dim Tmp As String
     
     
         Call Writer.WriteInt8(ServerPacketID.TournamentCompetitorList)
         
         With Tournament.CompetitorsList
-            For Index = 1 To .Longitud
-                Tmp = Tmp & .VerElemento(Index) & SEPARATOR
-            Next Index
+            For index = 1 To .Longitud
+                Tmp = Tmp & .VerElemento(index) & SEPARATOR
+            Next index
         End With
         
         If Len(Tmp) Then _
@@ -18085,7 +17987,7 @@ Public Sub HandleGetPunishmentList(ByVal UserIndex As Integer)
 
 On Error GoTo ErrHandler
     Dim UserName As String
-    Dim UserID As Long
+    Dim UserId As Long
     Dim PunishmentSubtype As Byte
 
     PunishmentSubtype = Reader.ReadInt8()
@@ -18148,24 +18050,6 @@ Public Sub WriteBerserkerEnabled(ByVal UserIndex As Integer, ByVal Enabled As Bo
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
-End Sub
-
-Public Sub WriteStartLightTransition(ByVal UserIndex As Integer, ByRef transition As tLightTransition, ByVal startFromTick As Long)
-
-        
-            Call Writer.WriteInt8(ServerPacketID.StartLightTransition)
-           
-            Call Writer.WriteInt8(transition.TransitionRGB.Red)
-            Call Writer.WriteInt8(transition.TransitionRGB.Green)
-            Call Writer.WriteInt8(transition.TransitionRGB.Blue)
-            
-            Call Writer.WriteInt32(transition.duration)
-            Call Writer.WriteInt32(startFromTick)
-            'Call Writer.WriteInt32(GetTickCount())
-       
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-
 End Sub
 
 Private Sub HandleDueloPublico(ByVal UserIndex As Integer)
@@ -19314,7 +19198,7 @@ On Error GoTo ErrHandler
     Dim GuildName As String
     Dim CreatedGuildIndex As Integer
     Dim QtyGoldOfMember As Long
-    Dim Alignment As eGuildAlignment
+    Dim alignment As eGuildAlignment
     
     GuildName = Reader.ReadString16()
     
@@ -19351,14 +19235,14 @@ On Error GoTo ErrHandler
         End If
         
         If UserList(UserIndexLeader).Faccion.ArmadaReal = 1 Then
-            Alignment = IsReal
+            alignment = IsReal
         ElseIf UserList(UserIndexLeader).Faccion.FuerzasCaos = 1 Then
-            Alignment = IsEvil
+            alignment = IsEvil
         Else
-            Alignment = IsNeutral
+            alignment = IsNeutral
         End If
         'TODO: implement alignment
-        CreatedGuildIndex = CreateGuildFromDB(GuildName, .ID, Alignment)
+        CreatedGuildIndex = CreateGuildFromDB(GuildName, .ID, alignment)
         
         If CreatedGuildIndex <> -1 Then
             .Guild.IdGuild = GuildList(CreatedGuildIndex).IdGuild
@@ -19479,7 +19363,7 @@ On Error GoTo ErrHandler
                     MemberAlignment = IsNeutral
                 End If
                 
-                If MemberAlignment <> GuildList(GuildIndex).Alignment Then
+                If MemberAlignment <> GuildList(GuildIndex).alignment Then
                     Call WriteConsoleMsg(UserIndex, "El usuario que intenta invitar se encuentra en una faccion distinta a la del clan.", FONTTYPE_INFO, info)
                     Exit Sub
                 End If
@@ -19908,7 +19792,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt32(.IdGuild)
         Call Writer.WriteString16(.Name)
         Call Writer.WriteString16(.Description)
-        Call Writer.WriteInt8(.Alignment)
+        Call Writer.WriteInt8(.alignment)
         Call Writer.WriteString16(.CreationTime)
         Call Writer.WriteInt8(.Status)
         Call Writer.WriteInt32(.IdLeader)

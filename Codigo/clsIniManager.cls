@@ -97,18 +97,6 @@ Private fileData() As MainNode
 Private MainNodes As Long
 
 ''
-'Default constructor. Does nothing.
-
-Private Sub Class_Initialize()
-'**************************************************************
-'Author: Juan Martín Sotuyo Dodero
-'Last Modify Date: 5/01/2006
-'
-'**************************************************************
-  
-End Sub
-
-''
 'Destroy every array and deallocates al memory.
 '
 
@@ -343,17 +331,17 @@ Public Function GetValue(ByVal Main As String, ByVal Key As String) As String
 On Error GoTo ErrHandler
   
     Dim I As Long
-    Dim j As Long
+    Dim J As Long
     
     'Search for the main node
     I = FindMain(UCase$(Main))
     
     If I >= 0 Then
         'If valid, binary search among keys
-        j = FindKey(fileData(I), UCase$(Key))
+        J = FindKey(fileData(I), UCase$(Key))
         
         'If we found it we return it
-        If j >= 0 Then GetValue = fileData(I).values(j).value
+        If J >= 0 Then GetValue = fileData(I).values(J).value
     End If
   
   Exit Function
@@ -378,7 +366,7 @@ Public Sub ChangeValue(ByVal Main As String, ByVal Key As String, ByVal value As
 On Error GoTo ErrHandler
   
     Dim I As Long
-    Dim j As Long
+    Dim J As Long
     
     'Search for the main node
     I = FindMain(UCase$(Main))
@@ -386,13 +374,13 @@ On Error GoTo ErrHandler
     If I < 0 Then I = AddNode(Main)
     
     'If valid, binary search among keys
-    j = FindKey(fileData(I), UCase$(Key))
+    J = FindKey(fileData(I), UCase$(Key))
     
-    If j < 0 Then
+    If J < 0 Then
         Call AddKey(Main, Key, value)
     Else
         'If we found it we change it
-        fileData(I).values(j).value = value
+        fileData(I).values(J).value = value
     End If
   
   Exit Sub
@@ -614,7 +602,7 @@ On Error GoTo ErrHandler
   
 Dim hFile As Integer
 Dim I As Long
-Dim j As Long
+Dim J As Long
 
 hFile = FreeFile()
 
@@ -624,9 +612,9 @@ Open File For Output As hFile
         With fileData(I)
             Print #hFile, "[" & .Name & "]"
             
-            For j = 0 To .numValues - 1
-                Print #hFile, .values(j).Key & "=" & .values(j).value
-            Next j
+            For J = 0 To .numValues - 1
+                Print #hFile, .values(J).Key & "=" & .values(J).value
+            Next J
             
             Print #hFile, ""
         End With

@@ -89,7 +89,7 @@ BuscaVentana = 0
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BuscaVentana de clsEstadisticasIPC.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BuscaVentana de clsEstadisticasIPC.cls")
 End Function
 
 Public Function Informar(ByVal QueCosa As EstaNotificaciones, ByVal Parametro As Long) As Long
@@ -104,7 +104,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Informar de clsEstadisticasIPC.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Informar de clsEstadisticasIPC.cls")
 End Function
 
 Public Function EstadisticasAndando() As Boolean
@@ -119,7 +119,7 @@ EstadisticasAndando = (hVentana <> 0)
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EstadisticasAndando de clsEstadisticasIPC.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EstadisticasAndando de clsEstadisticasIPC.cls")
 End Function
 
 Public Sub Inicializa(ByVal hWnd As Long)
@@ -132,7 +132,7 @@ sMensaje = RegisterWindowMessage("EstadisticasAO")
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Inicializa de clsEstadisticasIPC.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Inicializa de clsEstadisticasIPC.cls")
 End Sub
 
 Private Sub BuscaWndEstadisticas()
@@ -144,5 +144,5 @@ hVentana = BuscaVentana(hVentanaMia, "Servidor de estadisticas AO")
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BuscaWndEstadisticas de clsEstadisticasIPC.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BuscaWndEstadisticas de clsEstadisticasIPC.cls")
 End Sub

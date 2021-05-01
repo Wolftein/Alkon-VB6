@@ -29,10 +29,6 @@ Attribute VB_Name = "Trabajo"
 
 Option Explicit
 
-Private Const GASTO_ENERGIA_TRABAJADOR As Byte = 2
-Private Const GASTO_ENERGIA_NO_TRABAJADOR As Byte = 6
-
-
 Public Sub DoPermanecerOculto(ByVal UserIndex As Integer)
 '********************************************************
 'Autor: Nacho (Integer)
@@ -690,7 +686,7 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Implementado nuevo sistema de construccion de items
 '***************************************************
-'    Call LogTarea("Sub DoLingotes")
+
 On Error GoTo ErrHandler
   
     Dim Slot As Integer
@@ -1607,37 +1603,37 @@ Public Sub RobarObjeto(ByVal LadrOnIndex As Integer, ByVal VictimaIndex As Integ
 On Error GoTo ErrHandler
   
 
-Dim flag As Boolean
+Dim Flag As Boolean
 Dim I As Integer
 
-flag = False
+Flag = False
 
 With UserList(VictimaIndex)
     If RandomNumber(1, 12) < 6 Then 'Comenzamos por el principio o el final?
         I = 1
-        Do While Not flag And I <= .CurrentInventorySlots
+        Do While Not Flag And I <= .CurrentInventorySlots
             'Hay objeto en este slot?
             If .Invent.Object(I).ObjIndex > 0 Then
                If ObjEsRobable(VictimaIndex, I) Then
-                     If RandomNumber(1, 10) < 4 Then flag = True
+                     If RandomNumber(1, 10) < 4 Then Flag = True
                End If
             End If
-            If Not flag Then I = I + 1
+            If Not Flag Then I = I + 1
         Loop
     Else
         I = .CurrentInventorySlots
-        Do While Not flag And I > 0
+        Do While Not Flag And I > 0
           'Hay objeto en este slot?
           If .Invent.Object(I).ObjIndex > 0 Then
              If ObjEsRobable(VictimaIndex, I) Then
-                   If RandomNumber(1, 10) < 4 Then flag = True
+                   If RandomNumber(1, 10) < 4 Then Flag = True
              End If
           End If
-          If Not flag Then I = I - 1
+          If Not Flag Then I = I - 1
         Loop
     End If
     
-    If flag Then
+    If Flag Then
         Dim MiObj As Obj
         Dim Num As Integer
         Dim ObjAmount As Integer
@@ -2007,7 +2003,7 @@ On Error GoTo ErrHandler
             iInterval = 1000
         End If
         
-        If GetInterval(TActual, .Counters.tInicioMeditar) < iInterval Then  ' [TEMPORAL] TIEMPO_INICIOMEDITAR Then
+        If GetInterval(TActual, .Counters.tInicioMeditar) < iInterval Then
             Exit Sub
         End If
         
@@ -2783,11 +2779,10 @@ Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
         'Refresh
         If .ObjIndex > 0 Then
             If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                Call modSendData.SendToAreaByPos(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+                Call SendToItemArea(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
             Else
-                Call modSendData.SendToAreaByPosButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+                Call SendToItemAreaButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
             End If
-    
         End If
     End With
     

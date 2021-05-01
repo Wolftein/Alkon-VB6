@@ -380,17 +380,9 @@ On Error GoTo ErrorHandler
                     If LastChar <= 1 Then Exit Do
                 Loop
             End If
-            
-            ' Si esta invisible, solo el sabe de su propia existencia, es innecesario borrarlo en los demas clientes
-            If IsAdminInvisible Then
-                Call SendData(ToUser, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
-            Else
-                'Le mandamos el mensaje para que borre el personaje a los clientes que estén cerca
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
-            End If
         End If
         
-        Call QuitarUser(UserIndex, .Pos.Map)
+        Call ModAreas.DeleteEntity(UserIndex, ENTITY_TYPE_PLAYER)
         
         If MapaValido(.Pos.Map) Then
             MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
@@ -554,8 +546,11 @@ On Error GoTo ErrHandler
                                           False, False, CBool(.flags.Navegando), OverHeadIcon:=.OverHeadIcon)
             
             Else
-                'Hide the name and clan - set privs as normal user
-                 Call AgregarUser(UserIndex, .Pos.Map, ButIndex)
+                ' Me lo mando a mi mismo
+                Call MakeUserChar(False, UserIndex, UserIndex, Map, X, Y)
+                
+                ' Se lo mando a los demas
+                Call ModAreas.CreateEntity(UserIndex, ENTITY_TYPE_PLAYER, UserList(UserIndex).Pos)
             End If
         End If
     End With
@@ -587,25 +582,6 @@ ErrHandler:
     
     
 End Function
-
-''
-' Raises a user mastery point.
-'
-' @param UserIndex Specifies reference to user
-Public Sub RaiseUserMastery(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex)
-            
-    End With
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RaiseUserMastery de Modulo_UsUaRiOs.bas")
-End Sub
-
 
 ''
 ' Checks if the user gets the next level.
@@ -869,9 +845,7 @@ On Error GoTo ErrHandler
                     
                         ' Si es un admin invisible, no se avisa a los demas clientes
                         If Not (.flags.AdminInvisible = 1) Then
-                            Call SendData(SendTarget.ToPCAreaButIndex, CasperIndex, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y))
-                        
-                            'Los valores de visible o invisible están invertidos porque estos flags son del UserIndex, por lo tanto si el UserIndex entra, el casper sale y viceversa :P
+                             'Los valores de visible o invisible están invertidos porque estos flags son del UserIndex, por lo tanto si el UserIndex entra, el casper sale y viceversa :P
                             If isZonaOscura Then
                                 If Not isZonaOscuraNewPos Then
                                     Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, CasperIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
@@ -882,23 +856,18 @@ On Error GoTo ErrHandler
                                 End If
                             End If
                         End If
-                        
-                        Call WriteForceCharMove(CasperIndex, CasperHeading)
-                        
+                             
                         'Update map and char
                         .Char.heading = CasperHeading
                         MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = CasperIndex
+                        
+                        Call WriteForceCharMove(CasperIndex, CasperHeading)
+                   
+                        'Actualizamos las áreas de ser necesario
+                        Call ModAreas.UpdateEntity(CasperIndex, ENTITY_TYPE_PLAYER, .Pos)
                     End With
-                
-                    'Actualizamos las áreas de ser necesario
-                    Call ModAreas.CheckUpdateNeededUser(CasperIndex, CasperHeading)
                 End If
             End If
-            
-            ' Si es un admin invisible, no se avisa a los demas clientes
-            If Not isAdminInvi Then _
-                Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageCharacterMove(UserList(UserIndex).Char.CharIndex, nPos.X, nPos.Y))
-            
         End If
         
         ' Los admins invisibles no pueden patear caspers
@@ -944,12 +913,10 @@ On Error GoTo ErrHandler
                 End If
                 
                 Call DoTileEvents(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
+                
+                'Actualizamos las áreas de ser necesario
+                Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos)
             End With
-            
-            
-            
-            'Actualizamos las áreas de ser necesario
-            Call ModAreas.CheckUpdateNeededUser(UserIndex, nHeading)
         Else
             Call WritePosUpdate(UserIndex)
         End If
@@ -1162,74 +1129,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsTxt de Modulo_UsUaRiOs.bas")
 End Sub
 
-Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
-'*************************************************
-'Author: Unknown
-'Last modified: 23/01/2007
-'Shows the users Stats when the user is offline.
-'23/01/2007 Pablo (ToxicWaste) - Agrego de funciones y mejora de distribución de parámetros.
-'*************************************************
-On Error GoTo ErrHandler
-  
-    Dim CharFile As String
-    Dim Ban As String
-    Dim BanDetailPath As String
-    
-    BanDetailPath = ServerConfiguration.ResourcesPaths.Logs & "BanDetail.dat"
-    CharFile = CharPath & charName & ".chr"
-    
-    If FileExist(CharFile) Then
-        Call WriteConsoleMsg(sendIndex, "Pj: " & charName, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Ciudadanos matados: " & GetVar(CharFile, "FACCIONES", "CiudMatados") & " CriminalesMatados: " & GetVar(CharFile, "FACCIONES", "CrimMatados") & " usuarios matados: " & GetVar(CharFile, "MUERTES", "UserMuertes"), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "NPCs muertos: " & GetVar(CharFile, "MUERTES", "NpcsMuertes"), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Clase: " & ListaClases(GetVar(CharFile, "INIT", "Clase")), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Raza: " & ListaRazas(GetVar(CharFile, "INIT", "Raza")), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Pena: " & GetVar(CharFile, "COUNTERS", "PENA"), FontTypeNames.FONTTYPE_INFO)
-        
-        If CByte(GetVar(CharFile, "FACCIONES", "EjercitoReal")) = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Ejército real desde: " & GetVar(CharFile, "FACCIONES", "FechaIngreso"), FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Ingresó en nivel: " & CInt(GetVar(CharFile, "FACCIONES", "NivelIngreso")) & " con " & CInt(GetVar(CharFile, "FACCIONES", "MatadosIngreso")) & " ciudadanos matados.", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
-        
-        ElseIf CByte(GetVar(CharFile, "FACCIONES", "EjercitoCaos")) = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Legión oscura desde: " & GetVar(CharFile, "FACCIONES", "FechaIngreso"), FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Ingresó en nivel: " & CInt(GetVar(CharFile, "FACCIONES", "NivelIngreso")), FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
-        
-        ElseIf CByte(GetVar(CharFile, "FACCIONES", "rExReal")) = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Fue ejército real", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
-        
-        ElseIf CByte(GetVar(CharFile, "FACCIONES", "rExCaos")) = 1 Then
-            Call WriteConsoleMsg(sendIndex, "Fue legión oscura", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(sendIndex, "Veces que ingresó: " & CByte(GetVar(CharFile, "FACCIONES", "Reenlistadas")), FontTypeNames.FONTTYPE_INFO)
-        End If
-
-        
-        Call WriteConsoleMsg(sendIndex, "Asesino: " & CLng(GetVar(CharFile, "REP", "Asesino")), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Noble: " & CLng(GetVar(CharFile, "REP", "Nobles")), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Bandido: " & CLng(GetVar(CharFile, "REP", "BANDIDO")), FontTypeNames.FONTTYPE_INFO)
-        
-        If IsNumeric(GetVar(CharFile, "Guild", "GUILDINDEX")) Then
-            'Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(CInt(GetVar(CharFile, "Guild", "GUILDINDEX"))), FontTypeNames.FONTTYPE_INFO)
-        End If
-        
-        Ban = GetVar(CharFile, "FLAGS", "Ban")
-        Call WriteConsoleMsg(sendIndex, "Ban: " & Ban, FontTypeNames.FONTTYPE_INFO)
-        
-        If Ban = "1" Then
-            Call WriteConsoleMsg(sendIndex, "Ban por: " & GetVar(CharFile, charName, "BannedBy") & " Motivo: " & GetVar(BanDetailPath, charName, "Reason"), FontTypeNames.FONTTYPE_INFO)
-        End If
-    Else
-        Call WriteConsoleMsg(sendIndex, "El pj no existe: " & charName, FontTypeNames.FONTTYPE_INFO)
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsTxtFromChar de Modulo_UsUaRiOs.bas")
-End Sub
-
 Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
@@ -1239,24 +1138,24 @@ Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim j As Long
+    Dim J As Long
     
     With UserList(UserIndex)
         Call WriteConsoleMsg(sendIndex, "Items en inventario de " & .Name, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & .Invent.NroItems & " objetos.", FontTypeNames.FONTTYPE_INFO)
                 
         Dim sMensaje As String
-        For j = 1 To .CurrentInventorySlots
-            If .Invent.Object(j).ObjIndex > 0 Then
+        For J = 1 To .CurrentInventorySlots
+            If .Invent.Object(J).ObjIndex > 0 Then
                 
-                sMensaje = "Objeto " & j & " " & ObjData(.Invent.Object(j).ObjIndex).Name & " Cantidad:" & .Invent.Object(j).Amount
-                If .Invent.Object(j).Equipped = 1 Then
+                sMensaje = "Objeto " & J & " " & ObjData(.Invent.Object(J).ObjIndex).Name & " Cantidad:" & .Invent.Object(J).Amount
+                If .Invent.Object(J).Equipped = 1 Then
                     sMensaje = sMensaje & " (E)"
                 End If
                 
                 Call WriteConsoleMsg(sendIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
             End If
-        Next j
+        Next J
     End With
   
   Exit Sub
@@ -1274,16 +1173,16 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 On Error GoTo ErrHandler
   
 
-    Dim j As Long
+    Dim J As Long
     Dim Tmp As String
     Dim ObjInd As Long
     Dim ObjCant As Long
     
-    Dim userID As Long
-    userID = GetUserID(charName)
+    Dim UserId As Long
+    UserId = GetUserID(charName)
     
-    If userID <> 0 Then
-        Call SendUserInvTxtFromDB(sendIndex, userID, charName)
+    If UserId <> 0 Then
+        Call SendUserInvTxtFromDB(sendIndex, UserId, charName)
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
@@ -1304,14 +1203,14 @@ On Error GoTo ErrHandler
   
 
 On Error Resume Next
-    Dim j As Integer
+    Dim J As Integer
     
     Call WriteConsoleMsg(sendIndex, UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
     
-    For j = 1 To NUMSKILLS
-        Call WriteConsoleMsg(sendIndex, SkillsNames(j) & " = " & GetSkills(UserIndex, j), _
+    For J = 1 To NUMSKILLS
+        Call WriteConsoleMsg(sendIndex, SkillsNames(J) & " = " & GetSkills(UserIndex, J), _
                              FontTypeNames.FONTTYPE_INFO)
-    Next j
+    Next J
     
     Call WriteConsoleMsg(sendIndex, "SkillLibres:" & UserList(UserIndex).Stats.SkillPts, FontTypeNames.FONTTYPE_INFO)
   
@@ -2118,9 +2017,9 @@ On Error GoTo ErrHandler
         OldX = .Pos.X
         OldY = .Pos.Y
 
-        Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
-        
         If OldMap <> Map Then
+            Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
+        
             .flags.Inmunidad = 1
             .Counters.Inmunidad = IntervaloInmunidad
             Call WriteChangeMap(UserIndex, Map, MapInfo(.Pos.Map).MapVersion)
@@ -2156,9 +2055,11 @@ On Error GoTo ErrHandler
             
             'Update new Map Users
             MapInfo(Map).NumUsers = MapInfo(Map).NumUsers + 1
+            MapInfo(Map).Players.Add UserIndex
             
             'Update old Map Users
             MapInfo(OldMap).NumUsers = MapInfo(OldMap).NumUsers - 1
+            MapInfo(OldMap).Players.Remove UserIndex
             If MapInfo(OldMap).NumUsers < 0 Then
                 MapInfo(OldMap).NumUsers = 0
             End If
@@ -2183,28 +2084,37 @@ On Error GoTo ErrHandler
             If .flags.Privilegios = PlayerType.User Or .flags.Privilegios = PlayerType.RoyalCouncil Or .flags.Privilegios = PlayerType.ChaosCouncil Then
                 Call WriteRemoveAllDialogs(UserIndex)
             End If
+        Else
+            MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
+            MapData(.Pos.Map, X, Y).UserIndex = UserIndex
         End If
         
         .Pos.X = X
         .Pos.Y = Y
         .Pos.Map = Map
-        
-        If MapInfo(OldMap).Zona <> MapInfo(Map).Zona Then
-            Call SendCurrentLightToUser(CurrentLightTransition, UserIndex)
-        End If
-                
-        If Not MakeUserChar(True, Map, UserIndex, Map, X, Y) Then _
-            Exit Sub
+
+        If OldMap <> Map Then
+
+            If Not MakeUserChar(True, Map, UserIndex, Map, X, Y) Then _
+                Exit Sub
                     
-        Call WriteUserCharIndexInServer(UserIndex)
+            Call WriteUserCharIndexInServer(UserIndex)
                 
+        Else
+            
+            Call WritePosUpdate(UserIndex)
+            
+            Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos)
+        
+        End If
+        
+            
         Call DoTileEvents(UserIndex, Map, X, Y)
         
         ' Step on trigger?
         Call CheckTriggerActivation(UserIndex, 0, Map, X, Y, False)
  
-        'Force a flush, so user index is in there before it's destroyed for teleporting
-        
+
         'Seguis invisible al pasar de mapa, excepto si es mapa de desafio
         If (.flags.invisible = 1 Or .flags.Oculto = 1) And (Not .flags.AdminInvisible = 1) Then
             If .Challenge.InSand > 0 Then
@@ -2331,7 +2241,7 @@ On Error GoTo ErrHandler
 
         For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
             Index = .TammedPets(I).NpcIndex
-                
+   
             If Index > 0 Then
                 ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
                 If Npclist(Index).Contadores.TiempoExistencia > 0 Then
@@ -2377,17 +2287,17 @@ On Error GoTo ErrHandler
                 End If
         
                 If canMarpIndividualPet Then
-                    index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
-                    .TammedPets(I).NpcIndex = index
+                    Index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
+                    .TammedPets(I).NpcIndex = Index
     
                     ' Nos aseguramos de que conserve el hp, si estaba dañado
                     If (.TammedPets(I).RemainingLife <> 0) Then
-                        Npclist(index).Stats.MinHp = .TammedPets(I).RemainingLife
+                        Npclist(Index).Stats.MinHp = .TammedPets(I).RemainingLife
                     End If
-                    Npclist(index).MenuIndex = eMenues.ieMascota
-                    Npclist(index).MaestroUser = UserIndex
-                    Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
-                    Call FollowAmo(index)
+                    Npclist(Index).MenuIndex = eMenues.ieMascota
+                    Npclist(Index).MaestroUser = UserIndex
+                    Npclist(Index).Contadores.TiempoExistencia = PetTiempoDeVida
+                    Call FollowAmo(Index)
                 End If
             End If
         Next I
@@ -2417,7 +2327,7 @@ End Sub
 Public Function RevivePet(ByVal UserIndex As Integer) As Boolean
 On Error GoTo ErrHandler
   
-    Dim index As Integer
+    Dim Index As Integer
     Dim isWaterTile As Boolean
     
     RevivePet = False
@@ -2722,44 +2632,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CancelExit de Modulo_UsUaRiOs.bas")
 End Sub
 
-Sub SendUserStatsTxtOFF(ByVal sendIndex As Integer, ByVal Nombre As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    If FileExist(CharPath & Nombre & ".chr", vbArchive) = False Then
-        Call WriteConsoleMsg(sendIndex, "Pj Inexistente", FontTypeNames.FONTTYPE_INFO)
-    Else
-        Call WriteConsoleMsg(sendIndex, "Estadísticas de: " & Nombre, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Nivel: " & GetVar(CharPath & Nombre & ".chr", "stats", "elv") & "  EXP: " & GetVar(CharPath & Nombre & ".chr", "stats", "Exp") & "/" & GetVar(CharPath & Nombre & ".chr", "stats", "elu"), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Energía: " & GetVar(CharPath & Nombre & ".chr", "stats", "minsta") & "/" & GetVar(CharPath & Nombre & ".chr", "stats", "maxSta"), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Salud: " & GetVar(CharPath & Nombre & ".chr", "stats", "MinHP") & "/" & GetVar(CharPath & Nombre & ".chr", "Stats", "MaxHP") & "  Maná: " & GetVar(CharPath & Nombre & ".chr", "Stats", "MinMAN") & "/" & GetVar(CharPath & Nombre & ".chr", "Stats", "MaxMAN"), FontTypeNames.FONTTYPE_INFO)
-        
-        Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & GetVar(CharPath & Nombre & ".chr", "stats", "MaxHIT"), FontTypeNames.FONTTYPE_INFO)
-        
-        Call WriteConsoleMsg(sendIndex, "Oro: " & GetVar(CharPath & Nombre & ".chr", "stats", "GLD"), FontTypeNames.FONTTYPE_INFO)
-        
-#If ConUpTime Then
-        Dim TempSecs As Long
-        Dim TempStr As String
-        TempSecs = GetVar(CharPath & Nombre & ".chr", "INIT", "UpTime")
-        TempStr = (TempSecs \ 86400) & " Días, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
-        Call WriteConsoleMsg(sendIndex, "Tiempo Logeado: " & TempStr, FontTypeNames.FONTTYPE_INFO)
-#End If
-    
-        Call WriteConsoleMsg(sendIndex, "Dados: " & GetVar(CharPath & Nombre & ".chr", "ATRIBUTOS", "AT1") & ", " & GetVar(CharPath & Nombre & ".chr", "ATRIBUTOS", "AT2") & ", " & GetVar(CharPath & Nombre & ".chr", "ATRIBUTOS", "AT3") & ", " & GetVar(CharPath & Nombre & ".chr", "ATRIBUTOS", "AT4") & ", " & GetVar(CharPath & Nombre & ".chr", "ATRIBUTOS", "AT5"), FontTypeNames.FONTTYPE_INFO)
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserStatsTxtOFF de Modulo_UsUaRiOs.bas")
-End Sub
-
 Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '***************************************************
 'Author: Unknown
@@ -2770,12 +2642,12 @@ On Error GoTo ErrHandler
   
 
     Dim dOro As Double
-    Dim userID As Long
+    Dim UserId As Long
     
-    userID = GetUserID(charName)
+    UserId = GetUserID(charName)
     
-    If userID <> 0 Then
-        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", userID))
+    If UserId <> 0 Then
+        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", UserId))
     
         Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
@@ -3101,62 +2973,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ApropioNpc de Modulo_UsUaRiOs.bas")
 End Sub
 
-Public Function GetDireccion(ByVal UserIndex As Integer, ByVal OtherUserIndex As Integer) As String
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 17/11/2009
-'Devuelve la direccion hacia donde esta el usuario
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim X As Integer
-    Dim Y As Integer
-    
-    X = UserList(UserIndex).Pos.X - UserList(OtherUserIndex).Pos.X
-    Y = UserList(UserIndex).Pos.Y - UserList(OtherUserIndex).Pos.Y
-    
-    If X = 0 And Y > 0 Then
-        GetDireccion = "Sur"
-    ElseIf X = 0 And Y < 0 Then
-        GetDireccion = "Norte"
-    ElseIf X > 0 And Y = 0 Then
-        GetDireccion = "Este"
-    ElseIf X < 0 And Y = 0 Then
-        GetDireccion = "Oeste"
-    ElseIf X > 0 And Y < 0 Then
-        GetDireccion = "NorEste"
-    ElseIf X < 0 And Y < 0 Then
-        GetDireccion = "NorOeste"
-    ElseIf X > 0 And Y > 0 Then
-        GetDireccion = "SurEste"
-    ElseIf X < 0 And Y > 0 Then
-        GetDireccion = "SurOeste"
-    End If
-
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetDireccion de Modulo_UsUaRiOs.bas")
-End Function
-
-Public Function SameFaccion(ByVal UserIndex As Integer, ByVal OtherUserIndex As Integer) As Boolean
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 17/11/2009
-'Devuelve True si son de la misma faccion
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    SameFaccion = (esCaos(UserIndex) And esCaos(OtherUserIndex)) Or _
-                    (esArmada(UserIndex) And esArmada(OtherUserIndex))
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SameFaccion de Modulo_UsUaRiOs.bas")
-End Function
-
 Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
 '**************************************************************
 'Author: ZaMa
@@ -3294,27 +3110,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TotalOfferItems de Modulo_UsUaRiOs.bas")
-End Function
-
-Public Function getMaxInventorySlots(ByVal UserIndex As Integer) As Byte
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-If UserList(UserIndex).Invent.MochilaEqpObjIndex > 0 Then
-    getMaxInventorySlots = MAX_NORMAL_INVENTORY_SLOTS + ObjData(UserList(UserIndex).Invent.MochilaEqpObjIndex).MochilaType * 5 '5=slots por fila, hacer constante
-Else
-    getMaxInventorySlots = MAX_NORMAL_INVENTORY_SLOTS
-End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getMaxInventorySlots de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub goHome(ByVal UserIndex As Integer)

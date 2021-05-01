@@ -110,7 +110,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IpSecurityMantenimientoLista de SecurityIp.bas")
 End Sub
 
-Public Function IpSecurityAceptarNuevaConexion(ByVal ip As Long) As Boolean
+Public Function IpSecurityAceptarNuevaConexion(ByVal IP As Long) As Boolean
 '*************************************************  *************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -121,7 +121,7 @@ On Error GoTo ErrHandler
     Dim IpTableIndex As Long
     Dim tmpTime As Long
 
-    IpTableIndex = FindTableIp(ip, IP_INTERVALOS)
+    IpTableIndex = FindTableIp(IP, IP_INTERVALOS)
     
     tmpTime = GetTickCount()
     
@@ -135,13 +135,12 @@ On Error GoTo ErrHandler
             IpSecurityAceptarNuevaConexion = False
 
             Debug.Print "CONEXION NO ACEPTADA"
-            'WOLFTEIN
-    'Call OutputDebugString("AO: CONEXION NO ACEPTADA (Posible intento de ataque) - " & GetAscIP(ip))
+
             Exit Function
         End If
     Else
         IpTableIndex = Not IpTableIndex
-        AddNewIpIntervalo ip, IpTableIndex
+        AddNewIpIntervalo IP, IpTableIndex
         IpTables(IpTableIndex + 1) = tmpTime
         IpSecurityAceptarNuevaConexion = True
         Exit Function
@@ -155,7 +154,7 @@ ErrHandler:
 End Function
 
 
-Private Sub AddNewIpIntervalo(ByVal ip As Long, ByVal index As Long)
+Private Sub AddNewIpIntervalo(ByVal IP As Long, ByVal index As Long)
 '*************************************************  *************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -174,7 +173,7 @@ On Error GoTo ErrHandler
     
     '4) Corro todo el array para arriba
     Call CopyMemory(IpTables(index + 2), IpTables(index), (MaxValue - index \ 2) * 8)   '*4 (peso del long) * 2(cantidad de elementos por c/u)
-    IpTables(index) = ip
+    IpTables(index) = IP
     
     '3) Subo el indicador de el maximo valor almacenado y listo :)
     MaxValue = MaxValue + 1
@@ -191,12 +190,12 @@ End Sub
 ' '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 ' '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
-Public Function IPSecuritySuperaLimiteConexiones(ByVal ip As Long) As Boolean
+Public Function IPSecuritySuperaLimiteConexiones(ByVal IP As Long) As Boolean
 On Error GoTo ErrHandler
   
 Dim IpTableIndex As Long
 
-    IpTableIndex = FindTableIp(ip, IP_LIMITECONEXIONES)
+    IpTableIndex = FindTableIp(IP, IP_LIMITECONEXIONES)
     
     If IpTableIndex >= 0 Then
         
@@ -219,7 +218,7 @@ Dim IpTableIndex As Long
         IPSecuritySuperaLimiteConexiones = False
         If MaxConTablesEntry < Declaraciones.MaxUsers Then  'si hay espacio..
             IpTableIndex = Not IpTableIndex
-            AddNewIpLimiteConexiones ip, IpTableIndex    'iptableindex es donde lo agrego
+            AddNewIpLimiteConexiones IP, IpTableIndex    'iptableindex es donde lo agrego
             MaxConTables(IpTableIndex + 1) = 1
         Else
             'TODO: Nightw - Comenté esto para ver qué tal responde
@@ -234,7 +233,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IPSecuritySuperaLimiteConexiones de SecurityIp.bas")
 End Function
 
-Private Sub AddNewIpLimiteConexiones(ByVal ip As Long, ByVal index As Long)
+Private Sub AddNewIpLimiteConexiones(ByVal IP As Long, ByVal index As Long)
 '*************************************************  *************
 'Author: (EL OSO)
 'Last Modify Date: 16/2/2006
@@ -246,7 +245,7 @@ Private Sub AddNewIpLimiteConexiones(ByVal ip As Long, ByVal index As Long)
     Call CopyMemory(MaxConTables(index + 2), MaxConTables(index), (MaxConTablesEntry - index \ 2) * 8)    '*4 (peso del long) * 2(cantidad de elementos por c/u)
 On Error GoTo ErrHandler
   
-    MaxConTables(index) = ip
+    MaxConTables(index) = IP
 
     '3) Subo el indicador de el maximo valor almacenado y listo :)
     MaxConTablesEntry = MaxConTablesEntry + 1
@@ -257,7 +256,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddNewIpLimiteConexiones de SecurityIp.bas")
 End Sub
 
-Public Sub IpRestarConexion(ByVal ip As Long)
+Public Sub IpRestarConexion(ByVal IP As Long)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -269,7 +268,7 @@ On Error GoTo ErrHandler
 Dim Key As Long
     'Debug.Print "resta conexion a " & ip
     
-    Key = FindTableIp(ip, IP_LIMITECONEXIONES)
+    Key = FindTableIp(IP, IP_LIMITECONEXIONES)
     
     If Key >= 0 Then
         If MaxConTables(Key + 1) > 0 Then
@@ -298,11 +297,11 @@ ErrHandler:
     'Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & Key)
 End Sub
 
-Public Sub IpCleanConnectionInterval(ByVal ip As Long)
+Public Sub IpCleanConnectionInterval(ByVal IP As Long)
 On Error GoTo ErrHandler:
     Dim Key As Long
     
-    Key = FindTableIp(ip, IP_INTERVALOS)
+    Key = FindTableIp(IP, IP_INTERVALOS)
     If Key >= 0 Then
         If IpTables(Key + 1) > 0 Then
             IpTables(Key + 1) = 0
@@ -325,7 +324,7 @@ End Sub
 ' '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
 
-Private Function FindTableIp(ByVal ip As Long, ByVal Tabla As e_SecurityIpTabla) As Long
+Private Function FindTableIp(ByVal IP As Long, ByVal Tabla As e_SecurityIpTabla) As Long
 '*************************************************  *************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -344,9 +343,9 @@ Dim Middle As Long
             Do While First <= Last
                 Middle = (First + Last) \ 2
                 
-                If (IpTables(Middle * 2) < ip) Then
+                If (IpTables(Middle * 2) < IP) Then
                     First = Middle + 1
-                ElseIf (IpTables(Middle * 2) > ip) Then
+                ElseIf (IpTables(Middle * 2) > IP) Then
                     Last = Middle - 1
                 Else
                     FindTableIp = Middle * 2
@@ -363,9 +362,9 @@ Dim Middle As Long
             Do While First <= Last
                 Middle = (First + Last) \ 2
 
-                If MaxConTables(Middle * 2) < ip Then
+                If MaxConTables(Middle * 2) < IP Then
                     First = Middle + 1
-                ElseIf MaxConTables(Middle * 2) > ip Then
+                ElseIf MaxConTables(Middle * 2) > IP Then
                     Last = Middle - 1
                 Else
                     FindTableIp = Middle * 2

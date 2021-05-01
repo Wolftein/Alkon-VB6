@@ -307,9 +307,9 @@ On Error GoTo ErrHandler:
             'Send the Create Object to the client with the data of the new tree
             If .ObjInfo.ObjIndex > 0 Then
                 If .Trigger <> eTrigger.zonaOscura Then
-                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+                    Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
                 Else
-                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
+                    Call SendToItemAreaButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize))
                 End If
             End If
                     
@@ -357,7 +357,7 @@ On Error GoTo ErrHandler:
     Npclist(NpcIndex).flags.isAffectedByDOT = Not isLastTick
 
     If Npclist(NpcIndex).Stats.MinHp <= 0 Then
-        Call SendDamageOverTimeRemoveMessage(eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId)
+        Call SendDamageOverTimeRemoveMessage(eTypeTarget.IsNPC, NpcIndex, Npclist(NpcIndex).InstanceId)
         Exit Sub
     End If
     

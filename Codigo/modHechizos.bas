@@ -35,10 +35,6 @@ Public Enum eTargetType
     ieObject
 End Enum
 
-Public Const HELEMENTAL_FUEGO As Integer = 26
-Public Const HELEMENTAL_TIERRA As Integer = 28
-
-
 Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, ByVal Spell As Integer, _
                            Optional ByVal DecirPalabras As Boolean = False, _
                            Optional ByVal IgnoreVisibilityCheck As Boolean = False)
@@ -191,7 +187,7 @@ On Error GoTo ErrHandler
                                     Damage = Damage - RandomNumber(ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                                 End If
                                 
-                                Damage = Max(1, Damage)
+                                Damage = max(1, Damage)
                             
                                 UserList(UI).Stats.MinHp = UserList(UI).Stats.MinHp - Damage
                                 
@@ -252,27 +248,23 @@ On Error GoTo ErrHandler
             ReDim tmpTarget(1 To 1) As Integer
 
             Saltando = 1
-            
-            For I = 1 To ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).UserEntrys(I)
-                If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                    If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
-                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
+     
+            Dim Query() As Collision.UUID
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UI = Query(I).Name
+  
+                UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                         
-                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
-                            Tmp = Tmp + 1
-                            ReDim Preserve tmpTarget(1 To Tmp) As Integer
-                            tmpTarget(Tmp) = UI
+                If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
+                    Tmp = Tmp + 1
+                    ReDim Preserve tmpTarget(1 To Tmp) As Integer
+                    tmpTarget(Tmp) = UI
 
-                            If RandomNumber(1, ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys) = 1 Or _
-                                (I = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys And SaltoActual = 0) Or SaltoActual = 0 Then
-                                
-                                SaltoActual = Tmp
-                                UserTarget(1) = UI
-                                Saltos = 1
-                            End If
-                        End If
+                    If RandomNumber(1, UBound(Query)) = 1 Or (I = UBound(Query) And SaltoActual = 0) Or SaltoActual = 0 Then
+                        SaltoActual = Tmp
+                        UserTarget(1) = UI
+                        Saltos = 1
                     End If
                 End If
             Next I
@@ -322,7 +314,7 @@ On Error GoTo ErrHandler
                             Damage = Damage - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                         End If
                         
-                        Damage = Max(1, Damage)
+                        Damage = max(1, Damage)
                                             
                         UserList(UserTarget(I)).Stats.MinHp = UserList(UserTarget(I)).Stats.MinHp - Damage
                         
@@ -378,8 +370,7 @@ On Error GoTo ErrHandler
             
             Call WriteConsoleMsg(UserIndex, "¡¡" & Npclist(NpcIndex).Name & " ha aparecido sobre ti!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             
-            Call SendData(ToNPCArea, NpcIndex, PrepareMessageCharacterRemove(Npclist(NpcIndex).Char.CharIndex))
-            Call MakeNPCChar(True, UserIndex, NpcIndex, nPos.Map, nPos.X, nPos.Y)
+            Call ModAreas.UpdateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos)
         End If
         
         'Putrefaccion
@@ -428,7 +419,7 @@ On Error GoTo ErrHandler
                     Damage = Damage - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                 End If
                 
-                Damage = Max(1, Damage)
+                Damage = max(1, Damage)
             
                 .Stats.MinHp = .Stats.MinHp - Damage
                                 
@@ -2202,7 +2193,7 @@ With Npclist(NpcIndex)
         End If
         
         'Quizas tenga defenza magica el NPC. Pablo (ToxicWaste)
-        Damage = Max(1, Damage - .Stats.defM)
+        Damage = max(1, Damage - .Stats.defM)
                     
         .Stats.MinHp = .Stats.MinHp - Damage
         Call WriteConsoleMsg(UserIndex, "¡Le has quitado " & Damage & " puntos de vida a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -2690,7 +2681,7 @@ With UserList(TargetIndex)
             DamagePlusBonus = DamagePlusBonus - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
         End If
         
-        DamagePlusBonus = Max(1, DamagePlusBonus)
+        DamagePlusBonus = max(1, DamagePlusBonus)
         
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
@@ -3443,8 +3434,8 @@ Public Sub LifeLeechEffect(ByVal SourceType As eTargetType, ByVal SourceIndex As
             
             Dim LifeLeechPerc As Integer
             LifeLeechPerc = DamageSourceLifeLeech + .Masteries.Boosts.AddMagicLifeLeechPerc
-            LeechedLife = Porcentaje(DamageDone, Min(LifeLeechPerc, 100))
-            LeechedLife = Min(LeechedLife, .Stats.MaxHp - .Stats.MinHp)
+            LeechedLife = Porcentaje(DamageDone, min(LifeLeechPerc, 100))
+            LeechedLife = min(LeechedLife, .Stats.MaxHp - .Stats.MinHp)
                     
             .Stats.MinHp = .Stats.MinHp + LeechedLife
         End With
@@ -3459,8 +3450,8 @@ Public Sub LifeLeechEffect(ByVal SourceType As eTargetType, ByVal SourceIndex As
         With Npclist(SourceIndex)
             If .Stats.MinHp = .Stats.MaxHp Then Exit Sub
             
-            LeechedLife = Porcentaje(DamageDone, Max(100, DamageSourceLifeLeech))
-            LeechedLife = Max(.Stats.MaxHp - .Stats.MinHp, LeechedLife)
+            LeechedLife = Porcentaje(DamageDone, max(100, DamageSourceLifeLeech))
+            LeechedLife = max(.Stats.MaxHp - .Stats.MinHp, LeechedLife)
             
             .Stats.MinHp = .Stats.MinHp + LeechedLife
         End With
@@ -3485,7 +3476,7 @@ Public Sub ManaConversionEffect(ByVal UserIndex As Integer, ByVal DamageReceived
         
         ManaConverted = Porcentaje(DamageReceived, .Masteries.Boosts.MagicSpellManaConversionPerc)
         
-        .Stats.MinMAN = Min(.Stats.MaxMan, .Stats.MinMAN + ManaConverted)
+        .Stats.MinMAN = min(.Stats.MaxMan, .Stats.MinMAN + ManaConverted)
         
         Call WriteConsoleMsg(UserIndex, "Recuperaste " & ManaConverted & " de mana gracias a una de tus maestrias", FontTypeNames.FONTTYPE_TALK)
         

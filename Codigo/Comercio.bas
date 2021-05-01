@@ -346,9 +346,12 @@ On Error GoTo ErrHandler
     If Not MapaValido(Map) Then Exit Sub
     
     ObjIndex = Npclist(NpcIndex).Invent.Object(NpcSlot).ObjIndex
-    
-    For I = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(I)
+            
+    Dim Query() As Collision.UUID
+    Call ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+
+    For I = 0 To UBound(Query)
+        tempIndex = Query(I).Name
         
         If getTradingNPC(tempIndex) = NpcIndex Then
             If UserList(tempIndex).ConnIDValida Then

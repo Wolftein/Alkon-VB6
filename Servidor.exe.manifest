@@ -16,4 +16,8 @@
         <comClass clsid="{AC398261-6275-4797-950A-5B914DDB2130}"/>
         <comClass clsid="{25DEA4F0-4C5B-4674-B357-2C6FFE8ABF46}"/>
     </file>
+    <file name="Aurora.Collision.dll">
+        <typelib tlbid="{2B84961F-42CE-49B1-8EA5-9886D3F17EE8}" version="1.0" flags="hasdiskimage" helpdir="" />
+        <comClass clsid="{493625DD-C4FB-489E-84B6-C0F82878F742}"/>
+    </file>
 </assembly>

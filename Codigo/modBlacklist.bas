@@ -38,7 +38,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BlacklistAppend de modBlacklist.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BlacklistAppend de modBlacklist.bas")
 End Sub
 
 Public Function BlacklistGetNicknames() As String
@@ -67,7 +67,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BlacklistGetNicknames de modBlacklist.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BlacklistGetNicknames de modBlacklist.bas")
 End Function
 
 Public Function BlacklistIsValidNickname(ByRef sNickname As String) As Boolean
@@ -89,7 +89,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BlacklistIsValidNickname de modBlacklist.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BlacklistIsValidNickname de modBlacklist.bas")
 End Function
 
 Public Sub BlacklistRemove(ByRef sNickname As String)
@@ -107,5 +107,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BlacklistRemove de modBlacklist.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BlacklistRemove de modBlacklist.bas")
 End Sub

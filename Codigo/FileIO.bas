@@ -35,7 +35,7 @@ Public Sub CargarSpawnList()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     Dim Path As String
     Path = ServerConfiguration.ResourcesPaths.Dats
@@ -50,7 +50,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarSpawnList de FileIO.bas")
 End Sub
 
@@ -60,13 +60,13 @@ Function EsAdmin(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     EsAdmin = (Val(Administradores.GetValue("Admin", Name)) = 1)
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsAdmin de FileIO.bas")
 End Function
 
@@ -76,13 +76,13 @@ Function EsDios(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     EsDios = (Val(Administradores.GetValue("Dios", Name)) = 1)
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsDios de FileIO.bas")
 End Function
 
@@ -92,13 +92,13 @@ Function EsSemiDios(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     EsSemiDios = (Val(Administradores.GetValue("SemiDios", Name)) = 1)
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsSemiDios de FileIO.bas")
 End Function
 
@@ -108,13 +108,13 @@ Function EsGmEspecial(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     EsGmEspecial = (Val(Administradores.GetValue("Especial", Name)) = 1)
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsGmEspecial de FileIO.bas")
 End Function
 
@@ -124,13 +124,13 @@ Function EsConsejero(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     EsConsejero = (Val(Administradores.GetValue("Consejero", Name)) = 1)
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsConsejero de FileIO.bas")
 End Function
 
@@ -140,13 +140,13 @@ Function EsRolesMaster(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     EsRolesMaster = (Val(Administradores.GetValue("RM", Name)) = 1)
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsRolesMaster de FileIO.bas")
 End Function
 
@@ -156,7 +156,7 @@ Public Function EsGmChar(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 'Returns true if char is administrative user.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     
     Dim EsGm As Boolean
@@ -175,7 +175,7 @@ On Error GoTo Errhandler
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsGmChar de FileIO.bas")
 End Function
 
@@ -187,7 +187,7 @@ Public Sub loadAdministrativeUsers()
 'Especiales  => Especial
 'Consejeros  => Consejero
 'RoleMasters => RM
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     'Si esta mierda tuviese array asociativos el código sería tan lindo.
@@ -287,7 +287,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub loadAdministrativeUsers de FileIO.bas")
 End Sub
 
@@ -297,7 +297,7 @@ Public Function GetCharPrivs(ByRef UserName As String) As PlayerType
 'Last Modification: 18/11/2010
 'Reads the user's charfile and retrieves its privs.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Dim Privs As PlayerType
@@ -323,7 +323,7 @@ On Error GoTo Errhandler
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharPrivs de FileIO.bas")
 End Function
 
@@ -333,7 +333,7 @@ Public Function TxtDimension(ByVal Name As String) As Long
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Dim N As Integer, cad As String, Tam As Long
@@ -349,7 +349,7 @@ On Error GoTo Errhandler
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TxtDimension de FileIO.bas")
 End Function
 
@@ -359,7 +359,7 @@ Public Sub CargarForbidenWords()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     ReDim ForbidenNames(1 To TxtDimension(DatPath & "NombresInvalidos.txt"))
@@ -376,7 +376,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarForbidenWords de FileIO.bas")
 End Sub
 
@@ -401,7 +401,7 @@ Public Sub CargarHechizos()
 '
 '###################################################
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando Hechizos."
     
@@ -416,7 +416,7 @@ On Error GoTo Errhandler
     
     ReDim Hechizos(1 To NumeroHechizos) As tHechizo
     
-    frmCargando.cargar.min = 0
+    frmCargando.cargar.Min = 0
     frmCargando.cargar.Max = NumeroHechizos
     frmCargando.cargar.value = 0
     
@@ -424,7 +424,7 @@ On Error GoTo Errhandler
     For Hechizo = 1 To NumeroHechizos
         With Hechizos(Hechizo)
             .Nombre = Leer.GetValue("Hechizo" & Hechizo, "Nombre")
-            .desc = Leer.GetValue("Hechizo" & Hechizo, "Desc")
+            .Desc = Leer.GetValue("Hechizo" & Hechizo, "Desc")
             .PalabrasMagicas = Leer.GetValue("Hechizo" & Hechizo, "PalabrasMagicas")
             
             .HechizeroMsg = Leer.GetValue("Hechizo" & Hechizo, "HechizeroMsg")
@@ -538,7 +538,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
@@ -549,7 +549,7 @@ Sub LoadMotd()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Dim I As Integer
@@ -565,7 +565,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadMotd de FileIO.bas")
 End Sub
 
@@ -576,7 +576,7 @@ Public Sub DoBackUp()
     'Last Modification: -
     '
     '***************************************************
-    On Error GoTo Errhandler
+    On Error GoTo ErrHandler
 
     haciendoBK = True
     
@@ -601,7 +601,7 @@ Public Sub DoBackUp()
   
     Exit Sub
   
-Errhandler:
+ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoBackUp de FileIO.bas")
 End Sub
 
@@ -612,7 +612,7 @@ Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)
 '10/08/2010 - Pato: Implemento el clsByteBuffer para el grabado de mapas
 '28/10/2010:ZaMa - Ahora no se hace backup de los pretorianos.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
 On Error Resume Next
@@ -643,7 +643,7 @@ On Error Resume Next
 
     'map Header
     Call MapWriter.WriteInt16(MapInfo(Map).MapVersion)
-    Call MapWriter.Write(StrConv(MiCabecera.desc, vbFromUnicode), Len(MiCabecera.desc))
+    Call MapWriter.Write(StrConv(MiCabecera.Desc, vbFromUnicode), Len(MiCabecera.Desc))
     Call MapWriter.WriteInt32(MiCabecera.crc)
     Call MapWriter.WriteInt32(MiCabecera.MagicWord)
     Call MapWriter.WriteReal64(0#)
@@ -681,8 +681,7 @@ On Error Resume Next
                 
                 If .ObjInfo.ObjIndex > 0 Then
                    If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otFogata Then
-                        .ObjInfo.ObjIndex = 0
-                        .ObjInfo.Amount = 0
+                        Call EraseObj(MAX_INVENTORY_OBJS, Map, X, Y)
                     End If
                 End If
     
@@ -776,7 +775,7 @@ On Error Resume Next
     
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GrabarMapa de FileIO.bas")
 End Sub
 
@@ -839,7 +838,7 @@ Sub LoadBalance()
 '15/04/2010: ZaMa - Agrego recompensas faccionarias.
 '22/07/2016: Anagrama - Agregadas constantes generales.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Dim I As Long
@@ -918,7 +917,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadBalance de FileIO.bas")
 End Sub
 
@@ -949,14 +948,14 @@ End Sub
 'End Sub
 
 Sub LoadResources()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de recursos extraibles."
     
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim Index As Integer
+    Dim index As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
     
@@ -966,50 +965,50 @@ On Error GoTo Errhandler
     
     NumResources = Val(Leer.GetValue("INIT", "NumResources"))
     
-    frmCargando.cargar.min = 0
+    frmCargando.cargar.Min = 0
     frmCargando.cargar.Max = NumResources
     frmCargando.cargar.value = 0
     
     ReDim Preserve Resources(1 To NumResources) As tResource
     
-    For Index = 1 To NumResources
+    For index = 1 To NumResources
 
-        With Resources(Index)
-            .ResourceNumber = Index
-            .ObjIndex = Val(Leer.GetValue("Resource" & Index, "ObjIndex"))
-            .ExtractionProbability = Val(Leer.GetValue("Resource" & Index, "ExtractionProbability"))
-            .MinPerTickWorker = Val(Leer.GetValue("Resource" & Index, "MinPerTickWorker"))
-            .MaxPerTickWorker = Val(Leer.GetValue("Resource" & Index, "MaxPerTickWorker"))
-            .MinPerTickOther = Val(Leer.GetValue("Resource" & Index, "MinPerTickOther"))
-            .MaxPerTickOther = Val(Leer.GetValue("Resource" & Index, "MaxPerTickOther"))
-            .MaxAvailableQuantity = Val(Leer.GetValue("Resource" & Index, "MaxAvailableQuantity"))
-            .MinToolPower = Val(Leer.GetValue("Resource" & Index, "MinToolPower"))
+        With Resources(index)
+            .ResourceNumber = index
+            .ObjIndex = Val(Leer.GetValue("Resource" & index, "ObjIndex"))
+            .ExtractionProbability = Val(Leer.GetValue("Resource" & index, "ExtractionProbability"))
+            .MinPerTickWorker = Val(Leer.GetValue("Resource" & index, "MinPerTickWorker"))
+            .MaxPerTickWorker = Val(Leer.GetValue("Resource" & index, "MaxPerTickWorker"))
+            .MinPerTickOther = Val(Leer.GetValue("Resource" & index, "MinPerTickOther"))
+            .MaxPerTickOther = Val(Leer.GetValue("Resource" & index, "MaxPerTickOther"))
+            .MaxAvailableQuantity = Val(Leer.GetValue("Resource" & index, "MaxAvailableQuantity"))
+            .MinToolPower = Val(Leer.GetValue("Resource" & index, "MinToolPower"))
             
             If .MaxAvailableQuantity <= 0 Then .UnlimitedResource = True
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1
-    Next Index
+    Next index
     
     Set Leer = Nothing
 
     Exit Sub
 
 
-Errhandler:
-    MsgBox "error cargando recurso " & Index & ": " & Err.Number & ": " & Err.Description
+ErrHandler:
+    MsgBox "error cargando recurso " & index & ": " & Err.Number & ": " & Err.Description
 
 End Sub
 Sub LoadProfessions()
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de las profesiones."
     
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim Index As Integer
+    Dim index As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
     
@@ -1019,30 +1018,30 @@ On Error GoTo Errhandler
     
     NumProfessions = Val(Leer.GetValue("INIT", "NumProfessions"))
     
-    frmCargando.cargar.min = 0
+    frmCargando.cargar.Min = 0
     frmCargando.cargar.Max = NumProfessions
     frmCargando.cargar.value = 0
     
     
     ReDim Preserve Professions(1 To NumProfessions) As tProfession
     
-    For Index = 1 To NumProfessions
+    For index = 1 To NumProfessions
 
-        With Professions(Index)
-            .Name = Leer.GetValue("Profession" & Index, "Name")
-            .Enabled = Val(Leer.GetValue("Profession" & Index, "Enabled"))
-            .SkillNumber = Val(Leer.GetValue("Profession" & Index, "SkillNumber"))
-            .SkillExpSuccess = Val(Leer.GetValue("Profession" & Index, "SkillExpSuccess"))
-            .SkillExpFailure = Val(Leer.GetValue("Profession" & Index, "SkillExpFailure"))
-            .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & Index, "RequiredStaminaWorker"))
-            .RequiredStaminaOther = Val(Leer.GetValue("Profession" & Index, "RequiredStaminaOther"))
-            .MinRemovableResourcesPercent = Val(Leer.GetValue("Profession" & Index, "MinRemovableResourcesPercent"))
-            .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & Index, "MaxRemovableResourcesPercent"))
-            .EnabledInSafeZone = Val(Leer.GetValue("Profession" & Index, "EnabledInSafeZone"))
+        With Professions(index)
+            .Name = Leer.GetValue("Profession" & index, "Name")
+            .Enabled = Val(Leer.GetValue("Profession" & index, "Enabled"))
+            .SkillNumber = Val(Leer.GetValue("Profession" & index, "SkillNumber"))
+            .SkillExpSuccess = Val(Leer.GetValue("Profession" & index, "SkillExpSuccess"))
+            .SkillExpFailure = Val(Leer.GetValue("Profession" & index, "SkillExpFailure"))
+            .RequiredStaminaWorker = Val(Leer.GetValue("Profession" & index, "RequiredStaminaWorker"))
+            .RequiredStaminaOther = Val(Leer.GetValue("Profession" & index, "RequiredStaminaOther"))
+            .MinRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MinRemovableResourcesPercent"))
+            .MaxRemovableResourcesPercent = Val(Leer.GetValue("Profession" & index, "MaxRemovableResourcesPercent"))
+            .EnabledInSafeZone = Val(Leer.GetValue("Profession" & index, "EnabledInSafeZone"))
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1
-    Next Index
+    Next index
     
     
     Set Leer = Nothing
@@ -1050,8 +1049,8 @@ On Error GoTo Errhandler
     Exit Sub
 
 
-Errhandler:
-    MsgBox "Error cargando profesion " & Index & ": " & Err.Number & ": " & Err.Description
+ErrHandler:
+    MsgBox "Error cargando profesion " & index & ": " & Err.Number & ": " & Err.Description
 End Sub
 
 Sub LoadOBJData()
@@ -1075,9 +1074,7 @@ Sub LoadOBJData()
 '
 '###################################################
 
-'Call LogTarea("Sub LoadOBJData")
-
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de los objetos."
     
@@ -1101,7 +1098,7 @@ On Error GoTo Errhandler
     'obtiene el numero de obj
     NumObjDatas = Val(Leer.GetValue("INIT", "NumObjs"))
     
-    frmCargando.cargar.min = 0
+    frmCargando.cargar.Min = 0
     frmCargando.cargar.Max = NumObjDatas
     frmCargando.cargar.value = 0
     
@@ -1276,30 +1273,30 @@ On Error GoTo Errhandler
                             
                             For Counter = 1 To .NumSpells
                                 With .Spells(Counter)
-                                    .Index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
+                                    .index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
     
                                     .WAV = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellWav" & Counter)))
-                                    If .WAV = 0 Then .WAV = Hechizos(.Index).WAV
+                                    If .WAV = 0 Then .WAV = Hechizos(.index).WAV
                                     
                                     .FXgrh = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellFx" & Counter)))
-                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.Index).FXgrh
+                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.index).FXgrh
                                     
                                     .Loops = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellLoops" & Counter)))
-                                    If .Loops = 0 Then .Loops = Hechizos(.Index).Loops
+                                    If .Loops = 0 Then .Loops = Hechizos(.index).Loops
                                     
                                     .Interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
                                     
                                     .MinHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMinHit" & Counter)))
-                                    If .MinHit = 0 Then .MinHit = Hechizos(.Index).MinHp
+                                    If .MinHit = 0 Then .MinHit = Hechizos(.index).MinHp
                                     
                                     .MaxHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMaxHit" & Counter)))
-                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.Index).MaxHp
+                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.index).MaxHp
                                     
                                     .InvokeNpcIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInvokeNpc" & Counter)))
                                     
-                                    .DamageOverTime.IsDot = Hechizos(.Index).DamageOverTime.IsDot
-                                    .DamageOverTime.TickCount = Hechizos(.Index).DamageOverTime.TickCount
-                                    .DamageOverTime.TickInterval = Hechizos(.Index).DamageOverTime.TickInterval
+                                    .DamageOverTime.IsDot = Hechizos(.index).DamageOverTime.IsDot
+                                    .DamageOverTime.TickCount = Hechizos(.index).DamageOverTime.TickCount
+                                    .DamageOverTime.TickInterval = Hechizos(.index).DamageOverTime.TickInterval
                                     '. = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIsDot" & Counter)))
                                     
                                 End With
@@ -1512,7 +1509,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "error cargando objeto " & Object & ": " & Err.Number & ": " & Err.Description
 
 End Sub
@@ -1528,7 +1525,7 @@ End Function
 
 
 Sub LoadIntervals()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
@@ -1626,309 +1623,9 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "Error cargando intervalos. " & Err.Number & ": " & Err.Description
     
-End Sub
-
-Sub LoadUserStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
-'*************************************************
-'Author: Unknown
-'Last modified: 11/19/2009
-'11/19/2009: Pato - Load the EluSkills and ExpSkills
-'*************************************************
-On Error GoTo Errhandler
-  
-Dim LoopC As Long
-
-With UserList(UserIndex)
-    With .Stats
-        For LoopC = 1 To NUMATRIBUTOS
-            .UserAtributos(LoopC) = CInt(UserFile.GetValue("ATRIBUTOS", "AT" & LoopC))
-            .UserAtributosBackUP(LoopC) = .UserAtributos(LoopC)
-        Next LoopC
-        
-        For LoopC = 1 To NUMSKILLS
-            .EluSkills(LoopC) = Val(UserFile.GetValue("SKILLS", "ELUSK" & LoopC))
-            .ExpSkills(LoopC) = Val(UserFile.GetValue("SKILLS", "EXPSK" & LoopC))
-        Next LoopC
-        
-        For LoopC = 1 To MAXUSERHECHIZOS
-            .UserHechizos(LoopC) = Val(UserFile.GetValue("Hechizos", "H" & LoopC))
-        Next LoopC
-        
-        .GLD = CLng(UserFile.GetValue("STATS", "GLD"))
-        .Banco = CLng(UserFile.GetValue("STATS", "BANCO"))
-        
-        .MaxHp = CInt(UserFile.GetValue("STATS", "MaxHP"))
-        .MinHp = CInt(UserFile.GetValue("STATS", "MinHP"))
-        
-        .MinSta = CInt(UserFile.GetValue("STATS", "MinSTA"))
-        .MaxSta = CInt(UserFile.GetValue("STATS", "MaxSTA"))
-        
-        .MaxMan = CInt(UserFile.GetValue("STATS", "MaxMAN"))
-        .MinMAN = CInt(UserFile.GetValue("STATS", "MinMAN"))
-        
-        .MaxAGU = CByte(UserFile.GetValue("STATS", "MaxAGU"))
-        .MinAGU = CByte(UserFile.GetValue("STATS", "MinAGU"))
-        
-        .MaxHam = CByte(UserFile.GetValue("STATS", "MaxHAM"))
-        .MinHam = CByte(UserFile.GetValue("STATS", "MinHAM"))
-        
-        .SkillPts = CInt(UserFile.GetValue("STATS", "SkillPtsLibres"))
-        
-        .Exp = CDbl(UserFile.GetValue("STATS", "EXP"))
-        .ELU = CLng(UserFile.GetValue("STATS", "ELU"))
-        .ELV = CByte(UserFile.GetValue("STATS", "ELV"))
-        
-        
-        .UsuariosMatados = CLng(UserFile.GetValue("MUERTES", "UserMuertes"))
-        .NPCsMuertos = CInt(UserFile.GetValue("MUERTES", "NpcsMuertes"))
-        .PlayerPoints = CLng(Val(UserFile.GetValue("STATS", "PlayerPoints")))
-    End With
-    
-    With .flags
-        If CByte(UserFile.GetValue("CONSEJO", "PERTENECE")) Then _
-            .Privilegios = .Privilegios Or PlayerType.RoyalCouncil
-        
-        If CByte(UserFile.GetValue("CONSEJO", "PERTENECECAOS")) Then _
-            .Privilegios = .Privilegios Or PlayerType.ChaosCouncil
-    End With
-End With
-  
-  Exit Sub
-  
-Errhandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserStats de FileIO.bas")
-End Sub
-
-Sub LoadUserReputacion(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo Errhandler
-  
-
-    With UserList(UserIndex).Reputacion
-        .AsesinoRep = Val(UserFile.GetValue("REP", "Asesino"))
-        .BandidoRep = Val(UserFile.GetValue("REP", "Bandido"))
-        .BurguesRep = Val(UserFile.GetValue("REP", "Burguesia"))
-        .LadronesRep = Val(UserFile.GetValue("REP", "Ladrones"))
-        .NobleRep = Val(UserFile.GetValue("REP", "Nobles"))
-        .PlebeRep = Val(UserFile.GetValue("REP", "Plebe"))
-        .Promedio = Val(UserFile.GetValue("REP", "Promedio"))
-    End With
-    
-  
-  Exit Sub
-  
-Errhandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserReputacion de FileIO.bas")
-End Sub
-
-Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
-'*************************************************
-'Author: Unknown
-'Last modified: 19/11/2006
-'Loads the Users RECORDs
-'23/01/2007 Pablo (ToxicWaste) - Agrego NivelIngreso, FechaIngreso, MatadosIngreso y NextRecompensa.
-'23/01/2007 Pablo (ToxicWaste) - Quito CriminalesMatados de Stats porque era redundante.
-'*************************************************
-On Error GoTo Errhandler
-  
-    Dim LoopC As Long
-    Dim ln As String
-    
-    With UserList(UserIndex)
-        With .Faccion
-            .ArmadaReal = CByte(UserFile.GetValue("FACCIONES", "EjercitoReal"))
-            .FuerzasCaos = CByte(UserFile.GetValue("FACCIONES", "EjercitoCaos"))
-            .CiudadanosMatados = CLng(UserFile.GetValue("FACCIONES", "CiudMatados"))
-            .CriminalesMatados = CLng(UserFile.GetValue("FACCIONES", "CrimMatados"))
-            .RecibioArmaduraCaos = CByte(UserFile.GetValue("FACCIONES", "rArCaos"))
-            .RecibioArmaduraReal = CByte(UserFile.GetValue("FACCIONES", "rArReal"))
-            .RecibioExpInicialCaos = CByte(UserFile.GetValue("FACCIONES", "rExCaos"))
-            .RecibioExpInicialReal = CByte(UserFile.GetValue("FACCIONES", "rExReal"))
-            .RecompensasCaos = CLng(UserFile.GetValue("FACCIONES", "recCaos"))
-            .RecompensasReal = CLng(UserFile.GetValue("FACCIONES", "recReal"))
-            .Reenlistadas = CByte(UserFile.GetValue("FACCIONES", "Reenlistadas"))
-            .NivelIngreso = CInt(UserFile.GetValue("FACCIONES", "NivelIngreso"))
-            .FechaIngreso = UserFile.GetValue("FACCIONES", "FechaIngreso")
-            .MatadosIngreso = CInt(UserFile.GetValue("FACCIONES", "MatadosIngreso"))
-            .NextRecompensa = CInt(UserFile.GetValue("FACCIONES", "NextRecompensa"))
-        End With
-        
-        With .flags
-            .Muerto = CByte(UserFile.GetValue("FLAGS", "Muerto"))
-            .Escondido = CByte(UserFile.GetValue("FLAGS", "Escondido"))
-            
-            .Hambre = CByte(UserFile.GetValue("FLAGS", "Hambre"))
-            .Sed = CByte(UserFile.GetValue("FLAGS", "Sed"))
-            .Desnudo = CByte(UserFile.GetValue("FLAGS", "Desnudo"))
-            .Navegando = CByte(UserFile.GetValue("FLAGS", "Navegando"))
-            .Envenenado = CByte(UserFile.GetValue("FLAGS", "Envenenado"))
-            .Paralizado = CByte(UserFile.GetValue("FLAGS", "Paralizado"))
-            
-            'Matrix
-            .lastMap = Val(UserFile.GetValue("FLAGS", "LastMap"))
-        End With
-        
-        If .flags.Paralizado = 1 Then
-            .Counters.Paralisis = IntervaloParalizado
-        End If
-        
-        
-        .Counters.Pena = CLng(UserFile.GetValue("COUNTERS", "Pena"))
-        
-        .Email = UserFile.GetValue("CONTACTO", "Email")
-        
-        .Genero = UserFile.GetValue("INIT", "Genero")
-        .clase = UserFile.GetValue("INIT", "Clase")
-        .raza = UserFile.GetValue("INIT", "Raza")
-        .Hogar = UserFile.GetValue("INIT", "Hogar")
-        .Char.heading = CInt(UserFile.GetValue("INIT", "Heading"))
-        
-        ' Trainning Data
-        .trainningData.trainningTime = Val(UserFile.GetValue("RESEARCH", "TrainningTime"))
-        .trainningData.startTick = GetTickCount()
-
-        
-        With .OrigChar
-            .head = CInt(UserFile.GetValue("INIT", "Head"))
-            .body = CInt(UserFile.GetValue("INIT", "Body"))
-            .WeaponAnim = CInt(UserFile.GetValue("INIT", "Arma"))
-            .ShieldAnim = CInt(UserFile.GetValue("INIT", "Escudo"))
-            .CascoAnim = CInt(UserFile.GetValue("INIT", "Casco"))
-            
-            .heading = eHeading.SOUTH
-        End With
-        
-        #If ConUpTime Then
-            .UpTime = CLng(UserFile.GetValue("INIT", "UpTime"))
-        #End If
-        
-        If .flags.Muerto = 0 Then
-            .Char = .OrigChar
-        Else
-            .Char.body = ConstantesGRH.CuerpoMuerto
-            .Char.head = ConstantesGRH.CabezaMuerto
-            .Char.WeaponAnim = ConstantesGRH.NingunArma
-            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
-            .Char.CascoAnim = ConstantesGRH.NingunCasco
-        End If
-        
-        
-        .desc = UserFile.GetValue("INIT", "Desc")
-        
-        .Pos.Map = CInt(ReadField(1, UserFile.GetValue("INIT", "Position"), 45))
-        .Pos.X = CInt(ReadField(2, UserFile.GetValue("INIT", "Position"), 45))
-        .Pos.Y = CInt(ReadField(3, UserFile.GetValue("INIT", "Position"), 45))
-        
-        .Invent.NroItems = CInt(UserFile.GetValue("Inventory", "CantidadItems"))
-        
-        '[KEVIN]--------------------------------------------------------------------
-        '***********************************************************************************
-        .BancoInvent.NroItems = CInt(UserFile.GetValue("BancoInventory", "CantidadItems"))
-        'Lista de objetos del banco
-        For LoopC = 1 To MAX_BANCOINVENTORY_SLOTS
-            ln = UserFile.GetValue("BancoInventory", "Obj" & LoopC)
-            .BancoInvent.Object(LoopC).ObjIndex = CInt(ReadField(1, ln, 45))
-            .BancoInvent.Object(LoopC).Amount = CInt(ReadField(2, ln, 45))
-        Next LoopC
-        '------------------------------------------------------------------------------------
-        '[/KEVIN]*****************************************************************************
-        
-        
-        'Lista de objetos
-        For LoopC = 1 To MAX_INVENTORY_SLOTS
-            ln = UserFile.GetValue("Inventory", "Obj" & LoopC)
-            .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
-            .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
-            .Invent.Object(LoopC).Equipped = Val(ReadField(3, ln, 45))
-        Next LoopC
-        
-        'Obtiene el indice-objeto del arma
-        .Invent.WeaponEqpSlot = CByte(UserFile.GetValue("Inventory", "WeaponEqpSlot"))
-        If .Invent.WeaponEqpSlot > 0 Then
-            .Invent.WeaponEqpObjIndex = .Invent.Object(.Invent.WeaponEqpSlot).ObjIndex
-        End If
-        
-        'Obtiene el indice-objeto del armadura
-        .Invent.ArmourEqpSlot = CByte(UserFile.GetValue("Inventory", "ArmourEqpSlot"))
-        If .Invent.ArmourEqpSlot > 0 Then
-            .Invent.ArmourEqpObjIndex = .Invent.Object(.Invent.ArmourEqpSlot).ObjIndex
-            .flags.Desnudo = 0
-        Else
-            .flags.Desnudo = 1
-        End If
-        
-        'Obtiene el indice-objeto del escudo
-        .Invent.EscudoEqpSlot = CByte(UserFile.GetValue("Inventory", "EscudoEqpSlot"))
-        If .Invent.EscudoEqpSlot > 0 Then
-            .Invent.EscudoEqpObjIndex = .Invent.Object(.Invent.EscudoEqpSlot).ObjIndex
-        End If
-        
-        'Obtiene el indice-objeto del casco
-        .Invent.CascoEqpSlot = CByte(UserFile.GetValue("Inventory", "CascoEqpSlot"))
-        If .Invent.CascoEqpSlot > 0 Then
-            .Invent.CascoEqpObjIndex = .Invent.Object(.Invent.CascoEqpSlot).ObjIndex
-        End If
-        
-        'Obtiene el indice-objeto barco
-        .Invent.BarcoSlot = CByte(UserFile.GetValue("Inventory", "BarcoSlot"))
-        If .Invent.BarcoSlot > 0 Then
-            .Invent.BarcoObjIndex = .Invent.Object(.Invent.BarcoSlot).ObjIndex
-        End If
-        
-        'Obtiene el indice-objeto municion
-        .Invent.MunicionEqpSlot = CByte(UserFile.GetValue("Inventory", "MunicionSlot"))
-        If .Invent.MunicionEqpSlot > 0 Then
-            .Invent.MunicionEqpObjIndex = .Invent.Object(.Invent.MunicionEqpSlot).ObjIndex
-        End If
-        
-        '[Alejo]
-        'Obtiene el indice-objeto anilo
-        .Invent.AnilloEqpSlot = CByte(UserFile.GetValue("Inventory", "AnilloSlot"))
-        If .Invent.AnilloEqpSlot > 0 Then
-            .Invent.AnilloEqpObjIndex = .Invent.Object(.Invent.AnilloEqpSlot).ObjIndex
-        End If
-        
-        .Invent.MochilaEqpSlot = Val(UserFile.GetValue("Inventory", "MochilaSlot"))
-        If .Invent.MochilaEqpSlot > 0 Then
-            .Invent.MochilaEqpObjIndex = .Invent.Object(.Invent.MochilaEqpSlot).ObjIndex
-        End If
-        
-        .TammedPetsCount = CInt(UserFile.GetValue("MASCOTAS", "NroMascotas"))
-        .SelectedPet = CInt(UserFile.GetValue("MASCOTAS", "SelectedPet"))
-        
-        For LoopC = 1 To Classes(.clase).ClassMods.MaxTammedPets
-            .TammedPets(LoopC).NpcNumber = Val(UserFile.GetValue("MASCOTAS", "MAS" & LoopC))
-        Next LoopC
-        
-        ln = UserFile.GetValue("Guild", "GUILDINDEX")
-        If IsNumeric(ln) Then
-            .Guild.IdGuild = CInt(ln)
-        Else
-            .Guild.IdGuild = 0
-        End If
-        
-        .Guild.GuildRange = CByte(UserFile.GetValue("GUILD", "RANGE"))
-        
-        ln = UserFile.GetValue("Guild", "ASPIRANTEA")
-        If IsNumeric(ln) Then
-            .AspiranteA = CInt(ln)
-        Else
-            .AspiranteA = 0
-        End If
-    End With
-
-  
-  Exit Sub
-  
-Errhandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserInit de FileIO.bas")
 End Sub
 
 Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String, Optional EmptySpaces As Long = 1024) As String
@@ -1937,7 +1634,7 @@ Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String,
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Dim sSpaces As String ' This will hold the input that the program will retrieve
@@ -1956,7 +1653,7 @@ On Error GoTo Errhandler
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetVar de FileIO.bas")
 End Function
 
@@ -1975,9 +1672,9 @@ Sub CargarBackUp()
     On Error GoTo man
         
         NumMaps = Val(GetVar(DatPath & "Map.dat", "INIT", "NumMaps"))
-        Call InitAreas
+        Call ModAreas.Initialise(NumMaps)
         
-        frmCargando.cargar.min = 0
+        frmCargando.cargar.Min = 0
         frmCargando.cargar.Max = NumMaps
         frmCargando.cargar.value = 0
         
@@ -2007,7 +1704,7 @@ Sub CargarBackUp()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.Source)
  
 End Sub
 
@@ -2026,9 +1723,9 @@ Sub LoadMapData()
     On Error GoTo man
         
         NumMaps = Val(GetVar(DatPath & "Map.dat", "INIT", "NumMaps"))
-        Call InitAreas
+        Call ModAreas.Initialise(NumMaps)
         
-        frmCargando.cargar.min = 0
+        frmCargando.cargar.Min = 0
         frmCargando.cargar.Max = NumMaps
         frmCargando.cargar.value = 0
         
@@ -2051,7 +1748,7 @@ Sub LoadMapData()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.Source)
 
 End Sub
 
@@ -2110,7 +1807,7 @@ On Error GoTo errh
     Dim Header(0 To 254) As Byte
     Call MapReader.Read(Header(0), 255)
 
-    MiCabecera.desc = StrConv(Header, vbUnicode)
+    MiCabecera.Desc = StrConv(Header, vbUnicode)
     MiCabecera.crc = MapReader.ReadInt32()
     MiCabecera.MagicWord = MapReader.ReadInt32()
 
@@ -2119,6 +1816,8 @@ On Error GoTo errh
     'inf Header
     Call InfReader.Skip(10) ' Double + Int
 
+    Set MapInfo(Map).Players = New Network.Group
+    
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
             With MapData(Map, X, Y)
@@ -2170,11 +1869,11 @@ On Error GoTo errh
                 End If
 
                 If ByFlags And 4 Then
+                    
                     'Get and make Object
                     .ObjInfo.ObjIndex = InfReader.ReadInt16
                     .ObjInfo.Amount = InfReader.ReadInt16
                     
-                    'If the obj is a tree, set the max resource qty's and save it in the resource list
                     If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
                         Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)
         
@@ -2183,6 +1882,14 @@ On Error GoTo errh
                         .ObjInfo.PendingQty = ObjData(.ObjInfo.ObjIndex).MaxExtractedQuantity
                         .ObjInfo.Resources = ObjData(.ObjInfo.ObjIndex).Resources
                     End If
+                    
+                    ' TODO: Item and Object separation
+                    Dim Coordinates As WorldPos
+
+                    Coordinates.Map = Map
+                    Coordinates.X = X
+                    Coordinates.Y = Y
+                    Call ModAreas.CreateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Coordinates)
                     
                 End If
                 
@@ -2326,7 +2033,7 @@ End Function
 
 Public Function AddEmptyResourceToGroup(ByVal ResourceGroupIndex As Integer, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte) As Boolean
     
-On Error GoTo Errhandler:
+On Error GoTo ErrHandler:
     Dim I As Integer
     With MapInfo(Map).MapResources.ResourceGroup(ResourceGroupIndex)
     
@@ -2352,13 +2059,13 @@ On Error GoTo Errhandler:
     AddEmptyResourceToGroup = True
     
     Exit Function
-Errhandler:
+ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddEmptyResourceToGroup de FileIO")
     AddEmptyResourceToGroup = False
 End Function
 
 Public Sub AddResourceToGroup(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal ObjNumber As Integer)
-    On Error GoTo Errhandler:
+    On Error GoTo ErrHandler:
 
     Dim J As Integer
     Dim FoundGroup As Integer
@@ -2429,7 +2136,7 @@ Public Sub AddResourceToGroup(ByVal Map As Integer, ByVal X As Byte, ByVal Y As 
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GroupResource de FileIO")
 End Sub
 
@@ -2441,7 +2148,7 @@ Public Function LegalNpcSpawnPos(ByVal Map As Long, ByVal X As Byte, ByVal Y As 
 'Revisa si la posición es válida para el spawn de un npc de tierra o agua de forma diferenciada.
 'Luego devuelve si es válida, si es de tierra o agua.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim IsLegal As Boolean
     With MapData(Map, X, Y)
         IsLegal = LegalPos(Map, X, Y, False, True, True)
@@ -2462,7 +2169,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalNpcSpawnPos de FileIO")
 End Function
 
@@ -2472,7 +2179,7 @@ Sub LoadSini()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     IniPath = App.Path & "\"
     
@@ -2638,19 +2345,19 @@ On Error GoTo Errhandler
     
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadSini de FileIO.bas")
 End Sub
 
 
 Sub InitResourcesPaths()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
   frmResources.Show
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitResourcesPaths de FileIO.bas")
 End Sub
 
@@ -2660,7 +2367,7 @@ Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, By
 'Last Modification: -
 'Escribe VAR en un archivo
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
 writeprivateprofilestring Main, Var, value, File
@@ -2668,293 +2375,8 @@ writeprivateprofilestring Main, Var, value, File
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteVar de FileIO.bas")
-End Sub
-
-Sub SaveUser(ByVal UserIndex As Integer, ByVal UserFile As String, Optional ByVal SaveTimeOnline As Boolean = True)
-'*************************************************
-'Author: Unknown
-'Last modified: 10/10/2010 (Pato)
-'Saves the Users RECORDs
-'23/01/2007 Pablo (ToxicWaste) - Agrego NivelIngreso, FechaIngreso, MatadosIngreso y NextRecompensa.
-'11/19/2009: Pato - Save the EluSkills and ExpSkills
-'12/01/2010: ZaMa - Los druidas pierden la inmunidad de ser atacados cuando pierden el efecto del mimetismo.
-'10/10/2010: Pato - Saco el WriteVar e implemento la clase clsIniManager
-'*************************************************
-
-'On Error GoTo ErrHandler
-'
-'Dim Manager As clsIniManager
-'Dim Existe As Boolean
-'
-'With UserList(UserIndex)
-'
-'    'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
-'    'clase=0 es el error, porq el enum empieza de 1!!
-'    If .clase = 0 Or .Stats.ELV = 0 Then
-'        Call LogCriticEvent("Estoy intentando guardar un usuario nulo de nombre: " & .Name)
-'        Exit Sub
-'    End If
-'
-'    Set Manager = New clsIniManager
-'
-'    If FileExist(UserFile) Then
-'        Call Manager.Initialize(UserFile)
-'
-'        If FileExist(UserFile & ".bk") Then Call Kill(UserFile & ".bk")
-'        Name UserFile As UserFile & ".bk"
-'
-'        Existe = True
-'    End If
-'
-'    If .flags.Mimetizado <> 0 Then
-'        Call EndMimic(UserIndex, False, False)
-'    End If
-'
-'    Dim LoopC As Integer
-'
-'
-'    Call Manager.ChangeValue("FLAGS", "Muerto", CStr(.flags.Muerto))
-'    Call Manager.ChangeValue("FLAGS", "Escondido", CStr(.flags.Escondido))
-'    Call Manager.ChangeValue("FLAGS", "Hambre", CStr(.flags.Hambre))
-'    Call Manager.ChangeValue("FLAGS", "Sed", CStr(.flags.Sed))
-'    Call Manager.ChangeValue("FLAGS", "Desnudo", CStr(.flags.Desnudo))
-'    Call Manager.ChangeValue("FLAGS", "Ban", CStr(.flags.Ban))
-'    Call Manager.ChangeValue("FLAGS", "Navegando", CStr(.flags.Navegando))
-'    Call Manager.ChangeValue("FLAGS", "Envenenado", CStr(.flags.Envenenado))
-'    Call Manager.ChangeValue("FLAGS", "Paralizado", CStr(.flags.Paralizado))
-'    'Matrix
-'    Call Manager.ChangeValue("FLAGS", "LastMap", CStr(.flags.lastMap))
-'
-'    Call Manager.ChangeValue("CONSEJO", "PERTENECE", IIf(.flags.Privilegios And PlayerType.RoyalCouncil, "1", "0"))
-'    Call Manager.ChangeValue("CONSEJO", "PERTENECECAOS", IIf(.flags.Privilegios And PlayerType.ChaosCouncil, "1", "0"))
-'
-'
-'    Call Manager.ChangeValue("COUNTERS", "Pena", CStr(.Counters.Pena))
-'
-'    Call Manager.ChangeValue("FACCIONES", "EjercitoReal", CStr(.Faccion.ArmadaReal))
-'    Call Manager.ChangeValue("FACCIONES", "EjercitoCaos", CStr(.Faccion.FuerzasCaos))
-'    Call Manager.ChangeValue("FACCIONES", "CiudMatados", CStr(.Faccion.CiudadanosMatados))
-'    Call Manager.ChangeValue("FACCIONES", "CrimMatados", CStr(.Faccion.CriminalesMatados))
-'    Call Manager.ChangeValue("FACCIONES", "rArCaos", CStr(.Faccion.RecibioArmaduraCaos))
-'    Call Manager.ChangeValue("FACCIONES", "rArReal", CStr(.Faccion.RecibioArmaduraReal))
-'    Call Manager.ChangeValue("FACCIONES", "rExCaos", CStr(.Faccion.RecibioExpInicialCaos))
-'    Call Manager.ChangeValue("FACCIONES", "rExReal", CStr(.Faccion.RecibioExpInicialReal))
-'    Call Manager.ChangeValue("FACCIONES", "recCaos", CStr(.Faccion.RecompensasCaos))
-'    Call Manager.ChangeValue("FACCIONES", "recReal", CStr(.Faccion.RecompensasReal))
-'    Call Manager.ChangeValue("FACCIONES", "Reenlistadas", CStr(.Faccion.Reenlistadas))
-'    Call Manager.ChangeValue("FACCIONES", "NivelIngreso", CStr(.Faccion.NivelIngreso))
-'    Call Manager.ChangeValue("FACCIONES", "FechaIngreso", .Faccion.FechaIngreso)
-'    Call Manager.ChangeValue("FACCIONES", "MatadosIngreso", CStr(.Faccion.MatadosIngreso))
-'    Call Manager.ChangeValue("FACCIONES", "NextRecompensa", CStr(.Faccion.NextRecompensa))
-'
-'
-'    '¿Fueron modificados los atributos del usuario?
-'    If Not .flags.TomoPocion Then
-'        For LoopC = 1 To UBound(.Stats.UserAtributos)
-'            Call Manager.ChangeValue("ATRIBUTOS", "AT" & LoopC, CStr(.Stats.UserAtributos(LoopC)))
-'        Next LoopC
-'    Else
-'        For LoopC = 1 To UBound(.Stats.UserAtributos)
-'            '.Stats.UserAtributos(LoopC) = .Stats.UserAtributosBackUP(LoopC)
-'            Call Manager.ChangeValue("ATRIBUTOS", "AT" & LoopC, CStr(.Stats.UserAtributosBackUP(LoopC)))
-'        Next LoopC
-'    End If
-'
-'    For LoopC = 1 To NUMSKILLS
-'        Call Manager.ChangeValue("SKILLS", "ELUSK" & LoopC, CStr(.Stats.EluSkills(LoopC)))
-'        Call Manager.ChangeValue("SKILLS", "EXPSK" & LoopC, CStr(.Stats.ExpSkills(LoopC)))
-'    Next LoopC
-'
-'
-'    Call Manager.ChangeValue("CONTACTO", "Email", .Email)
-'
-'    Call Manager.ChangeValue("INIT", "Genero", .Genero)
-'    Call Manager.ChangeValue("INIT", "Raza", .raza)
-'    Call Manager.ChangeValue("INIT", "Hogar", .Hogar)
-'    Call Manager.ChangeValue("INIT", "Clase", .clase)
-'    Call Manager.ChangeValue("INIT", "Desc", .desc)
-'
-'    Call Manager.ChangeValue("INIT", "Heading", CStr(.Char.heading))
-'    Call Manager.ChangeValue("INIT", "Head", CStr(.OrigChar.head))
-'
-'    If .flags.Muerto = 0 Then
-'        If .Char.body <> 0 Then
-'            Call Manager.ChangeValue("INIT", "Body", CStr(.Char.body))
-'        End If
-'    End If
-'
-'    Call Manager.ChangeValue("INIT", "Arma", CStr(.Char.WeaponAnim))
-'    Call Manager.ChangeValue("INIT", "Escudo", CStr(.Char.ShieldAnim))
-'    Call Manager.ChangeValue("INIT", "Casco", CStr(.Char.CascoAnim))
-'
-'    Call SaveQuestStats(UserIndex, Manager)
-'
-'#If ConUpTime Then
-'
-'    If SaveTimeOnline Then
-'        Dim TempDate As Date
-'        TempDate = Now - .LogOnTime
-'        .LogOnTime = Now
-'        .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
-'        .UpTime = .UpTime
-'        Call Manager.ChangeValue("INIT", "UpTime", .UpTime)
-'    End If
-'#End If
-'
-'    'First time around?
-'    If Manager.GetValue("INIT", "LastIP1") = vbNullString Then
-'        Call Manager.ChangeValue("INIT", "LastIP1", .IP & " - " & Date & ":" & Time)
-'    'Is it a different ip from last time?
-'    ElseIf .IP <> Left$(Manager.GetValue("INIT", "LastIP1"), InStr(1, Manager.GetValue("INIT", "LastIP1"), " ") - 1) Then
-'        Dim i As Integer
-'        For i = 5 To 2 Step -1
-'            Call Manager.ChangeValue("INIT", "LastIP" & i, Manager.GetValue("INIT", "LastIP" & CStr(i - 1)))
-'        Next i
-'        Call Manager.ChangeValue("INIT", "LastIP1", .IP & " - " & Date & ":" & Time)
-'    'Same ip, just update the date
-'    Else
-'        Call Manager.ChangeValue("INIT", "LastIP1", .IP & " - " & Date & ":" & Time)
-'    End If
-'
-'
-'
-'    Call Manager.ChangeValue("INIT", "Position", .Pos.Map & "-" & .Pos.X & "-" & .Pos.Y)
-'
-'
-'    Call Manager.ChangeValue("STATS", "GLD", CStr(.Stats.GLD))
-'    Call Manager.ChangeValue("STATS", "BANCO", CStr(.Stats.Banco))
-'
-'    Call Manager.ChangeValue("STATS", "MaxHP", CStr(.Stats.MaxHp))
-'    Call Manager.ChangeValue("STATS", "MinHP", CStr(.Stats.MinHp))
-'
-'    Call Manager.ChangeValue("STATS", "MaxSTA", CStr(.Stats.MaxSta))
-'    Call Manager.ChangeValue("STATS", "MinSTA", CStr(.Stats.MinSta))
-'
-'    Call Manager.ChangeValue("STATS", "MaxMAN", CStr(.Stats.MaxMAN))
-'    Call Manager.ChangeValue("STATS", "MinMAN", CStr(.Stats.MinMAN))
-'
-'    Call Manager.ChangeValue("STATS", "MaxHIT", CStr(.Stats.MaxHit))
-'    Call Manager.ChangeValue("STATS", "MinHIT", CStr(.Stats.MinHit))
-'
-'    Call Manager.ChangeValue("STATS", "MaxAGU", CStr(.Stats.MaxAGU))
-'    Call Manager.ChangeValue("STATS", "MinAGU", CStr(.Stats.MinAGU))
-'
-'    Call Manager.ChangeValue("STATS", "MaxHAM", CStr(.Stats.MaxHam))
-'    Call Manager.ChangeValue("STATS", "MinHAM", CStr(.Stats.MinHam))
-'
-'    Call Manager.ChangeValue("STATS", "SkillPtsLibres", CStr(.Stats.SkillPts))
-'
-'    Call Manager.ChangeValue("STATS", "EXP", CStr(.Stats.Exp))
-'    Call Manager.ChangeValue("STATS", "ELV", CStr(.Stats.ELV))
-'
-'
-'    Call Manager.ChangeValue("STATS", "ELU", CStr(.Stats.ELU))
-'    Call Manager.ChangeValue("MUERTES", "UserMuertes", CStr(.Stats.UsuariosMatados))
-'    'Call Manager.ChangeValue( "MUERTES", "CrimMuertes", CStr(.Stats.CriminalesMatados))
-'    Call Manager.ChangeValue("MUERTES", "NpcsMuertes", CStr(.Stats.NPCsMuertos))
-'    Call Manager.ChangeValue("STATS", "PlayerPoints", CStr(.Stats.PlayerPoints))
-'
-'    '[KEVIN]----------------------------------------------------------------------------
-'    '*******************************************************************************************
-'    Call Manager.ChangeValue("BancoInventory", "CantidadItems", Val(.BancoInvent.NroItems))
-'    Dim loopd As Integer
-'    For loopd = 1 To MAX_BANCOINVENTORY_SLOTS
-'        Call Manager.ChangeValue("BancoInventory", "Obj" & loopd, .BancoInvent.Object(loopd).ObjIndex & "-" & .BancoInvent.Object(loopd).Amount)
-'    Next loopd
-'    '*******************************************************************************************
-'    '[/KEVIN]-----------
-'
-'    'Save Inv
-'    Call Manager.ChangeValue("Inventory", "CantidadItems", Val(.Invent.NroItems))
-'
-'    For LoopC = 1 To MAX_INVENTORY_SLOTS
-'        Call Manager.ChangeValue("Inventory", "Obj" & LoopC, .Invent.Object(LoopC).ObjIndex & "-" & .Invent.Object(LoopC).Amount & "-" & .Invent.Object(LoopC).Equipped)
-'    Next LoopC
-'
-'    Call Manager.ChangeValue("Inventory", "WeaponEqpSlot", CStr(.Invent.WeaponEqpSlot))
-'    Call Manager.ChangeValue("Inventory", "ArmourEqpSlot", CStr(.Invent.ArmourEqpSlot))
-'    Call Manager.ChangeValue("Inventory", "CascoEqpSlot", CStr(.Invent.CascoEqpSlot))
-'    Call Manager.ChangeValue("Inventory", "EscudoEqpSlot", CStr(.Invent.EscudoEqpSlot))
-'    Call Manager.ChangeValue("Inventory", "BarcoSlot", CStr(.Invent.BarcoSlot))
-'    Call Manager.ChangeValue("Inventory", "MunicionSlot", CStr(.Invent.MunicionEqpSlot))
-'    Call Manager.ChangeValue("Inventory", "MochilaSlot", CStr(.Invent.MochilaEqpSlot))
-'    '/Nacho
-'
-'    Call Manager.ChangeValue("Inventory", "AnilloSlot", CStr(.Invent.AnilloEqpSlot))
-'
-'
-'    'Reputacion
-'    Call Manager.ChangeValue("REP", "Asesino", CStr(.Reputacion.AsesinoRep))
-'    Call Manager.ChangeValue("REP", "Bandido", CStr(.Reputacion.BandidoRep))
-'    Call Manager.ChangeValue("REP", "Burguesia", CStr(.Reputacion.BurguesRep))
-'    Call Manager.ChangeValue("REP", "Ladrones", CStr(.Reputacion.LadronesRep))
-'    Call Manager.ChangeValue("REP", "Nobles", CStr(.Reputacion.NobleRep))
-'    Call Manager.ChangeValue("REP", "Plebe", CStr(.Reputacion.PlebeRep))
-'
-'    Dim L As Long
-'    L = (-.Reputacion.AsesinoRep) + _
-'        (-.Reputacion.BandidoRep) + _
-'        .Reputacion.BurguesRep + _
-'        (-.Reputacion.LadronesRep) + _
-'        .Reputacion.NobleRep + _
-'        .Reputacion.PlebeRep
-'    L = L / 6
-'    Call Manager.ChangeValue("REP", "Promedio", CStr(L))
-'
-'    Dim cad As String
-'
-'    For LoopC = 1 To MAXUSERHECHIZOS
-'        cad = .Stats.UserHechizos(LoopC)
-'        Call Manager.ChangeValue("HECHIZOS", "H" & LoopC, cad)
-'    Next
-'
-'    Dim NroMascotas As Long
-'    NroMascotas = .NroMascotas
-'
-'    For LoopC = 1 To MAXMASCOTAS
-'        ' Mascota valida?
-'        If .MascotasIndex(LoopC) > 0 Then
-'            ' Nos aseguramos que la criatura no fue invocada
-'            If Npclist(.MascotasIndex(LoopC)).Contadores.TiempoExistencia = 0 Then
-'                cad = .MascotasType(LoopC)
-'            Else 'Si fue invocada no la guardamos
-'                cad = "0"
-'                NroMascotas = NroMascotas - 1
-'            End If
-'            Call Manager.ChangeValue("MASCOTAS", "MAS" & LoopC, cad)
-'        Else
-'            cad = .MascotasType(LoopC)
-'            Call Manager.ChangeValue("MASCOTAS", "MAS" & LoopC, cad)
-'        End If
-'
-'    Next
-'
-'    Call Manager.ChangeValue("MASCOTAS", "NroMascotas", CStr(NroMascotas))
-'
-'    'Guarda los mensajes privados del usuario.
-'    Call GuardarMensajes(UserIndex, Manager)
-'
-'    'Devuelve el head de muerto
-'    If .flags.Muerto = 1 Then
-'        .Char.head = iCabezaMuerto
-'    End If
-'End With
-'
-'Call Manager.DumpFile(UserFile)
-'
-'Set Manager = Nothing
-'
-'If Existe Then Call Kill(UserFile & ".bk")
-'
-'Exit Sub
-'
-'ErrHandler:
-'Call LogError("Error en SaveUser")
-'Set Manager = Nothing
-
-
 End Sub
 
 Function criminal(ByVal UserIndex As Integer) As Boolean
@@ -2963,7 +2385,7 @@ Function criminal(ByVal UserIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Dim L As Long
@@ -2982,7 +2404,7 @@ On Error GoTo Errhandler
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function criminal de FileIO.bas")
 End Function
 
@@ -2993,7 +2415,7 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
 '10/09/2010 - Pato: Optimice el BackUp de NPCs
 '13/07/2016: Anagrama - Ahora guarda el escudo, casco y arma del npc.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Dim LoopC As Integer
@@ -3003,7 +2425,7 @@ On Error GoTo Errhandler
     With Npclist(NpcIndex)
         'General
         Print #hFile, "Name=" & .Name
-        Print #hFile, "Desc=" & .desc
+        Print #hFile, "Desc=" & .Desc
         Print #hFile, "Head=" & Val(.Char.head)
         Print #hFile, "Body=" & Val(.Char.body)
         Print #hFile, "Heading=" & Val(.Char.heading)
@@ -3047,7 +2469,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BackUPnPc de FileIO.bas")
 End Sub
 
@@ -3057,7 +2479,7 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     'Status
@@ -3075,7 +2497,7 @@ On Error GoTo Errhandler
     
         .Numero = NpcNumber
         .Name = GetVar(npcfile, "NPC" & NpcNumber, "Name")
-        .desc = GetVar(npcfile, "NPC" & NpcNumber, "Desc")
+        .Desc = GetVar(npcfile, "NPC" & NpcNumber, "Desc")
         .Movement = Val(GetVar(npcfile, "NPC" & NpcNumber, "Movement"))
         .NPCtype = Val(GetVar(npcfile, "NPC" & NpcNumber, "NpcType"))
         
@@ -3148,7 +2570,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarNpcBackUp de FileIO.bas")
 End Sub
 
@@ -3158,14 +2580,14 @@ Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Mo
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     Dim UserId As Long
     UserId = GetUserID(BannedName)
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogBan de FileIO.bas")
 End Sub
 
@@ -3175,7 +2597,7 @@ Public Sub CargaApuestas()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Apuestas.Ganancias = Val(GetVar(DatPath & "apuestas.dat", "Main", "Ganancias"))
@@ -3185,7 +2607,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargaApuestas de FileIO.bas")
 End Sub
 
@@ -3195,7 +2617,7 @@ Public Sub generateMatrix()
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
     Dim I As Integer
@@ -3227,7 +2649,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub generateMatrix de FileIO.bas")
 End Sub
 
@@ -3237,7 +2659,7 @@ Public Sub setDistance(ByVal mapa As Integer, ByVal city As Byte, ByVal side As 
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 
 Dim I As Integer
@@ -3271,7 +2693,7 @@ Next I
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub setDistance de FileIO.bas")
 End Sub
 
@@ -3282,7 +2704,7 @@ Public Function getLimit(ByVal mapa As Integer, ByVal side As Byte) As Integer
 'Retrieves the limit in the given side in the given map.
 'TODO: This should be set in the .inf map file.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
 Dim X As Long
 Dim Y As Long
@@ -3307,7 +2729,7 @@ Next X
   
   Exit Function
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getLimit de FileIO.bas")
 End Function
 
@@ -3318,7 +2740,7 @@ Public Sub LoadArmadurasFaccion()
 'Last Modification: 15/04/2010
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     Dim ClassIndex As Long
     
@@ -3438,7 +2860,7 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasFaccion de FileIO.bas")
 End Sub
 
@@ -3448,7 +2870,7 @@ Public Sub LoadAnimations()
 'Last Modification: 11/06/2011
 '
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
   
     AnimHogar(eHeading.NORTH) = 44
     AnimHogar(eHeading.EAST) = 45
@@ -3462,20 +2884,20 @@ On Error GoTo Errhandler
   
   Exit Sub
   
-Errhandler:
+ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadAnimations de FileIO.bas")
 End Sub
 
 Sub LoadClasses()
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando clases."
     
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim Index As Integer
+    Dim index As Integer
     Dim J As Integer
     Dim X As Integer
     Dim Leer As clsIniManager
@@ -3487,7 +2909,7 @@ On Error GoTo Errhandler
     
     ClassesQty = Val(Leer.GetValue("INIT", "Classes"))
     
-    frmCargando.cargar.min = 0
+    frmCargando.cargar.Min = 0
     frmCargando.cargar.Max = ClassesQty
     frmCargando.cargar.value = 0
     
@@ -3496,19 +2918,19 @@ On Error GoTo Errhandler
     
     
     Dim StartingItem As String
-    For Index = 1 To ClassesQty
+    For index = 1 To ClassesQty
 
-        With Classes(Index)
-            .Name = Leer.GetValue("CLASS" & Index, "Name")
-            .Enabled = Val(Leer.GetValue("CLASS" & Index, "Enabled"))
+        With Classes(index)
+            .Name = Leer.GetValue("CLASS" & index, "Name")
+            .Enabled = Val(Leer.GetValue("CLASS" & index, "Enabled"))
             
-            .StartingItemsQty = Val(Leer.GetValue("CLASS" & Index, "StartingItems"))
-            .StartingSpellsQty = Val(Leer.GetValue("CLASS" & Index, "StartingSpells"))
+            .StartingItemsQty = Val(Leer.GetValue("CLASS" & index, "StartingItems"))
+            .StartingSpellsQty = Val(Leer.GetValue("CLASS" & index, "StartingSpells"))
             
             If .StartingItemsQty > 0 Then
                 ReDim Preserve .StartingItems(1 To .StartingItemsQty) As eTypeClassStartingItem
                 For J = 1 To .StartingItemsQty
-                    StartingItem = Leer.GetValue("CLASS" & Index, "StartingItem" & J)
+                    StartingItem = Leer.GetValue("CLASS" & index, "StartingItem" & J)
                 
                     .StartingItems(J).ItemNumber = CInt(Val(ReadField(1, StartingItem, 45)))
                     .StartingItems(J).Quantity = CInt(Val(ReadField(2, StartingItem, 45)))
@@ -3519,34 +2941,35 @@ On Error GoTo Errhandler
             If .StartingSpellsQty > 0 Then
                 ReDim Preserve .StartingSpells(1 To .StartingSpellsQty) As Integer
                 For J = 1 To .StartingSpellsQty
-                    .StartingSpells(J) = CInt(Leer.GetValue("CLASS" & Index, "StartingSpell" & J))
+                    .StartingSpells(J) = CInt(Leer.GetValue("CLASS" & index, "StartingSpell" & J))
                 Next J
             End If
             
-            .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & Index, "DistanceDmgReduction"))
-            .ClassMods.DistanceDamageReductionStart = CByte(Val(Leer.GetValue("CLASS" & Index, "DistanceDamageReductionStart")))
+            .ClassMods.DistanceDmgReduction = Val(Leer.GetValue("CLASS" & index, "DistanceDmgReduction"))
+            .ClassMods.DistanceDamageReductionStart = CByte(Val(Leer.GetValue("CLASS" & index, "DistanceDamageReductionStart")))
             
-            .ClassMods.StabChance = Val(Leer.GetValue("CLASS" & Index, "StabChance"))
-            .ClassMods.StabDamageMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "StabDamageMultiplier")))
+            .ClassMods.StabChance = Val(Leer.GetValue("CLASS" & index, "StabChance"))
+            .ClassMods.StabDamageMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "StabDamageMultiplier")))
             
-            .ClassMods.ManaPerLevelMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "ManaPerLevelMultiplier")))
-            .ClassMods.ManaStarterMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "ManaStarterMultiplier")))
+            .ClassMods.ManaPerLevelMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "ManaPerLevelMultiplier")))
+            .ClassMods.ManaStarterMultiplier = CDbl(Val(Leer.GetValue("CLASS" & index, "ManaStarterMultiplier")))
             
-            .ClassMods.HealthPerLevelMin = CByte(Val(Leer.GetValue("CLASS" & Index, "HealthPerLevelMin")))
-            .ClassMods.HealthPerLevelMax = CByte(Val(Leer.GetValue("CLASS" & Index, "HealthPerLevelMax")))
+            .ClassMods.HealthPerLevelMin = CByte(Val(Leer.GetValue("CLASS" & index, "HealthPerLevelMin")))
+            .ClassMods.HealthPerLevelMax = CByte(Val(Leer.GetValue("CLASS" & index, "HealthPerLevelMax")))
             
-            .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaStarter")))
-            .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaPerLevel")))
+            .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & index, "StaminaStarter")))
+            .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & index, "StaminaPerLevel")))
                         
-            .ClassMods.SkillsStarter = CInt(Val(Leer.GetValue("CLASS" & Index, "SkillsStarter")))
-            .ClassMods.SkillsPerLevel = CInt(Val(Leer.GetValue("CLASS" & Index, "SkillsPerLevel")))
-            
-            .ClassMods.MagicDamageBonus = CInt(Val(Leer.GetValue("CLASS" & Index, "MagicDamageBonus")))
-            .ClassMods.MagicCastPower = CInt(Val(Leer.GetValue("CLASS" & Index, "MagicCastPower")))
-            
-            .ClassMods.MaxInvokedPets = CInt(Val(Leer.GetValue("CLASS" & Index, "MaxInvokedPets")))
-            .ClassMods.MaxTammedPets = CInt(Val(Leer.GetValue("CLASS" & Index, "MaxTammedPets")))
-            .ClassMods.MaxActivePets = CInt(Val(Leer.GetValue("CLASS" & Index, "MaxActivePets")))
+            .ClassMods.SkillsStarter = CInt(Val(Leer.GetValue("CLASS" & index, "SkillsStarter")))
+            .ClassMods.SkillsPerLevel = CInt(Val(Leer.GetValue("CLASS" & index, "SkillsPerLevel")))
+                        
+            .ClassMods.MagicDamageBonus = CInt(Val(Leer.GetValue("CLASS" & index, "MagicDamageBonus")))
+            .ClassMods.MagicCastPower = CInt(Val(Leer.GetValue("CLASS" & index, "MagicCastPower")))
+
+            .ClassMods.MaxInvokedPets = CInt(Val(Leer.GetValue("CLASS" & index, "MaxInvokedPets")))
+            .ClassMods.MaxTammedPets = CInt(Val(Leer.GetValue("CLASS" & index, "MaxTammedPets")))
+            .ClassMods.MaxActivePets = CInt(Val(Leer.GetValue("CLASS" & index, "MaxActivePets")))
+
             
             ' This are the same mods that were previously stored in Balance.dat
             .ClassMods.Evasion = CDbl(Val(Leer.GetValue("CLASS" & Index, "Evasion")))
@@ -3581,7 +3004,7 @@ On Error GoTo Errhandler
             Next J
             
             ' Masteries assigned to the class
-            .MasteryGroupsQty = CInt(Val(Leer.GetValue("CLASS" & Index, "MasteryGroups")))
+            .MasteryGroupsQty = CInt(Val(Leer.GetValue("CLASS" & index, "MasteryGroups")))
             
             If .MasteryGroupsQty > 0 Then
                 ReDim .MasteryGroups(1 To .MasteryGroupsQty)
@@ -3591,7 +3014,7 @@ On Error GoTo Errhandler
                 
                 For X = 1 To .MasteryGroupsQty
                     
-                    UnsplitMasteries = Leer.GetValue("CLASS" & Index, "MasteryGroup" & X)
+                    UnsplitMasteries = Leer.GetValue("CLASS" & index, "MasteryGroup" & X)
                     
                     If UnsplitMasteries <> vbNullString Then
                         
@@ -3614,15 +3037,15 @@ On Error GoTo Errhandler
         End With
         
         frmCargando.cargar.value = frmCargando.cargar.value + 1
-    Next Index
+    Next index
     
     
     Set Leer = Nothing
 
     Exit Sub
 
-Errhandler:
-    MsgBox "error cargando clase " & Index & ": " & Err.Number & ": " & Err.Description
+ErrHandler:
+    MsgBox "error cargando clase " & index & ": " & Err.Number & ": " & Err.Description
 
 End Sub
 
@@ -3651,11 +3074,11 @@ Public Function AreResourcesPathsSet() As Boolean
 End Function
 
 Public Sub LoadMasteries()
-    On Error GoTo Errhandler
+    On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando maestrías."
     
-    Dim Index As Integer
+    Dim index As Integer
     Dim J As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
@@ -3669,52 +3092,52 @@ Public Sub LoadMasteries()
         Exit Sub
     End If
     
-    frmCargando.cargar.min = 0
+    frmCargando.cargar.Min = 0
     frmCargando.cargar.Max = MasteriesQty
     frmCargando.cargar.value = 0
         
     ReDim Preserve Masteries(1 To MasteriesQty)
         
     Dim StartingItem As String
-    For Index = 1 To MasteriesQty
+    For index = 1 To MasteriesQty
     
-        With Masteries(Index)
-            .ID = Index
-            .Name = Leer.GetValue("MASTERY" & Index, "Name")
-            .Description = Leer.GetValue("MASTERY" & Index, "Description")
-            .Enabled = Val(Leer.GetValue("MASTERY" & Index, "Enabled"))
+        With Masteries(index)
+            .ID = index
+            .Name = Leer.GetValue("MASTERY" & index, "Name")
+            .Description = Leer.GetValue("MASTERY" & index, "Description")
+            .Enabled = Val(Leer.GetValue("MASTERY" & index, "Enabled"))
                         
-            .GoldRequired = Val(Leer.GetValue("MASTERY" & Index, "GoldRequired"))
-            .PointsRequired = Val(Leer.GetValue("MASTERY" & Index, "PointsRequired"))
-            .MasteryRequired = Val(Leer.GetValue("MASTERY" & Index, "MasteryRequired"))
+            .GoldRequired = Val(Leer.GetValue("MASTERY" & index, "GoldRequired"))
+            .PointsRequired = Val(Leer.GetValue("MASTERY" & index, "PointsRequired"))
+            .MasteryRequired = Val(Leer.GetValue("MASTERY" & index, "MasteryRequired"))
             
             ' Additive masteries.
-            .MagicSpellDamageLeechPerc = Val(Leer.GetValue("MASTERY" & Index, "MagicSpellDamageLeechPerc"))
-            .MagicSpellManaConversionPerc = Val(Leer.GetValue("MASTERY" & Index, "MagicSpellManaConversionPerc"))
+            .MagicSpellDamageLeechPerc = Val(Leer.GetValue("MASTERY" & index, "MagicSpellDamageLeechPerc"))
+            .MagicSpellManaConversionPerc = Val(Leer.GetValue("MASTERY" & index, "MagicSpellManaConversionPerc"))
 
-            .AddTamingPoints = Val(Leer.GetValue("MASTERY" & Index, "AddTamingPoints"))
+            .AddTamingPoints = Val(Leer.GetValue("MASTERY" & index, "AddTamingPoints"))
                                     
             ' Masteries that impacts based on a list of criterias
             Dim TempValue As Integer
             Dim X As Integer
                                                     
             ' CanDissarmWithItem list calculation
-            .CanDissarmWithItemQty = Val(Leer.GetValue("MASTERY" & Index, "CanDissarmWithItemQty"))
+            .CanDissarmWithItemQty = Val(Leer.GetValue("MASTERY" & index, "CanDissarmWithItemQty"))
             If .CanDissarmWithItemQty > 0 Then
                 ReDim Preserve .CanDissarmWithItem(1 To .CanDissarmWithItemQty)
                 For X = 1 To .CanDissarmWithItemQty
-                    .CanDissarmWithItem(X) = Val(Leer.GetValue("MASTERY" & Index, "CanDissarmWithItem" & X))
+                    .CanDissarmWithItem(X) = Val(Leer.GetValue("MASTERY" & index, "CanDissarmWithItem" & X))
                 Next X
             End If
             
             ' -==== Finished masteries ====-
-            .EnableBerserkWhileSailing = CBool(Val(Leer.GetValue("MASTERY" & Index, "EnableBerserkWhileSailing")))
-            .AddMagicLifeLeechPerc = Val(Leer.GetValue("MASTERY" & Index, "AddMagicLifeLeechPerc"))
-            .AddMagicCastPower = Val(Leer.GetValue("MASTERY" & Index, "AddMagicCastPower"))
-			.AddInviMinDuration = GetGameTimerCycles(Val(Leer.GetValue("MASTERY" & index, "AddInviMinDuration")))
-            .AddInviMaxDuration = GetGameTimerCycles(Val(Leer.GetValue("MASTERY" & index, "AddInviMaxDuration")))
-            .AddStabChanceWhenInviPerc = Val(Leer.GetValue("MASTERY" & Index, "AddStabChanceWhenInviPerc"))
-            .AddBackstabDamageBonusPerc = Val(Leer.GetValue("MASTERY" & Index, "AddBackstabDamageBonusPerc"))
+            .EnableBerserkWhileSailing = CBool(Val(Leer.GetValue("MASTERY" & index, "EnableBerserkWhileSailing")))
+            .AddMagicLifeLeechPerc = Val(Leer.GetValue("MASTERY" & index, "AddMagicLifeLeechPerc"))
+            .AddMagicCastPower = Val(Leer.GetValue("MASTERY" & index, "AddMagicCastPower"))
+            .AddInviMinDuration = Val(Leer.GetValue("MASTERY" & index, "AddInviMinDuration"))
+            .AddInviMaxDuration = Val(Leer.GetValue("MASTERY" & index, "AddInviMaxDuration"))
+            .AddStabChanceWhenInviPerc = Val(Leer.GetValue("MASTERY" & index, "AddStabChanceWhenInviPerc"))
+            .AddBackstabDamageBonusPerc = Val(Leer.GetValue("MASTERY" & index, "AddBackstabDamageBonusPerc"))
             
             .AddMaxHealth = Val(Leer.GetValue("MASTERY" & Index, "AddMaxHealth"))
             .AddMaxMana = Val(Leer.GetValue("MASTERY" & Index, "AddMaxMana"))
@@ -3731,21 +3154,21 @@ Public Sub LoadMasteries()
             Dim TmpValues() As String
             
             ' BypassProhibitedClasses list calculation
-            .BypassProhibitedClassesQty = Val(Leer.GetValue("MASTERY" & Index, "BypassProhibitedClassesQty"))
+            .BypassProhibitedClassesQty = Val(Leer.GetValue("MASTERY" & index, "BypassProhibitedClassesQty"))
             If .BypassProhibitedClassesQty > 0 Then
                 ReDim Preserve .BypassProhibitedClassesObjs(1 To .BypassProhibitedClassesQty)
                 For X = 1 To .BypassProhibitedClassesQty
-                    .BypassProhibitedClassesObjs(X) = Val(Leer.GetValue("MASTERY" & Index, "BypassProhibitedClassesObj" & X))
+                    .BypassProhibitedClassesObjs(X) = Val(Leer.GetValue("MASTERY" & index, "BypassProhibitedClassesObj" & X))
                 Next X
             End If
             
             ' Mana Cost Reduction for spells
-            .SpellManaCostReductionQty = Val(Leer.GetValue("MASTERY" & Index, "SpellManaCostReductionQty"))
+            .SpellManaCostReductionQty = Val(Leer.GetValue("MASTERY" & index, "SpellManaCostReductionQty"))
             If .SpellManaCostReductionQty > 0 Then
                 ReDim Preserve .SpellManaCostReduction(1 To .SpellManaCostReductionQty)
                 For X = 1 To .SpellManaCostReductionQty
                     ' Format of this property value is SpellNumber-PercentOfManaReduction
-                    TmpValues = Split(Leer.GetValue("MASTERY" & Index, "SpellManaCostReduction" & X), "-")
+                    TmpValues = Split(Leer.GetValue("MASTERY" & index, "SpellManaCostReduction" & X), "-")
                     
                     .SpellManaCostReduction(X).Spell = CInt(TmpValues(0))
                     .SpellManaCostReduction(X).ValuePercent = CInt(TmpValues(1))
@@ -3753,12 +3176,12 @@ Public Sub LoadMasteries()
             End If
             
             ' MagicBonusForSpell list calculation
-            .MagicBonusForSpellQty = Val(Leer.GetValue("MASTERY" & Index, "MagicBonusForSpellQty"))
+            .MagicBonusForSpellQty = Val(Leer.GetValue("MASTERY" & index, "MagicBonusForSpellQty"))
             If .MagicBonusForSpellQty > 0 Then
                 ReDim Preserve .MagicBonusForSpell(1 To .MagicBonusForSpellQty)
                 For X = 1 To .MagicBonusForSpellQty
                     ' Format of this property value is SpellNumber-PercentOfManaReduction
-                    TmpValues = Split(Leer.GetValue("MASTERY" & Index, "MagicBonusForSpell" & X), "-")
+                    TmpValues = Split(Leer.GetValue("MASTERY" & index, "MagicBonusForSpell" & X), "-")
                     
                     .MagicBonusForSpell(X).Spell = CInt(TmpValues(0))
                     .MagicBonusForSpell(X).ValuePercent = CInt(TmpValues(1))
@@ -3766,11 +3189,11 @@ Public Sub LoadMasteries()
             End If
             
             ' ImmunityToSpell list calculation
-            .ImmunityToSpellQty = Val(Leer.GetValue("MASTERY" & Index, "ImmunityToSpellQty"))
+            .ImmunityToSpellQty = Val(Leer.GetValue("MASTERY" & index, "ImmunityToSpellQty"))
             If .ImmunityToSpellQty > 0 Then
                 ReDim Preserve .ImmunityToSpell(1 To .ImmunityToSpellQty)
                 For X = 1 To .ImmunityToSpellQty
-                    .ImmunityToSpell(X) = CInt(Leer.GetValue("MASTERY" & Index, "ImmunityToSpell" & X))
+                    .ImmunityToSpell(X) = CInt(Leer.GetValue("MASTERY" & index, "ImmunityToSpell" & X))
                 Next X
             End If
              
@@ -3779,14 +3202,14 @@ Public Sub LoadMasteries()
         End With
 
         frmCargando.cargar.value = frmCargando.cargar.value + 1
-    Next Index
+    Next index
     
     
     Set Leer = Nothing
 
     Exit Sub
 
-Errhandler:
-    MsgBox "Error cargando maestria " & Index & ": " & Err.Number & ": " & Err.Description
+ErrHandler:
+    MsgBox "Error cargando maestria " & index & ": " & Err.Number & ": " & Err.Description
 End Sub
 

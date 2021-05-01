@@ -137,7 +137,7 @@ On Error GoTo ErrHandler
     With Npclist(NpcIndex)
     
         If .flags.isAffectedByDOT Then
-            Call SendDamageOverTimeRemoveMessage(eTypeTarget.isNpc, NpcIndex, Npclist(NpcIndex).InstanceId)
+            Call SendDamageOverTimeRemoveMessage(eTypeTarget.IsNPC, NpcIndex, Npclist(NpcIndex).InstanceId)
         End If
         
         If .flags.Invocador > 0 Then
@@ -460,13 +460,13 @@ Private Sub ResetNpcCriatures(ByVal NpcIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim j As Long
+    Dim J As Long
     
     With Npclist(NpcIndex)
-        For j = 1 To .NroCriaturas
-            .Criaturas(j).NpcIndex = 0
-            .Criaturas(j).NpcName = vbNullString
-        Next j
+        For J = 1 To .NroCriaturas
+            .Criaturas(J).NpcIndex = 0
+            .Criaturas(J).NpcName = vbNullString
+        Next J
         
         .NroCriaturas = 0
     End With
@@ -486,12 +486,12 @@ Sub ResetExpresiones(ByVal NpcIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim j As Long
+    Dim J As Long
     
     With Npclist(NpcIndex)
-        For j = 1 To .NroExpresiones
-            .Expresiones(j) = vbNullString
-        Next j
+        For J = 1 To .NroExpresiones
+            .Expresiones(J) = vbNullString
+        Next J
         
         .NroExpresiones = 0
     End With
@@ -571,10 +571,10 @@ On Error GoTo ErrHandler
         
         .ClanIndex = 0
         
-        Dim j As Long
-        For j = 1 To .NroSpells
-            .Spells(j) = 0
-        Next j
+        Dim J As Long
+        For J = 1 To .NroSpells
+            .Spells(J) = 0
+        Next J
     End With
     
     Call ResetNpcCharInfo(NpcIndex)
@@ -910,7 +910,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CrearNPC de MODULO_NPCs.bas")
 End Function
 
-Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
+Public Sub MakeNPCChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal NpcIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 17/09/2014
@@ -947,7 +947,7 @@ On Error GoTo ErrHandler
                                       .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), NpcData(Npclist(NpcIndex).Numero).flags.TierraInvalida = 1, Npclist(NpcIndex).Numero, .OverHeadIcon)
         End With
     Else
-        Call AgregarNpc(NpcIndex)
+        Call ModAreas.CreateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos)
     End If
   
     Npclist(NpcIndex).InstanceId = GetTickCount()
@@ -1001,11 +1001,11 @@ If Npclist(NpcIndex).Char.CharIndex = LastChar Then
     Loop
 End If
 
+'Actualizamos el area
+Call ModAreas.DeleteEntity(NpcIndex, ENTITY_TYPE_NPC)
+      
 'Quitamos del mapa
 MapData(Npclist(NpcIndex).Pos.Map, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y).NpcIndex = 0
-
-'Actualizamos los clientes
-Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterRemove(Npclist(NpcIndex).Char.CharIndex))
 
 'Update la lista npc
 Npclist(NpcIndex).Char.CharIndex = 0
@@ -1069,8 +1069,6 @@ On Error GoTo errh
                         
                     ' Si es un admin invisible, no se avisa a los demas clientes
                     If Not (.flags.AdminInvisible = 1) Then
-                        Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y))
-                    
                         'Los valores de visible o invisible están invertidos porque estos flags son del NpcIndex, por lo tanto si el npc entra, el casper sale y viceversa :P
                         If isZonaOscura Then
                             If Not isZonaOscuraNewPos Then
@@ -1084,22 +1082,22 @@ On Error GoTo errh
                     End If
                     
                     nHeading = InvertHeading(nHeading)
-                    
+
                     'Forzamos al usuario a moverse
                     Call WriteForceCharMove(UserIndex, nHeading)
                     
                     'Actualizamos las áreas de ser necesario
-                    Call ModAreas.CheckUpdateNeededUser(UserIndex, nHeading)
+                    Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos)
                 End With
             End If
-            
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterMove(.Char.CharIndex, nPos.X, nPos.Y))
 
             'Update map and user pos
             MapData(.Pos.Map, .Pos.X, .Pos.Y).NpcIndex = 0
             .Pos = nPos
             .Char.heading = nHeading
             MapData(.Pos.Map, nPos.X, nPos.Y).NpcIndex = NpcIndex
+     
+            Call ModAreas.UpdateEntity(NpcIndex, ENTITY_TYPE_NPC, .Pos)
             
             If isZonaOscura Then
                 If Not isZonaOscuraNewPos Then
@@ -1114,9 +1112,7 @@ On Error GoTo errh
                     End If
                 End If
             End If
-            
-            Call CheckUpdateNeededNpc(NpcIndex, nHeading)
-            
+
             ' Step into trap?
             Call CheckTriggerActivation(0, NpcIndex, .Pos.Map, .Pos.X, .Pos.Y, False)
             

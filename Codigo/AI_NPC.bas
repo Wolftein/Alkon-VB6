@@ -55,10 +55,6 @@ Public Enum TipoAI
     BossDATentaculo = 34
 End Enum
 
-Public Const ELEMENTALFUEGO As Integer = 93
-Public Const ELEMENTALTIERRA As Integer = 94
-Public Const ELEMENTALAGUA As Integer = 92
-
 'Damos a los NPCs el mismo rango de visiï¿½n que un PJ
 Public Const RANGO_VISION_X As Byte = 8
 Public Const RANGO_VISION_Y As Byte = 6
@@ -182,10 +178,10 @@ On Error GoTo ErrHandler
         
         ReDim AtraerTarget(1 To 1) As Integer
         
-        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
-                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
+        Dim Query() As Collision.UUID
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+            UI = Query(I).Name
+
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                     UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                     
@@ -196,8 +192,8 @@ On Error GoTo ErrHandler
                         AtraerTarget(TargetsAtraidos) = UI
                         End If
                         
-                        If (RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
-                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) And TentaculoTarget = 0 Then
+                        If (RandomNumber(1, UBound(Query)) = 1 Or _
+                            I = UBound(Query)) And TentaculoTarget = 0 Then
                             
                             TentaculoTarget = UI
                         End If
@@ -208,8 +204,7 @@ On Error GoTo ErrHandler
                             End If
                         End If
                     End If
-                End If
-            End If
+
         Next I
 
         If RandomNumber(1, 100) <= ConstantesBosses.BossDACastAtraer Then
@@ -293,7 +288,6 @@ On Error GoTo ErrHandler
   
     Dim nPos As WorldPos
     Dim headingloop As Byte
-    Dim NewHeading As Byte
     Dim I As Long
     Dim UI As Integer
     Dim NPCI As Integer
@@ -305,32 +299,31 @@ On Error GoTo ErrHandler
     With Npclist(NpcIndex)
         
         If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
+        
+        Dim Query() As Collision.UUID
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+            UI = Query(I).Name
 
-        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                     UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                     
                     If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
-                        If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
-                            (I = ModAreas.ConnGroups(.Pos.Map).CountEntrys And DebuffTarget = 0) Then
+                        If RandomNumber(1, UBound(Query)) = 1 Or _
+                            (I = UBound(Query) And DebuffTarget = 0) Then
                                 
                             DebuffTarget = UI
                         End If
-                        If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
-                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) Then
+                        If RandomNumber(1, UBound(Query)) = 1 Or _
+                            I = UBound(Query) Then
                                 
                             If UserList(UI).flags.Paralizado > 0 Or UserList(UI).flags.Inmovilizado > 0 Or _
-                                ((I = ModAreas.ConnGroups(.Pos.Map).CountEntrys Or _
-                                RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1) And SpellTarget = 0) Then
+                                ((I = UBound(Query) Or _
+                                RandomNumber(1, UBound(Query)) = 1) And SpellTarget = 0) Then
                                 SpellTarget = UI
                             End If
                         End If
                     End If
-                End If
-            End If
+
         Next I
         
         If .Stats.MinHp >= (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then
@@ -387,8 +380,7 @@ Private Sub BossDIMovement(ByVal NpcIndex As Integer)
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Dim tHeading As Byte
-    Dim UserIndex As Integer
+    Dim UserIndex As Long
     Dim I As Long
     Dim UserProtected As Boolean
     Dim ClosestUser As Integer
@@ -396,11 +388,11 @@ On Error GoTo ErrHandler
     Dim ClosestDistance As Byte
     
     With Npclist(NpcIndex)
+        
+        Dim Query() As Collision.UUID
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+            UserIndex = Query(I).Name
 
-        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-            If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
                     UserProtected = UserProtected Or UserList(UserIndex).flags.HelpMode
                     
@@ -412,8 +404,7 @@ On Error GoTo ErrHandler
                             ClosestUser = UserIndex
                         End If
                     End If
-                End If
-            End If
+
         Next I
         
         If ClosestUser Then
@@ -495,10 +486,11 @@ On Error GoTo ErrHandler
         End If
         
         If RandomNumber(1, 100) <= ConstantesBosses.BossDVCastPetrificar Then
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-                If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
-                    If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
+            
+            Dim Query() As Collision.UUID
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UI = Query(I).Name
+
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                         UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                         
@@ -511,8 +503,7 @@ On Error GoTo ErrHandler
                                 Call NpcLanzaSpellSobreUser(NpcIndex, UI, ConstantesBosses.BossDVSpellPetrificar, , True)
                             End If
                         End If
-                    End If
-                End If
+
             Next I
         End If
         
@@ -571,7 +562,6 @@ Private Sub BossDVMovement(ByVal NpcIndex As Integer)
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim I As Long
     Dim UserProtected As Boolean
@@ -592,10 +582,11 @@ On Error GoTo ErrHandler
         End If
         
         If .Target = 0 Then 'Si no tengo target busco uno
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-                If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
-                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
+            
+            Dim Query() As Collision.UUID
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UserIndex = Query(I).Name
+
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
                         UserProtected = UserProtected Or UserList(UserIndex).flags.HelpMode
                         
@@ -604,14 +595,13 @@ On Error GoTo ErrHandler
                             If Distancia(.Pos, UserList(UserIndex).Pos) <= ConstantesBosses.BossDVDistance Then
                                 .Target = UserIndex
                                 Exit For
-                            ElseIf RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
-                                (I = ModAreas.ConnGroups(.Pos.Map).CountEntrys And .Target = 0) Then
+                            ElseIf RandomNumber(1, UBound(Query)) = 1 Or _
+                                (I = UBound(Query) And .Target = 0) Then
                                 
                                 .Target = UserIndex
                             End If
                         End If
-                    End If
-                End If
+
             Next I
         End If
         
@@ -666,10 +656,10 @@ On Error GoTo ErrHandler
         If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
         
         'Esto es multifuncion, encuentra el usuario mas lejano y seleccion el target para putrefaccion.
-        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+        Dim Query() As Collision.UUID
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+            UI = Query(I).Name
+
                     UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                     UserProtected = UserProtected Or UserList(UI).flags.HelpMode
                     
@@ -680,14 +670,13 @@ On Error GoTo ErrHandler
                             FurthestDistance = tmpDistance
                             FurthestUser = UI
                         End If
-                        If (RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1) Or _
-                            (I = ModAreas.ConnGroups(.Pos.Map).CountEntrys) Then
+                        If (RandomNumber(1, UBound(Query)) = 1) Or _
+                            (I = UBound(Query)) Then
                             
                             If PutreTarget = 0 Then PutreTarget = UI
                         End If
                     End If
-                End If
-            End If
+
         Next I
         
         If PutreTarget Then
@@ -757,7 +746,6 @@ Private Sub BossDMMovement(ByVal NpcIndex As Integer)
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
-    Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim I As Long
     Dim UserProtected As Boolean
@@ -766,11 +754,10 @@ On Error GoTo ErrHandler
     Dim ClosestDistance As Byte
     
     With Npclist(NpcIndex)
+        Dim Query() As Collision.UUID
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+            UserIndex = Query(I).Name
 
-        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-            If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                     UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
                     UserProtected = UserProtected Or UserList(UserIndex).flags.HelpMode
                     
@@ -782,8 +769,7 @@ On Error GoTo ErrHandler
                             ClosestUser = UserIndex
                         End If
                     End If
-                End If
-            End If
+
         Next I
         
         If ClosestUser Then
@@ -1497,12 +1483,13 @@ On Error GoTo ErrHandler
                     SignoNS = 0
             End Select
             
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+            Dim Query() As Collision.UUID
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UserIndex = Query(I).Name
                 
                 'Is it in it's range of vision??
-                If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X And Sgn(UserList(UserIndex).Pos.X - .Pos.X) = SignoEO Then
-                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y And Sgn(UserList(UserIndex).Pos.Y - .Pos.Y) = SignoNS Then
+                If Sgn(UserList(UserIndex).Pos.X - .Pos.X) = SignoEO Then
+                    If Sgn(UserList(UserIndex).Pos.Y - .Pos.Y) = SignoNS Then
                         
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
                         UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.HelpMode
@@ -1568,13 +1555,9 @@ On Error GoTo ErrHandler
             End If
             
             ' No le pertenece a nadie o el dueño no esta en el rango de vision, sigue a cualquiera
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-                
-                'Is it in it's range of vision??
-                If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UserIndex = Query(I).Name
+
                         With UserList(UserIndex)
                             
                             UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And .flags.NoPuedeSerAtacado
@@ -1596,9 +1579,7 @@ On Error GoTo ErrHandler
                             End If
                             
                         End With
-                        
-                    End If
-                End If
+
             Next I
             
             'Si llega aca es que no habia ningun usuario cercano vivo.
@@ -1693,13 +1674,14 @@ On Error GoTo ErrHandler
                     SignoEO = -1
                     SignoNS = 0
             End Select
-
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-
+            
+            Dim Query() As Collision.UUID
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UI = Query(I).Name
+                
                 'Is it in it's range of vision??
-                If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X And Sgn(UserList(UI).Pos.X - .Pos.X) = SignoEO Then
-                    If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y And Sgn(UserList(UI).Pos.Y - .Pos.Y) = SignoNS Then
+                If Sgn(UserList(UI).Pos.X - .Pos.X) = SignoEO Then
+                    If Sgn(UserList(UI).Pos.Y - .Pos.Y) = SignoNS Then
 
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                         UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
@@ -1736,13 +1718,9 @@ On Error GoTo ErrHandler
                 Exit Sub
             End If
             
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-                
-                'Is it in it's range of vision??
-                If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                    If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UI = Query(I).Name
+
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                         UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                         
@@ -1780,10 +1758,7 @@ On Error GoTo ErrHandler
                                  End If
                             End If
                         End If
-                        
-                    End If
-                End If
-                
+
             Next I
         End If
     End With
@@ -1867,13 +1842,11 @@ On Error GoTo ErrHandler
             Call MoveNPCChar(NpcIndex, tHeading)
             Exit Sub
         End If
-        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-                
-            'Is it in it's range of vision??
-            If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                    
+            
+        Dim Query() As Collision.UUID
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+            UserIndex = Query(I).Name
+
                     If Not criminal(UserIndex) Then
                     
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
@@ -1896,10 +1869,7 @@ On Error GoTo ErrHandler
                             Exit Sub
                         End If
                     End If
-                    
-               End If
-            End If
-            
+
         Next I
     End With
     
@@ -1946,13 +1916,14 @@ On Error GoTo ErrHandler
                     SignoEO = -1
                     SignoNS = 0
             End Select
-            
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
+            Dim Query() As Collision.UUID
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UserIndex = Query(I).Name
+                    
                 'Is it in it's range of vision??
-                If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X And Sgn(UserList(UserIndex).Pos.X - .Pos.X) = SignoEO Then
-                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y And Sgn(UserList(UserIndex).Pos.Y - .Pos.Y) = SignoNS Then
+                If Sgn(UserList(UserIndex).Pos.X - .Pos.X) = SignoEO Then
+                    If Sgn(UserList(UserIndex).Pos.Y - .Pos.Y) = SignoNS Then
                         
                         If criminal(UserIndex) Then
                             With UserList(UserIndex)
@@ -1980,13 +1951,10 @@ On Error GoTo ErrHandler
                 Call MoveNPCChar(NpcIndex, tHeading)
                 Exit Sub
             End If
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
-                'Is it in it's range of vision??
-                If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+                UserIndex = Query(I).Name
+
                         If criminal(UserIndex) Then
                             
                             UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
@@ -2009,10 +1977,7 @@ On Error GoTo ErrHandler
                                 Exit Sub
                            End If
                         End If
-                        
-                   End If
-                End If
-                
+
             Next I
         End If
     End With
@@ -2086,9 +2051,6 @@ On Error GoTo ErrHandler
     Dim Y As Long
     Dim NI As Integer
     Dim bNoEsta As Boolean
-    
-    Dim SignoNS As Integer
-    Dim SignoEO As Integer
 
     With Npclist(NpcIndex)
         If .flags.Inmovilizado = 0 Then
@@ -2140,7 +2102,6 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
 On Error GoTo ErrHandler
   
 
-    Dim tHeading As Byte
     Dim X As Long
     Dim Y As Long
     Dim NI As Integer
@@ -2253,13 +2214,11 @@ On Error GoTo ErrHandler
     If Not Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Exit Sub
     
     With Npclist(NpcIndex)
-        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-            
-            'Is it in it's range of vision??
-            If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                    
+               
+        Dim Query() As Collision.UUID
+        For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
+            UserIndex = Query(I).Name
+
                     With UserList(UserIndex)
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And .flags.NoPuedeSerAtacado
                         
@@ -2276,9 +2235,7 @@ On Error GoTo ErrHandler
                             End If
                         End If
                     End With
-               End If
-            End If
-            
+
         Next I
     End With
 
@@ -2435,119 +2392,6 @@ On Error GoTo ErrorHandler
             
             Case TipoAI.BossDI
                 Call BossDIMovement(NpcIndex)
-        End Select
-    End With
-Exit Sub
-
-ErrorHandler:
-    With Npclist(NpcIndex)
-        Call LogError("Error en NPCAI. Error: " & Err.Number & " - " & Err.Description & ". " & _
-        "Npc: " & .Name & ", Index: " & NpcIndex & ", MaestroUser: " & .MaestroUser & _
-        ", MaestroNpc: " & .MaestroNpc & ", Mapa: " & .Pos.Map & " x:" & .Pos.X & " y:" & _
-        .Pos.Y & " Mov:" & .Movement & " TargU:" & _
-        .Target & " TargN:" & .TargetNPC)
-    End With
-    
-    Dim MiNPC As npc
-    MiNPC = Npclist(NpcIndex)
-    Call QuitarNPC(NpcIndex)
-    Call ReSpawnNpc(MiNPC)
-End Sub
-
-Sub NPCAI(ByVal NpcIndex As Integer)
-'**************************************************************
-'Author: Unknown
-'Last Modify by: ZaMa
-'Last Modify Date: 15/11/2009
-'08/16/2008: MarKoxX - Now pets that do melï¿½ attacks have to be near the enemy to attack.
-'15/11/2009: ZaMa - Implementacion de npc objetos ai.
-'**************************************************************
-On Error GoTo ErrorHandler
-    With Npclist(NpcIndex)
-        '<<<<<<<<<<< Ataques >>>>>>>>>>>>>>>>
-        If .MaestroUser = 0 Then
-            'Busca a alguien para atacar
-            'ï¿½Es un guardia?
-            If .NPCtype = eNPCType.GuardiaReal Then
-                Call GuardiasAI(NpcIndex, False)
-            ElseIf .NPCtype = eNPCType.GuardiasCaos Then
-                Call GuardiasAI(NpcIndex, True)
-            ElseIf .Hostile And .Stats.Alineacion <> 0 Then
-                Call HostilMalvadoAI(NpcIndex)
-            ElseIf .Hostile And .Stats.Alineacion = 0 Then
-                Call HostilBuenoAI(NpcIndex)
-            End If
-        Else
-            'Evitamos que ataque a su amo, a menos
-            'que el amo lo ataque.
-            'Call HostilBuenoAI(NpcIndex)
-        End If
-        
-        '<<<<<<<<<<<Movimiento>>>>>>>>>>>>>>>>
-        Select Case .Movement
-            Case TipoAI.MueveAlAzar
-                If .flags.Inmovilizado = 1 Then Exit Sub
-                If .NPCtype = eNPCType.GuardiaReal Then
-                    If RandomNumber(1, 12) = 3 Then
-                        Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
-                    End If
-                    
-                    Call PersigueCriminal(NpcIndex)
-                    
-                ElseIf .NPCtype = eNPCType.GuardiasCaos Then
-                    If RandomNumber(1, 12) = 3 Then
-                        Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
-                    End If
-                    
-                    Call PersigueCiudadano(NpcIndex)
-                    
-                Else
-                    If RandomNumber(1, 12) = 3 Then
-                        Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
-                    End If
-                End If
-            
-            'Va hacia el usuario cercano
-            Case TipoAI.NpcMaloAtacaUsersBuenos
-                Call IrUsuarioCercano(NpcIndex)
-            
-            'Va hacia el usuario que lo ataco(FOLLOW)
-            Case TipoAI.NPCDEFENSA
-                Call SeguirAgresor(NpcIndex)
-            
-            'Persigue criminales
-            Case TipoAI.GuardiasAtacanCriminales
-                Call PersigueCriminal(NpcIndex)
-            
-            Case TipoAI.SigueAmo
-                If .flags.Inmovilizado = 1 Then Exit Sub
-                Call SeguirAmo(NpcIndex)
-                If RandomNumber(1, 12) = 3 Then
-                    Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
-                End If
-            
-            Case TipoAI.NpcAtacaNpc
-                Call AiNpcAtacaNpc(NpcIndex)
-                
-            Case TipoAI.NpcObjeto
-                Call AiNpcObjeto(NpcIndex)
-                
-            Case TipoAI.NpcPathfinding
-                If .flags.Inmovilizado = 1 Then Exit Sub
-                If ReCalculatePath(NpcIndex) Then
-                    Call PathFindingAI(NpcIndex)
-                    'Existe el camino?
-                    If .PFINFO.NoPath Then 'Si no existe nos movemos al azar
-                        'Move randomly
-                        Call MoveNPCChar(NpcIndex, RandomNumber(eHeading.NORTH, eHeading.WEST))
-                    End If
-                Else
-                    If Not PathEnd(NpcIndex) Then
-                        Call FollowPath(NpcIndex)
-                    Else
-                        .PFINFO.PathLenght = 0
-                    End If
-                End If
         End Select
     End With
 Exit Sub

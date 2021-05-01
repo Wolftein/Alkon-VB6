@@ -170,29 +170,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Push de ModCola.cls")
 End Sub
 
-Public Function Pop() As String
-On Error GoTo ErrHandler
-  
-On Error Resume Next
-'Quita elemento de la cola
-If Cola.Count > 0 Then
-    Pop = Cola(FRENTE)
-    Call Cola.Remove(FRENTE)
-Else
-    Pop = 0
-End If
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Pop de ModCola.cls")
-End Function
-
 Public Function PopByVal() As String
 On Error GoTo ErrHandler
   
 On Error Resume Next
-'Call LogTarea("PopByVal SOS")
 
 'Quita elemento de la cola
 If Cola.Count > 0 Then
@@ -264,19 +245,6 @@ Next I
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Quitar de ModCola.cls")
 End Sub
-
-Public Sub QuitarIndex(ByVal index As Integer)
-On Error GoTo ErrHandler
-  
-On Error Resume Next
-If IndexValido(index) Then Call Cola.Remove(index)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarIndex de ModCola.cls")
-End Sub
-
 
 Private Sub Class_Terminate()
 'Destruimos el objeto Cola

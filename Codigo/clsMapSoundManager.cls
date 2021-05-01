@@ -51,8 +51,6 @@ Private p_Mapas() As p_tSoundMapInfo
 Public Enum e_SoundIndex
     MUERTE_HOMBRE = 11
     MUERTE_MUJER = 74
-    FLECHA_IMPACTO = 65
-    CONVERSION_BARCO = 55
     MORFAR_MANZANA = 82
     SOUND_COMIDA = 7
     MUERTE_MUJER_AGUA = 211
@@ -69,14 +67,14 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsMapSoundManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsMapSoundManager.cls")
 End Sub
 
 Public Sub LoadSoundMapInfo()
 On Error GoTo ErrHandler
   
-    Dim i As Integer
-    Dim j As Integer
+    Dim I As Integer
+    Dim J As Integer
     Dim Temps As String
     Dim MAPFILE As String
     
@@ -85,36 +83,36 @@ On Error GoTo ErrHandler
     'Usage of Val() prevents errors when dats are corrputed or incomplete. All invalid values are assumed to be zero.
     
 'TODO : Log the error in the dat for correction.
-    For i = 1 To UBound(p_Mapas)
-        Temps = GetVar(MAPFILE & i & ".dat", "SONIDOS", "Cantidad")
+    For I = 1 To UBound(p_Mapas)
+        Temps = GetVar(MAPFILE & I & ".dat", "SONIDOS", "Cantidad")
         
         If IsNumeric(Temps) Then
-            p_Mapas(i).Cantidad = val(Temps)
+            p_Mapas(I).Cantidad = Val(Temps)
             
-            ReDim p_Mapas(i).flags(1 To p_Mapas(i).Cantidad) As Long
-            ReDim p_Mapas(i).Probabilidad(1 To p_Mapas(i).Cantidad) As Single
-            ReDim p_Mapas(i).SoundIndex(1 To p_Mapas(i).Cantidad) As Integer
+            ReDim p_Mapas(I).flags(1 To p_Mapas(I).Cantidad) As Long
+            ReDim p_Mapas(I).Probabilidad(1 To p_Mapas(I).Cantidad) As Single
+            ReDim p_Mapas(I).SoundIndex(1 To p_Mapas(I).Cantidad) As Integer
             
-            For j = 1 To p_Mapas(i).Cantidad
-                p_Mapas(i).flags(j) = val(GetVar(MAPFILE & i & ".dat", "SONIDO" & j, "Flags"))
-                p_Mapas(i).Probabilidad(j) = val(GetVar(MAPFILE & i & ".dat", "SONIDO" & j, "Probabilidad"))
-                p_Mapas(i).SoundIndex(j) = val(GetVar(MAPFILE & i & ".dat", "SONIDO" & j, "Sonido"))
-            Next j
+            For J = 1 To p_Mapas(I).Cantidad
+                p_Mapas(I).flags(J) = Val(GetVar(MAPFILE & I & ".dat", "SONIDO" & J, "Flags"))
+                p_Mapas(I).Probabilidad(J) = Val(GetVar(MAPFILE & I & ".dat", "SONIDO" & J, "Probabilidad"))
+                p_Mapas(I).SoundIndex(J) = Val(GetVar(MAPFILE & I & ".dat", "SONIDO" & J, "Sonido"))
+            Next J
         Else
-            p_Mapas(i).Cantidad = 0
+            p_Mapas(I).Cantidad = 0
         End If
-    Next i
+    Next I
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadSoundMapInfo de clsMapSoundManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadSoundMapInfo de clsMapSoundManager.cls")
 End Sub
 
 Public Sub ReproducirSonidosDeMapas()
 On Error GoTo ErrHandler
   
-    Dim i As Long
+    Dim I As Long
     Dim SonidoMapa As Byte
     Dim posX As Byte
     Dim posY As Byte
@@ -123,28 +121,28 @@ On Error GoTo ErrHandler
     posX = RandomNumber(XMinMapSize, XMaxMapSize)
     posY = RandomNumber(YMinMapSize, YMaxMapSize)
     
-    For i = 1 To UBound(p_Mapas)
-        If p_Mapas(i).Cantidad > 0 Then
-            SonidoMapa = RandomNumber(1, p_Mapas(i).Cantidad)
-            If RandomNumber(1, 100) <= p_Mapas(i).Probabilidad(SonidoMapa) Then
+    For I = 1 To UBound(p_Mapas)
+        If p_Mapas(I).Cantidad > 0 Then
+            SonidoMapa = RandomNumber(1, p_Mapas(I).Cantidad)
+            If RandomNumber(1, 100) <= p_Mapas(I).Probabilidad(SonidoMapa) Then
                 'tocarlo
                 If Lloviendo Then
-                    If p_Mapas(i).flags(SonidoMapa) Xor p_eSoundFlags.Lluvia Then
-                        Call SendData(SendTarget.toMap, i, PrepareMessagePlayWave(p_Mapas(i).SoundIndex(SonidoMapa), posX, posY))
+                    If p_Mapas(I).flags(SonidoMapa) Xor p_eSoundFlags.Lluvia Then
+                        Call SendData(SendTarget.toMap, I, PrepareMessagePlayWave(p_Mapas(I).SoundIndex(SonidoMapa), posX, posY))
                     End If
                 Else
-                    If p_Mapas(i).flags(SonidoMapa) Xor p_eSoundFlags.ninguna Then
-                        Call SendData(SendTarget.toMap, i, PrepareMessagePlayWave(p_Mapas(i).SoundIndex(SonidoMapa), posX, posY))
+                    If p_Mapas(I).flags(SonidoMapa) Xor p_eSoundFlags.ninguna Then
+                        Call SendData(SendTarget.toMap, I, PrepareMessagePlayWave(p_Mapas(I).SoundIndex(SonidoMapa), posX, posY))
                     End If
                 End If
             End If
         End If
-    Next i
+    Next I
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReproducirSonidosDeMapas de clsMapSoundManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReproducirSonidosDeMapas de clsMapSoundManager.cls")
 End Sub
 
 Public Sub ReproducirSonido(ByVal Destino As SendTarget, ByVal index As Integer, ByVal SoundIndex As Integer)
@@ -155,5 +153,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReproducirSonido de clsMapSoundManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReproducirSonido de clsMapSoundManager.cls")
 End Sub

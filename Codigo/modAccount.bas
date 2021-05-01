@@ -16,8 +16,6 @@ Option Explicit
 
 ' Creado por Zama (Basado en código de maTih.-)
 
-Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
-
 Public Enum eAccountStatus
     ActivationPending = 0
     Activated = 1

@@ -44,26 +44,6 @@ End Enum
 'Si el tiempo de inactividad esta desactivado.
 Public IdleOff As Boolean
 
-' Light Transitions
-Public Type RGBColor
-    Red As Integer
-    Green As Integer
-    Blue As Integer
-End Type
-
-Public Type tLightTransition
-    TransitionRGB As RGBColor
-    StartHour As Byte
-    duration As Long
-    transitionStarted As Boolean
-End Type
-
-Public LightTransitionsCount As Integer
-Public LightTransitions() As tLightTransition
-Public PreviousLightTransition As tLightTransition
-Public CurrentLightTransition As tLightTransition
-Public DefaultLight As tLightTransition
-
 #If EnableSecurity Then
 Public aDos As clsAntiDoS
 #End If
@@ -71,14 +51,7 @@ Public aDos As clsAntiDoS
 Public aClon As clsAntiMassClon
 Public TrashCollector As Collection
 
-
-Public Const MAXSPAWNATTEMPS = 60
 Public Const INFINITE_LOOPS As Integer = -1
-Public Const FxSangre = 14
-
-''
-' The maximum number of private messages.
-Public Const MAX_PRIVATE_MESSAGES As Byte = 5
 
 ''
 ' The color of chats over head of dead characters.
@@ -95,43 +68,9 @@ Public Enum PunishmentStaticIds
     PermanentBan = 2
 End Enum
 
-
 ''
 ' Coordinates for normal sounds (not 3D, like rain)
 Public Const NO_3D_SOUND As Byte = 0
-
-Public Const iFragataFantasmal = 87
-Public Const iFragataReal = 190
-Public Const iFragataCaos = 189
-Public Const iBarca = 84
-Public Const iGalera = 85
-Public Const iGaleon = 86
-
-' Embarcaciones ciudas
-Public Const iBarcaCiuda = 395
-Public Const iBarcaCiudaAtacable = 552
-Public Const iGaleraCiuda = 397
-Public Const iGaleraCiudaAtacable = 560
-Public Const iGaleonCiuda = 399
-Public Const iGaleonCiudaAtacable = 556
-
-' Embarcaciones reales
-Public Const iBarcaReal = 550
-Public Const iBarcaRealAtacable = 553
-Public Const iGaleraReal = 558
-Public Const iGaleraRealAtacable = 561
-Public Const iGaleonReal = 554
-Public Const iGaleonRealAtacable = 557
-
-' Embarcaciones pk
-Public Const iBarcaPk = 396
-Public Const iGaleraPk = 398
-Public Const iGaleonPk = 400
-
-' Embarcaciones caos
-Public Const iBarcaCaos = 551
-Public Const iGaleraCaos = 559
-Public Const iGaleonCaos = 555
 
 Public Enum eMenues
     ieComerciante = 1
@@ -253,21 +192,10 @@ Enum eGenero
     Mujer
 End Enum
 
-Public Enum eClanType
-    ct_RoyalArmy
-    ct_Evil
-    ct_Neutral
-    ct_GM
-    ct_Legal
-    ct_Criminal
-End Enum
-
 Public Enum eMoveType
     Inventory = 1
-    Bank
+    bank
 End Enum
-
-Public Const LimiteNewbie As Byte = 12
 
 Public Type tCabecera 'Cabecera de los con
     desc As String * 255
@@ -277,49 +205,7 @@ End Type
 
 Public MiCabecera As tCabecera
 
-'Barrin 3/10/03
-'Cambiado a 2 segundos el 30/11/07
-Public Const TIEMPO_INICIOMEDITAR As Integer = 2000
-
-Public Const NingunEscudo As Integer = 2
-Public Const NingunCasco As Integer = 2
-Public Const NingunArma As Integer = 2
-
-Public Const EspadaMataDragonesIndex As Integer = 402
-
-
-
-
-
-
-
-
-
-
-
-Public Const APOCALIPSIS_SPELL_INDEX As Integer = 25
-Public Const DESCARGA_SPELL_INDEX As Integer = 23
-Public Const FIRE_ELEMENTAL_SPELL_INDEX As Integer = 26
-Public Const WATER_ELEMENTAL_SPELL_INDEX As Integer = 27
-Public Const EARTH_ELEMENTAL_SPELL_INDEX As Integer = 28
-
-Public Const SLOTS_POR_FILA As Byte = 5
-
-Public Const PROB_ACUCHILLAR As Byte = 20
-Public Const DA—O_ACUCHILLAR As Single = 0.2
-
 Public Const MaxMascotasEntrenador As Byte = 7
-
-Public Enum FXIDs
-    FxWarp = 1
-    FxMeditarChico = 4
-    FxMeditarMediano = 5
-    FxMeditarGrande = 6
-    FxMeditarXGrande = 16
-    FxMeditarXXGrande = 34
-End Enum
-
-Public Const TIEMPO_CARCEL_PIQUETE As Long = 10
 
 ''
 ' TRIGGERS
@@ -400,20 +286,6 @@ End Enum
 Public Const MAXUSERHECHIZOS As Byte = 35
 Public Const MAXUSERPASSIVES As Byte = 6
 
-' TODO: Y ESTO ? LO CONOCE GD ?
-Public Const EsfuerzoTalarGeneral As Byte = 4
-Public Const EsfuerzoTalarLeÒador As Byte = 2
-
-Public Const EsfuerzoPescarPescador As Byte = 1
-Public Const EsfuerzoPescarGeneral As Byte = 3
-
-Public Const EsfuerzoExcavarMinero As Byte = 2
-Public Const EsfuerzoExcavarGeneral As Byte = 5
-
-Public Const FX_TELEPORT_INDEX As Integer = 1
-
-Public Const PORCENTAJE_MATERIALES_UPGRADE As Single = 0.85
-
 ' La utilidad de esto es casi nula, sÛlo se revisa si fue a la cabeza...
 Public Enum PartesCuerpo
     bCabeza = 1
@@ -436,52 +308,12 @@ Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un pr
 Public Const TAG_USER_INVISIBLE As String = "[INVISIBLE]"
 Public Const TAG_CONSULT_MODE As String = "[CONSULTA]"
 
-Public Const MaxRep As Long = 6000000
 Public Const MaxOro As Long = 90000000
-Public Const MaxExp As Long = 999999999
-
-Public Const MAXUSERMATADOS As Long = 65000
-
-Public Const MaxAtributos As Byte = 40
-Public Const MinAtributos As Byte = 6
-
-Public Const LingoteHierro As Integer = 386
-Public Const LingotePlata As Integer = 387
-Public Const LingoteOro As Integer = 388
-Public Const LeÒa As Integer = 58
-Public Const LeÒaElfica As Integer = 1006
 
 Public Const MAXNPCS As Integer = 10000
 Public Const MAXCHARS As Integer = 10000
 
-Public Const HACHA_LE—ADOR As Integer = 127
-Public Const HACHA_LE—A_ELFICA As Integer = 1005
-Public Const PIQUETE_MINERO As Integer = 187
-
-Public Const HACHA_LE—ADOR_NEWBIE As Integer = 561
-Public Const PIQUETE_MINERO_NEWBIE As Integer = 562
-Public Const CA—A_PESCA_NEWBIE As Integer = 563
-Public Const SERRUCHO_CARPINTERO_NEWBIE As Integer = 564
-Public Const MARTILLO_HERRERO_NEWBIE As Integer = 565
-
-Public Const Daga As Integer = 15
-Public Const FOGATA_APAG As Integer = 136
-Public Const Fogata As Integer = 63
-Public Const FOGATA_ELFICA As Integer = 1144
-Public Const RAMITA_ELFICA As Integer = 1147
-Public Const ORO_MINA As Integer = 194
-Public Const PLATA_MINA As Integer = 193
-Public Const HIERRO_MINA As Integer = 192
-Public Const MARTILLO_HERRERO As Integer = 389
-Public Const SERRUCHO_CARPINTERO As Integer = 198
-Public Const ObjArboles As Integer = 4
 Public Const RED_PESCA As Integer = 543
-Public Const CA—A_PESCA As Integer = 138
-
-Public Const NUM_FLECHA As Integer = 480
-Public Const NUM_FLECHA_UNO As Integer = 551
-Public Const NUM_FLECHA_DOS As Integer = 552
-Public Const NUM_FLECHA_TRES As Integer = 553
 
 Public Enum eNPCType
     Comun = 0
@@ -544,30 +376,8 @@ Public Enum eHeading
     WEST = 4
 End Enum
 
-'%%%%%%%%%% CONSTANTES DE INDICES %%%%%%%%%%%%%%%
-Public Const vlASALTO As Integer = 100
-Public Const vlASESINO As Integer = 1000
-Public Const vlCAZADOR As Integer = 5
-Public Const vlNoble As Integer = 5
-Public Const vlLadron As Integer = 25
-Public Const vlProleta As Integer = 2
-
-'%%%%%%%%%% CONSTANTES DE INDICES %%%%%%%%%%%%%%%
-Public Const iCuerpoMuerto As Integer = 8
-Public Const iCabezaMuerto As Integer = 500
-
-
-Public Const iORO As Byte = 12
 Public Const Pescado As Byte = 139
 
-Public Enum PECES_POSIBLES
-    Pescado1 = 139
-    Pescado2 = 544
-    Pescado3 = 545
-    Pescado4 = 546
-End Enum
-
-Public Const NUM_PECES As Integer = 4
 Public ListaPeces() As Integer
 
 
@@ -607,55 +417,16 @@ Public Enum eAtributos
     Constitucion = 5
 End Enum
 
-Public Const AdicionalHPGuerrero As Byte = 2 'HP adicionales cuando sube de nivel
-Public Const AdicionalHPCazador As Byte = 1 'HP adicionales cuando sube de nivel
-
-Public Const AumentoSTDef As Byte = 15
-Public Const AumentoStBandido As Byte = AumentoSTDef + 3
-Public Const AumentoSTLadron As Byte = AumentoSTDef + 3
-Public Const AumentoSTMago As Byte = AumentoSTDef - 1
-Public Const AumentoSTTrabajador As Byte = AumentoSTDef + 25
-
 'TamaÒo del mapa
 Public Const XMaxMapSize As Byte = 100
 Public Const XMinMapSize As Byte = 1
 Public Const YMaxMapSize As Byte = 100
 Public Const YMinMapSize As Byte = 1
 
-'TamaÒo del tileset
-Public Const TileSizeX As Byte = 32
-Public Const TileSizeY As Byte = 32
-
 'TamaÒo en Tiles de la pantalla de visualizacion
 Public Const XWindow As Byte = 17
 Public Const YWindow As Byte = 13
 
-'Sonidos
-Public Const SND_SWING As Byte = 2
-Public Const SND_TALAR As Byte = 13
-Public Const SND_PESCAR As Byte = 14
-Public Const SND_MINERO As Byte = 15
-Public Const SND_WARP As Byte = 3
-Public Const SND_PUERTA As Byte = 5
-Public Const SND_NIVEL As Byte = 6
-
-Public Const SND_USERMUERTE As Byte = 11
-Public Const SND_IMPACTO As Byte = 10
-Public Const SND_IMPACTO2 As Byte = 12
-Public Const SND_LE—ADOR As Byte = 13
-Public Const SND_FOGATA As Byte = 14
-Public Const SND_AVE As Byte = 21
-Public Const SND_AVE2 As Byte = 22
-Public Const SND_AVE3 As Byte = 34
-Public Const SND_GRILLO As Byte = 28
-Public Const SND_GRILLO2 As Byte = 29
-Public Const SND_SACARARMA As Byte = 25
-Public Const SND_ESCUDO As Byte = 37
-Public Const MartilloHerrero As Byte = 41
-Public Const LABUROCARPINTERO As Byte = 42
-Public Const SND_BEBER As Byte = 46
-
-''
 ' Cantidad maxima de objetos por slot de inventario
 Public Const MAX_INVENTORY_OBJS As Integer = 10000
 
@@ -737,19 +508,6 @@ Public Const FONTTYPE_CONSEJOCAOS As String = "~255~60~00~1~0"
 Public Const FONTTYPE_CONSEJOVesA As String = "~0~200~255~1~0"
 Public Const FONTTYPE_CONSEJOCAOSVesA As String = "~255~50~0~1~0"
 Public Const FONTTYPE_CENTINELA As String = "~0~255~0~1~0"
-
-'Estadisticas
-Public Const STAT_MAXELV As Byte = 42
-Public Const STAT_MAXHP As Integer = 999
-Public Const STAT_MAXSTA As Integer = 999
-Public Const STAT_MAXMAN As Integer = 9999
-Public Const STAT_MAXHIT_UNDER36 As Byte = 99
-Public Const STAT_MAXHIT_OVER36 As Integer = 999
-Public Const STAT_MAXDEF As Byte = 99
-
-Public Const ELU_SKILL_INICIAL As Byte = 200
-Public Const EXP_ACIERTO_SKILL As Byte = 50
-Public Const EXP_FALLO_SKILL As Byte = 20
 
 ' **************************************************************
 ' **************************************************************
@@ -913,12 +671,6 @@ Public Type Inventario
     FactionArmourEqpObjIndex As Integer
     FactionArmourEqpSlot As Byte
     NroItems As Integer
-End Type
-
-Public Type tPartyData
-    PIndex As Integer
-    RemXP As Double 'La exp. en el server se cuenta con Doubles
-    TargetUser As Integer 'Para las invitaciones
 End Type
 
 Public Type Position
@@ -1292,12 +1044,6 @@ End Type
         Obtained As Long
     End Type
     
-    Private Type tRequirementInfo
-        index As Integer
-        Name As String
-        Stat As tQuestStat
-    End Type
-    
     Private Type tNPCRequirementInfo
         index As Integer
         cant As Integer
@@ -1551,10 +1297,6 @@ Public Enum eForumType
     ieREAL
     ieCAOS
 End Enum
-
-' Limite de posts
-Public Const MAX_STICKY_POST As Byte = 10
-Public Const MAX_GENERAL_POST As Byte = 35
 
 ' Estructura contenedora de mensajes
 'Public Type tForo
@@ -2127,8 +1869,6 @@ Public Type User
     PartySolicitud As Integer   'index a la party q solicito
     
     KeyCrypt As Integer
-    
-    AreasInfo As AreaInfo
 
     ' Quest
     QuestStats As tQuestStats
@@ -2275,8 +2015,6 @@ Public Type Char_Acc_Data
     bSailing         As Boolean
 End Type
 
-Public Const MAX_NPC_DROPS As Byte = 5
-
 Public Type npc
     Name As String
     Char As Char 'Define como se vera
@@ -2356,8 +2094,7 @@ Public Type npc
     
     ' New!! Needed for pathfindig
     PFINFO As NpcPathFindingInfo
-    AreasInfo As AreaInfo
-    
+
     'Hogar
     Ciudad As Byte
     
@@ -2452,14 +2189,14 @@ Type MapInfo
     BackUp As Byte
     
     MapResources As tMapExtractableResourceData    ' Holds all the information about resources in the map.
+    
+    Players As Network.Group
 End Type
 
 '********** V A R I A B L E S     P U B L I C A S ***********
 
-Public SERVERONLINE As Boolean
 Public ULTIMAVERSION As String
 Public OUTDATED_VERSION As String
-Public BackUp As Boolean ' TODO: Se usa esta variable ?
 
 Public ListaRazas(1 To NUMRAZAS) As String
 Public SkillsNames(1 To NUMSKILLS) As String
@@ -2504,7 +2241,6 @@ Public LastChar As Integer
 Public NumChars As Integer
 Public LastNPC As Integer
 Public NumNpcs As Integer
-Public NumFX As Integer
 Public NumMaps As Integer
 Public NumObjDatas As Integer
 Public NumNpcsDat As Integer
@@ -2741,7 +2477,6 @@ Public Enum eGMCommands
     SaveChars               '/GRABAR
     CleanSOS                '/BORRAR SOS
     ShowServerForm          '/SHOW INT
-    night                   '/NOCHE
     KickAllChars            '/ECHARTODOSPJS
     ReloadNPCs              '/RELOADNPCS
     ReloadServerIni         '/RELOADSINI
@@ -2778,63 +2513,17 @@ Public Enum eGMCommands
     RequestTournamentConfig
     AlterGuildName
     HigherAdminsMessage
-    GetPunishmentTypeList   ' Get the list of punishment type enabled in the server.
+    GetPunishmenttypelist   ' Get the list of punishment type enabled in the server.
     AdminChangeGuildAlign
     ChangeMapInfoNoInmo
     ChangeMapInfoMismoBando
     SpawnBoss
 End Enum
 
-Public Const GOHOME_PENALTY As Integer = 5
-Public Const GM_MAP As Integer = 49
-
-Public Const TELEP_OBJ_INDEX As Integer = 1012
-
-Public Const HUMANO_H_PRIMER_CABEZA As Integer = 1
-Public Const HUMANO_H_ULTIMA_CABEZA As Integer = 40 'En verdad es hasta la 51, pero como son muchas estas las dejamos no seleccionables
-
-Public Const ELFO_H_PRIMER_CABEZA As Integer = 101
-Public Const ELFO_H_ULTIMA_CABEZA As Integer = 122
-
-Public Const DROW_H_PRIMER_CABEZA As Integer = 201
-Public Const DROW_H_ULTIMA_CABEZA As Integer = 221
-
-Public Const ENANO_H_PRIMER_CABEZA As Integer = 301
-Public Const ENANO_H_ULTIMA_CABEZA As Integer = 319
-
-Public Const GNOMO_H_PRIMER_CABEZA As Integer = 401
-Public Const GNOMO_H_ULTIMA_CABEZA As Integer = 416
-'**************************************************
-Public Const HUMANO_M_PRIMER_CABEZA As Integer = 70
-Public Const HUMANO_M_ULTIMA_CABEZA As Integer = 89
-
-Public Const ELFO_M_PRIMER_CABEZA As Integer = 170
-Public Const ELFO_M_ULTIMA_CABEZA As Integer = 188
-
-Public Const DROW_M_PRIMER_CABEZA As Integer = 270
-Public Const DROW_M_ULTIMA_CABEZA As Integer = 288
-
-Public Const ENANO_M_PRIMER_CABEZA As Integer = 370
-Public Const ENANO_M_ULTIMA_CABEZA As Integer = 384
-
-Public Const GNOMO_M_PRIMER_CABEZA As Integer = 470
-Public Const GNOMO_M_ULTIMA_CABEZA As Integer = 484
-
-' Por ahora la dejo constante.. SI se quisiera extender la propiedad de paralziar, se podria hacer
-' una nueva variable en el dat.
-Public Const GUANTE_HURTO As Integer = 873
-
-Public Const HACHA_BARBARO As Integer = 159
-Public Const HACHA_2FILOS As Integer = 129
-Public Const MAZO_JUICIO As Integer = 990
-Public Const ESPADA_VIKINGA As Integer = 123
-Public Const ESPADA_PLATA As Integer = 403
 '''''''
 '' Pretorianos
 '''''''
 Public ClanPretoriano() As clsClanPretoriano
-
-Public Const MAX_DENOUNCES As Integer = 20
 
 'Mensajes de los NPCs enlistadores (Nobles):
 Public Const MENSAJE_REY_CAOS As String = "øEsperabas pasar desapercibido, intruso? Los servidores del Demonio no son bienvenidos, °Guardias, a Èl!"
@@ -2851,18 +2540,11 @@ Public Const MIN_AMOUNT_LOG As Integer = 1000
 Public Const MIN_VALUE_LOG As Long = 50000
 Public Const MIN_GOLD_AMOUNT_LOG As Long = 10000
 
-'Modificador de defensa para armaduras de segunda jerarquÌa.
-Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
-
 Public AnimHogar(1 To 4) As Integer
 Public AnimHogarNavegando(1 To 4) As Integer
 
 'Caracteres
-Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN            "
 Public Const CAR_ESPECIALES = "·‡‰‚¡¿ƒ¬ÈËÎÍ…»À ÌÏÔÓÕÃœŒÛÚˆÙ”“÷‘˙˘¸˚⁄Ÿ‹€Ò—.,:;()°!ø?-_"
-Public Const CAR_ESPECIALES_CLANES = ".;,'"
-Public Const CAR_COMUNES_CLANES = "    "
-
 
 ''
 ' Constante para indicar que estamos bovedeando
@@ -2895,8 +2577,6 @@ End Type
 
 ' Let's try to avoid the MySQL Timeout
 Public mysql_requery_time As Byte
-
-Public Const Assassin_NPC_Stab_Chance As Integer = 24
 
 'Passive skills Enum
 
@@ -3220,7 +2900,7 @@ Public ServerConfiguration As ServerConfigurationType
 
 Public Enum eTypeTarget
     isUser = 1
-    isNpc
+    IsNPC
 End Enum
 
 Public Type eTypeClassStartingItem
@@ -3342,7 +3022,7 @@ Public Type GuildType
     IdGuild As Long
     Name As String
     Description As String
-    Alignment As Integer
+    alignment As Integer
     CreationTime As Date
     Status As Integer
     IdLeader As Long
@@ -3359,7 +3039,7 @@ Public Type GuildType
     
     IsDirty As Boolean ' this field is used for save
 
-    Bank() As GuildBankType
+    bank() As GuildBankType
     Members() As GuildMemberType
     Roles() As GuildRoleType
     Upgrades() As GuildUpgradeType
