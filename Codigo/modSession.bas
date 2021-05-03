@@ -206,7 +206,7 @@ End Function
 Public Sub SetAccountDataToSession(ByVal SessionIndex As Integer, ByVal accountId As Integer, ByRef AccountName As String)
     
     With aActiveSessions(SessionIndex)
-        .nAccountID = AccountName
+        .nAccountID = AccountId
         .sAccountName = AccountName
     End With
     

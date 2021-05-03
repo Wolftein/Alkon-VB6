@@ -577,7 +577,7 @@ On Error GoTo ErrHandler
                 Coordinates.X = X
                 Coordinates.Y = Y
                 
-                Call ModAreas.CreateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Coordinates)
+                Call ModAreas.CreateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Coordinates, ObjData(.ObjInfo.ObjIndex).SizeWidth, ObjData(.ObjInfo.ObjIndex).SizeHeight)
             End If
         End With
     End If

@@ -2477,6 +2477,12 @@ On Error GoTo ErrHandler
                 
                 .OverHeadIcon = Val(Leer.GetValue("NPC" & NpcNumber, "OverHeadIcon"))
                 
+                .SizeWidth = CByte(Val(Leer.GetValue("NPC" & NpcNumber, "SizeWidth")))
+                .SizeHeight = CByte(Val(Leer.GetValue("NPC" & NpcNumber, "SizeHeight")))
+                
+                If .SizeWidth = 0 Then .SizeWidth = ModAreas.DEFAULT_ENTITY_WIDTH
+                If .SizeHeight = 0 Then .SizeHeight = ModAreas.DEFAULT_ENTITY_HEIGHT
+                
 
             End With
         End If

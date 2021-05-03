@@ -947,7 +947,7 @@ On Error GoTo ErrHandler
                                       .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), NpcData(Npclist(NpcIndex).Numero).flags.TierraInvalida = 1, Npclist(NpcIndex).Numero, .OverHeadIcon)
         End With
     Else
-        Call ModAreas.CreateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos)
+        Call ModAreas.CreateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos, Npclist(NpcIndex).SizeWidth, Npclist(NpcIndex).SizeWidth)
     End If
   
     Npclist(NpcIndex).InstanceId = GetTickCount()
@@ -1524,6 +1524,8 @@ On Error GoTo ErrHandler
         .OffsetModificator = NpcData(NpcNumber).OffsetModificator
         .MasteryStarter = NpcData(NpcNumber).MasteryStarter
         .OverHeadIcon = NpcData(NpcNumber).OverHeadIcon
+        .SizeWidth = NpcData(NpcNumber).SizeWidth
+        .SizeHeight = NpcData(NpcNumber).SizeHeight
     End With
     
     'Update contadores de NPCs

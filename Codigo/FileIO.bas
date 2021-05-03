@@ -1496,6 +1496,12 @@ On Error GoTo ErrHandler
             .CampfireObj = Val(Leer.GetValue("OBJ" & Object, "CampfireObj"))
             .MaxDistanceFromTarget = CByte(Val(Leer.GetValue("OBJ" & Object, "MaxDistanceFromTarget")))
             
+            .SizeWidth = CByte(Val(Leer.GetValue("OBJ" & Object, "SizeWidth")))
+            .SizeHeight = CByte(Val(Leer.GetValue("OBJ" & Object, "SizeHeight")))
+            
+            If .SizeWidth = 0 Then .SizeWidth = ModAreas.DEFAULT_ENTITY_WIDTH
+            If .SizeHeight = 0 Then .SizeHeight = ModAreas.DEFAULT_ENTITY_HEIGHT
+            
             frmCargando.cargar.value = frmCargando.cargar.value + 1
         End With
     Next Object
@@ -1889,7 +1895,7 @@ On Error GoTo errh
                     Coordinates.Map = Map
                     Coordinates.X = X
                     Coordinates.Y = Y
-                    Call ModAreas.CreateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Coordinates)
+                    Call ModAreas.CreateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Coordinates, ObjData(.ObjInfo.ObjIndex).SizeWidth, ObjData(.ObjInfo.ObjIndex).SizeHeight)
                     
                 End If
                 

@@ -550,7 +550,7 @@ On Error GoTo ErrHandler
                 Call MakeUserChar(False, UserIndex, UserIndex, Map, X, Y)
                 
                 ' Se lo mando a los demas
-                Call ModAreas.CreateEntity(UserIndex, ENTITY_TYPE_PLAYER, UserList(UserIndex).Pos)
+                Call ModAreas.CreateEntity(UserIndex, ENTITY_TYPE_PLAYER, UserList(UserIndex).Pos, ModAreas.DEFAULT_ENTITY_WIDTH, ModAreas.DEFAULT_ENTITY_HEIGHT)
             End If
         End If
     End With

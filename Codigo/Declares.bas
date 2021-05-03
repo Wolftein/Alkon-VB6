@@ -976,6 +976,9 @@ Public Type ObjData
     SplashDamage As Boolean
     SplashDamageType As Byte
     SplashDamageReduction As Double
+    
+    SizeWidth As Byte   ' Entity size
+    SizeHeight As Byte  ' Entity size
 
 End Type
 
@@ -2111,6 +2114,9 @@ Public Type npc
     
     MasteryStarter As Boolean
     OverHeadIcon As Integer
+    
+    SizeWidth As Byte ' Graphical entity's width
+    SizeHeight As Byte ' Graphical entity's height
     
     InstanceId As Long 'unique identifier for npc
 End Type
