@@ -2982,7 +2982,7 @@ On Error GoTo ErrHandler
             .ClassMods.AtaqueArmas = CDbl(Val(Leer.GetValue("CLASS" & Index, "WeaponAttackMod")))
             .ClassMods.AtaqueProyectiles = CDbl(Val(Leer.GetValue("CLASS" & Index, "ProjectileAttackMod")))
             .ClassMods.AtaqueWrestling = CDbl(Val(Leer.GetValue("CLASS" & Index, "WrestlingAttackMod")))
-            .ClassMods.PhysicalDamage = CDbl(Val(Leer.GetValue("CLASS" & Index, "PhyisicalDamageMod ")))
+            .ClassMods.PhysicalDamage = CDbl(Val(Leer.GetValue("CLASS" & Index, "PhysicalDamageMod")))
             
             
             .ClassMods.DamageWeapons = CDbl(Val(Leer.GetValue("CLASS" & Index, "WeaponDamageMod")))
