@@ -153,7 +153,7 @@ On Error GoTo ErrHandler
             Coordinates = Unpack(Instigator.Name)
             
             With ObjData(MapData(Coordinates.Map, Coordinates.X, Coordinates.Y).ObjInfo.ObjIndex)
-                Call WriteObjectCreate(Observer.Name, .GrhIndex, Coordinates.X, Coordinates.Y, .Luminous, .LightOffsetX, .LightOffsetY, .LightSize)
+                Call WriteObjectCreate(Observer.Name, .GrhIndex, Coordinates.X, Coordinates.Y, .Luminous, .LightOffsetX, .LightOffsetY, .LightSize, .CanBeTransparent)
             End With
     End Select
 

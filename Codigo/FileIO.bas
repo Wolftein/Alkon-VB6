@@ -1130,6 +1130,8 @@ On Error GoTo ErrHandler
             .Luminous = Val(Leer.GetValue("OBJ" & Object, "Luminous"))
             .ItemGM = Val(Leer.GetValue("OBJ" & Object, "ItemGM"))
             
+            .CanBeTransparent = Val(Leer.GetValue("OBJ" & Object, "CanBeTransparent"))
+            
             If .Luminous Then
                 .LightOffsetX = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetX")))
                 .LightOffsetY = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetY")))

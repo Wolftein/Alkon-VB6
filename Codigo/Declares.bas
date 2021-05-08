@@ -900,6 +900,8 @@ Public Type ObjData
     LightOffsetY As Integer
     LightSize As Integer
     
+    CanBeTransparent As Boolean
+    
     LingH As Integer
     LingO As Integer
     LingP As Integer

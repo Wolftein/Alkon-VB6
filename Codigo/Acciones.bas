@@ -266,13 +266,18 @@ On Error Resume Next
 
 If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2) Then
     If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Llave = 0 Then
-        If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Cerrada = 1 Then
+
+        Dim ObjIndex As Integer
+        ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
+        
+        If ObjData(ObjIndex).Cerrada = 1 Then
                 'Abre la puerta
-                If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Llave = 0 Then
+                If ObjData(ObjIndex).Llave = 0 Then
                     
-                    MapData(Map, X, Y).ObjInfo.ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).IndexAbierta
+                    ObjIndex = ObjData(ObjIndex).IndexAbierta
+                    MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
                     
-                    Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).GrhIndex, X, Y))
+                    Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
                     
                     'Desbloquea
                     MapData(Map, X, Y).Blocked = 0
@@ -290,9 +295,10 @@ If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2
                 End If
         Else
                 'Cierra puerta
-                MapData(Map, X, Y).ObjInfo.ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).IndexCerrada
-                              
-                Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).GrhIndex, X, Y))
+                ObjIndex = ObjData(ObjIndex).IndexCerrada
+                MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
+                
+                Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
                           
                 MapData(Map, X, Y).Blocked = 1
                 MapData(Map, X - 1, Y).Blocked = 1

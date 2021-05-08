@@ -2779,9 +2779,9 @@ Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
         'Refresh
         If .ObjIndex > 0 Then
             If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                Call SendToItemArea(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+                Call SendToItemArea(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
             Else
-                Call SendToItemAreaButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize))
+                Call SendToItemAreaButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
             End If
         End If
     End With

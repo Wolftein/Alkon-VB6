@@ -9831,7 +9831,7 @@ On Error GoTo ErrHandler
                     ObjIndex = MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex
                     
                     If ObjIndex > 0 Then
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, .Pos.X, .Pos.Y))
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, .Pos.X, .Pos.Y, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
                     End If
                 End If
             Else
@@ -13561,14 +13561,14 @@ End Sub
 
 Public Sub WriteObjectCreate(ByVal UserIndex As Integer, ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte, _
                                 Optional ByVal Luminous As Boolean = False, Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, _
-                                Optional ByVal LightSize As Integer)
+                                Optional ByVal LightSize As Integer, Optional ByVal CanBeTransparent As Boolean = False)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ObjectCreate" message to the given user's outgoing data buffer
 '***************************************************
 
-    Call SendData(ToUser, UserIndex, PrepareMessageObjectCreate(GrhIndex, X, Y, Luminous, OffsetX, OffsetY, LightSize))
+    Call SendData(ToUser, UserIndex, PrepareMessageObjectCreate(GrhIndex, X, Y, Luminous, OffsetX, OffsetY, LightSize, CanBeTransparent))
 
 End Sub
 
@@ -15568,7 +15568,7 @@ End Function
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Luminous As Boolean = False, _
-                                            Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, Optional ByVal LightSize As Integer) As String
+                                            Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, Optional ByVal LightSize As Integer, Optional ByVal CanBeTransparent As Boolean = False) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -15584,6 +15584,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt16(OffsetX)
         Call Writer.WriteInt16(OffsetY)
         Call Writer.WriteInt16(LightSize)
+        Call Writer.WriteBool(CanBeTransparent)
 
   Exit Function
   
