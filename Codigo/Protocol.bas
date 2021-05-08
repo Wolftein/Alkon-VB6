@@ -20072,7 +20072,7 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         If .clase <> eClass.Worker Then Exit Sub
    
-        If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
+        If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = POSINVALIDA Then
             Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda en este lugar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -20158,7 +20158,7 @@ Public Sub HandleWorkerStore_WorkerStoreGetRecipes(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         If .clase <> eClass.Worker Then Exit Sub
 
-        If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
+        If .Pos.Map <> Constantes.CraftingStoreMap Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Or MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = POSINVALIDA Then
             Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda en este lugar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If

@@ -784,6 +784,11 @@ On Error GoTo ErrHandler:
         Call WriteConsoleMsg(UserIndex, "No pudes utilizar tu propia tienda.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
+    
+    If FreeInventorySlots(UserIndex) = 0 Then
+        Call WriteConsoleMsg(UserIndex, "No tienes suficiente espacio en el inventario.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
             
     ' Check if workerindex is online
     With UserList(WorkerIndex)
