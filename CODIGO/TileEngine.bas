@@ -184,6 +184,7 @@ Public Type Obj
     LightOffsetX As Integer
     LightOffsetY As Integer
     LightSize As Integer
+    CanBeTransparent As Boolean
 End Type
 
 'Tipo de las celdas del mapa
@@ -1389,16 +1390,17 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
                 Case 4
                     Alpha = MapData(.X, .Y).ObjGrh.Alpha
                     
-                    If (.Y > UserY And g_Swarm.Overlaps(UserX, UserY, 1, Results(Drawable))) Then
-                        Value = Alpha - 0.25 * timerElapsedTime
-                        
-                        If (Value < 127) Then Alpha = 127 Else Alpha = Value
-                    Else
-                        Value = Alpha + 0.25 * timerElapsedTime
-                        
-                        If (Value > 255) Then Alpha = 255 Else Alpha = Value
+                    If MapData(.X, .Y).OBJInfo.CanBeTransparent Then
+                        If (.Y > UserY And g_Swarm.Overlaps(UserX, UserY, 1, Results(Drawable))) Then
+                            value = Alpha - 0.25 * timerElapsedTime
+                            
+                            If (value < 127) Then Alpha = 127 Else Alpha = value
+                        Else
+                            value = Alpha + 0.25 * timerElapsedTime
+                            
+                            If (value > 255) Then Alpha = 255 Else Alpha = value
+                        End If
                     End If
-                    
                     Call DrawGrh(MapData(.X, .Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, .X, .Y, 1), 1, 1, ARGB(255, 255, 255, Alpha), , , True)
                     
                     MapData(.X, .Y).ObjGrh.Alpha = Alpha

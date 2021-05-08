@@ -2672,6 +2672,7 @@ Private Sub HandleObjectCreate()
     Dim grhIndex As Integer
     Dim OffsetX As Integer
     Dim OffsetY As Integer
+    Dim CanBeTransparent As Boolean
     
     X = Reader.ReadInt8()
     Y = Reader.ReadInt8()
@@ -2680,6 +2681,7 @@ Private Sub HandleObjectCreate()
     OffsetX = Reader.ReadInt16
     OffsetY = Reader.ReadInt16
     LightSize = Reader.ReadInt16()
+    CanBeTransparent = Reader.ReadBool()
     
     With MapData(X, Y)
 
@@ -2688,6 +2690,8 @@ Private Sub HandleObjectCreate()
         .OBJInfo.LightOffsetX = OffsetX
         .OBJInfo.LightOffsetY = OffsetY
         .OBJInfo.LightSize = LightSize
+        .OBJInfo.CanBeTransparent = CanBeTransparent
+        
         
         Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
         
