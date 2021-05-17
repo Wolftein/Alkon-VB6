@@ -714,20 +714,18 @@ On Error GoTo ErrHandler
            (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
            (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
             
+            ' Add pressed keys to array
+            Call Movement.DirectionKeyDown(eKeyType.mKeyUp, NORTH)
+            Call Movement.DirectionKeyDown(eKeyType.mKeyRight, EAST)
+            Call Movement.DirectionKeyDown(eKeyType.mKeyDown, SOUTH)
+            Call Movement.DirectionKeyDown(eKeyType.mKeyLeft, WEST)
+                       
             If Not UserMoving And Not WaitInput Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                     
                     If Not UserEstupido Then
-                        'Move Up
-                        If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Then
-                            Call MoveTo(NORTH)
-                        ElseIf (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Then
-                            Call MoveTo(EAST)
-                        ElseIf (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Then
-                            Call MoveTo(SOUTH)
-                        ElseIf (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
-                            Call MoveTo(WEST)
-                        End If
+                        ' Move to last pressed key
+                        Call MoveTo(Movement.GetDirection())
                     Else
                         Call RandomMove
                     End If
