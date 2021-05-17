@@ -2094,6 +2094,8 @@ Private Sub HandlePosUpdate()
     Call GetCharacterDimension(UserCharIndex, RangeX, RangeY)
         
     Call g_Swarm.Insert(5, UserCharIndex, UserPos.X, UserPos.Y, RangeX, RangeY)
+    
+    Call Audio.MoveListener(UserPos.X, UserPos.Y)
 
     'Are we under a roof?
     bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
