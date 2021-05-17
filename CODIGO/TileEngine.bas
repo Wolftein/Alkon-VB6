@@ -384,7 +384,7 @@ Public g_Last_OffsetY           As Single
 '''''''''''''''''''''''''''''''''''''''''''''''
 
 Public Const CHAT_DEPTH As Byte = 5
-
+Private Const TEXT_OUTLINE_COLOR = &HFF212121
 
 Sub CargarCabezas()
 On Error GoTo ErrHandler
@@ -1676,10 +1676,10 @@ End Function
 
 Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal color As Long, ByVal Alignment As wGL_Graphic_Font_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
     If (Outline) Then
-        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X - 1, Y, Z - 0.0000001, &HFF000000, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X + 1, Y, Z - 0.0000001, &HFF000000, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y - 1, Z - 0.0000001, &HFF000000, Alignment, Word)
-        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y + 1, Z - 0.0000001, &HFF000000, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X - 1, Y, Z - 0.0000001, TEXT_OUTLINE_COLOR, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X + 1, Y, Z - 0.0000001, TEXT_OUTLINE_COLOR, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y - 1, Z - 0.0000001, TEXT_OUTLINE_COLOR, Alignment, Word)
+        Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y + 1, Z - 0.0000001, TEXT_OUTLINE_COLOR, Alignment, Word)
     End If
     
     Call wGL_Graphic_Renderer.Draw_Text(Font.Id, Font.Tamanio, X, Y, Z, color, Alignment, Word)
