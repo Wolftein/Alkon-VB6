@@ -2130,13 +2130,8 @@ Private Sub HandleChatOverHead()
     g = Reader.ReadInt8()
     b = Reader.ReadInt8()
 
-    'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
-    If charlist(CharIndex).active And chat <> vbNullString Then
-        Call Dialogos.CreateDialog(chat, CharIndex, ARGB(r, g, b, 255))
-    Else
-        Call Dialogos.RemoveDialog(CharIndex)
-    End If
-    
+    Call Dialogos.CreateDialog(chat, CharIndex, ARGB(r, g, b, 255))
+
 End Sub
 
 ''
@@ -2158,13 +2153,8 @@ Private Sub HandleChatPersonalizado()
     
     TIPO = Reader.ReadInt8()
 
-    'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
-    If charlist(CharIndex).active And chat <> vbNullString Then
-        Call Dialogos.CreateDialog(chat, CharIndex, ARGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b, 255))
-    Else
-        Call Dialogos.RemoveDialog(CharIndex)
-    End If
-    
+    Call Dialogos.CreateDialog(chat, CharIndex, ARGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b, 255))
+   
 End Sub
 Private Sub HandleConsoleMessage()
 '***************************************************

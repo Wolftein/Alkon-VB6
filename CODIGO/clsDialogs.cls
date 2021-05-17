@@ -97,6 +97,8 @@ Private dialogCount As Byte
 ' the size of the font being used to render
 Private userFont As tFuente
 
+Private LastNPCCharIndex As Integer
+
 ''
 ' A millisecond precision timer
 Private Declare Function GetTickCount Lib "kernel32" () As Long
@@ -195,6 +197,20 @@ On Error GoTo ErrHandler
     Dim Slot As Integer
     Dim I As Long
 
+    'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
+    If charlist(CharIndex).active = False Or chat = vbNullString Then
+        Call Dialogos.RemoveDialog(CharIndex)
+        Exit Sub
+    End If
+    
+    ' Display only the last NPC Message
+    If charlist(CharIndex).NpcNumber > 0 Then
+        If LastNPCCharIndex > 0 Then
+            If charlist(LastNPCCharIndex).active Then Call Dialogos.RemoveDialog(LastNPCCharIndex)
+        End If
+        LastNPCCharIndex = CharIndex
+    End If
+    
     Slot = BinarySearch(CharIndex)
     
     If Slot < 0 Then
@@ -376,7 +392,7 @@ On Error GoTo ErrHandler
                 
                 'Render it
                 For J = 0 To UBound(.textLine())
-                    Call DrawText(.X, offset, .Z, .textLine(J), .color, FONT_ALIGNMENT_BOTTOM Or FONT_ALIGNMENT_CENTER, FuentesJuego.FuenteBase, True)
+                    Call DrawText(.X, offset, GetDepth(CHAT_DEPTH, .X, offset), .textLine(J), .color, FONT_ALIGNMENT_BOTTOM Or FONT_ALIGNMENT_CENTER, FuentesJuego.FuenteBase, True)
                     offset = offset + userFont.Tamanio
                 Next J
                 

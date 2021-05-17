@@ -99,16 +99,14 @@ On Error GoTo ErrHandler
     Dim Y As Long
     
     If Not p_Activo Then Exit Sub
-    
-    Y = 0
-    '500 600 700 800 900
-        
+            
     For I = 1 To p_CANTIDADDIALOGOS
         If Trim$(p_Dialogos(I).Texto) <> vbNullString Then
-            If left$(p_Dialogos(I).Texto, 1) = Chr$(3) Then
-                Call DrawText(10, Y + (I * 10), 0#, mid(p_Dialogos(I).Texto, 2), &HFF00FF00, FONT_ALIGNMENT_TOP, usedFont)
+            Y = (I * 10)
+            If Left$(p_Dialogos(I).Texto, 1) = Chr$(3) Then
+                Call DrawText(10, Y, GetDepth(CHAT_DEPTH, 10, Y), mid(p_Dialogos(I).Texto, 2), &HFF00FF00, FONT_ALIGNMENT_TOP, usedFont)
             Else
-                Call DrawText(10, Y + (I * 10), 0#, p_Dialogos(I).Texto, &HFF00FF00, FONT_ALIGNMENT_TOP, usedFont)
+                Call DrawText(10, Y, GetDepth(CHAT_DEPTH, 10, Y), p_Dialogos(I).Texto, &HFF00FF00, FONT_ALIGNMENT_TOP, usedFont)
             End If
         End If
     Next I

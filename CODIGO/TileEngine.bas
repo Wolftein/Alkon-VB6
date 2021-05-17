@@ -381,6 +381,11 @@ Private g_Rain_Material         As Integer
 Public g_Last_OffsetX           As Single
 Public g_Last_OffsetY           As Single
 
+'''''''''''''''''''''''''''''''''''''''''''''''
+
+Public Const CHAT_DEPTH As Byte = 5
+
+
 Sub CargarCabezas()
 On Error GoTo ErrHandler
   
