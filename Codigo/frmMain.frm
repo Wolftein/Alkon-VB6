@@ -450,51 +450,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function setNOTIFYICONDATA de frmMain.frm")
 End Function
 
-Sub CheckIdleUser()
-On Error GoTo ErrHandler
-  
-    Dim iUserIndex As Long
-    
-    For iUserIndex = 1 To LastUser
-        With UserList(iUserIndex)
-            'Conexion activa? y es un usuario loggeado?
-            If .ConnIDValida And .flags.UserLogged Then
-                'Actualiza el contador de inactividad
-                If .flags.Traveling = 0 Then
-                    If IdleOff = False Then .Counters.IdleCount = .Counters.IdleCount + 1
-                End If
-                
-                #If TESTEO = 0 Then
-                    If .Counters.IdleCount >= IdleLimit Then
-                        Call WriteShowMessageBox(iUserIndex, "Demasiado tiempo inactivo. Has sido desconectado.")
-                    
-                        Dim tempUsu As Integer
-                    
-                        tempUsu = getTradingUser(iUserIndex)
-                    
-                        'mato los comercios seguros
-                        If tempUsu > 0 Then
-                            If UserList(tempUsu).flags.UserLogged Then
-                                If getTradingUser(tempUsu) = iUserIndex Then
-                                    Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
-                                    Call FinComerciarUsu(tempUsu)
-                                End If
-                            End If
-                            Call FinComerciarUsu(iUserIndex)
-                        End If
-                        Call Cerrar_Usuario(iUserIndex)
-                    End If
-                #End If
-            End If
-        End With
-    Next iUserIndex
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckIdleUser de frmMain.frm")
-End Sub
-
 Private Sub Auditoria_Timer()
 On Error GoTo errhand
     
@@ -620,7 +575,6 @@ End If
 'End If
 
 Call PurgarPenas
-Call CheckIdleUser
 
 Call modSession.RemoveExpiredSessions
 
@@ -846,7 +800,9 @@ Private Sub GameTimer_Timer()
     Dim bEnviarAyS As Boolean
     
 On Error GoTo hayerror
-    
+
+    modIntervals.TickCount = GetTickCount()
+
     '<<<<<< Procesa eventos de los usuarios >>>>>>
     For iUserIndex = 1 To LastUser
         With UserList(iUserIndex)
@@ -861,21 +817,22 @@ On Error GoTo hayerror
                     bEnviarAyS = False
                     
                     If .flags.Paralizado = 1 Then Call EfectoParalisisUser(iUserIndex)
-                    If .flags.Ceguera = 1 Or .flags.Estupidez Then Call EfectoCegueEstu(iUserIndex)
-                    If .flags.Petrificado = 1 Then Call EfectoPetrificado(iUserIndex)
                     
                     If .flags.Muerto = 0 Then
                         
-                        '[Consejeros]
-                        If (.flags.Privilegios And PlayerType.User) Then Call EfectoLava(iUserIndex)
-                        
-                        If .flags.Desnudo <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoFrio(iUserIndex)
+                        If (.flags.Privilegios And PlayerType.User) Then
+                            If .flags.Desnudo Then Call EfectoFrio(iUserIndex)
+                            If .flags.Putrefaccion Then Call EfectoPutrefaccion(iUserIndex)
+                            If .flags.Envenenado Then Call EfectoVeneno(iUserIndex)
+                            If .flags.Ceguera Or .flags.Estupidez Then Call EfectoCegueEstu(iUserIndex)
+                            If .flags.Petrificado Then Call EfectoPetrificado(iUserIndex)
+                            
+                            Call EfectoLava(iUserIndex)
+                            Call DoHambre(iUserIndex, bEnviarAyS)
+                            Call DoSed(iUserIndex, bEnviarAyS)
+                        End If
                         
                         If .flags.Meditando Then Call DoMeditar(iUserIndex)
-                        
-                        If .flags.Putrefaccion <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoPutrefaccion(iUserIndex)
-                        
-                        If .flags.Envenenado <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoVeneno(iUserIndex)
                         
                         If .flags.AdminInvisible <> 1 Then
                             If .flags.invisible = 1 Then Call EfectoInvisibilidad(iUserIndex)
@@ -889,8 +846,6 @@ On Error GoTo hayerror
                         
                         Call DuracionPociones(iUserIndex)
                         
-                        Call HambreYSed(iUserIndex, bEnviarAyS)
-
                         If .flags.Hambre = 0 And .flags.Sed = 0 Then
                             Dim finishResting As Boolean
 
@@ -898,12 +853,12 @@ On Error GoTo hayerror
                             'No esta descansando
                                 
                                 If Not Lloviendo Or (Lloviendo And Not Intemperie(iUserIndex)) Then
-                                    Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloSinDescansar)
+                                    Call DoNormalHeal(iUserIndex, bEnviarStats)
                                     If bEnviarStats Then
                                         Call WriteUpdateHP(iUserIndex)
                                         bEnviarStats = False
                                     End If
-                                    Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloSinDescansar)
+                                    Call DoNormalStaminaRecovery(iUserIndex, bEnviarStats)
                                     If bEnviarStats Then
                                         Call WriteUpdateSta(iUserIndex)
                                         bEnviarStats = False
@@ -913,21 +868,20 @@ On Error GoTo hayerror
                             'esta descansando
                                 If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And Not finishResting Then
                                 ' Then
-                                    Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
+                                    Call DoRegeneration(iUserIndex, bEnviarStats)
                                     finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration)
 
                                 Else
-                                    Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
+                                    Call DoRestingHeal(iUserIndex, bEnviarStats)
                                     finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
                                 End If
                                 
-                                'Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
                                 If bEnviarStats Then
                                     Call WriteUpdateHP(iUserIndex)
                                     bEnviarStats = False
                                 End If
                                 
-                                Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloDescansar)
+                                Call DoRestingStaminaRecovery(iUserIndex, bEnviarStats)
                                 If bEnviarStats Then
                                     Call WriteUpdateSta(iUserIndex)
                                     bEnviarStats = False
@@ -948,14 +902,17 @@ On Error GoTo hayerror
                     Else
                         If .flags.Traveling <> 0 Then Call TravelingEffect(iUserIndex)
                     End If 'Muerto
-                Else 'no esta logeado?
-                    'Inactive players will be removed!
-                    .Counters.IdleCount = .Counters.IdleCount + 1
-                    If .Counters.IdleCount > IntervaloParaConexion Then
-                        .Counters.IdleCount = 0
+                End If
+                
+                'Inactive players will be removed!
+                If IsIntervalReached(.Counters.IdleCount) Then
+                    If .flags.UserLogged Then
+                        Call ExitSecureCommerce(iUserIndex)
+                        Call Cerrar_Usuario(iUserIndex)
+                    Else
                         Call CloseSocket(iUserIndex)
                     End If
-                End If 'UserLogged
+                End If
                 
                 'If there is anything to be sent, we send it
                 Call FlushBuffer(iUserIndex)

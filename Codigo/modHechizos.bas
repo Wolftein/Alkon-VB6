@@ -356,7 +356,7 @@ On Error GoTo ErrHandler
                 
                 .flags.Petrificado = 1
                 .flags.Paralizado = 1
-                .Counters.Petrificado = IntervaloParalizado / 5
+                .Counters.Petrificado = SetIntervalEnd(IntervaloParalizado / 5)
             End If
         End If
         
@@ -385,7 +385,8 @@ On Error GoTo ErrHandler
                 
                 .flags.Putrefaccion = Spell
                 .flags.Paralizado = 1
-                .Counters.Putrefaccion = IntervaloParalizado
+                .Counters.Putrefaccion = SetIntervalEnd(IntervaloParalizado)
+                .Counters.Putrefaccion = SetIntervalEnd(IntervaloPutrefaccionDmg)
             End If
         End If
 
@@ -488,7 +489,7 @@ On Error GoTo ErrHandler
                 End If
                   
                 .flags.Paralizado = 1
-                .Counters.Paralisis = IntervaloParalizado
+                .Counters.Paralisis = SetIntervalEnd(IntervaloParalizado)
                   
                 Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha paralizado.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras) ' G Toyz: Llamada reposicionada.
@@ -522,7 +523,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado turbación.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 .flags.Estupidez = 1
-                .Counters.Ceguera = IntervaloInvisible
+                .Counters.Ceguera = SetIntervalEnd(IntervaloInvisible)
                           
                 Call WriteDumb(UserIndex)
                 
@@ -544,7 +545,7 @@ On Error GoTo ErrHandler
                 End If
                   
                 .flags.Ceguera = 1
-                .Counters.Ceguera = IntervaloInvisible
+                .Counters.Ceguera = SetIntervalEnd(IntervaloInvisible)
                           
                 Call WriteBlind(UserIndex)
                 
@@ -558,8 +559,8 @@ On Error GoTo ErrHandler
                  
             'Sacamos el efecto de ocultarse
             If .flags.Oculto = 1 Then
-                .Counters.TiempoOculto = 0
                 .flags.Oculto = 0
+                .Counters.TiempoOculto = 0
                 Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                 Call WriteConsoleMsg(UserIndex, "¡Has sido detectado!", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
             Else
@@ -682,12 +683,12 @@ On Error GoTo ErrHandler
         If Hechizos(SpellIndex).Paraliza = 1 Then
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
-            .Contadores.Paralisis = IntervaloParalizado * 4
+            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
             
         ElseIf Hechizos(SpellIndex).Inmoviliza = 1 Then
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = IntervaloParalizado * 4
+            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
             
         ElseIf Hechizos(SpellIndex).RemoverParalisis = 1 Then
             If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
@@ -1161,7 +1162,7 @@ With UserList(UserIndex)
                     
                     With Npclist(NpcIndex)
                         .MaestroUser = UserIndex
-                        .Contadores.TiempoExistencia = IntervaloInvocacion
+                        .Contadores.TiempoExistencia = SetIntervalEnd(IntervaloInvocacion)
                         .GiveGLD = 0
                         .MenuIndex = eMenues.ieMascota
                     End With
@@ -1611,7 +1612,7 @@ With UserList(UserIndex)
         UserList(TargetIndex).flags.invisible = 1
         
         ' Adds the duration here instead of in the timer. If the user has a mastery enabled then we add that to the minimum and maximum duration
-        UserList(TargetIndex).Counters.Invisibilidad = IntervaloInvisible + RandomNumber(-100, 100) + RandomNumber(.Masteries.Boosts.AddInviMinDuration, .Masteries.Boosts.AddInviMaxDuration)
+        UserList(TargetIndex).Counters.Invisibilidad = SetIntervalEnd(IntervaloInvisible + RandomNumber(-100, 100) + RandomNumber(.Masteries.Boosts.AddInviMinDuration, .Masteries.Boosts.AddInviMaxDuration))
         
         ' Solo se hace invi para los clientes si no esta navegando
         If UserList(TargetIndex).flags.Navegando = 0 Then
@@ -1771,7 +1772,7 @@ With UserList(UserIndex)
             End If
             
             UserList(TargetIndex).flags.Paralizado = 1
-            UserList(TargetIndex).Counters.Paralisis = IntervaloParalizado
+            UserList(TargetIndex).Counters.Paralisis = SetIntervalEnd(IntervaloParalizado)
             
             UserList(TargetIndex).flags.ParalizedByIndex = UserIndex
             UserList(TargetIndex).flags.ParalizedBy = UserList(UserIndex).Name
@@ -1926,7 +1927,7 @@ With UserList(UserIndex)
         End If
 
         UserList(TargetIndex).flags.Ceguera = 1
-        UserList(TargetIndex).Counters.Ceguera = IntervaloParalizado / 3
+        UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(IntervaloParalizado / 3)
 
         Call WriteBlind(TargetIndex)
         
@@ -1969,7 +1970,7 @@ With UserList(UserIndex)
         
         If UserList(TargetIndex).flags.Estupidez = 0 Then
             UserList(TargetIndex).flags.Estupidez = 1
-            UserList(TargetIndex).Counters.Ceguera = IntervaloParalizado
+            UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(IntervaloParalizado)
         End If
         
         Call WriteDumb(TargetIndex)
@@ -2052,7 +2053,7 @@ With Npclist(NpcIndex)
             Call InfoHechizo(UserIndex)
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
-            .Contadores.Paralisis = IntervaloParalizado * 4
+            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
             HechizoCasteado = True
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
@@ -2123,7 +2124,7 @@ With Npclist(NpcIndex)
             Call NPCAtacado(NpcIndex, UserIndex)
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = IntervaloParalizado * 4
+            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
             Call InfoHechizo(UserIndex)
             HechizoCasteado = True
         Else

@@ -40,29 +40,26 @@ Public Sub DoPermanecerOculto(ByVal UserIndex As Integer)
 '17/03/2015: Luke - Hunter no longer needs Armor to hide permanently. Only needs 100 skill points.
 '********************************************************
 On Error GoTo ErrHandler
+
     With UserList(UserIndex)
-        .Counters.TiempoOculto = .Counters.TiempoOculto - 1
-        If .Counters.TiempoOculto <= 0 Then
-            If .clase = eClass.Hunter And GetSkills(UserIndex, eSkill.Ocultarse) = 100 Then
-                .Counters.TiempoOculto = IntervaloOculto
-                Exit Sub
-            End If
-            .Counters.TiempoOculto = 0
-            .flags.Oculto = 0
+        
+        If .clase = eClass.Hunter And GetSkills(UserIndex, eSkill.Ocultarse) = 100 Then Exit Sub
+        If Not IsIntervalReached(.Counters.TiempoOculto) Then Exit Sub
+    
+        .flags.Oculto = 0
+
+        If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
             
-            If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
-                
-                'Si está en el oscuro no lo hacemos visible
-                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                End If
+            'Si está en el oscuro no lo hacemos visible
+            If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
             End If
-            
-            If BerzerkConditionMet(UserIndex) Then
-                Call EnablePassive(UserIndex, Berserk, True)
-                Call SendBerserkEffect(UserIndex, Berserk, True)
-            End If
+        End If
+        
+        If BerzerkConditionMet(UserIndex) Then
+            Call EnablePassive(UserIndex, Berserk, True)
+            Call SendBerserkEffect(UserIndex, Berserk, True)
         End If
     End With
     
@@ -70,15 +67,12 @@ On Error GoTo ErrHandler
 
 ErrHandler:
     Call LogError("Error en Sub DoPermanecerOculto")
-
-
 End Sub
 
 Public Sub DoOcultarse(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 13/01/2010 (ZaMa)
-'Pablo (ToxicWaste): No olvidar agregar IntervaloOculto=500 al Server.ini.
 'Modifique la fórmula y ahora anda bien.
 '13/01/2010: ZaMa - El pirata se transforma en galeon fantasmal cuando se oculta en agua.
 '***************************************************
@@ -106,9 +100,9 @@ On Error GoTo ErrHandler
             Suerte = Suerte * IntervaloOculto
             
             If .clase = eClass.Bandit Then
-                .Counters.TiempoOculto = Int(Suerte / 2)
+                .Counters.TiempoOculto = SetIntervalEnd(CLng(Suerte / 2))
             Else
-                .Counters.TiempoOculto = Suerte
+                .Counters.TiempoOculto = SetIntervalEnd(CLng(Suerte))
             End If
             
             
@@ -245,7 +239,7 @@ On Error GoTo ErrHandler
             .Invent.BarcoSlot = 0
             
             If .flags.Mimetizado = 1 Then
-                .Counters.Mimetismo = IntervaloInvisible
+                .Counters.Mimetismo = SetIntervalEnd(IntervaloInvisible)
                 Call EfectoMimetismo(UserIndex)
             End If
             
@@ -1980,8 +1974,6 @@ On Error GoTo ErrHandler
   
 
     With UserList(UserIndex)
-        .Counters.IdleCount = 0
-        
         Dim Suerte As Integer
         Dim res As Integer
         Dim cant As Integer
@@ -2253,7 +2245,7 @@ On Error GoTo ErrHandler
         End If
     
         UserList(VictimaIndex).flags.Paralizado = 1
-        UserList(VictimaIndex).Counters.Paralisis = IntervaloParalizado / 2
+        UserList(VictimaIndex).Counters.Paralisis = SetIntervalEnd(IntervaloParalizado / 2)
         
         UserList(VictimaIndex).flags.ParalizedByIndex = UserIndex
         UserList(VictimaIndex).flags.ParalizedBy = UserList(UserIndex).Name
@@ -2292,7 +2284,7 @@ On Error GoTo ErrHandler
         
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = IntervaloParalizado * 4
+            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
             
             Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmóvil a la criatura", FontTypeNames.FONTTYPE_INFO)
         End If

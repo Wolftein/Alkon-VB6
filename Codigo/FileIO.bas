@@ -1522,16 +1522,6 @@ ErrHandler:
 
 End Sub
 
-Public Function GetGameTimerCycles(ByVal Miliseconds As Long) As Long
-On Error GoTo ErrHandler
-    GetGameTimerCycles = Round(Miliseconds / frmMain.GameTimer.Interval)
-    Exit Function
-
-ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetGameTimerCycles de FileIO.bas")
-End Function
-
-
 Sub LoadIntervals()
 On Error GoTo ErrHandler
 
@@ -1541,46 +1531,54 @@ On Error GoTo ErrHandler
     Call Leer.Initialize(DatPath & "Intervals.dat")
     
     'Intervalos
-    SanaIntervaloSinDescansar = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "SanaIntervaloSinDescansar")))
+    SanaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloSinDescansar"))
     FrmInterv.txtSanaIntervaloSinDescansar.Text = SanaIntervaloSinDescansar
     
-    StaminaIntervaloSinDescansar = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "StaminaIntervaloSinDescansar")))
+    StaminaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloSinDescansar"))
     FrmInterv.txtStaminaIntervaloSinDescansar.Text = StaminaIntervaloSinDescansar
     
-    SanaIntervaloDescansar = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "SanaIntervaloDescansar")))
+    SanaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloDescansar"))
     FrmInterv.txtSanaIntervaloDescansar.Text = SanaIntervaloDescansar
     
-    StaminaIntervaloDescansar = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "StaminaIntervaloDescansar")))
+    StaminaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloDescansar"))
     FrmInterv.txtStaminaIntervaloDescansar.Text = StaminaIntervaloDescansar
     
-    IntervaloSed = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloSed")))
+    IntervaloSed = Val(Leer.GetValue("INTERVALS", "IntervaloSed"))
     FrmInterv.txtIntervaloSed.Text = IntervaloSed
     
-    IntervaloHambre = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloHambre")))
+    IntervaloHambre = Val(Leer.GetValue("INTERVALS", "IntervaloHambre"))
     FrmInterv.txtIntervaloHambre.Text = IntervaloHambre
     
-    IntervaloVeneno = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloVeneno")))
+    IntervaloVeneno = Val(Leer.GetValue("INTERVALS", "IntervaloVeneno"))
     FrmInterv.txtIntervaloVeneno.Text = IntervaloVeneno
     
-    IntervaloParalizado = GetGameTimerCycles(Val(Val(Leer.GetValue("INTERVALS", "IntervaloParalizado"))))
+    IntervaloPutrefaccionDmg = Val(Val(Leer.GetValue("INTERVALS", "IntervaloPutrefaccionDmg")))
+    
+    IntervaloParalizado = Val(Val(Leer.GetValue("INTERVALS", "IntervaloParalizado")))
     FrmInterv.txtIntervaloParalizado.Text = IntervaloParalizado
     
-    IntervaloInvisible = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloInvisible")))
+    IntervaloParalizadoReducido = Val(Val(Leer.GetValue("INTERVALS", "IntervaloParalizadoReducido")))
+    
+    IntervaloNPCParalizado = Val(Val(Leer.GetValue("INTERVALS", "IntervaloNPCParalizado")))
+    
+    IntervaloInvisible = Val(Leer.GetValue("INTERVALS", "IntervaloInvisible"))
     FrmInterv.txtIntervaloInvisible.Text = IntervaloInvisible
     
-    IntervaloFrio = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloFrio")))
+    IntervaloFrio = Val(Leer.GetValue("INTERVALS", "IntervaloFrio"))
     FrmInterv.txtIntervaloFrio.Text = IntervaloFrio
     
-    IntervaloInvocacion = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloInvocacion")))
+    IntervaloLava = Val(Leer.GetValue("INTERVALS", "IntervaloLava"))
+    
+    IntervaloInvocacion = Val(Leer.GetValue("INTERVALS", "IntervaloInvocacion"))
     FrmInterv.txtInvocacion.Text = IntervaloInvocacion
     
-    IntervaloParaConexion = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloParaConexion")))
+    IntervaloParaConexion = Val(Leer.GetValue("INTERVALS", "IntervaloParaConexion"))
     FrmInterv.txtIntervaloParaConexion.Text = IntervaloParaConexion
     
     IntervaloOcultar = Val(Leer.GetValue("INTERVALS", "IntervaloOcultar"))
     FrmInterv.txtIntervaloOcultar.Text = IntervaloOcultar
     
-    IntervaloInmunidad = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloInmunidad")))
+    IntervaloInmunidad = Val(Leer.GetValue("INTERVALS", "IntervaloInmunidad"))
     FrmInterv.txtIntervaloInmunidad.Text = IntervaloInmunidad
     
     '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
@@ -1624,7 +1622,7 @@ On Error GoTo ErrHandler
     IntervaloUserPuedeUsar = Val(Leer.GetValue("INTERVALS", "IntervaloUserPuedeUsar"))
     IntervaloFlechasCazadores = Val(Leer.GetValue("INTERVALS", "IntervaloFlechasCazadores"))
     
-    IntervaloOculto = GetGameTimerCycles(Val(Leer.GetValue("INTERVALS", "IntervaloOculto")))
+    IntervaloOculto = Val(Leer.GetValue("INTERVALS", "IntervaloOculto"))
     
     '&&&&&&&&&&&&&&&&&&&&& FIN TIMERS &&&&&&&&&&&&&&&&&&&&&&&
     

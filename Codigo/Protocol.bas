@@ -522,10 +522,10 @@ On Error Resume Next
         
         'He is logged. Reset idle counter if id is valid.
         ElseIf PacketID < ClientPacketID.LastClientPacketId Then
-            UserList(UserIndex).Counters.IdleCount = 0
+            UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(IntervaloParaConexion)
         End If
     ElseIf PacketID < ClientPacketID.LastClientPacketId Then
-        UserList(UserIndex).Counters.IdleCount = 0
+        UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(IntervaloParaConexion)
         
         'Is the user logged?
         If UserList(UserIndex).flags.UserLogged Then

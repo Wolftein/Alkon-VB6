@@ -258,9 +258,9 @@ On Error GoTo ErrHandler
                 .flags.Inmovilizado = 0
                 
                 If SpellInterval <> 0 Then
-                    .Contadores.Paralisis = SpellInterval
+                    .Contadores.Paralisis = SetIntervalEnd(SpellInterval)
                 Else
-                    .Contadores.Paralisis = IntervaloParalizado
+                    .Contadores.Paralisis = SetIntervalEnd(IntervaloParalizado)
                 End If
                 
             ElseIf Hechizos(SpellIndex).Inmoviliza = 1 Then
@@ -270,9 +270,9 @@ On Error GoTo ErrHandler
                     .flags.Paralizado = 0
                     
                     If SpellInterval <> 0 Then
-                        .Contadores.Paralisis = SpellInterval
+                        .Contadores.Paralisis = SetIntervalEnd(SpellInterval)
                     Else
-                        .Contadores.Paralisis = IntervaloParalizado
+                        .Contadores.Paralisis = SetIntervalEnd(IntervaloParalizado)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
@@ -599,9 +599,9 @@ On Error GoTo ErrHandler
                         
                         
                         If SpellInterval <> 0 Then
-                            UserList(UserIndex).Counters.Paralisis = SpellInterval
+                            UserList(UserIndex).Counters.Paralisis = SetIntervalEnd(SpellInterval)
                         Else
-                            UserList(UserIndex).Counters.Paralisis = IntervaloParalizado
+                            UserList(UserIndex).Counters.Paralisis = SetIntervalEnd(IntervaloParalizado)
                         End If
                         
                         Call WriteParalizeOK(UserIndex)
@@ -624,9 +624,9 @@ On Error GoTo ErrHandler
                     UserList(UserIndex).flags.Estupidez = 1
                     
                     If SpellInterval <> 0 Then
-                        UserList(UserIndex).Counters.Ceguera = SpellInterval
+                        UserList(UserIndex).Counters.Ceguera = SetIntervalEnd(SpellInterval)
                     Else
-                        UserList(UserIndex).Counters.Ceguera = IntervaloParalizado
+                        UserList(UserIndex).Counters.Ceguera = SetIntervalEnd(IntervaloParalizado)
                     End If
                 End If
                 
@@ -659,9 +659,9 @@ On Error GoTo ErrHandler
                     UserList(UserIndex).flags.Ceguera = 1
                     
                     If SpellInterval <> 0 Then
-                        UserList(UserIndex).Counters.Ceguera = SpellInterval
+                        UserList(UserIndex).Counters.Ceguera = SetIntervalEnd(SpellInterval)
                     Else
-                        UserList(UserIndex).Counters.Ceguera = IntervaloParalizado / 3
+                        UserList(UserIndex).Counters.Ceguera = SetIntervalEnd(IntervaloParalizado / 3)
                     End If
             
                     Call WriteBlind(UserIndex)

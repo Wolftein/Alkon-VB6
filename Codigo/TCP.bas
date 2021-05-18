@@ -57,6 +57,7 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
 
         UserList(Connection).IP = GetStringIp(Address)
         UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
+        UserList(Connection).Counters.IdleCount = SetIntervalEnd(IntervaloParaConexion)
         
         
         Dim I As Long
@@ -1290,6 +1291,7 @@ On Error GoTo ErrHandler
         .Frio = 0
         .goHome = 0
         .HPCounter = 0
+        .RestingHPCounter = 0
         .IdleCount = 0
         .Invisibilidad = 0
         .Lava = 0
@@ -1300,6 +1302,7 @@ On Error GoTo ErrHandler
         .Saliendo = False
         .Salir = 0
         .STACounter = 0
+        .RestingSTACounter = 0
         .TiempoOculto = 0
         .TimerEstadoAtacable = 0
         .TimerGolpeMagia = 0

@@ -1394,9 +1394,9 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_dungeon Then
-            If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 1 And _
-               MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 2 And _
-               MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 4 Then Intemperie = True
+            If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.BAJOTECHO And _
+               MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.trigger_2 And _
+               MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.ZONASEGURA Then Intemperie = True
         Else
             Intemperie = False
         End If
@@ -1433,36 +1433,19 @@ ErrHandler:
     LogError ("Error en EfectoLluvia")
 End Sub
 
-Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
 
+
+Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
     Dim I As Integer
+    
     With UserList(UserIndex)
         For I = 1 To Classes(.clase).ClassMods.MaxInvokedPets
             If .InvokedPets(I).NpcIndex > 0 Then
-                If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia > 0 Then
-                    Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = _
-                    Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia - 1
-                    
-                    If Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia = 0 Then
-                        Call MuereNpc(.InvokedPets(I).NpcIndex, 0)
-                        
-                        .InvokedPets(I).IsInvoked = False
-                        .InvokedPets(I).NpcIndex = 0
-                        .InvokedPets(I).NpcNumber = 0
-                        .InvokedPets(I).RemainingLife = 0
-                        
-                        .InvokedPetsCount = .InvokedPetsCount - 1
-                        
-                        
-                    End If
-                    
+                If IsIntervalReached(Npclist(.InvokedPets(I).NpcIndex).Contadores.TiempoExistencia) Then
+                    Call QuitarInvocacion(UserIndex, I)
                 End If
+                
             End If
         Next I
     End With
@@ -1474,21 +1457,10 @@ ErrHandler:
 End Sub
 
 Public Sub EfectoFrio(ByVal UserIndex As Integer)
-
-    '***************************************************
-    'Autor: Unkonwn
-    'Last Modification: 23/11/2009
-    'If user is naked and it's in a cold map, take health points from him
-    '23/11/2009: ZaMa - Optimizacion de codigo.
-    '***************************************************
-    On Error GoTo ErrHandler
+On Error GoTo ErrHandler
   
     With UserList(UserIndex)
-
-        If .Counters.Frio < IntervaloFrio Then
-            .Counters.Frio = .Counters.Frio + 1
-        Else
-
+        If IsIntervalReached(.Counters.Frio) Then
             If MapInfo(.Pos.Map).Terreno = eTerrainZone.terrain_nieve Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Estás muriendo de frío, abrigate o morirás!!", FontTypeNames.FONTTYPE_INFO)
        
@@ -1507,34 +1479,25 @@ Public Sub EfectoFrio(ByVal UserIndex As Integer)
                 Call WriteUpdateSta(UserIndex)
             End If
             
-            .Counters.Frio = 0
+            .Counters.Frio = SetIntervalEnd(IntervaloFrio)
 
         End If
-
     End With
   
     Exit Sub
   
 ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoFrio de General.bas")
-
 End Sub
 
 Public Sub EfectoLava(ByVal UserIndex As Integer)
-'***************************************************
-'Autor: Nacho (Integer)
-'Last Modification: 23/11/2009
-'If user is standing on lava, take health points from him
-'23/11/2009: ZaMa - Optimizacion de codigo.
-'***************************************************
 On Error GoTo ErrHandler
   
-    With UserList(UserIndex)
-        If .Counters.Lava < IntervaloFrio Then 'Usamos el mismo intervalo que el del frio
-            .Counters.Lava = .Counters.Lava + 1
-        Else
+      With UserList(UserIndex)
+        If IsIntervalReached(.Counters.Lava) Then
             If HayLava(.Pos.Map, .Pos.X, .Pos.Y) Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Quitate de la lava, te estás quemando!!", FontTypeNames.FONTTYPE_INFO)
+                
                 .Stats.MinHp = .Stats.MinHp - Porcentaje(.Stats.MaxHp, 5)
                 
                 If .Stats.MinHp < 1 Then
@@ -1542,15 +1505,16 @@ On Error GoTo ErrHandler
                     .Stats.MinHp = 0
                     Call UserDie(UserIndex)
                 End If
-                
+
                 Call WriteUpdateHP(UserIndex)
 
             End If
             
-            .Counters.Lava = 0
+            .Counters.Lava = SetIntervalEnd(IntervaloLava)
+
         End If
     End With
-  
+    
   Exit Sub
   
 ErrHandler:
@@ -1654,25 +1618,22 @@ ErrHandler:
 End Sub
 
 Public Sub EfectoInmunidad(ByVal UserIndex As Integer)
-
+On Error GoTo ErrHandler
     With UserList(UserIndex)
-
-        If .Counters.Inmunidad > 0 Then
-            .Counters.Inmunidad = .Counters.Inmunidad - 1
-            Exit Sub
-
+        If IsIntervalReached(.Counters.Inmunidad) Then
+            .Counters.Inmunidad = 0
+            .flags.Inmunidad = 0
+            
+            ' Step on trigger?
+            Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, False)
+            
+            'Call WriteConsoleMsg(UserIndex, "Has Perdido la proteccion a las trampas.", FontTypeNames.FONTTYPE_INFO)
         End If
-        
-        .Counters.Inmunidad = 0
-        .flags.Inmunidad = 0
-        
-        ' Step on trigger?
-        Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, False)
-        
-        'Call WriteConsoleMsg(UserIndex, "Has Perdido la proteccion a las trampas.", FontTypeNames.FONTTYPE_INFO)
-
+        Exit Sub
     End With
-
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoInmunidad de General.bas")
 End Sub
 
 Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
@@ -1685,29 +1646,25 @@ On Error GoTo ErrHandler
 
 
     With UserList(UserIndex)
-        If .Counters.Invisibilidad > 0 Then
-            .Counters.Invisibilidad = .Counters.Invisibilidad - 1
-            Exit Sub
-        End If
-
-        .Counters.Invisibilidad = 0
-        .flags.invisible = 0
-        If .flags.Oculto = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
-
-            ' Si navega ya esta visible..
-            If Not ThiefRestoreBoatAppearance(UserIndex) Then
-                'Si está en un oscuro no lo hacemos visible
-                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+        If IsIntervalReached(.Counters.Invisibilidad) Then
+            .Counters.Invisibilidad = 0
+            .flags.invisible = 0
+            If .flags.Oculto = 0 Then
+                Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
+    
+                ' Si navega ya esta visible..
+                If Not ThiefRestoreBoatAppearance(UserIndex) Then
+                    'Si está en un oscuro no lo hacemos visible
+                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                        Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+                    End If
                 End If
             End If
-
-        End If
-                
-        If BerzerkConditionMet(UserIndex) Then
-            Call EnablePassive(UserIndex, Berserk, True)
-            Call SendBerserkEffect(UserIndex, Berserk, True)
+                    
+            If BerzerkConditionMet(UserIndex) Then
+                Call EnablePassive(UserIndex, Berserk, True)
+                Call SendBerserkEffect(UserIndex, Berserk, True)
+            End If
         End If
         
     End With
@@ -1729,9 +1686,7 @@ On Error GoTo ErrHandler
   
 
     With Npclist(NpcIndex)
-        If .Contadores.Paralisis > 0 Then
-            .Contadores.Paralisis = .Contadores.Paralisis - 1
-        Else
+        If IsIntervalReached(.Contadores.Paralisis) Then
             .flags.Paralizado = 0
             .flags.Inmovilizado = 0
         End If
@@ -1754,9 +1709,7 @@ On Error GoTo ErrHandler
   
 
     With UserList(UserIndex)
-        If .Counters.Ceguera > 0 Then
-            .Counters.Ceguera = .Counters.Ceguera - 1
-        Else
+        If IsIntervalReached(.Counters.Ceguera) Then
             If .flags.Ceguera = 1 Then
                 .flags.Ceguera = 0
                 Call WriteBlindNoMore(UserIndex)
@@ -1765,7 +1718,6 @@ On Error GoTo ErrHandler
                 .flags.Estupidez = 0
                 Call WriteDumbNoMore(UserIndex)
             End If
-        
         End If
     End With
 
@@ -1789,8 +1741,9 @@ On Error GoTo ErrHandler
         If .flags.Putrefaccion Then Exit Sub
         If .flags.Petrificado Then Exit Sub
         
-        If .Counters.Paralisis > 0 Then
-            
+        If IsIntervalReached(.Counters.Paralisis) Then
+            Call RemoveParalisis(UserIndex)
+        Else
             Dim CasterIndex As Integer
             CasterIndex = .flags.ParalizedByIndex
         
@@ -1809,11 +1762,11 @@ On Error GoTo ErrHandler
                         Call RemoveParalisis(UserIndex)
                         Exit Sub
                     
-                    ElseIf .Counters.Paralisis > IntervaloParalizadoReducido Then
+                    ElseIf GetIntervalRemainingTime(.Counters.Paralisis) > IntervaloParalizadoReducido Then
                         ' Out of vision range? => Reduce paralisis counter
                         If Not InVisionRangeAndMap(UserIndex, UserList(CasterIndex).Pos) Then
-                            ' Aprox. 1500 ms
-                            .Counters.Paralisis = IntervaloParalizadoReducido
+                            ' 1500 ms
+                            .Counters.Paralisis = SetIntervalEnd(IntervaloParalizadoReducido)
                             Exit Sub
                         End If
                     End If
@@ -1825,11 +1778,11 @@ On Error GoTo ErrHandler
                     ' Paralized by npc?
                     If CasterIndex <> 0 Then
                     
-                        If .Counters.Paralisis > IntervaloParalizadoReducido Then
+                        If GetIntervalRemainingTime(.Counters.Paralisis) > IntervaloParalizadoReducido Then
                             ' Out of vision range? => Reduce paralisis counter
                             If Not InVisionRangeAndMap(UserIndex, Npclist(CasterIndex).Pos) Then
-                                ' Aprox. 1500 ms
-                                .Counters.Paralisis = IntervaloParalizadoReducido
+                                ' 1500 ms
+                                .Counters.Paralisis = SetIntervalEnd(IntervaloParalizadoReducido)
                                 Exit Sub
                             End If
                         End If
@@ -1837,11 +1790,6 @@ On Error GoTo ErrHandler
                     
                 End If
             End If
-            
-            .Counters.Paralisis = .Counters.Paralisis - 1
-
-        Else
-            Call RemoveParalisis(UserIndex)
         End If
     End With
 
@@ -1879,83 +1827,17 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveParalisis de General.bas")
 End Sub
 
-Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
-        
-        
-        Dim AddStamina As Integer
-        If .Stats.MinSta < .Stats.MaxSta Then
-            If .Counters.STACounter < Intervalo Then
-                .Counters.STACounter = .Counters.STACounter + 1
-            Else
-                .Counters.STACounter = 0
-                If .flags.Desnudo Then Exit Sub 'Desnudo no sube energía. (ToxicWaste)
-                
-                EnviarStats = True
-                
-                ' If the user is resting, then it should be next to a campfire
-                ' Use the campfire properties to determine what's the percentage of recovery configured
-                If .flags.Descansar Then
-                    
-                    Dim CampfireObj As Integer
-                    CampfireObj = MapData(.RestObjectCoords.Map, .RestObjectCoords.X, .RestObjectCoords.Y).ObjInfo.ObjIndex
-                    
-                    If ObjData(CampfireObj).OBJType = otFogata Then
-                        AddStamina = RandomNumber(Porcentaje(.Stats.MaxSta, Constantes.MinStaRecoveryPerc), Porcentaje(.Stats.MaxSta, ObjData(CampfireObj).MaxStaRecoveryPerc))
-                    End If
-                    
-                Else
-                    AddStamina = RandomNumber(Porcentaje(.Stats.MaxSta, Constantes.MinStaRecoveryPerc), Porcentaje(.Stats.MaxSta, Constantes.MaxStaRecoveryPerc))
-                End If
-                
-                .Stats.MinSta = .Stats.MinSta + AddStamina
-                If .Stats.MinSta > .Stats.MaxSta Then
-                    .Stats.MinSta = .Stats.MaxSta
-                End If
-            End If
-        End If
-    End With
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecStamina de General.bas")
-End Sub
-
 Public Sub EfectoPetrificado(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 03/09/2016
-'
-'***************************************************
 On Error GoTo ErrHandler
-  
-
-    Dim Damage As Integer
     
     With UserList(UserIndex)
-        If .Counters.Petrificado > 0 Then
-            .Counters.Petrificado = .Counters.Petrificado - 1
-        Else
-            .flags.Petrificado = 0
-            .flags.Paralizado = 0
-            Call WriteParalizeOK(UserIndex)
-        End If
+        If Not IsIntervalReached(.Counters.Petrificado) Then Exit Sub
+
+        .flags.Petrificado = 0
+        .flags.Paralizado = 0
+        Call WriteParalizeOK(UserIndex)
     End With
 
-  
   Exit Sub
   
 ErrHandler:
@@ -1963,38 +1845,29 @@ ErrHandler:
 End Sub
 
 Public Sub EfectoPutrefaccion(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 03/09/2016
-'
-'***************************************************
 On Error GoTo ErrHandler
-  
-
     Dim Damage As Integer
     
     With UserList(UserIndex)
-        If .Counters.Putrefaccion > 0 Then
-            .Counters.Putrefaccion = .Counters.Putrefaccion - 1
-            
-            If .Counters.Putrefaccion Mod 25 = 0 Then
-              Damage = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
-              .Stats.MinHp = .Stats.MinHp - Damage
-            
-              Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & Damage & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
-                                  eMessageType.Combate)
-                                 
-              If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
-              Call WriteUpdateHP(UserIndex)
-            End If
-        Else
+        If IsIntervalReached(.Counters.Putrefaccion) Then
             .flags.Putrefaccion = 0
             .flags.Paralizado = 0
             Call WriteParalizeOK(UserIndex)
+        ElseIf IsIntervalReached(.Counters.PutrefaccionDmg) Then
+            .Counters.PutrefaccionDmg = SetIntervalEnd(IntervaloPutrefaccionDmg)
+
+            Damage = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
+            .Stats.MinHp = .Stats.MinHp - Damage
+            
+            Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & Damage & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
+                                  eMessageType.Combate)
+                                 
+            If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
+            Call WriteUpdateHP(UserIndex)
         End If
+
     End With
 
-  
   Exit Sub
   
 ErrHandler:
@@ -2002,27 +1875,17 @@ ErrHandler:
 End Sub
 
 Public Sub EfectoVeneno(ByVal UserIndex As Integer)
-
-    '***************************************************
-    'Author: Unknown
-    'Last Modification: -
-    '
-    '***************************************************
-    On Error GoTo ErrHandler
+On Error GoTo ErrHandler
     
     With UserList(UserIndex)
+        If Not IsIntervalReached(.Counters.Veneno) Then Exit Sub
+        
+        Call WriteConsoleMsg(UserIndex, "Estás envenenado, si no te curas morirás.", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
+        .Counters.Veneno = SetIntervalEnd(IntervaloVeneno)
+        .Stats.MinHp = .Stats.MinHp - RandomNumber(1, 5)
 
-        If .Counters.Veneno < IntervaloVeneno Then
-            .Counters.Veneno = .Counters.Veneno + 1
-        Else
-            Call WriteConsoleMsg(UserIndex, "Estás envenenado, si no te curas morirás.", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
-            .Counters.Veneno = 0
-            .Stats.MinHp = .Stats.MinHp - RandomNumber(1, 5)
-
-            If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
-            Call WriteUpdateHP(UserIndex)
-
-        End If
+        If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
+        Call WriteUpdateHP(UserIndex)
 
     End With
   
@@ -2030,7 +1893,6 @@ Public Sub EfectoVeneno(ByVal UserIndex As Integer)
   
 ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoVeneno de General.bas")
-
 End Sub
 
 Public Sub DuracionPociones(ByVal UserIndex As Integer)
@@ -2092,151 +1954,243 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DuracionPociones de General.bas")
 End Sub
 
-Public Sub HambreYSed(ByVal UserIndex As Integer, ByRef fenviarAyS As Boolean)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
+Public Sub DoSed(ByVal UserIndex As Integer, fenviarAyS As Boolean)
 On Error GoTo ErrHandler
   
-
     With UserList(UserIndex)
-        If Not .flags.Privilegios And PlayerType.User Then Exit Sub
+        If IntervaloSed = 0 Then Exit Sub
+        If Not .Stats.MinAGU > 0 Then Exit Sub
+        If Not IsIntervalReached(.Counters.AGUACounter) Then Exit Sub
         
-        'Sed
-        If .Stats.MinAGU > 0 Then
-            If .Counters.AGUACounter < IntervaloSed Then
-                .Counters.AGUACounter = .Counters.AGUACounter + 1
-            Else
-                .Counters.AGUACounter = 0
-                .Stats.MinAGU = .Stats.MinAGU - 10
-                
-                If .Stats.MinAGU <= 0 Then
-                    .Stats.MinAGU = 0
-                    .flags.Sed = 1
-                End If
-                
-                fenviarAyS = True
-            End If
+        .Counters.AGUACounter = SetIntervalEnd(IntervaloSed)
+        .Stats.MinAGU = .Stats.MinAGU - 10
+        
+        If .Stats.MinAGU <= 0 Then
+            .Stats.MinAGU = 0
+            .flags.Sed = 1
         End If
         
-        'hambre
-        If .Stats.MinHam > 0 Then
-           If .Counters.COMCounter < IntervaloHambre Then
-                .Counters.COMCounter = .Counters.COMCounter + 1
-           Else
-                .Counters.COMCounter = 0
-                .Stats.MinHam = .Stats.MinHam - 10
-                If .Stats.MinHam <= 0 Then
-                       .Stats.MinHam = 0
-                       .flags.Hambre = 1
-                End If
-                fenviarAyS = True
-            End If
-        End If
+        fenviarAyS = True
     End With
 
-  
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HambreYSed de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoHambre de General.bas")
 End Sub
 
-Public Sub Sanar(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
+Public Sub DoHambre(ByVal UserIndex As Integer, ByRef fenviarAyS As Boolean)
 On Error GoTo ErrHandler
-  
 
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
+        If IntervaloHambre = 0 Then Exit Sub
+        If Not .Stats.MinHam > 0 Then Exit Sub
+        If Not IsIntervalReached(.Counters.COMCounter) Then Exit Sub
+
+        .Counters.COMCounter = SetIntervalEnd(IntervaloHambre)
+        .Stats.MinHam = .Stats.MinHam - 10
         
-        If Not .flags.Privilegios And PlayerType.User Then Exit Sub
-        
-        
-        Dim rnd As Integer
-        'con el paso del tiempo va sanando....pero muy lentamente ;-)
-        If .Stats.MinHp < .Stats.MaxHp Then
-            If .Counters.HPCounter < Intervalo Then
-                .Counters.HPCounter = .Counters.HPCounter + 1
-            Else
-                rnd = RandomNumber(2, Porcentaje(.Stats.MaxSta, 5))
-                
-                .Counters.HPCounter = 0
-                .Stats.MinHp = .Stats.MinHp + rnd
-                If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
-                Call WriteConsoleMsg(UserIndex, "Has sanado.", FontTypeNames.FONTTYPE_INFO)
-                EnviarStats = True
-            End If
+        If .Stats.MinHam <= 0 Then
+               .Stats.MinHam = 0
+               .flags.Hambre = 1
         End If
+        
+        fenviarAyS = True
     End With
 
-  
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Sanar de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoSed de General.bas")
 End Sub
 
-Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
+Private Sub DoStaminaRecovery(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, Optional ByVal MaxStaRecoveryPerc As Byte)
+On Error GoTo ErrHandler
+
+    Dim AddStamina As Integer
+    With UserList(UserIndex)
+        
+        EnviarStats = True
+        
+        MaxStaRecoveryPerc = MaxStaRecoveryPerc Or Constantes.MaxStaRecoveryPerc
+        AddStamina = RandomNumber(Porcentaje(.Stats.MaxSta, Constantes.MinStaRecoveryPerc), Porcentaje(.Stats.MaxSta, MaxStaRecoveryPerc))
+        
+        .Stats.MinSta = .Stats.MinSta + AddStamina
+        If .Stats.MinSta > .Stats.MaxSta Then
+            .Stats.MinSta = .Stats.MaxSta
+        End If
+        
+    End With
+
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoStaminaRecovery de General.bas")
+End Sub
+
+Private Function IsValidStaminaRecovery(ByVal UserIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex)
+        IsValidStaminaRecovery = .Stats.MinSta < .Stats.MaxSta And Not .flags.Desnudo
+    End With
+    
+Exit Function
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IsValidStaminaRecovery de General.bas")
+End Function
+
+Public Sub DoNormalStaminaRecovery(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean)
+On Error GoTo ErrHandler
+
+     With UserList(UserIndex)
+        If Not IsValidStaminaRecovery(UserIndex) Then Exit Sub
+        If Not IsIntervalReached(.Counters.STACounter) Then Exit Sub
+        
+        .Counters.STACounter = SetIntervalEnd(StaminaIntervaloSinDescansar)
+        Call DoStaminaRecovery(UserIndex, EnviarStats)
+    End With
+
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoNormalStaminaRecovery de General.bas")
+End Sub
+
+Public Sub DoRestingStaminaRecovery(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean)
+On Error GoTo ErrHandler
+
+     With UserList(UserIndex)
+        If Not IsValidStaminaRecovery(UserIndex) Then Exit Sub
+        If Not IsIntervalReached(.Counters.RestingSTACounter) Then Exit Sub
+        
+        Dim CampfireObj As Integer
+        CampfireObj = MapData(.RestObjectCoords.Map, .RestObjectCoords.X, .RestObjectCoords.Y).ObjInfo.ObjIndex
+        
+        If ObjData(CampfireObj).OBJType = otFogata Then
+            .Counters.RestingSTACounter = SetIntervalEnd(StaminaIntervaloDescansar)
+
+            Call DoStaminaRecovery(UserIndex, EnviarStats, ObjData(CampfireObj).MaxStaRecoveryPerc)
+        End If
+        
+        
+    End With
+
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoRestingStaminaRecovery de General.bas")
+End Sub
+
+Private Sub DoHeal(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean)
+On Error GoTo ErrHandler
+
+    Dim Rnd As Integer
+    With UserList(UserIndex)
+        Rnd = RandomNumber(2, Porcentaje(.Stats.MaxSta, 5))
+        
+        .Stats.MinHp = .Stats.MinHp + Rnd
+        If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
+        Call WriteConsoleMsg(UserIndex, "Has sanado.", FontTypeNames.FONTTYPE_INFO)
+        EnviarStats = True
+        
+    End With
+
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoHeal de General.bas")
+End Sub
+
+Private Function IsValidHeal(ByVal UserIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex)
+        IsValidHeal = .Stats.MinHp < .Stats.MaxHp
+    End With
+    
+Exit Function
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IsValidHeal de General.bas")
+End Function
+
+Public Sub DoNormalHeal(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean)
+On Error GoTo ErrHandler
+
+     With UserList(UserIndex)
+        If Not IsValidHeal(UserIndex) Then Exit Sub
+        If Not IsIntervalReached(.Counters.HPCounter) Then Exit Sub
+        
+        .Counters.HPCounter = SetIntervalEnd(SanaIntervaloSinDescansar)
+        Call DoHeal(UserIndex, EnviarStats)
+    End With
+
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoNormalHeal de General.bas")
+End Sub
+
+Public Sub DoRestingHeal(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean)
+On Error GoTo ErrHandler
+
+     With UserList(UserIndex)
+        If Not IsValidHeal(UserIndex) Then Exit Sub
+        If Not IsIntervalReached(.Counters.RestingHPCounter) Then Exit Sub
+        
+        .Counters.RestingHPCounter = SetIntervalEnd(SanaIntervaloDescansar)
+        Call DoHeal(UserIndex, EnviarStats)
+    End With
+
+Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoRestingHeal de General.bas")
+End Sub
+
+
+Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean)
 '***************************************************
 'Author: Nightw
 'Last Modification: -
 '
 '***************************************************
 On Error GoTo ErrHandler
-  
 
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
+        If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then Exit Sub
+        If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then Exit Sub
         
-        Dim rnd As Integer
+        If Not IsIntervalReached(.Counters.RegenerationCounter) Then Exit Sub
+        .Counters.RegenerationCounter = SetIntervalEnd(SanaIntervaloDescansar)
         
-        If (.Stats.MinHp < .Stats.MaxHp) Or (.Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)) Then
-            If .Counters.RegenerationCounter < Intervalo Then
-                .Counters.RegenerationCounter = .Counters.RegenerationCounter + 1
-            Else
-                .Counters.RegenerationCounter = 0
-                If .Stats.MinHp < .Stats.MaxHp Then
-                    rnd = RandomNumber(1, Porcentaje(.Stats.MaxSta, 5))
-                    .Stats.MinHp = .Stats.MinHp + rnd
-                    
-                    If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
-                End If
+        Dim Rnd As Integer
 
-                If .Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then
-                    rnd = RandomNumber(2, 4)
-                    
-                    .flags.TomoPocion = True
-                    .flags.DuracionEfecto = 1200
-                
-                    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + rnd
-                    If .Stats.UserAtributos(eAtributos.Agilidad) > ConstantesBalance.MaxAtributos Then _
-                        .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MaxAtributos
-                    If .Stats.UserAtributos(eAtributos.Agilidad) > 2 * .Stats.UserAtributosBackUP(Agilidad) Then .Stats.UserAtributos(eAtributos.Agilidad) = 2 * .Stats.UserAtributosBackUP(Agilidad)
-                    
-                    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + rnd
-                    If .Stats.UserAtributos(eAtributos.Fuerza) > ConstantesBalance.MaxAtributos Then _
-                        .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MaxAtributos
-                    If .Stats.UserAtributos(eAtributos.Fuerza) > 2 * .Stats.UserAtributosBackUP(Fuerza) Then .Stats.UserAtributos(eAtributos.Fuerza) = 2 * .Stats.UserAtributosBackUP(Fuerza)
-                    
-                    Call WriteUpdateStrenghtAndDexterity(UserIndex)
-                    
-                End If
-                
-                Call WriteConsoleMsg(UserIndex, "Te has regenerado.", FontTypeNames.FONTTYPE_INFO)
-                EnviarStats = True
-            End If
+        If IsValidHeal(UserIndex) Then
+            Rnd = RandomNumber(1, Porcentaje(.Stats.MaxSta, 5))
+            .Stats.MinHp = .Stats.MinHp + Rnd
+            
+            If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
         End If
+
+        If .Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) And _
+           .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then
+           
+            Rnd = RandomNumber(2, 4)
+            
+            .flags.TomoPocion = True
+            .flags.DuracionEfecto = 1200
+        
+            .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + Rnd
+            If .Stats.UserAtributos(eAtributos.Agilidad) > ConstantesBalance.MaxAtributos Then _
+                .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MaxAtributos
+            If .Stats.UserAtributos(eAtributos.Agilidad) > 2 * .Stats.UserAtributosBackUP(Agilidad) Then .Stats.UserAtributos(eAtributos.Agilidad) = 2 * .Stats.UserAtributosBackUP(Agilidad)
+            
+            .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + Rnd
+            If .Stats.UserAtributos(eAtributos.Fuerza) > ConstantesBalance.MaxAtributos Then _
+                .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MaxAtributos
+            If .Stats.UserAtributos(eAtributos.Fuerza) > 2 * .Stats.UserAtributosBackUP(Fuerza) Then .Stats.UserAtributos(eAtributos.Fuerza) = 2 * .Stats.UserAtributosBackUP(Fuerza)
+            
+            Call WriteUpdateStrenghtAndDexterity(UserIndex)
+            
+        End If
+        
+        Call WriteConsoleMsg(UserIndex, "Te has regenerado.", FontTypeNames.FONTTYPE_INFO)
+        EnviarStats = True
 
     End With
 

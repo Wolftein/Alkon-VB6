@@ -1605,25 +1605,28 @@ End Type
 Public Type UserCounters
     IdleCount As Long
     AttackCounter As Integer
-    HPCounter As Integer
-    RegenerationCounter As Integer
-    STACounter As Integer
-    Frio As Integer
-    Lava As Integer
-    COMCounter As Integer
-    AGUACounter As Integer
-    Veneno As Integer
-    Paralisis As Integer
-    Ceguera As Integer
-    Estupidez As Integer
-    Putrefaccion As Integer
-    Petrificado As Integer
+    HPCounter As Long
+    RestingHPCounter As Long
+    RegenerationCounter As Long
+    STACounter As Long
+    RestingSTACounter As Long
+    Frio As Long
+    Lava As Long
+    COMCounter As Long
+    AGUACounter As Long
+    Veneno As Long
+    Paralisis As Long
+    Ceguera As Long
+    Estupidez As Long
+    Putrefaccion As Long
+    PutrefaccionDmg As Long
+    Petrificado As Long
     
-    Inmunidad As Integer
-    Invisibilidad As Integer
-    TiempoOculto As Integer
+    Inmunidad As Long
+    Invisibilidad As Long
+    TiempoOculto As Long
     
-    Mimetismo As Integer
+    Mimetismo As Long
     PiqueteC As Long
     Pena As Long
     SendMapCounter As WorldPos

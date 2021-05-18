@@ -93,7 +93,7 @@ On Error GoTo ErrHandler
             End With
             
             If .flags.Paralizado = 1 Then
-                .Counters.Paralisis = IntervaloParalizado
+                .Counters.Paralisis = SetIntervalEnd(IntervaloParalizado)
             End If
             
             ' Remaining time in jail

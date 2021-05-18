@@ -2021,7 +2021,7 @@ On Error GoTo ErrHandler
             Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
         
             .flags.Inmunidad = 1
-            .Counters.Inmunidad = IntervaloInmunidad
+            .Counters.Inmunidad = SetIntervalEnd(IntervaloInmunidad)
             Call WriteChangeMap(UserIndex, Map, MapInfo(.Pos.Map).MapVersion)
 
             If .flags.Privilegios And PlayerType.User Then 'El chequeo de invi/ocultar solo afecta a Usuarios (C4b3z0n)
