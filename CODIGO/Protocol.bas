@@ -2665,6 +2665,8 @@ Private Sub HandleObjectCreate()
     Dim OffsetX As Integer
     Dim OffsetY As Integer
     Dim CanBeTransparent As Boolean
+    Dim ObjType As Byte
+    Dim ObjMetadata As Long
     
     X = Reader.ReadInt8()
     Y = Reader.ReadInt8()
@@ -2674,6 +2676,8 @@ Private Sub HandleObjectCreate()
     OffsetY = Reader.ReadInt16
     LightSize = Reader.ReadInt16()
     CanBeTransparent = Reader.ReadBool()
+    ObjType = Reader.ReadInt8()
+    ObjMetadata = Reader.ReadInt
     
     With MapData(X, Y)
 
@@ -2693,6 +2697,12 @@ Private Sub HandleObjectCreate()
             End With
         End If
         
+        ' Should we block the tile?
+        If ObjType = eObjType.otPuertas Then
+            MapData(X, Y).Blocked = ObjMetadata
+            MapData(X - 1, Y).Blocked = ObjMetadata
+        End If
+      
     End With
 
 End Sub
