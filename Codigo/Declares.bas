@@ -988,6 +988,7 @@ Public Type Obj
     ObjIndex As Integer
     Amount As Integer
     
+    CurrentGrhIndex As Integer
     PendingQty As Long 'Pending qty, decreased when workers use the resource
     Resources() As tResource 'Resources that can be extracted from this object
     ActivatedByUser As Integer 'Hunter who active

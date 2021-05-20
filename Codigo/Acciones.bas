@@ -277,7 +277,7 @@ If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2
                     ObjIndex = ObjData(ObjIndex).IndexAbierta
                     MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
                     
-                    Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
+                    Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).ObjType, ObjData(ObjIndex).Cerrada, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
                     
                     'Desbloquea
                     MapData(Map, X, Y).Blocked = 0
@@ -298,7 +298,7 @@ If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2
                 ObjIndex = ObjData(ObjIndex).IndexCerrada
                 MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
                 
-                Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
+                Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).ObjType, ObjData(ObjIndex).Cerrada, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
                           
                 MapData(Map, X, Y).Blocked = 1
                 MapData(Map, X - 1, Y).Blocked = 1
@@ -407,9 +407,11 @@ With UserList(UserIndex)
             
             ObjToSpawn.ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).CampfireObj
             ObjToSpawn.Amount = 1
+            ObjToSpawn.CurrentGrhIndex = ObjData(ObjToSpawn.ObjIndex).GrhIndex
             
             ' Spawn object
             Call MakeObj(ObjToSpawn, Map, X, Y)
+            Call ModAreas.UpdateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Pos)
             
             Call WriteConsoleMsg(UserIndex, "Has encendido una fogata.", FontTypeNames.FONTTYPE_INFO)
                 
@@ -516,6 +518,7 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
         
             ' Create the trigger item in the same position
             Call MakeObj(Obj, Map, X, Y)
+            Call ModAreas.UpdateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, TrapPos)
         
             If .TrapActivable Then
                 Call AddTrapToList(UserIndex, Map, X, Y)

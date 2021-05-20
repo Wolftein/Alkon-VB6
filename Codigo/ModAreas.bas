@@ -150,11 +150,18 @@ On Error GoTo ErrHandler
                 End If
             End With
         Case ENTITY_TYPE_OBJECT
+            Dim ObjIndex As Integer
+            Dim GrhIndex As Integer
+            
             Coordinates = Unpack(Instigator.Name)
             
-            With ObjData(MapData(Coordinates.Map, Coordinates.X, Coordinates.Y).ObjInfo.ObjIndex)
-                Call WriteObjectCreate(Observer.Name, .GrhIndex, Coordinates.X, Coordinates.Y, .Luminous, .LightOffsetX, .LightOffsetY, .LightSize, .CanBeTransparent)
+            ObjIndex = MapData(Coordinates.Map, Coordinates.X, Coordinates.Y).ObjInfo.ObjIndex
+            GrhIndex = MapData(Coordinates.Map, Coordinates.X, Coordinates.Y).ObjInfo.CurrentGrhIndex
+            
+            With ObjData(ObjIndex)
+                Call WriteObjectCreate(Observer.Name, GrhIndex, Coordinates.X, Coordinates.Y, .Luminous, .LightOffsetX, .LightOffsetY, .LightSize, .CanBeTransparent, .ObjType, GetCreateObjectMetadata(ObjIndex, Coordinates.Map, Coordinates.X, Coordinates.Y))
             End With
+            
     End Select
 
     Exit Sub
@@ -217,6 +224,19 @@ On Error GoTo ErrHandler
             End With
         Case ENTITY_TYPE_OBJECT
             ' IF AN OBJECT MOVE, THEN BURN THE SERVER BECAUSE IS HAUNTED
+            Dim Coordinates As WorldPos
+            Dim ObjIndex As Integer
+            Dim GrhIndex As Integer
+            
+            Coordinates = Unpack(Instigator.Name)
+            
+            ObjIndex = MapData(Coordinates.Map, Coordinates.X, Coordinates.Y).ObjInfo.ObjIndex
+            GrhIndex = MapData(Coordinates.Map, Coordinates.X, Coordinates.Y).ObjInfo.CurrentGrhIndex
+            
+            With ObjData(ObjIndex)
+                Call WriteObjectCreate(Observer.Name, GrhIndex, Coordinates.X, Coordinates.Y, .Luminous, .LightOffsetX, .LightOffsetY, .LightSize, .CanBeTransparent, .ObjType, GetCreateObjectMetadata(ObjIndex, Coordinates.Map, Coordinates.X, Coordinates.Y))
+            End With
+            
     End Select
     
     Exit Sub
@@ -224,3 +244,24 @@ On Error GoTo ErrHandler
 ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnUpdateEntity de modAreas.bas")
 End Sub
+
+
+Public Function GetCreateObjectMetadata(ByVal ObjIndex As Integer, ByVal Map As Byte, ByVal X As Byte, ByVal Y As Byte) As Integer
+On Error GoTo ErrHandler
+    
+    If ObjIndex = 0 Then Exit Function
+    
+    With ObjData(ObjIndex)
+        Select Case .ObjType
+            Case eOBJType.otResource    ' Is the tile blocked?
+                GetCreateObjectMetadata = MapData(Map, X, Y).Blocked
+            Case Else
+                GetCreateObjectMetadata = 0
+        End Select
+    End With
+    
+Exit Function
+
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetObjectMetadata de modAreas.bas")
+End Function

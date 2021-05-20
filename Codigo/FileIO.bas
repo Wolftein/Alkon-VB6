@@ -1879,6 +1879,7 @@ On Error GoTo errh
                     'Get and make Object
                     .ObjInfo.ObjIndex = InfReader.ReadInt16
                     .ObjInfo.Amount = InfReader.ReadInt16
+                    .ObjInfo.CurrentGrhIndex = ObjData(.ObjInfo.ObjIndex).GrhIndex
                     
                     If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
                         Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)

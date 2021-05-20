@@ -565,10 +565,13 @@ On Error GoTo ErrHandler
   
     
     If Obj.ObjIndex > 0 And Obj.ObjIndex <= UBound(ObjData) Then
-    
         With MapData(Map, X, Y)
+            .ObjInfo.CurrentGrhIndex = ObjData(Obj.ObjIndex).GrhIndex
+            Obj.CurrentGrhIndex = .ObjInfo.CurrentGrhIndex
+            
             If .ObjInfo.ObjIndex = Obj.ObjIndex Then
                 .ObjInfo.Amount = .ObjInfo.Amount + Obj.Amount
+                
             Else
                 .ObjInfo = Obj
                 
