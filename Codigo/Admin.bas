@@ -299,30 +299,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PersonajeExiste de Admin.bas")
 End Function
 
-
-Public Function UnBan(ByRef Name As String, ByRef sUnbanerName As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-  
-    'Unban the character
-    Dim UserId As Long
-    UserId = GetUserID(Name)
-    
-    If UserId <> 0 Then
-        Call UpdateCharInfo("BANNED", Name, "0")
-    End If
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UnBan de Admin.bas")
-End Function
-
 Public Function MD5ok(ByVal md5formateado As String) As Boolean
 '***************************************************
 'Author: Unknown

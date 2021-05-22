@@ -8509,10 +8509,8 @@ On Error GoTo ErrHandler
             Else
 
                 If bUserBanned Then
-                    Call UnBan(UserName, UserList(UserIndex).Name)
-                
-                    Call AddPunishmentDB(UserId, .ID, PunishmentStaticIds.UnBanChar, Now(), "UNBAN manual", "")
-
+                    Call UnbanCharacterDB(UserId, UserList(UserIndex).ID, PunishmentStaticIds.UnBanChar, "UNBAN manual")
+                    
                     Call LogGM(.Name, "/UNBAN a " & UserName)
                     Call WriteConsoleMsg(UserIndex, UserName & " unbanned.", FontTypeNames.FONTTYPE_INFO)
                 Else

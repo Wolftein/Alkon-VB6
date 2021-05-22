@@ -1368,7 +1368,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPunishmentTypes de modDB_Functions.bas")
 End Function
 
-Public Sub AddPunishmentDB(ByVal UserId As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
+Public Sub AddPunishmentDB(ByVal UserId As Long, ByVal PunisherId As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
 '***************************************************
 'Author: Nightw
 'Creation Date: 18/09/2014
@@ -1383,7 +1383,7 @@ On Error GoTo ErrHandler
     Sql = _
     "INSERT INTO USER_PUNISHMENT VALUES (0," & _
             CStr(UserId) & "," & _
-            CStr(punisherID) & "," & _
+            CStr(PunisherId) & "," & _
             CStr(punishmentType) & ",'" & _
             FormatDateDB(Now) & "','" & _
             FormatDateDB(EndDate) & "','" & _
@@ -3175,4 +3175,27 @@ On Error GoTo ErrHandler
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddMasteryDB de modDB_Functions.bas")
+End Sub
+
+Public Sub UnbanCharacterDB(ByVal UserId As Long, ByVal PunisherId As Long, ByVal PunishmentTypeId As Integer, ByRef UnbanReason As String)
+On Error GoTo ErrHandler
+  
+    Dim Cmd As ADODB.Command
+    Set Cmd = New ADODB.Command
+        
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_UnbanChar"
+    
+     
+    Cmd.Parameters.Append Cmd.CreateParameter("userID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, UserId)
+    Cmd.Parameters.Append Cmd.CreateParameter("punisherID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, PunisherId)
+    Cmd.Parameters.Append Cmd.CreateParameter("punishmentTypeID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, PunishmentTypeId)
+    Cmd.Parameters.Append Cmd.CreateParameter("unbanDate", DataTypeEnum.adDate, ParameterDirectionEnum.adParamInput, 1, FormatDateDB(Now()))
+    Cmd.Parameters.Append Cmd.CreateParameter("reason", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, UnbanReason)
+    
+    Call ExecuteSqlCommand(Cmd)
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UnbanCharacter de modDB_Functions.bas")
 End Sub

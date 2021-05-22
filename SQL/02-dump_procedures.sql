@@ -845,7 +845,9 @@ FROM GUILD_PERMISSION
 WHERE FIND_IN_SET(`KEY`,Permissions) > 0;
 
 END$$
-DELIMITER ;DELIMITER $$
+DELIMITER ;
+
+DELIMITER $$
 CREATE OR REPLACE PROCEDURE `sp_GuildMemberUpdate`(IN GuildID int, IN MemberRequestID int, in TargetRequestID int, IN RoleMemberID int, IN Contribution int)
 BEGIN
 	UPDATE GUILD_MEMBER 
@@ -873,5 +875,40 @@ DELIMITER $$
 
 		INSERT INTO USER_MASTERIES(ID_USER, ID_MASTERY, ID_MASTERY_GROUP, POINTS_SPENT, DATE_ADDED) VALUES (userID, masteryID, groupID, pointsSpent, NOW());
 		
+	END $$
+DELIMITER ;
+
+
+DELIMITER $$
+	CREATE OR REPLACE PROCEDURE `sp_UnbanChar`(
+	IN `userID` INT,
+	IN `punisherID` INT,
+	IN `punishmentTypeID` INT,
+	IN `unbanDate` DATETIME,
+	IN `reason` VARCHAR(255)
+	BEGIN
+		
+		-- Update the user's table
+		UPDATE USER_INFO
+		SET	BANNED = 0,
+				ID_BAN_PUNISHMENT = 0
+		WHERE ID_USER = userID;
+		
+		-- Add the record to the list of user punishments
+		INSERT INTO USER_PUNISHMENT (	ID_USER,
+												ID_PUNISHER,
+												ID_PUNISHMENT_TYPE,
+												EVENT_DATE,
+												END_DATE,
+												REASON,
+												ADMIN_NOTES)
+
+		VALUES (	userID,
+				punisherID,
+				punishmentTypeID,
+				unbanDate,
+				unbanDate,
+				reason,
+				'');
 	END $$
 DELIMITER ;

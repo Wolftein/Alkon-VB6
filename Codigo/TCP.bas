@@ -877,16 +877,13 @@ With UserList(UserIndex)
     .Stats.MaxMan = RecalculateCharacterMaxMana(UserIndex)
     If .Stats.MinMAN > .Stats.MaxMan Then .Stats.MinMAN = .Stats.MaxMan
     
-        
     ' Is the user banned?
-    'Call GetBanDetails(UserId, sAdminName, sDesc, dEndDate)
     If .Punishment.ID > 0 Then
         If .Punishment.EndDate <= Now And .Punishment.EndDate > "0:00:00" Then
-            Call UnBan(Name, .Name)
-            Call AddPunishmentDB(UserId, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
+            Call UnbanCharacterDB(UserId, -1, PunishmentStaticIds.UnBanChar, "Automatic UNBAN")
         Else
             Call DisconnectWithMessage(UserIndex, _
-            "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
+            "Se te ha prohibido la entrada a Argentum Online hasta el " & .Punishment.EndDate & " debido a tu mal comportamiento. " & _
             "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
             vbNewLine & vbNewLine & "Motivo: " & .Punishment.Reason & "." & vbNewLine & "Sanción aplicada por: " & .Punishment.Punisher & ".")
             Exit Function

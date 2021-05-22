@@ -27,7 +27,7 @@ Begin VB.Form frmServidor
       Height          =   375
       Left            =   3360
       Style           =   1  'Graphical
-      TabIndex        =   34
+      TabIndex        =   33
       Top             =   960
       Width           =   1455
    End
@@ -37,7 +37,7 @@ Begin VB.Form frmServidor
       Height          =   375
       Left            =   2400
       Style           =   1  'Graphical
-      TabIndex        =   33
+      TabIndex        =   32
       Top             =   5160
       Width           =   1935
    End
@@ -47,7 +47,7 @@ Begin VB.Form frmServidor
       Height          =   375
       Left            =   4440
       Style           =   1  'Graphical
-      TabIndex        =   30
+      TabIndex        =   29
       Top             =   3600
       Width           =   1935
    End
@@ -76,7 +76,7 @@ Begin VB.Form frmServidor
          Height          =   375
          Left            =   240
          Style           =   1  'Graphical
-         TabIndex        =   32
+         TabIndex        =   31
          Top             =   2400
          Width           =   1935
       End
@@ -86,7 +86,7 @@ Begin VB.Form frmServidor
          Height          =   375
          Left            =   2280
          Style           =   1  'Graphical
-         TabIndex        =   28
+         TabIndex        =   27
          Top             =   1920
          Width           =   1935
       End
@@ -96,7 +96,7 @@ Begin VB.Form frmServidor
          Height          =   375
          Left            =   240
          Style           =   1  'Graphical
-         TabIndex        =   27
+         TabIndex        =   26
          Top             =   1920
          Width           =   1935
       End
@@ -106,7 +106,7 @@ Begin VB.Form frmServidor
          Height          =   375
          Left            =   4320
          Style           =   1  'Graphical
-         TabIndex        =   26
+         TabIndex        =   25
          Top             =   1920
          Width           =   1935
       End
@@ -115,16 +115,6 @@ Begin VB.Form frmServidor
          Caption         =   "Unban All IPs (PELIGRO!)"
          Height          =   495
          Left            =   2280
-         Style           =   1  'Graphical
-         TabIndex        =   25
-         Top             =   1320
-         Width           =   1935
-      End
-      Begin VB.CommandButton cmdUnbanAll 
-         BackColor       =   &H00FFC0C0&
-         Caption         =   "Unban All (PELIGRO!)"
-         Height          =   495
-         Left            =   240
          Style           =   1  'Graphical
          TabIndex        =   24
          Top             =   1320
@@ -265,7 +255,7 @@ Begin VB.Form frmServidor
          Height          =   375
          Left            =   120
          Style           =   1  'Graphical
-         TabIndex        =   31
+         TabIndex        =   30
          Top             =   1800
          Width           =   1455
       End
@@ -275,7 +265,7 @@ Begin VB.Form frmServidor
          Height          =   375
          Left            =   4800
          Style           =   1  'Graphical
-         TabIndex        =   29
+         TabIndex        =   28
          Top             =   1800
          Width           =   1455
       End
@@ -689,43 +679,6 @@ End Sub
 Private Sub cmdStatsSlots_Click()
     frmConID.Show
 
-End Sub
-
-Private Sub cmdUnbanAll_Click()
-On Error Resume Next
-On Error GoTo ErrHandler
-  
-
-    Dim Fn As String
-    Dim cad$
-    Dim N As Integer, k As Integer
-    
-    Dim sENtrada As String
-    
-    sENtrada = InputBox("Escribe ""estoy DE acuerdo"" entre comillas y con distinción de mayúsculas minúsculas para desbanear a todos los personajes.", "UnBan", "hola")
-    If sENtrada = "estoy DE acuerdo" Then
-    
-        Fn = ServerConfiguration.ResourcesPaths.Logs & "GenteBanned.log"
-        
-        If FileExist(Fn, vbNormal) Then
-            N = FreeFile
-            Open Fn For Input Shared As #N
-            Do While Not EOF(N)
-                k = k + 1
-                Input #N, cad$
-                Call UnBan(cad$, "UnbanAll")
-                
-            Loop
-            Close #N
-            MsgBox "Se han habilitado " & k & " personajes."
-            Kill Fn
-        End If
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdUnbanAll_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdUnbanAllIps_Click()
