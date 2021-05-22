@@ -260,63 +260,53 @@ Sub AccionParaPuerta(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
 '
 '***************************************************
 On Error GoTo ErrHandler
-  
 
-On Error Resume Next
-
-If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2) Then
-    If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Llave = 0 Then
-
-        Dim ObjIndex As Integer
-        ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
-        
-        If ObjData(ObjIndex).Cerrada = 1 Then
-                'Abre la puerta
-                If ObjData(ObjIndex).Llave = 0 Then
-                    
-                    ObjIndex = ObjData(ObjIndex).IndexAbierta
-                    MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
-                    
-                    Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).ObjType, ObjData(ObjIndex).Cerrada, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
-                    
-                    'Desbloquea
-                    MapData(Map, X, Y).Blocked = 0
-                    MapData(Map, X - 1, Y).Blocked = 0
-                    
-                    'Bloquea todos los mapas
-                    Call Bloquear(True, Map, X, Y, 0)
-                    Call Bloquear(True, Map, X - 1, Y, 0)
-
-                    'Sonido
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Puerta, X, Y))
-                    
-                Else
-                     Call WriteConsoleMsg(UserIndex, "La puerta esta cerrada con llave.", FontTypeNames.FONTTYPE_INFO)
-                End If
-        Else
-                'Cierra puerta
-                ObjIndex = ObjData(ObjIndex).IndexCerrada
-                MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
-                
-                Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).ObjType, ObjData(ObjIndex).Cerrada, CanBeTransparent:=ObjData(ObjIndex).CanBeTransparent))
-                          
-                MapData(Map, X, Y).Blocked = 1
-                MapData(Map, X - 1, Y).Blocked = 1
-                
-                Call Bloquear(True, Map, X - 1, Y, 1)
-                Call Bloquear(True, Map, X, Y, 1)
-                
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Puerta, X, Y))
-        End If
-        
-        UserList(UserIndex).flags.TargetObj = MapData(Map, X, Y).ObjInfo.ObjIndex
-    Else
-        Call WriteConsoleMsg(UserIndex, "La puerta está cerrada con llave.", FontTypeNames.FONTTYPE_INFO)
+    ' Too far away
+    If Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2 Then
+        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
     End If
-Else
-    Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
-End If
+    
+    ' Door locked with a key?
+    If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Llave = 1 Then
+        Call WriteConsoleMsg(UserIndex, "La puerta esta cerrada con llave.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    Dim ObjIndex As Integer
+    ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
 
+    Dim NewObj As Obj
+    NewObj.Amount = 1
+    
+    Dim Pos As WorldPos
+    Pos.Map = Map
+    Pos.X = X
+    Pos.Y = Y
+
+    Dim IsClosed As Boolean
+    IsClosed = (ObjData(ObjIndex).Cerrada = 1)
+
+    ' The new object to use is calculated based on the status of the current door
+    ObjIndex = IIf(IsClosed, ObjData(ObjIndex).IndexAbierta, ObjData(ObjIndex).IndexCerrada)
+    NewObj.ObjIndex = ObjIndex
+    Call MakeObj(NewObj, Map, X, Y)
+    
+    ' Check the status of the new door object
+    IsClosed = (ObjData(ObjIndex).Cerrada = 1)
+
+    'Desbloquea
+    MapData(Map, X, Y).Blocked = IsClosed
+    MapData(Map, X - 1, Y).Blocked = IsClosed
+        
+    'Agregar / Remover block
+    Call Bloquear(True, Map, X, Y, IsClosed)
+    Call Bloquear(True, Map, X - 1, Y, IsClosed)
+        
+    'Sonido
+    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Puerta, X, Y))
+   
+    UserList(UserIndex).flags.TargetObj = MapData(Map, X, Y).ObjInfo.ObjIndex
   
   Exit Sub
   

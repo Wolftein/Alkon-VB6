@@ -255,6 +255,8 @@ On Error GoTo ErrHandler
         Select Case .ObjType
             Case eOBJType.otResource    ' Is the tile blocked?
                 GetCreateObjectMetadata = MapData(Map, X, Y).Blocked
+            Case eOBJType.otPuertas
+                GetCreateObjectMetadata = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Cerrada
             Case Else
                 GetCreateObjectMetadata = 0
         End Select
