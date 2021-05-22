@@ -1926,7 +1926,7 @@ Public Type NPCStats
 End Type
 
 Public Type NpcCounters
-    Paralisis As Integer
+    Paralisis As Long
     TiempoExistencia As Long
 End Type
 
