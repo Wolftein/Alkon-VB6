@@ -2015,7 +2015,10 @@ Public Sub GenerateEmptyResources(ByVal Map As Long)
                     
                     ' If we successfully removed the element, then mark it as exhausted.
                     If AddEmptyResourceToGroup(I, Map, X, Y) Then
-                        MapData(Map, X, Y).ObjInfo.PendingQty = 0
+                        With MapData(Map, X, Y).ObjInfo
+                            .PendingQty = 0
+                            .CurrentGrhIndex = ObjData(.ObjIndex).DepletedGrhIndex
+                        End With
                     End If
                 Loop
             End If
