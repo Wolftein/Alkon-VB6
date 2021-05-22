@@ -885,7 +885,7 @@ DELIMITER $$
 	IN `punisherID` INT,
 	IN `punishmentTypeID` INT,
 	IN `unbanDate` DATETIME,
-	IN `reason` VARCHAR(255)
+	IN `reason` VARCHAR(255))
 	BEGIN
 		
 		-- Update the user's table
