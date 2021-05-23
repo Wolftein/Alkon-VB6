@@ -479,109 +479,109 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetNickColor de Modulo_UsUaRiOs.bas")
 End Function
 
-Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal UserIndex As Integer, _
-        ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ButIndex As Boolean = False) As Boolean
-'*************************************************
-'Author: Unknown
-'Last modified: 15/01/2010
-'23/07/2009: Budi - Ahora se envía el nick
-'15/01/2010: ZaMa - Ahora se envia el color del nick.
-'*************************************************
+Public Function NewUserChar(ByVal UserIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+    
+    Dim Dirty As Boolean
+    
+    With UserList(UserIndex)
+    
+        If (Not InMapBounds(.Pos.Map, .Pos.X, .Pos.Y)) Then
+            Exit Function
+        End If
+                        
+        ' We only need to send it once!
+        If .Char.CharIndex = 0 Then
+            .Char.CharIndex = NextOpenCharIndex
+            charList(.Char.CharIndex) = UserIndex
+            
+            Dirty = True
+        End If
+                
+        'Place character on map if needed
+        MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = UserIndex
+              
+        ' Update character in self
+        Call MakeUserChar(False, UserIndex, UserIndex)
+        
+        ' Create it on the grid
+        Call ModAreas.CreateEntity(UserIndex, ENTITY_TYPE_PLAYER, UserList(UserIndex).Pos, ModAreas.DEFAULT_ENTITY_WIDTH, ModAreas.DEFAULT_ENTITY_HEIGHT)
+        
+        If (Dirty) Then
+            Call WriteUserCharIndexInServer(UserIndex)
+        End If
+        
+    End With
+    
+    NewUserChar = True
+    Exit Function
+    
+ErrHandler:
 
+    Call CloseSocket(UserIndex)
+End Function
+
+Public Sub MakeUserChar(ByVal ToArea As Boolean, ByVal UserIndex As Integer, ByVal Observer As Integer)
 On Error GoTo ErrHandler
 
-    Dim CharIndex As Integer
     Dim ClanTag As String
     Dim NickColor As Byte
     Dim UserName As String
     Dim Privileges As Byte
     
     With UserList(UserIndex)
-    
-        If InMapBounds(Map, X, Y) Then
-            
-            'If needed make a new character in list
-            If .Char.CharIndex = 0 Then
-                CharIndex = NextOpenCharIndex
-                .Char.CharIndex = CharIndex
-                charList(CharIndex) = UserIndex
-            End If
-            
-            'Place character on map if needed
-            If toMap Then MapData(Map, X, Y).UserIndex = UserIndex
-            
-            'Send make character command to clients
-            If Not toMap Then
-                If .Guild.IdGuild > 0 Then
-                    ClanTag = GuildList(.Guild.GuildIndex).Name
-                End If
+        If .Guild.IdGuild > 0 Then
+            ClanTag = GuildList(.Guild.GuildIndex).Name
+        End If
                 
-                NickColor = GetNickColor(UserIndex)
-                Privileges = .flags.Privilegios
+        NickColor = GetNickColor(UserIndex)
+        Privileges = .flags.Privilegios
                 
-                'Preparo el nick
-                If .ShowName Then
-                    UserName = .secName
+        'Preparo el nick
+        If .ShowName Then
+            UserName = .secName
                     
-                    If .flags.HelpMode Then
-                        UserName = UserName & " " & TAG_CONSULT_MODE
+            If .flags.HelpMode Then
+                UserName = UserName & " " & TAG_CONSULT_MODE
+            Else
+                If Not ToArea Or UserList(Observer).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
+                    If LenB(ClanTag) <> 0 Then _
+                        UserName = UserName & " <" & ClanTag & ">"
                     Else
-                        If UserList(sndIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
+                        If (.flags.invisible Or .flags.Oculto) And (Not .flags.AdminInvisible = 1) Then
+                            UserName = UserName & " " & TAG_USER_INVISIBLE
+                        Else
                             If LenB(ClanTag) <> 0 Then _
                                 UserName = UserName & " <" & ClanTag & ">"
-                        Else
-                            If (.flags.invisible Or .flags.Oculto) And (Not .flags.AdminInvisible = 1) Then
-                                UserName = UserName & " " & TAG_USER_INVISIBLE
-                            Else
-                                If LenB(ClanTag) <> 0 Then _
-                                    UserName = UserName & " <" & ClanTag & ">"
-                            End If
                         End If
                     End If
                 End If
-
-                Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, _
-                                          .Char.CharIndex, X, Y, .Char.WeaponAnim, .Char.ShieldAnim, _
-                                          .Char.FX, INFINITE_LOOPS, .Char.CascoAnim, UserName, NickColor, Privileges, _
-                                          False, False, CBool(.flags.Navegando), OverHeadIcon:=.OverHeadIcon)
-            
-            Else
-                ' Me lo mando a mi mismo
-                Call MakeUserChar(False, UserIndex, UserIndex, Map, X, Y)
-                
-                ' Se lo mando a los demas
-                Call ModAreas.CreateEntity(UserIndex, ENTITY_TYPE_PLAYER, UserList(UserIndex).Pos, ModAreas.DEFAULT_ENTITY_WIDTH, ModAreas.DEFAULT_ENTITY_HEIGHT)
             End If
-        End If
+            
+            Dim Target As SendTarget
+            Target = IIf(ToArea, SendTarget.ToPCAreaButIndex, SendTarget.ToUser)
+
+            Call SendData(Target, Observer, _
+                PrepareMessageCharacterCreate(.Char.body, .Char.head, .Char.heading, _
+                    .Char.CharIndex, .Pos.X, .Pos.Y, .Char.WeaponAnim, .Char.ShieldAnim, _
+                    .Char.FX, INFINITE_LOOPS, .Char.CascoAnim, UserName, NickColor, Privileges, _
+                    False, False, CBool(.flags.Navegando), OverHeadIcon:=.OverHeadIcon))
     End With
-    
-    MakeUserChar = True
-    
-    Exit Function
+
+    Exit Sub
 
 ErrHandler:
-    Dim UserErrName As String
+
     Dim UserMap As Integer
+
     If UserIndex > 0 Then
-        UserErrName = UserList(UserIndex).Name
+        UserName = UserList(UserIndex).Name
         UserMap = UserList(UserIndex).Pos.Map
     End If
-    
-    Dim sError As String
-    sError = "MakeUserChar: num: " & Err.Number & " desc: " & Err.Description & _
-              ".User: " & UserErrName & "(" & UserIndex & "). UserMap: " & UserMap & ". Coor: " & Map & "," & X & "," & Y & _
-              ". toMap: " & toMap & ". sndIndex: " & sndIndex & ". CharIndex: " & CharIndex & _
-              ". ButIndex: " & ButIndex
-    
-    'Resume Next
-    Call CloseSocket(UserIndex)
-    
-    'Para ver si clona..
-    sError = sError & ". MapUserIndex: " & MapData(Map, X, Y).UserIndex
-    Call LogError(sError)
-    
-    
-End Function
+
+    Call LogError("Error en la subrutina MakeUserChar - Error : " & Err.Number & _
+        " - Description : " & Err.Description & ". User: " & UserName & "(" & UserIndex & "). Map: " & UserMap)
+End Sub
 
 ''
 ' Checks if the user gets the next level.
@@ -912,10 +912,10 @@ On Error GoTo ErrHandler
                     Call EraseObj(intObj, .Pos.Map, .Pos.X, .Pos.Y)
                 End If
                 
-                Call DoTileEvents(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
-                
                 'Actualizamos las áreas de ser necesario
                 Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos)
+                
+                Call DoTileEvents(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
             End With
         Else
             Call WritePosUpdate(UserIndex)
@@ -1056,9 +1056,9 @@ On Error GoTo ErrHandler
         Dim TempSecs As Long
         Dim TempStr As String
         TempDate = Now - .LogOnTime
-        TempSecs = (.UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + (Hour(TempDate) * 3600) + (minute(TempDate) * 60) + Second(TempDate))
+        TempSecs = (.UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + (Hour(TempDate) * 3600) + (Minute(TempDate) * 60) + Second(TempDate))
         TempStr = (TempSecs \ 86400) & " Dias, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
-        Call WriteConsoleMsg(sendIndex, "Logeado hace: " & Hour(TempDate) & ":" & minute(TempDate) & ":" & Second(TempDate), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Logeado hace: " & Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Total: " & TempStr, FontTypeNames.FONTTYPE_INFO)
 #End If
         If .flags.Traveling = 1 Then
@@ -1178,11 +1178,11 @@ On Error GoTo ErrHandler
     Dim ObjInd As Long
     Dim ObjCant As Long
     
-    Dim UserId As Long
-    UserId = GetUserID(charName)
+    Dim UserID As Long
+    UserID = GetUserID(charName)
     
-    If UserId <> 0 Then
-        Call SendUserInvTxtFromDB(sendIndex, UserId, charName)
+    If UserID <> 0 Then
+        Call SendUserInvTxtFromDB(sendIndex, UserID, charName)
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
@@ -1958,7 +1958,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
          For I = 1 To .CurrentInventorySlots
             If .Invent.Object(I).ObjIndex Then
-                If ObjData(.Invent.Object(I).ObjIndex).OBJType = ItemType Then
+                If ObjData(.Invent.Object(I).ObjIndex).ObjType = ItemType Then
                     If .Invent.Object(I).ObjIndex Then
                         GetItemTypeSlot = I
                         Exit Function
@@ -2016,7 +2016,9 @@ On Error GoTo ErrHandler
         OldMap = .Pos.Map
         OldX = .Pos.X
         OldY = .Pos.Y
-
+        
+        .flags.Warped = True
+        
         If OldMap <> Map Then
             Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
         
@@ -2084,36 +2086,34 @@ On Error GoTo ErrHandler
             If .flags.Privilegios = PlayerType.User Or .flags.Privilegios = PlayerType.RoyalCouncil Or .flags.Privilegios = PlayerType.ChaosCouncil Then
                 Call WriteRemoveAllDialogs(UserIndex)
             End If
+            
+            ' TODO: have the collision library handle different map to remove this conditional
+            .Pos.X = X
+            .Pos.Y = Y
+            .Pos.Map = Map
+            
+            If (Not NewUserChar(UserIndex)) Then
+                Exit Sub
+            End If
+            
         Else
             MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
             MapData(.Pos.Map, X, Y).UserIndex = UserIndex
-        End If
-        
-        .Pos.X = X
-        .Pos.Y = Y
-        .Pos.Map = Map
+                        
+            .Pos.X = X
+            .Pos.Y = Y
+            .Pos.Map = Map
 
-        If OldMap <> Map Then
-
-            If Not MakeUserChar(True, Map, UserIndex, Map, X, Y) Then _
-                Exit Sub
-                    
-            Call WriteUserCharIndexInServer(UserIndex)
-                
-        Else
-            
             Call WritePosUpdate(UserIndex)
-            
             Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos)
-        
         End If
         
-            
+        .flags.Warped = False
+        
         Call DoTileEvents(UserIndex, Map, X, Y)
         
         ' Step on trigger?
         Call CheckTriggerActivation(UserIndex, 0, Map, X, Y, False)
- 
 
         'Seguis invisible al pasar de mapa, excepto si es mapa de desafio
         If (.flags.invisible = 1 Or .flags.Oculto = 1) And (Not .flags.AdminInvisible = 1) Then
@@ -2642,12 +2642,12 @@ On Error GoTo ErrHandler
   
 
     Dim dOro As Double
-    Dim UserId As Long
+    Dim UserID As Long
     
-    UserId = GetUserID(charName)
+    UserID = GetUserID(charName)
     
-    If UserId <> 0 Then
-        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", UserId))
+    If UserID <> 0 Then
+        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", UserID))
     
         Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
@@ -3261,7 +3261,7 @@ On Error GoTo ErrHandler
     TActual = GetTickCount()
     
     With UserList(UserIndex)
-        GetHomeArrivalTime = GetInterval(.Counters.goHome, TActual) * 0.001
+        GetHomeArrivalTime = getInterval(.Counters.goHome, TActual) * 0.001
     End With
 
   

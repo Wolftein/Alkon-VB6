@@ -384,8 +384,8 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
-    Dim UserId As Long
-    If GetCharInfo(Name, UserId, False) Then
+    Dim UserID As Long
+    If GetCharInfo(Name, UserID, False) Then
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
         Exit Function
     End If
@@ -762,7 +762,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserId As Long, _
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserID As Long, _
                             ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
@@ -800,7 +800,7 @@ With UserList(UserIndex)
     .flags.TargetUser = 0
     .Char.FX = 0
     
-    .OverheadIcon = 0 ' 0 Means NO ICON
+    .OverHeadIcon = 0 ' 0 Means NO ICON
         
     'Controlamos no pasar el maximo de usuarios
     If NumUsers >= MaxUsers Then
@@ -868,7 +868,7 @@ With UserList(UserIndex)
     End If
     
     'Now we have userId
-    Call LoadCharFromDB(UserIndex, UserId)
+    Call LoadCharFromDB(UserIndex, UserID)
     
     ' HP and Mana needs to be recalculated after logging in
     .Stats.MaxHp = RecalculateCharacterMaxHealth(UserIndex)
@@ -1103,7 +1103,7 @@ With UserList(UserIndex)
     End If
     
     'Crea  el personaje del usuario
-    If Not MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y) Then
+    If Not NewUserChar(UserIndex) Then
         Exit Function
     End If
     
@@ -1386,7 +1386,7 @@ On Error GoTo ErrHandler
         .PartyIndex = 0
         .PartySolicitud = 0
         
-        .OverheadIcon = 0
+        .OverHeadIcon = 0
 
         With .Stats
             .Banco = 0

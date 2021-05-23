@@ -337,7 +337,7 @@ On Error GoTo ErrHandler
             Call ClosestLegalPos(SpawnPos, FinalPos)
             If FinalPos.X <> 0 And FinalPos.Y <> 0 Then
                 Call SendData(SendTarget.ToNPCArea, OtherNpcIndex, _
-                    PrepareMessageCharacterMove(Npclist(OtherNpcIndex).Char.CharIndex, FinalPos.X, FinalPos.Y))
+                    PrepareMessageCharacterMove(Npclist(OtherNpcIndex).Char.CharIndex, FinalPos.X, FinalPos.Y, False))
                 ' Update map and npc pos
                 MapData(SpawnPos.Map, SpawnPos.X, SpawnPos.Y).NpcIndex = 0
                 Npclist(OtherNpcIndex).Pos = FinalPos

@@ -794,7 +794,7 @@ End Type
 Public Type ObjData
     Name As String 'Nombre del obj
     
-    OBJType As eOBJType 'Tipo enum que determina cuales son las caract del obj
+    ObjType As eOBJType 'Tipo enum que determina cuales son las caract del obj
     
     GrhIndex As Integer ' Indice del grafico que representa el obj
     GrhSecundario As Integer
@@ -1601,6 +1601,8 @@ Public Type UserFlags
     SecurityFlags As tSecurityFlags
 #End If
     ActiveTraps() As WorldPos
+    
+    Warped As Boolean
 End Type
 
 Public Type UserCounters

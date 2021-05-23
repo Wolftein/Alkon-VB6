@@ -370,7 +370,11 @@ On Error GoTo ErrHandler
             
             Call WriteConsoleMsg(UserIndex, "¡¡" & Npclist(NpcIndex).Name & " ha aparecido sobre ti!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             
+            .flags.Warped = True
+            
             Call ModAreas.UpdateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos)
+                        
+            .flags.Warped = False
         End If
         
         'Putrefaccion
@@ -1019,7 +1023,7 @@ With UserList(UserIndex)
     Dim ObjIndex As Integer
     ObjIndex = MapData(mapa, .flags.TargetX, .flags.TargetY).ObjInfo.ObjIndex
     If ObjIndex <> 0 Then
-        If ObjData(ObjIndex).OBJType = eOBJType.otTeleport Then
+        If ObjData(ObjIndex).ObjType = eOBJType.otTeleport Then
             Call WriteConsoleMsg(UserIndex, "No puedes invocar una mascota sobre un teleport", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
@@ -1453,7 +1457,7 @@ Public Function HandleHechizoObjValidate(ByVal UserIndex As Integer, ByVal X As 
         End If
         
         ' The spell only works with Trees
-        If (ObjData(.flags.TargetObj).OBJType <> otArboles) And (ObjData(.flags.TargetObj).OBJType <> otArbolElfico) Then
+        If (ObjData(.flags.TargetObj).ObjType <> otArboles) And (ObjData(.flags.TargetObj).ObjType <> otArbolElfico) Then
             Exit Function
         End If
     End With
@@ -3267,7 +3271,7 @@ On Error GoTo ErrHandler
                 Exit Function
             
             ' Only with trees
-            ElseIf (ObjData(TargetIndex).OBJType <> otArboles) And (ObjData(TargetIndex).OBJType <> otArbolElfico) Then
+            ElseIf (ObjData(TargetIndex).ObjType <> otArboles) And (ObjData(TargetIndex).ObjType <> otArbolElfico) Then
                 WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con ese objeto!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
             End If

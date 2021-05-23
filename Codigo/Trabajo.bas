@@ -1136,11 +1136,11 @@ On Error GoTo ErrHandler
             
             ' Solo el admin sabe que se hace visible
             Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
-                    .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim, .flags.Navegando, .flags.Muerto = 1, .OverheadIcon))
+                    .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim, .flags.Navegando, .flags.Muerto = 1, .OverHeadIcon))
             Call SendData(ToUser, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
             'Le mandamos el mensaje para crear el personaje a los clientes que estén cerca
-            Call MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y, True)
+            Call MakeUserChar(True, UserIndex, UserIndex)
         End If
     End With
     
@@ -1995,7 +1995,7 @@ On Error GoTo ErrHandler
             iInterval = 1000
         End If
         
-        If GetInterval(TActual, .Counters.tInicioMeditar) < iInterval Then
+        If getInterval(TActual, .Counters.tInicioMeditar) < iInterval Then
             Exit Sub
         End If
         
@@ -2772,9 +2772,9 @@ Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
         'Refresh
         If .ObjIndex > 0 Then
             If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                Call SendToItemArea(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).ObjType, 0, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
+                Call SendToItemArea(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).OBJType, 0, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
             Else
-                Call SendToItemAreaButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).ObjType, 0, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
+                Call SendToItemAreaButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).OBJType, 0, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
             End If
         End If
     End With

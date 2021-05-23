@@ -95,7 +95,7 @@ On Error GoTo ErrHandler
     UUID.Name = Name
     UUID.Type = Tag
     
-    Call World.query(UUID, Selection, Result)
+    Call World.Query(UUID, Selection, Result)
     
     QueryObservers = UBound(Result)
     
@@ -132,12 +132,12 @@ On Error GoTo ErrHandler
         Case ENTITY_TYPE_PLAYER
             With UserList(Instigator.Name)
                 If Not (.flags.AdminInvisible = 1) Then
-                    If MakeUserChar(False, Observer.Name, Instigator.Name, .Pos.Map, .Pos.X, .Pos.Y) Then
-                        If .flags.Navegando = 0 Then
-                            If UserList(Observer.Name).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
-                                If (MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura) Or (.flags.invisible Or .flags.Oculto) Then
-                                    Call WriteSetInvisible(Observer.Name, .Char.CharIndex, True)
-                                End If
+                    Call MakeUserChar(False, Instigator.Name, Observer.Name)
+                    
+                    If .flags.Navegando = 0 Then
+                        If UserList(Observer.Name).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
+                            If (MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura) Or (.flags.invisible Or .flags.Oculto) Then
+                                Call WriteSetInvisible(Observer.Name, .Char.CharIndex, True)
                             End If
                         End If
                     End If
@@ -215,12 +215,12 @@ On Error GoTo ErrHandler
         Case ENTITY_TYPE_PLAYER
             With UserList(Instigator.Name)
                 If .flags.AdminInvisible <> 1 Then
-                    Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y))
+                    Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y, .flags.Warped))
                 End If
             End With
         Case ENTITY_TYPE_NPC
             With Npclist(Instigator.Name)
-                Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y))
+                Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y, False))
             End With
         Case ENTITY_TYPE_OBJECT
             ' IF AN OBJECT MOVE, THEN BURN THE SERVER BECAUSE IS HAUNTED
