@@ -899,6 +899,19 @@ ErrHandler:
 
 End Sub
 
+Sub MoveCharByTelep(ByVal CharIndex As Integer, ByVal X As Integer, ByVal Y As Integer)
+    If (MapData(X, Y).CharIndex = CharIndex) Then
+        MapData(X, Y).CharIndex = 0
+    End If
+                
+    charlist(CharIndex).Pos.X = X
+    charlist(CharIndex).Pos.Y = Y
+    
+    MapData(X, Y).CharIndex = CharIndex
+
+    Call g_Swarm.Move(CharIndex, X, Y)
+End Sub
+
 Sub MoveCharbyPos(ByVal CharIndex As Integer, ByVal nX As Integer, ByVal nY As Integer)
 On Error GoTo ErrHandler
   
@@ -1397,13 +1410,13 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
                     
                     If MapData(.X, .Y).OBJInfo.CanBeTransparent Then
                         If (.Y > UserY And g_Swarm.Overlaps(UserX, UserY, 1, Results(Drawable))) Then
-                            value = Alpha - 0.25 * timerElapsedTime
+                            Value = Alpha - 0.25 * timerElapsedTime
                             
-                            If (value < 127) Then Alpha = 127 Else Alpha = value
+                            If (Value < 127) Then Alpha = 127 Else Alpha = Value
                         Else
-                            value = Alpha + 0.25 * timerElapsedTime
+                            Value = Alpha + 0.25 * timerElapsedTime
                             
-                            If (value > 255) Then Alpha = 255 Else Alpha = value
+                            If (Value > 255) Then Alpha = 255 Else Alpha = Value
                         End If
                     End If
                     Call DrawGrh(MapData(.X, .Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, .X, .Y, 1), 1, 1, ARGB(255, 255, 255, Alpha), , , True)

@@ -2529,10 +2529,12 @@ Private Sub HandleCharacterMove()
     Dim CharIndex As Integer
     Dim X As Byte
     Dim Y As Byte
+    Dim Warped As Boolean
     
     CharIndex = Reader.ReadInt16()
     X = Reader.ReadInt8()
     Y = Reader.ReadInt8()
+    Warped = Reader.ReadBool
     
     With charlist(CharIndex)
         If .Fx(0).FxIndex >= 40 And .Fx(0).FxIndex <= 49 Then   'If it's meditating, we remove the FX
@@ -2540,12 +2542,21 @@ Private Sub HandleCharacterMove()
         End If
         
         ' Play steps sounds if the user is not an admin of any kind
-        If .priv <> 1 And .priv <> 2 And .priv <> 3 And .priv <> 5 And .priv <> 25 Then
-            Call DoPasosFx(CharIndex)
+        If (Not Warped) Then
+            
+            If .priv <> 1 And .priv <> 2 And .priv <> 3 And .priv <> 5 And .priv <> 25 Then
+                Call DoPasosFx(CharIndex)
+            End If
+            
+            Call MoveCharbyPos(CharIndex, X, Y)
+    
+        Else
+            
+            Call MoveCharByTelep(CharIndex, X, Y)
         End If
+        
     End With
     
-    Call MoveCharbyPos(CharIndex, X, Y)
 
 End Sub
 
@@ -2665,7 +2676,7 @@ Private Sub HandleObjectCreate()
     Dim OffsetX As Integer
     Dim OffsetY As Integer
     Dim CanBeTransparent As Boolean
-    Dim ObjType As Byte
+    Dim OBJType As Byte
     Dim ObjMetadata As Long
     
     X = Reader.ReadInt8()
@@ -2676,7 +2687,7 @@ Private Sub HandleObjectCreate()
     OffsetY = Reader.ReadInt16
     LightSize = Reader.ReadInt16()
     CanBeTransparent = Reader.ReadBool()
-    ObjType = Reader.ReadInt8()
+    OBJType = Reader.ReadInt8()
     ObjMetadata = Reader.ReadInt
     
     With MapData(X, Y)
@@ -2698,7 +2709,7 @@ Private Sub HandleObjectCreate()
         End If
         
         ' Should we block the tile?
-        If ObjType = eObjType.otPuertas Then
+        If OBJType = eObjType.otPuertas Then
             MapData(X, Y).Blocked = ObjMetadata
             MapData(X - 1, Y).Blocked = ObjMetadata
         End If
