@@ -900,16 +900,18 @@ ErrHandler:
 End Sub
 
 Sub MoveCharByTelep(ByVal CharIndex As Integer, ByVal X As Integer, ByVal Y As Integer)
-    If (MapData(X, Y).CharIndex = CharIndex) Then
-        MapData(X, Y).CharIndex = 0
-    End If
-                
-    charlist(CharIndex).Pos.X = X
-    charlist(CharIndex).Pos.Y = Y
+    With (charlist(CharIndex))
+        If (MapData(.Pos.X, .Pos.Y).CharIndex = CharIndex) Then
+            MapData(.Pos.X, .Pos.Y).CharIndex = 0
+        End If
+                    
+        .Pos.X = X
+        .Pos.Y = Y
     
-    MapData(X, Y).CharIndex = CharIndex
+        MapData(X, Y).CharIndex = CharIndex
 
-    Call g_Swarm.Move(CharIndex, X, Y)
+        Call g_Swarm.Move(CharIndex, X, Y)
+    End With
 End Sub
 
 Sub MoveCharbyPos(ByVal CharIndex As Integer, ByVal nX As Integer, ByVal nY As Integer)
