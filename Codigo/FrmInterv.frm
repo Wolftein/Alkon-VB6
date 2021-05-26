@@ -395,7 +395,7 @@ Begin VB.Form FrmInterv
             Top             =   1900
             Width           =   930
          End
-         Begin VB.TextBox txtIntervaloParaConexion 
+         Begin VB.TextBox txtIntervaloIdleKick 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
                Name            =   "Arial"
@@ -472,7 +472,7 @@ Begin VB.Form FrmInterv
          Begin VB.Label Label14 
             AutoSize        =   -1  'True
             BackStyle       =   0  'Transparent
-            Caption         =   "IntervaloCon"
+            Caption         =   "IntervaloIdleKick"
             BeginProperty Font 
                Name            =   "Arial"
                Size            =   8.25
@@ -482,11 +482,11 @@ Begin VB.Form FrmInterv
                Italic          =   0   'False
                Strikethrough   =   0   'False
             EndProperty
-            Height          =   195
+            Height          =   210
             Left            =   240
             TabIndex        =   27
             Top             =   270
-            Width           =   1095
+            Width           =   1365
          End
          Begin VB.Label Label16 
             AutoSize        =   -1  'True

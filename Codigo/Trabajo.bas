@@ -238,8 +238,9 @@ On Error GoTo ErrHandler
             .Invent.BarcoObjIndex = 0
             .Invent.BarcoSlot = 0
             
+            ' Remueve mimetismo
             If .flags.Mimetizado = 1 Then
-                .Counters.Mimetismo = SetIntervalEnd(IntervaloInvisible)
+                .Counters.Mimetismo = 0
                 Call EfectoMimetismo(UserIndex)
             End If
             

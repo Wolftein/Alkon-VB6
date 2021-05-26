@@ -57,7 +57,7 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
 
         UserList(Connection).IP = GetStringIp(Address)
         UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
-        UserList(Connection).Counters.IdleCount = SetIntervalEnd(IntervaloParaConexion)
+        UserList(Connection).Counters.IdleCount = SetIntervalEnd(IntervaloIdleKick)
         
         
         Dim I As Long

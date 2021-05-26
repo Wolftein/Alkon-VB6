@@ -3342,6 +3342,8 @@ On Error GoTo ErrHandler
         End If
         
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        
+        .Counters.Mimetismo = SetIntervalEnd(IntervaloMimetismo)
     End With
     
     DoMimetizar = True

@@ -1600,9 +1600,9 @@ On Error GoTo ErrHandler
   
     
     With UserList(UserIndex)
-        If .Counters.Mimetismo < IntervaloInvisible Then
-            .Counters.Mimetismo = .Counters.Mimetismo + 1
-        Else
+        If .Counters.Mimetismo = -1 Then Exit Sub  '/MIMETIZAR, /IMPERSONAR
+        
+        If IsIntervalReached(.Counters.Mimetismo) Then
             Call EndMimic(UserIndex, True, True)
             
             With .Char

@@ -60,6 +60,7 @@ Public IntervaloParalizado As Long
 Public IntervaloParalizadoReducido As Long
 Public IntervaloNPCParalizado As Long
 Public IntervaloInvisible As Long
+Public IntervaloMimetismo As Long
 Public IntervaloFrio As Long
 Public IntervaloLava As Long
 Public IntervaloInvocacion As Long
@@ -70,7 +71,7 @@ Public IntervaloMagiaGolpe As Long
 Public IntervaloGolpeMagia As Long
 Public IntervaloUserPuedeCastear As Long
 Public IntervaloUserPuedeTrabajar As Long
-Public IntervaloParaConexion As Long
+Public IntervaloIdleKick As Long
 Public IntervaloCerrarConexion As Long
 Public IntervaloUserPuedeUsar As Long
 Public IntervaloFlechasCazadores As Long

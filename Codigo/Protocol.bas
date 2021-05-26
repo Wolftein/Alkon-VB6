@@ -503,40 +503,34 @@ On Error GoTo ErrHandler
   
 On Error Resume Next
 
-
     Dim PacketID As Long
+    Dim IsLoggedUserRequired As Boolean
+    Dim IsLoggedUser As Boolean
     
     PacketID = Reader.ReadInt8
-
-    'Does the packet requires a logged user??
-    If Not (PacketID = ClientPacketID.LoginExistingChar _
+    
+    IsLoggedUser = UserList(UserIndex).flags.UserLogged
+    IsLoggedUserRequired = Not (PacketID = ClientPacketID.LoginExistingChar _
         Or PacketID = ClientPacketID.LoginNewChar Or PacketID = ClientPacketID.AccountCreate _
         Or PacketID = ClientPacketID.AccountLogin Or PacketID = ClientPacketID.AccountLoginChar Or _
         PacketID = ClientPacketID.AccountDeleteChar Or PacketID = ClientPacketID.AccountRecover Or _
-        PacketID = ClientPacketID.AccountCreateChar Or PacketID = ClientPacketID.AccountChangePassword) Then
-
-        'Is the user actually logged?
-        If Not UserList(UserIndex).flags.UserLogged Then
-            Call CloseSocket(UserIndex)
-            Exit Function
+        PacketID = ClientPacketID.AccountCreateChar Or PacketID = ClientPacketID.AccountChangePassword)
         
-        'He is logged. Reset idle counter if id is valid.
-        ElseIf PacketID < ClientPacketID.LastClientPacketId Then
-            UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(IntervaloParaConexion)
-        End If
-    ElseIf PacketID < ClientPacketID.LastClientPacketId Then
-        UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(IntervaloParaConexion)
-        
-        'Is the user logged?
-        If UserList(UserIndex).flags.UserLogged Then
-            Call CloseSocket(UserIndex)
-            Exit Function
-        End If
+    'Does the packet requires a logged user??
+    If IsLoggedUserRequired And IsLoggedUser = False Or _
+       IsLoggedUserRequired = False And IsLoggedUser Then
+        Call CloseSocket(UserIndex)
+        Exit Function
+    End If
+    
+    If Not PacketID = ClientPacketID.Ping Then
+        'Reset idle counter if id is valid.
+        UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(IntervaloIdleKick)
     End If
     
     ' Ante cualquier paquete, pierde la proteccion de ser atacado.
     UserList(UserIndex).flags.NoPuedeSerAtacado = False
-    
+
     Select Case PacketID
         Case ClientPacketID.LoginExistingChar       'OLOGIN
             Call HandleLoginExistingChar(UserIndex)

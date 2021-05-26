@@ -30,3 +30,11 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsIntervalReached de modIntervals.bas")
 End Function
+
+Public Function FromSeconds(ByVal Seconds As Long) As Long
+    FromSeconds = Seconds * 1000
+End Function
+
+Public Function FromMinutes(ByVal Minutes As Long) As Long
+    FromMinutes = FromSeconds(Minutes * 60)
+End Function

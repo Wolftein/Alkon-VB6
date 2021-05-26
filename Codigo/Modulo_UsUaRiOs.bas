@@ -3368,8 +3368,9 @@ On Error GoTo ErrHandler
             .Char.WeaponAnim = .OrigChar.WeaponAnim
         End If
         
-        .Counters.Mimetismo = 0
+        
         .flags.Mimetizado = 0
+        .Counters.Mimetismo = 0
         .flags.MimetizadoType = 0
         .flags.Ignorado = False
         

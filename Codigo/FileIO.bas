@@ -1564,6 +1564,8 @@ On Error GoTo ErrHandler
     IntervaloInvisible = Val(Leer.GetValue("INTERVALS", "IntervaloInvisible"))
     FrmInterv.txtIntervaloInvisible.Text = IntervaloInvisible
     
+    IntervaloMimetismo = Val(Leer.GetValue("INTERVALS", "IntervaloMimetismo"))
+    
     IntervaloFrio = Val(Leer.GetValue("INTERVALS", "IntervaloFrio"))
     FrmInterv.txtIntervaloFrio.Text = IntervaloFrio
     
@@ -1572,8 +1574,8 @@ On Error GoTo ErrHandler
     IntervaloInvocacion = Val(Leer.GetValue("INTERVALS", "IntervaloInvocacion"))
     FrmInterv.txtInvocacion.Text = IntervaloInvocacion
     
-    IntervaloParaConexion = Val(Leer.GetValue("INTERVALS", "IntervaloParaConexion"))
-    FrmInterv.txtIntervaloParaConexion.Text = IntervaloParaConexion
+    IntervaloIdleKick = modIntervals.FromMinutes((Leer.GetValue("INTERVALS", "IntervaloIdleKick")))
+    FrmInterv.txtIntervaloIdleKick.Text = IntervaloIdleKick
     
     IntervaloOcultar = Val(Leer.GetValue("INTERVALS", "IntervaloOcultar"))
     FrmInterv.txtIntervaloOcultar.Text = IntervaloOcultar
