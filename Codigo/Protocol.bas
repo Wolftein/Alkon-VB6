@@ -526,10 +526,10 @@ On Error Resume Next
     If Not PacketID = ClientPacketID.Ping Then
         'Reset idle counter if id is valid.
         UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(IntervaloIdleKick)
+        
+        ' Pierde la proteccion contra ataques
+        UserList(UserIndex).flags.NoPuedeSerAtacado = False
     End If
-    
-    ' Ante cualquier paquete, pierde la proteccion de ser atacado.
-    UserList(UserIndex).flags.NoPuedeSerAtacado = False
 
     Select Case PacketID
         Case ClientPacketID.LoginExistingChar       'OLOGIN
