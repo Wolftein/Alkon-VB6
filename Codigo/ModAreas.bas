@@ -56,14 +56,14 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeleteEntity de modAreas.bas")
 End Sub
 
-Public Sub UpdateEntity(ByVal Name As Long, ByVal Tag As Long, ByRef Coordinates As WorldPos)
+Public Sub UpdateEntity(ByVal Name As Long, ByVal Tag As Long, ByRef Coordinates As WorldPos, ByVal Warp As Boolean)
 On Error GoTo ErrHandler
 
     Dim UUID As Collision.UUID
     UUID.Name = Name
     UUID.Type = Tag
     
-    Call World.Update(UUID, Coordinates.X, Coordinates.Y)
+    Call World.Update(UUID, Coordinates.X, Coordinates.Y, Warp)
     
     Exit Sub
     
@@ -202,7 +202,7 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub OnDeleteEntity de modAreas.bas")
 End Sub
 
-Private Sub OnUpdateEntity(ByRef Instigator As Collision.UUID, ByRef Observer As Collision.UUID)
+Private Sub OnUpdateEntity(ByRef Instigator As Collision.UUID, ByRef Observer As Collision.UUID, ByVal Warped As Boolean)
 On Error GoTo ErrHandler
 
     If (Not Observer.Type = ENTITY_TYPE_PLAYER) Then
@@ -215,7 +215,7 @@ On Error GoTo ErrHandler
         Case ENTITY_TYPE_PLAYER
             With UserList(Instigator.Name)
                 If .flags.AdminInvisible <> 1 Then
-                    Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y, .flags.Warped))
+                    Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y, Warped))
                 End If
             End With
         Case ENTITY_TYPE_NPC

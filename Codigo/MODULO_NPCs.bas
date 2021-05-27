@@ -1087,7 +1087,7 @@ On Error GoTo errh
                     Call WriteForceCharMove(UserIndex, nHeading)
                     
                     'Actualizamos las áreas de ser necesario
-                    Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos)
+                    Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos, False)
                 End With
             End If
 
@@ -1097,7 +1097,7 @@ On Error GoTo errh
             .Char.heading = nHeading
             MapData(.Pos.Map, nPos.X, nPos.Y).NpcIndex = NpcIndex
      
-            Call ModAreas.UpdateEntity(NpcIndex, ENTITY_TYPE_NPC, .Pos)
+            Call ModAreas.UpdateEntity(NpcIndex, ENTITY_TYPE_NPC, .Pos, False)
             
             If isZonaOscura Then
                 If Not isZonaOscuraNewPos Then

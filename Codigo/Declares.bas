@@ -1601,8 +1601,6 @@ Public Type UserFlags
     SecurityFlags As tSecurityFlags
 #End If
     ActiveTraps() As WorldPos
-    
-    Warped As Boolean
 End Type
 
 Public Type UserCounters

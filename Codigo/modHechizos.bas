@@ -369,12 +369,8 @@ On Error GoTo ErrHandler
             Npclist(NpcIndex).Pos = nPos
             
             Call WriteConsoleMsg(UserIndex, "¡¡" & Npclist(NpcIndex).Name & " ha aparecido sobre ti!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            
-            .flags.Warped = True
-            
-            Call ModAreas.UpdateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos)
-                        
-            .flags.Warped = False
+
+            Call ModAreas.UpdateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos, True)
         End If
         
         'Putrefaccion

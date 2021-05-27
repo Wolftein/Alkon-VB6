@@ -401,8 +401,6 @@ With UserList(UserIndex)
             
             ' Spawn object
             Call MakeObj(ObjToSpawn, Map, X, Y)
-            Call ModAreas.UpdateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, Pos)
-            
             Call WriteConsoleMsg(UserIndex, "Has encendido una fogata.", FontTypeNames.FONTTYPE_INFO)
                 
             ' Raise survival skill
@@ -508,7 +506,6 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
         
             ' Create the trigger item in the same position
             Call MakeObj(Obj, Map, X, Y)
-            Call ModAreas.UpdateEntity(ModAreas.Pack(Map, X, Y), ENTITY_TYPE_OBJECT, TrapPos)
         
             If .TrapActivable Then
                 Call AddTrapToList(UserIndex, Map, X, Y)

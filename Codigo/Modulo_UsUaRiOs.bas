@@ -866,7 +866,7 @@ On Error GoTo ErrHandler
                         Call WriteForceCharMove(CasperIndex, CasperHeading)
                    
                         'Actualizamos las áreas de ser necesario
-                        Call ModAreas.UpdateEntity(CasperIndex, ENTITY_TYPE_PLAYER, .Pos)
+                        Call ModAreas.UpdateEntity(CasperIndex, ENTITY_TYPE_PLAYER, .Pos, False)
                     End With
                 End If
             End If
@@ -914,7 +914,7 @@ On Error GoTo ErrHandler
                 End If
                 
                 'Actualizamos las áreas de ser necesario
-                Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos)
+                Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos, False)
                 
                 Call DoTileEvents(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
             End With
@@ -2017,9 +2017,7 @@ On Error GoTo ErrHandler
         OldMap = .Pos.Map
         OldX = .Pos.X
         OldY = .Pos.Y
-        
-        .flags.Warped = True
-        
+
         If OldMap <> Map Then
             Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
         
@@ -2106,11 +2104,9 @@ On Error GoTo ErrHandler
             .Pos.Map = Map
 
             Call WritePosUpdate(UserIndex)
-            Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos)
+            Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos, True)
         End If
-        
-        .flags.Warped = False
-        
+
         Call DoTileEvents(UserIndex, Map, X, Y)
         
         ' Step on trigger?
