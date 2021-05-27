@@ -386,6 +386,20 @@ Public g_Last_OffsetY           As Single
 Public Const CHAT_DEPTH As Byte = 5
 Private Const TEXT_OUTLINE_COLOR = &HFF212121
 
+
+''''''' Alpha ''''''''''''
+
+'Techos
+Private Const ROOF_ALPHA_SPEED = 0.3
+Private Const ROOF_ALPHA_MAX As Byte = 200
+Private Const ROOF_ALPHA_MIN As Byte = 0
+Private RoofAlpha As Single
+
+'Arboles
+Private Const OBJECT_ALPHA_SPEED = 0.25
+Private Const OBJECT_ALPHA_MAX As Byte = 255
+Private Const OBJECT_ALPHA_MIN = 127
+
 Sub CargarCabezas()
 On Error GoTo ErrHandler
   
@@ -1330,22 +1344,40 @@ Sub DrawGrhIndex(ByVal grhIndex As Integer, ByVal X As Integer, ByVal Y As Integ
   
 End Sub
 
+Private Sub SetAlpha(ByRef Alpha As Single, ByVal IsActive As Boolean, ByVal Min As Byte, ByVal Max As Byte, ByVal Speed As Single)
+On Error GoTo ErrHandler
+
+        Dim Value As Single
+        
+        If (IsActive) Then
+            Value = Alpha - Speed * timerElapsedTime
+            If (Value < Min) Then Alpha = Min Else Alpha = Value
+        Else
+            Value = Alpha + Speed * timerElapsedTime
+            If (Value > Max) Then Alpha = Max Else Alpha = Value
+        End If
+        
+        Exit Sub
+        
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetAlpha de TileEngine.bas")
+End Sub
+
 Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX As Integer, ByVal OffsetY As Integer)
-    Dim ScreenMinY  As Long  'Start Y pos on current screen
-    Dim ScreenMaxY  As Long  'End Y pos on current screen
-    Dim ScreenMinX  As Long  'Start X pos on current screen
-    Dim ScreenMaxX  As Long  'End X pos on current screen
-    Dim MinY        As Long  'Start Y pos on current map
-    Dim MaxY        As Long  'End Y pos on current map
-    Dim MinX        As Long  'Start X pos on current map
-    Dim MaxX        As Long  'End X pos on current map
-    Dim X           As Long
-    Dim Y           As Long
-    Dim Drawable    As Long
-    Dim DrawableX   As Long
-    Dim DrawableY   As Long
-    Dim Alpha       As Single
-    Dim Value       As Single
+    Dim ScreenMinY      As Long  'Start Y pos on current screen
+    Dim ScreenMaxY      As Long  'End Y pos on current screen
+    Dim ScreenMinX      As Long  'Start X pos on current screen
+    Dim ScreenMaxX      As Long  'End X pos on current screen
+    Dim MinY            As Long  'Start Y pos on current map
+    Dim MaxY            As Long  'End Y pos on current map
+    Dim MinX            As Long  'Start X pos on current map
+    Dim MaxX            As Long  'End X pos on current map
+    Dim X               As Long
+    Dim Y               As Long
+    Dim Drawable        As Long
+    Dim DrawableX       As Long
+    Dim DrawableY       As Long
+    Dim IsAlphaActive   As Boolean
     
     'Figure out Ends and Starts of screen
     ScreenMinY = TileY - HalfWindowTileHeight
@@ -1391,7 +1423,9 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     
     Dim Results() As wGL_Swarm_Result
     Call g_Swarm.Query(MinX, MinY, MaxX, MaxY, Results)
-
+    
+    Call SetAlpha(RoofAlpha, bTecho, ROOF_ALPHA_MIN, ROOF_ALPHA_MAX, ROOF_ALPHA_SPEED)
+    
     For Drawable = 0 To UBound(Results)
         With Results(Drawable)
 
@@ -1404,26 +1438,14 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
                 Case 2
                     Call DrawGrh(MapData(.X, .Y).Graphic(3), DrawableX, DrawableY, GetDepth(3, .X, .Y, 2), 1, 1, , , , True)
                 Case 3
-                    If Not bTecho Then
-                        Call DrawGrh(MapData(.X, .Y).Graphic(4), DrawableX, DrawableY, GetDepth(4, .X, .Y), 1, 1)
-                    End If
+                    Call DrawGrh(MapData(.X, .Y).Graphic(4), DrawableX, DrawableY, GetDepth(4, .X, .Y), 1, 1, ARGB(255, 255, 255, RoofAlpha), , , True)
                 Case 4
-                    Alpha = MapData(.X, .Y).ObjGrh.Alpha
-                    
                     If MapData(.X, .Y).OBJInfo.CanBeTransparent Then
-                        If (.Y > UserY And g_Swarm.Overlaps(UserX, UserY, 1, Results(Drawable))) Then
-                            Value = Alpha - 0.25 * timerElapsedTime
-                            
-                            If (Value < 127) Then Alpha = 127 Else Alpha = Value
-                        Else
-                            Value = Alpha + 0.25 * timerElapsedTime
-                            
-                            If (Value > 255) Then Alpha = 255 Else Alpha = Value
-                        End If
+                        IsAlphaActive = (.Y > UserY And g_Swarm.Overlaps(UserX, UserY, 1, Results(Drawable)))
+                        Call SetAlpha(MapData(.X, .Y).ObjGrh.Alpha, IsAlphaActive, OBJECT_ALPHA_MIN, OBJECT_ALPHA_MAX, OBJECT_ALPHA_SPEED)
                     End If
-                    Call DrawGrh(MapData(.X, .Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, .X, .Y, 1), 1, 1, ARGB(255, 255, 255, Alpha), , , True)
                     
-                    MapData(.X, .Y).ObjGrh.Alpha = Alpha
+                    Call DrawGrh(MapData(.X, .Y).ObjGrh, DrawableX, DrawableY, GetDepth(3, .X, .Y, 1), 1, 1, ARGB(255, 255, 255, MapData(.X, .Y).ObjGrh.Alpha), , , True)
                 Case 5
                     Call CharRender(MapData(.X, .Y).CharIndex, DrawableX, DrawableY)
             End Select
@@ -1432,7 +1454,6 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
 
     Call ExtendRender.Render(TileX, TileY, OffsetX, OffsetY)
 End Sub
-
 
 Public Function RenderSounds()
 '**************************************************************
@@ -1559,6 +1580,8 @@ On Error Resume Next
 
     g_Rain_Material = wGL_Graphic_Renderer.Create_Material
     Call wGL_Graphic_Renderer.Update_Material_Texture(g_Rain_Material, 0, wGL_Graphic.Create_Texture_From_Image(GetImageFromNum(15168)))
+    
+    RoofAlpha = ROOF_ALPHA_MAX
     
     Call LoadFontDescription
 
