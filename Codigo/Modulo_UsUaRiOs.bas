@@ -820,6 +820,8 @@ On Error GoTo ErrHandler
     
     isAdminInvi = (UserList(UserIndex).flags.AdminInvisible = 1)
     
+    UserList(UserIndex).Char.heading = nHeading
+    
     If MoveToLegalPos(UserList(UserIndex).Pos.Map, nPos.X, nPos.Y, sailing, Not sailing) Then
         UserMoved = True
     
@@ -879,7 +881,6 @@ On Error GoTo ErrHandler
                 End If
                 
                 .Pos = nPos
-                .Char.heading = nHeading
                 MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = UserIndex
                 
                 If isZonaOscura Then
