@@ -1,6 +1,7 @@
 trigger:
   - development
   - feature/*
+  - fix/*
   - release/*
 
 pr:
