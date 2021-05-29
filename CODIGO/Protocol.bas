@@ -128,6 +128,7 @@ Private Enum ServerPacketID
     CharacterChange         ' CP
     ObjectCreate            ' HO
     ObjectDelete            ' BO
+    ObjectUpdate            ' BU
     BlockPosition           ' BQ
     PlayMIDI                ' TM
     PlayWave                ' TW
@@ -786,6 +787,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.ObjectDelete            ' BO
             Call HandleObjectDelete
+                
+        Case ServerPacketID.ObjectUpdate            ' BU
+            Call HandleObjectUpdate
         
         Case ServerPacketID.BlockPosition           ' BQ
             Call HandleBlockPosition
@@ -2473,7 +2477,6 @@ Private Sub HandleCharacterCreate()
         .IsSailing = IsSailing
         .NpcNumber = NpcNumber
         .OverheadIcon = OverheadIcon
-    
     End With
         
     Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
@@ -2736,13 +2739,41 @@ Private Sub HandleObjectDelete()
 
         
     With GrhData(MapData(X, Y).ObjGrh.grhIndex)
-                        
         Call g_Swarm.Remove(4, -1, X, Y, .TileWidth, .TileHeight)
-   
     End With
 
     MapData(X, Y).ObjGrh.grhIndex = 0
 
+End Sub
+
+''
+' Handles the ObjectUpdate message.
+
+Private Sub HandleObjectUpdate()
+    Dim X As Byte
+    Dim Y As Byte
+    Dim grhIndex As Integer
+    Dim OBJType As Long
+    Dim ObjMetadata As Long
+
+    X = Reader.ReadInt8()
+    Y = Reader.ReadInt8()
+    grhIndex = Reader.ReadInt()
+    OBJType = Reader.ReadInt
+    ObjMetadata = Reader.ReadInt
+   
+    With MapData(X, Y)
+
+        .ObjGrh.grhIndex = grhIndex
+
+        Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
+
+        ' Should we block the tile?
+        If OBJType = eObjType.otPuertas Then
+            MapData(X, Y).Blocked = ObjMetadata
+            MapData(X - 1, Y).Blocked = ObjMetadata
+        End If
+    End With
 End Sub
 
 ''

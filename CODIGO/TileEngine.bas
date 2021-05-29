@@ -640,6 +640,9 @@ On Error GoTo ErrHandler
             
             ' Update 3D sounds!
             Call Audio.MoveListener(X, Y)
+        Else
+            .MoveOffsetX = 0
+            .MoveOffsetY = 0
         End If
         
         .Moving = (.MoveOffsetX <> 0 Or .MoveOffsetY <> 0)
