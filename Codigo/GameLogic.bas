@@ -2147,7 +2147,7 @@ Sub DisableTrap(ByVal UserIndex As Integer, ByVal MapTrap As Integer, ByVal XTra
 '***************************************************
 On Error GoTo ErrHandler
     Dim ObjIndex As Integer
-   ObjIndex = MapData(MapTrap, XTrap, YTrap).ObjInfo.ObjIndex
+    ObjIndex = MapData(MapTrap, XTrap, YTrap).ObjInfo.ObjIndex
     
     ' If the object is not defined then do nothing
     If ObjIndex <= 0 Then
@@ -2161,13 +2161,11 @@ On Error GoTo ErrHandler
     
     ' if it is trap type and has spellindex
     If ObjData(ObjIndex).OBJType = eOBJType.otTrampa And ObjData(ObjIndex).Trigger.NumSpells <> 0 Then
-        Dim Obj As Obj
-        '
-        Obj.ObjIndex = ObjData(ObjIndex).TrapActivatedObject
-        Obj.Amount = 1
-        
-        ' Create the trigger item in the same position
-        Call MakeObj(Obj, MapTrap, XTrap, YTrap)
+        With ObjData(ObjIndex)
+            MapData(MapTrap, XTrap, YTrap).ObjInfo.ObjIndex = .TrapActivatedObject
+
+            Call SendToItemArea(MapTrap, XTrap, YTrap, PrepareMessageObjectUpdate(XTrap, YTrap, .GrhIndex, .OBJType, GetCreateObjectMetadata(ObjIndex, MapTrap, XTrap, YTrap)))
+        End With
     End If
   Exit Sub
   

@@ -275,23 +275,17 @@ On Error GoTo ErrHandler
     
     Dim ObjIndex As Integer
     ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
-
-    Dim NewObj As Obj
-    NewObj.Amount = 1
-    
-    Dim Pos As WorldPos
-    Pos.Map = Map
-    Pos.X = X
-    Pos.Y = Y
+    Dim GrhIndex As Long
 
     Dim IsClosed As Boolean
     IsClosed = (ObjData(ObjIndex).Cerrada = 1)
 
     ' The new object to use is calculated based on the status of the current door
     ObjIndex = IIf(IsClosed, ObjData(ObjIndex).IndexAbierta, ObjData(ObjIndex).IndexCerrada)
-    NewObj.ObjIndex = ObjIndex
-    Call MakeObj(NewObj, Map, X, Y)
     
+    ' Set the object
+    MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
+
     ' Check the status of the new door object
     IsClosed = (ObjData(ObjIndex).Cerrada = 1)
 
@@ -300,12 +294,9 @@ On Error GoTo ErrHandler
     MapData(Map, X - 1, Y).Blocked = IsClosed
         
     'Agregar / Remover block
-    Call Bloquear(True, Map, X, Y, IsClosed)
-    Call Bloquear(True, Map, X - 1, Y, IsClosed)
-        
-    'Sonido
-    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Puerta, X, Y))
-   
+    Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).OBJType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
+    Call SendToItemArea(Map, X, Y, PrepareMessagePlayWave(ConstantesSonidos.Puerta, X, Y))
+
     UserList(UserIndex).flags.TargetObj = MapData(Map, X, Y).ObjInfo.ObjIndex
   
   Exit Sub
@@ -353,7 +344,6 @@ On Error Resume Next
 
 Dim Suerte As Byte
 Dim exito As Byte
-Dim ObjToSpawn As Obj
 
 Dim SkillSupervivencia As Byte
 
@@ -394,20 +384,23 @@ With UserList(UserIndex)
     
     If exito = 1 Then
         If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
-            
-            ObjToSpawn.ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).CampfireObj
-            ObjToSpawn.Amount = 1
-            ObjToSpawn.CurrentGrhIndex = ObjData(ObjToSpawn.ObjIndex).GrhIndex
-            
-            ' Spawn object
-            Call MakeObj(ObjToSpawn, Map, X, Y)
+                        
+            Dim ObjIndex As Long
+            ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).CampfireObj
+
+            MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
+
+            ' Updates object
+            Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).OBJType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
+
+            ' Notify object
             Call WriteConsoleMsg(UserIndex, "Has encendido una fogata.", FontTypeNames.FONTTYPE_INFO)
                 
             ' Raise survival skill
             Call SubirSkill(UserIndex, eSkill.Supervivencia, True)
             
             ' Send a message to the state server to make the campfire disappear
-            Call SendAddCampfire(Map, X, Y, ObjData(ObjToSpawn.ObjIndex).DisappearTimeInSec)
+            Call SendAddCampfire(Map, X, Y, ObjData(ObjIndex).DisappearTimeInSec)
             
         Else
             Call WriteConsoleMsg(UserIndex, "La ley impide realizar fogatas en las ciudades.", FontTypeNames.FONTTYPE_INFO)
@@ -499,14 +492,12 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
                 End If
             End If
            
-            Dim Obj As Obj
-            Obj.ObjIndex = .TrapActivatedObject
-            Obj.Amount = 1
-            Obj.ActivatedByUser = UserList(UserIndex).ID
-        
-            ' Create the trigger item in the same position
-            Call MakeObj(Obj, Map, X, Y)
-        
+            MapData(Map, X, Y).ObjInfo.ObjIndex = .TrapActivatedObject
+            MapData(Map, X, Y).ObjInfo.ActivatedByUser = UserList(UserIndex).ID
+
+            ' Updates object
+            Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(.TrapActivatedObject).GrhIndex, ObjData(.TrapActivatedObject).OBJType, GetCreateObjectMetadata(.TrapActivatedObject, Map, X, Y)))
+
             If .TrapActivable Then
                 Call AddTrapToList(UserIndex, Map, X, Y)
                 Call WriteConsoleMsg(UserIndex, "Activaste una trampa.", FontTypeNames.FONTTYPE_INFOBOLD)

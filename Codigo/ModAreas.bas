@@ -222,21 +222,6 @@ On Error GoTo ErrHandler
             With Npclist(Instigator.Name)
                 Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y, False))
             End With
-        Case ENTITY_TYPE_OBJECT
-            ' IF AN OBJECT MOVE, THEN BURN THE SERVER BECAUSE IS HAUNTED
-            Dim Coordinates As WorldPos
-            Dim ObjIndex As Integer
-            Dim GrhIndex As Integer
-            
-            Coordinates = Unpack(Instigator.Name)
-            
-            ObjIndex = MapData(Coordinates.Map, Coordinates.X, Coordinates.Y).ObjInfo.ObjIndex
-            GrhIndex = MapData(Coordinates.Map, Coordinates.X, Coordinates.Y).ObjInfo.CurrentGrhIndex
-            
-            With ObjData(ObjIndex)
-                Call WriteObjectCreate(Observer.Name, GrhIndex, Coordinates.X, Coordinates.Y, .Luminous, .LightOffsetX, .LightOffsetY, .LightSize, .CanBeTransparent, .ObjType, GetCreateObjectMetadata(ObjIndex, Coordinates.Map, Coordinates.X, Coordinates.Y))
-            End With
-            
     End Select
     
     Exit Sub
@@ -246,7 +231,7 @@ ErrHandler:
 End Sub
 
 
-Public Function GetCreateObjectMetadata(ByVal ObjIndex As Integer, ByVal Map As Byte, ByVal X As Byte, ByVal Y As Byte) As Integer
+Public Function GetCreateObjectMetadata(ByVal ObjIndex As Long, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte) As Integer
 On Error GoTo ErrHandler
     
     If ObjIndex = 0 Then Exit Function

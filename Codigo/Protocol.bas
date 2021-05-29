@@ -97,6 +97,7 @@ Private Enum ServerPacketID
     CharacterChange         ' CP
     ObjectCreate            ' HO
     ObjectDelete            ' BO
+    ObjectUpdate            ' BU
     BlockPosition           ' BQ
     PlayMIDI                ' TM
     PlayWave                ' TW
@@ -8503,7 +8504,7 @@ On Error GoTo ErrHandler
             Else
 
                 If bUserBanned Then
-                    Call UnbanCharacterDB(UserId, UserList(UserIndex).ID, PunishmentStaticIds.UnBanChar, "UNBAN manual")
+                    Call UnbanCharacterDB(UserID, UserList(UserIndex).ID, PunishmentStaticIds.UnBanChar, "UNBAN manual")
                     
                     Call LogGM(.Name, "/UNBAN a " & UserName)
                     Call WriteConsoleMsg(UserIndex, UserName & " unbanned.", FontTypeNames.FONTTYPE_INFO)
@@ -15522,6 +15523,26 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectDelete de Protocol.bas")
+End Function
+
+''
+' Prepares the "ObjectUpdate" message and returns it.
+
+Public Function PrepareMessageObjectUpdate(ByVal X As Byte, ByVal Y As Byte, ByVal GrhIndex As Integer, ByVal ObjType As Long, Optional ByVal ObjMetadata As Long = 0) As String
+
+On Error GoTo ErrHandler
+  
+        Call Writer.WriteInt8(ServerPacketID.ObjectUpdate)
+        Call Writer.WriteInt8(X)
+        Call Writer.WriteInt8(Y)
+        Call Writer.WriteInt(GrhIndex)
+        Call Writer.WriteInt(ObjType)
+        Call Writer.WriteInt(ObjMetadata)
+
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectUpdate de Protocol.bas")
 End Function
 
 ''
