@@ -2479,12 +2479,17 @@ With UserList(TargetIndex)
         Damage = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
         DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
         DamagePlusBonus = Damage + DamageBonus
+        
+        DamagePlusBonus = .Stats.UserAtributos(eAtributos.Agilidad) + DamagePlusBonus
+        
+        If DamagePlusBonus > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then
+            DamagePlusBonus = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
+        End If
+        
+        .Stats.UserAtributos(eAtributos.Agilidad) = DamagePlusBonus
 
         .flags.DuracionEfecto = 1200
-        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + DamagePlusBonus
-        If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
-            .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
-        
+
         .flags.TomoPocion = True
         Call WriteUpdateDexterity(TargetIndex)
         
@@ -2557,12 +2562,16 @@ With UserList(TargetIndex)
         DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
         DamagePlusBonus = Damage + DamageBonus
         
-        .flags.DuracionEfecto = 1200
-    
-        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + DamagePlusBonus
-        If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
-            .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
+        DamagePlusBonus = .Stats.UserAtributos(eAtributos.Fuerza) + DamagePlusBonus
         
+        If DamagePlusBonus > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then
+            DamagePlusBonus = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
+        End If
+        
+        .Stats.UserAtributos(eAtributos.Fuerza) = DamagePlusBonus
+        
+        .flags.DuracionEfecto = 1200
+
         .flags.TomoPocion = True
         Call WriteUpdateStrenght(TargetIndex)
         
