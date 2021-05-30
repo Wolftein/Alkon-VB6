@@ -1425,7 +1425,11 @@ Sub RenderScreen(ByVal TileX As Integer, ByVal TileY As Integer, ByVal OffsetX A
     UserY = charlist(UserCharIndex).Pos.Y
     
     Dim Results() As wGL_Swarm_Result
-    Call g_Swarm.Query(MinX, MinY, MaxX, MaxY, Results)
+    
+    ' Get the entities from the quadtree.
+    ' To account for entities moving out of the screen to the north, we need to give it a small ofset on some axis.
+    ' 2 tiles will be enough for a character,
+    Call g_Swarm.Query(MinX - 2, MinY - 2, MaxX + 2, MaxY, Results)
     
     Call SetAlpha(RoofAlpha, bTecho, ROOF_ALPHA_MIN, ROOF_ALPHA_MAX, ROOF_ALPHA_SPEED)
     
