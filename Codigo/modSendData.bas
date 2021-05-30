@@ -78,9 +78,9 @@ Public Sub SendData(ByVal sndRoute As SendTarget, ByVal sndIndex As Integer, ByV
 'Last modified by: ZaMa
 '14/11/2010: ZaMa - Now denounces can be desactivated.
 '**************************************************************
+
 On Error GoTo ErrHandler
-  
-On Error Resume Next
+
     Dim LoopC As Long
     
     Select Case sndRoute
@@ -458,6 +458,8 @@ Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As S
 End Sub
 
 Public Sub SendToItemArea(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
+On Error GoTo ErrHandler
+
     Dim query() As Collision.UUID
     Dim I       As Long
     
@@ -467,9 +469,18 @@ Public Sub SendToItemArea(ByVal Map As Integer, ByVal AreaX As Integer, ByVal Ar
     For I = 0 To ModAreas.QueryObservers(ItemID, ENTITY_TYPE_OBJECT, query, ENTITY_TYPE_PLAYER)
         Call TCP.Send(query(I).Name, IsUrgent)
     Next I
+    
+ErrHandler:
+    Protocol.Writer.Clear
+
+    If Err.Number <> 0 Then
+        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToItemArea de modSendData.bas")
+    End If
 End Sub
 
 Public Sub SendToItemAreaButCounselors(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
+On Error GoTo ErrHandler
+
     Dim query() As Collision.UUID
     Dim I       As Long
         
@@ -481,6 +492,13 @@ Public Sub SendToItemAreaButCounselors(ByVal Map As Integer, ByVal AreaX As Inte
             Call TCP.Send(query(I).Name, IsUrgent)
         End If
     Next I
+        
+ErrHandler:
+    Protocol.Writer.Clear
+
+    If Err.Number <> 0 Then
+        Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendToItemArea de modSendData.bas")
+    End If
 End Sub
 
 Private Sub SendToMap(ByVal Map As Integer, ByVal sdData As String, Optional ByVal IsUrgent As Boolean = False)
