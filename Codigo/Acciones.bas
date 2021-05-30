@@ -254,11 +254,7 @@ ErrHandler:
 End Sub
 
 Sub AccionParaPuerta(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
+
 On Error GoTo ErrHandler
 
     ' Too far away
@@ -285,6 +281,7 @@ On Error GoTo ErrHandler
     
     ' Set the object
     MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
+    MapData(Map, X, Y).ObjInfo.CurrentGrhIndex = ObjData(ObjIndex).GrhIndex
 
     ' Check the status of the new door object
     IsClosed = (ObjData(ObjIndex).Cerrada = 1)
@@ -389,6 +386,7 @@ With UserList(UserIndex)
             ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).CampfireObj
 
             MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
+            MapData(Map, X, Y).ObjInfo.CurrentGrhIndex = ObjData(ObjIndex).GrhIndex
 
             ' Updates object
             Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).OBJType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
@@ -493,6 +491,7 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
             End If
            
             MapData(Map, X, Y).ObjInfo.ObjIndex = .TrapActivatedObject
+            MapData(Map, X, Y).ObjInfo.CurrentGrhIndex = ObjData(.TrapActivatedObject).GrhIndex
             MapData(Map, X, Y).ObjInfo.ActivatedByUser = UserList(UserIndex).ID
 
             ' Updates object

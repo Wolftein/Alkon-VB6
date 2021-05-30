@@ -2141,10 +2141,6 @@ End Sub
 
 
 Sub DisableTrap(ByVal UserIndex As Integer, ByVal MapTrap As Integer, ByVal XTrap As Integer, ByVal YTrap As Integer)
-'***************************************************
-'Last Modification: 24/08/2020
-'
-'***************************************************
 On Error GoTo ErrHandler
     Dim ObjIndex As Integer
     ObjIndex = MapData(MapTrap, XTrap, YTrap).ObjInfo.ObjIndex
@@ -2159,14 +2155,20 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
-    ' if it is trap type and has spellindex
-    If ObjData(ObjIndex).OBJType = eOBJType.otTrampa And ObjData(ObjIndex).Trigger.NumSpells <> 0 Then
-        With ObjData(ObjIndex)
-            MapData(MapTrap, XTrap, YTrap).ObjInfo.ObjIndex = .TrapActivatedObject
-
-            Call SendToItemArea(MapTrap, XTrap, YTrap, PrepareMessageObjectUpdate(XTrap, YTrap, .GrhIndex, .OBJType, GetCreateObjectMetadata(ObjIndex, MapTrap, XTrap, YTrap)))
-        End With
+    If ObjData(ObjIndex).ObjType <> eOBJType.otTrampa Then
+        Exit Sub
     End If
+    
+    ' Get the index of the new object
+    ObjIndex = ObjData(ObjIndex).TrapActivatedObject
+    
+    ' if it is trap type and has spellindex
+    MapData(MapTrap, XTrap, YTrap).ObjInfo.ObjIndex = ObjIndex
+    MapData(MapTrap, XTrap, YTrap).ObjInfo.CurrentGrhIndex = ObjData(ObjIndex).GrhIndex
+        
+    With ObjData(ObjIndex)
+        Call SendToItemArea(MapTrap, XTrap, YTrap, PrepareMessageObjectUpdate(XTrap, YTrap, .GrhIndex, .ObjType, GetCreateObjectMetadata(ObjIndex, MapTrap, XTrap, YTrap)))
+    End With
   Exit Sub
   
 ErrHandler:
