@@ -282,6 +282,8 @@ End Sub
 
 Private Sub ImgGuildSettings_Click()
     Call LoadForm(frmGuildRolesList, "Edición de Roles")
+    Call frmGuildRolesList.CleanUCs
+    Call frmGuildRolesList.InitializeUCs
 End Sub
 
 Private Sub ImgInfo_Click()

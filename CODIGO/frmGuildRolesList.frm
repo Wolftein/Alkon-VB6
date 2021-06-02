@@ -174,6 +174,9 @@ Public Sub CleanUCs()
         Me.Controls.Remove (CreatedControls(I))
     Next
 End Sub
+Public Sub InitializeUCs()
+    Call DrawRoles
+End Sub
 
 Private Sub LoadControls()
 
