@@ -130,9 +130,6 @@ Private Sub Form_Load()
     GuildBankIsDirty = False
     
     Call LoadControls
-    
-    'Set ActiveForm = frmGuildInformation
-    'Call LoadForm(frmGuildInformation, "Información del clan")
 End Sub
 
 Public Sub LoadForm(ByVal frm As Form, ByVal Title As String)
@@ -324,6 +321,7 @@ Public Sub ShowPartial()
     Me.Show , frmMain
     Call LoadForm(frmGuildInformation, "Información del clan")
     Call DisableOptions
+    UserGuild.IsFullFormOpen = False
     Call cButtonBank.EnableButton(False)
 End Sub
 
@@ -331,17 +329,19 @@ Public Sub ShowFull()
     Me.Show , frmMain
     Call LoadForm(frmGuildInformation, "Información del clan")
     Call DisableOptions
+    UserGuild.IsFullFormOpen = True
     Call cButtonBank.EnableButton(True)
 End Sub
 
 Public Sub DisableOptions()
-    If Guilds.HasPermission(GP_BANK_DEPOSIT_GOLD) Or _
+    If (Guilds.HasPermission(GP_BANK_DEPOSIT_GOLD) Or _
         Guilds.HasPermission(GP_BANK_DEPOSIT_ITEM) Or _
         Guilds.HasPermission(GP_BANK_WITHDRAW_GOLD) Or _
-        Guilds.HasPermission(GP_BANK_WITHDRAW_ITEM) _
-        Then
+        Guilds.HasPermission(GP_BANK_WITHDRAW_ITEM)) And _
+        UserGuild.IsFullFormOpen Then
         Call cButtonBank.EnableButton(True)
     Else
         Call cButtonBank.EnableButton(False)
+        UserGuild.IsFullFormOpen = False
     End If
 End Sub

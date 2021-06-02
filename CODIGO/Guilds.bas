@@ -78,6 +78,7 @@ Public Type tGuildInfo
     Status                  As Integer
     BankGold                As Long
     IdRolOwn                As Integer
+    IsFullFormOpen          As Boolean
     
     Members()               As tGuildUserMember
     Roles()                 As tGuildRole
