@@ -19741,7 +19741,9 @@ On Error GoTo ErrHandler
                         
                         Call InitializeGuildRolePermissions(GuildIndex, RoleIndex)
                         Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
-                        Call WriteGuildRolesList(UserIndex)
+                        For J = 1 To UBound(.OnlineMembers)
+                            Call WriteGuildRolesList(.OnlineMembers(J).MemberUserIndex)
+                        Next J
                     Else
                     
                         For I = 1 To UBound(.Roles)
