@@ -19454,6 +19454,18 @@ On Error GoTo ErrHandler
                         End If
                     Next I
                 End If
+                
+                ' right hand leave
+                If UserList(UserIndex).Guild.RoleId = ID_ROLE_RIGHTHAND Then
+                    GuildList(GuildIndex).IdRightHand = 0
+                    GuildList(GuildIndex).IsDirty = True
+                    For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
+                        'updated info of leader if is online
+                        If GuildList(GuildIndex).OnlineMembers(I).IdUser = GuildList(GuildIndex).IdLeader Then
+                            Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
+                        End If
+                    Next I
+                End If
                
                 ' Expell the old member
                 Call GuildMemberLeave(GuildIndex, .ID, UserIndex)
