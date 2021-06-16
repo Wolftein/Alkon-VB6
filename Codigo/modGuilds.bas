@@ -858,6 +858,117 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberLeave de modGuild_Functions.bas")
 End Sub
 
+Public Sub GuildMemberRemove(ByVal GuildIndex As Integer, ByVal MemberId As Long)
+
+On Error GoTo ErrHandler
+    Dim CurrentLeaderId As Long
+    Dim CurrentRightHandId As Long
+    Dim UserIndex As Integer
+    Dim NewLeaderId As Long
+    Dim I As Integer
+        
+    CurrentLeaderId = GuildList(GuildIndex).IdLeader
+    CurrentRightHandId = GuildList(GuildIndex).IdRightHand
+    
+    If CurrentLeaderId = MemberId Then
+
+        ' If there's a righthand in the guild, he will become the new leader
+        If CurrentRightHandId > 0 Then
+            NewLeaderId = CurrentRightHandId
+        Else
+            ' If the leader was not the
+            If GuildList(GuildIndex).MemberCount > 1 Then
+                ' Pick the next available member other than the leader
+                For I = 1 To GuildList(GuildIndex).MemberCount
+                    If GuildList(GuildIndex).Members(I).IdUser <> CurrentLeaderId Then
+                        NewLeaderId = GuildList(GuildIndex).Members(I).IdUser
+                        Exit For
+                    End If
+                Next I
+            End If
+        End If
+        
+        ' If we couldn't find a new leader, then let's leave the previous one
+        If NewLeaderId = 0 Then
+            NewLeaderId = CurrentLeaderId
+        End If
+        
+         ' Clean the right hand role
+        GuildList(GuildIndex).IdLeader = NewLeaderId
+        GuildList(GuildIndex).IdRightHand = 0
+        
+        ' Is the new leader online?
+        Dim NewLeaderIndex As Integer
+        NewLeaderIndex = GetUserIndexFromUserId(GuildList(GuildIndex).IdLeader)
+        
+        ' Is user online?
+        If NewLeaderIndex > 0 Then
+            UserList(NewLeaderIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
+            UserList(NewLeaderIndex).Guild.GuildIndex = GuildIndex
+            UserList(NewLeaderIndex).Guild.GuildMemberIndex = GetMemberIndexOf(NewLeaderIndex)
+            UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
+            Call WriteGuildInfo(NewLeaderIndex)
+        End If
+        
+        Dim UserName As String
+        Dim RoleName As String
+        Dim Message As String
+        
+        UserName = UserList(NewLeaderIndex).Name
+        RoleName = GuildList(GuildIndex).Roles(ID_ROLE_LEADER).RoleName
+        
+        ' Assign the leader role to the current righthand
+        Call modGuild_DB.AssignRoleFromDB(CurrentLeaderId, GuildList(GuildIndex).IdGuild, NewLeaderId, ID_ROLE_LEADER)
+        Call modGuild_Functions.ChangeUserRole(GuildIndex, NewLeaderId, ID_ROLE_LEADER, CurrentLeaderId)
+        
+        ' Update guild leadership again
+        Call UpdateGuildLeadership(GuildList(GuildIndex).IdGuild, NewLeaderId, GuildList(GuildIndex).IdRightHand)
+        
+        For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
+            Message = UserName & " ha sido cambiado al rol " & RoleName & "."
+            If GuildList(GuildIndex).OnlineMembers(I).IdUser = NewLeaderId Then
+                'affected user is online, update his info
+                Message = "Has sido cambiado al rol " & RoleName & "."
+            End If
+            Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, NewLeaderId, eChangeMember.RoleChange, UserList(NewLeaderIndex).Guild.RoleId, 0)
+            're-send guild info at all members
+            Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
+            If UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER Then
+                Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            End If
+        Next I
+    End If
+    
+    ' right hand leave
+    If CurrentRightHandId = MemberId Then
+        GuildList(GuildIndex).IdRightHand = 0
+        For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
+            'updated info of leader if is online
+            If GuildList(GuildIndex).OnlineMembers(I).IdUser = GuildList(GuildIndex).IdLeader Then
+                Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
+            End If
+        Next I
+    End If
+    
+    ' Expell the old member
+    Call GuildMemberLeave(GuildIndex, MemberId, 0)
+    
+    ' notify all the members again
+    For I = 1 To GuildLastMemberOnline(GuildIndex)
+        With GuildList(GuildIndex).OnlineMembers(I)
+            'If UserList(.MemberUserIndex).ID = .IdUser Then
+                Call WriteGuildMembersList(.MemberUserIndex)
+            'End If
+        End With
+    Next I
+    
+    GuildList(GuildIndex).IsDirty = True
+        
+    Exit Sub
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberRemove de modGuilds.bas")
+End Sub
+
 Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String, Optional ByVal IsUrgent As Boolean = False)
 On Error GoTo ErrHandler
   

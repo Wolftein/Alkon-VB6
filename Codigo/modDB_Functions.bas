@@ -961,6 +961,46 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
 End Function
 
+
+Public Function GetCharInfoWithGuild(ByRef UserName As String, ByRef UserId As Long, _
+    ByRef GuildId As Long, ByRef Banned As Boolean) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 29/08/2012
+'Last Modification: -
+'Get main user info from DB. Returns false if no user name matches.
+'***************************************************
+On Error GoTo ErrHandler
+  
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_USER, " & _
+            "GUILD_ID, " & _
+            "BANNED " & _
+        "FROM " & _
+            "USER_INFO " & _
+        "WHERE NAME = '" & UserName & "' "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    With Rs
+        If Not .EOF Then
+            Banned = (CByte(.Fields("BANNED")) = 1)
+            UserId = CLng(.Fields("ID_USER"))
+            GuildId = CLng(.Fields("GUILD_ID"))
+        End If
+    End With
+    
+    GetCharInfoWithGuild = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
+End Function
+
 Public Function SetUserLoggedStateDB(ByVal UserId As Long, ByVal Connection As Boolean, ByVal IP As String, ByVal PreviousConnectionEventId As Long) As Long
 '***************************************************
 'Sets the user logged state by calling the sp_setCharacterLoggedIn stored procedure

@@ -572,6 +572,7 @@ On Error GoTo ErrHandler
     Dim cantPenas As Byte
     Dim rank As Integer
     Dim UserId As Long
+    Dim GuildId As Long
     Dim bUserBanned As Boolean
     Dim puedeBanear As Boolean
     
@@ -584,7 +585,16 @@ On Error GoTo ErrHandler
     bannedUserIndex = NameIndex(UserName)
     
     rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
-    Call GetCharInfo(UserName, UserId, bUserBanned)
+
+    If bannedUserIndex > 0 Then
+        UserId = UserList(bannedUserIndex).ID
+        GuildId = UserList(bannedUserIndex).Guild.IdGuild
+        UserName = UserList(bannedUserIndex).Name
+        
+        bUserBanned = False
+    Else
+        Call GetCharInfoWithGuild(UserName, UserId, GuildId, bUserBanned)
+    End If
     
     With UserList(bannerUserIndex)
         If bannedUserIndex <= 0 Then
@@ -650,6 +660,10 @@ On Error GoTo ErrHandler
             
             ' Set the ID of the punishment that correspond to the ban applied to the user.
             Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(UserId))
+            
+            If GuildId > 0 Then
+                Call modGuild_Functions.GuildMemberRemove(GuildId, UserId)
+            End If
         End If
 
     End With
