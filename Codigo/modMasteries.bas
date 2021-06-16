@@ -260,12 +260,30 @@ On Error GoTo ErrHandler:
             UserList(UserIndex).Stats.GLD = 0
         End If
         
-        Call WriteUpdateUserStats(UserIndex)
     End If
     
-    Call UpdateUserInv(True, UserIndex, 0)
+    With Masteries(MasteryID)
+    
+        If .BypassProhibitedClassesQty Then
+            Call UpdateUserInv(True, UserIndex, 0)
+        End If
+        
+        If .AddMaxHealth Then
+            ' We need to recalculate the max health
+            UserList(UserIndex).Stats.MaxHp = RecalculateCharacterMaxHealth(UserIndex)
+        End If
+        
+        If .AddMaxMana Or .AddMaxManaPerc Then
+            ' We need to recalculate the max mana
+            UserList(UserIndex).Stats.MaxMan = RecalculateCharacterMaxMana(UserIndex)
+        End If
+    
+    End With
+    
+    Call WriteUpdateUserStats(UserIndex)
     
     Call WriteConsoleMsg(UserIndex, "Adquiriste la maestría " & Masteries(MasteryID).Name, FontTypeNames.FONTTYPE_TALK)
+    
     Exit Sub
     
 ErrHandler:
