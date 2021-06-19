@@ -194,9 +194,9 @@ Public Sub UpdateFormInfo()
     End If
     
     If frmGuildMembers.Visible Then
-        frmGuildMembers.CleanUCs
-        frmGuildMembers.InitializeUCs
-        frmGuildMembers.InviteButtonEnable
+        Call frmGuildMembers.CleanUCs
+        Call frmGuildMembers.InitializeUCs
+        
     End If
         
 End Sub

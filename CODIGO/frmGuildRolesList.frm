@@ -90,15 +90,10 @@ Private MemberListCtl As Control
 
 
 Private Sub Form_Load()
-
-    Dim AddRolePermission As Boolean
-    
-    AddRolePermission = HasPermission(GP_ROLE_CREATE_DELETE)
        
     Call LoadControls
     
-    ImgNewRole.Enabled = AddRolePermission
-    cButtonNewRole.EnableButton (AddRolePermission)
+    Call AddRoleButtonEnable
     
     Call DrawRoles
     Me.Width = 8000
@@ -220,3 +215,12 @@ Public Sub DrawRoles()
     Call DoScroll
 End Sub
 
+Public Sub AddRoleButtonEnable()
+    Dim AddRolePermission As Boolean
+    
+    AddRolePermission = HasPermission(GP_ROLE_CREATE_DELETE)
+    ImgNewRole.Enabled = AddRolePermission
+    cButtonNewRole.EnableButton (AddRolePermission)
+    
+    Exit Sub
+End Sub

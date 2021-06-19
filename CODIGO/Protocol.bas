@@ -13502,6 +13502,8 @@ Private Sub HandleGuildMemberStatusChange()
                     UserGuild.Members(I).RoleId = ValueChanged
                 End If
             Next I
+            Call frmGuildRolesList.AddRoleButtonEnable
+            Call frmGuildMembers.InviteButtonEnable
             Call UpdateFormInfo
         Case 3 ' GoldBank changed
             UserGuild.BankGold = ValueChangedLong
