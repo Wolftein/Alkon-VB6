@@ -1244,6 +1244,9 @@ Public Type ModClase
     MaxTammedPets As Integer
     MaxActivePets As Integer
     
+    DamageWrestlingMin As Integer
+    DamageWrestlingMax As Integer
+    
     StartingHealth As Integer
     
 End Type

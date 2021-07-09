@@ -2969,6 +2969,10 @@ On Error GoTo ErrHandler
             .ClassMods.HealthPerLevelMin = CByte(Val(Leer.GetValue("CLASS" & Index, "HealthPerLevelMin")))
             .ClassMods.HealthPerLevelMax = CByte(Val(Leer.GetValue("CLASS" & Index, "HealthPerLevelMax")))
             
+            .ClassMods.DamageWrestlingMin = CByte(Val(Leer.GetValue("CLASS" & Index, "DamageWrestlingMin")))
+            .ClassMods.DamageWrestlingMax = CByte(Val(Leer.GetValue("CLASS" & Index, "DamageWrestlingMax")))
+            
+            
             .ClassMods.StaminaStarter = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaStarter")))
             .ClassMods.StaminaPerLevel = CInt(Val(Leer.GetValue("CLASS" & Index, "StaminaPerLevel")))
                         

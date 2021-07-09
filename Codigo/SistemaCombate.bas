@@ -429,8 +429,8 @@ On Error GoTo ErrHandler
             
             ClassModifier = Classes(.clase).ClassMods.DamageWrestling
             
-            MinWeaponDamage = 4
-            MaxWeaponDamage = 9
+            MinWeaponDamage = Classes(.clase).ClassMods.DamageWrestlingMin
+            MaxWeaponDamage = Classes(.clase).ClassMods.DamageWrestlingMax
             
             ObjIndex = .Invent.AnilloEqpObjIndex
             If ObjIndex > 0 Then
