@@ -2525,16 +2525,9 @@ End Function
 ' @param    UserIndex   El index del usuario que va a salir
 
 Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm As Boolean = False)
-'***************************************************
-'Author: Unknown
-'Last Modification: 19/12/2014
-'16/09/2010 - ZaMa: Cuando se va el invi estando navegando, no se saca el invi (ya esta visible).
-'25/06/2014 - D'Artagnan: Show account form if necessary.
-'19/12/2014 - D'Artagnan: Bug fixes.
-'***************************************************
 On Error GoTo ErrHandler
   
-    Dim isNotVisible As Boolean
+    Dim IsNotVisible As Boolean
     Dim HiddenPirat As Boolean
     
     With UserList(UserIndex)
@@ -2544,8 +2537,17 @@ On Error GoTo ErrHandler
             
             .bShowAccountForm = bShowAccountForm
             
-            isNotVisible = (.flags.Oculto Or .flags.invisible)
-            If isNotVisible Then
+            
+            ' We give the character it's original agi and str state to prevent it from using any passive hability
+            ' that requires both of them to be full or at any level other than it's default state
+            If .flags.DuracionEfecto > 0 Then
+                .flags.DuracionEfecto = 1
+                .flags.bStrDextRunningOutNotified = True
+                Call DuracionPociones(UserIndex)
+            End If
+            
+            IsNotVisible = (.flags.Oculto Or .flags.invisible)
+            If IsNotVisible Then
                 
                 If .flags.Oculto Then
                     If .flags.Navegando = 1 Then
@@ -2559,7 +2561,17 @@ On Error GoTo ErrHandler
                         End If
                     End If
                 End If
-               
+                
+                ' Due to some unwanted mechanics with the Berserk effect and invisibility, we need to make sure that we
+                ' prevent the user to use any mechanic like that after trying to close the game
+                If .flags.invisible = 1 Or .flags.Oculto = 1 Then
+                    ' We make him visibile again.
+                    .flags.invisible = False
+                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+                    Call WriteConsoleMsg(UserIndex, "�Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
+                    
+                End If
+                           
             End If
             
             ' The sailing flag will cause no head the next time, so remove it
