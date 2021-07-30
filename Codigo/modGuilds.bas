@@ -899,6 +899,11 @@ On Error GoTo ErrHandler
         
         ' Is the new leader online?
         Dim NewLeaderIndex As Integer
+        Dim UserName As String
+        Dim RoleName As String
+        Dim Message As String
+        Dim RoleId As Integer
+        
         NewLeaderIndex = GetUserIndexFromUserId(GuildList(GuildIndex).IdLeader)
         
         ' Is user online?
@@ -908,13 +913,17 @@ On Error GoTo ErrHandler
             UserList(NewLeaderIndex).Guild.GuildMemberIndex = GetMemberIndexOf(NewLeaderIndex)
             UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
             Call WriteGuildInfo(NewLeaderIndex)
+            UserName = UserList(NewLeaderIndex).Name
+            RoleId = UserList(NewLeaderIndex).Guild.RoleId
+        Else
+            For I = 1 To GuildList(GuildIndex).MemberCount
+                If GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader Then
+                    UserName = GuildList(GuildIndex).Members(I).NameUser
+                    RoleId = GuildList(GuildIndex).Members(I).IdRole
+                End If
+            Next I
         End If
         
-        Dim UserName As String
-        Dim RoleName As String
-        Dim Message As String
-        
-        UserName = UserList(NewLeaderIndex).Name
         RoleName = GuildList(GuildIndex).Roles(ID_ROLE_LEADER).RoleName
         
         ' Assign the leader role to the current righthand
@@ -930,11 +939,13 @@ On Error GoTo ErrHandler
                 'affected user is online, update his info
                 Message = "Has sido cambiado al rol " & RoleName & "."
             End If
-            Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, NewLeaderId, eChangeMember.RoleChange, UserList(NewLeaderIndex).Guild.RoleId, 0)
+            Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, NewLeaderId, eChangeMember.RoleChange, RoleId, 0)
             're-send guild info at all members
             Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
-            If UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER Then
-                Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            If NewLeaderIndex > 0 Then
+                If UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER Then
+                    Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                End If
             End If
         Next I
     End If
@@ -949,7 +960,7 @@ On Error GoTo ErrHandler
             End If
         Next I
     End If
-    
+
     ' Expell the old member
     Call GuildMemberLeave(GuildIndex, MemberId, 0)
     
