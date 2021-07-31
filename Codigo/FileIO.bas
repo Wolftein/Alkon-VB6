@@ -406,6 +406,9 @@ On Error GoTo ErrHandler
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando Hechizos."
     
     Dim Hechizo As Integer
+    Dim I As Byte
+    Dim TmpAreaEfficacy As String
+    
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
     
@@ -484,7 +487,19 @@ On Error GoTo ErrHandler
             .Salta = Val(Leer.GetValue("Hechizo" & Hechizo, "Salta"))
             .DistanciaSalto = Val(Leer.GetValue("Hechizo" & Hechizo, "DistanciaSalto"))
             .Petrificar = Val(Leer.GetValue("Hechizo" & Hechizo, "Petrificar"))
+            
+        
             .Area = Val(Leer.GetValue("Hechizo" & Hechizo, "Area"))
+            
+            If .Area > 0 Then
+                ReDim .AreaEfficacy(1 To .Area)
+                
+                For I = 1 To .Area
+                    TmpAreaEfficacy = Leer.GetValue("Hechizo" & Hechizo, "Area" & I)
+                    .AreaEfficacy(I) = IIf(Len(TmpAreaEfficacy), Val(TmpAreaEfficacy), 100)
+                Next I
+            End If
+            
             .Atraer = Val(Leer.GetValue("Hechizo" & Hechizo, "Atraer"))
             .ByPassPassive = Val(Leer.GetValue("Hechizo" & Hechizo, "ByPassPassive"))
             
@@ -515,7 +530,12 @@ On Error GoTo ErrHandler
             'Barrin 30/9/03
             .StaRequerido = Val(Leer.GetValue("Hechizo" & Hechizo, "StaRequerido"))
             
-            .Target = Val(Leer.GetValue("Hechizo" & Hechizo, "Target"))
+            .TargetUser = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "TargetUser")))
+            .TargetNpc = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "TargetNpc")))
+            .TargetObj = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "TargetObj")))
+            .TargetTerrain = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "TargetTerrain")))
+
+            
             frmCargando.cargar.value = frmCargando.cargar.value + 1
             
             .MagicCastPowerRequired = Val(Leer.GetValue("Hechizo" & Hechizo, "MagicCastPowerRequired"))

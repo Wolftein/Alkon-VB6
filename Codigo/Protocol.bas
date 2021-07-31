@@ -3191,7 +3191,7 @@ On Error GoTo ErrHandler
                 
                 'Check intervals and cast
                 If .flags.Hechizo > 0 Then
-                    Call LanzarHechizo(.flags.Hechizo, UserIndex, X, Y)
+                    Call LanzarHechizo(.flags.Hechizo, UserIndex) ', X, Y)
                     .flags.Hechizo = 0
                 Else
                     Call WriteConsoleMsg(UserIndex, "¡Primero selecciona el hechizo que quieres lanzar!", FontTypeNames.FONTTYPE_INFO)

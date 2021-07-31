@@ -555,7 +555,10 @@ Public Type tHechizo
     Salta As Byte
     DistanciaSalto As Byte
     Petrificar As Byte
+    
     Area As Byte
+    AreaEfficacy() As Byte
+    
     Atraer As Byte
     ByPassPassive As Byte
     
@@ -630,8 +633,11 @@ Public Type tHechizo
     'Barrin 29/9/03
     StaRequerido As Integer
 
-    Target As TargetType
-    
+    TargetUser As Boolean
+    TargetNpc As Boolean
+    TargetObj As Boolean
+    TargetTerrain As Boolean
+
     MagicCastPowerRequired As Integer
     
     MinLevel As Byte
@@ -740,6 +746,11 @@ Private Type tTriggerData
     Spells() As tTriggerSpell
     
     ' Damage over time triggers
+End Type
+
+Public Type tSpellPosition
+    Pos As WorldPos
+    DistanceFromTarget As Byte
 End Type
 
 Public Type tAttackPosition

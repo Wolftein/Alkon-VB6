@@ -2431,7 +2431,6 @@ On Error GoTo ErrHandler
         ' We need to add skill exp after reviving the pet.
         Call SubirSkill(UserIndex, eSkill.Domar, True)
 
-        Call InfoHechizo(UserIndex)
         RevivePet = True
     End With
                 

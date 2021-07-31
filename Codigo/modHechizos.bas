@@ -611,7 +611,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendSpellEffects de modHechizos.bas")
 End Sub
 
-Public Sub NpcLanzaSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As Integer, _
+Public Sub NpcLanzaSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNpc As Integer, _
                                  ByVal SpellIndex As Integer, Optional ByVal DecirPalabras As Boolean = False)
 '***************************************************
 'Author: Unknown
@@ -623,14 +623,14 @@ On Error GoTo ErrHandler
 
     Dim Danio As Integer
     
-    With Npclist(TargetNPC)
+    With Npclist(TargetNpc)
     
     
         ' Spell sound and FX
-        Call SendData(SendTarget.ToNPCArea, TargetNPC, _
+        Call SendData(SendTarget.ToNPCArea, TargetNpc, _
             PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y))
             
-        Call SendData(SendTarget.ToNPCArea, TargetNPC, _
+        Call SendData(SendTarget.ToNPCArea, TargetNpc, _
             PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
     
         ' Decir las palabras magicas?
@@ -652,9 +652,9 @@ On Error GoTo ErrHandler
             If .Stats.MinHp < 1 Then
                 .Stats.MinHp = 0
                 If Npclist(NpcIndex).MaestroUser > 0 Then
-                    Call MuereNpc(TargetNPC, Npclist(NpcIndex).MaestroUser)
+                    Call MuereNpc(TargetNpc, Npclist(NpcIndex).MaestroUser)
                 Else
-                    Call MuereNpc(TargetNPC, 0)
+                    Call MuereNpc(TargetNpc, 0)
                 End If
             End If
             
@@ -930,98 +930,30 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeLanzar de modHechizos.bas")
 End Function
 
-Sub HechizoTerrenoEstado(ByVal UserIndex As Integer, ByRef b As Boolean)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
+Function HechizoInvocacion(ByVal UserIndex As Integer, ByRef TargetPos As WorldPos, ByVal SpellIndex As Integer) As Boolean
 On Error GoTo ErrHandler
-  
-
-Dim PosCasteadaX As Integer
-Dim PosCasteadaY As Integer
-Dim PosCasteadaM As Integer
-Dim H As Integer
-Dim TempX As Integer
-Dim TempY As Integer
-
-    With UserList(UserIndex)
-        PosCasteadaX = .flags.TargetX
-        PosCasteadaY = .flags.TargetY
-        PosCasteadaM = .flags.TargetMap
-        
-        H = .flags.Hechizo
-        
-        If Hechizos(H).RemueveInvisibilidadParcial = 1 Then
-            b = True
-            For TempX = PosCasteadaX - 8 To PosCasteadaX + 8
-                For TempY = PosCasteadaY - 8 To PosCasteadaY + 8
-                    If InMapBounds(PosCasteadaM, TempX, TempY) Then
-                        If MapData(PosCasteadaM, TempX, TempY).UserIndex > 0 Then
-                            'hay un user
-                            If UserList(MapData(PosCasteadaM, TempX, TempY).UserIndex).flags.invisible = 1 And UserList(MapData(PosCasteadaM, TempX, TempY).UserIndex).flags.AdminInvisible = 0 Then
-                                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(MapData(PosCasteadaM, TempX, TempY).UserIndex).Char.CharIndex, Hechizos(H).FXgrh, Hechizos(H).Loops))
-                            End If
-                        End If
-                    End If
-                Next TempY
-            Next TempX
-        
-            Call InfoHechizo(UserIndex)
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoTerrenoEstado de modHechizos.bas")
-End Sub
-
-''
-' Le da propiedades al nuevo npc
-'
-' @param UserIndex  Indice del usuario que invoca.
-' @param b  Indica si se termino la operación.
-
-Sub HechizoInvocacion(ByVal UserIndex As Integer, ByRef HechizoCasteado As Boolean)
-'***************************************************
-'Author: Uknown
-'Last modification: 31/03/2017
-'Sale del sub si no hay una posición valida.
-'18/11/2009: Optimizacion de codigo.
-'18/09/2010: ZaMa - No se permite invocar en mapas con InvocarSinEfecto.
-'29/01/2015: D'Artagnan - Ring required.
-'08/11/2015: D'Artagnan - Earn skill experience when warping.
-'31/03/2017: G Toyz - Avisa que has llegado a la cantidad máxima de mascotas.
-'***************************************************
-
-On Error GoTo error
 
 With UserList(UserIndex)
-
-    Dim mapa As Integer
-    mapa = .Pos.Map
     
     'No permitimos se invoquen criaturas en zonas seguras
-    If MapInfo(mapa).Pk = False Or MapData(mapa, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then
+    If MapInfo(TargetPos.Map).Pk = False Or MapData(TargetPos.Map, TargetPos.X, TargetPos.Y).Trigger = eTrigger.ZONASEGURA Then
         Call WriteConsoleMsg(UserIndex, "No puedes invocar criaturas en zona segura.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-        Exit Sub
+        Exit Function
     End If
     
     'No permitimos se invoquen criaturas en mapas donde esta prohibido hacerlo
-    If MapInfo(mapa).InvocarSinEfecto = 1 Then
+    If MapInfo(TargetPos.Map).InvocarSinEfecto = 1 Then
         Call WriteConsoleMsg(UserIndex, "Invocar no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-        Exit Sub
+        Exit Function
     End If
     
     ' not allowed to invoke pets on TPs
     Dim ObjIndex As Integer
-    ObjIndex = MapData(mapa, .flags.TargetX, .flags.TargetY).ObjInfo.ObjIndex
+    ObjIndex = MapData(TargetPos.Map, TargetPos.X, TargetPos.Y).ObjInfo.ObjIndex
     If ObjIndex <> 0 Then
         If ObjData(ObjIndex).ObjType = eOBJType.otTeleport Then
             Call WriteConsoleMsg(UserIndex, "No puedes invocar una mascota sobre un teleport", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
     End If
     
@@ -1034,17 +966,10 @@ With UserList(UserIndex)
     '    End If
     'End If
     
-    Dim SpellIndex As Integer, NroNpcs As Integer, NpcIndex As Integer, PetIndex As Integer
-    Dim TargetPos As WorldPos
+    Dim NroNpcs As Integer, NpcIndex As Integer, PetIndex As Integer
     Dim ActiveTammedPetsQty As Integer
     Dim I As Integer
     Dim isWaterTile As Boolean
-    
-    TargetPos.Map = .flags.TargetMap
-    TargetPos.X = .flags.TargetX
-    TargetPos.Y = .flags.TargetY
-    
-    SpellIndex = .flags.Hechizo
     
     For I = 1 To Classes(.clase).ClassMods.MaxTammedPets
         If .TammedPets(I).NpcIndex <> 0 Then
@@ -1057,24 +982,24 @@ With UserList(UserIndex)
     
         If .SelectedPet = 0 Then
             Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
     
         If (.InvokedPetsCount >= Classes(.clase).ClassMods.MaxInvokedPets Or _
            (.InvokedPetsCount + ActiveTammedPetsQty) >= Classes(.clase).ClassMods.MaxActivePets) And _
             .TammedPets(.SelectedPet).NpcIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
         If .TammedPets(.SelectedPet).NpcNumber = 0 Then
             Call WriteConsoleMsg(UserIndex, "No tenes ninguna mascota seleccionada.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
         If .TammedPets(.SelectedPet).RemainingLife = 0 Then
             Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
         isWaterTile = HayAgua(TargetPos.Map, TargetPos.X, TargetPos.Y)
@@ -1082,13 +1007,11 @@ With UserList(UserIndex)
         ' Check whether the Pet can be invoked or not based on his ability to walk over the water or ground.
         If isWaterTile And NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.AguaValida = 0 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(.TammedPets(.SelectedPet).NpcNumber).Name & " no puede transitar sobre el agua. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
-            HechizoCasteado = False
-            Exit Sub
+            Exit Function
         End If
         If Not isWaterTile And NpcData(.TammedPets(.SelectedPet).NpcNumber).flags.TierraInvalida = 1 Then
             Call WriteConsoleMsg(UserIndex, "Tu mascota " & NpcData(.TammedPets(.SelectedPet).NpcNumber).Name & " no puede transitar sobre la tierra. Intenta invocarla en otra parte.", FontTypeNames.FONTTYPE_INFO)
-            HechizoCasteado = False
-            Exit Sub
+            Exit Function
         End If
         
         ' Select the pet as the target NPC.
@@ -1101,8 +1024,7 @@ With UserList(UserIndex)
             
                     
             If Not WarpMascota(UserIndex, .SelectedPet) Then
-                HechizoCasteado = False
-                Exit Sub
+                Exit Function
             End If
             Call SubirSkill(UserIndex, eSkill.Domar, True)
         Else ' Si la mascota no fue creada, entonces la creamos
@@ -1110,8 +1032,7 @@ With UserList(UserIndex)
             'Validamos si la mascota está muerta
             If .TammedPets(.SelectedPet).RemainingLife = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = False
-                Exit Sub
+                Exit Function
             End If
         
             Dim MascotasIndex As Integer
@@ -1130,11 +1051,8 @@ With UserList(UserIndex)
                 Call FollowAmo(MascotasIndex)
             Else
                 .TammedPets(.SelectedPet).NpcIndex = 0
-                HechizoCasteado = False
-                Exit Sub
+                Exit Function
             End If
-
-            HechizoCasteado = True
         End If
         
     ' Invocacion normal
@@ -1143,7 +1061,7 @@ With UserList(UserIndex)
         If (.InvokedPetsCount >= Classes(.clase).ClassMods.MaxInvokedPets Or _
            (.InvokedPetsCount + ActiveTammedPetsQty) >= Classes(.clase).ClassMods.MaxActivePets) Then
             Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
      
         
@@ -1169,7 +1087,7 @@ With UserList(UserIndex)
                     
                     Call FollowAmo(NpcIndex)
                 Else
-                    Exit Sub
+                    Exit Function
                 End If
             Else
                 Exit For
@@ -1179,240 +1097,162 @@ With UserList(UserIndex)
     End If
 End With
 
-Call InfoHechizo(UserIndex)
-HechizoCasteado = True
+HechizoInvocacion = True
 
-Exit Sub
+Exit Function
 
-error:
+ErrHandler:
     With UserList(UserIndex)
         LogError ("[" & Err.Number & "] " & Err.Description & " por el usuario " & .Name & "(" & UserIndex & _
                 ") en (" & .Pos.Map & ", " & .Pos.X & ", " & .Pos.Y & "). Tratando de tirar el hechizo " & _
                 Hechizos(SpellIndex).Nombre & "(" & SpellIndex & ") en la posicion ( " & .flags.TargetX & ", " & .flags.TargetY & ")")
     End With
 
-End Sub
+End Function
 
-Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
+Function CastSpellToTerrain(ByVal UserIndex As Integer, ByRef TargetPos As WorldPos, ByVal SpellIndex As Integer) As Boolean
 On Error GoTo ErrHandler
-  
-    Dim HechizoCasteado As Boolean
-    Dim ManaRequerida As Integer
-    
-    ' Energy should be substracted even if the target was not hit
-    Call SubstractStamina(UserIndex, Hechizos(SpellIndex).StaRequerido, False)
+    Dim IsAttackSuccessful As Boolean
     
     Select Case Hechizos(SpellIndex).Tipo
         Case TipoHechizo.uInvocacion
-            Call HechizoInvocacion(UserIndex, HechizoCasteado)
-            
-        Case TipoHechizo.uEstado
-            Call HechizoTerrenoEstado(UserIndex, HechizoCasteado)
-    End Select
+            IsAttackSuccessful = HechizoInvocacion(UserIndex, TargetPos, SpellIndex)
 
-    If HechizoCasteado Then
-        With UserList(UserIndex)
-            Call SubirSkill(UserIndex, eSkill.Magia, True)
-            
-            ManaRequerida = modHechizos.GetSpellRequiredMana(SpellIndex, UserIndex)
-            
-            ' Quito la mana requerida
-            .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
-            If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
-                        
-        End With
+    End Select
+    
+    If IsAttackSuccessful Then
+        Call CastSpellToTerrainFX(UserIndex, SpellIndex)
     End If
     
-    ' Update user stats
-    Call WriteUpdateUserStats(UserIndex)
-    
+    CastSpellToTerrain = IsAttackSuccessful
   
-  Exit Sub
+  Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoTerreno de modHechizos.bas")
-End Sub
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CastSpellToTerrain de modHechizos.bas")
+End Function
 
-Sub HandleHechizoUsuario(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: 21/06/2015
-'18/11/2009: ZaMa - Optimizacion de codigo.
-'12/01/2010: ZaMa - Optimizacion y agrego bonificaciones al druida.
-'21/06/2015: D'Artagnan - Full attributes requires 50% of the maximum manna.
-'***************************************************
-On Error GoTo Err:
-    Dim HechizoCasteado As Boolean
-    Dim ManaRequerida As Integer
-        
-    ' Energy should be substracted even if the target was not hit
-    Call SubstractStamina(UserIndex, Hechizos(SpellIndex).StaRequerido, False)
+Function CastSpellToUser(ByVal UserIndex As Integer, ByVal TargetUser As Integer, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Boolean
+On Error GoTo ErrHandler:
+    Dim IsAttackSuccessful As Boolean
 
     With UserList(UserIndex)
-           
-        ' If we coudln't cast because of a validation issue, then we send send the update of the Stats
-        ' to the client and exit, because we substracted energy at the start of the method.
-        If Not HandleHechizoUsuarioValidate(UserIndex) Then
-            Call WriteUpdateUserStats(UserIndex)
-            Exit Sub
+
+        If Not HandleHechizoUsuarioValidate(UserIndex, TargetUser) Then
+            Exit Function
         End If
         
         Select Case Hechizos(SpellIndex).Tipo
             Case TipoHechizo.uEstado
                 ' Afectan estados (por ejem : Envenenamiento)
-                Call HechizoEstadoUsuario(UserIndex, HechizoCasteado)
+                IsAttackSuccessful = HechizoEstadoUsuario(UserIndex, TargetUser, SpellIndex)
             
             Case TipoHechizo.uPropiedades
                 ' Afectan HP,MANA,STAMINA,ETC
-                HechizoCasteado = HechizoPropUsuario(UserIndex)
+                IsAttackSuccessful = HechizoPropUsuario(UserIndex, TargetUser, SpellIndex, TargetDistance)
+
             Case TipoHechizo.uInvocacion
                 If Hechizos(SpellIndex).Revivir = Pet Then
-                    HechizoCasteado = RevivePet(UserIndex)
+                    IsAttackSuccessful = RevivePet(UserIndex)
                 End If
         End Select
 
-        If HechizoCasteado Then
-            Call SubirSkill(UserIndex, eSkill.Magia, True)
-            
-            ' Calculate the required mana
-            ManaRequerida = Hechizos(SpellIndex).ManaRequerido - Porcentaje(Hechizos(SpellIndex).ManaRequerido, modMasteries.GetMasteryManaReductionPercentForSpell(UserIndex, SpellIndex))
-
-            If Hechizos(SpellIndex).RequireFullMana = 1 Then
-                ManaRequerida = .Stats.MaxMan
-            End If
-
-            ' Quito la mana requerida
-            .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
-            If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
+        If IsAttackSuccessful Then
+            Call CastSpellToUserFX(UserIndex, TargetUser, SpellIndex)
             
             ' Update the stats of the target
-            Call WriteUpdateUserStats(.flags.TargetUser)
-            .flags.TargetUser = 0
+            Call WriteUpdateUserStats(TargetUser)
         End If
-        
-        ' Update the stats of the caster.
-        Call WriteUpdateUserStats(UserIndex)
+               
+        CastSpellToUser = IsAttackSuccessful
         
     End With
     
-    Exit Sub
-Err:
-    Call LogError("Error en HandleHechizoUsuario. Error " & Err.Number & " : " & Err.Description & _
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error en CastSpellToUser. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
-        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetUser: " & UserList(UserList(UserIndex).flags.TargetUser).Name & "(" & UserList(UserIndex).flags.TargetUser & ")")
-End Sub
+        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetUser: " & UserList(TargetUser).Name & "(" & TargetUser & ")")
+End Function
 
-Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
+Function CastSpellToNpc(ByVal UserIndex As Integer, ByVal TargetNpc As Integer, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Boolean
 On Error GoTo ErrHandler
-  
-    Dim HechizoCasteado As Boolean
-    Dim ManaRequerida As Long
     
-    ' Energy should be substracted even if the target was not hit
-    Call SubstractStamina(UserIndex, Hechizos(HechizoIndex).StaRequerido, False)
+    Dim IsAttackSuccessful As Boolean
     
-    ' If we coudln't cast because of a validation issue, then we send send the update of the Stats
-    ' to the client and exit, because we substracted energy at the start of the method.
-    If Not HandleHechizoNpcValidate(UserIndex) Then
-        Call WriteUpdateUserStats(UserIndex)
-        Exit Sub
+    If Not HandleHechizoNpcValidate(UserIndex, TargetNpc) Then
+        Exit Function
     End If
 
     With UserList(UserIndex)
-        Select Case Hechizos(HechizoIndex).Tipo
+        Select Case Hechizos(SpellIndex).Tipo
             Case TipoHechizo.uEstado
                 ' Afectan estados (por ejem : Envenenamiento)
-                Call HechizoEstadoNPC(.flags.TargetNPC, HechizoIndex, HechizoCasteado, UserIndex)
+                IsAttackSuccessful = HechizoEstadoNPC(UserIndex, TargetNpc, SpellIndex)
                 
             Case TipoHechizo.uPropiedades
                 ' Afectan HP,MANA,STAMINA,ETC
-                Call HechizoPropNPC(HechizoIndex, .flags.TargetNPC, UserIndex, HechizoCasteado)
+                IsAttackSuccessful = HechizoPropNPC(UserIndex, TargetNpc, SpellIndex, TargetDistance)
         End Select
         
-        If HechizoCasteado Then
-            Call SubirSkill(UserIndex, eSkill.Magia, True)
-
-            ManaRequerida = GetSpellRequiredMana(HechizoIndex, UserIndex)
-                        
+        If IsAttackSuccessful Then
+            Call CastSpellToNpcFX(UserIndex, TargetNpc, SpellIndex)
+            
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
                 ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
-                .flags.Ignorado = (Hechizos(HechizoIndex).Mimetiza = 1)
+                .flags.Ignorado = (Hechizos(SpellIndex).Mimetiza = 1)
             End If
-            
-            ' Quito la mana requerida
-            .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
-            If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
         End If
         
-        ' Update user stats
-        Call WriteUpdateUserStats(UserIndex)
-        .flags.TargetNPC = 0
+        CastSpellToNpc = IsAttackSuccessful
     End With
   
-  Exit Sub
+  Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoNPC de modHechizos.bas")
-End Sub
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CastSpellToNPC de modHechizos.bas")
+End Function
 
-Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer, ByVal X As Integer, ByVal Y As Integer)
+Function CastSpellToObj(ByVal UserIndex As Integer, ByVal TargetObj As Integer, ByVal SpellIndex As Integer) As Boolean
 On Error GoTo ErrHandler
-  
-    Dim HechizoCasteado As Boolean
-    Dim ManaRequerida As Long
-    
-    ' Energy should be substracted even if the target was not hit
-    Call SubstractStamina(UserIndex, Hechizos(HechizoIndex).StaRequerido, False)
-    
-    With UserList(UserIndex)
+      With UserList(UserIndex)
+      
+        Dim IsAttackSuccessful As Boolean
         
-        ' If we coudln't cast because of a validation issue, then we send send the update of the Stats
-        ' to the client and exit, because we substracted energy at the start of the method.
-        If Not HandleHechizoObjValidate(UserIndex, X, Y) Then
-            Call WriteUpdateUserStats(UserIndex)
-            Exit Sub
+        If Not HandleHechizoObjValidate(UserIndex) Then
+            Exit Function
         End If
 
-        Call HechizoEstadoObj(.flags.TargetObj, HechizoIndex, HechizoCasteado, UserIndex)
+        IsAttackSuccessful = HechizoEstadoObj(UserIndex, TargetObj, SpellIndex)
             
-        If HechizoCasteado Then
-            Call SubirSkill(UserIndex, eSkill.Magia, True)
-            
-            ManaRequerida = Hechizos(HechizoIndex).ManaRequerido - Porcentaje(Hechizos(HechizoIndex).ManaRequerido, modMasteries.GetMasteryManaReductionPercentForSpell(UserIndex, HechizoIndex))
-            
+        If IsAttackSuccessful Then
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
                 ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
-                .flags.Ignorado = (Hechizos(HechizoIndex).Mimetiza = 1)
+                .flags.Ignorado = (Hechizos(SpellIndex).Mimetiza = 1)
             End If
-            
-            ' Quito la mana requerida
-            .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
-            If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
-                       
-            .flags.TargetNPC = 0
         End If
+        
+        CastSpellToObj = IsAttackSuccessful
     End With
-    
-    ' Update user stats
-    Call WriteUpdateUserStats(UserIndex)
   
-  Exit Sub
+  Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoObj de modHechizos.bas")
-End Sub
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CastSpellToObj de modHechizos.bas")
+End Function
 
-Public Function HandleHechizoNpcValidate(ByVal UserIndex As Integer) As Boolean
+Public Function HandleHechizoNpcValidate(ByVal UserIndex As Integer, ByVal TargetNpc As Integer) As Boolean
     
     With UserList(UserIndex)
-        If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
+        If Abs(Npclist(TargetNpc).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
             Exit Function
         End If
         
-        If .flags.TargetNPC = 0 Then
+        If TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Este hechizo sólo afecta a los npcs.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
@@ -1422,14 +1262,14 @@ Public Function HandleHechizoNpcValidate(ByVal UserIndex As Integer) As Boolean
     
 End Function
 
-Public Function HandleHechizoUsuarioValidate(ByVal UserIndex As Integer) As Boolean
+Public Function HandleHechizoUsuarioValidate(ByVal UserIndex As Integer, ByVal TargetUser As Integer) As Boolean
     With UserList(UserIndex)
-        If .flags.TargetUser <= 0 Then
+        If TargetUser <= 0 Then
             Call WriteConsoleMsg(UserIndex, "Este hechizo actúa sólo sobre usuarios.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
             
-        If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
+        If Abs(UserList(TargetUser).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
             Exit Function
         End If
@@ -1439,120 +1279,198 @@ Public Function HandleHechizoUsuarioValidate(ByVal UserIndex As Integer) As Bool
 
 End Function
 
-Public Function HandleHechizoObjValidate(ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
+Public Function HandleHechizoObjValidate(ByVal UserIndex As Integer) As Boolean
     With UserList(UserIndex)
-        ' This only works on objects
-        If .flags.TargetObj = 0 Then
-            Exit Function
-        End If
-    
-        ' Validation: Out of range
-        If Abs(Y - .Pos.Y) > RANGO_VISION_Y Then
-            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-            Exit Function
-        End If
-        
-        ' The spell only works with Trees
-        If (ObjData(.flags.TargetObj).ObjType <> otArboles) And (ObjData(.flags.TargetObj).ObjType <> otArbolElfico) Then
+        ' The spell only works with Resources
+        If (ObjData(.flags.TargetObj).ObjType <> otResource) Then
             Exit Function
         End If
     End With
     
     HandleHechizoObjValidate = True
 End Function
-  
 
-Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer)
+Private Function GetTarget(ByRef Pos As WorldPos, ByVal X As Integer, ByVal Y As Integer, Optional ByVal DistanceFromTarget As Byte = 0) As tSpellPosition
+    Dim Target As tSpellPosition
+    Target.Pos = Pos
+    Target.Pos.X = Target.Pos.X + X
+    Target.Pos.Y = Target.Pos.Y + Y
+    Target.DistanceFromTarget = DistanceFromTarget
+    
+    GetTarget = Target
+End Function
+
+Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal SpellIndex As Integer) As tSpellPosition()
 '***************************************************
-'Autor: Unknown (orginal version)
-'Last Modification: 02/16/2010
-'24/01/2007 ZaMa - Optimizacion de codigo.
-'02/16/2010: Marco - Now .flags.hechizo makes reference to global spell index instead of user's spell index
-'14/11/2015: D'Artagnan - Pet-revival spell only applicable to myself.
-'08/07/2016: Anagrama - Resucitar mascota ahora pide flauta elfica.
+' Generate a vector of different attack positions
+' if the weapon can generate a splash damage
 '***************************************************
+    Dim AttackVector() As tSpellPosition
+    Dim Pos As WorldPos
+
+    Dim Spell As tHechizo
+    Dim Area As Byte
+    Spell = Hechizos(SpellIndex)
+    Area = Spell.Area
+    
+    With UserList(UserIndex)
+        Pos.Map = .Pos.Map
+        Pos.X = .flags.TargetX
+        Pos.Y = .flags.TargetY
+        
+        If Area Then
+            Dim I As Integer
+            Dim K As Integer
+            Dim J As Integer
+            Dim TargetedTiles As Integer
+            
+            ' Tiles affected by Spell
+            TargetedTiles = (2 + 2 * Area) * Area + 1
+            ReDim AttackVector(1 To TargetedTiles) As tSpellPosition
+            
+            AttackVector(1).Pos = Pos
+
+            For I = Area To 1 Step -1
+                AttackVector(TargetedTiles) = GetTarget(Pos, 0, I, I)
+                AttackVector(TargetedTiles - 1) = GetTarget(Pos, 0, -I, I)
+                AttackVector(TargetedTiles - 2) = GetTarget(Pos, I, 0, I)
+                AttackVector(TargetedTiles - 3) = GetTarget(Pos, -I, 0, I)
+                
+                TargetedTiles = TargetedTiles - 4
+                
+                For K = 1 To I
+                    If K < I Then
+                        J = I - K
+                        AttackVector(TargetedTiles) = GetTarget(Pos, K, J, I)
+                        AttackVector(TargetedTiles - 1) = GetTarget(Pos, K, -J, I)
+                        AttackVector(TargetedTiles - 2) = GetTarget(Pos, -K, J, I)
+                        AttackVector(TargetedTiles - 3) = GetTarget(Pos, -K, -J, I)
+                        
+                        TargetedTiles = TargetedTiles - 4
+                    End If
+                Next K
+            Next I
+            
+        Else
+            ReDim AttackVector(1 To 1) As tSpellPosition
+            
+            Dim WP As MapBlock
+            Dim WP2 As MapBlock
+            
+            WP = MapData(Pos.Map, Pos.X, Pos.Y)
+            WP2 = MapData(Pos.Map, Pos.X, Pos.Y + 1) ' Character Hitbox is [x,y, x,y+1]
+            
+            ' No area damage, so we are going to hit only to the base target
+            If WP.UserIndex > 0 Or WP.NpcIndex > 0 Or Hechizos(SpellIndex).TargetObj Or Hechizos(SpellIndex).TargetTerrain Then
+                AttackVector(1).Pos = Pos
+            ElseIf WP2.UserIndex > 0 Or WP2.NpcIndex > 0 Then
+                AttackVector(1) = GetTarget(Pos, 0, 1)
+            End If
+            
+        End If
+    End With
+       
+    GetAttackVector = AttackVector
+End Function
+
+Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
 
-With UserList(UserIndex)
-    If PuedeLanzar(UserIndex, SpellIndex) Then
+    Dim Spell As tHechizo
+    
+    With UserList(UserIndex)
+        If PuedeLanzar(UserIndex, SpellIndex) Then
             
-        Select Case Hechizos(SpellIndex).Target
-            Case TargetType.uUsuarios
-                Call HandleHechizoUsuario(UserIndex, SpellIndex)
-        
-            Case TargetType.uNPC
-                Call HandleHechizoNPC(UserIndex, SpellIndex)
-                            
-            Case TargetType.uUsuariosYnpc
-                If .flags.TargetUser > 0 Then
-                    Call HandleHechizoUsuario(UserIndex, SpellIndex)
-                ElseIf .flags.TargetNPC > 0 Then
-                    Call HandleHechizoNPC(UserIndex, SpellIndex)
+            Spell = Hechizos(SpellIndex)
+            
+             'Substract energy anyways because no valid target was found
+            Call SubstractStamina(UserIndex, Spell.StaRequerido, False)
+            
+            Dim AttackVector() As tSpellPosition
+            Dim TargetPos As MapBlock
+            Dim TargetDistance As Byte
+            AttackVector = GetAttackVector(UserIndex, SpellIndex)
+            
+            Dim I As Integer
+            Dim CanHitToTarget As Boolean
+            Dim IsAttackSuccessful As Boolean
+            
+            For I = 1 To UBound(AttackVector)
+                TargetPos = MapData(AttackVector(I).Pos.Map, AttackVector(I).Pos.X, AttackVector(I).Pos.Y)
+                TargetDistance = AttackVector(I).DistanceFromTarget
+                
+                If TargetPos.UserIndex > 0 And Spell.TargetUser Then
+                    If CastSpellToUser(UserIndex, TargetPos.UserIndex, SpellIndex, TargetDistance) Then
+                        IsAttackSuccessful = True
+                    End If
+               
+                ElseIf TargetPos.NpcIndex > 0 And Spell.TargetNpc Then
+                    If CastSpellToNpc(UserIndex, TargetPos.NpcIndex, SpellIndex, TargetDistance) Then
+                        IsAttackSuccessful = True
+                    End If
+                    
+                ElseIf TargetPos.ObjInfo.ObjIndex > 0 And Spell.TargetObj Then
+                    If CastSpellToObj(UserIndex, TargetPos.ObjInfo.ObjIndex, SpellIndex) Then
+                        IsAttackSuccessful = True
+                    End If
 
-                ElseIf .flags.TargetObj > 0 Then
-                    Call HandleHechizoObj(UserIndex, SpellIndex, X, Y)
-                Else
-                    'Substract energy anyways because no valid target was found
-                    Call SubstractStamina(UserIndex, Hechizos(SpellIndex).StaRequerido, True)
-                    Call WriteConsoleMsg(UserIndex, "Tu hechizo no tuvo efecto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                ElseIf Spell.TargetTerrain Then
+                    If CastSpellToTerrain(UserIndex, AttackVector(I).Pos, SpellIndex) Then
+                        IsAttackSuccessful = True
+                    End If
+                    
                 End If
+            Next I
+                    
+            If IsAttackSuccessful Then
+                Dim ManaRequerida As Long
             
-            Case TargetType.uTerreno
-                Call HandleHechizoTerreno(UserIndex, SpellIndex)
+                ManaRequerida = GetSpellRequiredMana(SpellIndex, UserIndex)
+                Call SubirSkill(UserIndex, eSkill.Magia, True)
+                
+                If Hechizos(SpellIndex).RequireFullMana = 1 Then
+                    ManaRequerida = .Stats.MaxMan
+                End If
 
-        End Select
-
-        
-    End If
-
-
-End With
+                ' Quito la mana requerida
+                .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
+                If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
+                
+                .flags.TargetNpc = 0
+                .flags.TargetUser = 0
+                
+                Call DecirPalabrasMagicas(Hechizos(SpellIndex).PalabrasMagicas, UserIndex)
+            'Else
+                'Call WriteConsoleMsg(UserIndex, "Tu hechizo no tuvo efecto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            End If
+            
+            Call WriteUpdateUserStats(UserIndex)
+                    
+        End If
+    End With
 
 Exit Sub
 
 ErrHandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
-        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target)
+        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & ").")
     
 End Sub
 
-Sub HechizoEstadoUsuario(ByVal UserIndex As Integer, ByRef HechizoCasteado As Boolean)
-'***************************************************
-'Autor: Unknown (orginal version)
-'Last Modification: 26/01/2014
-'Handles the Spells that afect the Stats of an User
-'24/01/2007 Pablo (ToxicWaste) - Invisibilidad no permitida en Mapas con InviSinEfecto
-'26/01/2007 Pablo (ToxicWaste) - Cambios que permiten mejor manejo de ataques en los rings.
-'26/01/2007 Pablo (ToxicWaste) - Revivir no permitido en Mapas con ResuSinEfecto
-'02/01/2008 Marcos (ByVal) - Curar Veneno no permitido en usuarios muertos.
-'06/28/2008 NicoNZ - Agregué que se le de valor al flag Inmovilizado.
-'17/11/2008: NicoNZ - Agregado para quitar la penalización de vida en el ring y cambio de ecuacion.
-'13/02/2009: ZaMa - Arreglada ecuacion para quitar vida tras resucitar en rings.
-'23/11/2009: ZaMa - Optimizacion de codigo.
-'28/04/2010: ZaMa - Agrego Restricciones para ciudas respecto al estado atacable.
-'16/09/2010: ZaMa - Solo se hace invi para los clientes si no esta navegando.
-'26/01/2014: D'Artagnan - New requirements to revive.
-'***************************************************
-On Error GoTo Err:
-Dim errorLogLine As Integer
-
-Dim HechizoIndex As Integer
-Dim TargetIndex As Integer
+Function HechizoEstadoUsuario(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, ByVal SpellIndex As Integer) As Boolean
+On Error GoTo ErrHandler:
 
 With UserList(UserIndex)
-    HechizoIndex = .flags.Hechizo
-    TargetIndex = .flags.TargetUser
-    
     Dim AnilloObjIndex As Integer
     AnilloObjIndex = UserList(TargetIndex).Invent.AnilloEqpObjIndex
 
     ' <-------- Agrega Invisibilidad ---------->
-    If Hechizos(HechizoIndex).Invisibilidad = 1 Then
+    If Hechizos(SpellIndex).Invisibilidad = 1 Then
         If UserList(TargetIndex).flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "¡El usuario está muerto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            HechizoCasteado = False
-            Exit Sub
+
+            Exit Function
         End If
         
         If UserList(TargetIndex).flags.invisible = 1 Then
@@ -1561,8 +1479,8 @@ With UserList(UserIndex)
             Else
                 Call WriteConsoleMsg(UserIndex, "¡Ya eres invisible!", FontTypeNames.FONTTYPE_WARNING)
             End If
-            HechizoCasteado = False
-            Exit Sub
+
+            Exit Function
         End If
         
         If UserList(TargetIndex).Counters.Saliendo Then
@@ -1571,35 +1489,34 @@ With UserList(UserIndex)
             Else
                 Call WriteConsoleMsg(UserIndex, "¡No puedes hacerte invisible mientras te encuentras saliendo!", FontTypeNames.FONTTYPE_WARNING)
             End If
-            HechizoCasteado = False
-            Exit Sub
+
+            Exit Function
         End If
         
         'No usar invi mapas InviSinEfecto
         If MapInfo(UserList(TargetIndex).Pos.Map).InviSinEfecto > 0 Then
             Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
-            HechizoCasteado = False
-            Exit Sub
+
+            Exit Function
         End If
         
         'No usar invi desafios si no lo permite
         If .Challenge.InSand > 0 Then
             If .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map And SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
                 Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = False
-                Exit Sub
+    
+                Exit Function
             End If
         End If
         
         ' Chequea si el status permite ayudar al otro usuario
-        HechizoCasteado = CanSupportUser(UserIndex, TargetIndex, True)
-        If Not HechizoCasteado Then Exit Sub
+        If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
         
         'Si sos user, no uses este hechizo con GMS.
         If .flags.Privilegios And PlayerType.User Then
             If Not UserList(TargetIndex).flags.Privilegios And PlayerType.User Then
-                HechizoCasteado = False
-                Exit Sub
+    
+                Exit Function
             End If
         End If
         
@@ -1618,144 +1535,145 @@ With UserList(UserIndex)
         If UserList(TargetIndex).flags.Navegando = 0 Then
             Call UsUaRiOs.SetInvisible(TargetIndex, UserList(TargetIndex).Char.CharIndex, True)
         End If
-        
-        Call InfoHechizo(UserIndex)
-        
-        HechizoCasteado = True
+                
+    End If
+    
+    ' <-------- Remueven Invisibilidad ---------->
+    If Hechizos(SpellIndex).RemueveInvisibilidadParcial = 1 Then
+        If UserList(TargetIndex).flags.invisible = False Or UserList(TargetIndex).flags.AdminInvisible = 1 Then
+            Exit Function
+        End If
     End If
     
     ' <-------- Agrega Mimetismo ---------->
-    If Hechizos(HechizoIndex).Mimetiza = 1 Then
-        
-        If DoMimetizar(UserIndex, TargetIndex, eTargetType.ieUser) Then
-            Call InfoHechizo(UserIndex)
-            HechizoCasteado = True
+    If Hechizos(SpellIndex).Mimetiza = 1 Then
+        If Not DoMimetizar(UserIndex, TargetIndex, eTargetType.ieUser) Then
+            Exit Function
         End If
     End If
     
     ' <-------- Agrega Envenenamiento ---------->
-    If Hechizos(HechizoIndex).Envenena = 1 Then
+    If Hechizos(SpellIndex).Envenena = 1 Then
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
-        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Sub
+        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
         UserList(TargetIndex).flags.Envenenado = 1
-        Call InfoHechizo(UserIndex)
-        HechizoCasteado = True
+        
+        
     End If
     
     ' <-------- Cura Envenenamiento ---------->
-    If Hechizos(HechizoIndex).CuraVeneno = 1 Then
+    If Hechizos(SpellIndex).CuraVeneno = 1 Then
     
         'Verificamos que el usuario no este muerto
         If UserList(TargetIndex).flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "¡El usuario está muerto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            HechizoCasteado = False
-            Exit Sub
+
+            Exit Function
         End If
         
         ' Chequea si el status permite ayudar al otro usuario
-        HechizoCasteado = CanSupportUser(UserIndex, TargetIndex)
-        If Not HechizoCasteado Then Exit Sub
+        If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
             
         'Si sos user, no uses este hechizo con GMS.
         If .flags.Privilegios And PlayerType.User Then
             If Not UserList(TargetIndex).flags.Privilegios And PlayerType.User Then
-                Exit Sub
+                Exit Function
             End If
         End If
             
         UserList(TargetIndex).flags.Envenenado = 0
-        Call InfoHechizo(UserIndex)
         
         
-        HechizoCasteado = True
+        
+        
     End If
     
     ' <-------- Agrega Maldicion ---------->
-    If Hechizos(HechizoIndex).Maldicion = 1 Then
+    If Hechizos(SpellIndex).Maldicion = 1 Then
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
-        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Sub
+        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
         UserList(TargetIndex).flags.Maldicion = 1
-        Call InfoHechizo(UserIndex)
-        HechizoCasteado = True
+        
+        
     End If
     
     ' <-------- Remueve Maldicion ---------->
-    If Hechizos(HechizoIndex).RemoverMaldicion = 1 Then
+    If Hechizos(SpellIndex).RemoverMaldicion = 1 Then
             UserList(TargetIndex).flags.Maldicion = 0
-            Call InfoHechizo(UserIndex)
-            HechizoCasteado = True
+            
+            
     End If
     
     ' <-------- Agrega Bendicion ---------->
-    If Hechizos(HechizoIndex).Bendicion = 1 Then
+    If Hechizos(SpellIndex).Bendicion = 1 Then
             UserList(TargetIndex).flags.Bendicion = 1
-            Call InfoHechizo(UserIndex)
-            HechizoCasteado = True
+            
+            
     End If
     
     ' <-------- Agrega Paralisis/Inmobilidad ---------->
-    If Hechizos(HechizoIndex).Paraliza = 1 Or Hechizos(HechizoIndex).Inmoviliza = 1 Then
+    If Hechizos(SpellIndex).Paraliza = 1 Or Hechizos(SpellIndex).Inmoviliza = 1 Then
 
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
-        If Hechizos(HechizoIndex).Paraliza = 1 Then
+        If Hechizos(SpellIndex).Paraliza = 1 Then
             If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
                 Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo paralizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Exit Sub
+                Exit Function
             End If
        End If
         
          If UserList(TargetIndex).flags.Paralizado = 0 Then
-            If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Sub
+            If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
             
             If UserIndex <> TargetIndex Then
                 Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
             End If
             
-            If Hechizos(HechizoIndex).Inmoviliza = 1 Then
+            If Hechizos(SpellIndex).Inmoviliza = 1 Then
                 If HasPassiveEnabled(TargetIndex, Berserk) Then
                     Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Exit Sub
+                    Exit Function
                 End If
                 
                 If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
-                    HechizoCasteado = False
+        
                     Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Exit Sub
+                    Exit Function
                 End If
                 
             End If
             
-            Call InfoHechizo(UserIndex)
-            HechizoCasteado = True
+            
+            
             If AnilloObjIndex > 0 Then
                 If ObjData(AnilloObjIndex).ImpideParalizar <> 0 Then
                     Call WriteConsoleMsg(TargetIndex, "Tu anillo rechaza los efectos de la paralisis.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Exit Sub
+                    Exit Function
                 End If
             End If
             
-            If Hechizos(HechizoIndex).Inmoviliza = 1 Then
+            If Hechizos(SpellIndex).Inmoviliza = 1 Then
                 
                 
             
@@ -1766,7 +1684,7 @@ With UserList(UserIndex)
                         UserList(TargetIndex).flags.Inmovilizado = 0
                         Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
                         Call WriteConsoleMsg(UserIndex, "El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                        Exit Sub
+                        Exit Function
                     End If
                 End If
             End If
@@ -1782,64 +1700,62 @@ With UserList(UserIndex)
     End If
     
     ' <-------- Remueve Paralisis/Inmobilidad ---------->
-    If Hechizos(HechizoIndex).RemoverParalisis = 1 Then
+    If Hechizos(SpellIndex).RemoverParalisis = 1 Then
         
         ' Remueve si esta en ese estado
         If UserList(TargetIndex).flags.Paralizado = 1 Then
         
             ' Chequea si el status permite ayudar al otro usuario
-            HechizoCasteado = CanSupportUser(UserIndex, TargetIndex, True)
-            If Not HechizoCasteado Then Exit Sub
+            If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
             
             Call RemoveParalisis(TargetIndex)
-            Call InfoHechizo(UserIndex)
+            
             
         End If
     End If
     
     ' <-------- Remueve Estupidez (Aturdimiento) ---------->
-    If Hechizos(HechizoIndex).RemoverEstupidez = 1 Then
+    If Hechizos(SpellIndex).RemoverEstupidez = 1 Then
     
         ' Remueve si esta en ese estado
         If UserList(TargetIndex).flags.Estupidez = 1 Then
         
             ' Chequea si el status permite ayudar al otro usuario
-            HechizoCasteado = CanSupportUser(UserIndex, TargetIndex)
-            If Not HechizoCasteado Then Exit Sub
+            If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
         
             UserList(TargetIndex).flags.Estupidez = 0
         
             'no need to crypt this
             Call WriteDumbNoMore(TargetIndex)
-            Call InfoHechizo(UserIndex)
+            
         
         End If
     End If
     
     ' <-------- Revive ---------->
-    If Hechizos(HechizoIndex).Revivir = eReviveTarget.User Then
+    If Hechizos(SpellIndex).Revivir = eReviveTarget.User Then
         If UserList(TargetIndex).flags.Muerto = 1 Then
             
             'Seguro de resurreccion (solo afecta a los hechizos, no al sacerdote ni al comando de GM)
             If UserList(TargetIndex).flags.SeguroResu Then
                 Call WriteConsoleMsg(UserIndex, "¡El espíritu no tiene intenciones de regresar al mundo de los vivos!", FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = False
-                Exit Sub
+    
+                Exit Function
             End If
         
             'No usar resu en mapas con ResuSinEfecto
             If MapInfo(UserList(TargetIndex).Pos.Map).ResuSinEfecto > 0 Then
                 Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = False
-                Exit Sub
+    
+                Exit Function
             End If
             
             If EnMapaDuelos(UserIndex) Then
                 If UserList(UserIndex).flags.DueloIndex > 0 Then
                     If Not DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Resucitar Then
                         Call WriteConsoleMsg(UserIndex, "¡No está permitido resucitar en este duelo!", FontTypeNames.FONTTYPE_INFO)
-                        HechizoCasteado = False
-                        Exit Sub
+            
+                        Exit Function
                     End If
                 End If
             End If
@@ -1854,8 +1770,7 @@ With UserList(UserIndex)
             'End If
             
             ' Chequea si el status permite ayudar al otro usuario
-            HechizoCasteado = CanSupportUser(UserIndex, TargetIndex, True)
-            If Not HechizoCasteado Then Exit Sub
+            If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
     
             Dim EraCriminal As Boolean
             EraCriminal = criminal(UserIndex)
@@ -1883,46 +1798,40 @@ With UserList(UserIndex)
             If (.Stats.MinHp <= 0) Then
                 Call UserDie(UserIndex)
                 Call WriteConsoleMsg(UserIndex, "El esfuerzo de resucitar fue demasiado grande.", FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = False
             Else
                 Call WriteConsoleMsg(UserIndex, "El esfuerzo de resucitar te ha debilitado.", FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = True
             End If
             
             If UserList(TargetIndex).flags.Traveling = 1 Then
                 Call EndTravel(TargetIndex, True)
             End If
             
-            Call InfoHechizo(UserIndex)
             Call RevivirUsuario(TargetIndex)
-        
-        Else
-            HechizoCasteado = False
         End If
     
     End If
     
     ' <-------- Agrega Ceguera ---------->
-    If Hechizos(HechizoIndex).Ceguera = 1 Then
+    If Hechizos(SpellIndex).Ceguera = 1 Then
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
-        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Sub
+        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
         
-        Call InfoHechizo(UserIndex)
-        HechizoCasteado = True
+        
+        
         
         If AnilloObjIndex > 0 Then
             If ObjData(AnilloObjIndex).ImpideCegar <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la ceguera.", FontTypeNames.FONTTYPE_FIGHT)
                 Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                Exit Sub
+                Exit Function
             End If
         End If
 
@@ -1934,14 +1843,14 @@ With UserList(UserIndex)
     End If
     
     ' <-------- Agrega Estupidez (Aturdimiento) ---------->
-    If Hechizos(HechizoIndex).Estupidez = 1 Then
+    If Hechizos(SpellIndex).Estupidez = 1 Then
     
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
-        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Sub
+        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
@@ -1953,20 +1862,20 @@ With UserList(UserIndex)
             If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbación.", FontTypeNames.FONTTYPE_FIGHT)
                 Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                Exit Sub
+                Exit Function
             End If
         End If
         
         If PassiveConditionMet(TargetIndex, IndomitableWill) Then
-            HechizoCasteado = False
+
             Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo aturdidor de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-            Exit Sub
+            Exit Function
         End If
 
         
-        Call InfoHechizo(UserIndex)
-        HechizoCasteado = True
+        
+        
         
         If UserList(TargetIndex).flags.Estupidez = 0 Then
             UserList(TargetIndex).flags.Estupidez = 1
@@ -1978,199 +1887,177 @@ With UserList(UserIndex)
     End If
 End With
 
-Exit Sub
-Err:
+HechizoEstadoUsuario = True
+
+Exit Function
+ErrHandler:
     Call LogError("Error HechizoEstadoUsuario en línea " & "")
 
-End Sub
+End Function
 
-Sub HechizoEstadoNPC(ByVal NpcIndex As Integer, ByVal SpellIndex As Integer, ByRef HechizoCasteado As Boolean, ByVal UserIndex As Integer)
-'***************************************************
-'Autor: Unknown (orginal version)
-'Last Modification: 07/07/2008
-'Handles the Spells that afect the Stats of an NPC
-'04/13/2008 NicoNZ - Guardias Faccionarios pueden ser
-'removidos por users de su misma faccion.
-'07/07/2008: NicoNZ - Solo se puede mimetizar con npcs si es druida
-'***************************************************
+Function HechizoEstadoNPC(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal SpellIndex As Integer) As Boolean
 On Error GoTo ErrHandler
-  
 
 With Npclist(NpcIndex)
     If Hechizos(SpellIndex).Invisibilidad = 1 Then
-        Call InfoHechizo(UserIndex)
+        
         .flags.invisible = 1
-        HechizoCasteado = True
+        
     End If
     
     If Hechizos(SpellIndex).Envenena = 1 Then
         If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then
-            HechizoCasteado = False
-            Exit Sub
+            
+            Exit Function
         End If
         Call NPCAtacado(NpcIndex, UserIndex)
-        Call InfoHechizo(UserIndex)
+        
         .flags.Envenenado = 1
-        HechizoCasteado = True
+        
     End If
     
     If Hechizos(SpellIndex).CuraVeneno = 1 Then
-        Call InfoHechizo(UserIndex)
+        
         .flags.Envenenado = 0
-        HechizoCasteado = True
+        
     End If
     
     If Hechizos(SpellIndex).Maldicion = 1 Then
         If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then
-            HechizoCasteado = False
-            Exit Sub
+            
+            Exit Function
         End If
         Call NPCAtacado(NpcIndex, UserIndex)
-        Call InfoHechizo(UserIndex)
+        
         .flags.Maldicion = 1
-        HechizoCasteado = True
+        
     End If
     
     If Hechizos(SpellIndex).RemoverMaldicion = 1 Then
-        Call InfoHechizo(UserIndex)
+        
         .flags.Maldicion = 0
-        HechizoCasteado = True
+        
     End If
     
     If Hechizos(SpellIndex).Bendicion = 1 Then
-        Call InfoHechizo(UserIndex)
+        
         .flags.Bendicion = 1
-        HechizoCasteado = True
+        
     End If
     
     If Hechizos(SpellIndex).Paraliza = 1 Then
         If .flags.AfectaParalisis = 0 Then
             If Not PuedeAtacarNPC(UserIndex, NpcIndex, True) Then
-                HechizoCasteado = False
-                Exit Sub
+                
+                Exit Function
             End If
             Call NPCAtacado(NpcIndex, UserIndex)
-            Call InfoHechizo(UserIndex)
+            
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
             .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
-            HechizoCasteado = True
+            
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            HechizoCasteado = False
-            Exit Sub
+            
+            Exit Function
         End If
     End If
     
     If Hechizos(SpellIndex).RemoverParalisis = 1 Then
         If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
             If .MaestroUser = UserIndex Then
-                Call InfoHechizo(UserIndex)
+                
                 .flags.Paralizado = 0
                 .Contadores.Paralisis = 0
-                HechizoCasteado = True
+                
             Else
                 If .NPCtype = eNPCType.GuardiaReal Then
                     If esArmada(UserIndex) Then
-                        Call InfoHechizo(UserIndex)
+                        
                         .flags.Paralizado = 0
                         .Contadores.Paralisis = 0
-                        HechizoCasteado = True
-                        Exit Sub
+                        
+                        Exit Function
                     Else
                         Call WriteConsoleMsg(UserIndex, "Sólo puedes remover la parálisis de los Guardias si perteneces a su facción.", FontTypeNames.FONTTYPE_INFO)
-                        HechizoCasteado = False
-                        Exit Sub
+                        
+                        Exit Function
                     End If
                     
                     Call WriteConsoleMsg(UserIndex, "Solo puedes remover la parálisis de los NPCs que te consideren su amo.", FontTypeNames.FONTTYPE_INFO)
-                    HechizoCasteado = False
-                    Exit Sub
+                    
+                    Exit Function
                 Else
                     If .NPCtype = eNPCType.GuardiasCaos Then
                         If esCaos(UserIndex) Then
-                            Call InfoHechizo(UserIndex)
+                            
                             .flags.Paralizado = 0
                             .Contadores.Paralisis = 0
-                            HechizoCasteado = True
-                            Exit Sub
+                            
+                            Exit Function
                         Else
                             Call WriteConsoleMsg(UserIndex, "Solo puedes remover la parálisis de los Guardias si perteneces a su facción.", FontTypeNames.FONTTYPE_INFO)
-                            HechizoCasteado = False
-                            Exit Sub
+                            
+                            Exit Function
                         End If
                     End If
                 End If
             End If
        Else
           Call WriteConsoleMsg(UserIndex, "Este NPC no está paralizado", FontTypeNames.FONTTYPE_INFO)
-          HechizoCasteado = False
-          Exit Sub
+          
+          Exit Function
        End If
     End If
      
     If Hechizos(SpellIndex).Inmoviliza = 1 Then
-    
+
         If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Exit Sub
+            Exit Function
         End If
         
         If .flags.AfectaParalisis = 0 Then
             If Not PuedeAtacarNPC(UserIndex, NpcIndex, True) Then
-                HechizoCasteado = False
-                Exit Sub
+                
+                Exit Function
             End If
             Call NPCAtacado(NpcIndex, UserIndex)
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
             .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
-            Call InfoHechizo(UserIndex)
-            HechizoCasteado = True
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune al hechizo.", FontTypeNames.FONTTYPE_INFO)
         End If
     End If
-End With
-
+    
     If Hechizos(SpellIndex).Mimetiza = 1 Then
-        If DoMimetizar(UserIndex, NpcIndex, eTargetType.ieNpc) Then
-            Call InfoHechizo(UserIndex)
-            HechizoCasteado = True
+        If Not DoMimetizar(UserIndex, NpcIndex, eTargetType.ieNpc) Then
+            Exit Function
         End If
     End If
+End With
 
-  
-  Exit Sub
+HechizoEstadoNPC = True
+    
+Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoNPC de modHechizos.bas")
-End Sub
+End Function
 
-Sub HechizoPropNPC(ByVal SpellIndex As Integer, ByVal NpcIndex As Integer, ByVal UserIndex As Integer, _
-                   ByRef HechizoCasteado As Boolean)
-'***************************************************
-'Autor: Unknown (orginal version)
-'Last Modification: 18/09/2010
-'Handles the Spells that afect the Life NPC
-'14/08/2007 Pablo (ToxicWaste) - Orden general.
-'18/09/2010: ZaMa - Ahora valida si podes ayudar a un npc.
-'***************************************************
+Function HechizoPropNPC(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Boolean
 On Error GoTo ErrHandler
-  
 
 Dim Damage As Long
 
 With Npclist(NpcIndex)
     'Salud
     If Hechizos(SpellIndex).SubeHP = 1 Then
-        
-        HechizoCasteado = CanSupportNpc(UserIndex, NpcIndex)
-        
-        If HechizoCasteado Then
-            Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex)
+        If CanSupportNpc(UserIndex, NpcIndex) Then
+            Damage = CalculateSpellDamageForUserHP(UserIndex, SpellIndex, TargetDistance)
             
-            Call InfoHechizo(UserIndex)
             .Stats.MinHp = .Stats.MinHp + Damage
             If .Stats.MinHp > .Stats.MaxHp Then _
                 .Stats.MinHp = .Stats.MaxHp
@@ -2179,16 +2066,12 @@ With Npclist(NpcIndex)
         
     ElseIf Hechizos(SpellIndex).SubeHP = 2 Then
         If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then
-            HechizoCasteado = False
-            Exit Sub
+            Exit Function
         End If
         Call NPCAtacado(NpcIndex, UserIndex)
         
-        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex)
-        
-        Call InfoHechizo(UserIndex)
-        HechizoCasteado = True
-        
+        Damage = CalculateSpellDamageForUserHP(UserIndex, SpellIndex, TargetDistance)
+                
         If .flags.Snd2 > 0 Then
             Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(.flags.Snd2, .Pos.X, .Pos.Y))
         End If
@@ -2197,6 +2080,7 @@ With Npclist(NpcIndex)
         Damage = Max(1, Damage - .Stats.DefM)
                     
         .Stats.MinHp = .Stats.MinHp - Damage
+        
         Call WriteConsoleMsg(UserIndex, "¡Le has quitado " & Damage & " puntos de vida a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         
         Call LifeLeechEffect(ieUser, UserIndex, Damage, Hechizos(SpellIndex).LifeLeechPerc)
@@ -2222,133 +2106,93 @@ With Npclist(NpcIndex)
     End If
 End With
 
-  
-  Exit Sub
+HechizoPropNPC = True
+Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoPropNPC de modHechizos.bas")
-End Sub
+End Function
 
-Sub HechizoEstadoObj(ByVal ObjIndex As Integer, ByVal SpellIndex As Integer, ByRef HechizoCasteado As Boolean, ByVal UserIndex As Integer)
-'***************************************************
-'Autor: Lex
-'Last Modification: 25/08/2012
-'***************************************************
+Function HechizoEstadoObj(ByVal UserIndex As Integer, ObjIndex As Integer, ByVal SpellIndex As Integer) As Boolean
 On Error GoTo ErrHandler
   
     If Hechizos(SpellIndex).Mimetiza = 1 Then
-        If DoMimetizar(UserIndex, ObjIndex, eTargetType.ieObject) Then
-            Call InfoHechizo(UserIndex)
-            HechizoCasteado = True
+        If Not DoMimetizar(UserIndex, ObjIndex, eTargetType.ieObject) Then
+            Exit Function
         End If
     End If
 
-  
-  Exit Sub
+  HechizoEstadoObj = True
+  Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoObj de modHechizos.bas")
-End Sub
+End Function
 
-Sub InfoHechizo(ByVal UserIndex As Integer)
-'***************************************************
-'Autor: Unknown (orginal version)
-'Last Modification: 25/07/2009
-'25/07/2009: ZaMa - Code improvements.
-'25/07/2009: ZaMa - Now invisible admins magic sounds are not sent to anyone but themselves
-'06/05/2018: IglorioN - Don't show UserName when summoning clicking on an user
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Dim SpellIndex As Integer
-    Dim tUser As Integer
-    Dim tNPC As Integer
-    Dim tObj As Integer
-    Dim lastInvokedNPC As Integer
-    
+Sub CastSpellToUserFX(ByVal UserIndex As Integer, TargetIndex As Integer, ByVal SpellIndex As Integer)
     With UserList(UserIndex)
-        SpellIndex = .flags.Hechizo
-        tUser = .flags.TargetUser
-        tNPC = .flags.TargetNPC
-        tObj = .flags.TargetObjMap
-        
-        Call DecirPalabrasMagicas(Hechizos(SpellIndex).PalabrasMagicas, UserIndex)
-        
-        ' Si estamos clieckeando sobre el suelo, el hechizo es de invocación y el último npc invocado es > 0
-        If Hechizos(SpellIndex).Tipo = uInvocacion And UserList(UserIndex).flags.LastNpcInvoked > 0 Then
-            tNPC = UserList(UserIndex).flags.LastNpcInvoked
-        End If
-
-        If tUser > 0 And tNPC = 0 Then
-       
+        If .flags.AdminInvisible = 1 And UserIndex = TargetIndex Then
             ' Los admins invisibles no producen sonidos ni fx's
-            If .flags.AdminInvisible = 1 And UserIndex = tUser Then
-             
-                Call SendData(ToUser, UserIndex, PrepareMessageCreateFX(UserList(tUser).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-                Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(tUser).Pos.X, UserList(tUser).Pos.Y))
-            Else
-              
-                Call SendData(SendTarget.ToPCArea, tUser, PrepareMessageCreateFX(UserList(tUser).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-                Call SendData(SendTarget.ToPCArea, tUser, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(tUser).Pos.X, UserList(tUser).Pos.Y)) 'Esta linea faltaba. Pablo (ToxicWaste)
-            End If
-        ElseIf tNPC > 0 Then
-            
-            Call SendData(SendTarget.ToNPCArea, tNPC, PrepareMessageCreateFX(Npclist(tNPC).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-            Call SendData(SendTarget.ToNPCArea, tNPC, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, Npclist(tNPC).Pos.X, Npclist(tNPC).Pos.Y))
-        ElseIf tObj > 0 Then
-
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
+            Call SendData(ToUser, UserIndex, PrepareMessageCreateFX(UserList(TargetIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
+            Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y))
+        Else
+            Call SendData(SendTarget.ToPCArea, TargetIndex, PrepareMessageCreateFX(UserList(TargetIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
+            Call SendData(SendTarget.ToPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y))
         End If
-
-        If tUser > 0 And Hechizos(SpellIndex).Tipo <> uInvocacion Then
-            If UserIndex <> tUser Then
-                If .ShowName Then
-                    Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & UserList(tUser).Name, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Else
-                    Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " alguien.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                End If
-                'Call WriteConsoleMsg(tUser, Hechizos(SpellIndex).TargetMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        
+        If UserIndex <> TargetIndex Then
+            If .ShowName Then
+                Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & UserList(TargetIndex).Name, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Else
-                Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).PropioMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " alguien.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             End If
-        ElseIf tNPC > 0 Then
-            If Hechizos(SpellIndex).Tipo <> uInvocacion Then
-                Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & "la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Else
-                Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            End If
-        ElseIf tObj > 0 Then
-            Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & "el árbol.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            'Call WriteConsoleMsg(TargetIndex, Hechizos(SpellIndex).TargetMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Else
+            Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).PropioMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
     End With
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InfoHechizo de modHechizos.bas")
 End Sub
 
-Public Function HechizoPropUsuario(ByVal UserIndex As Integer) As Boolean
-'***************************************************
-'Autor: Unknown (orginal version)
-'Last Modification: 28/04/2010
-'02/01/2008 Marcos (ByVal) - No permite tirar curar heridas a usuarios muertos.
-'28/04/2010: ZaMa - Agrego Restricciones para ciudas respecto al estado atacable.
-'***************************************************
+Sub CastSpellToNpcFX(ByVal UserIndex As Integer, TargetIndex As Integer, ByVal SpellIndex As Integer)
+    With UserList(UserIndex)
+        Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessageCreateFX(Npclist(TargetIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
+        Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, Npclist(TargetIndex).Pos.X, Npclist(TargetIndex).Pos.Y))
+        
+        Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & "la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+    End With
+End Sub
+
+Sub CastSpellToTerrainFX(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
+    Dim TargetIndex As Integer
+    
+    With UserList(UserIndex)
+        ' Si estamos clieckeando sobre el suelo, el hechizo es de invocación y el último npc invocado es > 0
+        If Hechizos(SpellIndex).Tipo = uInvocacion And UserList(UserIndex).flags.LastNpcInvoked > 0 Then
+            TargetIndex = UserList(UserIndex).flags.LastNpcInvoked
+            
+            Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessageCreateFX(Npclist(TargetIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
+            Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, Npclist(TargetIndex).Pos.X, Npclist(TargetIndex).Pos.Y))
+            
+            Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        
+        End If
+    End With
+End Sub
+
+Sub CastSpellToObjFX(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
+    With UserList(UserIndex)
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
+        
+        Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & "el objeto.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+    End With
+End Sub
+
+Public Function HechizoPropUsuario(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Boolean
 On Error GoTo ErrHandler
-  
 
-Dim SpellIndex As Integer
 Dim Damage As Long
-Dim DamageBonus As Long
-Dim DamagePlusBonus As Long
-Dim TargetIndex As Integer
 
-SpellIndex = UserList(UserIndex).flags.Hechizo
-TargetIndex = UserList(UserIndex).flags.TargetUser
-      
 With UserList(TargetIndex)
     If .flags.Muerto Then
         Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo a un muerto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
@@ -2360,22 +2204,17 @@ With UserList(TargetIndex)
           
     ' <-------- Aumenta Hambre ---------->
     If Hechizos(SpellIndex).SubeHam = 1 Then
-        
-        Call InfoHechizo(UserIndex)
-        
-        Damage = RandomNumber(Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
-        
-        .Stats.MinHam = .Stats.MinHam + DamagePlusBonus
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam, TargetDistance)
+
+        .Stats.MinHam = .Stats.MinHam + Damage
         If .Stats.MinHam > .Stats.MaxHam Then _
             .Stats.MinHam = .Stats.MaxHam
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & DamagePlusBonus & " puntos de hambre a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & DamagePlusBonus & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de hambre a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & DamagePlusBonus & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         Call WriteUpdateHungerAndThirst(TargetIndex)
@@ -2390,19 +2229,15 @@ With UserList(TargetIndex)
             Exit Function
         End If
         
-        Call InfoHechizo(UserIndex)
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam, TargetDistance)
         
-        Damage = RandomNumber(Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
-        
-        .Stats.MinHam = .Stats.MinHam - DamagePlusBonus
+        .Stats.MinHam = .Stats.MinHam - Damage
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has quitado " & DamagePlusBonus & " puntos de hambre a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & DamagePlusBonus & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de hambre a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has quitado " & DamagePlusBonus & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has quitado " & Damage & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         If .Stats.MinHam < 1 Then
@@ -2415,24 +2250,20 @@ With UserList(TargetIndex)
     
     ' <-------- Aumenta Sed ---------->
     If Hechizos(SpellIndex).SubeSed = 1 Then
+                
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed, TargetDistance)
         
-        Call InfoHechizo(UserIndex)
-        
-        Damage = RandomNumber(Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
-        
-        .Stats.MinAGU = .Stats.MinAGU + DamagePlusBonus
+        .Stats.MinAGU = .Stats.MinAGU + Damage
         If .Stats.MinAGU > .Stats.MaxAGU Then _
             .Stats.MinAGU = .Stats.MaxAGU
         
         Call WriteUpdateHungerAndThirst(TargetIndex)
              
         If UserIndex <> TargetIndex Then
-          Call WriteConsoleMsg(UserIndex, "Le has restaurado " & DamagePlusBonus & " puntos de sed a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-          Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & DamagePlusBonus & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+          Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de sed a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+          Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-          Call WriteConsoleMsg(UserIndex, "Te has restaurado " & DamagePlusBonus & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+          Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
     
@@ -2444,20 +2275,16 @@ With UserList(TargetIndex)
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
+                
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed, TargetDistance)
         
-        Call InfoHechizo(UserIndex)
-        
-        Damage = RandomNumber(Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
-        
-        .Stats.MinAGU = .Stats.MinAGU - DamagePlusBonus
+        .Stats.MinAGU = .Stats.MinAGU - Damage
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has quitado " & DamagePlusBonus & " puntos de sed a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & DamagePlusBonus & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de sed a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has quitado " & DamagePlusBonus & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has quitado " & Damage & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         If .Stats.MinAGU < 1 Then
@@ -2475,18 +2302,14 @@ With UserList(TargetIndex)
         ' Chequea si el status permite ayudar al otro usuario
         If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
         
-        Call InfoHechizo(UserIndex)
-        Damage = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad, TargetDistance)
+        Damage = .Stats.UserAtributos(eAtributos.Agilidad) + Damage
         
-        DamagePlusBonus = .Stats.UserAtributos(eAtributos.Agilidad) + DamagePlusBonus
-        
-        If DamagePlusBonus > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then
-            DamagePlusBonus = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
+        If Damage > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then
+            Damage = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
         End If
         
-        .Stats.UserAtributos(eAtributos.Agilidad) = DamagePlusBonus
+        .Stats.UserAtributos(eAtributos.Agilidad) = Damage
 
         .flags.DuracionEfecto = 1200
 
@@ -2522,16 +2345,12 @@ With UserList(TargetIndex)
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
-        
-        Call InfoHechizo(UserIndex)
-        
+                
         .flags.TomoPocion = True
-        Damage = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad, TargetDistance)
         
-        .flags.DuracionEfecto = 700
-        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - DamagePlusBonus
+        .flags.DuracionEfecto = 700 ' TODO Chequear este intervalo
+        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Damage
         If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
         
         Call WriteUpdateDexterity(TargetIndex)
@@ -2557,18 +2376,14 @@ With UserList(TargetIndex)
         ' Chequea si el status permite ayudar al otro usuario
         If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
         
-        Call InfoHechizo(UserIndex)
-        Damage = RandomNumber(Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza, TargetDistance)
+        Damage = .Stats.UserAtributos(eAtributos.Fuerza) + Damage
         
-        DamagePlusBonus = .Stats.UserAtributos(eAtributos.Fuerza) + DamagePlusBonus
-        
-        If DamagePlusBonus > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then
-            DamagePlusBonus = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
+        If Damage > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then
+            Damage = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
         End If
         
-        .Stats.UserAtributos(eAtributos.Fuerza) = DamagePlusBonus
+        .Stats.UserAtributos(eAtributos.Fuerza) = Damage
         
         .flags.DuracionEfecto = 1200
 
@@ -2604,17 +2419,13 @@ With UserList(TargetIndex)
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
-        
-        Call InfoHechizo(UserIndex)
-        
+                
         .flags.TomoPocion = True
         
-        Damage = RandomNumber(Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza, TargetDistance)
         
         .flags.DuracionEfecto = 700
-        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - DamagePlusBonus
+        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Damage
         If .Stats.UserAtributos(eAtributos.Fuerza) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MinAtributos
         
         Call WriteUpdateStrenght(TargetIndex)
@@ -2646,23 +2457,19 @@ With UserList(TargetIndex)
         ' Chequea si el status permite ayudar al otro usuario
         If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
            
-        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
-        
-        Call InfoHechizo(UserIndex)
-    
-        .Stats.MinHp = .Stats.MinHp + DamagePlusBonus
+        Damage = CalculateSpellDamageForUserHP(UserIndex, SpellIndex, TargetDistance)
+            
+        .Stats.MinHp = .Stats.MinHp + Damage
         If .Stats.MinHp > .Stats.MaxHp Then _
             .Stats.MinHp = .Stats.MaxHp
         
         Call WriteUpdateHP(TargetIndex)
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & DamagePlusBonus & " puntos de vida a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & DamagePlusBonus & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de vida a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & DamagePlusBonus & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
     ' <-------- Quita salud (Daña) ---------->
@@ -2677,40 +2484,36 @@ With UserList(TargetIndex)
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
         ' Calculate damage
-        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex)
-        DamageBonus = modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
-        DamagePlusBonus = Damage + DamageBonus
+        Damage = CalculateSpellDamageForUserHP(UserIndex, SpellIndex, TargetDistance)
 
         ' Substract from the damage based on the magic defense from
         If (.Invent.CascoEqpObjIndex > 0) Then
-            DamagePlusBonus = DamagePlusBonus - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
+            Damage = Damage - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
         End If
         
         'anillos
         If (.Invent.AnilloEqpObjIndex > 0) Then
-            DamagePlusBonus = DamagePlusBonus - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+            Damage = Damage - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
         End If
         
-        DamagePlusBonus = Max(1, DamagePlusBonus)
+        Damage = Max(1, Damage)
         
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
-        
-        Call InfoHechizo(UserIndex)
-        
-        .Stats.MinHp = .Stats.MinHp - DamagePlusBonus
+                
+        .Stats.MinHp = .Stats.MinHp - Damage
         
         Call WriteUpdateHP(TargetIndex)
         
-        Call WriteConsoleMsg(UserIndex, "Le has quitado " & DamagePlusBonus & " puntos de vida a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-        Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & DamagePlusBonus & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de vida a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         
         ' Calculate Life Leech
-        Call LifeLeechEffect(ieUser, UserIndex, DamagePlusBonus, Hechizos(SpellIndex).LifeLeechPerc)
+        Call LifeLeechEffect(ieUser, UserIndex, Damage, Hechizos(SpellIndex).LifeLeechPerc)
         
         ' Calculate the mana conversion of the target
-        Call ManaConversionEffect(TargetIndex, DamagePlusBonus)
+        Call ManaConversionEffect(TargetIndex, Damage)
             
         'Muere
         If .Stats.MinHp < 1 Then
@@ -2731,8 +2534,8 @@ With UserList(TargetIndex)
     
     ' <-------- Aumenta Mana ---------->
     If Hechizos(SpellIndex).SubeMana = 1 Then
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinMana, Hechizos(SpellIndex).MaxMana, TargetDistance)
         
-        Call InfoHechizo(UserIndex)
         .Stats.MinMAN = .Stats.MinMAN + Damage
         If .Stats.MinMAN > .Stats.MaxMan Then _
             .Stats.MinMAN = .Stats.MaxMan
@@ -2750,12 +2553,12 @@ With UserList(TargetIndex)
     ElseIf Hechizos(SpellIndex).SubeMana = 2 Then
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinMana, Hechizos(SpellIndex).MaxMana, TargetDistance)
+        
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
-        
-        Call InfoHechizo(UserIndex)
-        
+                
         If UserIndex <> TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de maná a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -2772,7 +2575,8 @@ With UserList(TargetIndex)
     
     ' <-------- Aumenta Stamina ---------->
     If Hechizos(SpellIndex).SubeSta = 1 Then
-        Call InfoHechizo(UserIndex)
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinSta, Hechizos(SpellIndex).MaxSta, TargetDistance)
+    
         .Stats.MinSta = .Stats.MinSta + Damage
         If .Stats.MinSta > .Stats.MaxSta Then _
             .Stats.MinSta = .Stats.MaxSta
@@ -2790,12 +2594,12 @@ With UserList(TargetIndex)
     ElseIf Hechizos(SpellIndex).SubeSta = 2 Then
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
+        Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinSta, Hechizos(SpellIndex).MaxSta, TargetDistance)
+        
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
-        
-        Call InfoHechizo(UserIndex)
-        
+                
         If UserIndex <> TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de energía a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de energía.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -2811,10 +2615,10 @@ With UserList(TargetIndex)
         
     End If
 End With
-
-HechizoPropUsuario = True
-
-  Exit Function
+    
+    HechizoPropUsuario = True
+    
+    Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HechizoPropUsuario de modHechizos.bas")
@@ -3276,7 +3080,7 @@ On Error GoTo ErrHandler
                 Exit Function
             
             ' Only with trees
-            ElseIf (ObjData(TargetIndex).ObjType <> otArboles) And (ObjData(TargetIndex).ObjType <> otArbolElfico) Then
+            ElseIf (ObjData(TargetIndex).ObjType <> otResource) Then
                 WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con ese objeto!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
             End If
@@ -3377,12 +3181,10 @@ Private Sub SubstractStamina(ByVal UserIndex As Integer, ByVal QtyToSubstract As
     End With
 End Sub
 
-
-Private Function CalculateSpellDamageForUser(ByVal UserIndex As Integer, ByVal SpellIndex As Integer) As Integer
-
-    Dim BaseDamage As Integer
+Private Function CalculateSpellDamageForUserHP(ByVal UserIndex As Integer, ByVal SpellIndex As Integer, Optional ByVal TargetDistance As Byte = 0) As Integer
+    Dim Damage As Integer
     Dim DamageBoost As Integer
-    
+
     With UserList(UserIndex)
     
         ' Add the magic damage boost from the weapon modifier
@@ -3399,13 +3201,49 @@ Private Function CalculateSpellDamageForUser(ByVal UserIndex As Integer, ByVal S
     ' Calculate the base and final damage
     With Hechizos(SpellIndex)
         ' Base damage
-        BaseDamage = RandomNumber(.MinHp, .MaxHp)
+        Damage = RandomNumber(.MinHp, .MaxHp)
         
-        ' Base damage plus character damage
-        BaseDamage = BaseDamage + Porcentaje(BaseDamage, 3 * (UserList(UserIndex).Stats.ELV * 100 / ConstantesBalance.MaxLvl * 0.4))
+        ' Plus character damage
+        Damage = Damage + Porcentaje(Damage, 3 * (UserList(UserIndex).Stats.ELV * 100 / ConstantesBalance.MaxLvl * 0.4))
         
-        ' Base damage plus the boost based on class and equipment
-        CalculateSpellDamageForUser = BaseDamage + Porcentaje(BaseDamage, DamageBoost)
+        ' Plus boost based on class and equipment
+        Damage = Damage + Porcentaje(Damage, DamageBoost)
+        
+        ' Plus spell mastery bonus
+        Damage = Damage + modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        
+        If TargetDistance > 0 Then
+            Damage = Porcentaje(Damage, .AreaEfficacy(TargetDistance))
+        End If
+        
+        CalculateSpellDamageForUserHP = Damage
+    End With
+End Function
+
+Private Function CalculateSpellDamageForUser(ByVal UserIndex As Integer, ByVal SpellIndex As Integer, ByVal Min As Integer, ByVal Max As Integer, Optional ByVal TargetDistance As Byte = 0) As Integer
+
+    Dim Damage As Integer
+               
+    ' Calculate the base and final damage for all spells which do not affect target health
+    With Hechizos(SpellIndex)
+    
+        ' Base damage
+        Damage = RandomNumber(Min, Max)
+        
+        ' Plus character damage
+        'Damage = Damage + Porcentaje(Damage, 3 * (UserList(UserIndex).Stats.ELV * 100 / ConstantesBalance.MaxLvl * 0.4))
+        
+        ' Plus boost based on class and equipment
+        'Damage = Damage + Porcentaje(Damage, DamageBoost)
+        
+        ' Plus spell mastery bonus
+        Damage = Damage + modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
+        
+        If TargetDistance > 0 Then
+            Damage = Porcentaje(Damage, .AreaEfficacy(TargetDistance))
+        End If
+        
+        CalculateSpellDamageForUser = Damage
     End With
     
 End Function
