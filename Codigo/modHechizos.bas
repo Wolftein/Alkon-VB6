@@ -1138,14 +1138,14 @@ On Error GoTo ErrHandler:
 
     With UserList(UserIndex)
 
-        If Not HandleHechizoUsuarioValidate(UserIndex, TargetUser) Then
+        If Not HandleHechizoUsuarioValidate(UserIndex, TargetUser, SpellIndex) Then
             Exit Function
         End If
         
         Select Case Hechizos(SpellIndex).Tipo
             Case TipoHechizo.uEstado
                 ' Afectan estados (por ejem : Envenenamiento)
-                IsAttackSuccessful = HechizoEstadoUsuario(UserIndex, TargetUser, SpellIndex)
+                IsAttackSuccessful = HechizoEstadoUsuario(UserIndex, TargetUser, SpellIndex, TargetDistance)
             
             Case TipoHechizo.uPropiedades
                 ' Afectan HP,MANA,STAMINA,ETC
@@ -1189,7 +1189,7 @@ On Error GoTo ErrHandler
         Select Case Hechizos(SpellIndex).Tipo
             Case TipoHechizo.uEstado
                 ' Afectan estados (por ejem : Envenenamiento)
-                IsAttackSuccessful = HechizoEstadoNPC(UserIndex, TargetNpc, SpellIndex)
+                IsAttackSuccessful = HechizoEstadoNPC(UserIndex, TargetNpc, SpellIndex, TargetDistance)
                 
             Case TipoHechizo.uPropiedades
                 ' Afectan HP,MANA,STAMINA,ETC
@@ -1247,10 +1247,10 @@ End Function
 Public Function HandleHechizoNpcValidate(ByVal UserIndex As Integer, ByVal TargetNpc As Integer) As Boolean
     
     With UserList(UserIndex)
-        If Abs(Npclist(TargetNpc).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
-            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
+        If Abs(Npclist(TargetNpc).Pos.Y - .Pos.Y) > RANGO_VISION_Y Or Abs(Npclist(TargetNpc).Pos.X - .Pos.X) > RANGO_VISION_X Then
             Exit Function
         End If
+        
         
         If TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Este hechizo sólo afecta a los npcs.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
@@ -1262,17 +1262,13 @@ Public Function HandleHechizoNpcValidate(ByVal UserIndex As Integer, ByVal Targe
     
 End Function
 
-Public Function HandleHechizoUsuarioValidate(ByVal UserIndex As Integer, ByVal TargetUser As Integer) As Boolean
+Public Function HandleHechizoUsuarioValidate(ByVal UserIndex As Integer, ByVal TargetUser As Integer, ByVal SpellIndex As Integer) As Boolean
     With UserList(UserIndex)
-        If TargetUser <= 0 Then
-            Call WriteConsoleMsg(UserIndex, "Este hechizo actúa sólo sobre usuarios.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+        If Abs(UserList(TargetUser).Pos.Y - .Pos.Y) > RANGO_VISION_Y Or Abs(UserList(TargetUser).Pos.X - .Pos.X) > RANGO_VISION_X Then
             Exit Function
         End If
-            
-        If Abs(UserList(TargetUser).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
-            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-            Exit Function
-        End If
+        
+         If IsUserImmuneToSpell(UserIndex, TargetUser, SpellIndex, True) Then Exit Function
     End With
     
     HandleHechizoUsuarioValidate = True
@@ -1458,7 +1454,7 @@ ErrHandler:
     
 End Sub
 
-Function HechizoEstadoUsuario(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, ByVal SpellIndex As Integer) As Boolean
+Function HechizoEstadoUsuario(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Boolean
 On Error GoTo ErrHandler:
 
 With UserList(UserIndex)
@@ -1529,8 +1525,8 @@ With UserList(UserIndex)
         UserList(TargetIndex).flags.invisible = 1
         
         ' Adds the duration here instead of in the timer. If the user has a mastery enabled then we add that to the minimum and maximum duration
-        UserList(TargetIndex).Counters.Invisibilidad = SetIntervalEnd(IntervaloInvisible + RandomNumber(-100, 100) + RandomNumber(.Masteries.Boosts.AddInviMinDuration, .Masteries.Boosts.AddInviMaxDuration))
-        
+        UserList(TargetIndex).Counters.Invisibilidad = SetIntervalEnd(CalculateAreaEfficacy(IntervaloInvisible + RandomNumber(-100, 100) + RandomNumber(.Masteries.Boosts.AddInviMinDuration, .Masteries.Boosts.AddInviMaxDuration), SpellIndex, TargetDistance))
+         
         ' Solo se hace invi para los clientes si no esta navegando
         If UserList(TargetIndex).flags.Navegando = 0 Then
             Call UsUaRiOs.SetInvisible(TargetIndex, UserList(TargetIndex).Char.CharIndex, True)
@@ -1590,9 +1586,6 @@ With UserList(UserIndex)
             
         UserList(TargetIndex).flags.Envenenado = 0
         
-        
-        
-        
     End If
     
     ' <-------- Agrega Maldicion ---------->
@@ -1608,21 +1601,16 @@ With UserList(UserIndex)
         End If
         UserList(TargetIndex).flags.Maldicion = 1
         
-        
     End If
     
     ' <-------- Remueve Maldicion ---------->
     If Hechizos(SpellIndex).RemoverMaldicion = 1 Then
             UserList(TargetIndex).flags.Maldicion = 0
-            
-            
     End If
     
     ' <-------- Agrega Bendicion ---------->
     If Hechizos(SpellIndex).Bendicion = 1 Then
             UserList(TargetIndex).flags.Bendicion = 1
-            
-            
     End If
     
     ' <-------- Agrega Paralisis/Inmobilidad ---------->
@@ -1656,7 +1644,6 @@ With UserList(UserIndex)
                 End If
                 
                 If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
-        
                     Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Exit Function
                 End If
@@ -1674,9 +1661,6 @@ With UserList(UserIndex)
             End If
             
             If Hechizos(SpellIndex).Inmoviliza = 1 Then
-                
-                
-            
                 UserList(TargetIndex).flags.Inmovilizado = 1
 
                 If AnilloObjIndex > 0 Then
@@ -1690,7 +1674,7 @@ With UserList(UserIndex)
             End If
             
             UserList(TargetIndex).flags.Paralizado = 1
-            UserList(TargetIndex).Counters.Paralisis = SetIntervalEnd(IntervaloParalizado)
+            UserList(TargetIndex).Counters.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloParalizado, SpellIndex, TargetDistance))
             
             UserList(TargetIndex).flags.ParalizedByIndex = UserIndex
             UserList(TargetIndex).flags.ParalizedBy = UserList(UserIndex).Name
@@ -1707,10 +1691,8 @@ With UserList(UserIndex)
         
             ' Chequea si el status permite ayudar al otro usuario
             If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
-            
             Call RemoveParalisis(TargetIndex)
-            
-            
+
         End If
     End If
     
@@ -1727,8 +1709,7 @@ With UserList(UserIndex)
         
             'no need to crypt this
             Call WriteDumbNoMore(TargetIndex)
-            
-        
+
         End If
     End If
     
@@ -1823,10 +1804,7 @@ With UserList(UserIndex)
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
-        
-        
-        
-        
+                
         If AnilloObjIndex > 0 Then
             If ObjData(AnilloObjIndex).ImpideCegar <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la ceguera.", FontTypeNames.FONTTYPE_FIGHT)
@@ -1836,7 +1814,8 @@ With UserList(UserIndex)
         End If
 
         UserList(TargetIndex).flags.Ceguera = 1
-        UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(IntervaloParalizado / 3)
+        
+        UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(CalculateAreaEfficacy(IntervaloParalizado / 3, SpellIndex, TargetDistance))
 
         Call WriteBlind(TargetIndex)
         
@@ -1874,12 +1853,9 @@ With UserList(UserIndex)
         End If
 
         
-        
-        
-        
         If UserList(TargetIndex).flags.Estupidez = 0 Then
             UserList(TargetIndex).flags.Estupidez = 1
-            UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(IntervaloParalizado)
+            UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(CalculateAreaEfficacy(IntervaloParalizado, SpellIndex, TargetDistance))
         End If
         
         Call WriteDumb(TargetIndex)
@@ -1895,71 +1871,57 @@ ErrHandler:
 
 End Function
 
-Function HechizoEstadoNPC(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal SpellIndex As Integer) As Boolean
+Function HechizoEstadoNPC(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Boolean
 On Error GoTo ErrHandler
 
 With Npclist(NpcIndex)
     If Hechizos(SpellIndex).Invisibilidad = 1 Then
-        
         .flags.invisible = 1
-        
     End If
     
     If Hechizos(SpellIndex).Envenena = 1 Then
         If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then
-            
             Exit Function
         End If
         Call NPCAtacado(NpcIndex, UserIndex)
         
         .flags.Envenenado = 1
-        
     End If
     
     If Hechizos(SpellIndex).CuraVeneno = 1 Then
-        
         .flags.Envenenado = 0
-        
     End If
     
     If Hechizos(SpellIndex).Maldicion = 1 Then
         If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then
-            
             Exit Function
         End If
+        
         Call NPCAtacado(NpcIndex, UserIndex)
-        
         .flags.Maldicion = 1
-        
     End If
     
     If Hechizos(SpellIndex).RemoverMaldicion = 1 Then
-        
         .flags.Maldicion = 0
-        
     End If
     
     If Hechizos(SpellIndex).Bendicion = 1 Then
-        
         .flags.Bendicion = 1
-        
     End If
     
     If Hechizos(SpellIndex).Paraliza = 1 Then
         If .flags.AfectaParalisis = 0 Then
             If Not PuedeAtacarNPC(UserIndex, NpcIndex, True) Then
-                
                 Exit Function
             End If
             Call NPCAtacado(NpcIndex, UserIndex)
             
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
-            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
+            .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloNPCParalizado, SpellIndex, TargetDistance))
             
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            
             Exit Function
         End If
     End If
@@ -1967,38 +1929,29 @@ With Npclist(NpcIndex)
     If Hechizos(SpellIndex).RemoverParalisis = 1 Then
         If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
             If .MaestroUser = UserIndex Then
-                
                 .flags.Paralizado = 0
                 .Contadores.Paralisis = 0
-                
             Else
                 If .NPCtype = eNPCType.GuardiaReal Then
                     If esArmada(UserIndex) Then
-                        
                         .flags.Paralizado = 0
                         .Contadores.Paralisis = 0
-                        
                         Exit Function
                     Else
                         Call WriteConsoleMsg(UserIndex, "Sólo puedes remover la parálisis de los Guardias si perteneces a su facción.", FontTypeNames.FONTTYPE_INFO)
-                        
                         Exit Function
                     End If
-                    
+
                     Call WriteConsoleMsg(UserIndex, "Solo puedes remover la parálisis de los NPCs que te consideren su amo.", FontTypeNames.FONTTYPE_INFO)
-                    
                     Exit Function
                 Else
                     If .NPCtype = eNPCType.GuardiasCaos Then
                         If esCaos(UserIndex) Then
-                            
                             .flags.Paralizado = 0
                             .Contadores.Paralisis = 0
-                            
                             Exit Function
                         Else
                             Call WriteConsoleMsg(UserIndex, "Solo puedes remover la parálisis de los Guardias si perteneces a su facción.", FontTypeNames.FONTTYPE_INFO)
-                            
                             Exit Function
                         End If
                     End If
@@ -2006,7 +1959,6 @@ With Npclist(NpcIndex)
             End If
        Else
           Call WriteConsoleMsg(UserIndex, "Este NPC no está paralizado", FontTypeNames.FONTTYPE_INFO)
-          
           Exit Function
        End If
     End If
@@ -2020,13 +1972,12 @@ With Npclist(NpcIndex)
         
         If .flags.AfectaParalisis = 0 Then
             If Not PuedeAtacarNPC(UserIndex, NpcIndex, True) Then
-                
                 Exit Function
             End If
             Call NPCAtacado(NpcIndex, UserIndex)
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
+            .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloNPCParalizado, SpellIndex, IntervaloNPCParalizado))
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune al hechizo.", FontTypeNames.FONTTYPE_INFO)
         End If
@@ -2146,7 +2097,7 @@ Sub CastSpellToUserFX(ByVal UserIndex As Integer, TargetIndex As Integer, ByVal 
             Else
                 Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " alguien.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             End If
-            'Call WriteConsoleMsg(TargetIndex, Hechizos(SpellIndex).TargetMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " " & Hechizos(SpellIndex).TargetMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
             Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).PropioMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
@@ -2198,10 +2149,7 @@ With UserList(TargetIndex)
         Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo a un muerto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
         Exit Function
     End If
-    
-    
-    If IsUserImmuneToSpell(UserIndex, TargetIndex, SpellIndex, True) Then Exit Function
-          
+              
     ' <-------- Aumenta Hambre ---------->
     If Hechizos(SpellIndex).SubeHam = 1 Then
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam, TargetDistance)
@@ -2349,7 +2297,7 @@ With UserList(TargetIndex)
         .flags.TomoPocion = True
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad, TargetDistance)
         
-        .flags.DuracionEfecto = 700 ' TODO Chequear este intervalo
+        .flags.DuracionEfecto = 700
         .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Damage
         If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
         
@@ -3151,8 +3099,9 @@ On Error GoTo ErrHandler
         End If
         
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-        
+
         .Counters.Mimetismo = SetIntervalEnd(IntervaloMimetismo)
+        
     End With
     
     DoMimetizar = True
@@ -3180,6 +3129,14 @@ Private Sub SubstractStamina(ByVal UserIndex As Integer, ByVal QtyToSubstract As
         
     End With
 End Sub
+
+Private Function CalculateAreaEfficacy(ByVal Value As Long, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Long
+     If TargetDistance > 0 Then
+            CalculateAreaEfficacy = Porcentaje(Value, Hechizos(SpellIndex).AreaEfficacy(TargetDistance))
+            Exit Function
+    End If
+    CalculateAreaEfficacy = Value
+End Function
 
 Private Function CalculateSpellDamageForUserHP(ByVal UserIndex As Integer, ByVal SpellIndex As Integer, Optional ByVal TargetDistance As Byte = 0) As Integer
     Dim Damage As Integer
@@ -3212,9 +3169,8 @@ Private Function CalculateSpellDamageForUserHP(ByVal UserIndex As Integer, ByVal
         ' Plus spell mastery bonus
         Damage = Damage + modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
         
-        If TargetDistance > 0 Then
-            Damage = Porcentaje(Damage, .AreaEfficacy(TargetDistance))
-        End If
+        ' Efficacy reduction
+        Damage = CalculateAreaEfficacy(Damage, SpellIndex, TargetDistance)
         
         CalculateSpellDamageForUserHP = Damage
     End With
@@ -3239,9 +3195,8 @@ Private Function CalculateSpellDamageForUser(ByVal UserIndex As Integer, ByVal S
         ' Plus spell mastery bonus
         Damage = Damage + modMasteries.GetMasterySpellPowerBonus(UserIndex, SpellIndex, Damage)
         
-        If TargetDistance > 0 Then
-            Damage = Porcentaje(Damage, .AreaEfficacy(TargetDistance))
-        End If
+        ' Efficacy reduction
+        Damage = CalculateAreaEfficacy(Damage, SpellIndex, TargetDistance)
         
         CalculateSpellDamageForUser = Damage
     End With
