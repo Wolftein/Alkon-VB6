@@ -211,6 +211,8 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "Has quitado " & Damage & " puntos de vida a la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End If
                 
+                Call CalcularDarExp(UserIndex, NpcIndex, Damage)
+                
                 ' Muere?
                 If .Stats.MinHp < 1 Then
                     .Stats.MinHp = 0
@@ -367,6 +369,12 @@ On Error GoTo ErrHandler
                 ' Die?
                 If .Stats.MinHp < 1 Then
                     .Stats.MinHp = 0
+                    If .flags.AtacablePor <> OriginIndex Then
+                        'Store it!
+                        Call Statistics.StoreFrag(OriginIndex, UserIndex)
+                        Call ContarMuerte(UserIndex, OriginIndex)
+                    End If
+                    Call ActStats(UserIndex, OriginIndex)
                     Call UserDie(UserIndex)
                     UserDied = True
                     Exit Sub
