@@ -661,6 +661,114 @@ ErrHandler:
 End Function
 
 
+Public Function RhombPlayerExists(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY As Long, _
+                                  ByVal Distance As Long) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: -
+' walks all the perimeter of a rhomb of side  "distance + 1",
+' which starts at Pos.x - Distance and Pos.y
+' and searchs for a valid position to drop items
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim I As Long
+    
+    Dim X As Integer
+    Dim Y As Integer
+    
+    vX = Pos.X - Distance
+    vY = Pos.Y
+    
+    
+    X = vX
+    Y = vY
+        
+    For I = 0 To Distance
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If MapData(Pos.Map, X, Y).UserIndex > 0 Then
+            vX = X
+            vY = Y
+            
+            RhombPlayerExists = True
+            Exit Function
+        End If
+        
+        X = vX + I
+        Y = vY - I
+    Next
+    
+    vX = Pos.X
+    vY = Pos.Y - Distance
+    
+    X = vX
+    Y = vY
+    
+    For I = 0 To Distance
+
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If MapData(Pos.Map, X, Y).UserIndex > 0 Then
+            vX = X
+            vY = Y
+            
+            RhombPlayerExists = True
+            Exit Function
+        End If
+        
+        X = vX + I
+        Y = vY + I
+    Next
+    
+    vX = Pos.X + Distance
+    vY = Pos.Y
+    
+    X = vX
+    Y = vY
+    
+    For I = 0 To Distance
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If MapData(Pos.Map, X, Y).UserIndex > 0 Then
+            vX = X
+            vY = Y
+            
+            RhombPlayerExists = True
+            Exit Function
+        End If
+        
+        X = vX - I
+        Y = vY + I
+    Next
+    
+    vX = Pos.X
+    vY = Pos.Y + Distance
+    
+    X = vX
+    Y = vY
+    
+    For I = 0 To Distance - 1
+            
+        ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
+        If MapData(Pos.Map, X, Y).UserIndex > 0 Then
+            vX = X
+            vY = Y
+            
+            RhombPlayerExists = True
+            Exit Function
+        End If
+        
+        X = vX - I
+        Y = vY - I
+    Next
+    
+    RhombPlayerExists = False
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error en RhombPlayerExists. Error: " & Err.Number & " - " & Err.Description)
+End Function
+
+
 Public Function HayObjeto(ByVal mapa As Integer, ByVal X As Long, ByVal Y As Long, _
                           ByVal ObjIndex As Integer, ByVal ObjAmount As Long) As Boolean
 '***************************************************

@@ -20037,6 +20037,14 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda en este lugar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
+
+        Dim foundX As Long, foundY As Long
+        
+        If RhombPlayerExists(.Pos, foundX, foundY, 2) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
     End With
         
     Call modCrafting.CreateWorkerStore(UserIndex, CraftingStoreItems)
