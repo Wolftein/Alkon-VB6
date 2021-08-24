@@ -1620,6 +1620,18 @@ With UserList(UserIndex)
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
+                
+        If UserList(TargetIndex).flags.Paralizado Or UserList(TargetIndex).flags.Inmovilizado Then Exit Function
+        If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
+        
+        If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
+            Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Exit Function
+        End If
+            
+        If UserIndex <> TargetIndex Then
+            Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
+        End If
         
         If Hechizos(SpellIndex).Paraliza = 1 Then
             If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
@@ -1627,30 +1639,6 @@ With UserList(UserIndex)
                 Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo paralizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Exit Function
             End If
-       End If
-        
-         If UserList(TargetIndex).flags.Paralizado = 0 Then
-            If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
-            
-            If UserIndex <> TargetIndex Then
-                Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
-            End If
-            
-            If Hechizos(SpellIndex).Inmoviliza = 1 Then
-                If HasPassiveEnabled(TargetIndex, Berserk) Then
-                    Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Exit Function
-                End If
-                
-                If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Exit Function
-                End If
-                
-            End If
-            
-            
             
             If AnilloObjIndex > 0 Then
                 If ObjData(AnilloObjIndex).ImpideParalizar <> 0 Then
@@ -1659,28 +1647,33 @@ With UserList(UserIndex)
                     Exit Function
                 End If
             End If
+        End If
+        
+        If Hechizos(SpellIndex).Inmoviliza = 1 Then
+            If HasPassiveEnabled(TargetIndex, Berserk) Then
+                Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Exit Function
+            End If
             
-            If Hechizos(SpellIndex).Inmoviliza = 1 Then
-                UserList(TargetIndex).flags.Inmovilizado = 1
-
-                If AnilloObjIndex > 0 Then
-                    If ObjData(AnilloObjIndex).ImpideInmobilizar <> 0 Then
-                        UserList(TargetIndex).flags.Inmovilizado = 0
-                        Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
-                        Call WriteConsoleMsg(UserIndex, "El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
-                        Exit Function
-                    End If
+            If AnilloObjIndex > 0 Then
+                If ObjData(AnilloObjIndex).ImpideInmobilizar <> 0 Then
+                    Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(UserIndex, "El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
+                    Exit Function
                 End If
             End If
             
-            UserList(TargetIndex).flags.Paralizado = 1
-            UserList(TargetIndex).Counters.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloParalizado, SpellIndex, TargetDistance))
-            
-            UserList(TargetIndex).flags.ParalizedByIndex = UserIndex
-            UserList(TargetIndex).flags.ParalizedBy = UserList(UserIndex).Name
-            
-            Call WriteParalizeOK(TargetIndex)
+            UserList(TargetIndex).flags.Inmovilizado = 1
         End If
+        
+        UserList(TargetIndex).flags.Paralizado = 1
+        UserList(TargetIndex).Counters.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloParalizado, SpellIndex, TargetDistance))
+        
+        UserList(TargetIndex).flags.ParalizedByIndex = UserIndex
+        UserList(TargetIndex).flags.ParalizedBy = UserList(UserIndex).Name
+        
+        Call WriteParalizeOK(TargetIndex)
     End If
     
     ' <-------- Remueve Paralisis/Inmobilidad ---------->
@@ -1715,81 +1708,79 @@ With UserList(UserIndex)
     
     ' <-------- Revive ---------->
     If Hechizos(SpellIndex).Revivir = eReviveTarget.User Then
-        If UserList(TargetIndex).flags.Muerto = 1 Then
+        If UserList(TargetIndex).flags.Muerto = 0 Then Exit Function
             
-            'Seguro de resurreccion (solo afecta a los hechizos, no al sacerdote ni al comando de GM)
-            If UserList(TargetIndex).flags.SeguroResu Then
-                Call WriteConsoleMsg(UserIndex, "¡El espíritu no tiene intenciones de regresar al mundo de los vivos!", FontTypeNames.FONTTYPE_INFO)
-    
-                Exit Function
-            End If
-        
-            'No usar resu en mapas con ResuSinEfecto
-            If MapInfo(UserList(TargetIndex).Pos.Map).ResuSinEfecto > 0 Then
-                Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
-    
-                Exit Function
-            End If
-            
-            If EnMapaDuelos(UserIndex) Then
-                If UserList(UserIndex).flags.DueloIndex > 0 Then
-                    If Not DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Resucitar Then
-                        Call WriteConsoleMsg(UserIndex, "¡No está permitido resucitar en este duelo!", FontTypeNames.FONTTYPE_INFO)
-            
-                        Exit Function
-                    End If
-                End If
-            End If
-            
-            'No usar resu en desafios si no lo permite
-            'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
-            '    If SandsChallenge(.Challenge.InSand).Resucitar > 0 Then
-            '        Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
-            '        HechizoCasteado = False
-            '        Exit Sub
-            '    End If
-            'End If
-            
-            ' Chequea si el status permite ayudar al otro usuario
-            If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
-    
-            Dim EraCriminal As Boolean
-            EraCriminal = criminal(UserIndex)
-            
-            If Not criminal(TargetIndex) Then
-                If TargetIndex <> UserIndex And Not .flags.Seguro Then
-                    Call EarnNobility(UserIndex, 500)
-                    Call WriteConsoleMsg(UserIndex, "¡Los Dioses te sonríen, has ganado 500 puntos de nobleza!", FontTypeNames.FONTTYPE_INFO)
-                End If
-            End If
-            
-            If EraCriminal And Not criminal(UserIndex) Then
-                Call RefreshCharStatus(UserIndex, True)
-            End If
-            
-            
-            'Agregado para quitar la penalización de vida en el ring y cambio de ecuacion. (NicoNZ)
-            If (TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE) Then
-                'Solo saco vida si es User. no quiero que exploten GMs por ahi.
-                If .flags.Privilegios And PlayerType.User Then
-                    .Stats.MinHp = .Stats.MinHp * (1 - UserList(TargetIndex).Stats.ELV * 0.015)
-                End If
-            End If
-            
-            If (.Stats.MinHp <= 0) Then
-                Call UserDie(UserIndex)
-                Call WriteConsoleMsg(UserIndex, "El esfuerzo de resucitar fue demasiado grande.", FontTypeNames.FONTTYPE_INFO)
-            Else
-                Call WriteConsoleMsg(UserIndex, "El esfuerzo de resucitar te ha debilitado.", FontTypeNames.FONTTYPE_INFO)
-            End If
-            
-            If UserList(TargetIndex).flags.Traveling = 1 Then
-                Call EndTravel(TargetIndex, True)
-            End If
-            
-            Call RevivirUsuario(TargetIndex)
+        'Seguro de resurreccion (solo afecta a los hechizos, no al sacerdote ni al comando de GM)
+        If UserList(TargetIndex).flags.SeguroResu Then
+            Call WriteConsoleMsg(UserIndex, "¡El espíritu no tiene intenciones de regresar al mundo de los vivos!", FontTypeNames.FONTTYPE_INFO)
+
+            Exit Function
         End If
     
+        'No usar resu en mapas con ResuSinEfecto
+        If MapInfo(UserList(TargetIndex).Pos.Map).ResuSinEfecto > 0 Then
+            Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
+
+            Exit Function
+        End If
+        
+        If EnMapaDuelos(UserIndex) Then
+            If UserList(UserIndex).flags.DueloIndex > 0 Then
+                If Not DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Resucitar Then
+                    Call WriteConsoleMsg(UserIndex, "¡No está permitido resucitar en este duelo!", FontTypeNames.FONTTYPE_INFO)
+        
+                    Exit Function
+                End If
+            End If
+        End If
+        
+        'No usar resu en desafios si no lo permite
+        'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
+        '    If SandsChallenge(.Challenge.InSand).Resucitar > 0 Then
+        '        Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
+        '        HechizoCasteado = False
+        '        Exit Sub
+        '    End If
+        'End If
+        
+        ' Chequea si el status permite ayudar al otro usuario
+        If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
+
+        Dim EraCriminal As Boolean
+        EraCriminal = criminal(UserIndex)
+        
+        If Not criminal(TargetIndex) Then
+            If TargetIndex <> UserIndex And Not .flags.Seguro Then
+                Call EarnNobility(UserIndex, 500)
+                Call WriteConsoleMsg(UserIndex, "¡Los Dioses te sonríen, has ganado 500 puntos de nobleza!", FontTypeNames.FONTTYPE_INFO)
+            End If
+        End If
+        
+        If EraCriminal And Not criminal(UserIndex) Then
+            Call RefreshCharStatus(UserIndex, True)
+        End If
+        
+        
+        'Agregado para quitar la penalización de vida en el ring y cambio de ecuacion. (NicoNZ)
+        If (TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE) Then
+            'Solo saco vida si es User. no quiero que exploten GMs por ahi.
+            If .flags.Privilegios And PlayerType.User Then
+                .Stats.MinHp = .Stats.MinHp * (1 - UserList(TargetIndex).Stats.ELV * 0.015)
+            End If
+        End If
+        
+        If (.Stats.MinHp <= 0) Then
+            Call UserDie(UserIndex)
+            Call WriteConsoleMsg(UserIndex, "El esfuerzo de resucitar fue demasiado grande.", FontTypeNames.FONTTYPE_INFO)
+        Else
+            Call WriteConsoleMsg(UserIndex, "El esfuerzo de resucitar te ha debilitado.", FontTypeNames.FONTTYPE_INFO)
+        End If
+        
+        If UserList(TargetIndex).flags.Traveling = 1 Then
+            Call EndTravel(TargetIndex, True)
+        End If
+        
+        Call RevivirUsuario(TargetIndex)
     End If
     
     ' <-------- Agrega Ceguera ---------->
@@ -1910,6 +1901,8 @@ With Npclist(NpcIndex)
     End If
     
     If Hechizos(SpellIndex).Paraliza = 1 Then
+        If .flags.Inmovilizado Or .flags.Paralizado Then Exit Function
+        
         If .flags.AfectaParalisis = 0 Then
             If Not PuedeAtacarNPC(UserIndex, NpcIndex, True) Then
                 Exit Function
@@ -1919,7 +1912,6 @@ With Npclist(NpcIndex)
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
             .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloNPCParalizado, SpellIndex, TargetDistance))
-            
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
@@ -1964,6 +1956,7 @@ With Npclist(NpcIndex)
     End If
      
     If Hechizos(SpellIndex).Inmoviliza = 1 Then
+        If .flags.Inmovilizado Or .flags.Paralizado Then Exit Function
 
         If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -1977,7 +1970,7 @@ With Npclist(NpcIndex)
             Call NPCAtacado(NpcIndex, UserIndex)
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloNPCParalizado, SpellIndex, IntervaloNPCParalizado))
+            .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloNPCParalizado, SpellIndex, TargetDistance))
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune al hechizo.", FontTypeNames.FONTTYPE_INFO)
         End If
@@ -2152,6 +2145,9 @@ With UserList(TargetIndex)
               
     ' <-------- Aumenta Hambre ---------->
     If Hechizos(SpellIndex).SubeHam = 1 Then
+        ' Chequea si el status permite ayudar al otro usuario
+        If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
+    
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam, TargetDistance)
 
         .Stats.MinHam = .Stats.MinHam + Damage
@@ -2198,7 +2194,9 @@ With UserList(TargetIndex)
     
     ' <-------- Aumenta Sed ---------->
     If Hechizos(SpellIndex).SubeSed = 1 Then
-                
+        ' Chequea si el status permite ayudar al otro usuario
+        If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
+        
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed, TargetDistance)
         
         .Stats.MinAGU = .Stats.MinAGU + Damage
@@ -2246,6 +2244,8 @@ With UserList(TargetIndex)
     
     ' <-------- Aumenta Agilidad ---------->
     If Hechizos(SpellIndex).SubeAgilidad = 1 Then
+        ' Chequea si el status permite ayudar al otro usuario
+        If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
         
         ' Chequea si el status permite ayudar al otro usuario
         If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
@@ -2287,7 +2287,6 @@ With UserList(TargetIndex)
         
     ' <-------- Quita Agilidad ---------->
     ElseIf Hechizos(SpellIndex).SubeAgilidad = 2 Then
-        
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
         If UserIndex <> TargetIndex Then
@@ -2320,7 +2319,6 @@ With UserList(TargetIndex)
     
     ' <-------- Aumenta Fuerza ---------->
     If Hechizos(SpellIndex).SubeFuerza = 1 Then
-    
         ' Chequea si el status permite ayudar al otro usuario
         If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
         
@@ -2482,6 +2480,8 @@ With UserList(TargetIndex)
     
     ' <-------- Aumenta Mana ---------->
     If Hechizos(SpellIndex).SubeMana = 1 Then
+        ' Chequea si el status permite ayudar al otro usuario
+        If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinMana, Hechizos(SpellIndex).MaxMana, TargetDistance)
         
         .Stats.MinMAN = .Stats.MinMAN + Damage
@@ -2523,6 +2523,8 @@ With UserList(TargetIndex)
     
     ' <-------- Aumenta Stamina ---------->
     If Hechizos(SpellIndex).SubeSta = 1 Then
+        ' Chequea si el status permite ayudar al otro usuario
+        If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinSta, Hechizos(SpellIndex).MaxSta, TargetDistance)
     
         .Stats.MinSta = .Stats.MinSta + Damage
