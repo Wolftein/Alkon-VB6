@@ -272,23 +272,17 @@ On Error GoTo ErrHandler
     Dim ObjIndex As Integer
     ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
     Dim GrhIndex As Long
-
-    Dim IsClosed As Boolean
-    IsClosed = (ObjData(ObjIndex).Cerrada = 1)
-
+    
     ' The new object to use is calculated based on the status of the current door
-    ObjIndex = IIf(IsClosed, ObjData(ObjIndex).IndexAbierta, ObjData(ObjIndex).IndexCerrada)
+    ObjIndex = IIf(ObjData(ObjIndex).Cerrada = 1, ObjData(ObjIndex).IndexAbierta, ObjData(ObjIndex).IndexCerrada)
     
     ' Set the object
     MapData(Map, X, Y).ObjInfo.ObjIndex = ObjIndex
     MapData(Map, X, Y).ObjInfo.CurrentGrhIndex = ObjData(ObjIndex).GrhIndex
 
-    ' Check the status of the new door object
-    IsClosed = (ObjData(ObjIndex).Cerrada = 1)
-
-    'Desbloquea
-    MapData(Map, X, Y).Blocked = IsClosed
-    MapData(Map, X - 1, Y).Blocked = IsClosed
+    ' Block or unblock the tile based on the new object status.
+    MapData(Map, X, Y).Blocked = ObjData(ObjIndex).Cerrada
+    MapData(Map, X - 1, Y).Blocked = ObjData(ObjIndex).Cerrada
         
     'Agregar / Remover block
     Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).OBJType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
