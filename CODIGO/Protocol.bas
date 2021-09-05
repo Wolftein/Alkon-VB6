@@ -13709,7 +13709,7 @@ Public Sub HandleWorkerStore_Show()
         
     End If
     
-    Call frmCraftingStore.Show
+    Call frmCraftingStore.Show(vbModeless, frmMain)
     Call frmCraftingStore.SetStoreMode(True)
     Call frmCraftingStore.RefreshInventories
 
@@ -13802,7 +13802,7 @@ Public Sub HandleWorkerStore_GetWorkerRecipes()
         Next I
     End If
     
-    Call frmCraftingStore.Show
+    Call frmCraftingStore.Show(vbModeless, frmMain)
     Call frmCraftingStore.SetStoreMode(False)
     Call frmCraftingStore.DrawBlacksmithWeapons
 

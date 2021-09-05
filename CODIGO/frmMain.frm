@@ -2145,7 +2145,7 @@ Select Case Index
         End If
     Case eSMType.mPets
         Unload frmMascotas
-        Call frmMascotas.Show
+        Call frmMascotas.Show(vbModeless, frmMain)
         Exit Sub
         
 End Select
