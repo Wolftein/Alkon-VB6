@@ -905,7 +905,7 @@ On Error GoTo hayerror
                 End If
                 
                 'Inactive players will be removed!
-                If IsIntervalReached(.Counters.IdleCount) Then
+                If IsIntervalReached(.Counters.IdleCount) And Not .CraftingStore.IsOpen Then
                     If .flags.UserLogged Then
                         Call ExitSecureCommerce(iUserIndex)
                         Call Cerrar_Usuario(iUserIndex)
