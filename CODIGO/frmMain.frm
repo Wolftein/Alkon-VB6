@@ -1685,6 +1685,13 @@ On Error GoTo ErrHandler
             End If
         
         Case CustomKeys.BindedKey(eKeyType.mKeyExitGame)
+            If UserParalizado Then 'Inmo
+                With FontTypes(FontTypeNames.FONTTYPE_WARNING)
+                    Call ShowConsoleMsg("No puedes salir estando paralizado.", .red, .green, .blue, .bold, .italic)
+                End With
+                Exit Sub
+            End If
+        
             If frmMain.macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
             Call WriteQuit
             
