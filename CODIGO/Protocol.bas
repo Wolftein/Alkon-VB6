@@ -258,6 +258,9 @@ Private Enum ServerPacketID
     
     WorkerStore
     
+    'modMessages.bas
+    StaticConsoleMsg
+    
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum
@@ -1107,6 +1110,9 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.WorkerStore
             Call HandleWorkerStore
+            
+        Case ServerPacketID.StaticConsoleMsg
+            Call HandleStaticConsoleMsg
             
 #If EnableSecurity Then
         Case Else
@@ -2217,6 +2223,47 @@ Private Sub HandleConsoleMessage()
         End If
     End If
 
+End Sub
+
+Private Sub HandleStaticConsoleMsg()
+    Dim I           As Integer
+    Dim K           As Integer
+    Dim MessageQty  As Integer
+    Dim Id          As Integer
+    Dim Message     As String
+    Dim Param       As Variant
+    
+    Dim ConsoleMsg  As String
+    
+    MessageQty = Reader.ReadInt
+    For I = 1 To MessageQty
+        
+        Id = Reader.ReadInt
+        Message = Messages(Id).Message
+        
+        'Si tiene params, es un mensaje con contenido dinamico
+        If Messages(Id).ParamsQty > 0 Then
+            For K = 1 To Messages(Id).ParamsQty
+            
+                If Messages(Id).Params(K) = eMessageParam.Number Then
+                    Param = Reader.ReadInt
+                    Call SetParam(Message, K, Param)
+                
+                ElseIf Messages(Id).Params(K) = eMessageParam.Text Then
+                    Param = Reader.ReadString8
+                    Call SetParam(Message, K, Param)
+                
+                End If
+            Next K
+        End If
+        
+        ConsoleMsg = ConsoleMsg + Message
+        If Not I = MessageQty Then ConsoleMsg = ConsoleMsg + vbNewLine
+
+    Next I
+    
+    Call ShowConsoleMsg(ConsoleMsg, , , , True)
+    
 End Sub
 
 ''

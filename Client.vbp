@@ -115,6 +115,7 @@ Form=CODIGO\frmGuildRoleAssign.frm
 Class=clsExtendRenderBase; CODIGO\clsExtendRenderBase.cls
 Form=CODIGO\frmCraftingStore.frm
 Module=Movement; CODIGO\Movement.bas
+Module=modMessages; CODIGO\Messages.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
