@@ -227,6 +227,8 @@ Private Enum ServerPacketID
     
     WorkerStore
     
+    StaticConsoleMsg
+    
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum

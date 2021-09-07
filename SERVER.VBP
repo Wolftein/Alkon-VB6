@@ -92,6 +92,7 @@ Form=Codigo\frmResources.frm
 Module=modMasteries; Codigo\modMasteries.bas
 Module=PraetoriansCoopNPC; Codigo\praetorians.bas
 Module=modIntervals; Codigo\modIntervals.bas
+Module=modMessages; Codigo\modMessages.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
