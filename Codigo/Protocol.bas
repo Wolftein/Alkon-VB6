@@ -4124,6 +4124,11 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
   
     With UserList(UserIndex)
+    
+        If .flags.Paralizado Then
+            Call WriteConsoleMsg(UserIndex, "No puedes salir estando paralizado.", FontTypeNames.FONTTYPE_WARNING)
+            Exit Sub
+        End If
        
         Call ExitSecureCommerce(UserIndex)
         Call Cerrar_Usuario(UserIndex, True)
