@@ -1244,7 +1244,9 @@ On Error GoTo ErrHandler
         Call SendCharacterSwing(UserIndex)
         
         'Send sound
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+        If (Not AttackSucceeded) Then
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+        End If
         
         Call WriteUpdateUserStats(UserIndex)
 

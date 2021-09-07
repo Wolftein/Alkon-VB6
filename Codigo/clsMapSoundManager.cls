@@ -128,11 +128,11 @@ On Error GoTo ErrHandler
                 'tocarlo
                 If Lloviendo Then
                     If p_Mapas(I).flags(SonidoMapa) Xor p_eSoundFlags.Lluvia Then
-                        Call SendData(SendTarget.toMap, I, PrepareMessagePlayWave(p_Mapas(I).SoundIndex(SonidoMapa), posX, posY))
+                        Call modSendData.SendToItemArea(I, posX, posY, PrepareMessagePlayWave(p_Mapas(I).SoundIndex(SonidoMapa), posX, posY))
                     End If
                 Else
                     If p_Mapas(I).flags(SonidoMapa) Xor p_eSoundFlags.ninguna Then
-                        Call SendData(SendTarget.toMap, I, PrepareMessagePlayWave(p_Mapas(I).SoundIndex(SonidoMapa), posX, posY))
+                        Call modSendData.SendToItemArea(I, posX, posY, PrepareMessagePlayWave(p_Mapas(I).SoundIndex(SonidoMapa), posX, posY))
                     End If
                 End If
             End If

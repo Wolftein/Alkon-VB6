@@ -182,10 +182,7 @@ On Error GoTo ErrHandler
     End If
     
     Call CheckBossSpawn(NpcIndex)
-    
-    'Quitamos el npc
-    Call QuitarNPC(NpcIndex)
-    
+
     If UserIndex > 0 Then ' Lo mato un usuario?
         With UserList(UserIndex)
         
@@ -309,7 +306,10 @@ On Error GoTo ErrHandler
             
         End With
     End If ' Userindex > 0
-   
+       
+    'Quitamos el npc
+    Call QuitarNPC(NpcIndex)
+    
     If MiNPC.MaestroUser = 0 Then
 
         Call NPCDropArrows(MiNPC, UserIndex)
