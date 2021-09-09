@@ -4128,7 +4128,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         If .flags.Paralizado Then
-            Call WriteConsoleMsg(UserIndex, "No puedes salir estando paralizado.", FontTypeNames.FONTTYPE_WARNING)
+            Call WriteStaticConsoleMessageWithoutParams(UserIndex, eMessageId.Cant_Quit_Paralized)
             Exit Sub
         End If
        
@@ -20230,4 +20230,20 @@ On Error GoTo ErrHandler:
     
 ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del Módulo Protocol")
+End Sub
+
+
+Public Sub WriteStaticConsoleMessageWithoutParams(ByVal UserIndex As Integer, ByVal MessageId As eMessageId)
+On Error GoTo ErrHandler:
+
+    Call Writer.WriteInt8(ServerPacketID.StaticConsoleMsg)
+    Call Writer.WriteInt(1) ' Only one message
+    Call Writer.WriteInt(MessageId)
+    
+    Call SendData(SendTarget.ToUser, UserIndex, vbNullString)
+    
+    Exit Sub
+
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteStaticConsoleMessageWithoutParams del Mï¿½dulo Protocol")
 End Sub

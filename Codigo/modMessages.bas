@@ -6,4 +6,5 @@ Public Enum eMessageId
     Spell_Hits_Npc = 1
     Char_Killed_By_User = 2
     Char_Hit = 3
+    Cant_Quit_Paralized = 4
 End Enum
