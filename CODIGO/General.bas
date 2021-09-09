@@ -1317,6 +1317,8 @@ On Error GoTo ErrHandler
     Call modQuests.LoadQuestData
     Call LoadIntMapInfo
     
+    Call LoadMessages
+    
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
 
