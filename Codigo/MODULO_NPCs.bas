@@ -1279,7 +1279,7 @@ Y = Npclist(nIndex).Pos.Y
 Call MakeNPCChar(True, Map, nIndex, Map, X, Y)
 
 If FX Then
-    Call SendData(SendTarget.ToNPCArea, nIndex, PrepareMessagePlayWave(ConstantesSonidos.Warp, X, Y))
+    Call SendData(SendTarget.ToNPCArea, nIndex, PrepareMessagePlayWave(ConstantesSonidos.Warp, X, Y, Npclist(nIndex).Char.CharIndex))
     Call SendData(SendTarget.ToNPCArea, nIndex, PrepareMessageCreateFX(Npclist(nIndex).Char.CharIndex, ConstantesFX.FxWarp, 0))
 End If
 

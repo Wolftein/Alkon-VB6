@@ -769,6 +769,7 @@ On Error Resume Next
         Call IniManager.ChangeValue("Mapa" & Map, "StartPos", .StartPos.Map & "-" & .StartPos.X & "-" & .StartPos.Y)
         Call IniManager.ChangeValue("Mapa" & Map, "OnDeathGoTo", .OnDeathGoTo.Map & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
         Call IniManager.ChangeValue("Mapa" & Map, "MismoBando", .MismoBando)
+        Call IniManager.ChangeValue("Mapa" & Map, "Reverb", .Reverb)
     
         Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainZoneByteToString(.Terreno))
         Call IniManager.ChangeValue("Mapa" & Map, "Zona", TerrainZoneByteToString(.Zona))
@@ -1942,10 +1943,10 @@ On Error GoTo errh
         If Val(Leer.GetValue("Mapa" & Map, "NumMusic")) > 0 Then
             .NumMusic = Leer.GetValue("Mapa" & Map, "NumMusic")
         
-            ReDim .Music(1 To .NumMusic) As String
+            ReDim .Music(1 To .NumMusic) As Long
         
             For I = 1 To .NumMusic
-                .Music(I) = Leer.GetValue("Mapa" & Map, "MusicNum" & I)
+                .Music(I) = Val(Leer.GetValue("Mapa" & Map, "MusicNum" & I))
             Next I
         End If
 
@@ -1964,7 +1965,8 @@ On Error GoTo errh
         .InvocarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InvocarSinEfecto"))
         .InmovilizarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InmovilizarSinEfecto"))
         .MismoBando = Val(Leer.GetValue("Mapa" & Map, "MismoBando"))
-        
+        .Reverb = Val(Leer.GetValue("Mapa" & Map, "Reverb"))
+
         .NoEncriptarMP = Val(Leer.GetValue("Mapa" & Map, "NoEncriptarMP"))
 
         .RoboNpcsPermitido = Val(Leer.GetValue("Mapa" & Map, "RoboNpcsPermitido"))

@@ -99,7 +99,7 @@ Private Enum ServerPacketID
     ObjectDelete            ' BO
     ObjectUpdate            ' BU
     BlockPosition           ' BQ
-    PlayMIDI                ' TM
+    PlayMusic                ' TM
     PlayWave                ' TW
     PauseToggle             ' BKW
     RainToggle              ' LLU
@@ -3152,13 +3152,17 @@ On Error GoTo ErrHandler
         
         Select Case skill
             Case eSkill.Proyectiles
+                                
+                If Not EsGm(UserIndex) Then
+                    
+                    'Check attack interval
+                    If Not IntervaloPermiteAtacar(UserIndex, False) Then Exit Sub
+                    'Check Magic interval
+                    If Not IntervaloPermiteLanzarSpell(UserIndex, False) Then Exit Sub
+                    'Check bow's interval
+                    If Not IntervaloPermiteUsarArcos(UserIndex) Then Exit Sub
                 
-                'Check attack interval
-                If Not IntervaloPermiteAtacar(UserIndex, False) Then Exit Sub
-                'Check Magic interval
-                If Not IntervaloPermiteLanzarSpell(UserIndex, False) Then Exit Sub
-                'Check bow's interval
-                If Not IntervaloPermiteUsarArcos(UserIndex) Then Exit Sub
+                End If
                 
                 Call LanzarProyectil(UserIndex, X, Y)
                             
@@ -3178,20 +3182,21 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                'Check bow's interval
-                If Not IntervaloPermiteUsarArcos(UserIndex, False) Then Exit Sub
+                If Not EsGm(UserIndex) Then
                 
-                
-                'Check Spell-Hit interval
-                If Not IntervaloPermiteGolpeMagia(UserIndex) Then
-                    'Check Magic interval
-                    If Not IntervaloPermiteLanzarSpell(UserIndex) Then
-                        Exit Sub
+                    'Check bow's interval
+                    If Not IntervaloPermiteUsarArcos(UserIndex, False) Then Exit Sub
+
+                    'Check Spell-Hit interval
+                    If Not IntervaloPermiteGolpeMagia(UserIndex) Then
+                        'Check Magic interval
+                        If Not IntervaloPermiteLanzarSpell(UserIndex) Then
+                            Exit Sub
+                        End If
                     End If
+                    
                 End If
-                
-                
-                'Check intervals and cast
+
                 If .flags.Hechizo > 0 Then
                     Call LanzarHechizo(.flags.Hechizo, UserIndex) ', X, Y)
                     .flags.Hechizo = 0
@@ -3299,7 +3304,7 @@ On Error GoTo ErrHandler
                 Pos.Map = .Pos.Map
                 
                 If ObjData(WeaponIndex).SoundNumber > 0 Then
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(WeaponIndex).SoundNumber, Pos.X, Pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ObjData(WeaponIndex).SoundNumber, Pos.X, Pos.Y, .Char.CharIndex))
                 End If
                 Call DoExtractResource(UserIndex, Pos, ProfessionIndex, WeaponIndex)
             
@@ -9246,10 +9251,10 @@ On Error GoTo ErrHandler
         
             If midiID = 0 Then
                 'Ponemos el default del mapa
-                Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMidi(MapInfo(.Pos.Map).Music(RandomNumber(1, MapInfo(.Pos.Map).NumMusic))))
+                Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMusic(MapInfo(.Pos.Map).Music(RandomNumber(1, MapInfo(.Pos.Map).NumMusic))))
             Else
                 'Ponemos el pedido por el GM
-                Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMidi(midiID))
+                Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMusic(midiID))
             End If
         End If
     End With
@@ -10404,7 +10409,7 @@ On Error GoTo ErrHandler
         
         Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(.Name & " broadcast música: " & midiID, FontTypeNames.FONTTYPE_SERVER))
         
-        Call SendData(SendTarget.ToAll, 0, PrepareMessagePlayMidi(midiID))
+        Call SendData(SendTarget.ToAll, 0, PrepareMessagePlayMusic(midiID))
     End With
   
   Exit Sub
@@ -13282,10 +13287,10 @@ Public Sub WriteChangeMap(ByVal UserIndex As Integer, ByVal Map As Integer, ByVa
 'Writes the "ChangeMap" message to the given user's outgoing data buffer
 '***************************************************
 
-
-        Call Writer.WriteInt8(ServerPacketID.ChangeMap)
-        Call Writer.WriteInt16(Map)
-        Call Writer.WriteInt16(version)
+    Call Writer.WriteInt8(ServerPacketID.ChangeMap)
+    Call Writer.WriteInt16(Map)
+    Call Writer.WriteInt16(version)
+    Call Writer.WriteInt8(MapInfo(Map).Reverb) ' New reverb property
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -13620,21 +13625,21 @@ Public Sub WriteBlockPosition(ByVal UserIndex As Integer, ByVal X As Byte, ByVal
 End Sub
 
 ''
-' Writes the "PlayMidi" message to the given user's outgoing data buffer.
+' Writes the "PlayMusic" message to the given user's outgoing data buffer.
 '
 ' @param    UserIndex User to which the message is intended.
 ' @param    midi The midi to be played.
 ' @param    loops Number of repets for the midi.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WritePlayMidi(ByVal UserIndex As Integer, ByVal Map As Integer, Optional ByVal Loops As Integer = 0)
+Public Sub WritePlayMusic(ByVal UserIndex As Integer, ByVal Map As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
-'Writes the "PlayMidi" message to the given user's outgoing data buffer
+'Writes the "PlayMusic" message to the given user's outgoing data buffer
 '***************************************************
 
-    Call SendData(ToUser, UserIndex, PrepareMessagePlayMidi(Map, Loops))
+    Call SendData(ToUser, UserIndex, PrepareMessagePlayMusic(Map))
 
 End Sub
 
@@ -15363,7 +15368,7 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessagePlayWave(ByVal wave As Integer, ByVal X As Byte, ByVal Y As Byte) As String
+Public Function PrepareMessagePlayWave(ByVal wave As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Entity As Long = 0) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 08/08/07
@@ -15376,7 +15381,8 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt16(wave)
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
-
+        Call Writer.WriteInt(Entity)
+        
   Exit Function
   
 ErrHandler:
@@ -15430,14 +15436,14 @@ End Function
 
 
 ''
-' Prepares the "PlayMidi" message and returns it.
+' Prepares the "PlayMusic" message and returns it.
 '
 ' @param    midi The midi to be played.
 ' @param    loops Number of repets for the midi.
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessagePlayMidi(ByVal Map As Integer, Optional ByVal Loops As Integer = -1) As String
+Public Function PrepareMessagePlayMusic(ByVal Map As Integer) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -15445,21 +15451,14 @@ Public Function PrepareMessagePlayMidi(ByVal Map As Integer, Optional ByVal Loop
 '14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
 '***************************************************
 On Error GoTo ErrHandler
-  
-    Dim I As Byte
-    
-        Call Writer.WriteInt8(ServerPacketID.PlayMIDI)
-        Call Writer.WriteInt8(MapInfo(Map).NumMusic)
-        For I = 1 To MapInfo(Map).NumMusic
-            Call Writer.WriteInt16(MapInfo(Map).Music(I))
-        Next I
-        Call Writer.WriteInt16(Loops)
-        
-  
+
+        Call Writer.WriteInt8(ServerPacketID.PlayMusic)
+        Call Writer.WriteSafeArrayInt32(MapInfo(Map).Music)
+
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayMidi de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayMusic de Protocol.bas")
 End Function
 
 ''

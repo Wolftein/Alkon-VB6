@@ -592,7 +592,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         ' Spell Wav
         Call SendData(SendTarget.ToPCArea, UserIndex, _
-            PrepareMessagePlayWave(Hechizos(Spell).WAV, .Pos.X, .Pos.Y))
+            PrepareMessagePlayWave(Hechizos(Spell).WAV, .Pos.X, .Pos.Y, Npclist(NpcIndex).Char.CharIndex))
             
         ' Spell FX
         Call SendData(SendTarget.ToPCArea, UserIndex, _
@@ -628,7 +628,7 @@ On Error GoTo ErrHandler
     
         ' Spell sound and FX
         Call SendData(SendTarget.ToNPCArea, TargetNpc, _
-            PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y))
+            PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y, .Char.CharIndex))
             
         Call SendData(SendTarget.ToNPCArea, TargetNpc, _
             PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
@@ -2017,7 +2017,7 @@ With Npclist(NpcIndex)
         Damage = CalculateSpellDamageForUserHP(UserIndex, SpellIndex, TargetDistance)
                 
         If .flags.Snd2 > 0 Then
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(.flags.Snd2, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(.flags.Snd2, .Pos.X, .Pos.Y, .Char.CharIndex))
         End If
         
         'Quizas tenga defenza magica el NPC. Pablo (ToxicWaste)
@@ -2078,10 +2078,10 @@ Sub CastSpellToUserFX(ByVal UserIndex As Integer, TargetIndex As Integer, ByVal 
         If .flags.AdminInvisible = 1 And UserIndex = TargetIndex Then
             ' Los admins invisibles no producen sonidos ni fx's
             Call SendData(ToUser, UserIndex, PrepareMessageCreateFX(UserList(TargetIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-            Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y))
+            Call SendData(ToUser, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y, UserList(TargetIndex).Char.CharIndex))
         Else
             Call SendData(SendTarget.ToPCArea, TargetIndex, PrepareMessageCreateFX(UserList(TargetIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-            Call SendData(SendTarget.ToPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y))
+            Call SendData(SendTarget.ToPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y, UserList(TargetIndex).Char.CharIndex))
         End If
         
         If UserIndex <> TargetIndex Then
@@ -2100,7 +2100,7 @@ End Sub
 Sub CastSpellToNpcFX(ByVal UserIndex As Integer, TargetIndex As Integer, ByVal SpellIndex As Integer)
     With UserList(UserIndex)
         Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessageCreateFX(Npclist(TargetIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-        Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, Npclist(TargetIndex).Pos.X, Npclist(TargetIndex).Pos.Y))
+        Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, Npclist(TargetIndex).Pos.X, Npclist(TargetIndex).Pos.Y, Npclist(TargetIndex).Char.CharIndex))
         
         Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & "la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
     End With
@@ -2115,7 +2115,7 @@ Sub CastSpellToTerrainFX(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
             TargetIndex = UserList(UserIndex).flags.LastNpcInvoked
             
             Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessageCreateFX(Npclist(TargetIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-            Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, Npclist(TargetIndex).Pos.X, Npclist(TargetIndex).Pos.Y))
+            Call SendData(SendTarget.ToNPCArea, TargetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, Npclist(TargetIndex).Pos.X, Npclist(TargetIndex).Pos.Y, Npclist(TargetIndex).Char.CharIndex))
             
             Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         
@@ -2126,7 +2126,7 @@ End Sub
 Sub CastSpellToObjFX(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
     With UserList(UserIndex)
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, UserList(UserIndex).Char.CharIndex))
         
         Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & "el objeto.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
     End With

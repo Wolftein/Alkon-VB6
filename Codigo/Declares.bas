@@ -2186,7 +2186,7 @@ Type MapInfo
     NpcSpawnPos(0 To 1) As tNpcSpawnPos
     
     NumMusic As Byte
-    Music() As String
+    Music() As Long
     
     Name As String
     StartPos As WorldPos
@@ -2197,6 +2197,7 @@ Type MapInfo
     MagiaSinEfecto As Byte
     NoEncriptarMP As Byte
     MismoBando As Byte
+    Reverb As Byte
     
     ' Anti Magias/Habilidades
     InviSinEfecto As Byte

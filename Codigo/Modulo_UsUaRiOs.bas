@@ -670,7 +670,7 @@ On Error GoTo ErrHandler
                 
                 'Store it!
                 Call Statistics.UserLevelUp(UserIndex)
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Nivel, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Nivel, .Pos.X, .Pos.Y, .Char.CharIndex))
                 Call WriteConsoleMsg(UserIndex, "¡Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
                 
                 'Nueva subida de exp x lvl. Pablo (ToxicWaste)
@@ -2052,7 +2052,7 @@ On Error GoTo ErrHandler
                 End If
             End If
             
-            Call WritePlayMidi(UserIndex, Map)
+            Call WritePlayMusic(UserIndex, Map)
             
             'Update new Map Users
             MapInfo(Map).NumUsers = MapInfo(Map).NumUsers + 1
@@ -2137,7 +2137,7 @@ On Error GoTo ErrHandler
         End If
         
         If FX And .flags.AdminInvisible = 0 Then 'FX
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Warp, X, Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Warp, X, Y, .Char.CharIndex))
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxWarp, 0))
         End If
         

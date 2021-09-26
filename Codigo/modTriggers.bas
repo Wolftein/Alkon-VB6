@@ -199,7 +199,7 @@ On Error GoTo ErrHandler
             If Hechizos(SpellIndex).SubeHP = 2 Then
                 
                 If .flags.Snd2 > 0 Then
-                    Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(Npclist(NpcIndex).flags.Snd2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
+                    Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(Npclist(NpcIndex).flags.Snd2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y, Npclist(NpcIndex).Char.CharIndex))
                 End If
             
                 Damage = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
@@ -722,7 +722,7 @@ On Error GoTo ErrHandler
     ' Spell Wav
     If iWav <> 0 Then
         Call SendData(FinalTarget, TargetIndex, _
-            PrepareMessagePlayWave(iWav, X, Y))
+            PrepareMessagePlayWave(iWav, X, Y, CharIndex))
     End If
     
     ' Spell FX

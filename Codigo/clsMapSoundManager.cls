@@ -148,7 +148,7 @@ End Sub
 Public Sub ReproducirSonido(ByVal Destino As SendTarget, ByVal Index As Integer, ByVal SoundIndex As Integer)
 On Error GoTo ErrHandler
   
-    Call SendData(Destino, Index, PrepareMessagePlayWave(SoundIndex, UserList(Index).Pos.X, UserList(Index).Pos.Y))
+    Call SendData(Destino, Index, PrepareMessagePlayWave(SoundIndex, UserList(Index).Pos.X, UserList(Index).Pos.Y, UserList(Index).Char.CharIndex))
   
   Exit Sub
   

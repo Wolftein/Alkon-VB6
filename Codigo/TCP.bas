@@ -1059,7 +1059,7 @@ With UserList(UserIndex)
     'Info
     Call WriteUserIndexInServer(UserIndex) 'Enviamos el User index
     Call WriteChangeMap(UserIndex, .Pos.Map, MapInfo(.Pos.Map).MapVersion) 'Carga el mapa
-    Call WritePlayMidi(UserIndex, .Pos.Map, 45)
+    Call WritePlayMusic(UserIndex, .Pos.Map)
     
     If .flags.Privilegios = PlayerType.Dios Or .flags.Privilegios = (PlayerType.Dios Or PlayerType.ChaosCouncil) Or .flags.Privilegios = (PlayerType.Dios Or PlayerType.ChaosCouncil) Or .flags.Privilegios = (PlayerType.Dios Or PlayerType.RoyalCouncil) Then
         'Gods, with or without being in the council.

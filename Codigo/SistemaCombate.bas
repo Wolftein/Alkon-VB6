@@ -302,7 +302,7 @@ On Error GoTo ErrHandler
                 
             If Rechazo Then
                 'Se rechazo el ataque con el escudo
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Escudo, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Escudo, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, UserList(UserIndex).Char.CharIndex))
                 Call WriteMultiMessage(UserIndex, eMessages.BlockedWithShieldUser) 'Call WriteBlockedWithShieldUser(UserIndex)
                 Call SubirSkill(UserIndex, eSkill.Defensa, True)
             Else
@@ -920,7 +920,7 @@ On Error GoTo ErrHandler
         End If
         
         If .flags.Snd1 > 0 Then
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(.flags.Snd1, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(.flags.Snd1, .Pos.X, .Pos.Y, .Char.CharIndex))
         End If
     End With
     
@@ -929,7 +929,7 @@ On Error GoTo ErrHandler
     
     If NpcImpacto(NpcIndex, UserIndex) Then
         With UserList(UserIndex)
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y, .Char.CharIndex))
             
             If .flags.Meditando = False Then
                 If .flags.Navegando = 0 Then
@@ -1053,7 +1053,7 @@ On Error GoTo ErrHandler
         End If
 
         If .flags.Snd1 > 0 Then
-            Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(.flags.Snd1, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(.flags.Snd1, .Pos.X, .Pos.Y, .Char.CharIndex))
         End If
         
         MasterIndex = .MaestroUser
@@ -1070,25 +1070,25 @@ On Error GoTo ErrHandler
         
         If NpcImpactoNpc(Atacante, Victima) Then
             If Npclist(Victima).flags.Snd2 > 0 Then
-                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(Npclist(Victima).flags.Snd2, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(Npclist(Victima).flags.Snd2, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y, Npclist(Victima).Char.CharIndex))
             Else
-                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto2, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto2, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y, Npclist(Victima).Char.CharIndex))
             End If
         
             If MasterIndex > 0 Then
                 
-                Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y, .Char.CharIndex))
             Else
-                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y, Npclist(Victima).Char.CharIndex))
             End If
             
             Call NpcDanioNpc(Atacante, Victima)
         Else
             If MasterIndex > 0 Then
                 
-                Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y, .Char.CharIndex))
             Else
-                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Swing, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Swing, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y, Npclist(Victima).Char.CharIndex))
             End If
         End If
     End With
@@ -1121,9 +1121,9 @@ On Error GoTo ErrHandler
         Call SendCharacterSwing(UserIndex)
             
         If Npclist(NpcIndex).flags.Snd2 > 0 Then
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(Npclist(NpcIndex).flags.Snd2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(Npclist(NpcIndex).flags.Snd2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y, Npclist(NpcIndex).Char.CharIndex))
         Else
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y, Npclist(NpcIndex).Char.CharIndex))
         End If
         
         'y ahora, el ladrón puede llegar a paralizar con el golpe.
@@ -1141,7 +1141,7 @@ On Error GoTo ErrHandler
         'Send animation
         Call SendCharacterSwing(UserIndex)
             
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, UserList(UserIndex).Char.CharIndex))
     
         Call WriteMultiMessage(UserIndex, eMessages.UserSwing)
     End If
@@ -1172,15 +1172,19 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
     
-    'Check bow's interval
-    If Not IntervaloPermiteUsarArcos(UserIndex, False) Then Exit Sub
-    
-    'Check Spell-Magic interval
-    If Not IntervaloPermiteMagiaGolpe(UserIndex) Then
-        'Check Attack interval
-        If Not IntervaloPermiteAtacar(UserIndex) Then
-            Exit Sub
+    If Not EsGm(UserIndex) Then
+        
+        'Check bow's interval
+        If Not IntervaloPermiteUsarArcos(UserIndex, False) Then Exit Sub
+        
+        'Check Spell-Magic interval
+        If Not IntervaloPermiteMagiaGolpe(UserIndex) Then
+            'Check Attack interval
+            If Not IntervaloPermiteAtacar(UserIndex) Then
+                Exit Sub
+            End If
         End If
+            
     End If
     
     Dim TargetIndex As Integer
@@ -1209,7 +1213,7 @@ On Error GoTo ErrHandler
             AttackPos = AttackVector(I).Pos
             
             If AttackPos.X < XMinMapSize Or AttackPos.X > XMaxMapSize Or AttackPos.Y <= YMinMapSize Or AttackPos.Y > YMaxMapSize Then
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y, .Char.CharIndex))
                 CanHitToTarget = False
             End If
             
@@ -1245,7 +1249,7 @@ On Error GoTo ErrHandler
         
         'Send sound
         If (Not AttackSucceeded) Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y, .Char.CharIndex))
         End If
         
         Call WriteUpdateUserStats(UserIndex)
@@ -1336,7 +1340,7 @@ On Error GoTo ErrHandler
                 Rechazo = (RandomNumber(1, 100) <= ProbRechazo)
                 If Rechazo Then
                     'Se rechazo el ataque con el escudo
-                    Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessagePlayWave(ConstantesSonidos.Escudo, .Pos.X, .Pos.Y))
+                    Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessagePlayWave(ConstantesSonidos.Escudo, .Pos.X, .Pos.Y, .Char.CharIndex))
                       
                     Call WriteMultiMessage(AtacanteIndex, eMessages.BlockedWithShieldother)
                     Call WriteMultiMessage(VictimaIndex, eMessages.BlockedWithShieldUser)
@@ -1392,7 +1396,7 @@ On Error GoTo ErrHandler
             'Send animation
             Call SendCharacterSwing(AtacanteIndex)
         
-            Call SendData(SendTarget.ToPCArea, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToPCArea, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y, .Char.CharIndex))
             
             If UserList(VictimaIndex).flags.Navegando = 0 Then
                 Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessageCreateFX(UserList(VictimaIndex).Char.CharIndex, ConstantesFX.FxSangre, 0))
@@ -1418,12 +1422,12 @@ On Error GoTo ErrHandler
                     
             ' Invisible admins doesn't make sound to other clients except itself
             If .flags.AdminInvisible = 1 Then
-                Call SendData(ToUser, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+                Call SendData(ToUser, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y, .Char.CharIndex))
             Else
                 'Send animation
                 Call SendCharacterSwing(AtacanteIndex)
                 
-                Call SendData(SendTarget.ToPCArea, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToPCArea, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y, .Char.CharIndex))
             End If
             
             Call WriteMultiMessage(AtacanteIndex, eMessages.UserSwing)
