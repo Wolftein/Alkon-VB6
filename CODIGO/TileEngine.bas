@@ -44,7 +44,7 @@ Public Const XMinMapSize As Byte = 1
 Public Const YMaxMapSize As Byte = 100
 Public Const YMinMapSize As Byte = 1
 
-Private Const GrhFogata As Integer = 1521
+Public Const GrhFogata As Integer = 1521
 
 ''
 'Sets a Grh animation to loop indefinitely.
@@ -174,6 +174,8 @@ Public Type Char
     NpcNumber As Integer
     IsSailing As Boolean
     
+    ' Sound 3D (Cool)
+    SoundSource As Long
 End Type
 
 'Info de un objeto
@@ -185,6 +187,7 @@ Public Type Obj
     LightOffsetY As Integer
     LightSize As Integer
     CanBeTransparent As Boolean
+    SoundSource As Long ' Objects can make sounds too!
 End Type
 
 'Tipo de las celdas del mapa
@@ -254,9 +257,6 @@ Public Type tFuentesJuego
 End Type
 
 Public FuentesJuego As tFuentesJuego
-
-'DX7 Objects
-Public DirectX As DirectX7
 
 Public IniPath As String
 Public MapPath As String
@@ -637,9 +637,6 @@ On Error GoTo ErrHandler
             .MoveOffsetY = g_Last_OffsetY
             g_Last_OffsetX = 0
             g_Last_OffsetY = 0
-            
-            ' Update 3D sounds!
-            Call Audio.MoveListener(X, Y)
         Else
             .MoveOffsetX = 0
             .MoveOffsetY = 0
@@ -658,6 +655,9 @@ On Error GoTo ErrHandler
         'Update position
         .Pos.X = X
         .Pos.Y = Y
+        
+        ' Create virtual sound source
+        .SoundSource = Audio.CreateSource(X, Y)
         
         'Make active
         .active = 1
@@ -737,7 +737,10 @@ On Error Resume Next
     Call Dialogos.RemoveDialog(CharIndex)
     
     Call ResetCharInfo(CharIndex)
-    
+            
+    ' Destroy virtual sound source
+    Call Audio.DeleteSource(charlist(CharIndex).SoundSource, False)
+        
     'Update NumChars
     NumChars = NumChars - 1
   
@@ -833,7 +836,9 @@ On Error GoTo ErrHandler
 
         .MoveOffsetX = -1 * (TilePixelWidth * addX)
         .MoveOffsetY = -1 * (TilePixelHeight * addY)
-        
+
+        Call Audio.UpdateSource(.SoundSource, nX, nY)
+
         .Moving = 1
         .Heading = nHeading
         
@@ -855,56 +860,23 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveCharbyHead de TileEngine.bas")
 End Sub
 
-Public Sub DoFogataFx()
-On Error GoTo ErrHandler
-  
-    Dim location As Position
-    
-    If bFogata Then
-        bFogata = HayFogata(location)
-        If Not bFogata Then
-            Call Audio.StopWave(FogataBufferIndex)
-            FogataBufferIndex = 0
-        End If
-    Else
-        bFogata = HayFogata(location)
-        If bFogata And FogataBufferIndex = 0 Then FogataBufferIndex = Audio.PlayWave("fuego.wav", location.X, location.Y, LoopStyle.Enabled)
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoFogataFx de TileEngine.bas")
-End Sub
-
-Private Function EstaPCarea(ByVal CharIndex As Integer) As Boolean
-
-    With charlist(CharIndex).Pos
-    
-        EstaPCarea = .X > UserPos.X - MinXBorder And .X < UserPos.X + MinXBorder And .Y > UserPos.Y - MinYBorder And .Y < UserPos.Y + MinYBorder
-
-    End With
-
-End Function
-
 Sub DoPasosFx(ByVal CharIndex As Integer)
-
+    
     On Error GoTo ErrHandler
 
     With charlist(CharIndex)
 
         If Not .IsSailing Then
 
-            If Not .muerto And EstaPCarea(CharIndex) And (.priv = 0 Or .priv > 5) Then
+            If Not .muerto And (.priv = 0 Or .priv > 5) Then
                 .pie = Not .pie
-                Call Audio.PlayWave(IIf(.pie, SND_PASOS1, SND_PASOS2), .Pos.X, .Pos.Y)
-
+                
+                Call Audio.PlayEffect(IIf(.pie, SND_PASOS1, SND_PASOS2), .SoundSource)
             End If
 
         Else
             ' TODO : Actually we would have to check if the CharIndex char is in the water or not....
-            Call Audio.PlayWave(SND_NAVEGANDO, .Pos.X, .Pos.Y)
-
+            Call Audio.PlayEffect(SND_NAVEGANDO, .SoundSource)
         End If
 
     End With
@@ -924,7 +896,9 @@ Sub MoveCharByTelep(ByVal CharIndex As Integer, ByVal X As Integer, ByVal Y As I
                     
         .Pos.X = X
         .Pos.Y = Y
-    
+
+        Call Audio.UpdateSource(.SoundSource, X, Y)
+            
         MapData(X, Y).CharIndex = CharIndex
 
         Call g_Swarm.Move(CharIndex, X, Y)
@@ -971,7 +945,9 @@ On Error Resume Next
 
         .MoveOffsetX = -1 * (TilePixelWidth * addX)
         .MoveOffsetY = -1 * (TilePixelHeight * addY)
-        
+
+        Call Audio.UpdateSource(.SoundSource, nX, nY)
+            
         .Moving = 1
         .Heading = nHeading
         
@@ -1047,32 +1023,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveScreen de TileEngine.bas")
 End Sub
-
-Private Function HayFogata(ByRef location As Position) As Boolean
-On Error GoTo ErrHandler
-  
-    Dim J As Long
-    Dim k As Long
-    
-    For J = UserPos.X - 8 To UserPos.X + 8
-        For k = UserPos.Y - 6 To UserPos.Y + 6
-            If InMapBounds(J, k) Then
-                If MapData(J, k).ObjGrh.grhIndex = GrhFogata Then
-                    location.X = J
-                    location.Y = k
-                    
-                    HayFogata = True
-                    Exit Function
-                End If
-            End If
-        Next k
-    Next J
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayFogata de TileEngine.bas")
-End Function
 
 ''
 ' Loads grh data using the new file format.
@@ -1470,31 +1420,28 @@ Public Function RenderSounds()
 '**************************************************************
 On Error GoTo ErrHandler
   
-    
-    If Not Audio.SoundActivated Then Exit Function
+    If Not Audio.EffectActivated Then Exit Function
     
     If bLluvia(UserMap) = 1 Then
         If bRain Then
             If bTecho Then
                 If frmMain.IsPlaying <> PlayLoop.plLluviain Then
                     If RainBufferIndex Then _
-                        Call Audio.StopWave(RainBufferIndex)
-                    RainBufferIndex = Audio.PlayWave("lluviain.wav", 0, 0, LoopStyle.Enabled)
+                        Call Audio.StopAmbient(RainBufferIndex)
+                    RainBufferIndex = Audio.PlayAmbient("lluviain.wav", True)
                     frmMain.IsPlaying = PlayLoop.plLluviain
                 End If
             Else
                 If frmMain.IsPlaying <> PlayLoop.plLluviaout Then
                     If RainBufferIndex Then _
-                        Call Audio.StopWave(RainBufferIndex)
-                    RainBufferIndex = Audio.PlayWave("lluviaout.wav", 0, 0, LoopStyle.Enabled)
+                        Call Audio.StopAmbient(RainBufferIndex)
+                    RainBufferIndex = Audio.PlayAmbient("lluviaout.wav", True)
                     frmMain.IsPlaying = PlayLoop.plLluviaout
                 End If
             End If
         End If
     End If
-    
-    DoFogataFx
-  
+
   Exit Function
   
 ErrHandler:
@@ -1542,12 +1489,6 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
     ScrollPixelsPerFrameY = pixelsToScrollPerFrameY
 
 On Error Resume Next
-    Set DirectX = New DirectX7
-    
-    If Err Then
-        MsgBox "No se puede iniciar DirectX. Por favor asegurese de tener la ultima version correctamente instalada."
-        Exit Function
-    End If
 
     Dim Mode As Long
     Mode = IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
@@ -1612,8 +1553,6 @@ On Error GoTo ErrHandler
   
 On Error Resume Next
 
-    Set DirectX = Nothing
-    
   Exit Sub
   
 ErrHandler:
@@ -1883,6 +1822,8 @@ On Error GoTo ErrHandler
                     .scrollDirectionY = 0
                 End If
             End If
+            
+            Call Audio.UpdateSource(.SoundSource, .Pos.X, .Pos.Y)
         End If
 
         If .UsandoArma And .Arma.WeaponWalk(.Heading).Started Then _

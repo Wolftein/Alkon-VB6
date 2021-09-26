@@ -249,7 +249,7 @@ Private Sub ImgDeposit_Click()
     
     If Not IsNumeric(TxtQtyObj.text) Or TxtQtyObj.text = 0 Then Exit Sub
     
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     Call WriteGuildExchange(eExchangeType.IsObject, eExchangeAction.Deposit, TxtQtyObj.text, GMemberInv.SelectedItem, DEFAULTBOX)
     
@@ -259,7 +259,7 @@ End Sub
 Private Sub ImgGoldDeposit_Click()
     If Not cButtonDepositGold.IsEnabled Then Exit Sub
     If Not IsNumeric(TxtQtyGoldUser.text) Or TxtQtyGoldUser.text = 0 Then Exit Sub
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     Call WriteGuildExchange(eExchangeType.IsGold, eExchangeAction.Deposit, TxtQtyGoldUser.text, , DEFAULTBOX)
     TxtQtyGoldUser.text = 0
     frmGuildMain.GuildBankIsDirty = True
@@ -268,7 +268,7 @@ End Sub
 Private Sub ImgGoldTake_Click()
     If Not cButtonTakeGold.IsEnabled Then Exit Sub
     If Not IsNumeric(TxtQtyGoldBank.text) Or TxtQtyGoldBank.text = 0 Then Exit Sub
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     Call WriteGuildExchange(eExchangeType.IsGold, eExchangeAction.Withdraw, TxtQtyGoldBank.text, , DEFAULTBOX)
     TxtQtyGoldBank.text = 0
     frmGuildMain.GuildBankIsDirty = True
@@ -281,7 +281,7 @@ Private Sub ImgTake_Click()
     
     If Not IsNumeric(TxtQtyObj.text) Or TxtQtyObj.text = 0 Then Exit Sub
     
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
 
     Call WriteGuildExchange(eExchangeType.IsObject, eExchangeAction.Withdraw, TxtQtyObj.text, GBankInv.SelectedItem, DEFAULTBOX)
         

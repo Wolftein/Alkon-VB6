@@ -1,4 +1,5 @@
 VERSION 5.00
+Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmComerciar 
    BackColor       =   &H80000013&
    BorderStyle     =   0  'None
@@ -39,54 +40,24 @@ Begin VB.Form frmComerciar
       Width           =   570
    End
    Begin ArgentumOCX.MyPicture picInvUser 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
       CausesValidation=   0   'False
-      ClipControls    =   0   'False
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H80000008&
       Height          =   3840
       Left            =   3960
-      ScaleHeight     =   256
-      ScaleMode       =   0  'User
-      ScaleWidth      =   162
       TabIndex        =   5
       Top             =   1965
       Width           =   2430
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picInvNpc 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
       CausesValidation=   0   'False
-      ClipControls    =   0   'False
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H80000008&
       Height          =   3840
       Left            =   600
-      ScaleHeight     =   256
-      ScaleMode       =   0  'User
-      ScaleWidth      =   162
       TabIndex        =   4
       Top             =   1965
       Width           =   2430
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin VB.Image imgCross 
       Height          =   195
@@ -474,7 +445,7 @@ On Error GoTo ErrHandler
     
     If Not IsNumeric(cantidad.text) Or cantidad.text = 0 Then Exit Sub
     
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     LasActionBuy = True
     If UserGLD >= CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.text)) Then
@@ -521,7 +492,7 @@ On Error GoTo ErrHandler
     
     If Not IsNumeric(cantidad.text) Or cantidad.text = 0 Then Exit Sub
     
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     LasActionBuy = False
 

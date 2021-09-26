@@ -429,7 +429,7 @@ Private Sub imgTab_Click(Index As Integer)
 
 On Error GoTo ErrHandler
   
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     If Index <> ForoActual Then
         ForoActual = Index

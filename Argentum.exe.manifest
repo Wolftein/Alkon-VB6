@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
     <assemblyIdentity name="Argentum-Online" processorArchitecture="X86" type="win32" version="1.2.0.4" />
     <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
@@ -13,6 +13,7 @@
         <comClass clsid="{4D539813-A654-44D0-B7EE-B347AE1BD08A}"/>
         <comClass clsid="{DCC3659F-FFEF-4B7B-A7B8-77F5BA079986}"/>
         <comClass clsid="{DCC3659F-FFEF-4B7B-A7B8-77F5BA079988}"/>
+        <comClass clsid="{7282A944-80D0-4CFD-AC9C-55B70518EEB3}"/>
     </file>
     <file name="Aurora.Network.dll">
         <typelib tlbid="{88D89F7C-BB59-4F13-9850-93CBD874039D}" version="1.5" flags="hasdiskimage" helpdir="" />

@@ -36,6 +36,8 @@ Private Const INIT_PATH As String = "\INIT\"
         bSoundsEnabled As Boolean       '!bNoSound
         SoundsVolume As Byte
         bSoundEffectsEnabled As Boolean '!bNoSoundEffects
+        InterfaceVolume As Byte
+        bInterfaceEnabled As Boolean    '!bNoSoundEffects
     End Type
     
     Public Type tExtraConfig
@@ -96,8 +98,10 @@ ErrHandler:
         GameConfig.Sounds.bMusicEnabled = iniMan.GetValueBoolean("Sound", "MusicEnabled", True)
         GameConfig.Sounds.bSoundEffectsEnabled = iniMan.GetValueBoolean("Sound", "SoundEffectsEnabled", True)
         GameConfig.Sounds.bSoundsEnabled = iniMan.GetValueBoolean("Sound", "SoundEnabled", True)
+        GameConfig.Sounds.bInterfaceEnabled = iniMan.GetValueByte("Sound", "InterfaceEnabled", True)
         GameConfig.Sounds.MusicVolume = iniMan.GetValueByte("Sound", "MusicVolume", 100)
         GameConfig.Sounds.SoundsVolume = iniMan.GetValueByte("Sound", "SoundsVolume", 100)
+        GameConfig.Sounds.InterfaceVolume = iniMan.GetValueByte("Sound", "InterfaceVolume", 100)
         
         
         Exit Sub
@@ -185,9 +189,11 @@ ErrHandler:
         Call iniMan.ChangeValue("Sound", "MusicEnabled", BooleanToNumber(GameConfig.Sounds.bMusicEnabled))
         Call iniMan.ChangeValue("Sound", "SoundEffectsEnabled", BooleanToNumber(GameConfig.Sounds.bSoundEffectsEnabled))
         Call iniMan.ChangeValue("Sound", "SoundEnabled", BooleanToNumber(GameConfig.Sounds.bSoundsEnabled))
+        Call iniMan.ChangeValue("Sound", "InterfaceEnabled", BooleanToNumber(GameConfig.Sounds.bInterfaceEnabled))
         
         Call iniMan.ChangeValue("Sound", "MusicVolume", GameConfig.Sounds.MusicVolume)
         Call iniMan.ChangeValue("Sound", "SoundsVolume", GameConfig.Sounds.SoundsVolume)
+        Call iniMan.ChangeValue("Sound", "InterfaceVolume", GameConfig.Sounds.InterfaceVolume)
         
         Exit Sub
 ErrHandler:

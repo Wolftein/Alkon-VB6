@@ -1535,13 +1535,9 @@ On Error GoTo ErrHandler
                     
                 Case CustomKeys.BindedKey(eKeyType.mKeyToggleSound)
                     GameConfig.Sounds.bSoundsEnabled = Not GameConfig.Sounds.bSoundsEnabled
-                    Audio.SoundActivated = GameConfig.Sounds.bSoundsEnabled
+                    Audio.EffectActivated = GameConfig.Sounds.bSoundsEnabled
                     IsPlaying = PlayLoop.plNone
-                    
-                Case CustomKeys.BindedKey(eKeyType.mKeyToggleFxs)
-                    GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
-                    Audio.SoundEffectsActivated = GameConfig.Sounds.bSoundEffectsEnabled
-                
+
                 Case CustomKeys.BindedKey(eKeyType.mKeyGetObject)
                     Call AgarrarItem
                 
@@ -1702,12 +1698,18 @@ On Error GoTo ErrHandler
         Case CustomKeys.BindedKey(eKeyType.mKeyAttack)
             If Shift <> 0 Then Exit Sub
             
-            If Not MainTimer.Check(TimersIndex.Arrows, False) Then Exit Sub 'Check if arrows interval has finished.
-            If Not MainTimer.Check(TimersIndex.CastSpell, False) Then 'Check if spells interval has finished.
-                If Not MainTimer.Check(TimersIndex.CastAttack) Then Exit Sub 'Corto intervalo Golpe-Hechizo
-            Else
-                If Not MainTimer.Check(TimersIndex.Attack) Or UserDescansar Or UserMeditar Then Exit Sub
+            If Not esGM(UserCharIndex) Then
+                
+                If Not MainTimer.Check(TimersIndex.Arrows, False) Then Exit Sub 'Check if arrows interval has finished.
+                If Not MainTimer.Check(TimersIndex.CastSpell, False) Then 'Check if spells interval has finished.
+                    If Not MainTimer.Check(TimersIndex.CastAttack) Then Exit Sub 'Corto intervalo Golpe-Hechizo
+                Else
+                    If Not MainTimer.Check(TimersIndex.Attack) Then Exit Sub
+                End If
+                
             End If
+            
+            If UserDescansar Or UserMeditar Then Exit Sub
             
             If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
             If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
@@ -2548,60 +2550,47 @@ End If
                 
                     If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
                     If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
-                    
-                    If Not MainTimer.Check(TimersIndex.Arrows, False) Then 'Check if arrows interval has finished.
-                        frmMain.MousePointer = vbDefault
-                        UsingSkill = 0
-                        With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                            Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
-                        End With
-                        Exit Sub
-                    End If
-                    
+   
                     'Splitted because VB isn't lazy!
-                    If UsingSkill = Proyectiles Then
-                        If Not MainTimer.Check(TimersIndex.Arrows) Then
-                            frmMain.MousePointer = vbDefault
-                            UsingSkill = 0
-                            With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
-                            End With
-                            Exit Sub
-                        End If
-                    End If
-                    
-                    'Splitted because VB isn't lazy!
-                    If UsingSkill = Magia Then
-                        If Not MainTimer.Check(TimersIndex.Attack, False) Then 'Check if attack interval has finished.
-                            If Not MainTimer.Check(TimersIndex.CastAttack) Then 'Corto intervalo de Golpe-Magia
+                    If (Not esGM(UserCharIndex)) Then
+                        If UsingSkill = Proyectiles Then
+                            If Not MainTimer.Check(TimersIndex.Arrows) Then
                                 frmMain.MousePointer = vbDefault
                                 UsingSkill = 0
                                 With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
                                 End With
                                 Exit Sub
                             End If
-                        Else
-                            If Not MainTimer.Check(TimersIndex.CastSpell) Then 'Check if spells interval has finished.
+                       ElseIf UsingSkill = Magia Then
+                            If Not MainTimer.Check(TimersIndex.Attack, False) Then 'Check if attack interval has finished.
+                                If Not MainTimer.Check(TimersIndex.CastAttack) Then 'Corto intervalo de Golpe-Magia
+                                    frmMain.MousePointer = vbDefault
+                                    UsingSkill = 0
+                                    With FontTypes(FontTypeNames.FONTTYPE_TALK)
+                                        Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                    End With
+                                    Exit Sub
+                                End If
+                            Else
+                                If Not MainTimer.Check(TimersIndex.CastSpell) Then 'Check if spells interval has finished.
+                                    frmMain.MousePointer = vbDefault
+                                    UsingSkill = 0
+                                    With FontTypes(FontTypeNames.FONTTYPE_TALK)
+                                        Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rapido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                    End With
+                                    Exit Sub
+                                End If
+                            End If
+                        ElseIf (UsingSkill = Pesca Or UsingSkill = Robar Or UsingSkill = Talar Or UsingSkill = Mineria Or UsingSkill = FundirMetal) Then
+                            If Not MainTimer.Check(TimersIndex.Work) Then
                                 frmMain.MousePointer = vbDefault
                                 UsingSkill = 0
-                                With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rapido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
-                                End With
                                 Exit Sub
                             End If
                         End If
                     End If
-                    
-                    'Splitted because VB isn't lazy!
-                    If (UsingSkill = Pesca Or UsingSkill = Robar Or UsingSkill = Talar Or UsingSkill = Mineria Or UsingSkill = FundirMetal) Then
-                        If Not MainTimer.Check(TimersIndex.Work) Then
-                            frmMain.MousePointer = vbDefault
-                            UsingSkill = 0
-                            Exit Sub
-                        End If
-                    End If
-                    
+                
                     If frmMain.MousePointer <> 2 Then Exit Sub 'Parcheo porque a veces tira el hechizo sin tener el cursor (NicoNZ)
                     
                     frmMain.MousePointer = vbDefault
@@ -2749,7 +2738,7 @@ ErrHandler:
 End Sub
 
 Private Sub Label4_Click()
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
 
 On Error GoTo ErrHandler
   
@@ -2785,7 +2774,7 @@ On Error GoTo ErrHandler
   
     If UserClase = eClass.Warrior Or UserClase = eClass.Thief Or UserClase = eClass.Worker Or UserClase = eClass.Hunter Then Exit Sub
     
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
 
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Centrohechizos.jpg") 'LoadPicture(App.path & "\Graficos\Centrohechizos.jpg")
     
@@ -2827,7 +2816,7 @@ End Sub
   
 Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error GoTo ErrHandler
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
   
   Exit Sub
   
@@ -2993,7 +2982,7 @@ On Error GoTo ErrHandler
     If Index = eeCurrentRolloverTab Then _
         eeCurrentRolloverTab = eConsoleType.Last
         
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
   
   Exit Sub
   

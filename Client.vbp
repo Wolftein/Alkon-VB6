@@ -1,6 +1,4 @@
 Type=Exe
-Reference=*\G{E1211242-8E94-11D1-8808-00C04FC2C602}#1.0#0#C:\Windows\SysWow64\dx7vb.dll#DirectX 7 for Visual Basic Type Library
-Reference=*\G{56A868B0-0AD4-11CE-B03A-0020AF0BA770}#1.0#0#C:\Windows\System32\quartz.dll#ActiveMovie control type library
 Reference=*\G{00020430-0000-0000-C000-000000000046}#2.0#0#C:\Windows\SysWOW64\stdole2.tlb#OLE Automation
 Reference=*\G{2D240C7D-F21E-4BF0-AF9B-3ED14E903AD6}#1.0#0#Aurora.Multimedia.dll#Aurora.Multimedia - Aurora Engine - Multimedia
 Reference=*\G{88D89F7C-BB59-4F13-9850-93CBD874039D}#1.5#0#Aurora.Network.dll#Aurora.Network - Aurora Engine - Network
@@ -127,8 +125,8 @@ Name="ARGENTUM"
 HelpContextID="0"
 CompatibleMode="0"
 MajorVer=1
-MinorVer=4
-RevisionVer=3
+MinorVer=2
+RevisionVer=2
 AutoIncrementVer=0
 ServerSupportFiles=0
 VersionCompanyName="Argentum Online"

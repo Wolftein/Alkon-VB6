@@ -130,8 +130,8 @@ Private Enum ServerPacketID
     ObjectDelete            ' BO
     ObjectUpdate            ' BU
     BlockPosition           ' BQ
-    PlayMIDI                ' TM
-    PlayWave                ' TW
+    PlayMusic               ' TM
+    PlayEffect              ' TW
     PauseToggle             ' BKW
     RainToggle              ' LLU
     CreateFX                ' CFX
@@ -290,7 +290,7 @@ Private Enum ClientPacketID
     UserCommerceOk          'COMUSUOK
     UserCommerceReject      'COMUSUNO
     Drop                    'TI
-    DropXY                    'TIXY
+    DropXY                  'TIXY
     CastSpell               'LH
     LeftClick               'LC
     DoubleClick             'RC
@@ -639,7 +639,7 @@ Public Function HandleLogin() As Boolean
         Call WriteAccountChangePassword
     
     ElseIf EstadoLogin = E_MODO.Dados Then
-        Call Audio.PlayMIDI("7.mid", -1, 1)
+        Call Audio.PlayMusic("7.mp3")
             
         If frmAccount.Visible Then
             frmAccount.Visible = False
@@ -797,11 +797,11 @@ On Error GoTo ErrHandler
         Case ServerPacketID.BlockPosition           ' BQ
             Call HandleBlockPosition
         
-        Case ServerPacketID.PlayMIDI                ' TM
-            Call HandlePlayMIDI
+        Case ServerPacketID.PlayMusic               ' TM
+            Call HandlePlayMusic
         
-        Case ServerPacketID.PlayWave                ' TW
-            Call HandlePlayWave
+        Case ServerPacketID.PlayEffect                ' TW
+            Call HandlePlayEffect
 
         Case ServerPacketID.PauseToggle             ' BKW
             Call HandlePauseToggle
@@ -2034,12 +2034,12 @@ Private Sub HandleChangeMap()
 '
 '***************************************************
 
-    UserMap = Reader.ReadInt16()
+    Dim Reverb As wGL_Audio_Reverb
     
-'TODO: Once on-the-fly editor is implemented check for map version before loading....
-'For now we just drop it
-    Call Reader.ReadInt16
-        
+    UserMap = Reader.ReadInt16()
+    Call Reader.ReadInt16 'TODO: Once on-the-fly editor is implemented check for map version before loading....
+    Reverb = Reader.ReadInt8()
+    
 #If EnableSecurity Then
     Call InitMI
 #End If
@@ -2052,17 +2052,17 @@ Private Sub HandleChangeMap()
             g_Last_OffsetY = charlist(UserCharIndex).MoveOffsetY
         End If
         
+        Call Audio.SetReverb(Reverb)
+        
         ' Is it raining?
         If bRain Then
             ' Is it an underground map? If yes, can't rain there!
             If bLluvia(UserMap) = 0 Then
-                Call Audio.StopWave(RainBufferIndex)
-                RainBufferIndex = 0
+                Call Audio.StopAmbient(RainBufferIndex)
+ 
                 frmMain.IsPlaying = PlayLoop.plNone
                 'Call Mod_Weather.ResetWeather
-             
             Else
-                
                 'Call Mod_Weather.SetWeather(RAIN)
             End If
         End If
@@ -2104,9 +2104,9 @@ Private Sub HandlePosUpdate()
     Call GetCharacterDimension(UserCharIndex, RangeX, RangeY)
         
     Call g_Swarm.Insert(5, UserCharIndex, UserPos.X, UserPos.Y, RangeX, RangeY)
-    
-    Call Audio.MoveListener(UserPos.X, UserPos.Y)
 
+    Call Audio.UpdateSource(charlist(UserCharIndex).SoundSource, UserPos.X, UserPos.Y)
+    
     'Are we under a roof?
     bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
             MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
@@ -2425,8 +2425,7 @@ Private Sub HandleUserCharIndexInServer()
             MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
             MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
 
-     frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
-
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
 End Sub
 
 ''
@@ -2757,15 +2756,22 @@ Private Sub HandleObjectCreate()
                 Call g_Swarm.Insert(4, -1, X, Y, .TileWidth, .TileHeight)
             End With
         End If
-        
-        ' Should we block the tile?
-        If OBJType = eObjType.otPuertas Then
-            MapData(X, Y).Blocked = ObjMetadata
-            MapData(X - 1, Y).Blocked = ObjMetadata
-        End If
-      
-    End With
 
+        Select Case OBJType
+            Case eObjType.otPuertas
+                ' Should we block the tile?
+                MapData(X, Y).Blocked = ObjMetadata
+                MapData(X - 1, Y).Blocked = ObjMetadata
+            
+                .OBJInfo.SoundSource = Audio.CreateSource(X, Y)
+            Case eObjType.otFogata
+                .OBJInfo.SoundSource = Audio.CreateSource(X, Y)
+                   
+                Call Audio.PlayEffect("fuego.wav", .OBJInfo.SoundSource, True)
+        End Select
+        
+    End With
+    
 End Sub
 
 ''
@@ -2784,13 +2790,13 @@ Private Sub HandleObjectDelete()
     X = Reader.ReadInt8()
     Y = Reader.ReadInt8()
 
-        
+    Call Audio.DeleteSource(MapData(X, Y).OBJInfo.SoundSource, True)
+    
     With GrhData(MapData(X, Y).ObjGrh.grhIndex)
         Call g_Swarm.Remove(4, -1, X, Y, .TileWidth, .TileHeight)
     End With
 
     MapData(X, Y).ObjGrh.grhIndex = 0
-
 End Sub
 
 ''
@@ -2802,7 +2808,7 @@ Private Sub HandleObjectUpdate()
     Dim grhIndex As Integer
     Dim OBJType As Long
     Dim ObjMetadata As Long
-
+    
     X = Reader.ReadInt8()
     Y = Reader.ReadInt8()
     grhIndex = Reader.ReadInt()
@@ -2815,12 +2821,21 @@ Private Sub HandleObjectUpdate()
 
         Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
 
-        ' Should we block the tile?
-        If OBJType = eObjType.otPuertas Then
-            MapData(X, Y).Blocked = ObjMetadata
-            MapData(X - 1, Y).Blocked = ObjMetadata
-        End If
+        Select Case OBJType
+            Case eObjType.otPuertas
+                ' Should we block the tile?
+                MapData(X, Y).Blocked = ObjMetadata
+                MapData(X - 1, Y).Blocked = ObjMetadata
+                
+            Case eObjType.otFogata
+                If (.OBJInfo.SoundSource = 0) Then
+                    .OBJInfo.SoundSource = Audio.CreateSource(X, Y)
+                End If
+                Call Audio.PlayEffect("fuego.wav", .OBJInfo.SoundSource, True)
+        End Select
+        
     End With
+    
 End Sub
 
 ''
@@ -2848,51 +2863,27 @@ Private Sub HandleBlockPosition()
 End Sub
 
 ''
-' Handles the PlayMIDI message.
+' Handles the PlayMusic message.
 
-Private Sub HandlePlayMIDI()
+Private Sub HandlePlayMusic()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '14/07/2016: Anagrama - Ahora recibe una lista de musica para el mapa.
 '***************************************************
 
-    Dim currentMidi As Integer
-    Dim Loops As Integer
-    Dim NumMusic As Byte
-    Dim I As Byte
-
-    NumMusic = Reader.ReadInt8
+    Dim Playlist() As Long
+    Call Reader.ReadSafeArrayInt32(Playlist)
     
-    If NumMusic > 0 Then
-    ReDim MusicFile(1 To NumMusic) As Integer
-        For I = 1 To NumMusic
-            MusicFile(I) = Reader.ReadInt16()
-        Next I
-            
-        currentMidi = MusicFile(RandomNumber(1, UBound(MusicFile)))
-        
-    End If
-    Loops = Reader.ReadInt16()
-    
-    If currentMidi Then
-        'If currentMidi > MP3_INITIAL_INDEX Then
-        
-        If FileExist(App.path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
-            Call Audio.MusicMP3Play(App.path & "\MP3\" & currentMidi & ".mp3")
-        Else
-            Call Audio.PlayMIDI(CStr(currentMidi) & ".mid", Loops)
-        End If
-            'Call Audio.PlayMIDI(CStr(currentMidi) & ".mid", Loops)
-        'End If
-    End If
+    Call Audio.SetPlaylist(Playlist)
+    Call Audio.PlayMusicRandomly(True)
 
 End Sub
 
 ''
-' Handles the PlayWave message.
+' Handles the PlayEffect message.
 
-Private Sub HandlePlayWave()
+Private Sub HandlePlayEffect()
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 08/14/07
@@ -2903,12 +2894,18 @@ Private Sub HandlePlayWave()
     Dim wave As Integer
     Dim srcX As Byte
     Dim srcY As Byte
+    Dim Entity As Long
     
     wave = Reader.ReadInt16()
     srcX = Reader.ReadInt8()
     srcY = Reader.ReadInt8()
-        
-    Call Audio.PlayWave(CStr(wave) & ".wav", srcX, srcY)
+    Entity = Reader.ReadInt
+
+    If (Entity > 0) Then
+        Call Audio.PlayEffect(wave & ".wav", charlist(Entity).SoundSource)
+    Else
+        Call Audio.PlayEffectAt(CStr(wave) & ".wav", srcX, srcY)
+    End If
 
 End Sub
 
@@ -2944,13 +2941,14 @@ Private Sub HandleRainToggle()
     If bRain Then
         If bLluvia(UserMap) Then
             'Stop playing the rain sound
-            Call Audio.StopWave(RainBufferIndex)
-            RainBufferIndex = 0
+            Call Audio.StopAmbient(RainBufferIndex)
+
             If bTecho Then
-                Call Audio.PlayWave("lluviainend.wav", 0, 0, LoopStyle.Disabled)
+                Call Audio.PlayAmbient("lluviainend.wav")
             Else
-                Call Audio.PlayWave("lluviaoutend.wav", 0, 0, LoopStyle.Disabled)
+                Call Audio.PlayAmbient("lluviaoutend.wav")
             End If
+            
             frmMain.IsPlaying = PlayLoop.plNone
         End If
     End If

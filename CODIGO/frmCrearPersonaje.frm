@@ -1299,7 +1299,7 @@ End Sub
 Private Sub CerrarVentana()
 On Error GoTo ErrHandler
   
-    Call Audio.PlayMIDI("2.mid", -1, 1)
+    Call Audio.PlayMusic("2.mp3")
     bShowTutorial = False
 
     Unload Me

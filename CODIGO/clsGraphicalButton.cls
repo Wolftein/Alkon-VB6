@@ -106,7 +106,7 @@ On Error GoTo ErrHandler
     If Disabled Then Exit Sub
     If Not SoundClick Then Exit Sub
     
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
   
   Exit Sub
   

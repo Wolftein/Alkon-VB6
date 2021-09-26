@@ -152,7 +152,7 @@ Public punishmentType As Byte
 
 
 Private Sub btnAccept_Click()
-    Call Audio.PlayWave("click.wav")
+    Call Audio.PlayInterface("click.wav")
 On Error GoTo ErrHandler
   
     
@@ -176,11 +176,11 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub btnAccept_Click de frmPunishmentAdm.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub btnAccept_Click de frmPunishmentAdm.frm")
 End Sub
 
 Private Sub btnCancel_Click()
-    Call Audio.PlayWave("click.wav")
+    Call Audio.PlayInterface("click.wav")
 On Error GoTo ErrHandler
   
     cboPunishmentList.Clear
@@ -189,7 +189,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub btnCancel_Click de frmPunishmentAdm.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub btnCancel_Click de frmPunishmentAdm.frm")
 End Sub
 
 Private Sub Form_Load()
@@ -214,5 +214,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmPunishmentAdm.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmPunishmentAdm.frm")
 End Sub

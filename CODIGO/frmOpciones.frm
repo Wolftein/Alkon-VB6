@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.2#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -267,7 +267,7 @@ End Sub
 Private Sub imgChkGuildMessageConsola_Click()
 On Error GoTo ErrHandler
   
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
   
     DialogosClanes.Activo = False
     GameConfig.Guilds.bShowDialogsInConsole = True
@@ -284,7 +284,7 @@ End Sub
 Private Sub imgChkGuildMessagePantalla_Click()
 On Error GoTo ErrHandler
   
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
   
     DialogosClanes.Activo = True
     GameConfig.Guilds.bShowDialogsInConsole = False
@@ -302,7 +302,7 @@ Private Sub imgChkShowPerformanceData_Click()
 
     On Error GoTo ErrHandler
   
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     ShowPerformanceData = Not ShowPerformanceData
     
@@ -336,31 +336,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtCantMensajes_Change de frmOpciones.frm")
 End Sub
 
-Private Sub imgChkEfectosSonido_Click()
-
-On Error GoTo ErrHandler
-  
-    If loading Then Exit Sub
-    
-    Call Audio.PlayWave(SND_CLICK)
-    
-    GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
-        
-    ' Set the new value
-    Audio.SoundEffectsActivated = GameConfig.Sounds.bSoundEffectsEnabled
-    
-    Call Draw_Check_SoundEffect
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkEfectosSonido_Click de frmOpciones.frm")
-End Sub
-
 Private Sub imgChkMostrarNews_Click()
 On Error GoTo ErrHandler
   
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     imgChkMostrarNews.Picture = picCheckBox
     Set imgChkNoMostrarNews.Picture = Nothing
@@ -377,7 +356,7 @@ On Error GoTo ErrHandler
   
     If loading Then Exit Sub
     
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     'bMusicActivated = Not bMusicActivated
     
@@ -398,7 +377,7 @@ End Sub
 Private Sub imgChkNoMostrarNews_Click()
 On Error GoTo ErrHandler
   
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     imgChkNoMostrarNews.Picture = picCheckBox
     Set imgChkMostrarNews.Picture = Nothing
@@ -416,11 +395,11 @@ On Error GoTo ErrHandler
   
     If loading Then Exit Sub
     
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     GameConfig.Sounds.bSoundsEnabled = Not GameConfig.Sounds.bSoundsEnabled
     
-    Audio.SoundActivated = GameConfig.Sounds.bSoundsEnabled
+    Audio.EffectActivated = GameConfig.Sounds.bSoundsEnabled
     Slider1(1).Enabled = GameConfig.Sounds.bSoundsEnabled
     
     If Not GameConfig.Sounds.bSoundsEnabled Then
@@ -440,7 +419,7 @@ End Sub
 
 Private Sub imgConfigTeclas_Click()
     If Not loading Then _
-        Call Audio.PlayWave(SND_CLICK)
+        Call Audio.PlayInterface(SND_CLICK)
     Call frmCustomKeys.Show(, Me)
 End Sub
 
@@ -448,7 +427,7 @@ Private Sub imgManual_Click()
 On Error GoTo ErrHandler
   
     If Not loading Then _
-        Call Audio.PlayWave(SND_CLICK)
+        Call Audio.PlayInterface(SND_CLICK)
     Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
@@ -458,7 +437,7 @@ ErrHandler:
 End Sub
 
 Private Sub imgMapa_Click()
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     Call frmMapa.Show
 End Sub
 
@@ -493,7 +472,7 @@ Private Sub imgSoporte_Click()
 On Error GoTo ErrHandler
   
     If Not loading Then _
-        Call Audio.PlayWave(SND_CLICK)
+        Call Audio.PlayInterface(SND_CLICK)
     
     Call ShellExecute(0, "Open", "https://soporte.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
   
@@ -640,7 +619,7 @@ On Error GoTo ErrHandler
     End If
     
     ' Load Sound Effects config
-    bSoundEffectsActivated = Audio.SoundEffectsActivated
+    bSoundEffectsActivated = Audio.EffectActivated
     
     txtCantMensajes.text = CStr(DialogosClanes.CantidadDialogos)
         
@@ -671,7 +650,7 @@ On Error GoTo ErrHandler
             Audio.MusicVolume = GameConfig.Sounds.MusicVolume
         Case 1
             GameConfig.Sounds.SoundsVolume = Slider1(1).value
-            Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
+            Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
 
     End Select
   
@@ -690,7 +669,7 @@ On Error GoTo ErrHandler
             Audio.MusicVolume = GameConfig.Sounds.MusicVolume
         Case 1
             GameConfig.Sounds.SoundsVolume = Slider1(1).value
-            Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
+            Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
     End Select
   
   Exit Sub

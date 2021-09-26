@@ -651,10 +651,7 @@ On Error GoTo ErrHandler
     End If
     
     If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
-    
-    ' Update 3D sounds!
-    Call Audio.MoveListener(UserPos.X, UserPos.Y)
-  
+
   Exit Sub
   
 ErrHandler:
@@ -844,7 +841,12 @@ On Error GoTo ErrHandler
                 End If
                 
                 'Erase OBJs
-                .ObjGrh.grhIndex = 0
+                If (.ObjGrh.grhIndex > 0) Then
+                    Call Audio.DeleteSource(.OBJInfo.SoundSource, True)
+                    
+                    .ObjGrh.grhIndex = 0
+                End If
+                
             End With
         Next X
     Next Y
@@ -1196,6 +1198,9 @@ Public Sub StartGame()
         Call modNetwork.Flush
         Call modNetwork.Poll
 
+        ' Update audio thread
+        Call Audio.SetListener(UserPos.X, UserPos.Y)
+        Call Audio.Update(GetTickCount())
     Loop
     
     Call CloseClient
@@ -1261,7 +1266,6 @@ On Error GoTo ErrHandler
 
     Set MD5 = New clsMD5
 
-    Set DirectX = New DirectX7
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
     
     Call modNetwork.Initialise
@@ -1297,16 +1301,19 @@ On Error GoTo ErrHandler
     '#############
     ' DIRECT SOUND
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, False, "Sonido")
+
+    'Inicializamos el sonido
+    Call Audio.Initialize(App.path & "\" & MSC_PATH & "\", App.path & "\" & SND_PATH & "\")
+    
     'Enable / Disable audio
     Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
-    Audio.SoundActivated = GameConfig.Sounds.bSoundsEnabled
-    Audio.SoundEffectsActivated = GameConfig.Sounds.bSoundEffectsEnabled
+    Audio.EffectActivated = GameConfig.Sounds.bSoundsEnabled
+    Audio.InterfaceActivated = GameConfig.Sounds.bInterfaceEnabled
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
-    Audio.SoundVolume = GameConfig.Sounds.SoundsVolume
-        'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & SND_PATH & "\", App.path & "\" & MSC_PATH & "\")
+    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
     
-    Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
+    Call Audio.PlayMusic(MP3_Inicio & ".mp3")
     
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
     
@@ -1962,7 +1969,10 @@ On Error GoTo ErrHandler
     Call frmMain.ShowInventory
     
     'Stop audio
-    Call Audio.StopWave
+    If (CloseAll) Then
+        Call Audio.Halt
+    End If
+    
     frmMain.IsPlaying = PlayLoop.plNone
     
     Call ResetGuildInfo
@@ -2054,7 +2064,7 @@ On Error GoTo ErrHandler
 #End If
 
     ' Connection screen midi
-    Call Audio.PlayMIDI("2.mid", -1, 1)
+    Call Audio.PlayMusic("2.mp3")
 
   Exit Sub
   
@@ -2224,40 +2234,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomString de General.bas")
 End Function
-
-Public Sub RequestNewAudio(ByVal hwnd As Long, ByVal uMsg As Long, ByVal idEvent As Long, ByVal dwTime As Long)
-'***************************************************
-'Author: Anagrama
-'Last Modification: 14/07/2016
-'Handle del timer encargado de solicitar un nuevo audio al terminar de reproducirse la musica actual.
-'***************************************************
-On Error GoTo Err:
-    Dim NewFile As Integer
-    
-    If Audio Is Nothing Then
-        Call KillTimer(0, idEvent)
-        Exit Sub
-    End If
-    
-    Audio.TimerId = KillTimer(0, Audio.TimerId)
-    If Audio.TimerId = 0 Then
-       Debug.Print "couldn't kill the timer"
-       Exit Sub
-    End If
-    
-    NewFile = MusicFile(RandomNumber(1, UBound(MusicFile)))
-    
-    If FileExist(App.path & "\MP3\" & NewFile & ".mp3", vbNormal) Then
-        Call Audio.MusicMP3Play(App.path & "\MP3\" & NewFile & ".mp3")
-    Else
-        Call Audio.PlayMIDI(CStr(NewFile) & ".mid")
-    End If
-    
-    Exit Sub
-    
-Err:
-    Debug.Print (Err.Description)
-End Sub
 
 Public Sub LogError(ByVal ErrStr As String)
 On Error GoTo ErrHandler

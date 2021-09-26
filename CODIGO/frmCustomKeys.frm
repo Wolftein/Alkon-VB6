@@ -996,7 +996,7 @@ On Error GoTo ErrHandler
   
     SelectedConfig = CustomKeys.CurrentConfig
     imgTic.Picture = cBotonTac
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
   
   Exit Sub
   
@@ -1136,7 +1136,7 @@ On Error GoTo ErrHandler
         imgTic.Picture = cBotonTic
     End If
 
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
 
   
   Exit Sub

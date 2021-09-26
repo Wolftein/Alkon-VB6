@@ -40,7 +40,6 @@ Public Audio As clsAudio
 Public Inventario As clsGraphicalInventory
 Public InvBanco(1) As clsGraphicalInventory
 Public AccBank(1) As clsGraphicalInventory
-Public MusicFile() As Integer
 
 'Inventarios de comercio con usuario
 Public InvComUsu As clsGraphicalInventory  ' Inventario del usuario visible en el comercio

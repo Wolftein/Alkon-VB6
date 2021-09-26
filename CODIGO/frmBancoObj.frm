@@ -63,29 +63,22 @@ Begin VB.Form frmBancoObj
       Width           =   615
    End
    Begin ArgentumOCX.MyPicture PicBancoInv 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      ForeColor       =   &H80000008&
       Height          =   3840
       Left            =   540
-      ScaleHeight     =   3810
-      ScaleWidth      =   2430
       TabIndex        =   4
       Top             =   2400
       Width           =   2460
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture PicInv 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      ForeColor       =   &H80000008&
       Height          =   3840
       Left            =   4020
-      ScaleHeight     =   16.816
-      ScaleMode       =   0  'User
-      ScaleWidth      =   836.129
       TabIndex        =   3
       Top             =   2400
       Width           =   2460
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin VB.Label lblUserGld 
       AutoSize        =   -1  'True
@@ -490,7 +483,7 @@ Private Sub imgFlecha_Click(Index As Integer)
     
 On Error GoTo ErrHandler
   
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     If InvBanco(Index).SelectedItem = 0 Then Exit Sub
     

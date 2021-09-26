@@ -454,7 +454,7 @@ Private Sub imgFlecha_Click(Index As Integer)
     
 On Error GoTo ErrHandler
   
-    Call Audio.PlayWave(SND_CLICK)
+    Call Audio.PlayInterface(SND_CLICK)
     
     If AccBank(Index).SelectedItem = 0 Then Exit Sub
     
