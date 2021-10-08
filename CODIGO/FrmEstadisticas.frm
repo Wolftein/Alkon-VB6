@@ -9,6 +9,7 @@ Begin VB.Form frmEstadisticas
    ClientWidth     =   6975
    ClipControls    =   0   'False
    Icon            =   "FrmEstadisticas.frx":0000
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False

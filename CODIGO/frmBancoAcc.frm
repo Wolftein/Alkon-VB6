@@ -7,6 +7,7 @@ Begin VB.Form frmBancoAcc
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   6915
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False

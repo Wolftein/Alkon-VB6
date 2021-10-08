@@ -9,6 +9,7 @@ Begin VB.Form frmComerciar
    ClientWidth     =   6930
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -463,8 +464,7 @@ ErrHandler:
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
-    Call WriteCommerceEnd
-
+    If KeyCode = vbKeyEscape Then WriteCommerceEnd
 End Sub
 
 Private Sub imgCross_Click()

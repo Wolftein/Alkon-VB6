@@ -9,6 +9,7 @@ Begin VB.Form frmComerciarUsu
    ClientWidth     =   9975
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -901,3 +902,19 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HabilitarAceptarRechazar de frmComerciarUsu.frm")
 End Sub
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+    Call WriteUserCommerceEnd
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmComerciarUsu.frm")
+End Sub
+

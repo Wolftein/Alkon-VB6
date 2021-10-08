@@ -16,6 +16,7 @@ Begin VB.Form frmQuestInfo
       Italic          =   0   'False
       Strikethrough   =   0   'False
    EndProperty
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -392,7 +393,7 @@ On Error GoTo ErrHandler
     End If
     
     cmdAceptar.Enabled = True
-    Call LoadQuestInfo(mid$(CStr(trvMisiones.SelectedItem.key), 2))
+    Call LoadQuestInfo(mid$(CStr(trvMisiones.SelectedItem.Key), 2))
   
   Exit Sub
   

@@ -7,6 +7,7 @@ Begin VB.Form frmDialogos
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   5895
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   3585
    ScaleWidth      =   5895
@@ -162,6 +163,10 @@ Private indice As Byte
 Private r_selected As Byte
 Private g_selected As Byte
 Private b_selected As Byte
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
 
 '***************************************************
 'Author: Juan Dalmasso (CHOTS)
@@ -434,4 +439,22 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GrabarColores de frmDialogos.frm")
+End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmOpciones.Visible Then
+        frmOpciones.SetFocus
+    Else
+        If frmMain.Visible Then
+            frmMain.SetFocus
+        End If
+    End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmDialogos.frm")
 End Sub

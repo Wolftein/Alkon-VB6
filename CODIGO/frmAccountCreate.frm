@@ -150,6 +150,10 @@ Private cCreateAccountButton As clsGraphicalButton
 Private cCloseButton As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
 Private Sub imgClose_Click()
     Call frmMain.Disconnect
 On Error GoTo ErrHandler
@@ -224,3 +228,16 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCreateAccount_Click de frmAccountCreate.frm")
 End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    frmConnect.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmAccountCreate.frm")
+End Sub
+

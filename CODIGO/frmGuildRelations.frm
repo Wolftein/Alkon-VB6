@@ -6,6 +6,7 @@ Begin VB.Form frmGuildRelations
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   4560
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   3015
    ScaleWidth      =   4560
@@ -25,3 +26,20 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmGuildMain.Visible Then
+        Unload frmGuildMain
+    End If
+    If frmMain.Visible Then frmMain.SetFocus
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildRelations.frm")
+End Sub

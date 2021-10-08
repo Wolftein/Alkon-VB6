@@ -6,6 +6,7 @@ Begin VB.Form frmDuelo4v4
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   4830
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   7185
    ScaleWidth      =   4830
@@ -228,6 +229,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Drop_Click de frmDuelo4v4.frm")
 End Sub
 
+Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
 Private Sub Oro_Change()
 On Error GoTo ErrHandler
     If Val(Oro.text) < 0 Then
@@ -337,7 +342,23 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgRetar_Click de frmDuelo4v4.frm")
 End Sub
-
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmDuelos.Visible Then
+        frmDuelos.SetFocus
+    Else
+        If frmMain.Visible Then
+            frmMain.SetFocus
+        End If
+    End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmDuelo4v4.frm")
+End Sub
 
 
 

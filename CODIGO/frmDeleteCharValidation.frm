@@ -5,6 +5,7 @@ Begin VB.Form frmDeleteCharValidation
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   6840
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   124
    ScaleMode       =   3  'Pixel

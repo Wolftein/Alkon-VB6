@@ -9,6 +9,7 @@ Begin VB.Form frmMascotas
    ClientTop       =   0
    ClientWidth     =   5760
    ClipControls    =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False

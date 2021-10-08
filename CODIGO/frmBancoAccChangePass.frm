@@ -6,6 +6,7 @@ Begin VB.Form frmBancoAccChangePass
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   3585
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -74,6 +75,10 @@ Private cBotonCerrar As clsGraphicalButton
 Private cBotonCambiar As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
 
 Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
@@ -164,4 +169,24 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCerrar_Click de frmBancoAccChangePass.frm")
+End Sub
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmBancoAcc.Visible Then
+        frmBancoAcc.SetFocus
+    Else
+        If frmBancoAccPass.Visible Then
+            frmBancoAccPass.SetFocus
+        Else
+            If frmMain.Visible Then
+                frmMain.SetFocus
+            End If
+        End If
+    End If
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmBancoAccChangePass.frm")
 End Sub

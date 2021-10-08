@@ -6,6 +6,7 @@ Begin VB.Form frmTutorial
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   8745
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   509
    ScaleMode       =   3  'Pixel

@@ -6,6 +6,7 @@ Begin VB.Form frmPunishmentAdm
    ClientLeft      =   45
    ClientTop       =   375
    ClientWidth     =   6465
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -192,6 +193,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub btnCancel_Click de frmPunishmentAdm.frm")
 End Sub
 
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
 Private Sub Form_Load()
     Dim i As Integer
 On Error GoTo ErrHandler
@@ -216,3 +221,15 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmPunishmentAdm.frm")
 End Sub
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmPunishmentAdm.frm")
+End Sub
+

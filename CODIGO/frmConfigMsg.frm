@@ -8,6 +8,7 @@ Begin VB.Form frmConfigMsg
    ClientWidth     =   3720
    ControlBox      =   0   'False
    FillStyle       =   0  'Solid
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -89,7 +90,13 @@ On Error GoTo ErrHandler
   
     LoadCustomConsole
     Unload Me
-    If frmMain.Visible Then frmMain.SetFocus
+    If frmOpciones.Visible Then
+        frmOpciones.SetFocus
+    Else
+        If frmMain.Visible Then
+            frmMain.SetFocus
+        End If
+    End If
   
   Exit Sub
   

@@ -6,6 +6,7 @@ Begin VB.Form frmGuildQuests
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   7200
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   4605
    ScaleWidth      =   7200
@@ -184,3 +185,22 @@ Private Sub DoScroll()
     Top = (PboQuests.Height - PboContainer.Height) * VScroll.value / 100
     PboQuests.Top = -Top
 End Sub
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmGuildMain.Visible Then
+        Unload frmGuildMain
+    End If
+    If frmMain.Visible Then frmMain.SetFocus
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildQuests.frm")
+End Sub
+
+

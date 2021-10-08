@@ -7,6 +7,7 @@ Begin VB.Form frmDuelo1v1
    ClientWidth     =   4830
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -106,6 +107,10 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Drop_Click de frmDuelo1v1.frm")
 End Sub
 
+Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
 Private Sub Form_Load()
 Set clsFormulario = New clsFormMovementManager
 On Error GoTo ErrHandler
@@ -189,3 +194,22 @@ ErrHandler:
     'If we got here the user may have pasted (Shift + Insert) a REALLY large number, causing an overflow, so we set amount back to 1
     Oro.text = "1"
 End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmDuelos.Visible Then
+        frmDuelos.SetFocus
+    Else
+        If frmMain.Visible Then
+            frmMain.SetFocus
+        End If
+    End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmDuelo1v1.frm")
+End Sub
+

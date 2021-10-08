@@ -241,7 +241,10 @@ ErrHandler:
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
-    If KeyCode = vbKeyEscape Then Unload Me
+    If KeyCode = vbKeyEscape Then
+        Unload Me
+        If frmMain.Visible Then frmMain.SetFocus
+    End If
 End Sub
 
 Private Sub picMapa_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

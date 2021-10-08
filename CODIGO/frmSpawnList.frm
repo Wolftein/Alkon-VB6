@@ -8,6 +8,7 @@ Begin VB.Form frmSpawnList
    ClientWidth     =   3300
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False

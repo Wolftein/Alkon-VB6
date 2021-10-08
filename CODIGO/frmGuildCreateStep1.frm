@@ -7,6 +7,7 @@ Begin VB.Form frmGuildCreateStep1
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   6000
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   5250
    ScaleWidth      =   6000
@@ -99,6 +100,10 @@ Private cButtonNext As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
 Private Sub Form_Load()
 
     Set clsFormulario = New clsFormMovementManager
@@ -179,3 +184,14 @@ Private Sub LoadControlData()
     
 End Sub
 
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildCreateStep1.frm")
+End Sub

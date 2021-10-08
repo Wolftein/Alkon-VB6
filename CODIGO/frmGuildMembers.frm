@@ -7,6 +7,7 @@ Begin VB.Form frmGuildMembers
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   7815
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   5970
    ScaleMode       =   0  'User
@@ -226,4 +227,21 @@ End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
+End Sub
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmGuildMain.Visible Then
+        Unload frmGuildMain
+    End If
+    If frmMain.Visible Then frmMain.SetFocus
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildMembers.frm")
 End Sub

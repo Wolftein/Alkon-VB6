@@ -8,6 +8,7 @@ Begin VB.Form frmMensaje
    ClientWidth     =   3990
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   212
    ScaleMode       =   3  'Pixel

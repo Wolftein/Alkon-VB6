@@ -8,6 +8,7 @@ Begin VB.Form frmAccountChangePassword
    ClientTop       =   -15
    ClientWidth     =   4755
    Icon            =   "frmAccountChangePassword.frx":0000
+   KeyPreview      =   -1  'True
    MaxButton       =   0   'False
    MinButton       =   0   'False
    Palette         =   "frmAccountChangePassword.frx":030A
@@ -83,6 +84,10 @@ Option Explicit
 Private cBotonSalir As clsGraphicalButton
 Private cBotonAceptar As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
 
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCambiarContrasenia.jpg")
@@ -164,7 +169,8 @@ Private Sub CerrarVentana()
 On Error GoTo ErrHandler
   
     Unload Me
-    If frmMain.Visible Then frmMain.SetFocus
+    
+    If frmAccount.Visible Then frmAccount.SetFocus
   
   Exit Sub
   

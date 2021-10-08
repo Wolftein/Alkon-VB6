@@ -7,6 +7,7 @@ Begin VB.Form frmGuildRolesList
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   8385
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   1044.014
    ScaleMode       =   0  'User
@@ -223,4 +224,22 @@ Public Sub AddRoleButtonEnable()
     cButtonNewRole.EnableButton (AddRolePermission)
     
     Exit Sub
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmGuildMain.Visible Then
+        Unload frmGuildMain
+    End If
+    If frmMain.Visible Then frmMain.SetFocus
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildRoleList.frm")
 End Sub

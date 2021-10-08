@@ -5,6 +5,7 @@ Begin VB.Form frmParty
    ClientLeft      =   0
    ClientTop       =   -75
    ClientWidth     =   5640
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   428
    ScaleMode       =   3  'Pixel

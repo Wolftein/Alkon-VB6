@@ -7,6 +7,7 @@ Begin VB.Form frmCambiaMotd
    ClientTop       =   -105
    ClientWidth     =   5175
    ClipControls    =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -164,6 +165,10 @@ Private picCursiva As Picture
 
 Private yNegrita As Byte
 Private yCursiva As Byte
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).

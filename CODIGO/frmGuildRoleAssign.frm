@@ -6,6 +6,7 @@ Begin VB.Form frmGuildRoleAssign
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   6735
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   3720
    ScaleWidth      =   6735
@@ -109,4 +110,22 @@ Private Sub ImgSave_Click()
         Call WriteGuildRole_Assign(eRoleAction.Assign, NewRoleId, TargetUserId)
         Call frmGuildMain.LoadForm(frmGuildMembers, "Miembros de clan")
     End If
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmGuildMain.Visible Then
+        Unload frmGuildMain
+    End If
+    If frmMain.Visible Then frmMain.SetFocus
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildRoleAssign.frm")
 End Sub

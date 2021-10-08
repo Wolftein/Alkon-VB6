@@ -9,6 +9,7 @@ Begin VB.Form frmMasteries
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   7500
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   5250
    ScaleWidth      =   7500
@@ -416,7 +417,7 @@ Public Sub DestroyDevices(ByVal DevicesQty As Integer)
     Next I
 
 End Sub
-
-
-
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
 

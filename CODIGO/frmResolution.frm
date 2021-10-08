@@ -10,6 +10,7 @@ Begin VB.Form frmResolution
    ClipControls    =   0   'False
    ControlBox      =   0   'False
    Icon            =   "frmResolution.frx":0000
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -49,6 +50,10 @@ Private cBotonCheck As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 Public checked As Boolean
 Public imgTemp As Picture
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CloseWindow
+End Sub
 
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaResolucion.jpg")
@@ -139,4 +144,16 @@ End Sub
 
 Private Sub imgYes_Click()
     Call SetOption(True)
+End Sub
+
+Private Sub CloseWindow()
+On Error GoTo ErrHandler
+  
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmResolution.frm")
 End Sub

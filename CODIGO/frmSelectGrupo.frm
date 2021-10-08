@@ -6,6 +6,7 @@ Begin VB.Form frmSelectGrupo
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   2070
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    ScaleHeight     =   2115
    ScaleWidth      =   2070

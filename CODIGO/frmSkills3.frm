@@ -17,6 +17,7 @@ Begin VB.Form frmSkills3
       Italic          =   0   'False
       Strikethrough   =   0   'False
    EndProperty
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -1104,7 +1105,7 @@ Private Sub imgApunialar_MouseMove(Button As Integer, Shift As Integer, X As Sin
     Call ShowHelp(eSkill.Apuñalar)
 End Sub
 
-Private Sub imgCancelar_Click()
+Private Sub ImgCancelar_Click()
     CerrarVentana
 End Sub
 
