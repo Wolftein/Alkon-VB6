@@ -15438,22 +15438,17 @@ End Function
 ''
 ' Prepares the "PlayMusic" message and returns it.
 '
-' @param    midi The midi to be played.
-' @param    loops Number of repets for the midi.
+' @param    Map The map where the Music information will be extracted from
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Function PrepareMessagePlayMusic(ByVal Map As Integer) As String
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Prepares the "GuildChat" message and returns it
-'14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
-'***************************************************
 On Error GoTo ErrHandler
-
-        Call Writer.WriteInt8(ServerPacketID.PlayMusic)
-        Call Writer.WriteSafeArrayInt32(MapInfo(Map).Music)
+    
+    If MapInfo(Map).NumMusic = 0 Then Exit Function
+        
+    Call Writer.WriteInt8(ServerPacketID.PlayMusic)
+    Call Writer.WriteSafeArrayInt32(MapInfo(Map).Music)
 
   Exit Function
   
