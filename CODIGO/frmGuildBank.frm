@@ -93,13 +93,13 @@ Begin VB.Form frmGuildBank
    End
    Begin ArgentumOCX.MyPicture picGBankInv 
       CausesValidation=   0   'False
-      Height          =   1980
+      Height          =   2475
       Left            =   1100
       TabIndex        =   2
       Top             =   1315
       Width           =   2450
       _ExtentX        =   4313
-      _ExtentY        =   3493
+      _ExtentY        =   4366
    End
    Begin VB.Label LblBankGold 
       Alignment       =   2  'Center
@@ -160,9 +160,9 @@ Begin VB.Form frmGuildBank
       Width           =   1230
    End
    Begin VB.Image ImgTake 
-      Height          =   590
+      Height          =   585
       Left            =   1680
-      Top             =   3500
+      Top             =   3960
       Width           =   1230
    End
 End
@@ -333,21 +333,12 @@ On Error GoTo ErrHandler
         Set GBankInv = New clsGraphicalInventory
         
         Call GMemberInv.Initialize(frmGuildBank.picGMemberInv, MAX_INVENTORY_SLOTS, , , , 10, , , , , True)
-        Call GBankInv.Initialize(frmGuildBank.picGBankInv, MAX_INVENTORY_SLOTS, , , , 10, , , , , True)
-    
+        Call GBankInv.Initialize(frmGuildBank.picGBankInv, UserGuild.MaxSlotBank, , , , 10, , , , , True)
+    '
         Set GMemberInv.dropInventory = GBankInv
         Set GBankInv.dropInventory = GMemberInv
         
-        For I = 1 To MAX_INVENTORY_SLOTS
-            If Inventario.ObjIndex(I) <> 0 Then
-                With Inventario
-                    Call GMemberInv.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .grhIndex(I), _
-                        .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                        .Valor(I), .ItemName(I), 0, .CanUse(I))
-                End With
-            End If
-        Next I
+        Call FillMemberInv
         
         Call FillGuildBankInv
     End If
@@ -398,6 +389,29 @@ Public Sub FillGuildBankInv()
     Next I
     
     Exit Sub
+End Sub
+
+Public Sub FillMemberInv()
+
+        For I = 1 To MAX_INVENTORY_SLOTS
+            If Inventario.ObjIndex(I) <> 0 Then
+                With Inventario
+                    Call GMemberInv.SetItem(I, .ObjIndex(I), _
+                        .Amount(I), .Equipped(I), .GrhIndex(I), _
+                        .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
+                        .Valor(I), .ItemName(I), 0, .CanUse(I))
+                End With
+            End If
+        Next I
+
+    Exit Sub
+End Sub
+
+Public Sub Reload()
+    Set GMemberInv = Nothing
+    Set GBankInv = Nothing
+    Call Form_Load
+
 End Sub
 Private Sub CloseWindow()
 On Error GoTo ErrHandler

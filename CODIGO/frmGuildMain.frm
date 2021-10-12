@@ -27,6 +27,13 @@ Begin VB.Form frmGuildMain
       Top             =   1641
       Width           =   7920
    End
+   Begin VB.Image ImgBlockBank 
+      Height          =   840
+      Left            =   480
+      ToolTipText     =   "Debe Comprar el upgrade"
+      Top             =   3480
+      Width           =   990
+   End
    Begin VB.Image ImgClose 
       Height          =   525
       Left            =   6480
@@ -120,6 +127,7 @@ Private cButtonMissions As clsGraphicalButton
 Private cButtonTrophies As clsGraphicalButton
 Private cButtonRelations As clsGraphicalButton
 Private cButtonSettings As clsGraphicalButton
+Private cButtonBlockBank As clsGraphicalButton
 
 Private cButtonClose As clsGraphicalButton
 
@@ -159,6 +167,7 @@ Private Sub LoadControls()
     Set cButtonRelations = New clsGraphicalButton
     Set cButtonSettings = New clsGraphicalButton
     Set cButtonClose = New clsGraphicalButton
+    Set cButtonBlockBank = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
     
@@ -226,12 +235,20 @@ Private Sub LoadControls()
                                     GrhPath & "BotonGuildMainClose.jpg", Me)
                                     'GrhPath & "BotonGuildMainClose_Rollover.jpg", _
                                     'GrhPath & "BotonGuildMainClose_Click.jpg", Me)
-                                    
-                                    
+                                   
+    Call cButtonBlockBank.Initialize(ImgBlockBank, GrhPath & "BotonGuildBlockBank.jpg", _
+                                    GrhPath & "BotonGuildBlockBank.jpg", _
+                                    GrhPath & "BotonGuildBlockBank.jpg", Me)
+                                    'GrhPath & "BotonGuildMainClose_Rollover.jpg", _
+                                    'GrhPath & "BotonGuildMainClose_Click.jpg", Me)
+                                                                  
     ' Disabling some options by default as they're not going to be available for now.
-    
-    Call cButtonUpgrades.EnableButton(False)
-    Call cButtonMissions.EnableButton(False)
+    If UserGuild.BankAvalaible Then
+        ImgBlockBank.Visible = False
+    Else
+        ImgBlockBank.Visible = True
+    End If
+
     Call cButtonTrophies.EnableButton(False)
     Call cButtonRelations.EnableButton(False)
     
@@ -256,6 +273,7 @@ Private Sub Form_Unload(Cancel As Integer)
     Unload frmGuildRoleAssign
     Unload frmGuildMemberAdd
     Unload frmGuildRolesPermissions
+    Unload frmGuildQuestActive
     
 End Sub
 
@@ -280,9 +298,11 @@ Private Sub ImgBank_Click()
     Call LoadForm(frmGuildBank, "Banco")
     Call frmGuildBank.EnableButtons
     Call frmGuildBank.FillGuildBankInv
+    Call frmGuildBank.FillMemberInv
 End Sub
 
 Private Sub ImgGuildSettings_Click()
+    Call frmGuildRolesList.UpdateRoleList
     Call LoadForm(frmGuildRolesList, "Edición de Roles")
     Call frmGuildRolesList.CleanUCs
     Call frmGuildRolesList.InitializeUCs
@@ -296,12 +316,19 @@ Private Sub ImgMembers_Click()
     Call LoadForm(frmGuildMembers, "Miembros")
     Call frmGuildMembers.CleanUCs
     Call frmGuildMembers.InitializeUCs
+    Call frmGuildMembers.UpdateMemberQty
 End Sub
 
 Private Sub ImgQuests_Click()
     If Not cButtonMissions.IsEnabled Then Exit Sub
     
-    Call LoadForm(frmGuildQuests, "Misiones")
+    If UserGuild.CurrentQuest.Id = 0 Then
+        Call LoadForm(frmGuildQuests, "Misiones")
+        Call frmGuildQuests.ShowData
+    Else
+        Call LoadForm(frmGuildQuestActive, "Misiones")
+        Call frmGuildQuestActive.ShowData
+    End If
 End Sub
 
 Private Sub ImgRelations_Click()
@@ -335,7 +362,11 @@ Public Sub ShowFull()
     Call LoadForm(frmGuildInformation, "Información del clan")
     Call DisableOptions
     UserGuild.IsFullFormOpen = True
-    Call cButtonBank.EnableButton(True)
+    If UserGuild.BankAvalaible Then
+        Call cButtonBank.EnableButton(True)
+    Else
+        Call cButtonBank.EnableButton(False)
+    End If
 End Sub
 
 Public Sub DisableOptions()

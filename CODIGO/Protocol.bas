@@ -193,15 +193,6 @@ Private Enum ServerPacketID
     ShowMenu
     StrDextRunningOut
     ChatPersonalizado
-
-    ' Quest
-    ShowNpcQuestList
-    ShowQuestProgress
-    ChangeQuestInventorySlot
-    ChangeQuestSlotInfo
-    UpdateStageSlotProgress
-    ClearQuestSlot
-    OpenQuestPanel
     
     ' Tournament
     TournamentCompetitorList
@@ -255,6 +246,11 @@ Private Enum ServerPacketID
     GuildBankChangeSlot
     GuildSendInvitation
     GuildMemberKicked
+    GuildUpgradesAcquired
+    GuildInfoChange
+    GuildQuestsList
+    GuildCurrentQuestInfo
+    GuildQuestUpdateStatus
     
     WorkerStore
     
@@ -371,13 +367,6 @@ Private Enum ClientPacketID
 
     MenuAction
     
-    ' Acciones de quest
-    Quest                   '/QUEST
-    QuestAccept
-    QuestAbandon
-    OpenQuestPanel
-    RequestQuestReward
-    
     ' Torneos
     Participar              '/PARTICIPAR
     
@@ -426,6 +415,7 @@ Private Enum ClientPacketID
     GuildRole
     GuildUpgrade
     GuildBankEnd
+    GuildQuest
     
     ' Crafting Store
     WorkerStore
@@ -919,28 +909,7 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.UpdateTagAndStatus
             Call HandleUpdateTagAndStatus
-            
-        Case ServerPacketID.ShowNpcQuestList
-            Call HandleShowNpcQuestList
-        
-        Case ServerPacketID.ShowQuestProgress
-            Call HandleShowQuestProgress
-        
-        Case ServerPacketID.ChangeQuestInventorySlot
-            Call HandleChangeQuestInventorySlot
-            
-        Case ServerPacketID.ChangeQuestSlotInfo
-            'Call HandleChangeQuestSlotInfo
-        
-        Case ServerPacketID.UpdateStageSlotProgress
-            'Call HandleUpdateStageSlotProgress
-            
-        Case ServerPacketID.ClearQuestSlot
-            'Call HandleClearQuestSlot
-        
-        Case ServerPacketID.OpenQuestPanel
-            'Call HandleOpenQuestPanel
-        
+         
         '*******************
         'GM messages
         '*******************
@@ -1107,6 +1076,24 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.GuildSendInvitation
             Call HandleGuildSendInvitation
+        
+        Case ServerPacketID.GuildUpgradesAcquired
+            Call HandleGuildUpgradesAcquired
+            
+		Case ServerPacketID.GuildInfoChange
+            Call HandleGuildInfoChange        
+
+		Case ServerPacketID.WorkerStore
+            Call HandleWorkerStore    
+        
+        Case ServerPacketID.GuildQuestsList
+            Call HandleGuildQuestsList
+            
+        Case ServerPacketID.GuildCurrentQuestInfo
+            Call HandleGuildCurrentQuestInfo
+            
+        Case ServerPacketID.GuildQuestUpdateStatus
+            Call HandleGuildQuestUpdateStatus
             
         Case ServerPacketID.WorkerStore
             Call HandleWorkerStore
@@ -3376,68 +3363,13 @@ Private Sub HandleChangeBankSlot()
             .CanUse = CanUse
             
             If Comerciando Then
-                Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
-                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
+                Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
+                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .CanUse)
             End If
         End With
     End If
 
-End Sub
-''
-
-' Handles the ChangeQuestInventorySlot message.
-
-Private Sub HandleChangeQuestInventorySlot()
-'***************************************************
-'Author: ZaMa
-'Last Modification: 20/01/11
-'
-'***************************************************
-
-    Dim OldName As String
-    Dim oldObjIndex As Integer
-    
-    Dim Slot As Byte
-    Dim ObjIndex As Integer
-    Dim Name As String
-    Dim Amount As Integer
-    Dim grhIndex As Integer
-    Dim OBJType As Byte
-    
-    Slot = Reader.ReadInt8()
-    ObjIndex = Reader.ReadInt16()
-    Name = Reader.ReadString8()
-    Amount = Reader.ReadInt16()
-    grhIndex = Reader.ReadInt16()
-    OBJType = Reader.ReadInt8()
-
-    With UserQuestInventory(Slot)
-        
-        OldName = .Name
-        oldObjIndex = .ObjIndex
-        
-        .ObjIndex = ObjIndex
-        .Name = Name
-        .Amount = Amount
-        .grhIndex = grhIndex
-        .OBJType = OBJType
-    
-        ' Update old obj
-        'Call UpdateStagesObjProgress(oldObjIndex, OldName, False)
-        
-        'If .ObjIndex <> oldObjIndex Then
-        '    ' Update new object
-        '    If .ObjIndex <> 0 Then Call UpdateStagesObjProgress(.ObjIndex, .Name, False)
-        'End If
-    
-        '' Update inventory
-        'If MirandoPanelQuest Then
-        '    Call InvQuest.SetItem(slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
-        'End If
-    
-    End With
-    
 End Sub
 
 ''
@@ -3929,6 +3861,7 @@ Private Sub HandleSetInvisible()
     End If
 #Else
     charlist(CharIndex).invisible = Reader.ReadBool()
+    charlist(CharIndex).UseInvisibilityAlpha = Reader.ReadBool()
 #End If
 
 End Sub
@@ -4400,276 +4333,6 @@ Private Sub HandleUpdateTagAndStatus()
     End With
 
 End Sub
-
-Private Sub HandleShowQuestProgress()
-
-    Dim ciudaKilled As Integer
-    Dim crimiKilled As Integer
-    Dim armyKilled As Integer
-    Dim caosKilled As Integer
-    
-    UserActiveQuest = Reader.ReadInt16
-    UserActiveStage = Reader.ReadInt16
-    ciudaKilled = Reader.ReadInt16
-    crimiKilled = Reader.ReadInt16
-    armyKilled = Reader.ReadInt16
-    caosKilled = Reader.ReadInt16
-    
-    frmQuestActive.Show , frmMain
-    MirandoPanelQuest = True
-
-End Sub
-
-Private Sub HandleShowNpcQuestList()
-'***************************************************
-'Autor: Amraphen
-'Last modified: 25/01/2011 by ZaMa
-'Recibe y maneja el paquete ShowNpcQuestList del servidor.
-'25/01/2011: ZaMa - Sincronizo el paquete acorde a lo modficado en el server
-'***************************************************
-
-
-    Dim IsQuestStarted As Boolean
-    Dim NpcIndex As Integer
-    NpcIndex = Reader.ReadInt16
-    
-    ReDim UserCompletedQuests(1 To 3)
-    UserCompletedQuests(1) = 1
-    UserCompletedQuests(1) = 2
-    UserCompletedQuests(1) = 3
-    
-    ' Show window
-    frmQuestInfo.Show , frmMain
-    MirandoPanelQuest = True
-
-End Sub
-
-Private Sub HandleChangeQuestSlotInfo()
-'***************************************************
-'Autor: ZaMa
-'Last modified: 26/01/2011 by ZaMa
-'Recibe y maneja el paquete ChangeQuestSlotInfo del servidor.
-'20/05/2012: ZaMa - Rewritten so tha client handles all dat's info
-'***************************************************
-
-    Dim QuestIndex As Integer
-    QuestIndex = Reader.ReadInt16
-
-    Dim StageSlot As Integer
-    StageSlot = Reader.ReadInt8
-
-    Dim sMain As String
-    sMain = "QUEST" & QuestIndex
-    
-    Dim QuestSlot As Integer
-    QuestSlot = 1
-
-    With QuestList(QuestSlot)
-        .Number = QuestIndex
-        .Nombre = clsQuests.GetValue(sMain, "Name")
-        .Desc = clsQuests.GetValue(sMain, "Desc")
-        .Time = CLng(Val(clsQuests.GetValue(sMain, "Time")))
-    '
-    '    .NumStages = StageSlot ' Up to last available
-    '    Erase .Stages
-    '
-    '    If StageSlot > 0 Then
-    '        ReDim .Stages(1 To StageSlot)
-            
-    '        Dim lCounter As Long
-    ''        Dim StageIndex As Integer
-    '        Dim sStageMain As String
-    '        Dim lTemp As Long
-    '        Dim sTemp As String
-    '
-    '        For lCounter = 1 To StageSlot
-    '            StageIndex = CInt(Val(clsQuests.GetValue(sMain, "Stage" & lCounter)))
-    '            sStageMain = "STAGE" & StageIndex
-    '
-    '            With .Stages(lCounter)
-    '
-    '                .Desc = clsQuests.GetValue(sStageMain, "Desc")
-   '                 .Name = clsQuests.GetValue(sStageMain, "Name")
-   '
-   '                 ' Npcs
-    '                .RequiredNpcs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredNpcs")))
-    '                If .RequiredNpcs <> 0 Then
-    ''                    ReDim .RequiredNpc(1 To .RequiredNpcs)
-    '                    For lTemp = 1 To .RequiredNpcs
-    '                        With .RequiredNpc(lTemp)
-    '                            sTemp = clsQuests.GetValue(sStageMain, "RequiredNPC" & lTemp)
-    '
-    '                            .Index = CInt(Val(ReadField(1, sTemp, 45)))
-    '                            .Name = clsNpcs.GetValue("NPC" & .Index, "Name")
-    '                            .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
-    '                        End With
-    '                    Next lTemp
-    '                End If
-     '
-    '                ' Objs
-     '               .RequiredObjs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredObjs")))
-'                    If .RequiredObjs <> 0 Then
-'                        ReDim .RequiredObj(1 To .RequiredObjs)
-'                        For lTemp = 1 To .RequiredObjs
-'                            With .RequiredObj(lTemp)
- '                               sTemp = clsQuests.GetValue(sStageMain, "RequiredObj" & lTemp)
-''
-'                                .Index = CInt(Val(ReadField(1, sTemp, 45)))
-'                                .Name = clsObjs.GetValue("OBJ" & .Index, "Name")
-'                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
-'                            End With
-'                        Next lTemp
-'                    End If
-'
-'                    ' Frags
-'                    .RequiredCitizens.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredCitizens")))
-'                    .RequiredPk.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredPk")))
-'                    .RequiredArmys.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredArmys")))
-'                    .RequiredChaos.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredChaos")))
-'
-'                    ' Time
-'                    .Time.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "Time")))
-'
-'                    ' Reward Npc
-'                    .NpcDestIndex = CInt(Val(clsQuests.GetValue(sStageMain, "NpcDest")))
-'                    If .NpcDestIndex <> 0 Then
-'                        .NpcDest = clsNpcs.GetValue("NPC" & .NpcDestIndex, "Name")
-'                    End If
-'                End With
-'            Next lCounter
-'        End If
-    End With
-    
-    'if watching the same slot, update it
-'    If MirandoPanelQuest Then
-'        Call frmQuests.CheckUpdateNeeded(QuestSlot)
-'    End If
-
-End Sub
-
-'Private Sub HandleUpdateStageSlotProgress()
-''***************************************************
-''Autor: ZaMa
-''Last modified: 26/01/2011 by ZaMa
-''Recibe y maneja el paquete UpdateStageSlotProgress del servidor.
-''***************************************************
-'    Dim ParamType As Byte
-'    Dim Param As Long
-'    Dim Index As Byte
-'    Dim NumStages As Integer
-'    Dim QuestSlot As Byte
-'    QuestSlot = Reader.ReadInt8
-'    NumStages = UBound(QuestList(QuestSlot).NumStages)
-'
-'    With QuestList(QuestSlot).Stages(NumStages)
-'
-'        ParamType = Reader.ReadInt8
-'        Param = Reader.ReadInt32
-'
-'        Select Case ParamType
-'
-'            Case eQuestUpdateInfo.ieNpCs
-'                Index = Reader.ReadInt8
-'                .RequiredNpc(Index).Stat.Obtained = Param
-'
-'            Case eQuestUpdateInfo.ieCitizens
-'                .RequiredCitizens.Obtained = Param
-'
-'            Case eQuestUpdateInfo.iePks
-'                .RequiredPk.Obtained = Param
-'
-'            Case eQuestUpdateInfo.ieArmies
-'                .RequiredArmys.Obtained = Param
-'
-'            Case eQuestUpdateInfo.ieChaos
-'                .RequiredChaos.Obtained = Param
-'
-'            Case eQuestUpdateInfo.ieQuestTime
-'                QuestList(QuestSlot).Time.Obtained = Param
-'
-'            Case eQuestUpdateInfo.ieStageTime
-'                .Time.Obtained = Param
-'        End Select
-'    End With
-'
-'    'if watching the same slot, update it
-'    If MirandoPanelQuest Then
-'        Call frmQuests.CheckUpdateNeeded(QuestSlot)
-'    End If
-'
-'End Sub
-
-Private Sub HandleClearQuestSlot()
-
-  
-
-''***************************************************
-''Autor: ZaMa
-''Last modified: 26/01/2011 by ZaMa
-''Recibe y maneja el paquete ClearQuestSlot del servidor.
-''***************************************************
-
-    Dim QuestSlot As Byte
-    QuestSlot = Reader.ReadInt8
-
-    'Call modQuests.ClearQuestSlot(QuestSlot)
-
-    ' Si esta en el panel, lo actualizo
-    If MirandoPanelQuest Then
-        ' Reload quest list
-        'Call frmQuests.Load_trvMisiones
-    End If
-
-End Sub
-
-'Private Sub HandleOpenQuestPanel()
-''***************************************************
-''Autor: ZaMa
-''Last modified: 29/01/2011 by ZaMa
-''Recibe y maneja el paquete OpenQuestPanel del servidor.
-''***************************************************
-'    If Reader.length < 2 Then
-'        Err.Raise Reader.NotEnoughDataErrCode
-'        Exit Sub
-'    End If
-'
-'    'Leemos el id del paquete
-'    With Reader
-'        Call Reader.ReadInt8
-'
-'        Dim QuestSlot As Byte
-'        QuestSlot = Reader.ReadInt8
-'
-'        While QuestSlot <> MAX_USER_QUESTS + 1
-'            QuestList(QuestSlot).Time.Obtained = Reader.ReadInt32
-'            QuestList(QuestSlot).Stages(QuestList(QuestSlot).NumStages).Time.Obtained = Reader.ReadInt32
-'
-'            QuestSlot = Reader.ReadInt8
-'        Wend
-'
-'    End With
-'
-'    Set InvQuest = New clsGraphicalInventory
-'    Call InvQuest.Initialize(frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
-'
-'    Set invRequisitos = New clsGraphicalInventory
-'    Call invRequisitos.Initialize(frmQuests.picRequisitos, 8)
-'
-'    'Fill quest inventory
-'    Dim Slot As Long
-'    For Slot = 1 To MAX_QUESTINVENTORY_SLOTS
-'        With UserQuestInventory(Slot)
-'            If .ObjIndex <> 0 Then
-'                Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
-'            End If
-'        End With
-'    Next Slot
-'
-'    MirandoPanelQuest = True
-'    frmQuests.Show , frmMain
-'
-'End Sub
-
 
 ''
 ' Handles the RecordList message.
@@ -11714,105 +11377,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteDeletePretorianClan de Protocol.bas")
 End Sub
 
-Public Sub WriteQuest()
-'***************************************************
-'Autor: Amraphen
-'Escribe el paquete Quest al servidor.
-'Last modified: 31/01/2010 by Amraphen
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.Quest)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteQuest de Protocol.bas")
-End Sub
-
-Public Sub WriteQuestAccept(ByVal QuestIndex As Byte)
-'***************************************************
-'Autor: Amraphen
-'Last modified: 31/01/2010 by Amraphen
-'Escribe el paquete QuestAccept al servidor.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.QuestAccept)
-    Call Writer.WriteInt8(QuestIndex)
-    
-    Call modNetwork.Send(False)
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteQuestAccept de Protocol.bas")
-End Sub
-
-Public Sub WriteQuestAbandon(ByVal QuestSlot As Byte)
-'***************************************************
-'Autor: Amraphen
-'Last modified: 31/01/2010 by Amraphen
-'Escribe el paquete QuestAbandon al servidor.
-'***************************************************
-    'Escribe el ID del paquete.
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.QuestAbandon)
-    
-    'Escribe el Slot de Quest.
-    Call Writer.WriteInt8(QuestSlot)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteQuestAbandon de Protocol.bas")
-End Sub
-
-Public Sub WriteOpenQuestPanel()
-'***************************************************
-'Autor: ZaMa
-'Last modified: 29/01/2011 by ZaMa
-'Escribe el paquete OpenQuestPanel al servidor.
-'***************************************************
-    'Escribe el ID del paquete.
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.OpenQuestPanel)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteOpenQuestPanel de Protocol.bas")
-End Sub
-
-Public Sub WriteRequestQuestReward(ByVal QuestSlot As Byte)
-'***************************************************
-'Autor: ZaMa
-'Last modified: 29/01/2011 by ZaMa
-'Escribe el paquete RequestQuestReward al servidor.
-'***************************************************
-    'Escribe el ID del paquete.
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.RequestQuestReward)
-    Call Writer.WriteInt8(QuestSlot)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRequestQuestReward de Protocol.bas")
-End Sub
-
 ''
 ' Writes the "MapMessage" message to the outgoing data buffer.
 '
@@ -13276,6 +12840,25 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildCreation de Protocol.bas")
 End Sub
 
+Public Sub WriteGuildQuest(ByVal QuestId As Integer)
+'***************************************************
+On Error GoTo ErrHandler
+
+    Call Writer.WriteInt8(ClientPacketID.GuildQuest)
+    
+    If QuestId <> 0 Then
+        Call Writer.WriteInt(QuestId)
+    End If
+    Call modNetwork.Send(False)
+    
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildQuest de Protocol.bas")
+End Sub
+
+
+
 Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal UserIndexMember As Long, ByVal Action As Integer, Optional ByVal NamePlayer As String, Optional ByVal Accepted As Boolean)
 On Error GoTo ErrHandler
     
@@ -13399,8 +12982,10 @@ Private Sub HandleGuildInfo()
     Dim QuestStartedDate As Date
     Dim ContributionEarned As Long
     Dim ContributionAvailable As Long
-    Dim BankGold As Long
+    Dim BankGold As Long, MaxContribution As Long
     Dim IdRolOwn As Integer
+    Dim MaxMemberQty As Byte, MaxRolesQty As Byte, MaxSlotBankQty As Byte, MaxBoxesQty As Byte
+    Dim BankUpg As Boolean
     
     IdGuild = Reader.ReadInt32
     Name = Reader.ReadString16
@@ -13417,6 +13002,12 @@ Private Sub HandleGuildInfo()
     ContributionAvailable = Reader.ReadInt64
     BankGold = Reader.ReadInt32
     IdRolOwn = Reader.ReadInt32
+    MaxMemberQty = Reader.ReadInt8
+    MaxRolesQty = Reader.ReadInt8
+    MaxSlotBankQty = Reader.ReadInt8
+    MaxBoxesQty = Reader.ReadInt8
+    MaxContribution = Reader.ReadInt64
+    BankUpg = Reader.ReadBool
     
     With UserGuild
         .Name = Name
@@ -13432,8 +13023,15 @@ Private Sub HandleGuildInfo()
         .ContributionAvailable = ContributionAvailable
         .BankGold = BankGold
         .IdRolOwn = IdRolOwn
+        .MaxMemberQty = MaxMemberQty
+        .MaxRoles = MaxRolesQty
+        .MaxSlotBank = MaxSlotBankQty
+        .MaxBoxesBank = MaxBoxesQty
+        .MaxContributionAvailable = MaxContribution
+        .CurrentQuest.Id = IdCurrentQuest
+        .BankAvalaible = BankUpg
     End With
-    
+       
     
 End Sub
 
@@ -13493,26 +13091,40 @@ Private Sub HandleGuildMembersList()
 
 End Sub
 
-Private Sub HandleGuildUpgradesList()
+Private Sub HandleGuildUpgradesAcquired()
 
-    Dim CountUpgrade As Integer
+    Dim CountUpgrade As Integer, ActualQtyUpgrade As Integer
     Dim Upgrades() As UpgradeType
     Dim I As Integer
     
-    'CountUpgrade = Reader.ReadInt8()
+    CountUpgrade = Reader.ReadInt8()
     
-    'ReDim Upgrades(1 To CountMembers) As UpgradeType
+    If CountUpgrade = 0 Then Exit Sub
+    
+    ActualQtyUpgrade = GetQtyGuildUpgrades()
+    
+    If CountUpgrade = 1 And ActualQtyUpgrade > 0 Then
+        CountUpgrade = 1 + ActualQtyUpgrade
+    End If
+    
+    ReDim Preserve UserGuild.Upgrades(1 To CountUpgrade) As GuildUpgradeType
 
-    'For i = 1 To CountUpgrade
-    '    With Upgrades(i)
-    '        .IdUpgrade = Reader.ReadInt32()
-    '        .IsEnabled = Reader.ReadBool()
-    '        .UpgradeBy = Reader.ReadString16()
-    '        .UpgradeDate = Reader.ReadString16()
-    '        .UpgradeLevel = Reader.ReadInt8()
-    '
-    '    End With
-    'Next i
+    With UserGuild
+        For I = 1 + ActualQtyUpgrade To CountUpgrade
+                .Upgrades(I).IdUpgrade = Reader.ReadInt32()
+                .Upgrades(I).IsEnabled = Reader.ReadBool()
+                .Upgrades(I).UpgradeBy = Reader.ReadString16()
+                .Upgrades(I).UpgradeDate = Reader.ReadString16()
+                .Upgrades(I).UpgradeLevel = Reader.ReadInt8()
+            
+        Next I
+    End With
+    
+    If ActualQtyUpgrade = 0 Then
+        frmGuildUpgrades.LoadUpgrades
+    End If
+
+    Call Guilds.UpdateFormInfo
 
 End Sub
 
@@ -13568,6 +13180,172 @@ Private Sub HandleGuildMemberKicked()
     Call ResetGuildInfo
 End Sub
 
+Private Sub HandleGuildQuestUpdateStatus()
+
+    Dim Req As Integer
+    Dim ExtraInfo As Integer
+    Dim Quantity As Integer
+    Dim I As Integer
+    
+    'cw
+    Req = Reader.ReadInt
+    ExtraInfo = Reader.ReadInt
+    Quantity = Reader.ReadInt
+    
+    With UserGuild.CurrentQuest.CurrentStage
+        Select Case Req
+            Case eQuestRequirement.NpcKill
+                For I = 1 To .NpcsKillsQuantity
+                    If .NpcKill(I).NpcIndex = ExtraInfo Then
+                        .NpcKill(I).CurrentQty = .NpcKill(I).CurrentQty + Quantity
+                    End If
+                Next I
+            Case eQuestRequirement.ObjCollect
+          
+                For I = 1 To .ObjsCollectQuantity
+                    If .ObjsCollect(I).ObjIndex = ExtraInfo Then
+                        .ObjsCollect(I).CurrentQty = .ObjsCollect(I).CurrentQty + Quantity
+                    End If
+                Next I
+            Case eQuestRequirement.UserKill
+                .CurrentFrags.Neutral = .CurrentFrags.Neutral + Quantity
+                
+                Select Case ExtraInfo
+                    Case eQuestUserAlign.Army
+                        .CurrentFrags.Army = .CurrentFrags.Army + Quantity
+                    Case eQuestUserAlign.Legion
+                        .CurrentFrags.Legion = .CurrentFrags.Legion + Quantity
+                    Case eQuestUserAlign.Ciuda
+                        .CurrentFrags.Ciuda = .CurrentFrags.Ciuda + Quantity
+                    Case eQuestUserAlign.Crimi
+                        .CurrentFrags.Criminal = .CurrentFrags.Criminal + Quantity
+                End Select
+        End Select
+    End With
+    
+    Call UpdateFormInfo
+     
+
+End Sub
+
+
+Private Sub HandleGuildQuestsList()
+    Dim I As Integer
+    Dim QuestsQty As Integer
+    
+    QuestsQty = Reader.ReadInt
+    
+    With UserGuild
+        ReDim .Quests(1 To QuestsQty)
+        For I = 1 To QuestsQty
+            .Quests(I).Id = Reader.ReadInt
+            .Quests(I).Title = Reader.ReadString16
+            .Quests(I).Description = Reader.ReadString16
+        Next I
+    End With
+        
+End Sub
+
+Private Sub HandleGuildCurrentQuestInfo()
+    
+    Dim Quantity As Integer
+    Dim I As Integer
+    
+    With UserGuild.CurrentQuest
+        .ID = Reader.ReadInt
+        If .ID <> 0 Then
+            .Title = Reader.ReadString16
+            .Description = Reader.ReadString16
+            
+            .CurrentStage.StageNumber = Reader.ReadInt
+            .StagesQty = Reader.ReadInt8
+            
+            .CurrentStage.TalkNpc = Reader.ReadInt
+            
+            If .CurrentStage.StageNumber <> 0 Then
+                Quantity = Reader.ReadInt
+                .CurrentStage.NpcsKillsQuantity = Quantity
+                
+                If Quantity > 0 Then
+                    
+                    ReDim .CurrentStage.NpcKill(1 To Quantity)
+                    
+                    For I = 1 To Quantity
+                        .CurrentStage.NpcKill(I).NpcIndex = Reader.ReadInt
+                        .CurrentStage.NpcKill(I).Name = Reader.ReadString16
+                        .CurrentStage.NpcKill(I).QuestQty = Reader.ReadInt
+                        .CurrentStage.NpcKill(I).CurrentQty = Reader.ReadInt
+                    Next I
+                End If
+                
+                Quantity = Reader.ReadInt
+                .CurrentStage.ObjsCollectQuantity = Quantity
+                
+                If Quantity > 0 Then
+                    ReDim .CurrentStage.ObjsCollect(1 To Quantity)
+                    For I = 1 To Quantity
+                        .CurrentStage.ObjsCollect(I).ObjIndex = Reader.ReadInt
+                        .CurrentStage.ObjsCollect(I).Name = Reader.ReadString16
+                        .CurrentStage.ObjsCollect(I).QuestQty = Reader.ReadInt
+                        .CurrentStage.ObjsCollect(I).NpcIndex = Reader.ReadInt
+                        .CurrentStage.ObjsCollect(I).CurrentQty = Reader.ReadInt
+                    Next I
+                End If
+                
+                .CurrentStage.QuestFrags.Army = Reader.ReadInt
+                .CurrentStage.CurrentFrags.Army = Reader.ReadInt
+                
+                .CurrentStage.QuestFrags.Ciuda = Reader.ReadInt
+                .CurrentStage.CurrentFrags.Ciuda = Reader.ReadInt
+                
+                .CurrentStage.QuestFrags.Legion = Reader.ReadInt
+                .CurrentStage.CurrentFrags.Legion = Reader.ReadInt
+                
+                .CurrentStage.QuestFrags.Criminal = Reader.ReadInt
+                .CurrentStage.CurrentFrags.Criminal = Reader.ReadInt
+                
+                .CurrentStage.QuestFrags.Neutral = Reader.ReadInt
+                .CurrentStage.CurrentFrags.Neutral = Reader.ReadInt
+               
+                .CurrentStage.StageIsCompleted = Reader.ReadBool
+                
+                .CurrentStage.Rewards.Exp = Reader.ReadInt
+                .CurrentStage.Rewards.Gold = Reader.ReadInt
+                
+                .CurrentStage.Rewards.ObjQty = Reader.ReadInt
+                
+                If .CurrentStage.Rewards.ObjQty > 0 Then
+                    ReDim .CurrentStage.Rewards.Objs(1 To .CurrentStage.Rewards.ObjQty)
+                    For I = 1 To .CurrentStage.Rewards.ObjQty
+                        .CurrentStage.Rewards.Objs(I).ObjIndex = Reader.ReadInt
+                        .CurrentStage.Rewards.Objs(I).QuestQty = Reader.ReadInt
+                    Next I
+                End If
+                
+                .StartedDate = CDate(Reader.ReadString16)
+                .Time = Reader.ReadInt
+                
+            Else
+                Call CleanCurrentQuestData
+                Call UpgradeQuestReq(.Id)
+            End If
+        Else
+            Call CleanCurrentQuestData
+        End If
+    End With
+    
+    Call UpdateFormInfo
+    Exit Sub
+    
+End Sub
+
+Public Sub CleanCurrentQuestData()
+    Erase UserGuild.CurrentQuest.CurrentStage.NpcKill
+    Erase UserGuild.CurrentQuest.CurrentStage.ObjsCollect
+    UserGuild.CurrentQuest.CurrentStage.NpcsKillsQuantity = 0
+    UserGuild.CurrentQuest.CurrentStage.ObjsCollectQuantity = 0
+End Sub
+
 Private Sub HandleGuildSendInvitation()
     Dim UserNameRequest As String, GuildName As String
     Dim UserIndexRequest As Integer, Reply As Integer
@@ -13601,6 +13379,7 @@ Private Sub HandleGuildBankList()
     Next I
 
     Call frmGuildBank.FillGuildBankInv
+    Call frmGuildBank.FillMemberInv
 
     Exit Sub
 End Sub
@@ -13873,5 +13652,142 @@ Public Sub WriteWorkerStore_WorkerStoreGetRecipes()
     Call modNetwork.Send(False)
     
 End Sub
+Private Sub HandleGuildUpgradesList()
+
+    Dim CountUpgrade As Integer, CountUpgradeGroup As Integer
+    Dim I As Integer, J As Integer
+    Dim UpgReqQty As Integer, QstReqQty As Integer
+    
+    CountUpgrade = Reader.ReadInt16()
+    CountUpgradeGroup = Reader.ReadInt16()
+    
+    ReDim GuildUpgrades(1 To CountUpgrade) As GuildReqUpgradeType
+    ReDim GuildUpgradesGroup(1 To CountUpgradeGroup) As GuildUpgradeGroupConfig
+    
+    
+    For I = 1 To CountUpgradeGroup
+        GuildUpgradesGroup(I).UpgradeQty = Reader.ReadInt16()
+        
+        If GuildUpgradesGroup(I).UpgradeQty > 0 Then
+            ReDim GuildUpgradesGroup(I).Upgrades(1 To GuildUpgradesGroup(I).UpgradeQty)
+              
+            For J = 1 To GuildUpgradesGroup(I).UpgradeQty
+                GuildUpgradesGroup(I).Upgrades(J) = Reader.ReadInt16()
+            Next J
+        End If
+    Next I
+    
+    For I = 1 To CountUpgrade
+        With GuildUpgrades(I)
+            .Name = Reader.ReadString16()
+            .Description = Reader.ReadString16()
+            .IconGraph = Reader.ReadInt32()
+            .GoldCost = Reader.ReadInt32()
+            .ContributionCost = Reader.ReadInt32()
+            
+            UpgReqQty = Reader.ReadInt16()
+            If UpgReqQty > 0 Then
+                ReDim .UpgradeRequired(1 To UpgReqQty) As Integer
+                For J = 1 To UpgReqQty
+                     .UpgradeRequired(J) = Reader.ReadInt16()
+                Next J
+            End If
+            
+            QstReqQty = Reader.ReadInt16()
+            If QstReqQty > 0 Then
+                ReDim .QuestRequired(1 To QstReqQty) As GuildQuestReq
+                For J = 1 To QstReqQty
+                    .QuestRequired(J).Id = Reader.ReadInt16()
+                    .QuestRequired(J).Title = Reader.ReadString16()
+                    .QuestRequired(J).Obtained = Reader.ReadBool()
+                Next J
+            End If
+        End With
+    Next I
+    
+    frmGuildUpgrades.LoadUpgrades
+
+End Sub
+
+Private Sub HandleGuildInfoChange()
+    Dim TypeChanged As Byte
+    Dim ValueChanged As Byte
+    Dim ValueChangedLong As Long
+
+    TypeChanged = Reader.ReadInt8()
+    ValueChanged = Reader.ReadInt8()
+    ValueChangedLong = Reader.ReadInt32()
+
+    Select Case TypeChanged
+
+        Case eChangeGuildInfo.MaxMembersQtyChange 'maximum amount of the member
+            UserGuild.MaxMemberQty = ValueChanged
+            
+            If frmGuildInformation.Visible Then
+               frmGuildInformation.lblMemberCount.Caption = UserGuild.MemberCount & "/" & UserGuild.MaxMemberQty
+            End If
+            
+            If frmGuildMembers.Visible Then
+               frmGuildMembers.lblGuildMemberQty.Caption = UserGuild.MemberCount & "/" & UserGuild.MaxMemberQty
+            End If
+        Case eChangeGuildInfo.MaxRolesQtyChange 'maximum amount of the roles
+            UserGuild.MaxRoles = ValueChanged
+            
+            If frmGuildRolesList.Visible Then
+               frmGuildRolesList.lblGuildRolesQty.Caption = UBound(UserGuild.Roles) & "/" & UserGuild.MaxRoles
+            End If
+        Case eChangeGuildInfo.MaxSlotsBankQtyChange 'maximum amount of the bank's slots
+            UserGuild.MaxSlotBank = ValueChanged
+            
+            ReDim Preserve UserGuild.Bank(1 To UserGuild.MaxSlotBank) As tGuildBank
+            Call frmGuildBank.Reload
+            
+            If frmGuildBank.Visible Then
+            '   frmGuildBank.Lbl .Caption = ValueChanged
+            End If
+        Case eChangeGuildInfo.MaxBoxesBankQtyChange 'maximum amount of the bank's boxes
+            UserGuild.MaxBoxesBank = ValueChanged
+            
+            If frmGuildBank.Visible Then
+            '   frmGuildBank.Lbl .Caption = ValueChanged
+            End If
+        Case eChangeGuildInfo.MaxContributionChange 'maximum amount of contribution point
+            UserGuild.MaxContributionAvailable = ValueChangedLong
+            
+            If frmGuildInformation.Visible Then
+               frmGuildInformation.lblContribution.Caption = UserGuild.ContributionAvailable & "/" & UserGuild.MaxContributionAvailable
+            End If
+        Case eChangeGuildInfo.EnableBank
+            UserGuild.BankAvalaible = ValueChanged
+            
+            If frmGuildMain.Visible Then
+                frmGuildMain.ImgBlockBank.Visible = False
+            End If
+    End Select
+    
+    Exit Sub
+    
+End Sub
+
+Private Sub UpgradeQuestReq(ByVal QuestId As Integer)
+    Dim I As Integer, J As Integer
+    Dim UpgradeQty As Integer, QuestReqQty As Integer
+    
+    UpgradeQty = GetQtyGuildUpgradesList()
+    
+    For I = 1 To UpgradeQty
+        If ((Not GuildUpgrades(I).QuestRequired) = -1) Then
+             QuestReqQty = 0
+        Else
+            QuestReqQty = UBound(GuildUpgrades(I).QuestRequired)
+        End If
+        
+        For J = 1 To QuestReqQty
+            If GuildUpgrades(I).QuestRequired(J).Id = QuestId Then
+                GuildUpgrades(I).QuestRequired(J).Obtained = True
+            End If
+        Next J
+    Next I
 
 
+End Sub

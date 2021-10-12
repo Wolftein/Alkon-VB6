@@ -1,116 +1,148 @@
 VERSION 5.00
 Begin VB.Form frmGuildQuests 
+   BackColor       =   &H00292929&
    BorderStyle     =   0  'None
    Caption         =   "Form1"
-   ClientHeight    =   4605
+   ClientHeight    =   5160
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   7200
+   ClientWidth     =   8055
+   BeginProperty Font 
+      Name            =   "MS Sans Serif"
+      Size            =   8.25
+      Charset         =   0
+      Weight          =   700
+      Underline       =   0   'False
+      Italic          =   0   'False
+      Strikethrough   =   0   'False
+   EndProperty
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
-   ScaleHeight     =   4605
-   ScaleWidth      =   7200
+   ScaleHeight     =   5160
+   ScaleWidth      =   8055
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
-   Begin VB.Frame FrameActualQuest 
-      Height          =   4575
-      Left            =   3840
-      TabIndex        =   4
-      Top             =   0
-      Width           =   3255
-      Begin VB.Frame Frame2 
-         Height          =   855
-         Left            =   240
-         TabIndex        =   8
-         Top             =   2880
-         Width           =   2775
-      End
-      Begin VB.CommandButton BtnQuestStart 
-         Caption         =   "Iniciar misión"
-         Height          =   495
-         Left            =   480
-         TabIndex        =   7
-         Top             =   3960
-         Width           =   2415
-      End
-      Begin VB.Label Label2 
-         Caption         =   "                    Recompensa"
-         Height          =   375
-         Left            =   240
-         TabIndex        =   9
-         Top             =   2640
-         Width           =   2775
-      End
-      Begin VB.Label LblActualQuestDescription 
-         Caption         =   "Label2"
-         Height          =   1575
-         Left            =   120
-         TabIndex        =   6
-         Top             =   720
-         Width           =   2775
-      End
-      Begin VB.Label LblActualQuestName 
-         Caption         =   "Nombre mision 1"
-         BeginProperty Font 
-            Name            =   "MS Sans Serif"
-            Size            =   15
-            Charset         =   0
-            Weight          =   400
-            Underline       =   0   'False
-            Italic          =   0   'False
-            Strikethrough   =   0   'False
-         EndProperty
-         Height          =   495
-         Left            =   240
-         TabIndex        =   5
-         Top             =   120
-         Width           =   2775
-      End
-   End
    Begin VB.VScrollBar VScroll 
-      Height          =   4600
-      Left            =   3480
+      Height          =   4005
+      Left            =   4200
       Max             =   100
-      TabIndex        =   3
-      Top             =   0
+      TabIndex        =   2
+      Top             =   600
       Width           =   255
    End
    Begin VB.PictureBox PboQuests 
+      BackColor       =   &H00292929&
       BorderStyle     =   0  'None
-      Height          =   4000
-      Left            =   0
-      ScaleHeight     =   4005
-      ScaleWidth      =   3405
-      TabIndex        =   1
-      Top             =   600
-      Width           =   3400
-   End
-   Begin VB.PictureBox PboContainer 
-      BorderStyle     =   0  'None
-      Height          =   4000
-      Left            =   0
-      ScaleHeight     =   4005
-      ScaleWidth      =   3405
-      TabIndex        =   0
-      Top             =   600
-      Width           =   3400
-   End
-   Begin VB.Label Label1 
-      Caption         =   "Misiones disponibles"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   18
+         Size            =   8.25
          Charset         =   0
          Weight          =   400
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      Height          =   600
+      Height          =   4005
       Left            =   0
-      TabIndex        =   2
-      Top             =   0
-      Width           =   3495
+      ScaleHeight     =   4005
+      ScaleWidth      =   4485
+      TabIndex        =   1
+      Top             =   600
+      Width           =   4485
+   End
+   Begin VB.PictureBox PboContainer 
+      BackColor       =   &H00292929&
+      BorderStyle     =   0  'None
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      Height          =   4000
+      Left            =   0
+      ScaleHeight     =   4005
+      ScaleWidth      =   4485
+      TabIndex        =   0
+      Top             =   600
+      Width           =   4485
+   End
+   Begin VB.Label Label1 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      BackStyle       =   0  'Transparent
+      Caption         =   "Misiones"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   18
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   375
+      Left            =   480
+      TabIndex        =   5
+      Top             =   240
+      Width           =   3615
+   End
+   Begin VB.Shape ShapeHideElements 
+      BorderStyle     =   0  'Transparent
+      Height          =   4935
+      Left            =   4680
+      Top             =   120
+      Width           =   3255
+   End
+   Begin VB.Image ImgIniciar 
+      Height          =   555
+      Left            =   5745
+      Top             =   4320
+      Width           =   1290
+   End
+   Begin VB.Label LblActualQuestDescription 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H0000C0C0&
+      Height          =   1935
+      Left            =   4890
+      TabIndex        =   4
+      Top             =   800
+      Width           =   2895
+   End
+   Begin VB.Label LblActualQuestName 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "Nombre Misión"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   12
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   615
+      Left            =   4800
+      TabIndex        =   3
+      Top             =   200
+      Width           =   3135
    End
 End
 Attribute VB_Name = "frmGuildQuests"
@@ -118,20 +150,45 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Option Explicit
+
 Private Const ControlNamePattern As String = "quest_"
+Public SelectedQuestId As Integer
 
-Private Sub Form_Load()
+Private MemberListCtl As Control
 
-    Dim i As Integer
+Private cButtonStartQuest As clsGraphicalButton
+Public LastButtonPressed As clsGraphicalButton
+
+
+Public LastControlPosition As Integer
+
+Public Sub ShowData()
+    Dim I As Integer
     Dim LastControlPosition As Long
+    Dim ControlName As String
     
-    LastControlPosition = 0
+    LastControlPosition = 700
     
-    For i = 1 To UBound(UserGuild.Quests)
-        LastControlPosition = LastControlPosition + ShowQuest(UserGuild.Quests(i), LastControlPosition)
-    Next i
+    For I = 0 To Controls.Count - 1
+        ControlName = Me.Controls(I).Name
+        If InStr(1, ControlName, ControlNamePattern) = 1 Then
+            Call Me.Controls.Remove(ControlName)
+        End If
+    Next I
+        
+    If IsNullArray(UserGuild.Quests) = 0 Then
+        Exit Sub
+    End If
     
-    FrameActualQuest.Visible = False
+    For I = 1 To UBound(UserGuild.Quests)
+        LastControlPosition = LastControlPosition + ShowQuest(UserGuild.Quests(I), LastControlPosition)
+    Next I
+    
+    
+    'FrameActualQuest.Visible = False
+    
+    Call SetHiddenShapeVisibility(True)
     
     If PboContainer.Height > LastControlPosition Then
         VScroll.Visible = False
@@ -142,9 +199,46 @@ Private Sub Form_Load()
     PboQuests.Top = 0
 End Sub
 
+Private Sub Form_Load()
+    Call LoadControls
+
+    Call ShowData
+End Sub
+
+
+Public Sub LoadControls()
+
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    Me.Picture = LoadPicture(GrhPath & "VentanaGuildQuests.jpg")
+    
+    Set cButtonStartQuest = New clsGraphicalButton
+    Set LastButtonPressed = New clsGraphicalButton
+    
+    
+    Call cButtonStartQuest.Initialize(ImgIniciar, GrhPath & "BotonIniciar.jpg", _
+                                    GrhPath & "BotonIniciar.jpg", _
+                                    GrhPath & "BotonIniciar.jpg", Me)
+                                    'GrhPath & "BotonIniciar.jpg", _
+                                    'GrhPath & "BotonIniciar.jpg", Me)
+                                   
+    Call cButtonStartQuest.EnableButton(UserGuild.IdRolOwn = ID_ROLE_LEADER)
+    
+End Sub
+
+
+Public Sub SetHiddenShapeVisibility(ByVal Visible As Boolean)
+    
+    ShapeHideElements.BackColor = &H292929
+    ShapeHideElements.Visible = Visible
+    ShapeHideElements.BackStyle = IIf(Visible, 1, 0)
+    
+End Sub
 
 Private Function ShowQuest(ByRef Quest As tQuest, ByVal Position As Long) As Long
     Dim MemberListCtl As Control
+    
     
     Set MemberListCtl = Controls.Add("ARGENTUM.ucQuest", ControlNamePattern & Quest.Id)
     
@@ -159,7 +253,7 @@ Private Function ShowQuest(ByRef Quest As tQuest, ByVal Position As Long) As Lon
         SetParent .hwnd, PboQuests.hwnd
         .Move 300, Position, .Width, .Height
         
-        Call MemberListCtl.SetQuest(Quest.Id, Quest.Number, Quest.Name)
+        Call MemberListCtl.SetQuest(Quest.Id, Quest.Title)
     End With
     
     ShowQuest = MemberListCtl.Height
@@ -170,6 +264,13 @@ End Function
 Private Sub Form_Unload(Cancel As Integer)
     Set PboQuests = Nothing
     Set MemberListCtl = Nothing
+End Sub
+
+Private Sub ImgIniciar_Click()
+    If SelectedQuestId = 0 Then Exit Sub
+    If Not cButtonStartQuest.IsEnabled Then Exit Sub
+    
+    Call WriteGuildQuest(SelectedQuestId)
 End Sub
 
 Private Sub VScroll_Change()

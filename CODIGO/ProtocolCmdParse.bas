@@ -871,10 +871,7 @@ On Error GoTo ErrHandler
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /revivir NICKNAME.")
                 End If
-                
-            Case "/QUEST"
-                Call WriteQuest
-                
+    
             Case "/ONLINEGM"
                 Call WriteOnlineGM
                 

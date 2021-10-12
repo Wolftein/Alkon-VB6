@@ -45,6 +45,26 @@ Begin VB.Form frmGuildMembers
          Width           =   6550
       End
    End
+   Begin VB.Label lblGuildMemberQty 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "0/0"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   12
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   495
+      Left            =   7080
+      TabIndex        =   3
+      Top             =   960
+      Width           =   735
+   End
    Begin VB.Image ImgInvite 
       Appearance      =   0  'Flat
       Height          =   525
@@ -196,6 +216,8 @@ Public Sub MemberListUpdate(ByVal IdUser As Long, ByVal OnlineStatus As Boolean)
     
     Dim controlesForm As Control
 
+    Call UpdateMemberQty
+
     For Each controlesForm In Controls
       If (TypeOf controlesForm Is ucGuildRole) Then
            Call controlesForm.ChangeMember(IdUser, OnlineStatus)
@@ -212,7 +234,9 @@ Public Sub LoadControls()
     
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
-
+    
+    Call UpdateMemberQty
+    
     Call cButtonInvite.Initialize(ImgInvite, GrhPath & "BotonGuildMembersInvite.jpg", _
                                     GrhPath & "BotonGuildMembersInvite.jpg", _
                                     GrhPath & "BotonGuildMembersInvite.jpg", Me)
@@ -244,4 +268,8 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildMembers.frm")
+End Sub
+
+Public Sub UpdateMemberQty()
+    lblGuildMemberQty = UserGuild.MemberCount & "/" & UserGuild.MaxMemberQty
 End Sub

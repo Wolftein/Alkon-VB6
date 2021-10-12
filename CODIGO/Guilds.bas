@@ -30,11 +30,63 @@ Public Type tGuildUserMember
     IsRightHand As Boolean
 End Type
 
+Public Type tQuestObj
+    ObjIndex As Integer
+    Name As String
+    QuestQty As Long
+    CurrentQty As Long
+    NpcIndex As Integer
+End Type
+
+Public Type tQuestNpc
+    NpcIndex As Integer
+    Name As String
+    QuestQty As Integer
+    CurrentQty As Integer
+    Desc As String
+End Type
+
+Public Type tQuestFrags
+    Army As Integer
+    Ciuda As Integer
+    Legion As Integer
+    Criminal As Integer
+    Neutral As Integer
+End Type
+
+Public Type tQuestReward
+    Gold As Long
+    Exp As Long
+    ObjQty As Integer
+    Objs() As tQuestObj
+End Type
+
+Public Type tQuestStage
+    StageIsCompleted As Boolean
+    ObjsCollectQuantity As Integer
+    ObjsCollect() As tQuestObj
+    
+    NpcsKillsQuantity As Integer
+    NpcKill() As tQuestNpc
+
+    Rewards As tQuestReward
+    QuestFrags As tQuestFrags
+    CurrentFrags As tQuestFrags
+    
+    StageNumber As Integer
+    TalkNpc As Integer
+    
+End Type
+
 Public Type tQuest
     Id          As Integer
-    Name        As String
+    Title       As String
     Number      As Integer
     Description As String
+    StagesQty As Byte
+    CurrentStage As tQuestStage
+    StartedDate As Date
+    Time As Integer
 End Type
 
 Public Type tGuildRolePermission
@@ -58,32 +110,95 @@ Public Type tGuildBank
     CanUse As Boolean
 End Type
 
+Public Enum eQuestUserAlign
+    Ciuda = 1
+    Crimi
+    Army
+    Legion
+End Enum
+
+Public Enum eQuestRequirement
+    NpcKill = 1
+    ObjCollect
+    UserKill
+End Enum
+
 Public Enum eGuildAlignment
     IsNeutral = 1
     IsReal
     IsEvil
 End Enum
 
+Public Type GuildQuestReq
+    Id As Integer
+    Title As String
+    Obtained As Boolean
+End Type
+
+Public Type GuildReqUpgradeType
+    Name As String
+    Description As String
+    IconGraph As Integer
+    GoldCost As Long
+    ContributionCost As Long
+    UpgradeRequired() As Integer
+    QuestRequired() As GuildQuestReq
+End Type
+
+Public Type GuildUpgradeGroupConfig
+    UpgradeQty As Integer
+    Upgrades() As Integer
+End Type
+
+Public GuildUpgradesGroup() As GuildUpgradeGroupConfig
+Public GuildUpgrades() As GuildReqUpgradeType
+
+Public Type GuildUpgradeType
+    IdUpgrade As Integer
+    UpgradeLevel As Integer
+    UpgradeDate As Date
+    UpgradeBy As Long
+    IsEnabled As Boolean
+End Type
+
+Public Enum eChangeGuildInfo
+    MaxMembersQtyChange = 1
+    MaxRolesQtyChange
+    MaxSlotsBankQtyChange
+    MaxBoxesBankQtyChange
+    MaxContributionChange
+    EnableBank
+End Enum
+
 Public Type tGuildInfo
-    Name                    As String
-    Alignment               As eGuildAlignment
-    IdLeader                As Long
-    IdRightHand             As Long
-    MemberCount             As Integer
-    ContributionAvailable   As Long
-    ContributionEarned      As Long
-    CreationTime            As Date
-    Description             As String
-    IdGuild                 As Long
-    Status                  As Integer
-    BankGold                As Long
-    IdRolOwn                As Integer
+
+    Name                        As String
+    Alignment                   As eGuildAlignment
+    IdLeader                    As Long
+    IdRightHand                 As Long
+    MemberCount                 As Integer
+    MaxMemberQty                As Integer
+    ContributionAvailable       As Long
+    MaxContributionAvailable    As Long
+    ContributionEarned          As Long
+    CreationTime                As Date
+    Description                 As String
+    IdGuild                     As Long
+    Status                      As Integer
+    BankGold                    As Long
+    IdRolOwn                    As Integer
+    MaxSlotBank                 As Integer
+    MaxBoxesBank                As Integer
+    MaxRoles                    As Integer
+    CurrentQuest            As tQuest
     IsFullFormOpen          As Boolean
+    BankAvalaible           As Boolean
     
     Members()               As tGuildUserMember
     Roles()                 As tGuildRole
     Quests()                As tQuest
     Bank()                  As tGuildBank
+    Upgrades()              As GuildUpgradeType
 End Type
 
 Public GuildCreation As tGuildInfo
@@ -198,7 +313,26 @@ Public Sub UpdateFormInfo()
         Call frmGuildMembers.InitializeUCs
         
     End If
+    
+    If frmGuildQuests.Visible Then
+        If UserGuild.CurrentQuest.ID <> 0 Then
+            Call frmGuildMain.LoadForm(frmGuildQuestActive, "Mision actual")
+            Call frmGuildQuestActive.ShowData
+            
+        End If
+    End If
+    
+      If frmGuildQuestActive.Visible Then
+        If UserGuild.CurrentQuest.Id = 0 Then
+            Call frmGuildMain.LoadForm(frmGuildQuests, "Misiones")
+            Call frmGuildQuests.ShowData
+        End If
+    End If
         
+    If frmGuildUpgrades.Visible Then
+        frmGuildUpgrades.LoadUpgrades
+    End If
+    
 End Sub
 
 Public Function GetQtyGuildBankObjects() As Integer
@@ -232,7 +366,10 @@ On Error GoTo ErrHandler
         .Status = 0
         .BankGold = 0
         .IdRolOwn = 0
+        .IsFullFormOpen = False
+        .BankAvalaible = False
         Erase .Bank
+        Erase .Upgrades
     End With
     
     Exit Sub
@@ -290,4 +427,54 @@ Public Function InvitationEmpty() As Boolean
     InvitationEmpty = (TempInvitation.GuildId = 0) And (TempInvitation.UserIndexRequest = 0) And _
                             (TempInvitation.GuildName = "") And (TempInvitation.UserNameRequest = "")
 End Function
+
+Public Function GetQtyGuildUpgrades() As Integer
+On Error GoTo ErrHandler
+
+    If ((Not UserGuild.Upgrades) = -1) Then
+        GetQtyGuildUpgrades = 0
+    Else
+        GetQtyGuildUpgrades = UBound(UserGuild.Upgrades)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetQtyGuildUpgrades de Guilds.bas")
+
+End Function
+
+
+Public Function GetQtyGuildUpgradesList() As Integer
+On Error GoTo ErrHandler
+
+    If ((Not GuildUpgrades) = -1) Then
+        GetQtyGuildUpgradesList = 0
+    Else
+        GetQtyGuildUpgradesList = UBound(GuildUpgrades)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetQtyGuildUpgradesList de Guilds.bas")
+
+End Function
+
+Public Function GetQtyGuildUpgradesGroup() As Integer
+On Error GoTo ErrHandler
+
+    If ((Not GuildUpgradesGroup) = -1) Then
+        GetQtyGuildUpgradesGroup = 0
+    Else
+        GetQtyGuildUpgradesGroup = UBound(GuildUpgradesGroup)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetQtyGuildUpgradesGroup de Guilds.bas")
+
+End Function
+
 

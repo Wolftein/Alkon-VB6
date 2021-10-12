@@ -130,8 +130,8 @@ End Sub
 Private Sub FillControlInfo()
 
     lblGuildLeader.Caption = GetGuildLeaderName()
-    lblMemberCount.Caption = UserGuild.MemberCount
-    lblContribution.Caption = UserGuild.ContributionAvailable
+    lblMemberCount.Caption = UserGuild.MemberCount & "/" & UserGuild.MaxMemberQty
+    lblContribution.Caption = UserGuild.ContributionAvailable & "/" & UserGuild.MaxContributionAvailable
     LblAlignament.Caption = GetNameOfAlignment(UserGuild.Alignment)
 End Sub
 

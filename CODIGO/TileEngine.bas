@@ -164,6 +164,7 @@ Public Type Char
     pie As Boolean
     muerto As Boolean
     invisible As Boolean
+    UseInvisibilityAlpha As Boolean
     priv As Byte
     'overHeadAnimation As IAnimation
 
@@ -1792,6 +1793,10 @@ On Error GoTo ErrHandler
     Dim I As Byte
     Dim LastIndex As Byte
     Dim TextOffsetY As Integer
+    Dim Alpha As Long
+    Dim OverheadIcon As Integer
+    
+    Alpha = &H60FFFFFF
     
     With charlist(CharIndex)
         If .Moving Then
@@ -1853,6 +1858,10 @@ On Error GoTo ErrHandler
         PixelOffsetX = PixelOffsetX + .MoveOffsetX
         PixelOffsetY = PixelOffsetY + .MoveOffsetY
         
+        Dim fuente As tFuente
+        ' Set a default font.
+        fuente = FuentesJuego.FuenteBase
+        
 #If EnableSecurity Then
         If Not MI(CualMI).IsInvisible(CharIndex) Then
 #Else
@@ -1881,9 +1890,7 @@ On Error GoTo ErrHandler
                 If .Escudo.ShieldWalk(.Heading).grhIndex Then _
                     Call DrawGrh(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 5), 1, 1, , 0, , True)
                 
-                Dim fuente As tFuente
-                ' Set a default font.
-                fuente = FuentesJuego.FuenteBase
+
                 
                 'Draw name over head
                 If LenB(.Nombre) > 0 Then
@@ -1920,6 +1927,70 @@ On Error GoTo ErrHandler
                         Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
                     End If
                 End If
+            End If
+        Else
+            If .UseInvisibilityAlpha Or CharIndex = UserCharIndex Then
+            
+	                'Draw Body
+	            If .Body.Walk(.Heading).GrhIndex Then _
+	                Call DrawGrh(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 2), 1, 1, Alpha, 0, , True)
+            
+	            'Draw Head
+	            If .Head.Head(.Heading).GrhIndex Or .NpcNumber > 0 Then
+	                If .Head.Head(.Heading).GrhIndex Then
+	                    Call DrawGrh(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, GetDepth(3, .Pos.X, .Pos.Y, 3), 1, 0, Alpha, , , True)
+	                End If
+                
+	                'Draw Helmet
+	                If .Casco.Head(.Heading).GrhIndex Then
+	                    Call DrawGrh(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, GetDepth(3, .Pos.X, .Pos.Y, 4), 1, 0, Alpha, , , True)
+	                End If
+                
+	                'Draw Weapon
+	                If .Arma.WeaponWalk(.Heading).GrhIndex Then _
+	                    Call DrawGrh(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 6), 1, 1, Alpha, 0, , True)
+                
+	                'Draw Shield
+	                If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
+	                    Call DrawGrh(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 5), 1, 1, Alpha, 0, , True)
+                
+                
+	                'Draw name over head
+	                If LenB(.Nombre) > 0 Then
+	                    If (Nombres = eNombresView.Rollover _
+	                        And (Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2)) _
+	                        Or (Nombres = eNombresView.Fixed And (esGM(UserCharIndex) Or _
+	                        (.NpcNumber = 0 Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2))) Then
+	                        Pos = getTagPosition(.Nombre)
+                        
+	                        If .NpcNumber = 0 Then
+	                            If .priv = 0 Then
+	                                If .Atacable Then
+	                                    fuente = FuentesJuego.NickAtacable
+	                                Else
+	                                    If .Criminal Then
+	                                        fuente = FuentesJuego.NickCriminal
+	                                    Else
+	                                        fuente = FuentesJuego.NickCiudadano
+	                                    End If
+	                                End If
+	                            Else
+	                                'TODO: Ver qué corno es esta fuente.
+	                                fuente = GetFontByPrivs(.priv)
+	                            End If
+	                        Else
+	                            fuente = FuentesJuego.NickNpcs
+	                        End If
+                        
+	                        line = Left$(.Nombre, Pos - 2)
+	                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
+    
+	                        'Clan
+	                        line = mid$(.Nombre, Pos)
+	                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
+	                    End If
+	                End If
+	            End If
             End If
         End If
         
@@ -1960,10 +2031,16 @@ On Error GoTo ErrHandler
                 .glowFxIndex = 0
         End If
         
+        If modQuests.IsQuestNpc(.NpcNumber) Then
+            OverheadIcon = QUEST_OVERHEADICON
+        Else
+            OverheadIcon = .OverheadIcon
+        End If
+        
         ' Draw the overhead icon on top of the character (both player and npc) to determine the type of action that can be performed.
-        If .OverheadIcon <> 0 Then
+        If OverheadIcon <> 0 Then
             Dim GrhIcon As Grh
-            GrhIcon.grhIndex = .OverheadIcon
+            GrhIcon.GrhIndex = OverheadIcon
             GrhIcon.FrameCounter = 1
             
             Call DrawGrh(GrhIcon, PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD - (OFFSET_HEAD / -2), GetDepth(3, .Pos.X, .Pos.Y, 4), 1, 0, , , , True)

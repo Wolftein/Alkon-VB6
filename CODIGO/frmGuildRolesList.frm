@@ -44,6 +44,26 @@ Begin VB.Form frmGuildRolesList
       Top             =   600
       Width           =   300
    End
+   Begin VB.Label lblGuildRolesQty 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "0/0"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   12
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   495
+      Left            =   6480
+      TabIndex        =   4
+      Top             =   1440
+      Width           =   735
+   End
    Begin VB.Image ImgNewRole 
       Appearance      =   0  'Flat
       Height          =   525
@@ -96,6 +116,8 @@ Private Sub Form_Load()
     
     Call AddRoleButtonEnable
     
+    lblGuildRolesQty.Caption = UBound(UserGuild.Roles) & "/" & UserGuild.MaxRoles
+    
     Call DrawRoles
     Me.Width = 8000
 End Sub
@@ -138,7 +160,7 @@ End Function
 
 Private Sub DoScroll()
     Dim Top As Double
-    Top = (PboRoles.Height - PboRolesContainer.Height) * VScroll.value / 100
+    Top = (PboRoles.Height - PboRolesContainer.Height) * VScroll.Value / 100
     PboRoles.Top = -Top
 End Sub
 
@@ -216,16 +238,6 @@ Public Sub DrawRoles()
     Call DoScroll
 End Sub
 
-Public Sub AddRoleButtonEnable()
-    Dim AddRolePermission As Boolean
-    
-    AddRolePermission = HasPermission(GP_ROLE_CREATE_DELETE)
-    ImgNewRole.Enabled = AddRolePermission
-    cButtonNewRole.EnableButton (AddRolePermission)
-    
-    Exit Sub
-End Sub
-
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CloseWindow
 End Sub
@@ -242,4 +254,17 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildRoleList.frm")
+End Sub
+Public Sub UpdateRoleList()
+    lblGuildRolesQty.Caption = UBound(UserGuild.Roles) & "/" & UserGuild.MaxRoles
+    Exit Sub
+End Sub
+Public Sub AddRoleButtonEnable()
+    Dim AddRolePermission As Boolean
+    
+    AddRolePermission = HasPermission(GP_ROLE_CREATE_DELETE)
+    ImgNewRole.Enabled = AddRolePermission
+    cButtonNewRole.EnableButton (AddRolePermission)
+    
+    Exit Sub
 End Sub

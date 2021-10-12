@@ -1321,7 +1321,7 @@ On Error GoTo ErrHandler
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
     
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
-    Call modQuests.LoadQuestData
+    
     Call LoadIntMapInfo
     
     Call LoadMessages
