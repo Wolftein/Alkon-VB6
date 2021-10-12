@@ -198,7 +198,7 @@ Public Enum eMoveType
 End Enum
 
 Public Type tCabecera 'Cabecera de los con
-    desc As String * 255
+    Desc As String * 255
     crc As Long
     MagicWord As Long
 End Type
@@ -488,6 +488,7 @@ Public Enum eOBJType
     otTrampa = 44
     otResource = 45         ' Extractable Resouces (Trees, Mines, Fish pools, etc)
     otTool = 46             ' Tools used to extract resources. TODO: Make the crafting tools to use this type
+    otQuest = 47
     otCualquiera = 1000
 End Enum
 
@@ -541,7 +542,7 @@ End Type
 
 Public Type tHechizo
     Nombre As String
-    desc As String
+    Desc As String
     PalabrasMagicas As String
     
     HechizeroMsg As String
@@ -1008,205 +1009,113 @@ End Type
 '''''''
 ' QUEST
 '''''''
+
+Public Type tQuestObj
+    ObjIndex As Integer
+    ObjQty As Long
+    NpcIndex As Integer
+End Type
+
+Public Type tQuestRewards
+    Gold As Long
+    Exp As Long
+    ObjsQty As Byte
+    Objs() As tQuestObj
+End Type
+
 Public Type tQuestNpc
     NpcIndex As Integer
-    Amount As Integer
-    DropQuestObjIndex As Integer
-    DropProbability As Byte
+    Quantity As Integer
+    Desc As String
 End Type
 
-Public Type tFrags
-    NumCitizens As Integer
-    NumPks As Integer
-    NumArmies As Integer
-    NumChaos As Integer
+Public Type tQuestFrags
+    Neutral As Integer
+    Ciuda As Integer
+    Criminal As Integer
+    Army As Integer
+    Legion As Integer
+    MinLevel As Integer
+    MaxLevel As Integer
 End Type
 
+Private Type tQuestStage
 
-Public Type tUserQuest
-    NPCsKilled(1 To MAX_QUEST_NPC_KILLS) As Integer
-    Frags As tFrags
+    StarterNpc As tQuestNpc
+    EndNpc As tQuestNpc
+
+    ObjsCollectQuantity As Integer
+    ObjsCollect() As tQuestObj
     
+    NpcsKillsQuantity As Integer
+    NpcKill() As tQuestNpc
+
+    Frags As tQuestFrags
+    Rewards As tQuestRewards
+
+End Type
+
+Private Type tCorrelativeQuest
+    IdQuest As Integer
+End Type
+
+Private Type tQuest
+    Id As Integer
+    Title As String
+    Desc As String
+    
+    Alignment As Integer
+    
+    Active As Boolean
+    ContributionEarnedFirstTime As Long
+    ContributionEarned As Long
+
+    CanGuild As Boolean
+    MinLevel As Byte
+    MaxLevel As Byte
+    RepetitionQuantity As Integer
+    Time As Integer
+    Cooldown As Long
+    MinMembers As Byte
+
+    Rewards As tQuestRewards
+    StageQuantity As Integer
+    Stages() As tQuestStage
+
+    CorrelativesQuantity As Integer
+    Correlatives() As tCorrelativeQuest
+End Type
+
+Public Type tGuildQuests
     QuestIndex As Integer
-    CurrentStage As Byte
-    
-    QuestTime As Long
-    StageTime As Long
-    
-    StageTimeLimit As Long
-    QuestTimeLimit As Long
-    
-    AceptedQuestTime As Date
 End Type
 
-#If NewQuest = 1 Then
-    Public Type tQuestSkills
-        skill As Byte
-        Amount As Byte
-    End Type
-    
-    Public Type tQuestRewards
-        RewardGLD As Long
-        RewardEXP As Long
-        
-        RewardSkills As Byte
-        RewardSkill() As tQuestSkills
-        
-        RewardOBJs As Byte
-        RewardOBJ() As Obj
-    End Type
-    
-    Private Type tQuestStat
-        Amount As Long
-        Obtained As Long
-    End Type
-    
-    Private Type tNPCRequirementInfo
-        Index As Integer
-        cant As Integer
-    End Type
-    
-    Private Type tStage
-        ' Stage info
-        Index As Integer
-        Name As String
-        desc As String
-        
-        ' Requirements
-        RequiredObjs As Byte
-        RequiredObj() As Obj
-        
-        RequiredNpcs As Byte
-        RequiredNpc() As tNPCRequirementInfo
-        
-        RequiredPk As tQuestStat
-        RequiredCitizens As tQuestStat
-        RequiredArmys As tQuestStat
-        RequiredChaos As tQuestStat
-        
-        Time As tQuestStat
-        
-        NpcDestIndex As Integer
-        NpcDest As String
-        NpcOrigIndex As Integer
-        
-        ' Recompensas
-        Rewards As tQuestRewards
-    End Type
-    
-    
-    Private Type tQuest
-    
-        Number As Integer
-        Nombre As String
-        desc As String
-        
-        NpcOrig As Long
-        
-        ' Requisitos
-        RequiredLevelMin As Byte
-        RequiredLevelMax As Byte
-        RequiredStatus As Byte
-        RequiredQuest As String
-        RequiredRace As Byte
-        RequiredClass As Byte
-        RequiredGender As Byte
-        RequiredFaction As Byte
-    
-        ' Limitaciones
-        ForbiddenQuest As String
-        ForbiddenRace As Byte
-        ForbiddenClass As Byte
-    
-        Time As Long
-        Repeatable As Byte
-        
-        ' Recompensas
-        Rewards As tQuestRewards
-        
-        ' Stages
-        NumStages As Integer
-        Stages() As tStage
-        
-    End Type
-    
-    Public Type tQuestNPCs
-        QuestsPresentAmount As Integer
-        QuestsPresent() As Integer
-    End Type
-    
-    
-    Public Type tQuestStats
-        Quest As tUserQuest
-        NumInvItems As Integer
-        QuestInvent(1 To MAX_QUEST_INVENTORY_SLOTS) As Obj
-        NumQuestsDone As Integer
-        QuestsDone() As Integer
-    End Type
-    
-    Public QuestNPCList() As tQuestNPCs
-    Public QuestList() As tQuest
-#End If
-
-
-
-#If NewQuest = 0 Then
 Public QuestList() As tQuest
-Public StagesList() As tStage
+Public QuestGuildList() As tGuildQuests
 
-Public Type tQuestNpc
-    NpcIndex As Integer
-    Amount As Integer
-    DropQuestObjIndex As Integer
-    DropProbability As Byte
-End Type
-
-Public Type tFrags
-    NumCitizens As Integer
-    NumPks As Integer
-    NumArmies As Integer
-    NumChaos As Integer
-End Type
-
-Public Type tUserQuest
-    NPCsKilled(1 To MAX_QUEST_NPC_KILLS) As Integer
-    Frags As tFrags
-    
-    QuestIndex As Integer
-    CurrentStage As Byte
-    
-    QuestTime As Long
-    StageTime As Long
-    
-    StageTimeLimit As Long
-    QuestTimeLimit As Long
-    
-    AceptedQuestTime As Date
-End Type
-
-Public Type tQuestStats
-    Quest As tUserQuest
-    NumInvItems As Integer
-    QuestInvent(1 To MAX_QUEST_INVENTORY_SLOTS) As Obj
-    NumQuestsDone As Integer
-    QuestsDone() As Integer
-End Type
-
-Public Type tQuestSkills
-    skill As Byte
-    Amount As Byte
-End Type
-
-Public Enum eQuestUpdateInfo
-    ieNpCs
-    ieCitizens
-    iePks
-    ieArmies
-    ieChaos
-    ieQuestTime
-    ieStageTime
+Public Enum eQuestUserAlign
+    Ciuda = 1
+    Crimi
+    Army
+    Legion
 End Enum
-#End If
+
+Public Enum eQuestRequirement
+    NpcKill = 1
+    ObjCollect
+    UserKill
+End Enum
+
+Public Enum eQuestRequirementDb
+    NpcKill = 1
+    ObjCollect
+    FragNeutral
+    FragCiuda
+    FragCriminal
+    FragArmada
+    FragLegion
+End Enum
+
 
 Public Type tModClassRace
     StartingHealth As Integer
@@ -1354,7 +1263,7 @@ End Type
 
 Public Type tStage
 
-    desc As String
+    Desc As String
     ' Final npc (End of stage; if = 0 => automatic reward)
     NpcDest As Integer
     TimeLimit As Long
@@ -1378,7 +1287,7 @@ End Type
 Public Type tQuest
 
     Nombre As String
-    desc As String
+    Desc As String
     
     ' Requisitos
     RequiredLevelMin As Byte
@@ -1815,7 +1724,7 @@ Public Type User
     Char As Char 'Define la apariencia
     OrigChar As Char
     
-    desc As String ' Descripcion
+    Desc As String ' Descripcion
     DescRM As String
     
     clase As eClass
@@ -1893,8 +1802,6 @@ Public Type User
     
     KeyCrypt As Integer
 
-    ' Quest
-    QuestStats As tQuestStats
     
     CurrentInventorySlots As Byte
     
@@ -2041,7 +1948,7 @@ End Type
 Public Type npc
     Name As String
     Char As Char 'Define como se vera
-    desc As String
+    Desc As String
     
     ExtraBodies As Byte
     ExtraBody() As Integer
@@ -2983,10 +2890,47 @@ Public Type GuildRoleType
     IsDirty As Boolean
 End Type
 
+Public Type GuildUpgradeEffectType
+    IsChatOverHead As Boolean
+    IsFriendlyFireProtection As Boolean
+    AddMemberLimit As Integer
+    AddRolesGuild As Byte
+    IsGuildBank As Boolean
+    AddBankSlot As Byte
+    AddBankBox As Byte
+    AddMaxContribution As Long
+    IsSeeInvisibleGuildMember As Boolean
+End Type
+
+Public Type GuildUpgradeGroupConfig
+    UpgradeQty As Integer
+    Upgrades() As Integer
+End Type
+
+Public Type GuildQuestReq
+    ID As Integer
+    Title As String
+    Obtained As Boolean
+End Type
+
+Public Type GuildConfUpgradeType
+    IsEnabled As Boolean
+    Name As String
+    Description As String
+    IconGraph As Integer
+    GoldCost As Long
+    ContributionCost As Long
+    QuestRequired() As GuildQuestReq
+    UpgradeRequired() As Integer
+    UpgradeEffect As GuildUpgradeEffectType
+End Type
+
 Public Type GuildConfigurationType
     MemberQty As Integer
     BankSlotQty As Integer
+    BankBoxesQty As Integer
     MaxGold As Long
+    MaxContribution As Long
     
     MaxGuilds As Integer
     RolsQty As Integer
@@ -2995,6 +2939,12 @@ Public Type GuildConfigurationType
     CreationLeaderRequiredLevel As Byte
     CreationRigthHandRequiredLevel As Byte
     CreationRequiredGold As Long
+    
+    UpgradesQty As Integer
+    UpgradesGroupsQty As Integer
+    
+    GuildUpgradeGroup() As GuildUpgradeGroupConfig
+    GuildUpgradesList() As GuildConfUpgradeType
 End Type
 
 Public GuildConfiguration As GuildConfigurationType
@@ -3044,6 +2994,22 @@ Public Enum eGuildAlignment
     IsEvil
 End Enum
 
+Public Type tCurrentQuest
+    IdQuest As Integer
+    CurrentStage As Integer
+    StageIsCompleted As Boolean
+    IsFirstTime As Boolean
+    CanStartNextStage As Boolean
+    StartedDate As Date
+    
+    CurrentFrags As tQuestFrags
+    CurrentNpcKillsQuantity As Integer
+    CurrentObjsCollectQuantity As Integer
+    
+    CurrentNpcKills() As tQuestNpc
+    CurrentObjsCollect() As tQuestObj
+End Type
+
 Public Type GuildType
     'guild info
     IdGuild As Long
@@ -3057,10 +3023,12 @@ Public Type GuildType
     MemberCount As Integer
     ContributionEarned As Long
     ContributionAvailable As Long
+    
     ' guild quest
+    QuestCompletedCount As Integer
     QuestCompleted() As GuildQuestCompletedType
-    IdCurrentQuest As Integer
-    QuestStartedDate As Date
+    CurrentQuest As tCurrentQuest
+    
     BankGold As Long
     IdDefaultRole As Long
     
@@ -3070,6 +3038,7 @@ Public Type GuildType
     Members() As GuildMemberType
     Roles() As GuildRoleType
     Upgrades() As GuildUpgradeType
+    UpgradeEffect As GuildUpgradeEffectType
     
     OnlineMembers() As GuildMembersOnline
 End Type
@@ -3106,6 +3075,14 @@ Public Enum eWorkerStoreAction
     WorkerStoreCraftItem
 End Enum
 
+Public Enum eChangeGuildInfo
+    MaxMembersQtyChange = 1
+    MaxRolesQtyChange
+    MaxSlotsBankQtyChange
+    MaxBoxesBankQtyChange
+    MaxContributionChange
+    EnableBank
+End Enum
 
 '''' QPT
 

@@ -21,6 +21,16 @@ Begin VB.Form frmServidor
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   440
    StartUpPosition =   2  'CenterScreen
+   Begin VB.CommandButton cmdQuests 
+      BackColor       =   &H00FFC0C0&
+      Caption         =   "Quests"
+      Height          =   375
+      Left            =   4920
+      Style           =   1  'Graphical
+      TabIndex        =   34
+      Top             =   1440
+      Width           =   1455
+   End
    Begin VB.CommandButton cmdReloadProfessions 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Professions.dat"
@@ -400,6 +410,11 @@ Private Sub cmdGuildMenu_Click()
     frmGuildManagement.Show
 End Sub
 
+Private Sub cmdQuests_Click()
+    Call LoadQuests
+    Call ReloadCurrentQuests
+End Sub
+
 Private Sub cmdReloadGuilds_Click()
     Call LoadGuilds
 End Sub
@@ -460,6 +475,8 @@ On Error GoTo ErrHandler
 
     'Guardar Pjs
     Call GuardarUsuarios
+    
+    Call SaveQuestStatus
     
     'Dejamos en 0 el contador de numusers.log
     N = FreeFile

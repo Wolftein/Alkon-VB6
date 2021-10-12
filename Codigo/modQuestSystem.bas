@@ -1,1786 +1,1142 @@
 Attribute VB_Name = "modQuestSystem"
-'This program is free software; you can redistribute it and/or modify
-'it under the terms of the Affero General Public License;
-'either version 1 of the License, or any later version.
-'
-'This program is distributed in the hope that it will be useful,
-'but WITHOUT ANY WARRANTY; without even the implied warranty of
-'MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-'Affero General Public License for more details.
-'
-'You should have received a copy of the Affero General Public License
-'along with this program; if not, you can find it at http://www.affero.org/oagpl.html
-'
-'Argentum Online is based on Baronsoft's VB6 Online RPG
-'You can contact the original creator of ORE at aaron@baronsoft.com
-'for more information about ORE please visit http://www.baronsoft.com/
 Option Explicit
 
-'Constantes de las quests
-'Máxima cantidad de quests que puede tener un usuario al mismo tiempo.
-Public Const MAX_USER_QUESTS As Byte = 5
-Public Const MAX_QUEST_NPC_KILLS As Byte = 5
-
-'Public Function HasQuest(ByVal UserIndex As Integer, ByVal QuestNumber As Integer) As Byte
-''***************************************************
-'Autor: Amraphen
-'Last modified: 27/01/2010 by Amraphen
-'Devuelve el slot de UserQuests en que tiene la quest QuestNumber. En caso contrario devuelve 0.
-'***************************************************
-'
-'    Dim QuestCounter As Long''
-
-'    For QuestCounter = 1 To MAX_USER_QUESTS
-'        If UserList(UserIndex).QuestStats.Quests(QuestCounter).QuestIndex = QuestNumber Then
-'            HasQuest = QuestCounter
-'            Exit Function
-'        End If
-'    Next QuestCounter
-'
-'End Function
-
-'Public Function FreeQuestSlot(ByVal UserIndex As Integer) As Byte
-''***************************************************
-''Autor: Amraphen
-''Last modified: 27/01/2010 by Amraphen
-''Devuelve el próximo slot de quest libre.
-''***************************************************
-'
-'    Dim QuestCounter As Long
-'
-'    For QuestCounter = 1 To MAX_USER_QUESTS
-'        If UserList(UserIndex).QuestStats.Quest.QuestIndex = 0 Then
-'            FreeQuestSlot = QuestCounter
-'            Exit Function
-'        End If
-'    Next QuestCounter
-'
-'End Function
-
-Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageNumber As Integer, _
-    ByVal QuestSlot As Byte, ByRef sMotive As String) As Boolean
-'***************************************************
-'Autor: Amraphen
-'Last modified: 31/05/2015 by D'Artagnan
-'Maneja el evento de terminar una etapa.
-'20/01/2011: ZaMa - Now quest items are taken and put into quest invent, and normal ones into user inv.
-'20/01/2011: ZaMa - Now checks available space in both inventories.
-'25/01/2011: ZaMa - Added frags validations.
-'26/04/2012: Lex - Si está muerto no puede finalizar el stage.
-'31/05/2015: D'Artagnan - Added the spell reward type.
-'***************************************************
+Public Sub ReloadCurrentQuests()
 On Error GoTo ErrHandler
-  
 
-    Dim Counter As Long
-    Dim NpcIndex As Integer
-    Dim ObjIndex As Integer
-    Dim RequiredObjs As Byte
+    Dim I As Integer
+    Dim J As Integer
+    Dim k As Integer
+    Dim L As Integer
     
-    NpcIndex = UserList(UserIndex).flags.TargetNPC
+    Dim QuestOldState As tCurrentQuest
     
-    If UserList(UserIndex).flags.Muerto = 1 Then
-        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
-        Exit Function
-    End If
-    
-    'Comprueba que no se haya pasado del tiempo límite
-    Call AddQuestTime(UserIndex, QuestSlot)
-    If UserList(UserIndex).QuestStats.Quest.QuestIndex = 0 Then Exit Function
-        
-    With QuestList(UserList(UserIndex).QuestStats.Quest.QuestIndex).Stages(StageNumber)
-        'Comprobamos que tenga los objetos.
-        RequiredObjs = .RequiredObjs
-        If RequiredObjs <> 0 Then
-            For Counter = 1 To RequiredObjs
-                If Not TieneObjetosQuest(UserIndex, .RequiredObj(Counter).ObjIndex, .RequiredObj(Counter).Amount) Then
-                    sMotive = "No has conseguido todos los objetos pedidos."
-                    Exit Function
-                End If
-            Next Counter
-        End If
-        
-        'Comprobamos que haya matado todas las criaturas.
-        If .RequiredNpcs <> 0 Then
-            For Counter = 1 To .RequiredNpcs
-                If .RequiredNpc(Counter).cant > UserList(UserIndex).QuestStats.Quest.NPCsKilled(Counter) Then
-                    sMotive = "No has matado todas las criaturas pedidos."
-                    Exit Function
-                End If
-            Next Counter
-        End If
-        
-        Dim Frags As tFrags
-        Frags = UserList(UserIndex).QuestStats.Quest.Frags
-        
-        ' Required Citizens
-        If .RequiredCitizens.Amount < Frags.NumCitizens Then
-            sMotive = "No has eliminado todos las ciudadanos pedidos."
-            Exit Function
-        End If
-        
-        ' Required Pks
-        If .RequiredPk.Amount < Frags.NumPks Then
-            sMotive = "No has eliminado todos los criminales pedidos."
-            Exit Function
-        End If
-        
-        ' Required Citizens
-        If .RequiredArmys.Amount < Frags.NumArmies Then
-            sMotive = "No has eliminado todos los armadas pedidos."
-            Exit Function
-        End If
-        
-        ' Required Citizens
-        If .RequiredChaos.Amount < Frags.NumChaos Then
-            sMotive = "No has eliminado todos los legionarios pedidos."
-            Exit Function
-        End If
-        
-        ' Check available space (in both inventories).
-        If .Rewards.RewardOBJs <> 0 Then
-            Dim NumQuestItems As Long
-            Dim NumItems As Long
-        
-            For Counter = 1 To .Rewards.RewardOBJs
-                ObjIndex = .Rewards.RewardOBJ(Counter).ObjIndex
-                If ObjData(ObjIndex).ItemQuest = 1 Then
-                    NumQuestItems = NumQuestItems + 1
-                Else
-                    NumItems = NumItems + 1
-                End If
-            Next Counter
-        
-            ' Normal inventory
-            If NumItems <> 0 Then
-                If FreeInventorySlots(UserIndex) < NumItems Then
-                    sMotive = "No tienes suficiente espacio en el inventario para recibir la recompensa!"
-                    Exit Function
-                End If
-            End If
-            ' Quest inventory
-            If NumQuestItems <> 0 Then
-                If FreeQuestInventorySlots(UserIndex) < NumQuestItems Then
-                    sMotive = "No tienes suficiente espacio en el inventario de quest para recibir la recompensa!"
-                    Exit Function
-                End If
-            End If
-        End If
-       
-        'If .Rewards.RewardSpells > 0 Then
-        '    For Counter = 1 To .Rewards.RewardSpells
-        '        If AddSpellByIndex(UserIndex, .Rewards.RewardSpell(Counter)) Then
-        '            Call WriteConsoleMsg(UserIndex, "¡Has obtenido un hechizo como recompensa!", _
-        '                                 FontTypeNames.FONTTYPE_INFO)
-        '        End If
-        '    Next Counter
-        'End If
-   
-        'Si la etapa pedía objetos, se los saca al personaje.
-        If RequiredObjs <> 0 Then
-            For Counter = 1 To RequiredObjs
-                ObjIndex = .RequiredObj(Counter).ObjIndex
-        
-                If ObjData(ObjIndex).ItemQuest = 1 Then
-                    Call QuitarObjetosQuest(UserIndex, ObjIndex, .RequiredObj(Counter).Amount)
-                Else
-                    Call QuitarObjetos(ObjIndex, .RequiredObj(Counter).Amount, UserIndex)
-                End If
-            Next Counter
-        End If
-        
-        'Se entrega la experiencia.
-        With .Rewards
-            If .RewardEXP <> 0 Then
-                UserList(UserIndex).Stats.Exp = UserList(UserIndex).Stats.Exp + .RewardEXP
-                Call WriteConsoleMsg(UserIndex, "Has ganado " & .RewardEXP & " puntos de experiencia como recompensa.", FontTypeNames.FONTTYPE_INFO)
-                'Actualizamos el personaje
-                Call CheckUserLevel(UserIndex)
-            End If
-            
-            'Se entrega el oro.
-            If .RewardGLD <> 0 Then
-                UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD + .RewardGLD
-                Call WriteConsoleMsg(UserIndex, "Has ganado " & .RewardGLD & " monedas de oro como recompensa.", FontTypeNames.FONTTYPE_INFO)
-                Call WriteUpdateGold(UserIndex)
-            End If
-            
-            'Se asignan los skills
-            If .RewardSkills <> 0 Then
-                Dim skill As Byte
-                Dim Points As Integer
-                For Counter = 1 To .RewardSkills
+    For I = 1 To GuildLastIndex()
+        'for each guild
+        If modQuestSystem.GuildHasQuest(I) Then
+            With GuildList(I)
+                QuestOldState = .CurrentQuest
                 
-                    skill = .RewardSkill(Counter).skill
-                    Points = .RewardSkill(Counter).Amount
+                'look for quest
+                For J = 1 To UBound(QuestList)
+                    If QuestList(J).Id = .CurrentQuest.IdQuest Then
                     
-                    If skill <> 0 Then
-                        With UserList(UserIndex).Stats
-                            Call AddNaturalSkills(UserIndex, skill, Points)
-                            Call CheckEluSkill(UserIndex, skill, True)
-                        End With
+                        'set stage initial state for update NPC and OBJ arrays
+                        Call modQuestSystem.ChangeGuildQuestStage(I, J, .CurrentQuest.CurrentStage, False)
                         
-                        Call WriteConsoleMsg(UserIndex, "Has adquirido " & Points & " puntos en el skill " & _
-                            SkillsNames(skill) & ".", FontTypeNames.FONTTYPE_INFO)
+                        'and then restore from old state
+                        .CurrentQuest.CurrentFrags.Army = QuestOldState.CurrentFrags.Army
+                        .CurrentQuest.CurrentFrags.Ciuda = QuestOldState.CurrentFrags.Ciuda
+                        .CurrentQuest.CurrentFrags.Criminal = QuestOldState.CurrentFrags.Criminal
+                        .CurrentQuest.CurrentFrags.Legion = QuestOldState.CurrentFrags.Legion
+                        .CurrentQuest.CurrentFrags.Neutral = QuestOldState.CurrentFrags.Neutral
+                        
+                        
+                        For k = 1 To .CurrentQuest.CurrentNpcKillsQuantity
+                            For L = 1 To QuestOldState.CurrentNpcKillsQuantity
+                                If .CurrentQuest.CurrentNpcKills(k).NpcIndex = QuestOldState.CurrentNpcKills(L).NpcIndex Then
+                                    .CurrentQuest.CurrentNpcKills(k).Quantity = QuestOldState.CurrentNpcKills(L).Quantity
+                                End If
+                            Next L
+                        Next k
+                        
+                        For k = 1 To .CurrentQuest.CurrentObjsCollectQuantity
+                            For L = 1 To QuestOldState.CurrentObjsCollectQuantity
+                                If .CurrentQuest.CurrentObjsCollect(k).ObjIndex = QuestOldState.CurrentObjsCollect(L).ObjIndex Then
+                                    .CurrentQuest.CurrentObjsCollect(k).ObjQty = QuestOldState.CurrentObjsCollect(L).ObjQty
+                                End If
+                            Next L
+                        Next k
                         
                     End If
-                Next Counter
-            End If
+                Next J
             
-            'Si hay recompensa de objetos, se entregan.
-            If .RewardOBJs <> 0 Then
-                For Counter = 1 To .RewardOBJs
-                
-                    ObjIndex = .RewardOBJ(Counter).ObjIndex
-                    ' Quest items go to quest inv
-                    If ObjData(ObjIndex).ItemQuest = 1 Then
-                        ' Add quest item and update client
-                        Call PutIntoQuestInv(UserIndex, .RewardOBJ(Counter).ObjIndex, .RewardOBJ(Counter).Amount)
-                    Else
-                        ' Add normal item and update client
-                        Call MeterItemEnInventario(UserIndex, .RewardOBJ(Counter))
-                    End If
-                    
-                    Call WriteConsoleMsg(UserIndex, "Has recibido " & .RewardOBJ(Counter).Amount & " " & _
-                        ObjData(ObjIndex).Name & " como recompensa.", FontTypeNames.FONTTYPE_INFO)
-                        
-                Next Counter
-            End If
-        End With
-        
-        'Timed stage?
-        If .Time.Amount <> 0 Then
-            ' Check if other timed quest/stage still remain active
-            UserList(UserIndex).flags.CountQuestTime = HasQuestTimeLimit(UserIndex)
-        End If
-        
-        FinishStage = True
-    End With
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FinishStage de modQuestSystem.bas")
-End Function
-
-Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
-'***************************************************
-'Autor: ZaMa
-'Last modified: 20/11/2011
-'Finaliza la quest, entrega recompensas y limpia el slot.
-'20/11/2011: ZaMa - Now quest items are taken and put into quest invent, and normal ones into user inv.
-'20/11/2011: ZaMa - Now checks available space in both inventories.
-'26/04/2012: Lex - Si está muerto no puede finalizar la quest.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim Counter As Long
-    Dim NpcIndex As Integer
-    Dim QuestIndex As Integer
-    Dim ObjIndex As Integer
-    
-    If UserList(UserIndex).flags.Muerto = 1 Then
-        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
-    
-    'Comprueba que no se haya pasado del tiempo límite
-    Call AddQuestTime(UserIndex, QuestSlot)
-    If UserList(UserIndex).QuestStats.Quest.QuestIndex = 0 Then Exit Sub
-    
-    NpcIndex = UserList(UserIndex).flags.TargetNPC
-    QuestIndex = UserList(UserIndex).QuestStats.Quest.QuestIndex
-        
-    With QuestList(QuestIndex).Rewards
-        
-        'Check available space (in both inventories).
-        If .RewardOBJs <> 0 Then
-            
-            Dim NumQuestItems As Long
-            Dim NumItems As Long
-            
-            For Counter = 1 To .RewardOBJs
-                ObjIndex = .RewardOBJ(Counter).ObjIndex
-                If ObjData(ObjIndex).ItemQuest = 1 Then
-                    NumQuestItems = NumQuestItems + 1
-                Else
-                    NumItems = NumItems + 1
-                End If
-            Next Counter
-            
-            ' Normal inventory
-            If NumItems <> 0 Then
-                If FreeInventorySlots(UserIndex) < NumItems Then
-                    Call WriteConsoleMsg(UserIndex, "No tienes suficiente espacio en el inventario para recibir " & _
-                        "la recompensa. Vuelve cuando hayas hecho más espacio.", FontTypeNames.FONTTYPE_TALK)
-                    Exit Sub
-                End If
-            End If
-            ' Quest inventory
-            If NumQuestItems <> 0 Then
-                If FreeQuestInventorySlots(UserIndex) < NumQuestItems Then
-                    Call WriteConsoleMsg(UserIndex, "No tienes suficiente espacio en el inventario de quest para recibir " & _
-                        "la recompensa. Vuelve cuando hayas hecho más espacio.", FontTypeNames.FONTTYPE_TALK)
-                    Exit Sub
-                End If
-            End If
-        End If
-
-        'Se entrega la experiencia.
-        If .RewardEXP <> 0 Then
-            UserList(UserIndex).Stats.Exp = UserList(UserIndex).Stats.Exp + .RewardEXP
-            Call WriteConsoleMsg(UserIndex, "Has ganado " & .RewardEXP & " puntos de experiencia como recompensa.", FontTypeNames.FONTTYPE_INFO)
-            'Actualizamos el personaje
-            Call CheckUserLevel(UserIndex)
-        End If
-        
-        'Se entrega el oro.
-        If .RewardGLD <> 0 Then
-            UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD + .RewardGLD
-            Call WriteConsoleMsg(UserIndex, "Has ganado " & .RewardGLD & " monedas de oro como recompensa.", FontTypeNames.FONTTYPE_INFO)
-            Call WriteUpdateGold(UserIndex)
-        End If
-        
-        'Se asignan los skills
-        If .RewardSkills <> 0 Then
-            Dim skill As Byte
-            Dim Points As Integer
-            For Counter = 1 To .RewardSkills
-            
-                skill = .RewardSkill(Counter).skill
-                Points = .RewardSkill(Counter).Amount
-                
-                If skill <> 0 Then
-                    With UserList(UserIndex).Stats
-                        Call AddNaturalSkills(UserIndex, skill, Points)
-                        
-                        Call CheckEluSkill(UserIndex, skill, True)
-                    End With
-                    
-                    Call WriteConsoleMsg(UserIndex, "Has adquirido " & Points & " puntos en el skill " & _
-                        SkillsNames(skill) & ".", FontTypeNames.FONTTYPE_INFO)
-                    
-                End If
-            Next Counter
-        End If
-        
-        'Si hay recompensa de objetos, se entregan.
-        If .RewardOBJs <> 0 Then
-            For Counter = 1 To .RewardOBJs
-                
-                ObjIndex = .RewardOBJ(Counter).ObjIndex
-                ' Quest items go to quest inv
-                If ObjData(ObjIndex).ItemQuest = 1 Then
-                    ' Add quest item and update client
-                    Call PutIntoQuestInv(UserIndex, .RewardOBJ(Counter).ObjIndex, .RewardOBJ(Counter).Amount)
-                Else
-                     ' Add normal item and update client
-                    Call MeterItemEnInventario(UserIndex, .RewardOBJ(Counter))
-                End If
-                
-                Call WriteConsoleMsg(UserIndex, "Has recibido " & .RewardOBJ(Counter).Amount & " " & _
-                    ObjData(ObjIndex).Name & " como recompensa.", FontTypeNames.FONTTYPE_INFO)
-
-            Next Counter
-        End If
-    End With
-    
-    ' Se agrega como hecha si no es repetible
-    If QuestList(QuestIndex).Repeatable = 0 Then
-        Call AddDoneQuest(UserIndex, QuestIndex)
-    End If
-    
-    ' Limpia slot
-    Call CleanQuestSlot(UserIndex, QuestSlot, True, True)
-    
-    ' Timed quest?
-    If QuestList(QuestIndex).Time <> 0 Then
-        ' Check if other timed quest/stage still remain active
-        UserList(UserIndex).flags.CountQuestTime = HasQuestTimeLimit(UserIndex)
-    End If
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FinishQuest de modQuestSystem.bas")
-End Sub
-
-Public Sub AddDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer)
-'***************************************************
-'Autor: Amraphen
-'Last modified: 28/01/2010 by Amraphen
-'Agrega la quest QuestIndex a la lista de quests hechas.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex).QuestStats
-        .NumQuestsDone = .NumQuestsDone + 1
-        ReDim Preserve .QuestsDone(1 To .NumQuestsDone)
-        .QuestsDone(.NumQuestsDone) = QuestIndex
-
-        Call SaveUserQuestRecordDB(UserList(UserIndex).ID, QuestIndex)
-
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddDoneQuest de modQuestSystem.bas")
-End Sub
-
-Public Function UserDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer) As Boolean
-'***************************************************
-'Autor: Amraphen
-'Last modified: 28/01/2010 by Amraphen
-'Verifica si el usuario hizo la quest QuestIndex.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim QuestCounter As Long
-    
-    With UserList(UserIndex).QuestStats
-        If .NumQuestsDone <> 0 Then
-            For QuestCounter = 1 To .NumQuestsDone
-                If .QuestsDone(QuestCounter) = QuestIndex Then
-                    UserDoneQuest = True
-                    Exit Function
-                End If
-            Next QuestCounter
-        End If
-    End With
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserDoneQuest de modQuestSystem.bas")
-End Function
-
-Public Sub CleanQuestSlot(ByVal UserIndex As Integer, ByVal QuestSlot As Integer, _
-    ByVal EraseQuestDetails As Boolean, ByVal UpdateClient As Boolean)
-'***************************************************
-'Autor: Amraphen
-'Last modified: 28/01/2010 by Amraphen
-'Limpia un slot de quest de un usuario.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    With UserList(UserIndex).QuestStats.Quest
-        If .QuestIndex <> 0 Then
-            
-            Dim Counter As Long
-            For Counter = 1 To MAX_QUEST_NPC_KILLS
-                .NPCsKilled(Counter) = 0
-            Next Counter
-            
-            With .Frags
-                .NumCitizens = 0
-                .NumPks = 0
-                .NumArmies = 0
-                .NumChaos = 0
             End With
-            
-            .StageTime = 0
-            .StageTimeLimit = 0
-            
-            If EraseQuestDetails Then
-                .QuestIndex = 0
-                .CurrentStage = 0
-                .QuestTime = 0
-                .QuestTimeLimit = 0
-            End If
-            
-            If UpdateClient Then Call WriteClearQuestSlot(UserIndex, QuestSlot)
-            
-        End If
-    End With
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanQuestSlot de modQuestSystem.bas")
-End Sub
-
-Public Sub ResetQuestStats(ByVal UserIndex As Integer)
-'***************************************************
-'Autor: Amraphen
-'Last modified: 28/01/2010 by Amraphen
-'Limpia todos los QuestStats de un usuario
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim Counter As Long
-    
-    For Counter = 1 To MAX_USER_QUESTS
-        'TODO: NIGHTW, RESTAURAR
-        'Call CleanQuestSlot(UserIndex, Counter, True, False)
-    Next Counter
-    
-    With UserList(UserIndex).QuestStats
-    
-        For Counter = 1 To MAX_QUEST_INVENTORY_SLOTS
-            .QuestInvent(Counter).Amount = 0
-            .QuestInvent(Counter).ObjIndex = 0
-        Next Counter
-        .NumInvItems = 0
-        .NumQuestsDone = 0
-        Erase .QuestsDone
         
-    End With
-    
-  
-  Exit Sub
-  
+        End If
+    Next I
+
+Exit Sub
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetQuestStats de modQuestSystem.bas")
+     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReloadCurrentQuests de modQuestSystem.bas")
 End Sub
 
 Public Sub LoadQuests()
 '***************************************************
-'Autor: Amraphen
-'Last modified: 31/05/2015 by D'Artagnan
-'Carga el archivo QUESTS.DAT en el array QuestList.
-'06/01/2011: ZaMa - Added several Properties.
-'31/05/2015: D'Artagnan - Added the spell reward type.
-'***************************************************
 On Error GoTo ErrorHandler
 
     Dim Reader As clsIniManager
-    Dim NumQuests As Integer
-    Dim NumStages As Integer
-    Dim tmpStr As String
-    Dim QuestCounter As Long
-    Dim StageCounter As Long
-    Dim Counter As Long
-    Exit Sub
+    Dim QuestsQty As Integer
+    Dim I As Integer, J As Integer, k As Integer
+    Dim GuildQuestI As Integer
+    Dim QuestHeader As String
+    Dim ObjDef As String
+    Dim StageHeader As String
+    Dim Aux() As String
+    Dim GuildQuestQty As Integer
+    Dim ReadValue As String
+
     'Cargamos el clsIniReader en memoria
     Set Reader = New clsIniManager
-    
-    'Lo inicializamos para el archivo QUESTS.DAT
+
     Call Reader.Initialize(DatPath & "QUESTS.DAT")
-    
-    'Redimensionamos el array
-    NumQuests = Val(Reader.GetValue("INIT", "NumQuests"))
-    ReDim QuestList(1 To NumQuests)
-    
-    'Cargamos las quests
-    For QuestCounter = 1 To NumQuests
-        With QuestList(QuestCounter)
-            ' GENERAL PROPERTIES
-            .Nombre = Reader.GetValue("QUEST" & QuestCounter, "Nombre")
-            .desc = Reader.GetValue("QUEST" & QuestCounter, "Desc")
-            
-            .Repeatable = Val(Reader.GetValue("QUEST" & QuestCounter, "Repeatable"))
-            
-            ' REQUIREMENTS
-            .RequiredLevelMin = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredLevelMin"))
-            .RequiredLevelMax = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredLevelMax"))
-            .RequiredStatus = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredStatus"))
-            .RequiredQuest = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredQuest"))
-            .RequiredRace = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredRace"))
-            .RequiredClass = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredClass"))
-            .RequiredGender = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredGender"))
-            .RequiredFaction = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredFaction"))
-            
-            ' LIMITATIONS
-            .ForbiddenQuest = Val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenQuest"))
-            .ForbiddenRace = Val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenRace"))
-            .ForbiddenClass = Val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenClass"))
 
-            .Time = Val(Reader.GetValue("QUEST" & QuestCounter, "Time"))
-            
-            ' FINAL REWARDS
-            With .Rewards
-                ' Gold and exp
-                .RewardGLD = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardGLD"))
-                
-                .RewardEXP = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardEXP"))
+    QuestsQty = Val(Reader.GetValue("INIT", "QuestsQty"))
+    GuildQuestQty = Val(Reader.GetValue("INIT", "GuildQuestsQty"))
 
-                ' Skills
-                .RewardSkills = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardSkills"))
-                If .RewardSkills > 0 Then
-                    ReDim .RewardSkill(1 To .RewardSkills)
-                    For Counter = 1 To .RewardSkills
-                        tmpStr = Reader.GetValue("QUEST" & QuestCounter, "RewardSkill" & Counter)
-                        
-                        .RewardSkill(Counter).skill = Val(ReadField(1, tmpStr, 45))
-                        .RewardSkill(Counter).Amount = Val(ReadField(2, tmpStr, 45))
-                    Next Counter
-                End If
-                
-                ' Objects
-                .RewardOBJs = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardOBJs"))
-                If .RewardOBJs > 0 Then
-                    ReDim .RewardOBJ(1 To .RewardOBJs)
-                    For Counter = 1 To .RewardOBJs
-                        tmpStr = Reader.GetValue("QUEST" & QuestCounter, "RewardOBJ" & Counter)
-                        
-                        .RewardOBJ(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
-                        .RewardOBJ(Counter).Amount = Val(ReadField(2, tmpStr, 45))
-                    Next Counter
-                End If
-                
-                ' Spells
-                '.RewardSpells = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardSpells"))
-                'If .RewardSpells > 0 Then
-                '    ReDim .RewardSpell(1 To .RewardSpells)
-                '    For Counter = 1 To .RewardSpells
-                '        .RewardSpell(Counter) = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardSpell" & Counter))
-                '    Next Counter
-                'End If
-            End With
+    ReDim QuestList(1 To QuestsQty)
+    ReDim QuestGuildList(1 To GuildQuestQty)
+
+    GuildQuestI = 1
+    For I = 1 To QuestsQty
+        With QuestList(I)
+            QuestHeader = "QUEST" & I
             
+            .Id = I
+            .Title = Reader.GetValue(QuestHeader, "Title")
+            .Desc = Reader.GetValue(QuestHeader, "Desc")
+            .ContributionEarned = CLng(Reader.GetValue(QuestHeader, "ContributionEarned"))
+            .ContributionEarnedFirstTime = CLng(Reader.GetValue(QuestHeader, "ContributionEarnedFirstTime"))
+            .MinLevel = CByte(Reader.GetValue(QuestHeader, "MinLevel"))
+            .MaxLevel = CByte(Reader.GetValue(QuestHeader, "MaxLevel"))
+            .Active = (Reader.GetValue(QuestHeader, "Active") = "1")
+            .RepetitionQuantity = CInt(Reader.GetValue(QuestHeader, "RepetitionQuantity"))
+            .Time = CInt(Reader.GetValue(QuestHeader, "Time"))
+            .Cooldown = CLng(Reader.GetValue(QuestHeader, "Cooldown"))
+            .MinMembers = CByte(Reader.GetValue(QuestHeader, "MinMembers"))
+    
+            ReadValue = Reader.GetValue(QuestHeader, "Alignment")
+            If ReadValue = "" Then
+                .Alignment = 0
+            Else
+                .Alignment = CInt(ReadValue)
+            End If
             
-            ' STAGES
-            .NumStages = Val(Reader.GetValue("QUEST" & QuestCounter, "NumStages"))
-            If .NumStages > 0 Then
-                ReDim .Stages(1 To .NumStages)
-                For Counter = 1 To .NumStages
-                    '.Stages(Counter) = Val(Reader.GetValue("QUEST" & QuestCounter, "Stage" & Counter))
-                    Call LoadStage(QuestCounter, Counter)
-                Next Counter
+            .Rewards = ReadReward(Reader, QuestHeader)
+
+            .StageQuantity = CInt(Reader.GetValue(QuestHeader, "StageQuantity"))
+
+            .CanGuild = Reader.GetValue(QuestHeader, "CanGuild") = "1"
+
+            ReadValue = Reader.GetValue(QuestHeader, "CorrelativeQuestsQuantity")
+            If ReadValue = "" Then
+                .CorrelativesQuantity = 0
+            Else
+                .CorrelativesQuantity = CInt(ReadValue)
+            End If
+            
+            If .CorrelativesQuantity > 0 Then
+                ReDim .Correlatives(1 To .CorrelativesQuantity)
+
+                For J = 1 To .CorrelativesQuantity
+                    .Correlatives(J).IdQuest = CInt(Reader.GetValue(QuestHeader, "CorrelativeQuest" & J))
+                Next J
+            End If
+
+            If .CanGuild Then
+                QuestGuildList(GuildQuestI).QuestIndex = I
+                GuildQuestI = GuildQuestI + 1
+            End If
+
+            If .StageQuantity > 0 Then
+                ReDim .Stages(1 To .StageQuantity)
+
+                For J = 1 To .StageQuantity
+
+                    StageHeader = QuestHeader & "-S" & J
+
+                    With .Stages(J)
+                        .StarterNpc.Desc = Reader.GetValue(StageHeader, "StarterNpcDesc")
+                        .StarterNpc.NpcIndex = CInt(Reader.GetValue(StageHeader, "StarterNpcIndex"))
+
+                        .EndNpc.Desc = Reader.GetValue(StageHeader, "EndNpcDesc")
+                        .EndNpc.NpcIndex = CInt(Reader.GetValue(StageHeader, "EndNpcIndex"))
+
+                        .ObjsCollectQuantity = CInt(Reader.GetValue(StageHeader, "ObjsCollectQuantity"))
+
+                        If .ObjsCollectQuantity > 0 Then
+                            ReDim .ObjsCollect(1 To .ObjsCollectQuantity)
+                            For k = 1 To .ObjsCollectQuantity
+                                Aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & k), "-")
+                                .ObjsCollect(k).ObjIndex = CInt(Aux(0))
+                                .ObjsCollect(k).ObjQty = CLng(Aux(1))
+                                If UBound(Aux) = 1 Then
+                                    .ObjsCollect(k).NpcIndex = 0
+                                Else
+                                    .ObjsCollect(k).NpcIndex = CInt(Aux(2))
+                                End If
+                            Next k
+                        End If
+
+                        .NpcsKillsQuantity = CInt(Reader.GetValue(StageHeader, "NpcsKillsQuantity"))
+
+                        If .NpcsKillsQuantity > 0 Then
+                            ReDim .NpcKill(1 To .NpcsKillsQuantity)
+                            For k = 1 To .NpcsKillsQuantity
+                                Aux = Split(Reader.GetValue(StageHeader, "NpcKill" & k), "-")
+                                .NpcKill(k).NpcIndex = CInt(Aux(0))
+                                .NpcKill(k).Quantity = CInt(Aux(1))
+                            Next k
+                        End If
+                        
+                        
+                        .Frags.Neutral = 0
+                        .Frags.Ciuda = 0
+                        .Frags.Criminal = 0
+                        .Frags.Army = 0
+                        .Frags.Legion = 0
+                        .Frags.MaxLevel = 0
+                        .Frags.MinLevel = 0
+                        
+                        ReadValue = Reader.GetValue(StageHeader, "Frags")
+                        If ReadValue <> "" Then
+                            .Frags.Neutral = CInt(ReadValue)
+                        End If
+                        
+                        ReadValue = Reader.GetValue(StageHeader, "CiudaFrags")
+                        If ReadValue <> "" Then
+                            .Frags.Ciuda = CInt(ReadValue)
+                        End If
+                        
+                        ReadValue = Reader.GetValue(StageHeader, "CriminalFrags")
+                        If ReadValue <> "" Then
+                            .Frags.Criminal = CInt(ReadValue)
+                        End If
+                        
+                        ReadValue = Reader.GetValue(StageHeader, "ArmyFrags")
+                        If ReadValue <> "" Then
+                            .Frags.Army = CInt(ReadValue)
+                        End If
+                        
+                        ReadValue = Reader.GetValue(StageHeader, "LegionFrags")
+                        If ReadValue <> "" Then
+                            .Frags.Legion = CInt(ReadValue)
+                        End If
+                        
+                        
+                        ReadValue = Reader.GetValue(StageHeader, "MaxFragLevel")
+                        If ReadValue <> "" Then
+                            .Frags.MaxLevel = CInt(ReadValue)
+                        End If
+                        ReadValue = Reader.GetValue(StageHeader, "MinFragLevel")
+                        If ReadValue <> "" Then
+                            .Frags.MinLevel = CInt(ReadValue)
+                        End If
+                        
+                        .Rewards = ReadReward(Reader, StageHeader)
+                    End With
+                Next J
             End If
         End With
-    Next QuestCounter
+    Next I
 
     Set Reader = Nothing
 
 Exit Sub
-                    
+
 ErrorHandler:
-    MsgBox "Error cargando el archivo QUESTS.DAT.", vbOKOnly + vbCritical
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadQuests de modQuestSystem.bas")
 End Sub
 
-Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
-'***************************************************
-'Autor: Amraphen
-'Last modified: 25/01/2011 by ZaMa
-'Carga las QuestStats del usuario.
-'25/01/2011: ZaMa - Change dat format loading and now loads frags.
-' TODO: Nightw - FIX THIS SHIT! IT IS USING CHARFILES!!!!
-'***************************************************
-On Error GoTo ErrHandler
-  
+Public Function QuestGetObjForNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Integer
+    On Error GoTo ErrHandler
 
-    Dim QuestCounter As Long
-    Dim QuestIndex As Integer
-    Dim StageIndex As Integer
-    Dim StageSlot As Byte
-    Dim Counter As Long
-    Dim tmpStr As String
-    Dim tmpInt As Integer
-    Dim tmpLng As Long
+    Dim I As Integer
+    Dim J As Integer
+    Dim QuestId As Integer
+    Dim Stage As Integer
+    Dim GuildIndex
     
-    For QuestCounter = 1 To MAX_USER_QUESTS
-        With UserList(UserIndex).QuestStats.Quest
-            tmpStr = UserFile.GetValue("QUESTS", "Q" & QuestCounter)
-            
-            QuestIndex = Val(ReadField(1, tmpStr, 45))
-            .QuestIndex = QuestIndex
-            If QuestIndex <> 0 Then
-                
-                StageSlot = Val(ReadField(2, tmpStr, 45))
-                .CurrentStage = StageSlot
-                
-                ' Already fullfill stage requirements (quest reward pending)
-                If StageSlot > QuestList(QuestIndex).NumStages Then
-                    StageSlot = QuestList(QuestIndex).NumStages
-                End If
-                
-                ' Send client quest data
-                Call WriteChangeQuestSlotInfo(UserIndex, QuestCounter, QuestIndex, StageSlot)
-                
-                StageIndex = StageSlot
-                
-                Dim RequiredNpcs As Byte
-                RequiredNpcs = QuestList(QuestIndex).Stages(StageSlot).RequiredNpcs
-                
-                If RequiredNpcs <> 0 Then
-                    
-                    For Counter = 1 To MAX_QUEST_NPC_KILLS
-                        tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "NPC" & Counter))
-                        
-                        If tmpInt <> 0 Then
-                            .NPCsKilled(Counter) = tmpInt
-                            ' Send data to client
-                            'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieNpCs, tmpInt, CByte(Counter))
-                        End If
-                    Next Counter
-                End If
-                
-                With .Frags
-                    tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "CIU"))
-                    If tmpInt <> 0 Then
-                        .NumCitizens = tmpInt
-                        ' Send data to client
-                        'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieCitizens, tmpInt)
-                    End If
-                    
-                    tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "PK"))
-                    If tmpInt <> 0 Then
-                        .NumPks = tmpInt
-                        ' Send data to client
-                        'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, iePks, tmpInt)
-                    End If
-                        
-                    tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "ARMY"))
-                    If tmpInt <> 0 Then
-                        .NumArmies = tmpInt
-                        ' Send data to client
-                        'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieArmies, tmpInt)
-                    End If
-                        
-                    tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "CAOS"))
-                    If tmpInt <> 0 Then
-                        .NumChaos = tmpInt
-                        ' Send data to client
-                        'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieChaos, tmpInt)
-                    End If
-                End With
-                
-                ' Load Time
-                tmpLng = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "STIME"))
-                If tmpLng <> 0 Then
-                    .StageTime = tmpLng
-                    ' Send data to client
-                    'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieStageTime, tmpLng)
-                End If
-                
-                tmpLng = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "QTIME"))
-                If tmpLng <> 0 Then
-                    .QuestTime = tmpLng
-                    ' Send data to client
-                    'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieQuestTime, tmpLng)
-                End If
-
-                ' Load Time Limit
-                .StageTimeLimit = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "SLIMTIME"))
-                .QuestTimeLimit = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "QLIMTIME"))
-                
-                If .StageTimeLimit <> 0 Or .QuestTimeLimit <> 0 Then
-                    UserList(UserIndex).flags.CountQuestTime = True
-                End If
-                
-            End If
-        End With
-    Next QuestCounter
     
-    With UserList(UserIndex).QuestStats
-        tmpStr = UserFile.GetValue("QUESTS", "QuestsDone")
-        
-        Dim NumQuestsDone As Integer
-        NumQuestsDone = Val(ReadField(1, tmpStr, 45))
-        .NumQuestsDone = NumQuestsDone
-        
-        If NumQuestsDone <> 0 Then
-            ReDim .QuestsDone(1 To NumQuestsDone)
-            For QuestCounter = 1 To NumQuestsDone
-                tmpStr = UserFile.GetValue("QUESTS", "QuestDone" & QuestCounter)
-                .QuestsDone(QuestCounter) = tmpStr
-            Next QuestCounter
-        End If
-        
-        ' Load Quest Inventory
-        For Counter = 1 To MAX_QUEST_INVENTORY_SLOTS
-            tmpStr = UserFile.GetValue("QuestInventory", "Obj" & Counter)
-            
-            ' Little fix for chars who doesn't support the format yet
-            If tmpStr <> "" Then
-                .QuestInvent(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
-                .QuestInvent(Counter).Amount = Val(ReadField(2, tmpStr, 45))
-            End If
-        Next Counter
-        
-    '    Call UpdateUserQuestInv(True, UserIndex, 0)
-
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    With GuildList(GuildIndex).CurrentQuest
+        QuestId = .IdQuest
+        Stage = .CurrentStage
     End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadQuestStats de modQuestSystem.bas")
-End Sub
-
-Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniManager)
-'***************************************************
-'Autor: Amraphen
-'Last modified: 25/01/2011 by ZaMa
-'Guarda las QuestStats del usuario.
-'09/01/2011: ZaMa - Now saves quest inventory.
-'25/01/2011: ZaMa - Change dat format saving and now saves frags.
-'25/01/2011: ZaMa - Now saves quest/stage elapsed time.
-'21/04/2012: Lex - Se graba quest finalizada en charfile si no es repetible
-' TODO: Nightw - Fix this shit! IS USING INIS TO STORE THE QUEST STATS.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim QuestCounter As Long
-    Dim Counter As Long
-    Dim tmpStr As String
-    Dim QuestEnd As Boolean
     
-    'Se escriben las quests con el formato: "<QuestIndex>-<CurrentStage>-<NPCsKilled>"
-    For QuestCounter = 1 To MAX_USER_QUESTS
-        With UserList(UserIndex).QuestStats.Quest
-            
-            tmpStr = CStr(.QuestIndex)
-            
-            If .QuestIndex <> 0 Then
-                
-                ' Save quest index and current stage
-                tmpStr = tmpStr & "-" & CStr(.CurrentStage)
-                Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter, tmpStr)
-                
-                Dim RequiredNpcs As Byte
-                RequiredNpcs = QuestList(.QuestIndex).Stages(.CurrentStage).RequiredNpcs
-                
-                ' Save killed npcs
-                If RequiredNpcs <> 0 Then
-                    ' Save Number of killed Npcs
-                    For Counter = 1 To RequiredNpcs
-                        Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "NPC" & Counter, CStr(.NPCsKilled(Counter)))
-                    Next Counter
-                End If
-                
-                ' Save Frags
-                With .Frags
-                    ' Citizens
-                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "CIU", CStr(.NumCitizens))
-                    ' Pks
-                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "PK", CStr(.NumPks))
-                    ' Armies
-                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "ARMY", CStr(.NumArmies))
-                    ' Chaos
-                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "CAOS", CStr(.NumChaos))
-                End With
-                               
-                ' Save Time if has quest or stage time limit
-                If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
-                    'Se actualiza el tiempo transcurrido en las quests con tiempo límite
-                    Call AddQuestTime(UserIndex, QuestCounter)
-                   
-                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "STIME", CStr(.StageTime))
-                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "QTIME", CStr(.QuestTime))
-                    ' Save this in order to avoid dat changes
-                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "SLIMTIME", CStr(.StageTimeLimit))
-                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "QLIMTIME", CStr(.QuestTimeLimit))
-                End If
-            Else
-                ' Empty slot
-                Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter, tmpStr)
-            End If
-            
-        End With
-    Next QuestCounter
     
-    'Las quests ya hechas se escriben con el formato: "<QuestsDone>-<QuestDone1>-<QuestDone2>-<QuestDone3>-<...>"
-    With UserList(UserIndex).QuestStats
-        tmpStr = .NumQuestsDone
-        
-        If .NumQuestsDone Then
-            Call Manager.ChangeValue("QUESTS", "QuestsDone", tmpStr)
-            For QuestCounter = 1 To .NumQuestsDone
-                ' Se graba si no es repetible
-                tmpStr = .QuestsDone(QuestCounter)
-                If QuestList(tmpStr).Repeatable = 0 Then
-                    Call Manager.ChangeValue("QUESTS", "QuestDone" & QuestCounter, tmpStr)
-                End If
-            Next QuestCounter
-        End If
-        
-                
-        ' Save Quest Inventory
-        For Counter = 1 To MAX_QUEST_INVENTORY_SLOTS
-            tmpStr = .QuestInvent(Counter).ObjIndex & "-" & .QuestInvent(Counter).Amount
-            Call Manager.ChangeValue("QuestInventory", "Obj" & Counter, tmpStr)
-        Next Counter
-        
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveQuestStats de modQuestSystem.bas")
-End Sub
-
-Public Sub LoadStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, ByVal StageNumber As Integer)
-'***************************************************
-'Autor: ZaMa
-'Last modified: 25/01/2011
-'Carga la info de la etapa de la quest en el usuario.
-'25/01/2011: ZaMa - Added time validations.
-'***************************************************
-On Error GoTo ErrHandler
-  
-     
-    With QuestList(UserList(UserIndex).QuestStats.Quest.QuestIndex).Stages(StageNumber)
-        If .Time.Amount <> 0 Then
-            UserList(UserIndex).QuestStats.Quest.StageTimeLimit = .Time.Amount
-            UserList(UserIndex).flags.CountQuestTime = True
-        End If
-        
-        UserList(UserIndex).QuestStats.Quest.StageTimeLimit = .Time.Amount
-        UserList(UserIndex).QuestStats.Quest.StageTime = 0
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadStageInfo de modQuestSystem.bas")
-End Sub
-
-Public Function CanTakeQuest(ByVal UserIndex As Integer, ByVal QuestNumber As Integer, _
-    ByRef sMotive As String) As Boolean
-'***************************************************
-'Autor: ZaMa
-'Last modified: 29/01/2011
-'Chequea si el usuario puede realizar la quest.
-'29/01/2011: ZaMa - Ahora valida si ya esta haciendo la quest.
-'***************************************************
-On Error GoTo ErrHandler
-  
-    
-    ' La esta haciendo?
-    'If HasQuest(UserIndex, QuestNumber) <> 0 Then
-    If UserList(UserIndex).QuestStats.Quest.QuestIndex > 0 Then
-        If QuestList(UserList(UserIndex).QuestStats.Quest.QuestIndex).Number = QuestNumber Then
-            sMotive = "Ya estas haciendo esta misión."
-            Exit Function
-        End If
-    End If
-    
-    'El personaje ya hizo la quest?
-    If QuestList(QuestNumber).Repeatable = 0 Then
-        If UserDoneQuest(UserIndex, QuestNumber) Then
-            sMotive = "Ya has hecho esta misión una vez."
-            Exit Function
-        End If
-    End If
-    
-    With UserList(UserIndex)
-        ' Enough Level?
-        Dim level As Byte
-        level = .Stats.ELV
-        If level < QuestList(QuestNumber).RequiredLevelMin And QuestList(QuestNumber).RequiredLevelMin <> 0 Then
-            sMotive = "Debes ser por lo menos nivel " & QuestList(QuestNumber).RequiredLevelMin & _
-                " para emprender esta misión."
-            Exit Function
-            
-        ElseIf level > QuestList(QuestNumber).RequiredLevelMax And QuestList(QuestNumber).RequiredLevelMax <> 0 Then
-            sMotive = "Solo los que posean un nivel inferior a " & QuestList(QuestNumber).RequiredLevelMax & _
-                " pueden emprender esta misión."
-            Exit Function
-        End If
-
-        ' Valid Status?
-        Dim RequiredStatus As Byte
-        RequiredStatus = QuestList(QuestNumber).RequiredStatus
-        If RequiredStatus <> 0 Then
-            ' 1= Ciuda; 2= Crimi
-            If RequiredStatus = 1 Then
-                If criminal(UserIndex) Then
-                     sMotive = "Tu status no te permite realizar esta misión."
-                     Exit Function
-                End If
-            Else
-                If Not criminal(UserIndex) Then
-                     sMotive = "Tu status no te permite realizar esta misión."
-                     Exit Function
-                End If
-            End If
-        End If
-        
-        ' Has done previous required quest?
-        Dim RequiredQuest As Integer
-        RequiredQuest = CLng(Val(QuestList(QuestNumber).RequiredQuest))
-        If RequiredQuest <> 0 Then
-            If Not UserDoneQuest(UserIndex, RequiredQuest) Then
-                sMotive = "Aún no has completado la misión """ & QuestList(RequiredQuest).Nombre & """."
-                Exit Function
-            End If
-        End If
-        
-        ' Valid Race?
-        Dim RequiredRace As Byte
-        RequiredRace = QuestList(QuestNumber).RequiredRace
-        If RequiredRace <> 0 Then
-            If .raza <> RequiredRace Then
-                sMotive = "Tu raza no es apta para realizar esta misión"
-                Exit Function
-            End If
-        End If
-        
-        ' Valid class?
-        Dim RequiredClass As Byte
-        RequiredClass = QuestList(QuestNumber).RequiredClass
-        If RequiredClass <> 0 Then
-            If .clase <> RequiredClass Then
-                sMotive = "Tu clase no es apta para realizar esta misión"
-                Exit Function
-            End If
-        End If
-    
-        ' Valid gender?
-        Dim RequiredGender As Byte
-        RequiredGender = QuestList(QuestNumber).RequiredGender
-        If RequiredGender <> 0 Then
-            If .Genero <> RequiredGender Then
-                sMotive = "Tu género no es apto para realizar esta misión"
-                Exit Function
-            End If
-        End If
-        
-        ' Valid faction?
-        Dim RequiredFaction As Byte
-        RequiredFaction = QuestList(QuestNumber).RequiredFaction
-        If RequiredFaction <> 0 Then
-            ' 1= Armada; 2= Caos
-            If RequiredFaction = 1 Then
-                If Not esArmada(UserIndex) Then
-                     sMotive = "Esta misión puede ser llevada a cabo solo por miembros del ejército real."
-                     Exit Function
-                End If
-            Else
-                If Not esCaos(UserIndex) Then
-                     sMotive = "Esta misión puede ser llevada a cabo solo por miembros del ejército del mal."
-                     Exit Function
-                End If
-            End If
-        End If
-        
-        ' Has done previous forbidden quest?
-        Dim ForbiddenQuest As Integer
-        ForbiddenQuest = Val(QuestList(QuestNumber).ForbiddenQuest)
-        If ForbiddenQuest <> 0 Then
-            If UserDoneQuest(UserIndex, ForbiddenQuest) Then
-                sMotive = "No puedes realizar esta misión por haber realizado la misión """ & QuestList(ForbiddenQuest).Nombre & """."
-                Exit Function
-            End If
-        End If
-        
-        ' Has forbidden Race?
-        Dim ForbiddenRace As Byte
-        ForbiddenRace = QuestList(QuestNumber).ForbiddenRace
-        If ForbiddenRace <> 0 Then
-            If .raza = ForbiddenRace Then
-                sMotive = "Tu raza no es apta para realizar esta misión"
-                Exit Function
-            End If
-        End If
-        
-        ' Has forbidden class?
-        Dim ForbiddenClass As Byte
-        ForbiddenClass = QuestList(QuestNumber).ForbiddenClass
-        If ForbiddenClass <> 0 Then
-            If .clase = ForbiddenClass Then
-                sMotive = "Tu clase no es apta para realizar esta misión"
-                Exit Function
-            End If
-        End If
-        
-    End With
-
-    CanTakeQuest = True
-    
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanTakeQuest de modQuestSystem.bas")
-End Function
-
-Private Function TieneObjetosQuest(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, _
-    ByVal Amount As Long) As Boolean
-'***************************************************
-'Author: ZaMa
-'Last Modification: 20/01/2011
-'Checks if has the required items in quest inventory.
-'20/01/2011: ZaMa - Now check in both inventories according to item type.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim Slot As Long
-    Dim Total As Long
-    
-    With UserList(UserIndex)
-        
-        ' If is a quest item, then search in quest inventory
-        If ObjData(ObjIndex).ItemQuest = 1 Then
-    
-            For Slot = 1 To MAX_QUEST_INVENTORY_SLOTS
-                With .QuestStats.QuestInvent(Slot)
-                    ' Same item?
-                    If .ObjIndex = ObjIndex Then
-                        Total = Total + .Amount
+    With QuestList(QuestId).Stages(Stage)
+        For I = 1 To .ObjsCollectQuantity
+            If .ObjsCollect(I).NpcIndex = NpcIndex Then
+                For J = 1 To GuildList(GuildIndex).CurrentQuest.CurrentObjsCollectQuantity
+                    If GuildList(GuildIndex).CurrentQuest.CurrentObjsCollect(J).ObjIndex = .ObjsCollect(I).ObjIndex Then
                         
-                        ' Enough items?
-                        If Amount <= Total Then
-                            TieneObjetosQuest = True
+                        If GuildList(GuildIndex).CurrentQuest.CurrentObjsCollect(J).ObjQty < .ObjsCollect(I).ObjQty Then
+                            QuestGetObjForNpc = .ObjsCollect(I).ObjIndex
                             Exit Function
                         End If
-                    End If
-                End With
-            Next Slot
-        
-        ' Search in normal user inventory
-        Else
-        
-            For Slot = 1 To .CurrentInventorySlots
-                With .Invent.Object(Slot)
-                    If .ObjIndex = ObjIndex Then
-                        Total = Total + .Amount
                         
-                        If Amount <= Total Then
-                            TieneObjetosQuest = True
-                            Exit Function
-                        End If
                     End If
-                End With
+                Next J
                 
-            Next Slot
-        End If
+            End If
+        Next I
     End With
-        
-  
-  Exit Function
-  
+    
+    QuestGetObjForNpc = 0
+    Exit Function
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TieneObjetosQuest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuestGetObjForNpc de modQuestSystem.bas")
 End Function
 
-Public Sub QuitarObjetosQuest(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, _
-    ByVal Amount As Integer)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 09/01/2011
-'Takes given item amount from quest inventory.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim Slot As Long
-    
-    With UserList(UserIndex)
-        For Slot = 1 To .CurrentInventorySlots
-        
-            With .QuestStats.QuestInvent(Slot)
-                If .ObjIndex = ItemIndex Then
-                    
-                    .Amount = .Amount - Amount
-                    If .Amount <= 0 Then
-                        Amount = Abs(.Amount)
-                        .Amount = 0
-                        .ObjIndex = 0
-                    Else
-                        Amount = 0
-                    End If
-                    
-                    Call UpdateUserQuestInv(False, UserIndex, Slot)
-                    
-                    If Amount = 0 Then Exit Sub
-                End If
-            End With
-            
-        Next Slot
+Public Function ReadReward(ByRef Reader As clsIniManager, ByVal Header As String) As tQuestRewards
+    Dim J As Integer
+    Dim ObjDef() As String
+    With ReadReward
+        .ObjsQty = CInt(Reader.GetValue(Header, "RewardObjs"))
+        .Gold = CInt(Reader.GetValue(Header, "RewardGold"))
+        .Exp = CInt(Reader.GetValue(Header, "RewardExp"))
+        If .ObjsQty > 0 Then
+            ReDim .Objs(1 To .ObjsQty)
+            For J = 1 To .ObjsQty
+                ObjDef = Split(Reader.GetValue(Header, "RewardObj" & J), "-")
+                .Objs(J).ObjIndex = ObjDef(0)
+                .Objs(J).ObjQty = ObjDef(1)
+            Next J
+        End If
     End With
+End Function
+
+
+Public Function GuildHasQuest(ByVal GuildIndex As Integer) As Boolean
+    On Error GoTo ErrHandler
+
+    If GuildIndex = 0 Then
+        GuildHasQuest = False
+        Exit Function
+    End If
+
+    If GuildList(GuildIndex).CurrentQuest.IdQuest = 0 Then
+        GuildHasQuest = False
+        Exit Function
+    End If
     
-  
-  Exit Sub
-  
+    If GuildList(GuildIndex).CurrentQuest.CurrentStage = 0 Then
+        GuildHasQuest = False
+        Exit Function
+    End If
+
+    GuildHasQuest = True
+
+    Exit Function
+
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarObjetosQuest de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildHasQuest de modQuestSystem.bas")
+End Function
+
+Public Sub GuildQuestUpdateStatus(ByVal GuildIndex As Integer, ByVal UserIndex As Integer, Requirement As eQuestRequirement, ByVal RequirementIndex As Integer, Optional ByVal Quantity As Integer = 1, Optional ByVal TargetIndex As Integer)
+On Error GoTo ErrHandler
+
+    If GuildIndex = 0 Then Exit Sub
+
+    Dim I As Integer
+    Dim CurrentStage As Integer
+    Dim QuestId As Integer
+    Dim ShouldCheckStageStatus As Boolean
+    Dim UserAlign As Integer
+    
+    If IsQuestOverdue(GuildIndex) Then
+        Call CancelCurrentGuildQuest(UserIndex)
+        Exit Sub
+    End If
+    
+    QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
+    CurrentStage = GuildList(GuildIndex).CurrentQuest.CurrentStage
+
+    ShouldCheckStageStatus = False
+    With GuildList(GuildIndex).CurrentQuest
+
+        Select Case Requirement
+            Case eQuestRequirement.NpcKill
+                For I = 1 To .CurrentNpcKillsQuantity
+                    If .CurrentNpcKills(I).NpcIndex = RequirementIndex Then
+                        ShouldCheckStageStatus = True
+                        .CurrentNpcKills(I).Quantity = .CurrentNpcKills(I).Quantity + Quantity
+                    End If
+                Next I
+            Case eQuestRequirement.UserKill
+                
+                If QuestList(QuestId).Stages(CurrentStage).Frags.MinLevel <> 0 Then
+                    If UserList(RequirementIndex).Stats.ELV < QuestList(QuestId).Stages(CurrentStage).Frags.MinLevel Then
+                        Exit Sub
+                    End If
+                End If
+                
+                If QuestList(QuestId).Stages(CurrentStage).Frags.MaxLevel <> 0 Then
+                    If UserList(RequirementIndex).Stats.ELV > QuestList(QuestId).Stages(CurrentStage).Frags.MaxLevel Then
+                        Exit Sub
+                    End If
+                End If
+                
+                
+                ShouldCheckStageStatus = True
+                .CurrentFrags.Neutral = .CurrentFrags.Neutral + Quantity
+
+                If UserList(RequirementIndex).Faccion.ArmadaReal = 1 Then
+                    UserAlign = eQuestUserAlign.Army
+                    .CurrentFrags.Army = .CurrentFrags.Army + Quantity
+                ElseIf UserList(RequirementIndex).Faccion.FuerzasCaos = 1 Then
+                    UserAlign = eQuestUserAlign.Legion
+                    .CurrentFrags.Legion = .CurrentFrags.Legion + Quantity
+                ElseIf criminal(RequirementIndex) Then
+                    UserAlign = eQuestUserAlign.Crimi
+                    .CurrentFrags.criminal = .CurrentFrags.criminal + Quantity
+                Else
+                     UserAlign = eQuestUserAlign.Ciuda
+                    .CurrentFrags.Ciuda = .CurrentFrags.Ciuda + Quantity
+                End If
+
+            Case eQuestRequirement.ObjCollect
+                If ObjData(RequirementIndex).ObjType <> otQuest Then
+                    Exit Sub
+                End If
+                
+                For I = 1 To .CurrentObjsCollectQuantity
+                    If .CurrentObjsCollect(I).ObjIndex = RequirementIndex Then
+                        If QuestGetNpcForObjCollect(.IdQuest, .CurrentStage, RequirementIndex) = TargetIndex Then
+                            ShouldCheckStageStatus = True
+                            .CurrentObjsCollect(I).ObjQty = .CurrentObjsCollect(I).ObjQty + Quantity
+                        End If
+                    End If
+                Next I
+        End Select
+
+    End With
+
+    If ShouldCheckStageStatus Then
+        If IsGuildQuestStageFinished(GuildIndex) Then
+            Call NotifyGuildQuestIsFinished(GuildIndex)
+        End If
+
+        If Requirement = eQuestRequirement.UserKill Then
+            Call NotifiyGuildMembersQuestUpdateStatus(GuildIndex, Requirement, UserAlign, Quantity)
+        Else
+            Call NotifiyGuildMembersQuestUpdateStatus(GuildIndex, Requirement, RequirementIndex, Quantity)
+        End If
+    End If
+
+    Exit Sub
+      
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildQuestUpdateStatus de modQuestSystem.bas")
 End Sub
 
-Public Sub UpdateUserQuestInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal Slot As Byte)
-'***************************************************
-'Author: ZaMa
-'Last Modification: 20/01/11
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim Counter As Long
+Public Sub NotifiyGuildMembersQuestUpdateStatus(ByVal GuildIndex As Integer, ByVal Requirement As Integer, ByVal ExtraInfo As Integer, ByVal Quantity As Integer)
+    On Error GoTo ErrHandler
     
-    With UserList(UserIndex).QuestStats
-
-        If Not UpdateAll Then
-            ' Update selected slot
-            Call WriteChangeQuestInventorySlot(UserIndex, Slot)
-        Else
-            ' Update all slots
-            For Counter = 1 To MAX_QUEST_INVENTORY_SLOTS
-                Call WriteChangeQuestInventorySlot(UserIndex, Counter)
-            Next Counter
+    Dim I As Integer
+    
+    With GuildList(GuildIndex)
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                Call WriteGuildQuestUpdateStatus(.OnlineMembers(I).MemberUserIndex, Requirement, ExtraInfo, Quantity)
+            Next I
         End If
-        
     End With
     
     Exit Sub
-
 ErrHandler:
-    Call LogError("Error en UpdateUserQuestInv. Error " & Err.Number & " : " & Err.Description)
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifiyGuildMembersQuestUpdateStatus de modQuestSystem.bas")
 End Sub
 
-Public Function PutIntoQuestInv(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, _
-    ByVal Amount As Integer) As Boolean
-'***************************************************
-'Author: ZaMa
-'Last Modification: 20/01/11
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-
-    Dim Counter As Long
+Public Function QuestGetNpcForObjCollect(ByVal QuestId As Integer, ByVal Stage As Integer, ByVal ObjIndex As Integer) As Integer
+    On Error GoTo ErrHandler
     
-    With UserList(UserIndex).QuestStats
-        
-        ' Search for same item slot
-        For Counter = 1 To MAX_QUEST_INVENTORY_SLOTS
-            ' Same item?
-            If .QuestInvent(Counter).ObjIndex = ObjIndex Then
-                ' Is there space?
-                If .QuestInvent(Counter).Amount + Amount <= MAX_INVENTORY_OBJS Then
-                    Exit For
-                End If
-            End If
-        Next Counter
-        
-        ' Couldn't find same item
-        If Counter > MAX_QUEST_INVENTORY_SLOTS Then
-            ' Search for free item slot
-            For Counter = 1 To MAX_QUEST_INVENTORY_SLOTS
-                ' Is empty?
-                If .QuestInvent(Counter).ObjIndex = 0 Then
-                    Exit For
-                End If
-            Next Counter
-            
-            ' Couldn't find free slot
-            If Counter > MAX_QUEST_INVENTORY_SLOTS Then
-                Call WriteConsoleMsg(UserIndex, "No puedes cargar más objetos de quest.", FontTypeNames.FONTTYPE_FIGHT)
+    Dim I As Integer
+    
+    With QuestList(QuestId).Stages(Stage)
+        For I = 1 To .ObjsCollectQuantity
+            If .ObjsCollect(I).ObjIndex = ObjIndex Then
+                QuestGetNpcForObjCollect = .ObjsCollect(I).NpcIndex
                 Exit Function
             End If
-        End If
-        
-        ' Put the item in the found slot
-        .QuestInvent(Counter).Amount = .QuestInvent(Counter).Amount + Amount
-        .QuestInvent(Counter).ObjIndex = ObjIndex
+            
+        Next I
     End With
-           
-    ' Update quest inv
-    Call UpdateUserQuestInv(False, UserIndex, CByte(Counter))
     
-    PutIntoQuestInv = True
+    QuestGetNpcForObjCollect = 0
+    Exit Function
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuestGetNpcForObjCollect de modQuestSystem.bas")
+End Function
+
+
+Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolean
+    On Error GoTo ErrHandler
+
+    Dim I As Integer, J As Integer
+
+    With GuildList(GuildIndex).CurrentQuest
+
+        For I = 1 To .CurrentNpcKillsQuantity
+            For J = 1 To QuestList(.IdQuest).Stages(.CurrentStage).NpcsKillsQuantity
+                If .CurrentNpcKills(I).NpcIndex = QuestList(.IdQuest).Stages(.CurrentStage).NpcKill(J).NpcIndex Then
+                    If .CurrentNpcKills(I).Quantity < QuestList(.IdQuest).Stages(.CurrentStage).NpcKill(J).Quantity Then
+                        IsGuildQuestStageFinished = False
+                        Exit Function
+                    End If
+                End If
+            Next J
+        Next I
+
+        For I = 1 To .CurrentObjsCollectQuantity
+            For J = 1 To QuestList(.IdQuest).Stages(.CurrentStage).ObjsCollectQuantity
+                If .CurrentObjsCollect(I).ObjIndex = QuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjIndex Then
+                    If .CurrentObjsCollect(I).ObjQty < QuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjQty Then
+                        IsGuildQuestStageFinished = False
+                        Exit Function
+                    End If
+                End If
+            Next J
+        Next I
+
+        If .CurrentFrags.Army < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Army Then
+            IsGuildQuestStageFinished = False
+            Exit Function
+        End If
+
+        If .CurrentFrags.Ciuda < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Ciuda Then
+            IsGuildQuestStageFinished = False
+            Exit Function
+        End If
+
+        If .CurrentFrags.Criminal < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Criminal Then
+            IsGuildQuestStageFinished = False
+            Exit Function
+        End If
+
+        If .CurrentFrags.Legion < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Legion Then
+            IsGuildQuestStageFinished = False
+            Exit Function
+        End If
+
+        If .CurrentFrags.Neutral < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Neutral Then
+            IsGuildQuestStageFinished = False
+            Exit Function
+        End If
+
+        .StageIsCompleted = True
+
+        'Guild must talk to a NPC
+        If QuestList(.IdQuest).Stages(.CurrentStage).EndNpc.NpcIndex <> 0 Then
+            IsGuildQuestStageFinished = False
+            Exit Function
+        End If
+
+        IsGuildQuestStageFinished = True
+
+    End With
+
+    Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsGuildQuestStageFinished de modQuestSystem.bas")
+End Function
+
+Public Function CheckIfRewardIsPending(ByVal GuildIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+
+    If GuildHasQuest(GuildIndex) Then
+        If GuildList(GuildIndex).CurrentQuest.StageIsCompleted Then
+            CheckIfRewardIsPending = True
+            Exit Function
+        End If
+    End If
+
+    CheckIfRewardIsPending = False
+
+    Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckIfRewardIsPending de modQuestSystem.bas")
+End Function
+
+Public Function CheckIfCanStartNextStage(ByVal GuildIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+
+    If GuildHasQuest(GuildIndex) Then
+        If GuildList(GuildIndex).CurrentQuest.CanStartNextStage Then
+            CheckIfCanStartNextStage = True
+            Exit Function
+        End If
+    End If
+
+    CheckIfCanStartNextStage = False
+    Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckIfCanStartNextStage de modQuestSystem.bas")
+End Function
+
+Public Function GetQuestNpcEndIndex(ByVal GuildIndex As Integer) As Integer
+    GetQuestNpcEndIndex = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.NpcIndex
+End Function
+
+Public Sub NotifyGuildQuestIsFinished(ByVal GuildIndex As Integer)
+On Error GoTo ErrHandler
+
+    Dim Message As String
+    Dim I As Integer
+    With GuildList(GuildIndex).CurrentQuest
+        If .CurrentStage = QuestList(.IdQuest).StageQuantity Then
+            Message = "Tu clan ha finalizado la misión '" & QuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
+        Else
+            Message = "Tu clan ha finalizado una etapa de la misión '" & QuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
+        End If
+
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Next I
+        End If
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifyGuildQuestIsFinished de modQuestSystem.bas")
+End Sub
+
+Public Sub NotifyGuildQuestFail(ByVal GuildIndex As Integer)
+On Error GoTo ErrHandler
+
+    Dim Message As String
+    Dim I As Integer
+    
+    Message = "Tu clan ha fallado al completar la misión."
+        
+    If GuildLastMemberOnline(GuildIndex) > 0 Then
+        For I = 1 To GuildLastMemberOnline(GuildIndex)
+            Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        Next I
+    End If
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifyGuildQuestFail de modQuestSystem.bas")
+End Sub
+
+Public Function IsLastStage(ByVal GuildIndex As Integer) As Boolean
+
+    IsLastStage = GuildList(GuildIndex).CurrentQuest.CurrentStage = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).StageQuantity
+
+End Function
+
+Public Sub UpdateCurrentQuestInfoToOnlineMembers(ByVal GuildIndex As Integer)
+On Error GoTo ErrHandler
+
+    Dim I As Integer
+
+    With GuildList(GuildIndex)
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                Call WriteGuildCurrentQuestInfo(.OnlineMembers(I).MemberUserIndex)
+            Next I
+        End If
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateCurrentQuestInfoToOnlineMembers de modQuestSystem.bas")
+End Sub
+
+Public Sub UpdateCurrentQuestInfoToOnlineMembersButIndex(ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+
+    Dim I As Integer
+
+    With GuildList(GuildIndex)
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                If .OnlineMembers(I).MemberUserIndex <> UserIndex Then
+                    Call WriteGuildCurrentQuestInfo(.OnlineMembers(I).MemberUserIndex)
+                End If
+            Next I
+        End If
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateCurrentQuestInfoToOnlineMembersButIndex de modQuestSystem.bas")
+End Sub
+
+Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserIndex As Integer) As Boolean
+    On Error GoTo ErrHandler
+
+    Dim I As Integer
+    Dim QuestId As Integer
+
+    If Not GiveGuildQuestReward(GuildIndex, UserIndex) Then
+        FinishGuildQuestStage = False
+        Exit Function
+    End If
+
+    Call RemoveQuestItemFromOnlineMembers(GuildIndex)
+    
+    If IsLastStage(GuildIndex) Then
+        Call modGuild_DB.FinishQuest_DB(GuildIndex)
+
+        Call modGuild_DB.DeleteCurrentQuest(GuildList(GuildIndex).IdGuild)
+
+        With GuildList(GuildIndex)
+            .QuestCompletedCount = .QuestCompletedCount + 1
+            ReDim Preserve .QuestCompleted(1 To .QuestCompletedCount)
+            .QuestCompleted(.QuestCompletedCount).CompletedDate = Now
+            .QuestCompleted(.QuestCompletedCount).IdQuest = .CurrentQuest.IdQuest
+            .QuestCompleted(.QuestCompletedCount).MembersContributed = .MemberCount
+            If .CurrentQuest.IsFirstTime Then
+                .QuestCompleted(.QuestCompletedCount).ContributionGained = QuestList(.CurrentQuest.IdQuest).ContributionEarnedFirstTime
+            Else
+                 .QuestCompleted(.QuestCompletedCount).ContributionGained = QuestList(.CurrentQuest.IdQuest).ContributionEarned
+            End If
+
+            .CurrentQuest.IdQuest = 0
+            .CurrentQuest.StageIsCompleted = False
+        End With
+
+        Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
+    Else
+        QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
+
+        If QuestList(QuestId).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage + 1).StarterNpc.NpcIndex = 0 Then
+            Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, GuildList(GuildIndex).CurrentQuest.CurrentStage + 1)
+            Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
+        Else
+            GuildList(GuildIndex).CurrentQuest.CanStartNextStage = True
+        End If
+
+    End If
+
+    FinishGuildQuestStage = True
+
+    Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FinishGuildQuestStage de modQuestSystem.bas")
+End Function
+
+Public Function GiveGuildQuestReward(ByVal GuildIndex As Integer, ByVal UserIndex As Integer) As Boolean
+    On Error GoTo ErrHandler
+
+    With GuildList(GuildIndex).CurrentQuest
+
+        If Not .StageIsCompleted Then Exit Function
+
+        If Not GiveQuestReward(UserIndex, QuestList(.IdQuest).Stages(.CurrentStage).Rewards) Then
+            GiveGuildQuestReward = False
+            Exit Function
+        End If
+
+        If IsLastStage(GuildIndex) Then
+
+            If Not GiveQuestReward(UserIndex, QuestList(.IdQuest).Rewards) Then
+                GiveGuildQuestReward = False
+                Exit Function
+            End If
+
+            If GuildList(GuildIndex).CurrentQuest.IsFirstTime Then
+                GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + QuestList(.IdQuest).ContributionEarnedFirstTime
+            Else
+                GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + QuestList(.IdQuest).ContributionEarned
+            End If
+        End If
+
+        GiveGuildQuestReward = True
+    End With
     
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en PutIntoQuestInv. Error " & Err.Number & " : " & Err.Description)
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GiveGuildQuestReward de modQuestSystem.bas")
 End Function
 
-Public Function FreeQuestInventorySlots(ByVal UserIndex As Integer) As Integer
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 20/01/2011
-'Returns quest inventory free slots.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    With UserList(UserIndex).QuestStats
-        FreeQuestInventorySlots = MAX_QUEST_INVENTORY_SLOTS - .NumInvItems
-    End With
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FreeQuestInventorySlots de modQuestSystem.bas")
-End Function
+Public Function GiveQuestReward(ByVal UserIndex As Integer, ByRef Rewards As tQuestRewards) As Boolean
+    On Error GoTo ErrHandler
 
-Public Function IsAnyNpcDest(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Byte
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 20/01/2011
-'Returns quest inventory slot if found given npcs index in any current quest stage.
-'**************************************************************
-On Error GoTo ErrHandler
-  
+    Dim I As Integer
+    Dim TieneEspacio As Boolean
+    Dim RewardOBJ As Obj
+    Dim Aux() As tQuestObj
 
-    Dim QuestSlot As Long
-    Dim QuestIndex As Integer
-    Dim StageSlot As Integer
+    With UserList(UserIndex)
+        
+        If Rewards.ObjsQty > 0 Then
+            ReDim Aux(1 To Rewards.ObjsQty) As tQuestObj
+            TieneEspacio = True
     
-    With UserList(UserIndex).QuestStats
+            For I = 1 To Rewards.ObjsQty
+                RewardOBJ.Amount = Rewards.Objs(I).ObjQty
+                RewardOBJ.ObjIndex = Rewards.Objs(I).ObjIndex
     
-        If QuestList(QuestIndex).NumStages < .Quest.CurrentStage Then
-            StageSlot = QuestList(QuestIndex).NumStages
+                If MeterItemEnInventario(UserIndex, RewardOBJ) Then
+                    Aux(I).ObjIndex = Rewards.Objs(I).ObjIndex
+                    Aux(I).ObjQty = Rewards.Objs(I).ObjQty
+                Else
+                    TieneEspacio = False
+                    Exit For
+                End If
+            Next I
+    
+             If Not TieneEspacio Then
+                Call WriteConsoleMsg(UserIndex, "No posees espacio en tu inventario para la recomensa", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+    
+                For I = 1 To Rewards.ObjsQty
+                    If Aux(I).ObjIndex > 0 Then
+                        Call QuitarObjetos(Aux(I).ObjIndex, Aux(I).ObjQty, UserIndex)
+                    Else
+                        Exit For
+                    End If
+                Next I
+    
+                Exit Function
+            End If
+            
+            'TODO-QUESTS gold and exp
+            
         End If
-        ' Is the npcdest?
-        If QuestList(QuestIndex).Stages(StageSlot).NpcDest = Npclist(NpcIndex).Numero Then
-            IsAnyNpcDest = CByte(QuestSlot)
+
+        GiveQuestReward = True
+    End With
+    Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GiveQuestReward de modQuestSystem.bas")
+End Function
+
+Public Sub ChangeGuildQuestStage(ByVal GuildIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, Optional ByVal UpdateDb As Boolean = True)
+    On Error GoTo ErrHandler
+
+    Dim I As Integer
+
+    With GuildList(GuildIndex).CurrentQuest
+
+        .IdQuest = QuestId
+        .CurrentStage = StageNumber
+        .CanStartNextStage = False
+        .StageIsCompleted = False
+
+        .CurrentFrags.Army = 0
+        .CurrentFrags.Ciuda = 0
+        .CurrentFrags.Criminal = 0
+        .CurrentFrags.Legion = 0
+        .CurrentFrags.Neutral = 0
+
+        ReDim .CurrentNpcKills(1 To QuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity)
+        ReDim .CurrentObjsCollect(1 To QuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity)
+
+        .CurrentNpcKillsQuantity = QuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
+        .CurrentObjsCollectQuantity = QuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
+
+        For I = 1 To QuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
+            .CurrentNpcKills(I).NpcIndex = QuestList(QuestId).Stages(StageNumber).NpcKill(I).NpcIndex
+            .CurrentNpcKills(I).Quantity = 0
+        Next I
+
+        For I = 1 To QuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
+            .CurrentObjsCollect(I).ObjIndex = QuestList(QuestId).Stages(StageNumber).ObjsCollect(I).ObjIndex
+            .CurrentObjsCollect(I).ObjQty = 0
+        Next I
+
+        If UpdateDb Then
+            Call modGuild_DB.UpdateCurrentQuestStage(GuildList(GuildIndex).IdGuild, StageNumber)
+            Call modGuild_DB.DeleteCurrentQuestStatus(GuildList(GuildIndex).IdGuild)
+        End If
+
+    End With
+
+    Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ChangeGuildQuestStage de modQuestSystem.bas")
+End Sub
+
+Public Function GetQuestGuildCompletedIndexOf(ByVal GuildIndex As Integer, ByVal QuestId As Integer) As Integer
+    On Error GoTo ErrHandler
+
+    Dim I As Integer
+    
+    With GuildList(GuildIndex)
+        For I = 1 To .QuestCompletedCount
+            If .QuestCompleted(I).IdQuest = QuestId Then
+                GetQuestGuildCompletedIndexOf = I
+                Exit Function
+            End If
+        Next I
+    End With
+    GetQuestGuildCompletedIndexOf = 0
+    Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetQuestGuildCompletedIndexOf de modQuestSystem.bas")
+End Function
+
+Public Sub SaveQuestStatus()
+    On Error GoTo ErrHandler
+    Dim I As Integer
+
+    For I = 1 To UBound(GuildList)
+        With GuildList(I)
+            Call DeleteCurrentQuestStatus(.IdGuild)
+            Call modGuild_DB.SaveCurrentQuestStatus(I)
+        End With
+    Next I
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SaveQuestStatus de modQuestSystem.bas")
+End Sub
+
+
+Public Function GuildCanStartQuest(ByVal QuestId As Integer, ByVal GuildIndex As Integer) As Boolean
+    On Error GoTo ErrHandler
+
+    Dim QuestTimesCompleted As Integer
+    Dim I As Integer
+    Dim AuxDate As Date
+
+    With GuildList(GuildIndex)
+        
+        If Not QuestList(QuestId).Active Then
+            GuildCanStartQuest = False
             Exit Function
         End If
         
-        
-        'For QuestSlot = 1 To MAX_USER_QUESTS
-        '    ' Valid quest?
-        '    QuestIndex = .Quests(QuestSlot).QuestIndex
-        '    If QuestIndex <> 0 Then
-        '        StageSlot = .Quests(QuestSlot).CurrentStage
-        '
-        '        ' This happens when quest reward couldn't be given, so npcdest is in numStages - 1
-        '        If QuestList(QuestIndex).NumStages < StageSlot Then
-        '            StageSlot = QuestList(QuestIndex).NumStages
-        '        End If
-        '
-        '        ' Is the npcdest?
-        '        If StagesList(QuestList(QuestIndex).Stages(StageSlot)).NpcDest = Npclist(NpcIndex).Numero Then
-        '            IsAnyNpcDest = CByte(QuestSlot)
-        '            Exit Function
-        '        End If
-        '    End If
-        'Next QuestSlot
-    End With
+        If QuestList(QuestId).RepetitionQuantity <> 0 Then
+            QuestTimesCompleted = 0
 
-  
-  Exit Function
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsAnyNpcDest de modQuestSystem.bas")
-End Function
-
-Public Sub AddQuestCitizenFrag(ByVal UserIndex As Integer)
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 20/01/2011
-'Adds a citizen frag in every stage which require it.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim QuestSlot As Long
-    Dim StageIndex As Integer
-    
-    With UserList(UserIndex).QuestStats.Quest
-        If .CurrentStage <> 0 Then
-            If QuestList(.QuestIndex).Stages(.CurrentStage).RequiredCitizens.Amount > 0 Then
-                .Frags.NumCitizens = .Frags.NumCitizens + 1
-                'Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieCitizens, .Frags.NumCitizens)
-            End If
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestCitizenFrag de modQuestSystem.bas")
-End Sub
-
-Public Sub AddQuestPkFrag(ByVal UserIndex As Integer)
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 20/01/2011
-'Adds a pk frag in every stage which require it.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim QuestSlot As Long
-    Dim StageIndex As Integer
-    
-    With UserList(UserIndex).QuestStats.Quest
-        If .CurrentStage <> 0 Then
-            If QuestList(.QuestIndex).Stages(.CurrentStage).RequiredPk.Amount > 0 Then
-                .Frags.NumPks = .Frags.NumPks + 1
-                'Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, iePks, .Frags.NumPks)
-            End If
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestPkFrag de modQuestSystem.bas")
-End Sub
-
-Public Sub AddQuestArmyFrag(ByVal UserIndex As Integer)
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 20/01/2011
-'Adds an army frag in every stage which require it.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim QuestSlot As Long
-    Dim StageIndex As Integer
-    
-    With UserList(UserIndex).QuestStats.Quest
-        If .CurrentStage <> 0 Then
-            If QuestList(.QuestIndex).Stages(.CurrentStage).RequiredArmys.Amount > 0 Then
-                .Frags.NumArmies = .Frags.NumArmies + 1
-                'Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieArmies, .Frags.NumArmies)
-            End If
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestArmyFrag de modQuestSystem.bas")
-End Sub
-
-Public Sub AddQuestChaosFrag(ByVal UserIndex As Integer)
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 20/01/2011
-'Adds a chaos frag in every stage which require it.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-
-    Dim QuestSlot As Long
-    Dim StageIndex As Integer
-    
-    With UserList(UserIndex).QuestStats.Quest
-        If .CurrentStage <> 0 Then
-            If QuestList(.QuestIndex).Stages(.CurrentStage).RequiredChaos.Amount > 0 Then
-                .Frags.NumChaos = .Frags.NumChaos + 1
-                'Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieChaos, .Frags.NumChaos)
-            End If
-        End If
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestChaosFrag de modQuestSystem.bas")
-End Sub
-
-Public Function HasQuestTimeLimit(ByVal UserIndex As Integer) As Boolean
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 20/01/2011
-'Returns true if user has taken either a timed quest or stage.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    
-    Dim QuestSlot As Long
-    With UserList(UserIndex).QuestStats
-        'For QuestSlot = 1 To MAX_USER_QUESTS
-            With .Quest
-                If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
-                    HasQuestTimeLimit = True
+            For I = 1 To .QuestCompletedCount
+                If .QuestCompleted(I).IdQuest = QuestId Then
+                    QuestTimesCompleted = QuestTimesCompleted + 1
                 End If
-            End With
-        'Next QuestSlot
+            Next I
+
+            If QuestTimesCompleted > QuestList(QuestId).RepetitionQuantity Then
+                 GuildCanStartQuest = False
+                 Exit Function
+            End If
+        End If
+
+        If .MemberCount < QuestList(QuestId).MinMembers Then
+            GuildCanStartQuest = False
+            Exit Function
+        End If
+
+        If QuestList(QuestId).CorrelativesQuantity > 0 Then
+            For I = 1 To QuestList(QuestId).CorrelativesQuantity
+                If GetQuestGuildCompletedIndexOf(GuildIndex, QuestList(QuestId).Correlatives(I).IdQuest) = 0 Then
+                    GuildCanStartQuest = False
+                    Exit Function
+                End If
+            Next I
+        End If
+        
+        If .QuestCompletedCount > 0 Then
+            For I = 1 To .QuestCompletedCount
+                If .QuestCompleted(I).IdQuest = QuestId Then
+                    AuxDate = DateAdd("n", QuestList(QuestId).Cooldown, GuildList(GuildIndex).QuestCompleted(I).CompletedDate)
+                    If DateDiff("n", Now, AuxDate) > 0 Then
+                        GuildCanStartQuest = False
+                        Exit Function
+                    End If
+                End If
+            Next I
+        End If
+        
+        
+        If .Alignment > 0 Then
+            If .Alignment <> GuildList(GuildIndex).Alignment Then
+                GuildCanStartQuest = False
+                Exit Function
+            End If
+        
+        End If
+
     End With
-    
-  
-  Exit Function
-  
+
+    GuildCanStartQuest = True
+    Exit Function
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasQuestTimeLimit de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildCanStartQuest de modQuestSystem.bas")
 End Function
 
-Public Sub AddQuestTime(ByVal UserIndex As Integer, ByVal QuestIndex As Long)
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 20/01/2011
-'Adds elapsed time to every quest or stage which needs it. Besides, checks for quest timeout.
-'28/04/2012: Lex - Modificaciones para conteo de tiempo
-'**************************************************************
-On Error GoTo ErrHandler
-  
+Public Function IsQuestOverdue(ByVal GuildIndex As Integer) As Boolean
+ On Error GoTo ErrHandler
+ 
+    Dim AuxDate As Date
+    Dim QuestId As Integer
     
-    Dim QuestEnd As Boolean
-    Dim TempDate As Date
-    Dim ElapsedTime As Long
+    If Not GuildHasQuest(GuildIndex) Then
+        IsQuestOverdue = False
+        Exit Function
+    End If
     
-    With UserList(UserIndex).QuestStats.Quest
+    QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
     
-        'Si la aceptó la quest o pasó de stage en la logueada actual cuenta desde ese momento
-        If .QuestTimeLimit > 0 Or .StageTimeLimit > 0 Then
-            If .StageTime = 0 Or .QuestTime = 0 Then
-                TempDate = Now - .AceptedQuestTime
-            'Sino cuenta desde que logueó
-            Else
-                TempDate = Now - UserList(UserIndex).LogOnTime
-            End If
-            ElapsedTime = (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + minute(TempDate) * 60 + Second(TempDate)
-        End If
+    AuxDate = DateAdd("n", QuestList(QuestId).Time, GuildList(GuildIndex).CurrentQuest.StartedDate)
+    If DateDiff("n", Now, AuxDate) <= 0 Then
+        IsQuestOverdue = True
+        Exit Function
+    End If
     
-        ' Adds and check quest time
-        .QuestTime = .QuestTime + ElapsedTime
-                    
-        If .QuestTime > .QuestTimeLimit Then QuestEnd = True
-                
-        ' If the quest didn't end, check for stage time.
-        If Not QuestEnd And .StageTimeLimit <> 0 Then
-            .StageTime = .StageTime + ElapsedTime
-                     
-            If .StageTime > .StageTimeLimit Then QuestEnd = True
-        End If
-                
-        ' Quest Timeout?
-        If QuestEnd Then
-            Call WriteConsoleMsg(UserIndex, "¡¡¡Has fallado la misión " & _
-                 QuestList(.QuestIndex).Nombre & ", el tiempo se agotó!!!", FontTypeNames.FONTTYPE_SERVER)
-                    'Remove quest.
-            Call CleanQuestSlot(UserIndex, QuestIndex, True, True)
-                    
-            ' Check if other timed quest still remains active
-            UserList(UserIndex).flags.CountQuestTime = HasQuestTimeLimit(UserIndex)
-        End If
-                
-    End With
-  
-  Exit Sub
-  
+    IsQuestOverdue = False
+    Exit Function
+    
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddQuestTime de modQuestSystem.bas")
-End Sub
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsQuestOverdue de modQuestSystem.bas")
+End Function
 
-Public Sub CheckStageProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, Optional ByVal NpcIndex As Integer = 0)
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 29/01/2011
-'Determines wether user has fullfiled requiered conditions or not.
-'**************************************************************
+Public Function RemoveQuestItemFromInv(ByVal UserIndex As Integer) As Boolean
 On Error GoTo ErrHandler
-  
+    Dim ItemIndex As Integer
+    Dim I As Integer
+    Dim InvSlots As Integer
+    
+    RemoveQuestItemFromInv = False
     
     With UserList(UserIndex)
-        Dim QuestIndex As Integer
-        QuestIndex = .QuestStats.Quest.QuestIndex
-                
-        Dim CurrentStage As Byte
-        CurrentStage = .QuestStats.Quest.CurrentStage
-    
-        ' Completo las etapas pero no pudo recibir la recompensa de la quest antes
-        If CurrentStage > QuestList(QuestIndex).NumStages Then
-            Call FinishQuest(UserIndex, QuestSlot)
-        
-        ' Check if stage is finished
-        Else
-            Dim StageIndex As Integer
-            'StageIndex = QuestList(QuestIndex).Stages(CurrentStage)
+        InvSlots = .CurrentInventorySlots
+        For I = 1 To InvSlots
             
-            Dim sMotive As String
-            
-            ' Finalizo la etapa?
-            If FinishStage(UserIndex, CurrentStage, QuestSlot, sMotive) Then
-                CurrentStage = CurrentStage + 1
-                .QuestStats.Quest.CurrentStage = CurrentStage
-                
-                ' Hay una siguiente etapa?
-                If QuestList(QuestIndex).NumStages >= CurrentStage Then
-                    'StageIndex = QuestList(QuestIndex).Stages(CurrentStage)
-                    Call LoadStageInfo(UserIndex, QuestSlot, CurrentStage)
-                    Call WriteChangeQuestSlotInfo(UserIndex, QuestSlot, QuestIndex, CurrentStage)
-                ' Finalizo la quest
-                Else
-                    Call FinishQuest(UserIndex, QuestSlot)
+            ItemIndex = .Invent.Object(I).ObjIndex
+            If ItemIndex > 0 Then
+                If ObjData(ItemIndex).ObjType = otQuest Then
+                    Call QuitarObjetos(ItemIndex, .Invent.Object(I).Amount, UserIndex)
+                    RemoveQuestItemFromInv = True
                 End If
-                
-            ' No la finalizó
+            End If
+        Next I
+    End With
+    
+    Exit Function
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RemoveQuestItemFromInv de modQuestSystem.bas")
+End Function
+
+Public Sub CleanCurrentQuestInfo(ByVal GuildIndex As Integer)
+On Error GoTo ErrHandler
+
+    If GuildList(GuildIndex).CurrentQuest.IdQuest = 0 Then Exit Sub
+    
+    With GuildList(GuildIndex)
+        .CurrentQuest.IdQuest = 0
+        .CurrentQuest.CurrentStage = 0
+        .CurrentQuest.StartedDate = vbDate
+        
+        Call NotifyGuildQuestFail(GuildIndex)
+        Call RemoveQuestItemFromOnlineMembers(GuildIndex)
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanCurrentQuestInfo de modQuestSystem.bas")
+
+End Sub
+Public Sub CancelCurrentGuildQuest(ByVal UserIndex As Integer, Optional ByVal NotifyIndex As Boolean = True)
+On Error GoTo ErrHandler
+    
+    Dim GuildIndex As Integer
+    Dim I As Integer
+    
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    If GuildIndex > 0 Then
+        If GuildList(GuildIndex).CurrentQuest.IdQuest <> 0 Then
+            With GuildList(GuildIndex)
+                Call CleanCurrentQuestInfo(GuildIndex)
+                If NotifyIndex Then
+                    Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
+                Else
+                    Call UpdateCurrentQuestInfoToOnlineMembersButIndex(GuildIndex, UserIndex)
+                End If
+            End With
+        End If
+    End If
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CancelCurrentGuildQuest de modQuestSystem.bas")
+End Sub
+
+
+Public Sub RemoveQuestItemFromOnlineMembers(ByVal GuildIndex As Integer)
+On Error GoTo ErrHandler
+
+    Dim I As Integer
+    If GuildLastMemberOnline(GuildIndex) > 0 Then
+        For I = 1 To GuildLastMemberOnline(GuildIndex)
+            Call RemoveQuestItemFromInv(I)
+        Next I
+    End If
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveQuestItemFromOnlineMembers de modQuestSystem.bas")
+End Sub
+
+
+Public Sub CheckCurrentQuestOnDisconnect(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+    
+    If GuildHasQuest(UserList(UserIndex).Guild.GuildIndex) Then
+        If RemoveQuestItemFromInv(UserIndex) Then
+            Call CancelCurrentGuildQuest(UserIndex)
+        End If
+    End If
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckCurrentQuestOnDisconnect de modQuestSystem.bas")
+End Sub
+
+Public Function GetGuildQuestTalkNpc(ByVal GuildIndex As Integer) As Integer
+On Error GoTo ErrHandler
+    
+    Dim QuestId As Integer
+    
+    QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
+    
+    With GuildList(GuildIndex).CurrentQuest
+        
+        If .CurrentStage = 0 Then
+            GetGuildQuestTalkNpc = QuestList(QuestId).Stages(1).StarterNpc.NpcIndex
+            Exit Function
+        End If
+        
+        If .StageIsCompleted Then
+            If QuestList(QuestId).Stages(.CurrentStage).EndNpc.NpcIndex = 0 Then
+                If Not IsLastStage(GuildIndex) Then
+                    GetGuildQuestTalkNpc = QuestList(QuestId).Stages(.CurrentStage + 1).StarterNpc.NpcIndex
+                    Exit Function
+                End If
             Else
-                ' Talk npc?
-                If NpcIndex <> 0 Then
-                    Call WriteChatOverHead(UserIndex, sMotive, Npclist(NpcIndex).Char.CharIndex, vbWhite)
-                Else
-                    Call WriteConsoleMsg(UserIndex, sMotive, FontTypeNames.FONTTYPE_TALK)
-                End If
+                GetGuildQuestTalkNpc = QuestList(QuestId).Stages(.CurrentStage).EndNpc.NpcIndex
+                Exit Function
             End If
         End If
+        
     End With
     
-  
-  Exit Sub
-  
+    GetGuildQuestTalkNpc = 0
+    Exit Function
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckStageProgress de modQuestSystem.bas")
-End Sub
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetGuildQuestTalkNpc de modQuestSystem.bas")
+End Function
 
+Public Function QuestLastIndex() As Integer
 
-Public Sub LoadStage(ByVal QuestNumber As Integer, ByVal StageNumber As Integer)
 On Error GoTo ErrHandler
-  
-    Dim Reader As clsIniManager
-    Dim tmpStr As String
-    Dim Counter As Integer
-    'Cargamos el clsIniReader en memoria
-    Set Reader = New clsIniManager
-    
-    'Lo inicializamos para el archivo QUESTS.DAT
-    Call Reader.Initialize(DatPath & "QUESTS.DAT")
-    
-    With QuestList(QuestNumber).Stages(StageNumber)
-        Dim stageTitle As String
-        stageTitle = "QUEST" & QuestNumber & "-S" & StageNumber
-        
-        .desc = Reader.GetValue(stageTitle, "Desc")
-        
-        .NpcDest = Val(Reader.GetValue(stageTitle, "NPCDest"))
-        
-        ' if 0 => No time needed
-        .Time.Amount = Val(Reader.GetValue(stageTitle, "TimeLimit"))
-        
-        ' REQUERIMIENTOS / OBJETIVOS
-        ' Objetos
-        .RequiredObjs = Val(Reader.GetValue(stageTitle, "RequiredOBJs"))
-        If .RequiredObjs > 0 Then
-            ReDim .RequiredObj(1 To .RequiredObjs)
-            For Counter = 1 To .RequiredObjs
-                tmpStr = Reader.GetValue(stageTitle, "RequiredOBJ" & Counter)
-                
-                .RequiredObj(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
-                .RequiredObj(Counter).Amount = Val(ReadField(2, tmpStr, 45))
-            Next Counter
-        End If
-        
-        ' Npcs
-        .RequiredNpcs = Val(Reader.GetValue(stageTitle, "RequiredNPCs"))
-        If .RequiredNpcs > 0 Then
-            ReDim .RequiredNpc(1 To .RequiredNpcs)
-            For Counter = 1 To .RequiredNpcs
-                tmpStr = Reader.GetValue(stageTitle, "RequiredNPC" & Counter)
-                
-                .RequiredNpc(Counter).Index = Val(ReadField(1, tmpStr, 45))
-                .RequiredNpc(Counter).cant = Val(ReadField(2, tmpStr, 45))
-                '.RequiredNpc(Counter).DropQuestObjIndex = Val(ReadField(3, tmpStr, 45))
-                '.RequiredNpc(Counter).DropProbability = Val(ReadField(4, tmpStr, 45))
-            Next Counter
-        End If
-        
-        ' Frags
-        .RequiredPk.Amount = Val(Reader.GetValue(stageTitle, "RequiredPk"))
-        .RequiredCitizens.Amount = Val(Reader.GetValue(stageTitle, "RequiredCitizens"))
-        .RequiredArmys.Amount = Val(Reader.GetValue(stageTitle, "RequiredArmys"))
-        .RequiredChaos.Amount = Val(Reader.GetValue(stageTitle, "RequiredChaos"))
 
-        ' if 0 => No time needed
-        .Time.Amount = Val(Reader.GetValue(stageTitle, "Time"))
-        
-        ' RECOMPENSAS
-        With .Rewards
-            ' Gold and exp
-            .RewardGLD = Val(Reader.GetValue(stageTitle, "RewardGLD"))
-            .RewardEXP = Val(Reader.GetValue(stageTitle, "RewardEXP"))
+    If ((Not QuestList) = -1) Then
+        QuestLastIndex = 0
+    Else
+        QuestLastIndex = UBound(QuestList)
+    End If
 
-            ' Skills
-            .RewardSkills = Val(Reader.GetValue(stageTitle, "RewardSkills"))
-            If .RewardSkills > 0 Then
-                ReDim .RewardSkill(1 To .RewardSkills)
-                For Counter = 1 To .RewardSkills
-                    tmpStr = Reader.GetValue(stageTitle, "RewardSkill" & Counter)
-                    
-                    .RewardSkill(Counter).skill = Val(ReadField(1, tmpStr, 45))
-                    .RewardSkill(Counter).Amount = Val(ReadField(2, tmpStr, 45))
-                Next Counter
-            End If
-            
-            ' Objetos
-            .RewardOBJs = Val(Reader.GetValue(stageTitle, "RewardOBJs"))
-            If .RewardOBJs > 0 Then
-                ReDim .RewardOBJ(1 To .RewardOBJs)
-                For Counter = 1 To .RewardOBJs
-                    tmpStr = Reader.GetValue(stageTitle, "RewardOBJ" & Counter)
-                    
-                    .RewardOBJ(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
-                    .RewardOBJ(Counter).Amount = Val(ReadField(2, tmpStr, 45))
-                Next Counter
-            End If
-        End With
-    End With
-  
-  Exit Sub
-  
+  Exit Function
+
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadStage de modQuestSystem.bas")
-End Sub
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuestLastIndex de modQuestSystem.bas")
+End Function
 
-
-Public Sub CheckQuestNPCKill(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
-On Error GoTo ErrHandler
-  
-    Dim QuestCounter As Long
-    Dim Counter As Long
-    Dim QuestIndex As Integer
-    Dim StageIndex As Integer
-    Dim RequiredNpcs As Integer
-    Dim MiNPC As npc
-    
-    'TODO: Quests
-    
-    With UserList(UserIndex).QuestStats.Quest
-                
-        QuestIndex = .QuestIndex
-        If QuestIndex <> 0 Then
-            
-            MiNPC = Npclist(NpcIndex)
-            
-            StageIndex = QuestList(QuestIndex).Stages(.CurrentStage).Index
-            RequiredNpcs = QuestList(QuestIndex).Stages(.CurrentStage).RequiredNpcs
-            
-            If RequiredNpcs <> 0 Then
-                For Counter = 1 To RequiredNpcs
-                    ' Same npc?
-                    
-                    Dim RequiredNpc As tQuestNpc
-                    RequiredNpc.NpcIndex = QuestList(QuestIndex).Stages(.CurrentStage).RequiredNpc(Counter).Index
-                        
-                    If RequiredNpc.NpcIndex = MiNPC.Numero Then
-                        ' Need to kill?
-                    
-                        'if (QuestList(.QuestIndex).Stages(.CurrentStage).requirednpc
-                        If RequiredNpc.Amount <> 0 Then
-                            ' Any remaining?
-                            If RequiredNpc.Amount > .NPCsKilled(Counter) Then
-                                ' Increment
-                                .NPCsKilled(Counter) = .NPCsKilled(Counter) + 1
-                                
-                                ' Update client
-                                'Call WriteUpdateStageSlotProgress(UserIndex, CByte(QuestCounter), _
-                                '    ieNpCs, .NPCsKilled(Counter), CByte(Counter))
-                            End If
-                            
-                        ' Need to loot
-                        Else
-                            Dim QuestObjIndex As Integer
-                            QuestObjIndex = RequiredNpc.DropQuestObjIndex
-                            ' Drops something?
-                            If QuestObjIndex <> 0 Then
-                                
-                                Dim iProb As Integer
-                                iProb = RandomNumber(1, 100)
-                                
-                                If iProb <= RequiredNpc.DropProbability Then
-                                    Call PutIntoQuestInv(UserIndex, QuestObjIndex, 1)
-                                    Call WriteConsoleMsg(UserIndex, "Has obtenido 1 " & ObjData(QuestObjIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
-                                End If
-                            End If
-                        End If
-                    End If
-                Next Counter
-            End If
-        End If
-    End With
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckQuestNPCKill de modQuestSystem.bas")
-End Sub

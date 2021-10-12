@@ -340,7 +340,7 @@ On Error Resume Next
     
     ' Quests
     frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
-    Call modQuestSystem2.LoadQuestData
+    Call modQuestSystem.LoadQuests
 
     ' Recetas de Crafteo
     frmCargando.Label1(2).Caption = "Cargando Recetas de Crafteo"
@@ -378,6 +378,7 @@ On Error Resume Next
     
     frmCargando.Label1(2).Caption = "Cargando Guilds desde la DB"
     Call LoadGuilds
+    Call ReloadCurrentQuests
     
     ' Mapas
     If BootDelBackUp Then

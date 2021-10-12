@@ -599,8 +599,7 @@ On Error GoTo ErrHandler
     With UserList(bannerUserIndex)
         If bannedUserIndex <= 0 Then
             Call WriteConsoleMsg(bannerUserIndex, "El usuario no está online.", FontTypeNames.FONTTYPE_TALK)
-
-
+            
             If UserId <> 0 Then
 
                 UserPriv = UserDarPrivilegioLevel(UserName)
@@ -617,7 +616,8 @@ On Error GoTo ErrHandler
                         Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
                         puedeBanear = True
                         Call UpdateCharInfo("BANNED", UserName, "1")
-
+                        Call modGuild_Functions.GuildBanOfflineChar(UserId)
+                        
                         If (UserPriv And rank) = (.flags.Privilegios And rank) Then
                             .flags.Ban = 1
                             Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
@@ -641,6 +641,8 @@ On Error GoTo ErrHandler
                 'Ponemos el flag de ban a 1
                 UserList(bannedUserIndex).flags.Ban = 1
                 
+                Call modGuild_Functions.GuildBanOnlineChar(bannedUserIndex, UserId)
+                
                 If (UserList(bannedUserIndex).flags.Privilegios And rank) = (.flags.Privilegios And rank) Then
                     .flags.Ban = 1
                     Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
@@ -661,9 +663,6 @@ On Error GoTo ErrHandler
             ' Set the ID of the punishment that correspond to the ban applied to the user.
             Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(UserId))
             
-            If GuildId > 0 Then
-                Call modGuild_Functions.GuildMemberRemove(GuildId, UserId)
-            End If
         End If
 
     End With

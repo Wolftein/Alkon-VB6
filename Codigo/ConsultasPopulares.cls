@@ -43,7 +43,7 @@ Option Explicit
 'Hecha por el oso
 
 Private Const ARCHIVOMAILS = "\logs\votaron.dat"
-Private Const ARCHIVOCONFIG = "\dat\consultas.dat"
+Private Const ARCHIVOCONFIG = "consultas.dat"
 
 Private pEncuestaActualNum As Integer
 Private pEncuestaActualTex As String
@@ -74,16 +74,16 @@ On Error GoTo ErrHandler
 Dim CantOpciones As Integer
 Dim I As Integer
 
-    pEncuestaActualNum = Val(GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActual"))
-    pEncuestaActualTex = GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActualTexto")
-    pNivelRequerido = GetVar(App.Path & ARCHIVOCONFIG, "INIT", "NivelRequerido")
+    pEncuestaActualNum = Val(GetVar(ServerConfiguration.ResourcesPaths.Dats & ARCHIVOCONFIG, "INIT", "ConsultaActual"))
+    pEncuestaActualTex = GetVar(ServerConfiguration.ResourcesPaths.Dats & ARCHIVOCONFIG, "INIT", "ConsultaActualTexto")
+    pNivelRequerido = GetVar(ServerConfiguration.ResourcesPaths.Dats & ARCHIVOCONFIG, "INIT", "NivelRequerido")
 
     If pEncuestaActualNum > 0 Then
        'cargo todas las opciones
-        CantOpciones = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "CANTOPCIONES"))
+        CantOpciones = Val(GetVar(ServerConfiguration.ResourcesPaths.Dats & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "CANTOPCIONES"))
         ReDim pOpciones(1 To CantOpciones) As Integer
         For I = 1 To CantOpciones
-            pOpciones(I) = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & I))
+            pOpciones(I) = Val(GetVar(ServerConfiguration.ResourcesPaths.Dats & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & I))
         Next I
     End If
   

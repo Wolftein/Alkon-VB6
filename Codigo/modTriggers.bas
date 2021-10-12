@@ -92,6 +92,8 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
+        If FriendlyFireProtectionEnabled(UserIndex, OriginIndex) Then Exit Sub
+        
         Dim Died As Boolean
         
         ' Cast spells

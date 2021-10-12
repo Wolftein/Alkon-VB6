@@ -304,6 +304,10 @@ On Error GoTo ErrHandler
                 Call RemoveParalisis(UserIndex)
             End If
             
+             If GuildHasQuest(.Guild.GuildIndex) Then
+                Call GuildQuestUpdateStatus(.Guild.GuildIndex, UserIndex, eQuestRequirement.NpcKill, MiNPC.Numero)
+            End If
+            
         End With
     End If ' Userindex > 0
        
@@ -316,10 +320,7 @@ On Error GoTo ErrHandler
         
         'ReSpawn o no
         Call ReSpawnNpc(MiNPC)
-
-        'Check if the NPC counts for the user's quest.
-        Call CheckQuestNPCKill(UserIndex, NpcIndex)
-
+        
         'Tiramos el inventario
         If UserIndex > 0 Then
             Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano, UserIndex, NpcIndex)
@@ -565,7 +566,7 @@ On Error GoTo ErrHandler
         .TargetNPC = 0
         .TipoItems = 0
         .Veneno = 0
-        .desc = vbNullString
+        .Desc = vbNullString
         
         .MenuIndex = 0
         
@@ -1364,7 +1365,7 @@ On Error GoTo ErrHandler
         
         .Numero = NpcNumber
         .Name = NpcData(NpcNumber).Name
-        .desc = NpcData(NpcNumber).desc
+        .Desc = NpcData(NpcNumber).Desc
         
         .Tag = NpcData(NpcNumber).Tag
         

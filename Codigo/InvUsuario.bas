@@ -458,6 +458,11 @@ On Error GoTo ErrHandler
                      Exit Sub
                  End If
              End If
+             
+             If ObjData(DropObj.ObjIndex).ObjType = otQuest Then
+                Call WriteConsoleMsg(UserIndex, "No puedes tirar este objeto.", FontTypeNames.FONTTYPE_FIGHT)
+                Exit Sub
+             End If
 
             If UserList(UserIndex).flags.DueloIndex > 0 Then
                 If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop And (.Pos.Map = 1 Or .Pos.Map = 171) Then
@@ -726,13 +731,17 @@ On Error GoTo ErrHandler
                 Else
                     If MeterItemEnInventario(UserIndex, MiObj) Then
                     
+                        If GuildHasQuest(UserList(UserIndex).Guild.GuildIndex) Then
+                            Call GuildQuestUpdateStatus(UserList(UserIndex).Guild.GuildIndex, UserIndex, eQuestRequirement.ObjCollect, MiObj.ObjIndex, MiObj.Amount, 0)
+                        End If
+                        
                         'Quitamos el objeto
                         Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
                         If ((.flags.Privilegios And PlayerType.User) = 0) Then Call LogGM(.Name, "Agarro:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
         
                         'Log de Objetos que se agarran del piso. Pablo (ToxicWaste) 07/09/07
                         'Es un Objeto que tenemos que loguear?
-                        If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
+                        If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).ObjType = eOBJType.otLlaves) Then
                             ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
                             Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                         ElseIf MiObj.Amount > MIN_AMOUNT_LOG Then 'Es mucha cantidad?
@@ -2139,13 +2148,13 @@ Public Function ItemSeCae(ByVal Index As Integer) As Boolean
 '
 '***************************************************
 On Error GoTo ErrHandler
-  
 
     With ObjData(Index)
         ItemSeCae = (.Real <> 1 Or .NoSeCae = 0) And _
                     (.Caos <> 1 Or .NoSeCae = 0) And _
-                    .OBJType <> eOBJType.otLlaves And _
-                    .OBJType <> eOBJType.otBarcos And _
+                    .ObjType <> eOBJType.otLlaves And _
+                    .ObjType <> eOBJType.otBarcos And _
+                    .ObjType <> otQuest And _
                     .NoSeCae = 0 And _
                     .Intransferible = 0
     End With

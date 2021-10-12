@@ -26,6 +26,11 @@ Sub LoadGuildConfiguration()
 
 On Error GoTo ErrHandler
   
+    Dim UpgradesQty As Integer, I As Integer
+    Dim X As Integer, J As Integer
+    Dim TempUpgradeQty As Integer
+
+      
     With GuildConfiguration
         .RolsQty = Val(GetVar(DatPath & "Guild.dat", "INIT", "RolQty"))
         .MaxGuilds = Val(GetVar(DatPath & "Guild.dat", "INIT", "MaxGuildsQty"))
@@ -33,11 +38,80 @@ On Error GoTo ErrHandler
         .MemberQty = Val(GetVar(DatPath & "Guild.dat", "INIT", "MemberQty"))
         .BankSlotQty = Val(GetVar(DatPath & "Guild.dat", "INIT", "BankSlotQty"))
         .MaxGold = Val(GetVar(DatPath & "Guild.dat", "INIT", "MaxGold"))
+        .BankBoxesQty = Val(GetVar(DatPath & "Guild.dat", "INIT", "BankBoxQty"))
+        .MaxContribution = Val(GetVar(DatPath & "Guild.dat", "INIT", "MaxContribution"))
         
         .CreationEnabled = Val(GetVar(DatPath & "Guild.dat", "CREATION", "Enabled"))
         .CreationLeaderRequiredLevel = Val(GetVar(DatPath & "Guild.dat", "CREATION", "LeaderRequiredLevel"))
         .CreationRigthHandRequiredLevel = Val(GetVar(DatPath & "Guild.dat", "CREATION", "RigthHandRequiredLevel"))
         .CreationRequiredGold = Val(GetVar(DatPath & "Guild.dat", "CREATION", "RequiredGold"))
+        
+        .UpgradesQty = Val(GetVar(DatPath & "GuildUpgrades.dat", "INIT", "Upgrades"))
+        
+        If .UpgradesQty > 0 Then
+         
+            ReDim Preserve GuildConfiguration.GuildUpgradesList(1 To .UpgradesQty) As GuildConfUpgradeType
+            
+            For I = 1 To .UpgradesQty
+                .GuildUpgradesList(I).IsEnabled = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "Enabled"))
+                .GuildUpgradesList(I).Name = GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "NameUpgrade")
+                .GuildUpgradesList(I).Description = GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "Description")
+                .GuildUpgradesList(I).IconGraph = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "IconGrh"))
+                .GuildUpgradesList(I).GoldCost = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "GoldCost"))
+                .GuildUpgradesList(I).ContributionCost = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "ContributionCost"))
+                Call SlitRequired(.GuildUpgradesList(I).UpgradeRequired, GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "UpdateRequired"))
+                Call SlitQuestRequired(.GuildUpgradesList(I).QuestRequired, GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "QuestRequired"))
+ 
+                'upgrade effect
+                .GuildUpgradesList(I).UpgradeEffect.AddBankBox = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "AddBankBox"))
+                .GuildUpgradesList(I).UpgradeEffect.AddBankSlot = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "AddBankSlot"))
+                .GuildUpgradesList(I).UpgradeEffect.AddMaxContribution = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "AddMaxContribution"))
+                .GuildUpgradesList(I).UpgradeEffect.AddMemberLimit = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "AddMemberLimit"))
+                .GuildUpgradesList(I).UpgradeEffect.AddRolesGuild = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "AddRolesGuild"))
+                .GuildUpgradesList(I).UpgradeEffect.IsChatOverHead = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "ChatOverHead"))
+                .GuildUpgradesList(I).UpgradeEffect.IsFriendlyFireProtection = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "FriendlyFireProtection"))
+                .GuildUpgradesList(I).UpgradeEffect.IsGuildBank = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "GuildBank"))
+                .GuildUpgradesList(I).UpgradeEffect.IsSeeInvisibleGuildMember = Val(GetVar(DatPath & "GuildUpgrades.dat", "UPGRADE" & I, "SeeInvisibleGuildMember"))
+            Next I
+            
+        End If
+        
+        .UpgradesGroupsQty = Val(GetVar(DatPath & "Guild.dat", "CREATION", "UpgradeGroups"))
+        
+        If .UpgradesGroupsQty > 0 Then
+        
+        ReDim .GuildUpgradeGroup(1 To .UpgradesGroupsQty)
+    
+        Dim UnsplitUpgrades As String
+        Dim SplitUpgrades() As String
+        
+        For X = 1 To .UpgradesGroupsQty
+            
+            UnsplitUpgrades = GetVar(DatPath & "Guild.dat", "CREATION", "UpgradeGroup" & X)
+            
+            If UnsplitUpgrades <> vbNullString Then
+                
+                SplitUpgrades = Split(UnsplitUpgrades, "-")
+                UpgradesQty = UBound(SplitUpgrades) + 1
+                TempUpgradeQty = 1
+                For J = 1 To UpgradesQty
+                    If .GuildUpgradesList(CInt(SplitUpgrades(J - 1))).IsEnabled = True Then
+                        ReDim Preserve .GuildUpgradeGroup(X).Upgrades(1 To TempUpgradeQty)
+                        .GuildUpgradeGroup(X).Upgrades(TempUpgradeQty) = CInt(SplitUpgrades(J - 1))
+                        .GuildUpgradeGroup(X).UpgradeQty = TempUpgradeQty
+                        TempUpgradeQty = TempUpgradeQty + 1
+                    End If
+                Next J
+            
+            Else
+                .GuildUpgradeGroup(X).UpgradeQty = 0
+            End If
+        
+        Next X
+    
+    End If
+
+        
         
     End With
   
@@ -548,25 +622,25 @@ On Error GoTo ErrHandler
             GuildList(GuildIndex).Bank(Slot).Amount + Quantity <= MAX_INVENTORY_OBJS
             Slot = Slot + 1
             
-            If Slot > GuildConfiguration.BankSlotQty Then
+            If Slot > GetLimitOfGuildBankSlots(GuildIndex) Then
                 Exit Do
             End If
         Loop
         
         'Sino se fija por un slot vacio antes del slot devuelto
-        If Slot > GuildConfiguration.BankSlotQty Then
+        If Slot > GetLimitOfGuildBankSlots(GuildIndex) Then
             Slot = 1
             Do Until GuildList(GuildIndex).Bank(Slot).IdObject = 0
                 Slot = Slot + 1
                 ' aca explota
-                If Slot > GuildConfiguration.BankSlotQty Then
+                If Slot > GetLimitOfGuildBankSlots(GuildIndex) Then
                     Call WriteConsoleMsg(UserIndex, "No tienes mas espacio en el banco!!", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
             Loop
         End If
         
-        If Slot <= GuildConfiguration.BankSlotQty Then 'Slot valido
+        If Slot <= GetLimitOfGuildBankSlots(GuildIndex) Then 'Slot valido
             'Mete el obj en el slot
             If GuildList(GuildIndex).Bank(Slot).Amount + Quantity <= MAX_INVENTORY_OBJS Then
                 
@@ -635,6 +709,10 @@ On Error GoTo ErrHandler
     Call WriteGuildRolesList(TargetRequestIndex)
     Call WriteGuildMembersList(TargetRequestIndex)
     Call WriteGuildBankList(TargetRequestIndex)
+    Call WriteGuildUpgradesList(TargetRequestIndex)
+    Call WriteGuildUpgradesAcquired(TargetRequestIndex)
+    Call WriteGuildQuestsList(TargetRequestIndex)
+    Call WriteGuildCurrentQuestInfo(TargetRequestIndex)
 
     Call AddOnlineMember(TargetRequestIndex)
     
@@ -643,9 +721,11 @@ On Error GoTo ErrHandler
     Call RefreshCharStatus(TargetRequestIndex, False)
     
     With GuildList(GuildIndex)
-        For I = 1 To UBound(.OnlineMembers)
-            Call WriteGuildMembersList(.OnlineMembers(I).MemberUserIndex)
-        Next I
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                Call WriteGuildMembersList(.OnlineMembers(I).MemberUserIndex)
+            Next I
+        End If
     End With
     
     Exit Sub
@@ -655,33 +735,95 @@ ErrHandler:
 End Sub
 
 
-Public Sub GuildMemberKick(ByVal GuildIndex As Long, ByVal UserId As Long)
+Public Sub GuildRemoveMember(ByVal GuildIndex As Long, ByVal UserId As Long, Optional ByRef KickedUsername As String, Optional ByVal NotifyUser As Boolean)
 On Error GoTo ErrHandler
     
     Dim I As Integer, Size As Integer, KickedIndex As Integer, ExMemberIndex As Integer
     Dim Flag As Boolean
     Dim KickedName As String
-
+    Dim CurrentLeaderId As Integer
+    Dim NewLeaderId As Integer
+    Dim UserName As String
+    Dim RoleName As String
+    Dim Message As String
+    
     Call GuildMemberDeleteDB(GuildList(GuildIndex).IdGuild, UserId)
     
     Flag = False
     Size = GuildList(GuildIndex).MemberCount - 1
     
+    
     If GuildList(GuildIndex).IdRightHand = UserId Then
         GuildList(GuildIndex).IdRightHand = 0
+        GuildList(GuildIndex).IsDirty = True
+        Call CleanCurrentQuestInfo(GuildIndex)
     End If
     
+    If GuildList(GuildIndex).IdLeader = UserId Then
+        
+        Call CleanCurrentQuestInfo(GuildIndex)
+        CurrentLeaderId = GuildList(GuildIndex).IdLeader
+        NewLeaderId = GuildList(GuildIndex).IdRightHand
+    
+         ' Clean the right hand role
+        GuildList(GuildIndex).IdLeader = GuildList(GuildIndex).IdRightHand
+        GuildList(GuildIndex).IdRightHand = 0
+        
+        ' Is the new leader online?
+        Dim NewLeaderIndex As Integer
+        NewLeaderIndex = GetUserIndexFromUserId(GuildList(GuildIndex).IdLeader)
+        
+        If NewLeaderIndex > 0 Then
+            UserList(NewLeaderIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
+            UserList(NewLeaderIndex).Guild.GuildIndex = GuildIndex
+            UserList(NewLeaderIndex).Guild.GuildMemberIndex = GetMemberIndexOf(NewLeaderIndex)
+            UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
+            UserName = UserList(NewLeaderIndex).Name
+        Else
+            For I = 1 To GuildList(GuildIndex).MemberCount
+                If GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader Then
+                    UserName = GuildList(GuildIndex).Members(I).NameUser
+                    Exit For
+                End If
+            Next I
+            
+        End If
+        
+        RoleName = GuildList(GuildIndex).Roles(ID_ROLE_LEADER).RoleName
+        
+        ' Assign the leader role to the current righthand
+        Call modGuild_DB.AssignRoleFromDB(CurrentLeaderId, GuildList(GuildIndex).IdGuild, NewLeaderId, ID_ROLE_LEADER)
+        Call modGuild_Functions.ChangeUserRole(GuildIndex, NewLeaderId, ID_ROLE_LEADER, CurrentLeaderId)
+        
+        ' Update guild leadership again
+        Call UpdateGuildLeadership(GuildList(GuildIndex).IdGuild, NewLeaderId, GuildList(GuildIndex).IdRightHand)
+        
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                Message = UserName & " ha sido cambiado al rol " & RoleName & "."
+                If GuildList(GuildIndex).OnlineMembers(I).IdUser = NewLeaderId Then
+                    'affected user is online, update his info
+                    Message = "Has sido cambiado al rol " & RoleName & "."
+                End If
+                Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, NewLeaderId, eChangeMember.RoleChange, ID_ROLE_LEADER, 0)
+                Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Next I
+        End If
+    End If
+        
     For I = 1 To GuildList(GuildIndex).MemberCount
         If GuildList(GuildIndex).Members(I).IdUser = UserId Then
             Flag = True
             KickedName = GuildList(GuildIndex).Members(I).NameUser
+            KickedUsername = KickedName
         End If
         
-        If Flag = True And I > 1 And I <= Size Then
+        If Flag = True And I >= 1 And I <= Size Then
             GuildList(GuildIndex).Members(I) = GuildList(GuildIndex).Members(I + 1)
         End If
     Next I
     
+    GuildList(GuildIndex).IsDirty = True
     ReDim Preserve GuildList(GuildIndex).Members(1 To Size) As GuildMemberType
     GuildList(GuildIndex).MemberCount = Size
     
@@ -692,28 +834,23 @@ On Error GoTo ErrHandler
         UserList(KickedIndex).Guild.IdGuild = 0
         UserList(KickedIndex).Guild.GuildMemberIndex = 0
         
-        Call WriteConsoleMsg(KickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-        Call WriteGuildMemberKicked(KickedIndex)
-        Call RefreshCharStatus(KickedIndex, False)
+        If NotifyUser Then
+            Call WriteGuildMemberKicked(KickedIndex)
+            Call RefreshCharStatus(KickedIndex, False)
+        End If
     End If
     
-    ' notify
-    For I = 1 To GuildLastMemberOnline(GuildIndex)
-        With GuildList(GuildIndex).OnlineMembers(I)
-            If UserList(.MemberUserIndex).ID = .IdUser Then
-                Call WriteGuildMembersList(.MemberUserIndex)
-                Call WriteGuildInfo(.MemberUserIndex)
-                ' agregar el caso de expulsion a member status change
-                'Call WriteGuildMemberStatusChange(.MemberUserIndex, .MemberUserIndex, eChangeMember.OnlineChange, 0, 0)
-                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha sido expulsado", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-            End If
-        End With
-    Next I
-    
+    If GuildLastMemberOnline(GuildIndex) > 0 Then
+        For I = 1 To GuildLastMemberOnline(GuildIndex)
+            're-send guild info at all members
+            Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
+            Call WriteGuildMembersList(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
+        Next I
+    End If
     Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberKick de modGuild_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildRemoveMember de modGuild_Functions.bas")
 End Sub
 
 Public Sub GuildMemberUpdate(ByVal GuildIndex As Long, ByVal MemberRequestIndex As Long, ByVal TargetRequestIndex As Integer, ByVal RolMemberIndex As Integer, ByVal AcuContrubution As Long)
@@ -782,204 +919,6 @@ Public Function ChangeUserRole(ByVal GuildIndex As Integer, ByVal UserId As Long
 
 End Function
 
-
-Public Sub GuildMemberLeave(ByVal GuildIndex As Long, ByVal UserId As Long, ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
-    
-    Dim I As Integer, NewGuildSize As Integer, KickedIndex As Integer, ExMemberIndex As Integer
-    Dim Found As Boolean
-    Dim KickedName As String
-    
-
-    'Found = False
-    'NewGuildSize = GuildList(GuildIndex).MemberCount - 1
-    
-    ' Get the name of the user that will be kicked
-    For I = 1 To GuildList(GuildIndex).MemberCount
-        If GuildList(GuildIndex).Members(I).IdUser = UserId Then
-            Found = True
-            KickedName = GuildList(GuildIndex).Members(I).NameUser
-        End If
-        If Found = True And I < GuildList(GuildIndex).MemberCount Then
-            GuildList(GuildIndex).Members(I) = GuildList(GuildIndex).Members(I + 1)
-        End If
-    Next I
-    
-    ' Resize the member's array
-    GuildList(GuildIndex).MemberCount = GuildList(GuildIndex).MemberCount - 1
-    ReDim Preserve GuildList(GuildIndex).Members(1 To GuildList(GuildIndex).MemberCount) As GuildMemberType
-    
-    ' Remove the member from the database
-    Call GuildMemberDeleteDB(GuildList(GuildIndex).IdGuild, UserId)
-    
-    'If NewGuildSize < 1 Then Exit Sub
-    
-    'ReDim Preserve GuildList(GuildIndex).Members(1 To NewGuildSize) As GuildMemberType
-    'GuildList(GuildIndex).MemberCount = NewGuildSize
-    
-
-    'KickedIndex =
-    
-    If UserIndex = 0 Then UserIndex = GetUserIndexFromUserId(UserId)
-
-    'KickedIndex = NameIndex(KickedName)
-    If UserIndex > 0 Then
-    'If KickedIndex > 0 Then
-        Call RemoveOnlineMember(UserIndex)
-        Call ResetGuildInfo(UserIndex)
-        Call WriteConsoleMsg(UserIndex, "Has salido del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-        Call WriteGuildMemberKicked(UserIndex)
-        Call RefreshCharStatus(UserIndex, False)
-    End If
-    
-    Dim TempMemberIndex As Integer
-    'For I = 1 To GuildLastMemberOnline(GuildIndex)
-
-    'Next I
-    
-    ' notify
-    For I = 1 To GuildLastMemberOnline(GuildIndex)
-    
-        ' Reassign the Member Index of the online members. This value is for easlily identify a member in the list of members
-        TempMemberIndex = GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex
-        UserList(TempMemberIndex).Guild.GuildMemberIndex = I
-        
-        With GuildList(GuildIndex).OnlineMembers(I)
-            If UserList(.MemberUserIndex).ID = .IdUser Then
-                Call WriteGuildMembersList(.MemberUserIndex)
-                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha salido del clan", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-            End If
-        End With
-    Next I
-    
-    Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberLeave de modGuild_Functions.bas")
-End Sub
-
-Public Sub GuildMemberRemove(ByVal GuildIndex As Integer, ByVal MemberId As Long)
-
-On Error GoTo ErrHandler
-    Dim CurrentLeaderId As Long
-    Dim CurrentRightHandId As Long
-    Dim UserIndex As Integer
-    Dim NewLeaderId As Long
-    Dim I As Integer
-        
-    CurrentLeaderId = GuildList(GuildIndex).IdLeader
-    CurrentRightHandId = GuildList(GuildIndex).IdRightHand
-    
-    If CurrentLeaderId = MemberId Then
-
-        ' If there's a righthand in the guild, he will become the new leader
-        If CurrentRightHandId > 0 Then
-            NewLeaderId = CurrentRightHandId
-        Else
-            ' If the leader was not the
-            If GuildList(GuildIndex).MemberCount > 1 Then
-                ' Pick the next available member other than the leader
-                For I = 1 To GuildList(GuildIndex).MemberCount
-                    If GuildList(GuildIndex).Members(I).IdUser <> CurrentLeaderId Then
-                        NewLeaderId = GuildList(GuildIndex).Members(I).IdUser
-                        Exit For
-                    End If
-                Next I
-            End If
-        End If
-        
-        ' If we couldn't find a new leader, then let's leave the previous one
-        If NewLeaderId = 0 Then
-            NewLeaderId = CurrentLeaderId
-        End If
-        
-         ' Clean the right hand role
-        GuildList(GuildIndex).IdLeader = NewLeaderId
-        GuildList(GuildIndex).IdRightHand = 0
-        
-        ' Is the new leader online?
-        Dim NewLeaderIndex As Integer
-        Dim UserName As String
-        Dim RoleName As String
-        Dim Message As String
-        Dim RoleId As Integer
-        
-        NewLeaderIndex = GetUserIndexFromUserId(GuildList(GuildIndex).IdLeader)
-        
-        ' Is user online?
-        If NewLeaderIndex > 0 Then
-            UserList(NewLeaderIndex).Guild.IdGuild = GuildList(GuildIndex).IdGuild
-            UserList(NewLeaderIndex).Guild.GuildIndex = GuildIndex
-            UserList(NewLeaderIndex).Guild.GuildMemberIndex = GetMemberIndexOf(NewLeaderIndex)
-            UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
-            Call WriteGuildInfo(NewLeaderIndex)
-            UserName = UserList(NewLeaderIndex).Name
-            RoleId = UserList(NewLeaderIndex).Guild.RoleId
-        Else
-            For I = 1 To GuildList(GuildIndex).MemberCount
-                If GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader Then
-                    UserName = GuildList(GuildIndex).Members(I).NameUser
-                    RoleId = GuildList(GuildIndex).Members(I).IdRole
-                End If
-            Next I
-        End If
-        
-        RoleName = GuildList(GuildIndex).Roles(ID_ROLE_LEADER).RoleName
-        
-        ' Assign the leader role to the current righthand
-        Call modGuild_DB.AssignRoleFromDB(CurrentLeaderId, GuildList(GuildIndex).IdGuild, NewLeaderId, ID_ROLE_LEADER)
-        Call modGuild_Functions.ChangeUserRole(GuildIndex, NewLeaderId, ID_ROLE_LEADER, CurrentLeaderId)
-        
-        ' Update guild leadership again
-        Call UpdateGuildLeadership(GuildList(GuildIndex).IdGuild, NewLeaderId, GuildList(GuildIndex).IdRightHand)
-        
-        For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
-            Message = UserName & " ha sido cambiado al rol " & RoleName & "."
-            If GuildList(GuildIndex).OnlineMembers(I).IdUser = NewLeaderId Then
-                'affected user is online, update his info
-                Message = "Has sido cambiado al rol " & RoleName & "."
-            End If
-            Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, NewLeaderId, eChangeMember.RoleChange, RoleId, 0)
-            're-send guild info at all members
-            Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
-            If NewLeaderIndex > 0 Then
-                If UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER Then
-                    Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-                End If
-            End If
-        Next I
-    End If
-    
-    ' right hand leave
-    If CurrentRightHandId = MemberId Then
-        GuildList(GuildIndex).IdRightHand = 0
-        For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
-            'updated info of leader if is online
-            If GuildList(GuildIndex).OnlineMembers(I).IdUser = GuildList(GuildIndex).IdLeader Then
-                Call WriteGuildInfo(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex)
-            End If
-        Next I
-    End If
-
-    ' Expell the old member
-    Call GuildMemberLeave(GuildIndex, MemberId, 0)
-    
-    ' notify all the members again
-    For I = 1 To GuildLastMemberOnline(GuildIndex)
-        With GuildList(GuildIndex).OnlineMembers(I)
-            'If UserList(.MemberUserIndex).ID = .IdUser Then
-                Call WriteGuildMembersList(.MemberUserIndex)
-            'End If
-        End With
-    Next I
-    
-    GuildList(GuildIndex).IsDirty = True
-        
-    Exit Sub
-ErrHandler:
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberRemove de modGuilds.bas")
-End Sub
-
 Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String, Optional ByVal IsUrgent As Boolean = False)
 On Error GoTo ErrHandler
   
@@ -1001,15 +940,16 @@ On Error GoTo ErrHandler
     Dim I As Integer
     Dim UserIndex As Integer
     
-    For I = 1 To UBound(GuildList(GuildIndex).OnlineMembers)
-        UserIndex = GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex
-        
-        If (UserList(UserIndex).ConnIDValida) Then
-            'Call SendData(ToUser, UserIndex, sndData)
-            TCP.Send UserIndex, IsUrgent
-        End If
-    Next I
-        
+    If GuildLastMemberOnline(GuildIndex) > 0 Then
+        For I = 1 To GuildLastMemberOnline(GuildIndex)
+            UserIndex = GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex
+            
+            If (UserList(UserIndex).ConnIDValida) Then
+                'Call SendData(ToUser, UserIndex, sndData)
+                TCP.Send UserIndex, IsUrgent
+            End If
+        Next I
+    End If
     Exit Sub
     
 ErrHandler:
@@ -1035,21 +975,454 @@ Public Sub NotifyMemberJoin(ByVal UserIndex As Long)
     
     GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
-    For I = 1 To GuildLastMemberOnline(GuildIndex)
-        With GuildList(GuildIndex).OnlineMembers(I)
-                Message = UserList(UserIndex).Name & " se unio al clan."
-                Call WriteGuildMemberStatusChange(.MemberUserIndex, UserList(UserIndex).ID, eChangeMember.OnlineChange, 1, 0)
-            
-            If .MemberUserIndex <> UserIndex Then
-                Call WriteConsoleMsg(.MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-            Else
-                Call WriteConsoleMsg(.MemberUserIndex, "Te has unido al clan " & GuildList(GuildIndex).Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-            End If
-        End With
-    Next I
-    
+    If GuildLastMemberOnline(GuildIndex) > 0 Then
+        For I = 1 To GuildLastMemberOnline(GuildIndex)
+            With GuildList(GuildIndex).OnlineMembers(I)
+                    Message = UserList(UserIndex).Name & " se unio al clan."
+                    Call WriteGuildMemberStatusChange(.MemberUserIndex, UserList(UserIndex).ID, eChangeMember.OnlineChange, 1, 0)
+                
+                If .MemberUserIndex <> UserIndex Then
+                    Call WriteConsoleMsg(.MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                Else
+                    Call WriteConsoleMsg(.MemberUserIndex, "Te has unido al clan " & GuildList(GuildIndex).Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                End If
+            End With
+        Next I
+    End If
     Exit Sub
 
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifyMembers de modGuild_Functions.bas")
 End Sub
+
+Public Function GetLimitOfGuildMember(ByVal GuildIndex As Integer) As Integer
+    
+    
+    GetLimitOfGuildMember = GuildConfiguration.MemberQty + GuildList(GuildIndex).UpgradeEffect.AddMemberLimit
+
+    Exit Function
+
+End Function
+
+
+Public Sub AcquireGuildUpgrade(ByVal UserIndex As Integer, ByVal UpgradeId As Integer)
+On Error GoTo ErrHandler:
+    Dim Rs As Recordset
+    Dim CountUpgrade As Integer, GuildIndex As Integer, MaxSlot As Integer
+    
+    ' Insert the guildUpgrade in the database.
+    Call AddGuildUpgradeDB(UserList(UserIndex).Guild.IdGuild, UserList(UserIndex).ID, UpgradeId)
+    
+    Set Rs = LoadGuildUpgradeDB(UserList(UserIndex).Guild.IdGuild, UpgradeId)
+    
+    If SizeRS(Rs) = 0 Then Exit Sub
+    
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    CountUpgrade = GuildLastUpgrade(GuildIndex) + 1
+    
+    ReDim Preserve GuildList(GuildIndex).Upgrades(1 To CountUpgrade) As GuildUpgradeType
+    
+    MaxSlot = GetLimitOfGuildBankSlots(GuildIndex)
+    
+    With GuildList(GuildIndex)
+        .Upgrades(CountUpgrade).IdUpgrade = CInt(Rs.Fields("ID_UPGRADE"))
+        .Upgrades(CountUpgrade).IsEnabled = CBool(Rs.Fields("ENABLED"))
+        .Upgrades(CountUpgrade).UpgradeBy = CInt(Rs.Fields("UPGRADED_BY"))
+        .Upgrades(CountUpgrade).UpgradeDate = CDate(Rs.Fields("UPGRADE_DATE"))
+        .Upgrades(CountUpgrade).UpgradeLevel = CInt(Rs.Fields("UPGRADE_LEVEL"))
+        
+        Call AddGuildUpgradeEffect(GuildIndex, .Upgrades(CountUpgrade).IdUpgrade)
+    End With
+    
+    ' if qty slots change, resize
+    If (MaxSlot <> GetLimitOfGuildBankSlots(GuildIndex)) Then
+        ReDim Preserve GuildList(GuildIndex).Bank(1 To GetLimitOfGuildBankSlots(GuildIndex)) As GuildBankType
+    End If
+    
+    Call NotifyUpgradeBought(UserIndex, UpgradeId)
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AcquireGuildUpgrade de modGuild_function.bas")
+End Sub
+
+Public Sub NotifyUpgradeBought(ByVal UserIndex As Long, ByVal UpgradeId As Integer)
+    Dim I As Integer, J As Integer, GuildIndex As Integer
+    Dim TypeOfUpgrade As eChangeGuildInfo
+    Dim ValueToSend As Integer, QtyNotification As Byte
+    Dim ValueToSendLong As Long
+    
+    If UserList(UserIndex).Guild.IdGuild <= 0 Then Exit Sub
+    
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    QtyNotification = UpgradeNotificationQuantity(GuildIndex, UpgradeId)
+        
+    If GuildLastMemberOnline(GuildIndex) > 0 Then
+        For I = 1 To GuildLastMemberOnline(GuildIndex)
+            With GuildList(GuildIndex).OnlineMembers(I)
+                Call WriteGuildUpgradesAcquired(.MemberUserIndex, UpgradeId)
+                For J = 1 To QtyNotification
+                    Call GetValueEffectNumber(J, QtyNotification, GuildIndex, UpgradeId, TypeOfUpgrade, ValueToSend, ValueToSendLong)
+                    Call WriteGuildInfoChange(.MemberUserIndex, TypeOfUpgrade, ValueToSend, ValueToSendLong)
+                    ValueToSend = 0
+                    ValueToSendLong = 0
+                Next J
+                If QtyNotification = 0 Then
+                    Call WriteGuildInfoChange(.MemberUserIndex, eChangeGuildInfo.EnableBank, GuildList(GuildIndex).UpgradeEffect.IsGuildBank, 0)
+                End If
+                Call WriteConsoleMsg(.MemberUserIndex, "Se ha adquirido la mejora de clan " & GuildConfiguration.GuildUpgradesList(UpgradeId).Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            End With
+        Next I
+    End If
+
+    Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifyUpgradeBought de modGuild_Functions.bas")
+End Sub
+
+Private Function UpgradeNotificationQuantity(ByVal GuildIndex As Integer, ByVal UpgradeId As Integer) As Byte
+
+    Dim Qty As Byte
+
+    With GuildConfiguration.GuildUpgradesList(UpgradeId)
+
+        If .UpgradeEffect.AddMemberLimit > 0 Then
+            Qty = Qty + 1
+        End If
+        If .UpgradeEffect.AddRolesGuild > 0 Then
+            Qty = Qty + 1
+        End If
+        If .UpgradeEffect.AddBankSlot > 0 Then
+            Qty = Qty + 1
+        End If
+        If .UpgradeEffect.AddBankBox > 0 Then
+            Qty = Qty + 1
+        End If
+        If .UpgradeEffect.AddMaxContribution > 0 Then
+            Qty = Qty + 1
+        End If
+
+    End With
+    
+    UpgradeNotificationQuantity = Qty
+
+End Function
+
+
+Private Sub GetValueEffectNumber(ByVal Index As Integer, ByVal TotalEffect As Integer, ByVal GuildIndex As Integer, ByVal UpgradeId As Integer, ByRef TypeOfUpgrade As eChangeGuildInfo, ByRef ValueToSend As Integer, ByRef ValueToSendLong As Long)
+    
+    Dim I As Integer, NumberEffect As Integer
+    
+    With GuildConfiguration.GuildUpgradesList(UpgradeId)
+        For I = 1 To TotalEffect
+            If .UpgradeEffect.AddMemberLimit > 0 Then
+                NumberEffect = NumberEffect + 1
+                If NumberEffect = Index Then
+                    TypeOfUpgrade = MaxMembersQtyChange
+                    ValueToSend = GetLimitOfGuildMember(GuildIndex)
+                    Exit Sub
+                End If
+            End If
+            
+            If .UpgradeEffect.AddRolesGuild > 0 Then
+                NumberEffect = NumberEffect + 1
+                If NumberEffect = Index Then
+                    TypeOfUpgrade = MaxRolesQtyChange
+                    ValueToSend = GetLimitOfGuildRoles(GuildIndex)
+                    Exit Sub
+                End If
+            End If
+            If .UpgradeEffect.AddBankSlot > 0 Then
+                NumberEffect = NumberEffect + 1
+                If NumberEffect = Index Then
+                    TypeOfUpgrade = MaxSlotsBankQtyChange
+                    ValueToSend = GetLimitOfGuildBankSlots(GuildIndex)
+                    Exit Sub
+                End If
+            End If
+            If .UpgradeEffect.AddBankBox > 0 Then
+                NumberEffect = NumberEffect + 1
+                If NumberEffect = Index Then
+                    TypeOfUpgrade = MaxBoxesBankQtyChange
+                    ValueToSend = GetLimitOfGuildBankBoxes(GuildIndex)
+                    Exit Sub
+                End If
+            End If
+            
+            If .UpgradeEffect.AddMaxContribution > 0 Then
+                NumberEffect = NumberEffect + 1
+                If NumberEffect = Index Then
+                    TypeOfUpgrade = MaxContributionChange
+                    ValueToSendLong = GetLimitOfGuildContribution(GuildIndex)
+                    Exit Sub
+                End If
+            End If
+    
+        Next I
+    
+    End With
+   
+    Exit Sub
+    
+End Sub
+
+Public Function GuildLastUpgrade(ByVal GuildIndex As Integer) As Integer
+
+On Error GoTo ErrHandler
+
+    If ((Not GuildList(GuildIndex).Upgrades) = -1) Then
+        GuildLastUpgrade = 0
+    Else
+        GuildLastUpgrade = UBound(GuildList(GuildIndex).Upgrades)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildLastUpgrade de modGuild_Functions.bas")
+End Function
+
+
+Public Sub AddGuildUpgradeEffect(ByVal GuildIndex As Integer, ByVal UpgradeId As Integer)
+
+    With GuildList(GuildIndex)
+    
+        ' add upgrade effects
+        .UpgradeEffect.AddBankBox = .UpgradeEffect.AddBankBox + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.AddBankBox
+        .UpgradeEffect.AddBankSlot = .UpgradeEffect.AddBankSlot + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.AddBankSlot
+        .UpgradeEffect.AddMaxContribution = .UpgradeEffect.AddMaxContribution + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.AddMaxContribution
+        .UpgradeEffect.AddMemberLimit = .UpgradeEffect.AddMemberLimit + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.AddMemberLimit
+        .UpgradeEffect.AddRolesGuild = .UpgradeEffect.AddRolesGuild + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.AddRolesGuild
+        .UpgradeEffect.IsChatOverHead = .UpgradeEffect.IsChatOverHead + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.IsChatOverHead
+        .UpgradeEffect.IsFriendlyFireProtection = .UpgradeEffect.IsFriendlyFireProtection + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.IsFriendlyFireProtection
+        .UpgradeEffect.IsGuildBank = .UpgradeEffect.IsGuildBank + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.IsGuildBank
+        .UpgradeEffect.IsSeeInvisibleGuildMember = .UpgradeEffect.IsSeeInvisibleGuildMember + GuildConfiguration.GuildUpgradesList(UpgradeId).UpgradeEffect.IsSeeInvisibleGuildMember
+    End With
+End Sub
+
+Public Function GetLimitOfGuildRoles(ByVal GuildIndex As Integer) As Byte
+    
+    GetLimitOfGuildRoles = GuildConfiguration.RolsQty + GuildList(GuildIndex).UpgradeEffect.AddRolesGuild
+
+    Exit Function
+
+End Function
+
+Public Function GetLimitOfGuildBankSlots(ByVal GuildIndex As Integer) As Byte
+    
+    GetLimitOfGuildBankSlots = GuildConfiguration.BankSlotQty + GuildList(GuildIndex).UpgradeEffect.AddBankSlot
+
+    Exit Function
+
+End Function
+
+
+Public Function GetLimitOfGuildBankBoxes(ByVal GuildIndex As Integer) As Byte
+    
+    GetLimitOfGuildBankBoxes = GuildConfiguration.BankBoxesQty + GuildList(GuildIndex).UpgradeEffect.AddBankSlot
+
+    Exit Function
+
+End Function
+
+Public Function GetLimitOfGuildContribution(ByVal GuildIndex As Integer) As Long
+    
+    GetLimitOfGuildContribution = GuildConfiguration.MaxContribution + GuildList(GuildIndex).UpgradeEffect.AddMaxContribution
+
+    Exit Function
+
+End Function
+
+
+Public Function GetTransparencyAllie(ByVal InstigatorUserIndex As Integer, ByVal ObserverUserIndex As Integer) As Boolean
+
+    If (UserList(InstigatorUserIndex).Guild.GuildIndex = 0 Or UserList(ObserverUserIndex).Guild.GuildIndex = 0) Then
+        GetTransparencyAllie = False
+         Exit Function
+    End If
+
+    GetTransparencyAllie = UserList(InstigatorUserIndex).Guild.GuildIndex = UserList(ObserverUserIndex).Guild.GuildIndex And GuildList(UserList(InstigatorUserIndex).Guild.GuildIndex).UpgradeEffect.IsSeeInvisibleGuildMember
+    
+    Exit Function
+End Function
+
+Public Function FriendlyFireProtectionEnabled(ByVal UserIndex As Integer, ByVal TargetUserIndex As Integer) As Boolean
+
+    If UserList(UserIndex).Guild.IdGuild > 0 Then
+        If GuildList(UserList(UserIndex).Guild.GuildIndex).UpgradeEffect.IsFriendlyFireProtection And UserList(UserIndex).Guild.IdGuild = UserList(TargetUserIndex).Guild.IdGuild Then
+            FriendlyFireProtectionEnabled = True
+            Exit Function
+        End If
+    End If
+    
+    FriendlyFireProtectionEnabled = False
+    Exit Function
+End Function
+
+Public Sub GuildBanOnlineChar(ByVal UserIndex As Integer, ByVal UserId As Integer)
+    On Error GoTo ErrHandler
+    
+    If UserList(UserIndex).Guild.GuildIndex > 0 Then
+        Call GuildRemoveMember(UserList(UserIndex).Guild.GuildIndex, UserId)
+    End If
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildBanOnlineChar de modGuild_Functions.bas")
+End Sub
+
+Public Sub GuildBanOfflineChar(ByVal UserId As Integer)
+    On Error GoTo ErrHandler
+
+    Dim I As Integer
+    Dim J As Integer
+    
+    For I = 1 To GuildLastIndex()
+        With GuildList(I)
+            For J = 1 To .MemberCount
+                If .Members(J).IdUser = UserId Then
+                    Call GuildRemoveMember(I, UserId)
+                    Exit Sub
+                End If
+            Next J
+        End With
+    Next I
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildBanOfflineChar de modGuild_Functions.bas")
+End Sub
+Private Sub SlitRequired(ByRef SplitedRequest() As Integer, ByVal UnSplitString As String)
+    
+    Dim J As Integer, RequestQty As Integer
+    Dim SplitRequestString() As String
+       
+    If UnSplitString <> vbNullString And UnSplitString <> "0" Then
+        
+        SplitRequestString = Split(UnSplitString, "-")
+        RequestQty = UBound(SplitRequestString) + 1
+        ReDim SplitedRequest(1 To RequestQty) As Integer
+        For J = 1 To RequestQty
+            SplitedRequest(J) = CInt(SplitRequestString(J - 1))
+        Next J
+    End If
+    
+    Exit Sub
+    
+End Sub
+
+Private Sub SlitQuestRequired(ByRef SplitedQuest() As GuildQuestReq, ByVal UnSplitString As String)
+    
+    Dim J As Integer, I As Integer, RequestQty As Integer
+    Dim QuestQty As Integer, TempID As Integer
+    Dim SplitRequestString() As String
+    
+    QuestQty = UBound(QuestList)
+    
+    If UnSplitString <> vbNullString And UnSplitString <> "0" Then
+        
+        SplitRequestString = Split(UnSplitString, "-")
+        RequestQty = UBound(SplitRequestString) + 1
+        
+        ReDim SplitedQuest(1 To RequestQty) As GuildQuestReq
+        For J = 1 To RequestQty
+            
+            TempID = CInt(SplitRequestString(J - 1))
+            SplitedQuest(J).ID = TempID
+            
+            For I = 1 To QuestQty
+                If QuestList(I).ID = TempID Then
+                    SplitedQuest(J).Title = QuestList(I).Title
+                    
+                End If
+            Next I
+        Next J
+    End If
+    
+    Exit Sub
+    
+End Sub
+
+Public Function UpgradeRequireSize(ByRef VectorInt() As Integer) As Integer
+
+On Error GoTo ErrHandler
+
+    If ((Not VectorInt) = -1) Then
+        UpgradeRequireSize = 0
+    Else
+        UpgradeRequireSize = UBound(VectorInt)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpgradeRequireSize de modGuild_Functions.bas")
+End Function
+
+
+Public Function GuildUpgradeRequirement(UserIndex, Upgrade) As Boolean
+
+    Dim ret As Boolean, RetTemp As Boolean
+    Dim QuestsRequired As Integer, UpgradesRequired As Integer, I As Integer, J As Integer
+    Dim UpgradesBuyed As Integer, QuestCompleted As Integer
+
+    UpgradesRequired = UpgradeRequireSize(GuildConfiguration.GuildUpgradesList(Upgrade).UpgradeRequired)
+    QuestsRequired = GetQuestQtyReq(Upgrade)
+    
+    With UserList(UserIndex)
+    
+        UpgradesBuyed = GuildLastUpgrade(.Guild.GuildIndex)
+        
+        ret = True
+        
+        If UpgradesRequired > 0 Then
+            For I = 1 To UpgradesRequired
+                RetTemp = False
+                For J = 1 To UpgradesBuyed
+                     If (GuildConfiguration.GuildUpgradesList(Upgrade).UpgradeRequired(I) = GuildList(.Guild.GuildIndex).Upgrades(J).IdUpgrade) Then
+                        RetTemp = True
+                     End If
+                Next
+                ret = ret And RetTemp
+            Next I
+        End If
+        
+        If QuestsRequired > 0 Then
+           For I = 1 To QuestsRequired
+               RetTemp = False
+                For J = 1 To GuildList(.Guild.GuildIndex).QuestCompletedCount
+                     If GuildConfiguration.GuildUpgradesList(Upgrade).QuestRequired(I).ID = GuildList(.Guild.GuildIndex).QuestCompleted(J).IdQuest Then
+                        RetTemp = True
+                     End If
+                Next
+                ret = ret And RetTemp
+           Next I
+        End If
+        
+    End With
+    
+    GuildUpgradeRequirement = ret
+    
+    Exit Function
+        
+End Function
+
+Public Function GetQuestQtyReq(ByVal Index As Integer) As Integer
+
+On Error GoTo ErrHandler
+
+    If (Not GuildConfiguration.GuildUpgradesList(Index).QuestRequired) = -1 Then
+        GetQuestQtyReq = 0
+    Else
+        GetQuestQtyReq = UBound(GuildConfiguration.GuildUpgradesList(Index).QuestRequired)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetQuestQtyReq de modGuild_Functions.bas")
+End Function

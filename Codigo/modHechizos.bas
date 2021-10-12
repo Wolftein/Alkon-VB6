@@ -249,9 +249,9 @@ On Error GoTo ErrHandler
 
             Saltando = 1
      
-            Dim Query() As Collision.UUID
-            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
-                UI = Query(I).Name
+            Dim query() As Collision.UUID
+            For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, query, ENTITY_TYPE_PLAYER)
+                UI = query(I).Name
   
                 UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                 UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
@@ -261,7 +261,7 @@ On Error GoTo ErrHandler
                     ReDim Preserve tmpTarget(1 To Tmp) As Integer
                     tmpTarget(Tmp) = UI
 
-                    If RandomNumber(1, UBound(Query)) = 1 Or (I = UBound(Query) And SaltoActual = 0) Or SaltoActual = 0 Then
+                    If RandomNumber(1, UBound(query)) = 1 Or (I = UBound(query) And SaltoActual = 0) Or SaltoActual = 0 Then
                         SaltoActual = Tmp
                         UserTarget(1) = UI
                         Saltos = 1
@@ -1316,7 +1316,7 @@ Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal SpellIndex As 
         
         If Area Then
             Dim I As Integer
-            Dim K As Integer
+            Dim k As Integer
             Dim J As Integer
             Dim TargetedTiles As Integer
             
@@ -1334,32 +1334,32 @@ Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal SpellIndex As 
                 
                 TargetedTiles = TargetedTiles - 4
                 
-                For K = 1 To I
-                    If K < I Then
-                        J = I - K
-                        AttackVector(TargetedTiles) = GetTarget(Pos, K, J, I)
-                        AttackVector(TargetedTiles - 1) = GetTarget(Pos, K, -J, I)
-                        AttackVector(TargetedTiles - 2) = GetTarget(Pos, -K, J, I)
-                        AttackVector(TargetedTiles - 3) = GetTarget(Pos, -K, -J, I)
+                For k = 1 To I
+                    If k < I Then
+                        J = I - k
+                        AttackVector(TargetedTiles) = GetTarget(Pos, k, J, I)
+                        AttackVector(TargetedTiles - 1) = GetTarget(Pos, k, -J, I)
+                        AttackVector(TargetedTiles - 2) = GetTarget(Pos, -k, J, I)
+                        AttackVector(TargetedTiles - 3) = GetTarget(Pos, -k, -J, I)
                         
                         TargetedTiles = TargetedTiles - 4
                     End If
-                Next K
+                Next k
             Next I
             
         Else
             ReDim AttackVector(1 To 1) As tSpellPosition
             
             Dim WP As MapBlock
-            Dim WP2 As MapBlock
+            Dim wp2 As MapBlock
             
             WP = MapData(Pos.Map, Pos.X, Pos.Y)
-            WP2 = MapData(Pos.Map, Pos.X, Pos.Y + 1) ' Character Hitbox is [x,y, x,y+1]
+            wp2 = MapData(Pos.Map, Pos.X, Pos.Y + 1) ' Character Hitbox is [x,y, x,y+1]
             
             ' No area damage, so we are going to hit only to the base target
             If WP.UserIndex > 0 Or WP.NpcIndex > 0 Or Hechizos(SpellIndex).TargetObj Or Hechizos(SpellIndex).TargetTerrain Then
                 AttackVector(1).Pos = Pos
-            ElseIf WP2.UserIndex > 0 Or WP2.NpcIndex > 0 Then
+            ElseIf wp2.UserIndex > 0 Or wp2.NpcIndex > 0 Then
                 AttackVector(1) = GetTarget(Pos, 0, 1)
             End If
             
@@ -1555,6 +1555,12 @@ With UserList(UserIndex)
             Exit Function
         End If
         
+
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Exit Function
+        End If
+
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
@@ -1596,6 +1602,11 @@ With UserList(UserIndex)
         End If
         
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Exit Function
+        End If
+
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
@@ -1631,6 +1642,11 @@ With UserList(UserIndex)
             
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
+        End If
+
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Exit Function
         End If
         
         If Hechizos(SpellIndex).Paraliza = 1 Then
@@ -1790,6 +1806,11 @@ With UserList(UserIndex)
             Exit Function
         End If
         
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Exit Function
+        End If
+        
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
         If UserIndex <> TargetIndex Then
@@ -1822,11 +1843,14 @@ With UserList(UserIndex)
         
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Exit Function
+        End If
+        
         If UserIndex <> TargetIndex Then
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
-        
-        
 
         If AnilloObjIndex > 0 Then
             If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
@@ -2359,6 +2383,11 @@ With UserList(TargetIndex)
         
     ' <-------- Quita Fuerza ---------->
     ElseIf Hechizos(SpellIndex).SubeFuerza = 2 Then
+        
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Exit Function
+        End If
     
         If Not PuedeAtacar(UserIndex, TargetIndex) Then Exit Function
         
@@ -2424,6 +2453,11 @@ With UserList(TargetIndex)
         
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Exit Function
+        End If
+        
+        If FriendlyFireProtectionEnabled(UserIndex, TargetIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes atacar a un miembro de tu mismo Clan.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Function
         End If
         
@@ -3132,12 +3166,12 @@ Private Sub SubstractStamina(ByVal UserIndex As Integer, ByVal QtyToSubstract As
     End With
 End Sub
 
-Private Function CalculateAreaEfficacy(ByVal Value As Long, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Long
+Private Function CalculateAreaEfficacy(ByVal value As Long, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Long
      If TargetDistance > 0 Then
-            CalculateAreaEfficacy = Porcentaje(Value, Hechizos(SpellIndex).AreaEfficacy(TargetDistance))
+            CalculateAreaEfficacy = Porcentaje(value, Hechizos(SpellIndex).AreaEfficacy(TargetDistance))
             Exit Function
     End If
-    CalculateAreaEfficacy = Value
+    CalculateAreaEfficacy = value
 End Function
 
 Private Function CalculateSpellDamageForUserHP(ByVal UserIndex As Integer, ByVal SpellIndex As Integer, Optional ByVal TargetDistance As Byte = 0) As Integer

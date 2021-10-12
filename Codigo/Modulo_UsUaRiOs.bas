@@ -85,7 +85,7 @@ On Error GoTo ErrHandler
         'Lo mata
         Call WriteMultiMessage(AttackerIndex, eMessages.HaveKilledUser, VictimIndex, VictimELV)
         Call WriteMultiMessage(VictimIndex, eMessages.UserKill, AttackerIndex)
-
+        
         'Log
         Call LogAsesinato(.Name & " asesino a " & UserList(VictimIndex).Name)
     End With
@@ -1618,6 +1618,12 @@ On Error GoTo ErrorHandler
         
         If TriggerZonaPelea(UserIndex, UserIndex) <> eTrigger6.TRIGGER6_PERMITE Then
             ' << Si es newbie no pierde el inventario >>
+            
+            'if user had quest item then quest fail
+            If modQuestSystem.RemoveQuestItemFromInv(UserIndex) Then
+                Call CancelCurrentGuildQuest(UserIndex)
+            End If
+            
             If Not EsNewbie(UserIndex) Then
                 Call TirarTodo(UserIndex)
             Else
@@ -1789,13 +1795,6 @@ On Error GoTo ErrHandler:
                     
                     'con esto evitamos que se vuelva a reenlistar
                 End If
-                
-                ' Save quest frag
-                Call AddQuestChaosFrag(AttackerIndex)
-            ' Pk
-            Else
-                ' Save quest frag
-                Call AddQuestPkFrag(AttackerIndex)
             End If
         Else
             If .flags.LastCiudMatado <> UserList(VictimIndex).Name Then
@@ -1808,15 +1807,6 @@ On Error GoTo ErrHandler:
                     Call UpdateCharData("USER_FACTION", "CITY_KILLED", GetUserID(.Name), _
                                         CStr(.Faccion.CiudadanosMatados), False)
                                         
-                End If
-
-                If esArmada(VictimIndex) Then
-                    ' Save quest frag
-                    Call AddQuestArmyFrag(AttackerIndex)
-
-                Else
-                    ' Save quest frag
-                    Call AddQuestCitizenFrag(AttackerIndex)
                 End If
             End If
         End If
@@ -1858,6 +1848,10 @@ On Error GoTo ErrHandler:
             Call WriteConsoleMsg(VictimIndex, "Has perdido " & Points & " puntos de jugador.", _
                                  FontTypeNames.FONTTYPE_FIGHT)
             
+            'update guild quest status
+            If GuildHasQuest(UserList(AttackerIndex).Guild.GuildIndex) Then
+                Call GuildQuestUpdateStatus(UserList(AttackerIndex).Guild.GuildIndex, AttackerIndex, eQuestRequirement.UserKill, VictimIndex)
+            End If
 
         
         End If
@@ -2770,8 +2764,17 @@ On Error GoTo ErrHandler
 
 Dim sndNick As String
 
+Dim UseInvisibilityTransparency As Boolean
+
+'UseInvisibilityTransparency = True
+'UseInvisibilityTransparency = UserList(UserIndex).Guild.IdGuild = UserList(userCharIndex).Guild.IdGuild
+'UserList(UserIndex).Char.CharIndex
 With UserList(UserIndex)
     Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(userCharIndex, invisible))
+    
+    If (.Guild.GuildIndex > 0) Then
+        Call SendData(SendTarget.ToClanArea, UserIndex, PrepareMessageSetInvisible(userCharIndex, invisible, GuildList(.Guild.GuildIndex).UpgradeEffect.IsSeeInvisibleGuildMember))
+    End If
     
     sndNick = .Name
     

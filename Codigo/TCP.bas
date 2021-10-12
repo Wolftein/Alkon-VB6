@@ -1035,6 +1035,10 @@ With UserList(UserIndex)
         Call AddOnlineMember(UserIndex)
         Call WriteGuildMembersList(UserIndex)
         Call WriteGuildBankList(UserIndex)
+        Call WriteGuildUpgradesList(UserIndex)
+        Call WriteGuildUpgradesAcquired(UserIndex)
+        Call WriteGuildQuestsList(UserIndex)
+        Call WriteGuildCurrentQuestInfo(UserIndex)
         
         Call NotifyMemberConnection(UserIndex, True)
     End If
@@ -1731,7 +1735,6 @@ Call ResetUserSpells(UserIndex)
 Call ResetUserPets(UserIndex)
 Call ResetUserBanco(UserIndex)
 Call ResetUserWorkerStore(UserIndex)
-Call ResetQuestStats(UserIndex)
 Call ResetMasteries(UserIndex)
 Call LimpiarMensajes(UserIndex)
 
@@ -1796,7 +1799,9 @@ With UserList(UserIndex)
     
     ' Send a message to the state server to persist all the DoT effects
     Call modStateServer.SendDamageOverTimePersist(UserList(UserIndex).ID)
-
+    
+    Call modQuestSystem.CheckCurrentQuestOnDisconnect(UserIndex)
+    
     Call DisableAllTrapsForUser(UserIndex)
     aN = .flags.AtacadoPorNpc
     If aN > 0 Then

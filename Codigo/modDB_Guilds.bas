@@ -111,9 +111,10 @@ On Error GoTo ErrHandler
             .ContributionEarned = CLng(Rs.Fields("CONTRIBUTION_AVAILABLE"))
             .CreationTime = CDate(Rs.Fields("CREATION_DATE"))
             .Description = CStr(Rs.Fields("DESCRIPTION"))
-            .IdCurrentQuest = CInt(IIf(IsNull(Rs.Fields("ID_CURRENT_QUEST")), 0, Rs.Fields("ID_CURRENT_QUEST")))
+            .CurrentQuest.IdQuest = CInt(IIf(IsNull(Rs.Fields("ID_CURRENT_QUEST")), 0, Rs.Fields("ID_CURRENT_QUEST")))
+            .CurrentQuest.CurrentStage = CInt(IIf(IsNull(Rs.Fields("CURRENT_QUEST_STAGE")), 0, Rs.Fields("CURRENT_QUEST_STAGE")))
             .IdGuild = CLng(Rs.Fields("ID_GUILD"))
-            .QuestStartedDate = CDate(IIf(IsNull(Rs.Fields("QUEST_STARTED_DATE")), 0, Rs.Fields("QUEST_STARTED_DATE")))
+            .CurrentQuest.StartedDate = CDate(IIf(IsNull(Rs.Fields("QUEST_STARTED_DATE")), 0, Rs.Fields("QUEST_STARTED_DATE")))
             .Status = CInt(Rs.Fields("STATUS"))
             .BankGold = CLng(Rs.Fields("BANK_GOLD"))
             .IdDefaultRole = CLng(Rs.Fields("ID_ROLE_NEW_MEMBERS"))
@@ -130,10 +131,6 @@ On Error GoTo ErrHandler
             Set Rs = Rs.NextRecordset()
             Call LoadGuildRolesPermissionFromRS(GuildIndex, Rs)
             
-            'bank
-            Set Rs = Rs.NextRecordset()
-            Call LoadGuildBankFromRS(GuildIndex, Rs)
-            
             'quest
             Set Rs = Rs.NextRecordset()
             Call LoadGuildQuestCompletedFromRS(GuildIndex, Rs)
@@ -141,6 +138,14 @@ On Error GoTo ErrHandler
             'upgrade
             Set Rs = Rs.NextRecordset()
             Call LoadGuildUpgradeFromRS(GuildIndex, Rs)
+            
+            'bank
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildBankFromRS(GuildIndex, Rs)
+            
+            'quest status
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildQuestStatus(GuildIndex, Rs)
     
         End If
     End With
@@ -330,7 +335,7 @@ On Error GoTo ErrHandler
     Dim I, Size As Integer
     
 
-    ReDim Preserve GuildList(GuildIndex).Bank(1 To GuildConfiguration.BankSlotQty) As GuildBankType
+    ReDim Preserve GuildList(GuildIndex).Bank(1 To GetLimitOfGuildBankSlots(GuildIndex)) As GuildBankType
     
     I = 1
     While Not Rs.EOF
@@ -358,6 +363,8 @@ On Error GoTo ErrHandler
     Dim I, Size As Integer
     
     Size = SizeRS(Rs)
+    
+    GuildList(GuildIndex).QuestCompletedCount = Size
     
     If Size = 0 Then Exit Sub
     
@@ -388,6 +395,7 @@ Public Sub LoadGuildUpgradeFromRS(ByVal GuildIndex As Integer, ByRef Rs As Recor
 On Error GoTo ErrHandler
 
     Dim I, Size As Integer
+    Dim EnabledUpgrade As Integer
     
     Size = SizeRS(Rs)
     
@@ -397,14 +405,23 @@ On Error GoTo ErrHandler
     
     I = 1
     While Not Rs.EOF
-        With GuildList(GuildIndex).Upgrades(I)
-            .IdUpgrade = CLng(Rs.Fields("ID_UPGRADE"))
-            .UpgradeLevel = CInt(Rs.Fields("UPGRADE_LEVEL"))
-            .UpgradeDate = CInt(Rs.Fields("UPGRADE_DATE"))
-            .UpgradeBy = CInt(Rs.Fields("UPGRADE_BY"))
-            .IsEnabled = CBool(Rs.Fields("ENABLED"))
+        With GuildList(GuildIndex)
+            EnabledUpgrade = CLng(Rs.Fields("ID_UPGRADE"))
             
-            I = I + 1
+            If GuildConfiguration.GuildUpgradesList(EnabledUpgrade).IsEnabled = True Then
+            
+                .Upgrades(I).IdUpgrade = EnabledUpgrade
+                .Upgrades(I).UpgradeLevel = CInt(Rs.Fields("UPGRADE_LEVEL"))
+                .Upgrades(I).UpgradeDate = CDate(Rs.Fields("UPGRADE_DATE"))
+                .Upgrades(I).UpgradeBy = CInt(Rs.Fields("UPGRADED_BY"))
+                .Upgrades(I).IsEnabled = CBool(Rs.Fields("ENABLED"))
+                
+                Call AddGuildUpgradeEffect(GuildIndex, .Upgrades(I).IdUpgrade)
+                
+                I = I + 1
+                
+            End If
+            
             Rs.MoveNext
         End With
     Wend
@@ -413,6 +430,80 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildUpgradeFromRS de modDB_Guild.bas")
+End Sub
+
+Public Sub LoadGuildQuestStatus(ByVal GuildIndex As Integer, ByRef Rs As Recordset)
+
+On Error GoTo ErrHandler
+
+    If GuildList(GuildIndex).CurrentQuest.IdQuest = 0 Then Exit Sub
+    Dim I As Integer, J As Integer
+    Dim Size As Integer
+    Dim RequirementType As Integer
+    Dim RequirementIndex As Integer
+    Dim Quantity As Integer
+
+    If GuildList(GuildIndex).CurrentQuest.CurrentStage = 0 Then
+        'an error ocurred while saving data, we must set current stage = 1
+        GuildList(GuildIndex).CurrentQuest.CurrentStage = 1
+        Call LogError("Error: GuildId (" & GuildList(GuildIndex).IdGuild & ") tiene quest activa pero no stage. Nro stage seteado a 1")
+    End If
+
+    'initialize quest stage data
+    Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, GuildList(GuildIndex).CurrentQuest.CurrentStage, False)
+
+    Size = SizeRS(Rs)
+    If Size = 0 Then Exit Sub
+
+    I = 1
+    While Not Rs.EOF
+        With GuildList(GuildIndex).CurrentQuest
+
+            RequirementType = CInt(Rs.Fields("REQUIREMENT_TYPE"))
+            Quantity = CInt(Rs.Fields("QUANTITY_COMPLETED"))
+            RequirementIndex = CInt(IIf(IsNull(Rs.Fields("REQUIREMENT_INDEX")), 0, Rs.Fields("REQUIREMENT_INDEX")))
+
+            Select Case RequirementType
+                Case eQuestRequirementDb.NpcKill
+                    For J = 1 To .CurrentNpcKillsQuantity
+                        If RequirementIndex = .CurrentNpcKills(J).NpcIndex Then
+                            .CurrentNpcKills(J).Quantity = .CurrentNpcKills(J).Quantity + Quantity
+                        End If
+                    Next J
+
+                Case eQuestRequirementDb.ObjCollect
+                     For J = 1 To .CurrentObjsCollectQuantity
+                        If RequirementIndex = .CurrentObjsCollect(J).ObjIndex Then
+                            .CurrentObjsCollect(J).ObjQty = .CurrentObjsCollect(J).ObjQty + Quantity
+                        End If
+                    Next J
+
+                Case eQuestRequirementDb.FragNeutral
+                    .CurrentFrags.Neutral = Quantity
+
+                Case eQuestRequirementDb.FragCiuda
+                    .CurrentFrags.Ciuda = Quantity
+
+                Case eQuestRequirementDb.FragCriminal
+                    .CurrentFrags.criminal = Quantity
+
+                Case eQuestRequirementDb.FragArmada
+                    .CurrentFrags.Army = Quantity
+
+                Case eQuestRequirementDb.FragLegion
+                    .CurrentFrags.Legion = Quantity
+
+            End Select
+
+            I = I + 1
+            Rs.MoveNext
+        End With
+    Wend
+
+  Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildQuestStatus de modDB_Guild.bas")
 End Sub
 Function LoadRolePermissionQuery(ByVal RoleId As Integer) As Recordset
 
@@ -619,7 +710,7 @@ On Error GoTo ErrHandler:
         Call ExecuteSql(query)
 
         ' Save the Guild Bank items
-        For Slot = 1 To GuildConfiguration.BankSlotQty
+        For Slot = 1 To GetLimitOfGuildBankSlots(GuildIndex)
                 If .Bank(Slot).IdObject <> 0 Then
                     query = _
                         "INSERT INTO GUILD_BANK (ID_GUILD, SLOT, ID_BANKBOX, ID_OBJ, AMOUNT) VALUES ('" & _
@@ -776,4 +867,241 @@ ErrHandler:
 
 End Sub
 
+Public Sub AddGuildUpgradeDB(ByVal GuildId As Integer, ByVal UserId As Long, ByVal UpgradeId As Integer)
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Dim I As Integer
+    
+    Sql = "INSERT INTO GUILD_UPGRADE" & _
+            "(ID_GUILD,ID_UPGRADE,UPGRADE_LEVEL,UPGRADE_DATE,UPGRADED_BY,ENABLED) " & _
+            "  VALUES ( " & GuildId & _
+            ", " & UpgradeId & _
+            ", " & str(0) & _
+            ", NOW() " & _
+            ", " & UserId & _
+            ", " & 1 & ")"
+
+    Call ExecuteSql(Sql)
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddGuildUpgradeDB de modGuild_DB.bas")
+End Sub
+
+
+Function LoadGuildUpgradeDB(ByVal GuildId As Integer, ByVal UpgradeId As Integer) As Recordset
+
+On Error GoTo ErrHandler
+    
+    Dim Sql As String
+
+    Sql = _
+        "SELECT " & _
+            "ID_GUILD,ID_UPGRADE,UPGRADE_LEVEL,UPGRADE_DATE,UPGRADED_BY,ENABLED " & _
+        "FROM GUILD_UPGRADE " & _
+        "WHERE ID_GUILD = " & GuildId & " AND ID_UPGRADE = " & UpgradeId
+    
+    Set LoadGuildUpgradeDB = ExecuteSql(Sql)
+    
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildUpgradeDB de modDB_Guild.bas")
+End Function
+
+Public Sub AcceptQuest(ByVal GuildId As Long, ByVal QuestId As Long, ByVal StageNumber As Integer, ByVal QuestStartDate As Date)
+    On Error GoTo ErrHandler
+
+    Dim Cmd As ADODB.Command
+
+    Set Cmd = New ADODB.Command
+
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_AcceptGuildQuest"
+
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
+    Cmd.Parameters.Append Cmd.CreateParameter("QuestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, QuestId)
+    Cmd.Parameters.Append Cmd.CreateParameter("StageId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, StageNumber)
+    Cmd.Parameters.Append Cmd.CreateParameter("StartDate", DataTypeEnum.adVarChar, ParameterDirectionEnum.adParamInput, 50, FormatDateDB(QuestStartDate))
+    
+    Call ExecuteSqlCommand(Cmd)
+    
+    Set Cmd = Nothing
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AcceptQuest de modGuild_DB.bas")
+
+End Sub
+
+Public Sub DeleteCurrentQuestStatus(ByVal GuildId As Long)
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+
+    Sql = "DELETE FROM GUILD_CURRENT_QUEST_STAGE WHERE ID_GUILD = " & GuildId
+
+    Call ExecuteSql(Sql)
+
+ Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DeleteCurrentQuestStatus de modGuild_DB.bas")
+
+End Sub
+
+Public Sub DeleteCurrentQuest(ByVal GuildId As Long)
+    On Error GoTo ErrHandler
+
+    Dim Cmd As ADODB.Command
+
+    Set Cmd = New ADODB.Command
+
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_DeleteGuildCurrentQuest"
+
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
+
+    Call ExecuteSqlCommand(Cmd)
+
+    Set Cmd = Nothing
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DeleteCurrentQuest de modGuild_DB.bas")
+
+End Sub
+
+Public Sub UpdateCurrentQuestStage(ByVal GuildId As Long, ByVal StageNumber As Integer)
+    On Error GoTo ErrHandler
+
+    Dim Sql As String
+
+    Sql = "" & _
+            "UPDATE GUILD_INFO " & _
+            "  SET CURRENT_QUEST_STAGE = " & StageNumber & _
+            " WHERE ID_GUILD = " & GuildId
+
+    Call ExecuteSql(Sql)
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateCurrentQuestStage de modGuild_DB.bas")
+End Sub
+
+Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
+ On Error GoTo ErrHandler
+
+    Dim QuestId As Integer
+    Dim Members As Integer
+    Dim Contribution As Long
+    Dim GuildId As Long
+    Dim Sql As String
+    Dim Cmd As ADODB.Command
+
+    Set Cmd = New ADODB.Command
+
+    QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
+    Members = GuildList(GuildIndex).MemberCount
+    GuildId = GuildList(GuildIndex).IdGuild
+
+    If GuildList(GuildIndex).CurrentQuest.IsFirstTime Then
+        Contribution = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).ContributionEarnedFirstTime
+    Else
+        Contribution = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).ContributionEarned
+    End If
+
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_FinishGuildCurrentQuest"
+
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
+    Cmd.Parameters.Append Cmd.CreateParameter("QuestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, QuestId)
+    Cmd.Parameters.Append Cmd.CreateParameter("Members", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, Members)
+    Cmd.Parameters.Append Cmd.CreateParameter("Contribution", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, Contribution)
+
+    Call ExecuteSqlCommand(Cmd)
+
+    Set Cmd = Nothing
+
+    Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FinishQuest_DB de modGuild_DB.bas")
+End Sub
+
+
+Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
+    On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Dim I As Integer
+    Dim GuildId As Long
+
+    Sql = "" & _
+        "INSERT INTO GUILD_CURRENT_QUEST_STAGE (" & _
+            "ID_GUILD, " & _
+            "REQUIREMENT_TYPE, " & _
+            "QUANTITY_COMPLETED, " & _
+            "REQUIREMENT_INDEX " & _
+            ") " & _
+            "VALUES "
+
+    GuildId = GuildList(GuildIndex).IdGuild
+
+    With GuildList(GuildIndex).CurrentQuest
+        For I = 1 To .CurrentNpcKillsQuantity
+            Sql = Sql & "( " & _
+                    GuildId & ", " & _
+                    eQuestRequirementDb.NpcKill & "," & _
+                    .CurrentNpcKills(I).Quantity & "," & _
+                    .CurrentNpcKills(I).NpcIndex & "),"
+        Next I
+
+        For I = 1 To .CurrentObjsCollectQuantity
+            Sql = Sql & "( " & _
+                    GuildId & ", " & _
+                    eQuestRequirementDb.ObjCollect & "," & _
+                    .CurrentObjsCollect(I).ObjQty & "," & _
+                    .CurrentObjsCollect(I).ObjIndex & "),"
+        Next I
+
+
+        Sql = Sql & "( " & _
+            GuildId & "," & _
+            eQuestRequirementDb.FragNeutral & "," & _
+            .CurrentFrags.Neutral & "," & _
+            "NULL),"
+
+
+        Sql = Sql & "( " & _
+            GuildId & "," & _
+            eQuestRequirementDb.FragCiuda & "," & _
+            .CurrentFrags.Ciuda & "," & _
+            "NULL),"
+
+        Sql = Sql & "( " & _
+            GuildId & "," & _
+            eQuestRequirementDb.FragCriminal & "," & _
+            .CurrentFrags.criminal & "," & _
+            "NULL),"
+
+        Sql = Sql & "( " & _
+            GuildId & "," & _
+            eQuestRequirementDb.FragArmada & "," & _
+            .CurrentFrags.Army & "," & _
+            "NULL),"
+
+        Sql = Sql & "( " & _
+            GuildId & "," & _
+            eQuestRequirementDb.FragLegion & "," & _
+            .CurrentFrags.Legion & "," & _
+            "NULL)"
+    End With
+
+    Call ExecuteSql(Sql)
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SaveCurrentQuestStatus de modGuild_DB.bas")
+End Sub
 

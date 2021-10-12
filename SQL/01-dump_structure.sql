@@ -526,65 +526,6 @@ CREATE TABLE `USER_PUNISHMENT` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `user_quest_info`
---
-
-DROP TABLE IF EXISTS `USER_QUEST_INFO`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `USER_QUEST_INFO` (
-  `ID_USER` int(10) DEFAULT NULL,
-  `SLOT` tinyint(4) DEFAULT NULL,
-  `QUEST_ID` mediumint(9) DEFAULT NULL,
-  `STAGE_ID` mediumint(9) DEFAULT NULL,
-  `QUEST_TIME` mediumint(9) DEFAULT NULL,
-  `STAGE_TIME` mediumint(9) DEFAULT NULL,
-  `QUEST_TIME_LIMIT` mediumint(9) DEFAULT NULL,
-  `STAGE_TIME_LIMIT` mediumint(9) DEFAULT NULL,
-  `CITIZENS_KILLED` mediumint(9) DEFAULT NULL,
-  `PKS_KILLED` mediumint(9) DEFAULT NULL,
-  `ARMIES_KILLED` mediumint(9) DEFAULT NULL,
-  `CHAOS_KILLED` mediumint(9) DEFAULT NULL,
-  `NPC_KILLED1` mediumint(9) DEFAULT NULL,
-  `NPC_KILLED2` mediumint(9) DEFAULT NULL,
-  `NPC_KILLED3` mediumint(9) DEFAULT NULL,
-  `NPC_KILLED4` mediumint(9) DEFAULT NULL,
-  `NPC_KILLED5` mediumint(9) DEFAULT NULL,
-  `EVENT_DATE` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `user_quest_inventory`
---
-
-DROP TABLE IF EXISTS `USER_QUEST_INVENTORY`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `USER_QUEST_INVENTORY` (
-  `ID_USER` int(10) NOT NULL DEFAULT 0,
-  `SLOT` tinyint(4) NOT NULL DEFAULT 0,
-  `OBJ_INDEX` mediumint(9) DEFAULT NULL,
-  `AMOUNT` mediumint(9) DEFAULT NULL,
-  PRIMARY KEY (`ID_USER`,`SLOT`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `user_quest_record`
---
-
-DROP TABLE IF EXISTS `USER_QUEST_RECORD`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `USER_QUEST_RECORD` (
-  `ID_USER` int(10) DEFAULT NULL,
-  `QUEST_ID` mediumint(9) DEFAULT NULL,
-  `EVENT_DATE` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Table structure for table `user_reputation`
 --
 
@@ -696,6 +637,7 @@ CREATE TABLE `GUILD_INFO` (
   `ID_RIGHTHAND` int(10) unsigned DEFAULT NULL,
   `MEMBER_COUNT` smallint(6) unsigned DEFAULT NULL,
   `ID_CURRENT_QUEST` int(10) unsigned DEFAULT NULL,
+  `CURRENT_QUEST_STAGE` smallint(10) unsigned DEFAULT NULL,
   `QUEST_STARTED_DATE` datetime DEFAULT NULL,
   `CONTRIBUTION_EARNED` int(10) unsigned NOT NULL DEFAULT '0',
   `CONTRIBUTION_AVAILABLE` int(10) unsigned NOT NULL DEFAULT '0',
@@ -779,3 +721,21 @@ CREATE TABLE `user_masteries` (
 	PRIMARY KEY (`ID_USER`, `ID_MASTERY`) USING BTREE
 )
 COLLATE='utf8mb4_general_ci' ENGINE=InnoDB;
+
+DROP TABLE IF EXISTS `GUILD_CURRENT_QUEST_STAGE`;
+CREATE TABLE `GUILD_CURRENT_QUEST_STAGE` (
+  `ID_QUEST_REQUIREMENT` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `ID_GUILD` int(11) unsigned NOT NULL,
+  `REQUIREMENT_TYPE` tinyint(4) UNSIGNED NOT NULL,
+  `QUANTITY_COMPLETED` INT(10) UNSIGNED NOT NULL,
+  `REQUIREMENT_INDEX` INT(10) UNSIGNED DEFAULT NULL,
+  KEY `ID_QUEST_REQUIREMENT` (`ID_QUEST_REQUIREMENT`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+DROP TABLE IF EXISTS `QUEST_REQUIREMENT`;
+CREATE TABLE `QUEST_REQUIREMENT` (
+  `ID_QUEST_REQUIREMENT` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `KEY` varchar(30) DEFAULT NULL,
+  KEY `ID_QUEST_REQUIREMENT` (`ID_QUEST_REQUIREMENT`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
