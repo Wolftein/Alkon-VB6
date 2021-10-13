@@ -136,7 +136,7 @@ On Error GoTo ErrHandler
   
     Dim GrhPath As String
     
-    GrhPath = DirGraficos & SELECTED_UI
+    GrhPath = DirInterfaces & SELECTED_UI
         
     Me.Picture = LoadPicture(GrhPath & "VentanaEntrenador.jpg")
     
