@@ -2762,7 +2762,7 @@ Public Sub SetInvisible(ByVal UserIndex As Integer, ByVal userCharIndex As Integ
 On Error GoTo ErrHandler
   
 
-Dim sndNick As String
+Dim sndNick As String, ClanTag As String
 
 Dim UseInvisibilityTransparency As Boolean
 
@@ -2781,9 +2781,10 @@ With UserList(UserIndex)
     If invisible Then
         sndNick = sndNick & " " & TAG_USER_INVISIBLE
     Else
-        'If .IdGuild > 0 Then
-        '    sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.IdGuild) & ">"
-        'End If
+        If .Guild.IdGuild > 0 Then
+            ClanTag = GuildList(.Guild.GuildIndex).Name
+            sndNick = sndNick & " <" & ClanTag & ">"
+        End If     
     End If
     
     Call SendData(SendTarget.ToGMsAreaButRmsOrCounselors, UserIndex, PrepareMessageCharacterChangeNick(userCharIndex, sndNick))
