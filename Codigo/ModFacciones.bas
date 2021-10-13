@@ -276,6 +276,7 @@ With UserList(UserIndex)
     Call LogEjercitoReal(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
+    Call UpdateFactionaryItems(UserIndex)
   
   Exit Sub
   
@@ -752,7 +753,7 @@ With UserList(UserIndex)
     Call LogEjercitoCaos(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
-  
+    Call UpdateFactionaryItems(UserIndex)    
   Exit Sub
   
 ErrHandler:
