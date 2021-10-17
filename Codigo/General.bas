@@ -2032,7 +2032,7 @@ Private Function IsValidStaminaRecovery(ByVal UserIndex As Integer) As Boolean
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        IsValidStaminaRecovery = .Stats.MinSta < .Stats.MaxSta And Not .flags.Desnudo
+        IsValidStaminaRecovery = .Stats.MinSta < .Stats.MaxSta And Not .flags.Desnudo = 1
     End With
     
 Exit Function
