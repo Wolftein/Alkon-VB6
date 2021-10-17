@@ -119,6 +119,7 @@ On Error GoTo ErrHandler
         
         Objeto.Amount = Cantidad
         Objeto.ObjIndex = UserList(UserIndex).Invent.Object(Slot).ObjIndex
+        Precio = ObjData(Objeto.ObjIndex).SalePrice * Cantidad
         
         If Objeto.ObjIndex = 0 Then
             Exit Sub
@@ -160,11 +161,17 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "No puedes vender objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
+        ElseIf UserList(UserIndex).Stats.GLD >= ConstantesBalance.MaxOro Then
+            Call WriteConsoleMsg(UserIndex, "No puedes vender mas objetos ya que has alcanzado la cantidad maxima de oro.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        ElseIf Precio + UserList(UserIndex).Stats.GLD >= ConstantesBalance.MaxOro Then
+            Call WriteConsoleMsg(UserIndex, "No puedes vender tantos objetos, no podras llevar el oro.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
         End If
         
         Call QuitarUserInvItem(UserIndex, Slot, Cantidad)
         
-        Precio = ObjData(Objeto.ObjIndex).SalePrice * Cantidad
+        
         UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD + Precio
         
         If UserList(UserIndex).Stats.GLD > ConstantesBalance.MaxOro Then _

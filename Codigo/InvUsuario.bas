@@ -708,6 +708,7 @@ On Error GoTo ErrHandler
             If ObjData(MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex).Agarrable <> 1 Then
                 Dim X As Integer
                 Dim Y As Integer
+                Dim Difference As Integer, QtyLiftUp As Integer
                 
                 X = .Pos.X
                 Y = .Pos.Y
@@ -718,15 +719,28 @@ On Error GoTo ErrHandler
                 
                 ' Oro directo a la billetera!
                 If Obj.OBJType = otGuita Then
-                    .Stats.GLD = .Stats.GLD + MiObj.Amount
-                    'Quitamos el objeto
-                    Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
-                        
+                    If .Stats.GLD >= ConstantesBalance.MaxOro Then ' If the user reached the gold limit, we do not let him lift
+                        Call WriteConsoleMsg(UserIndex, "Has alcanzado el limite de oro.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+                    
+                    If .Stats.GLD + MiObj.Amount >= ConstantesBalance.MaxOro Then 'just pick up the difference and leave the rest on the floor
+                        Difference = .Stats.GLD + MiObj.Amount - ConstantesBalance.MaxOro
+                        .Stats.GLD = ConstantesBalance.MaxOro
+                        QtyLiftUp = MiObj.Amount - Difference
+                        MapData(.Pos.Map, X, Y).ObjInfo.Amount = Difference
+                    Else
+                        .Stats.GLD = .Stats.GLD + MiObj.Amount
+                        QtyLiftUp = MiObj.Amount
+                        'Quitamos el objeto
+                        Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
+                    End If
+                       
                     Call WriteUpdateGold(UserIndex)
                     
-                    If MiObj.Amount >= MIN_GOLD_AMOUNT_LOG Then
+                    If QtyLiftUp >= MIN_GOLD_AMOUNT_LOG Then
                         ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
-                        Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " monedas de oro" & ObjData(MiObj.ObjIndex).Name & ObjPos)
+                        Call LogDesarrollo(.Name & " juntó del piso " & QtyLiftUp & " monedas de oro" & ObjData(MiObj.ObjIndex).Name & ObjPos)
                     End If
                 Else
                     If MeterItemEnInventario(UserIndex, MiObj) Then
