@@ -19455,15 +19455,15 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt8(.MemberCount)
         Call Writer.WriteInt16(.CurrentQuest.IdQuest)
         Call Writer.WriteString16(.CurrentQuest.StartedDate)
-        Call Writer.WriteInt64(.ContributionEarned)
-        Call Writer.WriteInt64(.ContributionAvailable)
+        Call Writer.WriteInt32(.ContributionEarned)
+        Call Writer.WriteInt32(.ContributionAvailable)
         Call Writer.WriteInt32(.BankGold)
         Call Writer.WriteInt32(UserList(UserIndex).Guild.RoleId)
         Call Writer.WriteInt8(MaxMembers)
         Call Writer.WriteInt8(MaxRoles)
         Call Writer.WriteInt8(MaxSlotBank)
         Call Writer.WriteInt8(MaxBoxes)
-        Call Writer.WriteInt64(MaxContribution)
+        Call Writer.WriteInt32(MaxContribution)
         Call Writer.WriteBool(BankAvailable)
     End With
            
