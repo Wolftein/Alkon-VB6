@@ -12998,15 +12998,15 @@ Private Sub HandleGuildInfo()
     MemberCount = Reader.ReadInt8
     IdCurrentQuest = Reader.ReadInt16
     QuestStartedDate = Reader.ReadString16
-    ContributionEarned = Reader.ReadInt64
-    ContributionAvailable = Reader.ReadInt64
+    ContributionEarned = Reader.ReadInt32
+    ContributionAvailable = Reader.ReadInt32
     BankGold = Reader.ReadInt32
     IdRolOwn = Reader.ReadInt32
     MaxMemberQty = Reader.ReadInt8
     MaxRolesQty = Reader.ReadInt8
     MaxSlotBankQty = Reader.ReadInt8
     MaxBoxesQty = Reader.ReadInt8
-    MaxContribution = Reader.ReadInt64
+    MaxContribution = Reader.ReadInt32
     BankUpg = Reader.ReadBool
     
     With UserGuild
