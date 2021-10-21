@@ -956,103 +956,109 @@ On Error GoTo ErrHandler
     Dim CanStay As Boolean
     Dim petType As Integer
     Dim NroPets As Integer
+    Dim TammingSuccessful As Boolean
     
     
     If Npclist(NpcIndex).MaestroUser = UserIndex Then
         Call WriteConsoleMsg(UserIndex, "Ya domaste a esa criatura.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
-
+    
     With UserList(UserIndex)
-        If .TammedPetsCount < Classes(.clase).ClassMods.MaxTammedPets And _
-           (.TammedPetsCount + .InvokedPetsCount) < Classes(.clase).ClassMods.MaxActivePets Then
-                
-            If Npclist(NpcIndex).flags.ItemToTame <> 0 And Npclist(NpcIndex).flags.ItemToTame <> .Invent.AnilloEqpObjIndex Then
-                Call WriteConsoleMsg(UserIndex, "No posees el objeto necesario para domar esta criatura.", FontTypeNames.FONTTYPE_INFO)
-                Exit Sub
-            End If
+    
+        If .TammedPetsCount >= Classes(.clase).ClassMods.MaxTammedPets And _
+               (.TammedPetsCount + .InvokedPetsCount) >= Classes(.clase).ClassMods.MaxActivePets Then
+            Call WriteConsoleMsg(UserIndex, "No puedes controlar más criaturas.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+
+        If Npclist(NpcIndex).flags.ItemToTame <> 0 And Npclist(NpcIndex).flags.ItemToTame <> .Invent.AnilloEqpObjIndex Then
+            Call WriteConsoleMsg(UserIndex, "No posees el objeto necesario para domar esta criatura.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    
+        If Npclist(NpcIndex).MaestroNpc > 0 Or Npclist(NpcIndex).MaestroUser > 0 Then
+            Call WriteConsoleMsg(UserIndex, "La criatura ya tiene amo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
         
-            If Npclist(NpcIndex).MaestroNpc > 0 Or Npclist(NpcIndex).MaestroUser > 0 Then
-                Call WriteConsoleMsg(UserIndex, "La criatura ya tiene amo.", FontTypeNames.FONTTYPE_INFO)
-                Exit Sub
-            End If
+        If Not PuedeDomarMascota(UserIndex, NpcIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes domar más criaturas del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+                    
+        'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
+        puntosDomar = (CInt(GetSkills(UserIndex, eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
+                      Classes(.clase).ClassMods.Taming) + .Masteries.Boosts.AddTamingPoints
+                                    
+        puntosRequeridos = Npclist(NpcIndex).flags.Domable
+        
+        If puntosRequeridos > puntosDomar Then
+            Call WriteConsoleMsg(UserIndex, "Todavía no puedes domar esta criatura.", FontTypeNames.FONTTYPE_INFO)
+            Call SubirSkill(UserIndex, eSkill.Domar, False)
+            Exit Sub
+        End If
+        
+        If RandomNumber(1, 5) = 1 Then
             
-            If Not PuedeDomarMascota(UserIndex, NpcIndex) Then
-                Call WriteConsoleMsg(UserIndex, "No puedes domar más criaturas del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
-                Exit Sub
-            End If
-                        
-            'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
-            puntosDomar = (CInt(GetSkills(UserIndex, eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
-                          Classes(.clase).ClassMods.Taming) + .Masteries.Boosts.AddTamingPoints
-                                        
-            puntosRequeridos = Npclist(NpcIndex).flags.Domable
+            Dim Index As Integer
             
+            TammingSuccessful = True
             
-            If puntosRequeridos <= puntosDomar And RandomNumber(1, 5) = 1 Then
-                
-                Dim Index As Integer
-                
-                'El user que lo domo tiene otras mascotas?
-                If .TammedPetsCount > 0 Then
-                    For Index = 1 To Classes(.clase).ClassMods.MaxTammedPets
-                        If .TammedPets(Index).NpcIndex > 0 Then
-                            ' Si estaba atacando a la nueva mascota, deja de atacar
-                            If Npclist(.TammedPets(Index).NpcIndex).TargetNPC = NpcIndex Then
-                                Call FollowAmo(.TammedPets(Index).NpcIndex)
-                            End If
+            'El user que lo domo tiene otras mascotas?
+            If .TammedPetsCount > 0 Then
+                For Index = 1 To Classes(.clase).ClassMods.MaxTammedPets
+                    If .TammedPets(Index).NpcIndex > 0 Then
+                        ' Si estaba atacando a la nueva mascota, deja de atacar
+                        If Npclist(.TammedPets(Index).NpcIndex).TargetNpc = NpcIndex Then
+                            Call FollowAmo(.TammedPets(Index).NpcIndex)
                         End If
-                    Next Index
-                End If
+                    End If
+                Next Index
+            End If
+            
+            If .flags.AtacadoPorNpc = NpcIndex Then .flags.AtacadoPorNpc = 0
+            .TammedPetsCount = .TammedPetsCount + 1
+            
+            Index = FreeMascotaIndex(UserIndex)
+            .TammedPets(Index).NpcIndex = NpcIndex
+            .TammedPets(Index).NpcNumber = Npclist(NpcIndex).Numero
+            .TammedPets(Index).RemainingLife = Npclist(NpcIndex).Stats.MinHp
+            
+            Npclist(NpcIndex).MaestroUser = UserIndex
+            Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
+            
+            Call FollowAmo(NpcIndex)
+            Call ReSpawnNpc(Npclist(NpcIndex))
+            
+            Call WriteConsoleMsg(UserIndex, "La criatura te ha aceptado como su amo.", FontTypeNames.FONTTYPE_INFO)
+            
+            ' Set the last tamed npc
+            .flags.LastTamedPet = Npclist(NpcIndex).Numero
+            
+            ' Send the list of pets to the client.
+            Call WriteSendPetList(UserIndex)
+            
+            ' Es zona segura?
+            CanStay = (MapInfo(.Pos.Map).Pk = True)
+            
+            If Not CanStay Then
+                petType = Npclist(NpcIndex).Numero
+                NroPets = .TammedPetsCount
                 
-                If .flags.AtacadoPorNpc = NpcIndex Then .flags.AtacadoPorNpc = 0
-                .TammedPetsCount = .TammedPetsCount + 1
+                Call QuitarNPC(NpcIndex)
                 
-                Index = FreeMascotaIndex(UserIndex)
-                .TammedPets(Index).NpcIndex = NpcIndex
-                .TammedPets(Index).NpcNumber = Npclist(NpcIndex).Numero
-                .TammedPets(Index).RemainingLife = Npclist(NpcIndex).Stats.MinHp
+                .TammedPets(Index).NpcNumber = petType
+                .TammedPetsCount = NroPets
                 
-                Npclist(NpcIndex).MaestroUser = UserIndex
-                Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
-                
-                Call FollowAmo(NpcIndex)
-                Call ReSpawnNpc(Npclist(NpcIndex))
-                
-                Call WriteConsoleMsg(UserIndex, "La criatura te ha aceptado como su amo.", FontTypeNames.FONTTYPE_INFO)
-                
-                ' Set the last tamed npc
-                .flags.LastTamedPet = Npclist(NpcIndex).Numero
-                
-                ' Send the list of pets to the client.
-                Call WriteSendPetList(UserIndex)
-                
-                ' Es zona segura?
-                CanStay = (MapInfo(.Pos.Map).Pk = True)
-                
-                If Not CanStay Then
-                    petType = Npclist(NpcIndex).Numero
-                    NroPets = .TammedPetsCount
-                    
-                    Call QuitarNPC(NpcIndex)
-                    
-                    .TammedPets(Index).NpcNumber = petType
-                    .TammedPetsCount = NroPets
-                    
-                    Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
-                End If
-                                
-                Call SubirSkill(UserIndex, eSkill.Domar, True)
-                
-        
-            Else
-                Call WriteConsoleMsg(UserIndex, "No has logrado domar la criatura.", FontTypeNames.FONTTYPE_INFO)
-                
-                Call SubirSkill(UserIndex, eSkill.Domar, False)
+                Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
             End If
         Else
-            Call WriteConsoleMsg(UserIndex, "No puedes controlar más criaturas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No has logrado domar la criatura.", FontTypeNames.FONTTYPE_INFO)
         End If
+        
+        Call SubirSkill(UserIndex, eSkill.Domar, TammingSuccessful)
+    
     End With
     
     Exit Sub
