@@ -158,7 +158,6 @@ Server=127.0.0.1
 Database=ao-db
 UID=root
 Password=password
-Updates=0
 
 [TESTEO]
 NumPermitidos=0

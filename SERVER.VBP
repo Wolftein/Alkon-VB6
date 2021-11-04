@@ -65,7 +65,6 @@ Module=modQuestSystem; Codigo\modQuestSystem.bas
 Module=modPrivateMessages; Codigo\modPrivateMessages.bas
 Module=modTorneos; Codigo\modTorneos.bas
 Module=modDB; Codigo\modDB.bas
-Module=modDB_Updates; Codigo\modDB_Updates.bas
 Module=modDB_Functions; Codigo\modDB_Functions.bas
 Module=modDB_CharLoad; Codigo\modDB_CharLoad.bas
 Module=modGuild_DB; Codigo\modDB_Guilds.bas

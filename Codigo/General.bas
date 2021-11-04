@@ -282,12 +282,6 @@ On Error Resume Next
     If Not ConnectDB Then End
     mysql_requery_time = 20
     
-    ' Updates
-    frmCargando.Label1(2).Caption = "Actualizando DB..."
-    If CBool(GetVar(IniPath & "Server.ini", "DATABASE", "Updates")) Then
-        Call RunStartupSQL
-    End If
-    
     DoEvents
     
     frmCargando.Label1(2).Caption = "Cargando lista de penas..."
