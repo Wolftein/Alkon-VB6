@@ -722,16 +722,18 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        Call QuitarUserInvItem(UserIndex, Slot, MineralesParaLingote(obji) * CantidadItems)
-        
         Dim MiObj As Obj
         
         MiObj.Amount = CantidadItems
         MiObj.ObjIndex = ObjData(.flags.TargetObjInvIndex).LingoteIndex
-        
+              
         If Not MeterItemEnInventario(UserIndex, MiObj) Then
-            Call TirarItemAlPiso(.Pos, MiObj)
+            Call WriteConsoleMsg(UserIndex, "No tienes suficiente espacio en el inventario para hacer un lingote.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteStopWorking(UserIndex)
+            Exit Sub
         End If
+        
+        Call QuitarUserInvItem(UserIndex, Slot, NumLingotes * CantidadItems)
         
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & CantidadItems & " lingote" & _
                             IIf(CantidadItems = 1, "", "s") & "!", FontTypeNames.FONTTYPE_INFO)
