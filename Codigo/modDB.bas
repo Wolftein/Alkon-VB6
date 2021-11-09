@@ -32,6 +32,7 @@ On Error GoTo ErrHandler
     ConectionString = _
         "Driver={" & GetVar(IniPath & "Server.ini", "DATABASE", "Driver") & "};" & _
         "Server=" & GetVar(IniPath & "Server.ini", "DATABASE", "Server") & ";" & _
+        "Port=" & GetVar(IniPath & "Server.ini", "DATABASE", "Port") & ";" & _
         "Database=" & GetVar(IniPath & "Server.ini", "DATABASE", "Database") & ";" & _
         "UID=" & GetVar(IniPath & "Server.ini", "DATABASE", "UID") & ";" & _
         "Password=" & GetVar(IniPath & "Server.ini", "DATABASE", "Password") & ";"
