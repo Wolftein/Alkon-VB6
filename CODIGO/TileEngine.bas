@@ -1929,7 +1929,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         Else
-            If .UseInvisibilityAlpha Or CharIndex = UserCharIndex Then
+            If .UseInvisibilityAlpha Or CharIndex = UserCharIndex Or esGM(UserCharIndex) Then
             
 	                'Draw Body
 	            If .Body.Walk(.Heading).GrhIndex Then _
@@ -1959,8 +1959,8 @@ On Error GoTo ErrHandler
 	                If LenB(.Nombre) > 0 Then
 	                    If (Nombres = eNombresView.Rollover _
 	                        And (Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2)) _
-	                        Or (Nombres = eNombresView.Fixed And (esGM(UserCharIndex) Or _
-	                        (.NpcNumber = 0 Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2))) Then
+	                        Or (Nombres = eNombresView.Fixed And (.NpcNumber = 0 Or Abs(MouseTileX - .Pos.X) < 2 _
+	                        And (Abs(MouseTileY - .Pos.Y)) < 2)) Then
 	                        Pos = getTagPosition(.Nombre)
                         
 	                        If .NpcNumber = 0 Then
