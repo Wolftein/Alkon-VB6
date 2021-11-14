@@ -411,7 +411,7 @@ End Function
 ' @param objValue Specifies value of the item.
 ' @param objAmount Specifies amount of items that you want to buy
 ' @return   The price of the item.
-Private Function CalculateBuyPrice(ByRef objValue As Single, ByVal objAmount As Long) As Long
+Private Function CalculateBuyPrice(ByRef objValue As Single, ByVal objAmount As Long) As Double
 '*************************************************
 'Author: Marco Vanotti (MarKoxX)
 'Last modified: 19/08/2008
