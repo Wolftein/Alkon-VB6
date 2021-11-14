@@ -341,7 +341,7 @@ On Error GoTo ErrHandler
                     
                     'DrawGrh t_Grh, IIf(bSailing, 8, 19 + xOffset), IIf(bSailing, 0, 15 + yOffset), char_Slot
                     
-                    Call DrawGrh(t_Grh, IIf(bSailing, 8, xOffset), IIf(bSailing, -8, yOffset), GetDepth(3, , , 2), Not bSailing, 0, color)
+                    Call DrawGrh(t_Grh, IIf(bSailing, 8, xOffset), IIf(bSailing, -8, yOffset), GetDepth(3, , , 1), Not bSailing, 0, color)
                     
                 End If
                 
@@ -352,7 +352,7 @@ On Error GoTo ErrHandler
                     If (.Head <> 0) And (.Head <= UBound(HeadData())) Then
                         t_Grh = HeadData(.Head).Head(3)
                         
-                        Call DrawGrh(t_Grh, xOffset + BodyData(.Body).HeadOffset.X, yOffset + BodyData(.Body).HeadOffset.Y, GetDepth(3, , , 1), 1, 0, color)
+                        Call DrawGrh(t_Grh, xOffset + BodyData(.Body).HeadOffset.X, yOffset + BodyData(.Body).HeadOffset.Y, GetDepth(3, , , 2), 1, 0, color)
                     End If
                   
                     'Arma.

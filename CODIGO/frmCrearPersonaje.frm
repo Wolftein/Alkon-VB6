@@ -1447,7 +1447,7 @@ Private Sub tAnimacion_Timer()
     X = picPJ.Width / 2 - GrhData(Grh).pixelWidth / 2
     Y = (picPJ.Height - GrhData(Grh).pixelHeight)
         
-    Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, 0#, 0)
+    Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, -1#, 0)
                     
     Grh = HeadData(UserHead).Head(Dir).grhIndex
             
