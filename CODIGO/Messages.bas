@@ -72,7 +72,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadQuestData de modQuests.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadMessages de modMessages.bas")
 End Sub
 
 
