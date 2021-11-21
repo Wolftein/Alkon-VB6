@@ -475,8 +475,8 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    If Len(UserName) > 30 Then
-        MsgBox ("El nombre debe tener menos de 30 letras.")
+    If Len(UserName) > MAX_LENGTH_NAME Then
+        MsgBox ("El nombre debe tener " & MAX_LENGTH_NAME & " letras o menos.")
         Exit Function
     End If
     

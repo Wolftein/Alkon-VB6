@@ -1149,3 +1149,5 @@ Public Declare Function IsNullArray Lib "oleaut32.dll" Alias "SafeArrayGetDim" (
 
 Public GameMetadata As tGameMetadata
 Public PlayerData As tPlayerData
+
+Public Const MAX_LENGTH_NAME As Integer = 15
