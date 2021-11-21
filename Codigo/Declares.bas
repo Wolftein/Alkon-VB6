@@ -305,7 +305,6 @@ Public Const MAX_PP_EDIT As Long = 100000
 Public Const MIN_PP_EDIT As Long = -100000
 
 Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo está disponible en tu bóveda."
-Public Const TAG_USER_INVISIBLE As String = "[INVISIBLE]"
 Public Const TAG_CONSULT_MODE As String = "[CONSULTA]"
 
 Public Const MaxOro As Long = 90000000

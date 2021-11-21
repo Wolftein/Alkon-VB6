@@ -547,13 +547,6 @@ On Error GoTo ErrHandler
                 If Not ToArea Or UserList(Observer).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
                     If LenB(ClanTag) <> 0 Then _
                         UserName = UserName & " <" & ClanTag & ">"
-                    Else
-                        If (.flags.invisible Or .flags.Oculto) And (Not .flags.AdminInvisible = 1) Then
-                            UserName = UserName & " " & TAG_USER_INVISIBLE
-                        Else
-                            If LenB(ClanTag) <> 0 Then _
-                                UserName = UserName & " <" & ClanTag & ">"
-                        End If
                     End If
                 End If
             End If
@@ -2766,28 +2759,13 @@ Dim sndNick As String, ClanTag As String
 
 Dim UseInvisibilityTransparency As Boolean
 
-'UseInvisibilityTransparency = True
-'UseInvisibilityTransparency = UserList(UserIndex).Guild.IdGuild = UserList(userCharIndex).Guild.IdGuild
-'UserList(UserIndex).Char.CharIndex
 With UserList(UserIndex)
     Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(userCharIndex, invisible))
     
     If (.Guild.GuildIndex > 0) Then
         Call SendData(SendTarget.ToClanArea, UserIndex, PrepareMessageSetInvisible(userCharIndex, invisible, GuildList(.Guild.GuildIndex).UpgradeEffect.IsSeeInvisibleGuildMember))
     End If
-    
-    sndNick = .Name
-    
-    If invisible Then
-        sndNick = sndNick & " " & TAG_USER_INVISIBLE
-    Else
-        If .Guild.IdGuild > 0 Then
-            ClanTag = GuildList(.Guild.GuildIndex).Name
-            sndNick = sndNick & " <" & ClanTag & ">"
-        End If     
-    End If
-    
-    Call SendData(SendTarget.ToGMsAreaButRmsOrCounselors, UserIndex, PrepareMessageCharacterChangeNick(userCharIndex, sndNick))
+
 End With
   
   Exit Sub
