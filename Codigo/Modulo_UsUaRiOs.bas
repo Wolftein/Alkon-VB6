@@ -1432,7 +1432,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .flags.Hambre = 0 And .flags.Sed = 0 Then
             With .Stats
-                If GetSkills(UserIndex, skill) >= MAXSKILLPOINTS Then Exit Sub
+                If GetSkills(UserIndex, skill) >= MAX_SKILL_POINTS Then Exit Sub
                 
                 Dim Lvl As Integer
                 Lvl = .ELV
@@ -1451,7 +1451,7 @@ On Error GoTo ErrHandler
                 End If
                 
                 ' Let's exhaust all the exp and give all the appropiate skills to the user.
-                While GetSkills(UserIndex, skill) < MAXSKILLPOINTS And .ExpSkills(skill) >= .EluSkills(skill) And NaturalSkillsAvailable(UserIndex, skill)
+                While GetSkills(UserIndex, skill) < MAX_SKILL_POINTS And .ExpSkills(skill) >= .EluSkills(skill) And NaturalSkillsAvailable(UserIndex, skill)
                     
                     Call AddNaturalSkills(UserIndex, skill, 1)
                     
@@ -3026,7 +3026,7 @@ On Error GoTo ErrHandler
   
 
 With UserList(UserIndex).Stats
-    If GetSkills(UserIndex, skill) < MAXSKILLPOINTS Then
+    If GetSkills(UserIndex, skill) < MAX_SKILL_POINTS Then
         If Allocation Then
             .ExpSkills(skill) = 0
         Else
@@ -3045,6 +3045,48 @@ End With
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckEluSkill de Modulo_UsUaRiOs.bas")
+End Sub
+
+
+Public Sub CalculateNaturalAndAssignSkills(ByVal SkillQuantity As Byte, ByRef NaturalSkillPoints As Byte, ByRef AssignedSkillPoints As Byte)
+On Error GoTo ErrHandler
+    
+    Dim TotalSkills As Byte
+    Dim Diff As Byte
+
+    If SkillQuantity > MAX_SKILL_POINTS Then
+        SkillQuantity = MAX_SKILL_POINTS
+    End If
+    
+    TotalSkills = NaturalSkillPoints + AssignedSkillPoints
+    
+    'check if I have to add skills
+    If SkillQuantity > TotalSkills Then
+        'add to assigned skills
+        AssignedSkillPoints = (SkillQuantity - NaturalSkillPoints)
+    Else
+        'calculate skills point to remove from user
+        Diff = TotalSkills - SkillQuantity
+        
+        'check if this difference can be taken from assigned skills
+        If AssignedSkillPoints >= Diff Then
+            AssignedSkillPoints = AssignedSkillPoints - Diff
+        Else
+            Diff = Diff - AssignedSkillPoints
+            AssignedSkillPoints = 0
+            
+            'check if can be taken from natural skill points
+            If Diff >= NaturalSkillPoints Then
+                NaturalSkillPoints = 0
+            Else
+                NaturalSkillPoints = NaturalSkillPoints - Diff
+            End If
+        End If
+    End If
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CalculateNaturalAndAssignSkills de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function HasEnoughItems(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Amount As Long) As Boolean

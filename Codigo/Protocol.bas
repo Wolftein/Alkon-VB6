@@ -7336,6 +7336,9 @@ On Error GoTo ErrHandler
         Dim CommandString As String
         Dim UserCharPath As String
         Dim Var As Long
+        Dim NaturalSkillPoints As Byte
+        Dim AssignedSkillPoints As Byte
+        Dim Diff As Byte
         
         UserName = Reader.ReadString8()
         opcion = Reader.ReadInt8()
@@ -7546,24 +7549,41 @@ On Error GoTo ErrHandler
                         For LoopC = 1 To NUMSKILLS
                             If UCase$(Replace$(SkillsNames(LoopC), " ", "+")) = UCase$(Arg1) Then Exit For
                         Next LoopC
-                        
+                       
                         If LoopC > NUMSKILLS Then
                             Call WriteConsoleMsg(UserIndex, "Skill Inexistente!", FontTypeNames.FONTTYPE_INFO)
                         Else
+                        
+                        If Val(Arg2) > MAX_SKILL_POINTS Then
+                            Call WriteConsoleMsg(UserIndex, "Puedes asignar un máximo de " & MAX_SKILL_POINTS & " skills", FontTypeNames.FONTTYPE_INFO)
+                            Exit Sub
+                        End If
+                        
                             If tUser <= 0 Then ' Offline
                                 
                                 Dim EluSkill As Long
-                                If CByte(Arg2) < MAXSKILLPOINTS Then
+                                If CByte(Arg2) < MAX_SKILL_POINTS Then
                                     EluSkill = ConstantesBalance.EluSkillInicial * 1.05 ^ Val(Arg2)
                                 End If
                                 
-                                Call UpdateCharSkills(UserId, CByte(LoopC), 0, CByte(Arg2), EluSkill, 0)
+                                Call modDB_Functions.GetCharSkillDB(UserId, CByte(LoopC), NaturalSkillPoints, AssignedSkillPoints)
+                                
+                                Call CalculateNaturalAndAssignSkills(Val(Arg2), NaturalSkillPoints, AssignedSkillPoints)
+                                
+                                Call UpdateCharSkills(UserId, CByte(LoopC), NaturalSkillPoints, AssignedSkillPoints, EluSkill, 0)
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
-                                Call ZeroSkills(tUser, LoopC)
-                                Call AddAssignedSkills(tUser, LoopC, Val(Arg2))
+                                
+                                NaturalSkillPoints = UserList(tUser).Stats.NaturalSkills(LoopC)
+                                AssignedSkillPoints = UserList(tUser).Stats.AssignedSkills(LoopC)
+                               
+                                Call CalculateNaturalAndAssignSkills(Val(Arg2), NaturalSkillPoints, AssignedSkillPoints)
+                      
+                                UserList(tUser).Stats.NaturalSkills(LoopC) = NaturalSkillPoints
+                                UserList(tUser).Stats.AssignedSkills(LoopC) = AssignedSkillPoints
+                                
                                 Call CheckEluSkill(tUser, LoopC, True)
-                                Call WriteConsoleMsg(UserIndex, "Skill " & SkillsNames(LoopC) & " editado a " & Arg2 & "!", FontTypeNames.FONTTYPE_INFO)
+                                Call WriteConsoleMsg(UserIndex, "Skill " & SkillsNames(LoopC) & " editado a " & CStr(GetSkills(tUser, LoopC)) & "!", FontTypeNames.FONTTYPE_INFO)
                             End If
                         End If
                         
@@ -7571,6 +7591,13 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "SKILLS "
                     
                     Case eEditOptions.eo_SkillPointsLeft
+                    
+                            
+                        If Val(Arg1) > MAX_SKILLS_LIBRES Then
+                            Call WriteConsoleMsg(UserIndex, "Puedes asignar un máximo de " & MAX_SKILLS_LIBRES & " skills libres", FontTypeNames.FONTTYPE_INFO)
+                            Exit Sub
+                        End If
+                        
                         If tUser <= 0 Then ' Offline
                             Call UpdateCharData("USER_STATS", "SKILLS", UserId, Arg1)
 
@@ -14285,7 +14312,7 @@ Public Sub WriteSendSkills(ByVal UserIndex As Integer)
             Call Writer.WriteInt8(GetNaturalSkills(UserIndex, lSkill))
             Call Writer.WriteInt8(GetAssignedSkills(UserIndex, lSkill))
             
-            If GetSkills(UserIndex, lSkill) < MAXSKILLPOINTS Then
+            If GetSkills(UserIndex, lSkill) < MAX_SKILL_POINTS Then
                 Percentage = Int(.Stats.ExpSkills(lSkill) * 100 / .Stats.EluSkills(lSkill))
                 If Percentage > 100 Then Percentage = 100
 

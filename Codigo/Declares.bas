@@ -351,7 +351,11 @@ Public Const NUMRAZAS As Byte = 5
 
 ''
 ' Valor maximo de cada skill
-Public Const MAXSKILLPOINTS As Byte = 100
+Public Const MAX_SKILL_POINTS As Byte = 100
+
+''
+' Valor maximo de skills libres
+Public Const MAX_SKILLS_LIBRES As Integer = 1000
 
 ''
 ' Cantidad de Ciudades

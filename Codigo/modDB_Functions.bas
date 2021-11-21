@@ -1105,6 +1105,31 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharSkills de modDB_Functions.bas")
 End Sub
 
+Public Sub GetCharSkillDB(ByVal UserId As Long, ByVal Skill As Byte, ByRef NaturalSkills As Byte, ByRef AssignedSkills As Byte)
+On Error GoTo ErrHandler
+  
+    Dim Sql As String
+    Dim Rs As Recordset
+    
+    Sql = _
+        " SELECT  " & _
+            "NATURAL_AMOUNT, " & _
+            "ASSIGNED_AMOUNT " & _
+        " FROM USER_SKILLS " & _
+        " WHERE ID_USER ='" & CStr(UserId) & "' " & _
+            "AND SKILL ='" & CStr(Skill) & "' "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    NaturalSkills = CByte(Rs.Fields("NATURAL_AMOUNT"))
+    AssignedSkills = CByte(Rs.Fields("ASSIGNED_AMOUNT"))
+
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetCharSkillDB de modDB_Functions.bas")
+End Sub
+
 Public Function GetPunishmentEndDate(ByVal UserId As Long, ByVal punishmentType As Long) As tPunishmentType
 '***************************************************
 'Author: Nightw
