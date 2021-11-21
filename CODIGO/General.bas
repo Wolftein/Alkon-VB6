@@ -1326,6 +1326,8 @@ On Error GoTo ErrHandler
     
     Call LoadMessages
     
+    Call LoadGMCommand
+    
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
 

@@ -31,6 +31,18 @@ Public Enum eNumber_Types
     ent_Trigger
 End Enum
 
+Public Const GMCommand As String = "GMSG,SHOWNAME,ONLINECAOS,IRCERCA,REM,HORA,DONDE,NENE,TELEPLOC," & _
+    "TELEP,SILENCIAR,SHOW,INVISIBLE,PANELGM,CARCEL,ADVERTENCIA,MOD,INFO,STAT,BAL,INV,BOV,SKILLS," & _
+    "REVIVIR,ONLINEGM,ONLINEMAP,PERDON,ECHAR,EJECUTAR,BAN,UNBAN,SEGUIR,SUM,CC,RESETINV,RMSG,MAPMSG," & _
+    "NICK2IP,ONCLAN,CT,DT,LLUVIA,SETDESC,FORCEMIDIMAP,FORCEWAVMAP,REALMSG,CAOSMSG,CIUMSG,TALKAS,MASSDEST," & _
+    "PISO,ESTUPIDO,KICKCONSE,TRIGGER,BANIPLIST,BANIPRELOAD,DUMPSECURITY,MIEMBROSCLAN,BANCLAN,UNBANIP," & _
+    "CI,DEST,NOCAOS,NOREAL,FORCEMIDI,FORCEWAV,BLOQ,MATA,MASSKILL,SMSG,ACC,RACC,AI,AC,NAVE,HABILITAR," & _
+    "APAGAR,CONDEN,RAJAR,RAJARCLAN,LASTEMAIL,APASS,AEMAIL,ANAME,DOBACKUP,SHOWCMSG,GUARDAMAPA,MODMAPINFO," & _
+    "GRABAR,BORRAR,ECHARTODOSPJ,RELOADNPCS,RELOADSINI,RELOADHECHIZOS,RELOADOBJ,REINICIAR,AUTOUPDATE," & _
+    "CHATCOLOR,IGNORADO,SLOT,SETINIVAR,CREARPRETORIANOS,ELIMINARPRETORIANOS,DENUNCIAS,SETDIALOG"
+    
+Public ListGMCommand() As String
+
 Public Sub AuxWriteWhisper(ByVal UserName As String, ByVal Mensaje As String)
 '***************************************************
 'Author: Unknown
@@ -127,6 +139,10 @@ On Error GoTo ErrHandler
     
     If Left$(Comando, 1) = "/" Then
         ' Comando normal
+        
+        If Not esGM(UserCharIndex) And IsGMCommand(Comando) Then
+            Exit Sub
+        End If
         
         Select Case Comando
             Case "/DUELO"
@@ -1964,3 +1980,28 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AEMAILSplit de ProtocolCmdParse.bas")
 End Function
+
+Public Function IsGMCommand(ByVal Command As String) As Boolean
+
+    Dim TempStr As String
+    Dim I As Integer
+    
+    For I = 1 To UBound(ListGMCommand)
+        TempStr = "/" & ListGMCommand(I)
+        If TempStr = Command Then
+            IsGMCommand = True
+            Exit Function
+        End If
+    Next I
+    IsGMCommand = False
+
+    Exit Function
+    
+End Function
+
+Public Sub LoadGMCommand()
+
+    ListGMCommand = Split(GMCommand, ",")
+
+    Exit Sub
+End Sub
