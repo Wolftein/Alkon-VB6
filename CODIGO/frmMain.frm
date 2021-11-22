@@ -1952,6 +1952,11 @@ ErrHandler:
 End Sub
 
 Private Sub imgGrupo_Click()
+    If Not Mod_General.PartyInvitationEmpty Then
+        Call Mod_General.PartyPendingInvitation
+        Call Mod_General.PartyTempInviClear
+        Exit Sub
+    End If
     Call frmSelectGrupo.Show(False, Me)
 End Sub
 

@@ -12,6 +12,13 @@ Begin VB.Form frmSelectGrupo
    ScaleWidth      =   2070
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.Image imgInvite 
+      Appearance      =   0  'Flat
+      Height          =   630
+      Left            =   360
+      Top             =   480
+      Width           =   1425
+   End
    Begin VB.Image imgCerrar 
       Height          =   210
       Left            =   1650
@@ -22,7 +29,7 @@ Begin VB.Form frmSelectGrupo
       Appearance      =   0  'Flat
       Height          =   630
       Left            =   240
-      Top             =   480
+      Top             =   1200
       Width           =   1545
    End
 End
@@ -34,10 +41,17 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Private clsFormulario As clsFormMovementManager
+Private cBotonInvite As clsGraphicalButton
 Private cBotonParty As clsGraphicalButton
 Private cBotonSalir As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
+
+Private Sub ImgInvite_Click()
+    Call WritePartyInviteMember("")
+    
+    Unload Me
+End Sub
 
 Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
@@ -81,6 +95,7 @@ On Error GoTo ErrHandler
     
     GrhPath = DirInterfaces & SELECTED_UI
     
+    Set cBotonInvite = New clsGraphicalButton
     Set cBotonParty = New clsGraphicalButton
     Set cBotonSalir = New clsGraphicalButton
     
@@ -88,6 +103,10 @@ On Error GoTo ErrHandler
     
     Me.Picture = LoadPicture(GrhPath & "VentanaSelGrupos.jpg")
                        
+    Call cBotonParty.Initialize(imgInvite, GrhPath & "BotonGuildMemberInvite.jpg", _
+                                    GrhPath & "BotonGuildMemberInvite.jpg", _
+                                    GrhPath & "BotonGuildMemberInvite.jpg", Me)
+                                    
     Call cBotonParty.Initialize(imgParty, GrhPath & "BotonSelGrupoPartyNormal.jpg", _
                                     GrhPath & "BotonSelGrupoPartyRollover.jpg", _
                                     GrhPath & "BotonSelGrupoPartyNormal.jpg", Me)

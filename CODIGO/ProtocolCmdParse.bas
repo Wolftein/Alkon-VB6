@@ -307,15 +307,6 @@ On Error GoTo ErrHandler
                 End If
                 Call WritePartyCreate
                 
-            Case "/PARTY"
-                If UserEstado = 1 Then 'Muerto
-                    With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
-                    End With
-                    Exit Sub
-                End If
-                Call WritePartyJoin
-            
             Case "/COMPARTIRNPC"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
@@ -508,12 +499,12 @@ On Error GoTo ErrHandler
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /partylider NICKNAME.")
                 End If
                 
-            Case "/ACCEPTPARTY"
+            Case "/INVITAR"
                 If notNullArguments Then
-                    Call WritePartyAcceptMember(ArgumentosRaw)
+                    Call WritePartyInviteMember(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /acceptparty NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parámetros. Utilice /invitar NICKNAME.")
                 End If
                     
             Case "/DESAFIO"

@@ -855,6 +855,13 @@ Public ShowPerformanceData As Boolean
 
 Public EsPartyLeader As Boolean
 
+Public Type tPartyTempInvitacion
+    UserNameRequest     As String
+    UserIndexRequest    As Integer
+End Type
+
+Public PartyTempInvitation As tPartyTempInvitacion
+
 Public Enum FxMeditar
     CHICO = 4
     MEDIANO = 5

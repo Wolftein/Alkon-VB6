@@ -2065,6 +2065,8 @@ On Error GoTo ErrHandler
     Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
 #End If
 
+    Call PartyTempInviClear
+    
     ' Connection screen midi
     Call Audio.PlayMusic("2.mp3")
 
@@ -2344,4 +2346,38 @@ End Sub
 Sub ShowLevelCompletionPerc()
     frmMain.lblPorcLvl.Caption = "[" & Round(CDbl(UserExp) * CDbl(100) / CDbl(UserPasarNivel), 2) & "%]"
 End Sub
+
+
+Public Sub PartyTempInviSave(ByVal UserNameRequest As String, ByVal UserIndexRequest As Integer)
+    With PartyTempInvitation
+        .UserNameRequest = UserNameRequest
+        .UserIndexRequest = UserIndexRequest
+    End With
+End Sub
+
+Public Sub PartyPendingInvitation()
+    Dim Reply As Integer
+    Dim IsAccepted As Boolean
+    
+    'TODO : sacar este msjbox  y agregar notificacion
+    IsAccepted = False
+    Reply = MsgBox(PartyTempInvitation.UserNameRequest & " te ha enviado una invitación para unirte a un grupo ", vbYesNo, "Invitacion de Grupo")
+    
+    If Reply = vbYes Then
+        IsAccepted = True
+    End If
+    
+    Call WritePartyAcceptInvitation(PartyTempInvitation.UserIndexRequest, PartyTempInvitation.UserNameRequest, IsAccepted)
+    
+    Exit Sub
+End Sub
+Public Sub PartyTempInviClear()
+    PartyTempInvitation.UserIndexRequest = 0
+    PartyTempInvitation.UserNameRequest = ""
+End Sub
+
+Public Function PartyInvitationEmpty() As Boolean
+    PartyInvitationEmpty = (PartyTempInvitation.UserIndexRequest = 0) And (PartyTempInvitation.UserNameRequest = "")
+End Function
+
 

@@ -284,7 +284,7 @@ On Error GoTo ErrHandler
   
     If Len(txtToAdd) > 0 Then
         If Not IsNumeric(txtToAdd) Then
-            Call WritePartyAcceptMember(Trim$(txtToAdd.text))
+            Call WritePartyInviteMember(Trim$(txtToAdd.text))
             CerrarVentana
             Call WriteRequestPartyForm
         End If

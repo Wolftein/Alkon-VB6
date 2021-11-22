@@ -183,6 +183,7 @@ Private Enum ServerPacketID
     RecordDetails
 
     ShowPartyForm
+    PartyInvitation
     UpdateStrenghtAndDexterity
     UpdateStrenght
     UpdateDexterity
@@ -330,7 +331,6 @@ Private Enum ClientPacketID
     UpTime                  '/UPTIME
     PartyLeave              '/SALIRPARTY
     PartyCreate             '/CREARPARTY
-    PartyJoin               '/PARTY
     Inquiry                 '/ENCUESTA ( with no params )
     GuildMessage            '/CMSG
     PartyMessage            '/PMSG
@@ -349,7 +349,8 @@ Private Enum ClientPacketID
     Denounce                '/DENUNCIAR
     PartyKick               '/ECHARPARTY
     PartySetLeader          '/PARTYLIDER
-    PartyAcceptMember       '/ACCEPTPARTY
+    PartyInviteMember       '/INVITAR
+    PartyAcceptInvitation
     Ping                    '/PING
     RequestPartyForm
     ItemUpgrade
@@ -939,6 +940,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.ShowPartyForm
             Call HandleShowPartyForm
+        
+        Case ServerPacketID.PartyInvitation
+            Call HandlePartyInvitation
         
         Case ServerPacketID.UpdateStrenghtAndDexterity
             Call HandleUpdateStrenghtAndDexterity
@@ -6926,28 +6930,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyCreate de Protocol.bas")
 End Sub
 
-''
-' Writes the "PartyJoin" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WritePartyJoin()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "PartyJoin" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.PartyJoin)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyJoin de Protocol.bas")
-End Sub
 
 ''
 ' Writes the "Inquiry" message to the outgoing data buffer.
@@ -7419,34 +7401,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartySetLeader de Protocol.bas")
 End Sub
 
-''
-' Writes the "PartyAcceptMember" message to the outgoing data buffer.
-'
-' @param    username The user to accept into the party.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WritePartyAcceptMember(ByVal UserName As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "PartyAcceptMember" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    UserName = complexNameToSimple(UserName, True)
-    
-    
-        Call Writer.WriteInt8(ClientPacketID.PartyAcceptMember)
-        
-        Call Writer.WriteString8(UserName)
-    
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyAcceptMember de Protocol.bas")
-End Sub
 
 ''
 ' Writes the "GuildMemberList" message to the outgoing data buffer.
@@ -13790,4 +13744,49 @@ Private Sub UpgradeQuestReq(ByVal QuestId As Integer)
     Next I
 
 
+End Sub
+
+Public Sub WritePartyInviteMember(ByVal UserName As String)
+On Error GoTo ErrHandler
+  
+    UserName = complexNameToSimple(UserName, True)
+    
+        Call Writer.WriteInt8(ClientPacketID.PartyInviteMember)
+        
+        Call Writer.WriteString8(UserName)
+    
+    Call modNetwork.Send(False)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyInviteMember de Protocol.bas")
+End Sub
+
+Private Sub HandlePartyInvitation()
+
+    Dim UserNameRequest As String
+    Dim UserIndexRequest As Integer
+    
+    UserNameRequest = Reader.ReadString16()
+    UserIndexRequest = Reader.ReadInt8()
+    
+    Call PartyTempInviSave(UserNameRequest, UserIndexRequest)
+    
+End Sub
+
+Public Sub WritePartyAcceptInvitation(ByVal UserIndex As Integer, ByVal NamePlayer As String, ByVal Accepted As Boolean)
+On Error GoTo ErrHandler
+       
+    Call Writer.WriteInt8(ClientPacketID.PartyAcceptInvitation)
+    
+    Call Writer.WriteString16(NamePlayer)
+    Call Writer.WriteBool(Accepted)
+    
+    Call modNetwork.Send(False)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyAcceptInvitation de Protocol.bas")
 End Sub
