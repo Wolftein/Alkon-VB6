@@ -459,7 +459,7 @@ On Error GoTo ErrHandler
                  End If
              End If
              
-             If ObjData(DropObj.ObjIndex).ObjType = otQuest Then
+             If ObjData(DropObj.ObjIndex).OBJType = otQuest Then
                 Call WriteConsoleMsg(UserIndex, "No puedes tirar este objeto.", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
              End If
@@ -755,7 +755,7 @@ On Error GoTo ErrHandler
         
                         'Log de Objetos que se agarran del piso. Pablo (ToxicWaste) 07/09/07
                         'Es un Objeto que tenemos que loguear?
-                        If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).ObjType = eOBJType.otLlaves) Then
+                        If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
                             ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
                             Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                         ElseIf MiObj.Amount > MIN_AMOUNT_LOG Then 'Es mucha cantidad?
@@ -887,7 +887,10 @@ On Error GoTo ErrHandler
                         .ArmourEqpSlot = 0
                     End With
                     
-                    If .flags.Navegando <> 1 Then Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado > 0)
+                    If .flags.Navegando <> 1 Then
+                        Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado > 0)
+                        .Char.head = .flags.OldHead
+                    End If
                     
                     .flags.Desnudo = 1 '[TEMPORAL]
                     
@@ -2166,9 +2169,9 @@ On Error GoTo ErrHandler
     With ObjData(Index)
         ItemSeCae = (.Real <> 1 Or .NoSeCae = 0) And _
                     (.Caos <> 1 Or .NoSeCae = 0) And _
-                    .ObjType <> eOBJType.otLlaves And _
-                    .ObjType <> eOBJType.otBarcos And _
-                    .ObjType <> otQuest And _
+                    .OBJType <> eOBJType.otLlaves And _
+                    .OBJType <> eOBJType.otBarcos And _
+                    .OBJType <> otQuest And _
                     .NoSeCae = 0 And _
                     .Intransferible = 0
     End With

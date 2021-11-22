@@ -1097,24 +1097,21 @@ With UserList(UserIndex)
         
     Dim IsAdminPlayer As Boolean
     
-    IsAdminPlayer = (.flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster)) = 0
-    
-    'El Admin tiene que loguear invisible.
-    If IsAdminPlayer Then
-        .flags.AdminInvisible = 1
-        .flags.invisible = 1
-        .flags.Oculto = 1
-        .flags.OldBody = .Char.body
-        .flags.OldHead = .Char.head
-        .Char.body = 0
-        .Char.head = 0
-        .flags.SendDenounces = True
-    End If
-    
     'Crea  el personaje del usuario
     If Not NewUserChar(UserIndex) Then
         Exit Function
     End If
+    
+    IsAdminPlayer = (.flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster)) = 0
+    
+    'El Admin tiene que loguear invisible.
+    If IsAdminPlayer Then
+
+        .flags.SendDenounces = True
+        Call DoAdminInvisible(UserIndex)
+    End If
+    
+
     
     If Not IsAdminPlayer Then
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
