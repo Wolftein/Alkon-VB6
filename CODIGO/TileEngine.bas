@@ -1632,16 +1632,17 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                 Call DrawRain
             End If
                         
-            If ShowPerformanceData Then
+            If GameConfig.Extras.bShowFPS Then
                         
                 DrawText frmMain.picMain.ScaleWidth, 0, 0#, "FPS: " & FramesPerSecCounter, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT Or FONT_ALIGNMENT_TOP, _
                         FuentesJuego.Info
-                        
-                DrawText frmMain.picMain.ScaleWidth, FuentesJuego.Info.Tamanio * 2, 0#, "PING: " & currentPingTime, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT, _
-                        FuentesJuego.Info
-                        
             End If
-     
+            
+            If GameConfig.Extras.bShowLatency Then
+                DrawText frmMain.picMain.ScaleWidth, FuentesJuego.Info.Tamanio * 2, 0#, "PING: " & currentPingTime, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT, _
+                            FuentesJuego.Info
+            End If
+
             Call wGL_Graphic_Renderer.Flush
         
             FrameNextTime = FrameTime + (1000 / 144) ' 144 = Target FPS

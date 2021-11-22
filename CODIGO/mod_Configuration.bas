@@ -31,6 +31,8 @@ Private Const INIT_PATH As String = "\INIT\"
     End Type
     
     Public Type tSoundsConfig
+        bMasterSoundEnabled As Boolean
+        MasterVolume As Byte
         bMusicEnabled As Boolean        '!bNoMusic
         MusicVolume As Byte
         bSoundsEnabled As Boolean       '!bNoSound
@@ -45,6 +47,8 @@ Private Const INIT_PATH As String = "\INIT\"
         NameStyle As Byte               ' Nombres
         bRightClickEnabled As Boolean   'rightClickActivated
         bAskForResolutionChange As Boolean
+        bShowLatency As Boolean
+        bShowFPS As Boolean
     End Type
     
     Public Type tGameConfig

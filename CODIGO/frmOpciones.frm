@@ -1,12 +1,12 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.2#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmOpciones 
-   BackColor       =   &H8000000A&
+   BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
-   ClientHeight    =   7185
+   ClientHeight    =   12240
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   4830
+   ClientWidth     =   22350
    ClipControls    =   0   'False
    ControlBox      =   0   'False
    BeginProperty Font 
@@ -23,174 +23,445 @@ Begin VB.Form frmOpciones
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   Picture         =   "frmOpciones.frx":0152
-   ScaleHeight     =   479
+   ScaleHeight     =   816
    ScaleMode       =   3  'Pixel
-   ScaleWidth      =   322
+   ScaleWidth      =   1490
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.CommandButton Command2 
-      Caption         =   "Cons. Custom"
-      Height          =   495
-      Left            =   3840
-      TabIndex        =   4
-      Top             =   3000
-      Width           =   735
-   End
-   Begin VB.CommandButton Command1 
-      Caption         =   "Dialogos"
-      Height          =   255
-      Left            =   3840
-      TabIndex        =   3
-      Top             =   2640
-      Width           =   735
-   End
-   Begin VB.TextBox txtCantMensajes 
-      Alignment       =   2  'Center
-      BackColor       =   &H00000000&
+   Begin VB.Frame framLinks 
+      Appearance      =   0  'Flat
+      BackColor       =   &H00292929&
       BorderStyle     =   0  'None
-      BeginProperty Font 
-         Name            =   "Tahoma"
-         Size            =   9.75
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   270
-      Left            =   2280
-      MaxLength       =   1
-      TabIndex        =   2
-      Text            =   "5"
-      Top             =   2400
-      Width           =   315
+      ForeColor       =   &H80000008&
+      Height          =   3495
+      Left            =   7560
+      TabIndex        =   23
+      Top             =   7320
+      Width           =   6495
+      Begin VB.Image imgSupportLinkButton 
+         Height          =   525
+         Left            =   1920
+         Top             =   480
+         Width           =   1230
+      End
+      Begin VB.Image imgManualLinkButton 
+         Height          =   525
+         Left            =   3240
+         Top             =   480
+         Width           =   1230
+      End
    End
-   Begin MSComctlLib.Slider Slider1 
-      Height          =   255
-      Index           =   0
-      Left            =   1380
+   Begin VB.Frame framExtras 
+      Appearance      =   0  'Flat
+      BackColor       =   &H00292929&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H80000008&
+      Height          =   3495
+      Left            =   14160
+      TabIndex        =   22
+      Top             =   3720
+      Width           =   6495
+      Begin VB.Image imgTutorialButton 
+         Height          =   525
+         Left            =   3240
+         Top             =   1200
+         Width           =   1230
+      End
+      Begin VB.Image imgMapButton 
+         Height          =   525
+         Left            =   1920
+         Top             =   1200
+         Width           =   1230
+      End
+      Begin VB.Image imgDialogsButton 
+         Height          =   525
+         Left            =   4560
+         Top             =   480
+         Width           =   1230
+      End
+      Begin VB.Image imgConsoleButton 
+         Height          =   525
+         Left            =   3240
+         Top             =   480
+         Width           =   1230
+      End
+      Begin VB.Image imgMessagesButton 
+         Height          =   525
+         Left            =   1920
+         Top             =   480
+         Width           =   1230
+      End
+      Begin VB.Image imgKeysButton 
+         Height          =   525
+         Left            =   600
+         Top             =   480
+         Width           =   1230
+      End
+   End
+   Begin VB.Frame framInterface 
+      Appearance      =   0  'Flat
+      BackColor       =   &H00292929&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H80000008&
+      Height          =   3495
+      Left            =   7560
+      TabIndex        =   14
+      Top             =   3720
+      Width           =   6495
+      Begin VB.TextBox txtGuildNewsQty 
+         Alignment       =   2  'Center
+         BackColor       =   &H00000000&
+         BorderStyle     =   0  'None
+         BeginProperty Font 
+            Name            =   "Tahoma"
+            Size            =   9.75
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FFFFFF&
+         Height          =   270
+         Left            =   5610
+         MaxLength       =   1
+         TabIndex        =   21
+         Text            =   "9"
+         Top             =   1800
+         Width           =   270
+      End
+      Begin VB.ComboBox cboGuildDialog 
+         Height          =   315
+         Left            =   4180
+         TabIndex        =   19
+         Text            =   "En Pantalla"
+         Top             =   1395
+         Width           =   1695
+      End
+      Begin VB.Label Label5 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Cantidad de Líneas de Diálogos"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   20
+         Top             =   1800
+         Width           =   3495
+      End
+      Begin VB.Image imgCheckShowLatency 
+         Height          =   225
+         Left            =   5640
+         Top             =   720
+         Width           =   210
+      End
+      Begin VB.Label Label4 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Ver Latencia"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   255
+         Left            =   480
+         TabIndex        =   18
+         Top             =   720
+         Width           =   4935
+      End
+      Begin VB.Label Label3 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Ver FPS"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   255
+         Left            =   480
+         TabIndex        =   17
+         Top             =   360
+         Width           =   4935
+      End
+      Begin VB.Label Label2 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Ver Noticias de Clan"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   16
+         Top             =   1080
+         Width           =   4935
+      End
+      Begin VB.Label Label1 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Ver Diálogos de Clanes"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   15
+         Top             =   1440
+         Width           =   4695
+      End
+      Begin VB.Image imgCheckShowGuildNews 
+         Height          =   225
+         Left            =   5640
+         Top             =   1080
+         Width           =   210
+      End
+      Begin VB.Image imgCheckShowFPS 
+         Height          =   225
+         Left            =   5640
+         Top             =   360
+         Width           =   210
+      End
+   End
+   Begin VB.Frame framGraphics 
+      Appearance      =   0  'Flat
+      BackColor       =   &H00292929&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H80000008&
+      Height          =   3495
+      Left            =   14160
+      TabIndex        =   10
+      Top             =   120
+      Width           =   6495
+      Begin VB.Image imgUseCompatibilityMode 
+         Height          =   225
+         Left            =   5640
+         Top             =   1080
+         Width           =   210
+      End
+      Begin VB.Image imgCheckAskForResolutionChange 
+         Height          =   225
+         Left            =   5640
+         Top             =   720
+         Width           =   210
+      End
+      Begin VB.Image imgCheckFullScreen 
+         Height          =   225
+         Left            =   5640
+         Top             =   360
+         Width           =   210
+      End
+      Begin VB.Label lblFullScreen 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Pantalla Completa"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   13
+         Top             =   360
+         Width           =   1695
+      End
+      Begin VB.Label lblAskForResolutionChange 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Preguntar por cambio de resolución"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   12
+         Top             =   720
+         Width           =   4935
+      End
+      Begin VB.Label lblCompatibilityMode 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Modo compatibilidad"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   11
+         Top             =   1080
+         Width           =   4935
+      End
+   End
+   Begin VB.Frame framAudio 
+      Appearance      =   0  'Flat
+      BackColor       =   &H00292929&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H80000008&
+      Height          =   3495
+      Left            =   7560
       TabIndex        =   0
-      Top             =   960
-      Width           =   3015
-      _ExtentX        =   5318
-      _ExtentY        =   450
-      _Version        =   393216
-      BorderStyle     =   1
-      Max             =   100
-      TickStyle       =   3
+      Top             =   120
+      Width           =   6495
+      Begin VB.TextBox txtAmbientSoundValue 
+         Alignment       =   2  'Center
+         BackColor       =   &H00000000&
+         BorderStyle     =   0  'None
+         BeginProperty Font 
+            Name            =   "Tahoma"
+            Size            =   9.75
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FFFFFF&
+         Height          =   270
+         Left            =   5640
+         MaxLength       =   3
+         TabIndex        =   9
+         Text            =   "100"
+         Top             =   1080
+         Width           =   435
+      End
+      Begin VB.TextBox txtMusicValue 
+         Alignment       =   2  'Center
+         BackColor       =   &H00000000&
+         BorderStyle     =   0  'None
+         BeginProperty Font 
+            Name            =   "Tahoma"
+            Size            =   9.75
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FFFFFF&
+         Height          =   270
+         Left            =   5640
+         MaxLength       =   3
+         TabIndex        =   8
+         Text            =   "100"
+         Top             =   720
+         Width           =   435
+      End
+      Begin VB.TextBox txtMasterSoundValue 
+         Alignment       =   2  'Center
+         BackColor       =   &H00000000&
+         BorderStyle     =   0  'None
+         BeginProperty Font 
+            Name            =   "Tahoma"
+            Size            =   9.75
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FFFFFF&
+         Height          =   270
+         Left            =   5640
+         MaxLength       =   3
+         TabIndex        =   7
+         Text            =   "100"
+         Top             =   360
+         Width           =   435
+      End
+      Begin MSComctlLib.Slider sldMasterSound 
+         Height          =   255
+         Left            =   2760
+         TabIndex        =   4
+         Top             =   360
+         Width           =   2775
+         _ExtentX        =   4895
+         _ExtentY        =   450
+         _Version        =   393216
+         Max             =   100
+         TickStyle       =   3
+      End
+      Begin MSComctlLib.Slider sldMusic 
+         Height          =   255
+         Left            =   2760
+         TabIndex        =   5
+         Top             =   720
+         Width           =   2775
+         _ExtentX        =   4895
+         _ExtentY        =   450
+         _Version        =   393216
+         Max             =   100
+         TickStyle       =   3
+      End
+      Begin MSComctlLib.Slider sldAmbientSound 
+         Height          =   255
+         Left            =   2760
+         TabIndex        =   6
+         Top             =   1080
+         Width           =   2775
+         _ExtentX        =   4895
+         _ExtentY        =   450
+         _Version        =   393216
+         Max             =   100
+         TickStyle       =   3
+      End
+      Begin VB.Image imgCheckEnableAmbientSound 
+         Height          =   225
+         Left            =   2400
+         Top             =   1090
+         Width           =   210
+      End
+      Begin VB.Image imgCheckEnableMusic 
+         Height          =   225
+         Left            =   2400
+         Top             =   730
+         Width           =   210
+      End
+      Begin VB.Image imgCheckEnableMasterSound 
+         Height          =   225
+         Left            =   2400
+         Top             =   370
+         Width           =   210
+      End
+      Begin VB.Label lblAmbientSound 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Sonidos ambientales"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   3
+         Top             =   1080
+         Width           =   1695
+      End
+      Begin VB.Label lblMusic 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Música"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   2
+         Top             =   720
+         Width           =   1695
+      End
+      Begin VB.Label lblMasterSound 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Sonido Maestro"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   1
+         Top             =   360
+         Width           =   1695
+      End
    End
-   Begin MSComctlLib.Slider Slider1 
-      Height          =   255
-      Index           =   1
-      Left            =   1380
-      TabIndex        =   1
-      Top             =   1260
-      Width           =   3015
-      _ExtentX        =   5318
-      _ExtentY        =   450
-      _Version        =   393216
-      BorderStyle     =   1
-      LargeChange     =   10
-      Max             =   100
-      TickStyle       =   3
-   End
-   Begin VB.Image imgChkShowPerformanceData 
-      Height          =   225
+   Begin VB.Image imgAcceptButton 
+      Height          =   540
       Left            =   3120
-      Top             =   600
-      Width           =   210
+      Top             =   6750
+      Width           =   1230
    End
-   Begin VB.Image imgChkNoMostrarNews 
-      Height          =   225
-      Left            =   2490
-      Top             =   3330
-      Width           =   210
+   Begin VB.Image imgLinksButton 
+      Height          =   540
+      Left            =   5850
+      Top             =   900
+      Width           =   1230
    End
-   Begin VB.Image imgChkMostrarNews 
-      Height          =   225
-      Left            =   450
-      Top             =   3330
-      Width           =   210
+   Begin VB.Image imgExtrasButton 
+      Height          =   540
+      Left            =   4470
+      Top             =   900
+      Width           =   1230
    End
-   Begin VB.Image imgChkGuildMessagePantalla 
-      Height          =   225
-      Left            =   1950
-      Top             =   2430
-      Width           =   210
+   Begin VB.Image imgInterfaceButton 
+      Height          =   540
+      Left            =   3120
+      Top             =   900
+      Width           =   1230
    End
-   Begin VB.Image imgChkGuildMessageConsola 
-      Height          =   225
-      Left            =   435
-      Top             =   2430
-      Width           =   210
+   Begin VB.Image imgGraphicsButton 
+      Height          =   540
+      Left            =   1770
+      Top             =   900
+      Width           =   1230
    End
-   Begin VB.Image imgChkEfectosSonido 
-      Height          =   225
-      Left            =   450
-      Top             =   1560
-      Width           =   210
-   End
-   Begin VB.Image imgChkSonidos 
-      Height          =   225
-      Left            =   450
-      Top             =   1275
-      Width           =   210
-   End
-   Begin VB.Image imgChkMusica 
-      Height          =   225
-      Left            =   450
-      Top             =   990
-      Width           =   210
-   End
-   Begin VB.Image imgTutorial 
-      Height          =   375
-      Left            =   2610
-      Top             =   6540
-      Width           =   1935
-   End
-   Begin VB.Image imgSoporte 
-      Height          =   375
-      Left            =   270
-      Top             =   6540
-      Width           =   1935
-   End
-   Begin VB.Image imgRadio 
-      Height          =   375
-      Left            =   2610
-      Top             =   6090
-      Width           =   1935
-   End
-   Begin VB.Image imgManual 
-      Height          =   375
-      Left            =   270
-      Top             =   6090
-      Width           =   1935
-   End
-   Begin VB.Image imgMapa 
-      Height          =   375
-      Left            =   270
-      Top             =   5640
-      Width           =   1935
-   End
-   Begin VB.Image imgMsgPersonalizado 
-      Height          =   375
-      Left            =   2610
-      Top             =   5160
-      Width           =   1935
-   End
-   Begin VB.Image imgConfigTeclas 
-      Height          =   375
-      Left            =   270
-      Top             =   5190
-      Width           =   1935
-   End
-   Begin VB.Image imgSalir 
-      Height          =   195
-      Left            =   4500
-      Top             =   150
-      Width           =   195
+   Begin VB.Image imgAudioButton 
+      Height          =   540
+      Left            =   420
+      Top             =   900
+      Width           =   1230
    End
 End
 Attribute VB_Name = "frmOpciones"
@@ -234,222 +505,378 @@ Option Explicit
 
 Private clsFormulario As clsFormMovementManager
 
-Private cBotonConfigTeclas As clsGraphicalButton
-Private cBotonMsgPersonalizado As clsGraphicalButton
-Private cBotonMapa As clsGraphicalButton
-Private cBotonCambiarPasswd As clsGraphicalButton
-Private cBotonManual As clsGraphicalButton
-Private cBotonSoporte As clsGraphicalButton
-Private cBotonTutorial As clsGraphicalButton
-Private cBotonSalir As clsGraphicalButton
+Private cButtonConfigKeys As clsGraphicalButton
+Private cButtonPersonalizedMsg As clsGraphicalButton
+Private cButtonMap As clsGraphicalButton
+Private cButtonManual As clsGraphicalButton
+Private cButtonSupport As clsGraphicalButton
+Private cButtonTutorial As clsGraphicalButton
+Private cButtonConsole As clsGraphicalButton
+Private cButtonDialogs As clsGraphicalButton
+Private cButtonAccept As clsGraphicalButton
+
+Private cButtonAudioMenu As clsGraphicalButton
+Private cButtonGraphicsMenu As clsGraphicalButton
+Private cButtonInterfaceMenu As clsGraphicalButton
+Private cButtonExtrasMenu As clsGraphicalButton
+Private cButtonLinksMenu As clsGraphicalButton
+
+Private cButtonEnableMasterSound As clsGraphicalButton
+Private cButtonEnableMusic As clsGraphicalButton
+Private cButtonEnableAmbientSound As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
-Private picCheckBox As Picture
+Private PicCheckBoxEnabled As Picture
+Private picCheckBoxDisabled As Picture
 
-Private bMusicActivated As Boolean
-Private bSoundActivated As Boolean
-Private bSoundEffectsActivated As Boolean
+Private Loading As Boolean
 
-Private loading As Boolean
+Private Const CONTAINER_POSITION_LEFT As Byte = 32
+Private Const CONTAINER_POSITION_TOP As Byte = 120
 
-Private Sub Command1_Click()
-    frmDialogos.Show
+Private CurrentFrame As Frame
+
+Private Sub SetControlSizes()
+    
+    Me.Height = 7500
+    Me.Width = 7500
+        
 End Sub
 
-Private Sub Command2_Click()
-    frmConfigMsg.Show
+Private Sub ShowFrame(ByRef Control As Frame)
+
+    If Not CurrentFrame Is Nothing Then
+        If Control.Name = CurrentFrame.Name Then Exit Sub
+    End If
+    
+    Control.Visible = True
+
+    Control.Left = CONTAINER_POSITION_LEFT
+    Control.Top = CONTAINER_POSITION_TOP
+    
+    Control.Width = 433
+    Control.Height = 233
+    
+    Call SetControlSizes
+        
+    If Not CurrentFrame Is Nothing Then
+        If CurrentFrame.Name <> "" Then
+             CurrentFrame.Visible = False
+        End If
+    End If
+
+    Set CurrentFrame = Control
+End Sub
+
+Private Sub cboGuildDialog_Click()
+
+    GameConfig.Guilds.bShowDialogsInConsole = IIf(cboGuildDialog.ListIndex = 1, True, False)
+    
+    
+    txtGuildNewsQty.Enabled = Not GameConfig.Guilds.bShowDialogsInConsole
+    
+    
+End Sub
+
+Private Sub Form_Load()
+    ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+   
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me
+    
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaOpciones.jpg")
+    Call LoadButtons
+    
+    Loading = True      'Prevent sounds when setting check's values
+    
+    Call LoadGuildDialogComboOptions
+    
+    Call SetControlSizes
+    
+    ' Load the default frame.
+    Call imgAudioButton_Click
+    
+    Loading = False     'Enable sounds when setting check's values
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmOpciones.frm")
+End Sub
+
+Private Sub LoadGuildDialogComboOptions()
+    Call cboGuildDialog.Clear
+    
+    Call cboGuildDialog.AddItem("En Pantalla", 0)
+    Call cboGuildDialog.AddItem("En Consola", 1)
+        
+End Sub
+
+Private Sub Command1_Click()
+    
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub imgChkGuildMessageConsola_Click()
-On Error GoTo ErrHandler
-  
-    Call Audio.PlayInterface(SND_CLICK)
-  
-    DialogosClanes.Activo = False
-    GameConfig.Guilds.bShowDialogsInConsole = True
+Private Sub imgAcceptButton_Click()
+
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+
+    Set CurrentFrame = Nothing
     
-    imgChkGuildMessageConsola.Picture = picCheckBox
-    Set imgChkGuildMessagePantalla.Picture = Nothing
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkGuildMessageConsola_Click de frmOpciones.frm")
+    Call mod_Configuration.SaveGameConfig
+    Call CerrarVentana
 End Sub
 
-Private Sub imgChkGuildMessagePantalla_Click()
-On Error GoTo ErrHandler
-  
-    Call Audio.PlayInterface(SND_CLICK)
-  
-    DialogosClanes.Activo = True
-    GameConfig.Guilds.bShowDialogsInConsole = False
+Private Sub imgAudioButton_Click()
+    Call ShowFrame(framAudio)
     
-    imgChkGuildMessagePantalla.Picture = picCheckBox
-    Set imgChkGuildMessageConsola.Picture = Nothing
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkGuildMessagePantalla de frmOpciones.frm")
+    Call DrawSlider(sldMasterSound, 100)
+    sldMasterSound.Enabled = False ' Disabling this control for now as we don't have the master sound config implemented yet.
+    
+    Call DrawSlider(sldAmbientSound, GameConfig.Sounds.SoundsVolume)
+    Call DrawSlider(sldMusic, GameConfig.Sounds.MusicVolume)
+    
+    Call DrawCheck(imgCheckEnableMasterSound, False)
+    Call DrawCheck(imgCheckEnableMusic, GameConfig.Sounds.bMusicEnabled)
+    Call DrawCheck(imgCheckEnableAmbientSound, GameConfig.Sounds.bSoundEffectsEnabled)
+    
+    txtMasterSoundValue.Enabled = GameConfig.Sounds.bMasterSoundEnabled
+    txtMusicValue.Enabled = GameConfig.Sounds.bMusicEnabled
+    txtAmbientSoundValue.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
+    
 End Sub
 
-Private Sub imgChkShowPerformanceData_Click()
+Private Sub DrawCheck(ByRef ImageControl As Image, ByVal Property As Boolean)
+    ImageControl.Picture = IIf(Property = True, PicCheckBoxEnabled, picCheckBoxDisabled)
+End Sub
 
-    On Error GoTo ErrHandler
-  
-    Call Audio.PlayInterface(SND_CLICK)
-    
-    ShowPerformanceData = Not ShowPerformanceData
-    
-    If ShowPerformanceData Then
-        imgChkShowPerformanceData.Picture = picCheckBox
-    Else
-        Set imgChkShowPerformanceData.Picture = Nothing
-    End If
+Private Sub DrawCombobox(ByRef ComboboxControl As ComboBox, ByVal value As Byte)
 
-    Exit Sub
-  
-ErrHandler:
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkShowPerformanceData_Click de frmOpciones.frm")
+    ComboboxControl.ListIndex = value
 
 End Sub
 
-Private Sub txtCantMensajes_Change()
-On Error GoTo ErrHandler
-  
-    txtCantMensajes.text = Val(txtCantMensajes.text)
+Private Sub DrawSlider(ByRef SliderControl As Slider, ByVal value As Integer)
+
+    If value > SliderControl.Max Then value = SliderControl.Max
     
-    If txtCantMensajes.text > 0 Then
-        DialogosClanes.CantidadDialogos = txtCantMensajes.text
-    Else
-        txtCantMensajes.text = 5
-    End If
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtCantMensajes_Change de frmOpciones.frm")
+    SliderControl.value = value
+    
 End Sub
 
-Private Sub imgChkMostrarNews_Click()
-On Error GoTo ErrHandler
-  
-    Call Audio.PlayInterface(SND_CLICK)
-    
-    imgChkMostrarNews.Picture = picCheckBox
-    Set imgChkNoMostrarNews.Picture = Nothing
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkMostrarNews_Click de frmOpciones.frm")
-End Sub
 
-Private Sub imgChkMusica_Click()
-
+Private Sub imgCheckAskForResolutionChange_Click()
 On Error GoTo ErrHandler
-  
-    If loading Then Exit Sub
-    
-    Call Audio.PlayInterface(SND_CLICK)
-    
-    'bMusicActivated = Not bMusicActivated
-    
-    GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
+
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
         
-    Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
-    Slider1(0).Enabled = GameConfig.Sounds.bMusicEnabled
-    Slider1(0).value = GameConfig.Sounds.MusicVolume
-     
-    Call Draw_Check_Music
+    GameConfig.Extras.bAskForResolutionChange = Not GameConfig.Extras.bAskForResolutionChange
+       
+    Call DrawCheck(imgCheckAskForResolutionChange, GameConfig.Extras.bAskForResolutionChange)
 
   Exit Sub
-  
+
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkMusica_Click de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCheckAskForResolutionChange_Click de frmOpciones.frm")
 End Sub
 
-Private Sub imgChkNoMostrarNews_Click()
-On Error GoTo ErrHandler
-  
-    Call Audio.PlayInterface(SND_CLICK)
-    
-    imgChkNoMostrarNews.Picture = picCheckBox
-    Set imgChkMostrarNews.Picture = Nothing
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkNoMostrarNews_Click de frmOpciones.frm")
-End Sub
-
-
-Private Sub imgChkSonidos_Click()
-
-On Error GoTo ErrHandler
-  
-    If loading Then Exit Sub
-    
-    Call Audio.PlayInterface(SND_CLICK)
-    
-    GameConfig.Sounds.bSoundsEnabled = Not GameConfig.Sounds.bSoundsEnabled
-    
-    Audio.EffectActivated = GameConfig.Sounds.bSoundsEnabled
-    Slider1(1).Enabled = GameConfig.Sounds.bSoundsEnabled
-    
-    If Not GameConfig.Sounds.bSoundsEnabled Then
-        RainBufferIndex = 0
-        frmMain.IsPlaying = PlayLoop.plNone
-    Else
-        Slider1(1).value = GameConfig.Sounds.SoundsVolume
-    End If
-   
-    Call Draw_Check_Sound
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkSonidos_Click de frmOpciones.frm")
-End Sub
-
-Private Sub imgConfigTeclas_Click()
-    If Not loading Then _
+Private Sub imgCheckEnableAmbientSound_Click()
+    If Not Loading Then _
         Call Audio.PlayInterface(SND_CLICK)
-    Call frmCustomKeys.Show(, Me)
+        
+    GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
+    
+    Call DrawCheck(imgCheckEnableAmbientSound, GameConfig.Sounds.bSoundEffectsEnabled)
+    
+    sldAmbientSound.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
+    txtAmbientSoundValue.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
 End Sub
 
-Private Sub imgManual_Click()
+Private Sub imgCheckEnableMasterSound_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    GameConfig.Sounds.bMasterSoundEnabled = Not GameConfig.Sounds.bMasterSoundEnabled
+    
+    Call DrawCheck(imgCheckEnableMasterSound, GameConfig.Sounds.bMasterSoundEnabled)
+    
+    sldMasterSound.Enabled = GameConfig.Sounds.bMasterSoundEnabled
+    txtMasterSoundValue.Enabled = GameConfig.Sounds.bMasterSoundEnabled
+End Sub
+
+Private Sub imgCheckEnableMusic_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
+    
+    Call DrawCheck(imgCheckEnableMusic, GameConfig.Sounds.bMusicEnabled)
+    
+    sldMusic.Enabled = GameConfig.Sounds.bMusicEnabled
+    txtMusicValue.Enabled = GameConfig.Sounds.bMusicEnabled
+End Sub
+
+Private Sub imgCheckShowFPS_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    GameConfig.Extras.bShowFPS = Not GameConfig.Extras.bShowFPS
+    
+    Call DrawCheck(imgCheckShowFPS, GameConfig.Extras.bShowFPS)
+End Sub
+
+Private Sub imgCheckShowGuildNews_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+    GameConfig.Guilds.bShowGuildNews = Not GameConfig.Guilds.bShowGuildNews
+    
+    Call DrawCheck(imgCheckShowGuildNews, GameConfig.Guilds.bShowGuildNews)
+End Sub
+
+Private Sub imgCheckShowLatency_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    GameConfig.Extras.bShowLatency = Not GameConfig.Extras.bShowLatency
+    
+    Call DrawCheck(imgCheckShowLatency, GameConfig.Extras.bShowLatency)
+End Sub
+
+Private Sub imgConsoleButton_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    Call frmConfigMsg.Show(vbModeless, Me)
+End Sub
+
+Private Sub imgDialogsButton_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    Call frmDialogos.Show(vbModeless, Me)
+End Sub
+
+Private Sub imgExtrasButton_Click()
+    Call ShowFrame(framExtras)
+End Sub
+
+Private Sub imgInterfaceButton_Click()
+    Call ShowFrame(framInterface)
+    
+    Call DrawCheck(imgCheckShowGuildNews, GameConfig.Guilds.bShowGuildNews)
+    Call DrawCheck(imgCheckShowFPS, GameConfig.Extras.bShowFPS)
+    Call DrawCheck(imgCheckShowLatency, GameConfig.Extras.bShowLatency)
+    Call DrawCombobox(cboGuildDialog, IIf(GameConfig.Guilds.bShowDialogsInConsole, 1, 0))
+    txtGuildNewsQty.text = GameConfig.Guilds.MaxMessageQuantity
+    
+End Sub
+
+Private Sub imgKeysButton_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    Call frmCustomKeys.Show(vbModeless, Me)
+End Sub
+
+Private Sub imgLinksButton_Click()
+    Call ShowFrame(framLinks)
+End Sub
+
+Private Sub imgManualLinkButton_Click()
 On Error GoTo ErrHandler
   
-    If Not loading Then _
+    If Not Loading Then _
         Call Audio.PlayInterface(SND_CLICK)
+        
     Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgManual_Click de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgManualLinkButton_Click de frmOpciones.frm")
 End Sub
 
-Private Sub imgMapa_Click()
-    Call Audio.PlayInterface(SND_CLICK)
+Private Sub imgMapButton_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
     Call frmMapa.Show
 End Sub
 
-Private Sub imgMsgPersonalizado_Click()
+Private Sub imgMessagesButton_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
     Call frmMessageTxt.Show(vbModeless, Me)
 End Sub
 
-Private Sub imgSalir_Click()
+Private Sub imgSupportLinkButton_Click()
+On Error GoTo ErrHandler
+  
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+    
+    Call ShellExecute(0, "Open", "https://soporte.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSupportLinkButton_Click de frmOpciones.frm")
+End Sub
 
-    Call mod_Configuration.SaveGameConfig
-    Call CerrarVentana
+Private Sub imgTutorialButton_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    Call frmTutorial.Show(vbModeless, Me)
+End Sub
+
+Private Sub imgUseCompatibilityMode_Click()
+On Error GoTo ErrHandler
+
+    If Loading Then Exit Sub
+    
+    Call Audio.PlayInterface(SND_CLICK)
+    GameConfig.Graphics.bUseCompatibleMode = Not GameConfig.Graphics.bUseCompatibleMode
+       
+    Call DrawCheck(imgUseCompatibilityMode, GameConfig.Graphics.bUseCompatibleMode)
+
+  Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgUseCompatibilityMode_Click de frmOpciones.frm")
+End Sub
+
+Private Sub imgCheckFullScreen_Click()
+On Error GoTo ErrHandler
+
+    If Loading Then Exit Sub
+    
+    Call Audio.PlayInterface(SND_CLICK)
+    GameConfig.Graphics.bUseFullScreen = Not GameConfig.Graphics.bUseFullScreen
+       
+    Call DrawCheck(imgCheckFullScreen, GameConfig.Graphics.bUseFullScreen)
+
+  Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCheckFullScreen_Click de frmOpciones.frm")
+End Sub
+
+Private Sub imgGraphicsButton_Click()
+    Call ShowFrame(framGraphics)
+    
+    Call DrawCheck(imgCheckAskForResolutionChange, GameConfig.Extras.bAskForResolutionChange)
+    Call DrawCheck(imgUseCompatibilityMode, GameConfig.Graphics.bUseCompatibleMode)
+    Call DrawCheck(imgCheckFullScreen, GameConfig.Graphics.bUseFullScreen)
+    
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -468,76 +895,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmOpciones.frm")
 End Sub
 
-Private Sub imgSoporte_Click()
-    
-On Error GoTo ErrHandler
-  
-    If Not loading Then _
-        Call Audio.PlayInterface(SND_CLICK)
-    
-    Call ShellExecute(0, "Open", "https://soporte.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSoporte_Click de frmOpciones.frm")
-End Sub
-
-Private Sub imgTutorial_Click()
-    frmTutorial.Show vbModeless
-End Sub
-Private Sub Draw_Check_Music()
-    ' check music
-    If GameConfig.Sounds.bMusicEnabled Then
-        imgChkMusica.Picture = picCheckBox
-    Else
-        Set imgChkMusica.Picture = Nothing
-    End If
-End Sub
-Private Sub Draw_Check_Sound()
-    'check sounds
-    If GameConfig.Sounds.bSoundsEnabled Then
-            imgChkSonidos.Picture = picCheckBox
-        Else
-            Set imgChkSonidos.Picture = Nothing
-    End If
-End Sub
-Private Sub Draw_Check_SoundEffect()
-    'check sounds effect
-    If GameConfig.Sounds.bSoundEffectsEnabled Then
-            imgChkEfectosSonido.Picture = picCheckBox
-    Else
-            Set imgChkEfectosSonido.Picture = Nothing
-    End If
-End Sub
-
-Private Sub Form_Load()
-    ' Handles Form movement (drag and drop).
-On Error GoTo ErrHandler
-  
-    Set clsFormulario = New clsFormMovementManager
-    clsFormulario.Initialize Me
-    
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaOpciones.jpg")
-    LoadButtons
-    
-    loading = True      'Prevent sounds when setting check's values
-    
-    Call LoadUserConfig
-    
-    'para que ponga los check de audio que figura en la configuracion al momento de cargar
-    Call Draw_Check_SoundEffect
-    Call Draw_Check_Music
-    Call Draw_Check_Sound
-    
-    loading = False     'Enable sounds when setting check's values
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmOpciones.frm")
-End Sub
-
 Private Sub LoadButtons()
 On Error GoTo ErrHandler
   
@@ -545,46 +902,87 @@ On Error GoTo ErrHandler
     
     GrhPath = DirInterfaces & SELECTED_UI
     
-    Set cBotonConfigTeclas = New clsGraphicalButton
-    Set cBotonMsgPersonalizado = New clsGraphicalButton
-    Set cBotonMapa = New clsGraphicalButton
-    Set cBotonCambiarPasswd = New clsGraphicalButton
-    Set cBotonManual = New clsGraphicalButton
-    Set cBotonSoporte = New clsGraphicalButton
-    Set cBotonTutorial = New clsGraphicalButton
-    Set cBotonSalir = New clsGraphicalButton
+    Set cButtonConfigKeys = New clsGraphicalButton
+    Set cButtonPersonalizedMsg = New clsGraphicalButton
+    Set cButtonMap = New clsGraphicalButton
+    Set cButtonManual = New clsGraphicalButton
+    Set cButtonSupport = New clsGraphicalButton
+    Set cButtonTutorial = New clsGraphicalButton
+    Set cButtonDialogs = New clsGraphicalButton
+    Set cButtonConsole = New clsGraphicalButton
+    Set cButtonAccept = New clsGraphicalButton
     
+    Set cButtonAudioMenu = New clsGraphicalButton
+    Set cButtonGraphicsMenu = New clsGraphicalButton
+    Set cButtonInterfaceMenu = New clsGraphicalButton
+    Set cButtonExtrasMenu = New clsGraphicalButton
+    Set cButtonLinksMenu = New clsGraphicalButton
+    
+    Set cButtonEnableMasterSound = New clsGraphicalButton
+    Set cButtonEnableMusic = New clsGraphicalButton
+    Set cButtonEnableAmbientSound = New clsGraphicalButton
+
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cBotonConfigTeclas.Initialize(imgConfigTeclas, GrhPath & "BotonOpcionesConfigurarTeclas.jpg", _
-                                    GrhPath & "BotonOpcionesConfigurarTeclasRollover.jpg", _
-                                    GrhPath & "BotonOpcionesConfigurarTeclasClick.jpg", Me)
+    Call cButtonConfigKeys.Initialize(imgKeysButton, GrhPath & "BotonTeclas.jpg", _
+                                    GrhPath & "BotonTeclas.jpg", _
+                                    GrhPath & "BotonTeclas.jpg", Me)
                                     
-    Call cBotonMsgPersonalizado.Initialize(imgMsgPersonalizado, GrhPath & "BotonOpcionesMensajesPersonalizados.jpg", _
-                                    GrhPath & "BotonOpcionesMensajesPersonalizadosRollover.jpg", _
-                                    GrhPath & "BotonOpcionesMensajesPersonalizadosClick.jpg", Me)
+    Call cButtonPersonalizedMsg.Initialize(imgMessagesButton, GrhPath & "BotonMensajes.jpg", _
+                                    GrhPath & "BotonMensajes.jpg", _
+                                    GrhPath & "BotonMensajes.jpg", Me)
                                     
-    Call cBotonMapa.Initialize(imgMapa, GrhPath & "BotonOpcionesMapa.jpg", _
-                                    GrhPath & "BotonOpcionesMapaRollover.jpg", _
-                                    GrhPath & "BotonOpcionesMapaClick.jpg", Me)
+    Call cButtonMap.Initialize(imgMapButton, GrhPath & "BotonMapaOpciones.jpg", _
+                                    GrhPath & "BotonMapaOpciones.jpg", _
+                                    GrhPath & "BotonMapaOpciones.jpg", Me)
                                     
-    Call cBotonManual.Initialize(imgManual, GrhPath & "BotonOpcionesManual.jpg", _
-                                    GrhPath & "BotonOpcionesManualRollover.jpg", _
-                                    GrhPath & "BotonOpcionesManualClick.jpg", Me)
+    Call cButtonManual.Initialize(imgManualLinkButton, GrhPath & "BotonManual.jpg", _
+                                    GrhPath & "BotonManual.jpg", _
+                                    GrhPath & "BotonManual.jpg", Me)
                                                       
-    Call cBotonSoporte.Initialize(imgSoporte, GrhPath & "BotonOpcionesSoporte.jpg", _
-                                    GrhPath & "BotonOpcionesSoporteRollover.jpg", _
-                                    GrhPath & "BotonOpcionesSoporteClick.jpg", Me)
+    Call cButtonSupport.Initialize(imgSupportLinkButton, GrhPath & "BotonSoporte.jpg", _
+                                    GrhPath & "BotonSoporte.jpg", _
+                                    GrhPath & "BotonSoporte.jpg", Me)
                                     
-    Call cBotonTutorial.Initialize(imgTutorial, GrhPath & "BotonOpcionesTutorial.jpg", _
-                                    GrhPath & "BotonOpcionesTutorialRollover.jpg", _
-                                    GrhPath & "BotonOpcionesTutorialClick.jpg", Me)
+    Call cButtonTutorial.Initialize(imgTutorialButton, GrhPath & "BotonTutorial.jpg", _
+                                    GrhPath & "BotonTutorial.jpg", _
+                                    GrhPath & "BotonTutorial.jpg", Me)
                                     
-    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonOpcionesSalir.jpg", _
-                                    GrhPath & "BotonOpcionesSalirRollover.jpg", _
-                                    GrhPath & "BotonOpcionesSalirClick.jpg", Me)
-                                                            
-    Set picCheckBox = LoadPicture(GrhPath & "BotonOpcionesSalir.jpg")
+    Call cButtonDialogs.Initialize(imgDialogsButton, GrhPath & "BotonDialogos.jpg", _
+                                    GrhPath & "BotonDialogos.jpg", _
+                                    GrhPath & "BotonDialogos.jpg", Me)
+                                 
+    Call cButtonConsole.Initialize(imgConsoleButton, GrhPath & "BotonConsola.jpg", _
+                                    GrhPath & "BotonConsola.jpg", _
+                                    GrhPath & "BotonConsola.jpg", Me)
+                                    
+    Call cButtonAccept.Initialize(imgAcceptButton, GrhPath & "BotonAceptar.jpg", _
+                                    GrhPath & "BotonAceptar.jpg", _
+                                    GrhPath & "BotonAceptar.jpg", Me)
+                       
+    Call cButtonAudioMenu.Initialize(imgAudioButton, GrhPath & "BotonAudioMenu.jpg", _
+                                    GrhPath & "BotonAudioMenu.jpg", _
+                                    GrhPath & "BotonAudioMenu.jpg", Me)
+                                    
+    Call cButtonGraphicsMenu.Initialize(imgGraphicsButton, GrhPath & "BotonGraficosMenu.jpg", _
+                                    GrhPath & "BotonGraficosMenu.jpg", _
+                                    GrhPath & "BotonGraficosMenu.jpg", Me)
+                                    
+    Call cButtonInterfaceMenu.Initialize(imgInterfaceButton, GrhPath & "BotonInterfazMenu.jpg", _
+                                    GrhPath & "BotonInterfazMenu.jpg", _
+                                    GrhPath & "BotonInterfazMenu.jpg", Me)
+                                    
+    Call cButtonExtrasMenu.Initialize(imgExtrasButton, GrhPath & "BotonExtrasMenu.jpg", _
+                                    GrhPath & "BotonExtrasMenu.jpg", _
+                                    GrhPath & "BotonExtrasMenu.jpg", Me)
+                                    
+    Call cButtonLinksMenu.Initialize(imgLinksButton, GrhPath & "BotonLinksMenu.jpg", _
+                                    GrhPath & "BotonLinksMenu.jpg", _
+                                    GrhPath & "BotonLinksMenu.jpg", Me)
+                                    
+                         
+    Set PicCheckBoxEnabled = LoadPicture(GrhPath & "CheckEnabled.jpg")
+    Set picCheckBoxDisabled = LoadPicture(GrhPath & "CheckDisabled.jpg")
   
   Exit Sub
   
@@ -592,89 +990,137 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmOpciones.frm")
 End Sub
 
-
-Private Sub LoadUserConfig()
+Private Sub sldAmbientSound_Change()
 On Error GoTo ErrHandler
-  
 
-    ' Load music config
-    Slider1(0).Enabled = GameConfig.Sounds.bMusicEnabled
-    Slider1(0).value = GameConfig.Sounds.MusicVolume
+    GameConfig.Sounds.SoundsVolume = sldAmbientSound.value
+    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    txtAmbientSoundValue.text = GameConfig.Sounds.SoundsVolume
     
-    If GameConfig.Sounds.bMusicEnabled Then
-        imgChkMusica.Picture = picCheckBox
-    End If
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldAmbientSound_Change de frmOpciones.frm")
+End Sub
+
+Private Sub sldAmbientSound_Scroll()
+On Error GoTo ErrHandler
+
+    GameConfig.Sounds.SoundsVolume = sldAmbientSound.value
+    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    txtAmbientSoundValue.text = GameConfig.Sounds.SoundsVolume
     
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldAmbientSound_Scroll de frmOpciones.frm")
+End Sub
+
+
+Private Sub sldMusic_Change()
+On Error GoTo ErrHandler
+
+    GameConfig.Sounds.MusicVolume = sldMusic.value
+    Audio.MusicVolume = GameConfig.Sounds.MusicVolume
+    txtMusicValue.text = GameConfig.Sounds.MusicVolume
     
-    ' Load Sound config
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldMusic_Change de frmOpciones.frm")
+End Sub
+
+Private Sub sldMusic_Scroll()
+On Error GoTo ErrHandler
+
+    GameConfig.Sounds.MusicVolume = sldMusic.value
+    Audio.MusicVolume = GameConfig.Sounds.MusicVolume
+    txtMusicValue.text = GameConfig.Sounds.MusicVolume
     
-    Slider1(1).Enabled = GameConfig.Sounds.bSoundsEnabled
-    Slider1(1).value = GameConfig.Sounds.SoundsVolume
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldMusic_Scroll de frmOpciones.frm")
+End Sub
+
+Private Sub txtGuildNewsQty_Change()
+    On Error GoTo ErrHandler
+  
+    txtGuildNewsQty.text = Val(txtGuildNewsQty.text)
     
-    If GameConfig.Sounds.bSoundsEnabled Then
-        imgChkSonidos.Picture = picCheckBox
-    End If
-    
-    If GameConfig.Sounds.bSoundEffectsEnabled Then
-        imgChkEfectosSonido.Picture = picCheckBox
-    End If
-    
-    ' Load Sound Effects config
-    bSoundEffectsActivated = Audio.EffectActivated
-    
-    txtCantMensajes.text = CStr(DialogosClanes.CantidadDialogos)
-        
-    If DialogosClanes.Activo Then
-        imgChkGuildMessagePantalla.Picture = picCheckBox
-    Else
-        imgChkGuildMessageConsola.Picture = picCheckBox
-    End If
-    
-    If GameConfig.Guilds.bShowGuildNews Then
-        imgChkMostrarNews.Picture = picCheckBox
-    Else
-        imgChkNoMostrarNews.Picture = picCheckBox
-    End If
+    DialogosClanes.CantidadDialogos = txtGuildNewsQty.text
+    GameConfig.Guilds.MaxMessageQuantity = DialogosClanes.CantidadDialogos
     
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserConfig de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtGuildNewsQty_Change de frmOpciones.frm")
 End Sub
 
-Private Sub Slider1_Change(Index As Integer)
-On Error GoTo ErrHandler
-  
-    Select Case Index
-        Case 0
-            GameConfig.Sounds.MusicVolume = Slider1(0).value
-            Audio.MusicVolume = GameConfig.Sounds.MusicVolume
-        Case 1
-            GameConfig.Sounds.SoundsVolume = Slider1(1).value
-            Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+Private Sub CheckKeyAsciiNumber(ByRef KeyAscii As Integer)
+    If Not ((KeyAscii >= 48 And KeyAscii <= 57) Or KeyAscii = vbKeyBack Or _
+        KeyAscii = vbKeyDelete Or (KeyAscii >= 37 And KeyAscii <= 40)) Then
+        KeyAscii = 0
+    End If
+End Sub
 
-    End Select
-  
-  Exit Sub
+Private Sub txtAmbientSoundValue_Change()
+On Error GoTo ErrHandler
+
+    If Val(txtAmbientSoundValue.text) > 100 Then
+        txtAmbientSoundValue.text = 100
+    End If
+    
+    GameConfig.Sounds.SoundsVolume = Val(txtAmbientSoundValue.text)
+    Audio.MusicVolume = GameConfig.Sounds.SoundsVolume
+    sldAmbientSound.value = GameConfig.Sounds.SoundsVolume
+    txtAmbientSoundValue.text = GameConfig.Sounds.SoundsVolume
+    
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Slider1_Change de frmOpciones.frm")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtAmbientSoundValue_Change de frmOpciones.frm")
 End Sub
 
-Private Sub Slider1_Scroll(Index As Integer)
+Private Sub txtMusicValue_Change()
 On Error GoTo ErrHandler
-  
-    Select Case Index
-        Case 0
-            GameConfig.Sounds.MusicVolume = Slider1(0).value
-            Audio.MusicVolume = GameConfig.Sounds.MusicVolume
-        Case 1
-            GameConfig.Sounds.SoundsVolume = Slider1(1).value
-            Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
-    End Select
-  
-  Exit Sub
+    
+    If Val(txtMusicValue.text) > 100 Then
+        txtMusicValue.text = 100
+    End If
+
+    GameConfig.Sounds.MusicVolume = Val(txtMusicValue.text)
+    Audio.MusicVolume = GameConfig.Sounds.MusicVolume
+    sldMusic.value = GameConfig.Sounds.MusicVolume
+    txtMusicValue.text = GameConfig.Sounds.MusicVolume
+    
+    Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Slider1_Scroll de frmOpciones.frm")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtMusicValue_Change de frmOpciones.frm")
 End Sub
+
+Private Sub txtMasterSoundValue_Change()
+On Error GoTo ErrHandler
+
+    If Val(txtMasterSoundValue.text) > 100 Then
+        txtMasterSoundValue.text = 100
+    End If
+   
+    GameConfig.Sounds.MasterVolume = Val(txtMasterSoundValue.text)
+    sldMasterSound.value = GameConfig.Sounds.MasterVolume
+    txtMasterSoundValue.text = GameConfig.Sounds.MasterVolume
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtMasterSoundValue_Change de frmOpciones.frm")
+End Sub
+
+Private Sub txtAmbientSoundValue_KeyPress(KeyAscii As Integer)
+    Call CheckKeyAsciiNumber(KeyAscii)
+End Sub
+
+Private Sub txtMasterSoundValue_KeyPress(KeyAscii As Integer)
+    Call CheckKeyAsciiNumber(KeyAscii)
+End Sub
+
+Private Sub txtMusicValue_KeyPress(KeyAscii As Integer)
+    Call CheckKeyAsciiNumber(KeyAscii)
+End Sub
+
