@@ -3087,6 +3087,7 @@ Public Enum eChangeGuildInfo
     EnableBank
 End Enum
 
+Public Const MAX_LENGTH_NAME As Integer = 15
 '''' QPT
 
 Public Declare Function QueryPerformanceFrequency Lib "kernel32" (lpFrequency As Currency) As Long

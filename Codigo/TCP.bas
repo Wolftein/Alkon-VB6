@@ -367,7 +367,12 @@ On Error GoTo ErrHandler
 ValidCharacterData = False
 
 With UserList(UserIndex)
-    Name = Left$(Name, 30)
+    
+    If Len(Name) > MAX_LENGTH_NAME Then
+        Call WriteErrorMsg(UserIndex, "El nombre es demasiado largo, debe tener " & MAX_LENGTH_NAME & " caracteres o menos.")
+        Exit Function
+    End If
+
     If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Or Not BlacklistIsValidNickname(Name) Then
         Call WriteErrorMsg(UserIndex, "Nombre inválido.")
         Exit Function
