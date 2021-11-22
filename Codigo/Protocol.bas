@@ -152,6 +152,7 @@ Private Enum ServerPacketID
     RecordDetails
 
     ShowPartyForm
+    PartyInvitation
     UpdateStrenghtAndDexterity
     UpdateStrenght
     UpdateDexterity
@@ -295,7 +296,6 @@ Private Enum ClientPacketID
     UpTime                  '/UPTIME
     PartyLeave              '/SALIRPARTY
     PartyCreate             '/CREARPARTY
-    PartyJoin               '/PARTY
     Inquiry                 '/ENCUESTA ( with no params )
     GuildMessage            '/CMSG
     PartyMessage            '/PMSG
@@ -314,7 +314,8 @@ Private Enum ClientPacketID
     Denounce                '/DENUNCIAR
     PartyKick               '/ECHARPARTY
     PartySetLeader          '/PARTYLIDER
-    PartyAcceptMember       '/ACCEPTPARTY
+    PartyInviteMember       '/INVITAR
+    PartyAcceptInvitation
     Ping                    '/PING
     RequestPartyForm
     ItemUpgrade
@@ -720,9 +721,6 @@ On Error Resume Next
         Case ClientPacketID.PartyCreate             '/CREARPARTY
             Call HandlePartyCreate(UserIndex)
         
-        Case ClientPacketID.PartyJoin               '/PARTY
-            Call HandlePartyJoin(UserIndex)
-        
         Case ClientPacketID.Inquiry                 '/ENCUESTA ( with no params )
             Call HandleInquiry(UserIndex)
             
@@ -777,8 +775,11 @@ On Error Resume Next
         Case ClientPacketID.PartySetLeader          '/PARTYLIDER
             Call HandlePartySetLeader(UserIndex)
         
-        Case ClientPacketID.PartyAcceptMember       '/ACCEPTPARTY
-            Call HandlePartyAcceptMember(UserIndex)
+        Case ClientPacketID.PartyInviteMember       '
+            Call HandlePartyInviteMember(UserIndex)
+        
+        Case ClientPacketID.PartyAcceptInvitation
+            Call HandlePartyAcceptInvitation(UserIndex)
         
         Case ClientPacketID.Ping                    '/PING
             Call HandlePing(UserIndex)
@@ -5175,27 +5176,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyCreate de Protocol.bas")
 End Sub
 
-''
-' Handles the "PartyJoin" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandlePartyJoin(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-  
-    Call mdParty.SolicitarIngresoAParty(UserIndex)
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyJoin de Protocol.bas")
-End Sub
 
 ''
 ' Handles the "ShareNpc" message.
@@ -6132,69 +6112,6 @@ On Error GoTo ErrHandler
 ErrHandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartySetLeader de Protocol.bas")
-End Sub
-
-''
-' Handles the "PartyAcceptMember" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandlePartyAcceptMember(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/05/09
-'Last Modification by: Marco Vanotti (Marco)
-'- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
-'***************************************************
-
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-
-        Dim UserName As String
-        Dim tUser As Integer
-        Dim rank As Integer
-        Dim bUserVivo As Boolean
-        
-        UserName = Reader.ReadString8()
-
-        rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
-        
-        If UserList(UserIndex).flags.Muerto Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-        Else
-            bUserVivo = True
-        End If
-        
-        If mdParty.UserPuedeEjecutarComandos(UserIndex) And bUserVivo Then
-            tUser = NameIndex(UserName)
-            If tUser > 0 Then
-                'Validate administrative ranks - don't allow users to spoof online GMs
-                If (UserList(tUser).flags.Privilegios And rank) <= (.flags.Privilegios And rank) Then
-                    Call mdParty.AprobarIngresoAParty(UserIndex, tUser)
-                Else
-                    Call WriteConsoleMsg(UserIndex, "No puedes incorporar a tu party a personajes de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
-                End If
-            Else
-                If InStr(UserName, "+") Then
-                    UserName = Replace(UserName, "+", " ")
-                End If
-                
-                'Don't allow users to spoof online GMs
-                If (UserDarPrivilegioLevel(UserName) And rank) <= (.flags.Privilegios And rank) Then
-                    Call WriteConsoleMsg(UserIndex, LCase$(UserName) & " no ha solicitado ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                Else
-                    Call WriteConsoleMsg(UserIndex, "No puedes incorporar a tu party a personajes de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
-                End If
-            End If
-        End If
-        
-    End With
-
-    Exit Sub
-
-ErrHandler:
-
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyAcceptMember de Protocol.bas")
 End Sub
 
 ''
@@ -20264,4 +20181,125 @@ On Error GoTo ErrHandler
     Exit Sub
 ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestUpdateStatus del Módulo Protocol")
+End Sub
+
+Private Sub HandlePartyInviteMember(ByVal UserIndex As Integer)
+
+On Error GoTo ErrHandler
+    With UserList(UserIndex)
+
+        Dim UserName As String
+        Dim tUser As Integer
+        Dim rank As Integer
+        Dim razon As String
+        Dim PI As Integer
+    
+        PI = UserList(UserIndex).PartyIndex
+        
+        UserName = Reader.ReadString8()
+        tUser = NameIndex(UserName)
+
+        rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
+        
+        If UserName = "" And UserList(UserIndex).flags.TargetUser = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Debe seleccionar a alguien para invitar al grupo.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Exit Sub
+        End If
+        
+        If tUser = 0 And UserList(UserIndex).flags.TargetUser = 0 Then
+            Call WriteConsoleMsg(UserIndex, UserName & " no se encuentra conectado.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Exit Sub
+        End If
+        
+        If tUser = 0 And UserList(UserIndex).flags.TargetUser > 0 Then
+            tUser = UserList(UserIndex).flags.TargetUser
+        End If
+        
+        If (UserList(tUser).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
+            Call WriteConsoleMsg(UserIndex, "No puedes incorporar a tu grupo a personajes de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If UserList(UserIndex).flags.Muerto Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Exit Sub
+        End If
+        
+        If UserList(tUser).PartyIndex > 0 Then
+            Call WriteConsoleMsg(UserIndex, UserName & " ya posee grupo.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Exit Sub
+        End If
+        
+        If PI > 0 Then
+            If Not Parties(PI).EsPartyLeader(UserIndex) Then
+                Call WriteConsoleMsg(UserIndex, "¡No eres el líder de tu grupo!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                Exit Sub
+            End If
+            If Parties(PI).CantMiembros >= Constantes.MaxPartyMembers Then
+                Call WriteConsoleMsg(UserIndex, "El grupo ya ha llegado al limite de miembros!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                Exit Sub
+            End If
+        End If
+        
+        If tUser = UserIndex Then
+            Call WriteConsoleMsg(UserIndex, "No puedes invitarte a ti mismo a un grupo.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Exit Sub
+        End If
+           
+        'send invitation
+        Call WritePartyInvitation(tUser, UserIndex, UserList(UserIndex).Name)
+        Call WriteConsoleMsg(tUser, "El usuario " & UserList(UserIndex).Name & " te invitó a un grupo. Presiona el boton Grupos para aceptar esta invitación.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        
+    End With
+
+    Exit Sub
+
+ErrHandler:
+
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyInviteMember de Protocol.bas")
+End Sub
+
+Public Sub WritePartyInvitation(ByVal UserIndex As Integer, ByVal UserIndexRequest As Integer, ByVal UserNameRequest As String)
+    
+        Call Writer.WriteInt8(ServerPacketID.PartyInvitation)
+        
+        Call Writer.WriteString16(UserNameRequest)
+        Call Writer.WriteInt8(UserIndexRequest)
+       
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+End Sub
+
+
+Public Sub HandlePartyAcceptInvitation(ByVal UserIndex As Integer)
+
+    Dim UserName As String
+    Dim tUser As Integer
+    Dim Answer As Boolean
+    
+    UserName = Reader.ReadString16()
+    Answer = Reader.ReadBool()
+   
+    tUser = NameIndex(UserName)
+    
+    If tUser = 0 Then
+        Call WriteConsoleMsg(UserIndex, UserName & " no se encuentra conectado.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        Exit Sub
+    End If
+    
+    If Not Answer = True Then
+        Exit Sub
+    End If
+
+    If UserList(tUser).PartyIndex > 0 Then
+        'unirse
+        Call mdParty.JoinMemberToParty(tUser, UserIndex)
+    Else
+        'crear
+        Call CrearParty(tUser)
+        Call mdParty.JoinMemberToParty(tUser, UserIndex)
+    End If
+    
+    Exit Sub
+    
 End Sub

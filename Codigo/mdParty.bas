@@ -169,83 +169,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CrearParty de mdParty.bas")
 End Sub
 
-Public Sub SolicitarIngresoAParty(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: 05/22/2010 (Marco)
-' - 05/22/2010 : staff members aren't allowed to party anyone. (Marco)
-'18/09/2010: ZaMa - Ahora le avisa al funda de la party cuando alguien quiere ingresar a la misma.
-'18/09/2010: ZaMa - Contemple mas ecepciones (solo se le puede mandar party al lider)
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    'ESTO ES enviado por el PJ para solicitar el ingreso a la party
-    Dim TargetUserIndex As Integer
-    Dim PartyIndex As Integer
-
-    With UserList(UserIndex)
-    
-        'staff members aren't allowed to party anyone
-        If (.flags.Privilegios And PlayerType.User) = 0 Then
-            Call WriteConsoleMsg(UserIndex, "¡Los miembros del staff no pueden unirse a partys!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-            Exit Sub
-        End If
-        
-        If .PartyIndex > 0 Then
-            'si ya esta en una party
-            Call WriteConsoleMsg(UserIndex, "Ya perteneces a una party, escribe /SALIRPARTY para abandonarla", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-            .PartySolicitud = 0
-            Exit Sub
-        End If
-        
-        ' Muerto?
-        If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
-            .PartySolicitud = 0
-            Exit Sub
-        End If
-        
-        TargetUserIndex = .flags.TargetUser
-        ' Target valido?
-        If TargetUserIndex > 0 Then
-        
-            PartyIndex = UserList(TargetUserIndex).PartyIndex
-            ' Tiene party?
-            If PartyIndex > 0 Then
-            
-                ' Es el lider?
-                If Parties(PartyIndex).EsPartyLeader(TargetUserIndex) Then
-                    .PartySolicitud = PartyIndex
-                    Call WriteConsoleMsg(UserIndex, "El lider decidirá si te acepta en la party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                    Call WriteConsoleMsg(TargetUserIndex, .Name & " solicita ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                
-                ' No es lider
-                Else
-                    Call WriteConsoleMsg(UserIndex, UserList(TargetUserIndex).Name & " no es lider de la party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                End If
-            
-            ' No tiene party
-            Else
-                Call WriteConsoleMsg(UserIndex, UserList(TargetUserIndex).Name & " no pertenece a ninguna party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                .PartySolicitud = 0
-                Exit Sub
-            End If
-        
-        ' Target inválido
-        Else
-            Call WriteConsoleMsg(UserIndex, "Para ingresar a una party debes hacer click sobre el fundador y luego escribir /PARTY", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-            .PartySolicitud = 0
-        End If
-        
-    End With
-
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SolicitarIngresoAParty de mdParty.bas")
-End Sub
 
 Public Sub SalirDeParty(ByVal UserIndex As Integer)
 '***************************************************
@@ -341,78 +264,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserPuedeEjecutarComandos de mdParty.bas")
 End Function
-
-Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: 11/03/2010
-'11/03/2010: ZaMa - Le avisa al lider si intenta aceptar a alguien que sea mimebro de su propia party.
-'***************************************************
-On Error GoTo ErrHandler
-  
-
-    'el UI es el leader
-    Dim PI As Integer
-    Dim razon As String
-    
-    PI = UserList(leader).PartyIndex
-    
-    With UserList(NewMember)
-        If .PartySolicitud = PI Then
-            If Not .flags.Muerto = 1 Then
-                If .PartyIndex = 0 Then
-                    If Parties(PI).PuedeEntrar(NewMember, razon) Then
-                        If Parties(PI).NuevoMiembro(NewMember) Then
-                            Call Parties(PI).MandarMensajeAConsola(UserList(leader).Name & _
-                                " ha aceptado a " & .Name & " en la party.", "Servidor")
-                            .PartyIndex = PI
-                            .PartySolicitud = 0
-                        Else
-                            'no pudo entrar
-                            'ACA UNO PUEDE CODIFICAR OTRO TIPO DE ERRORES...
-                            Call SendData(SendTarget.ToAdmins, leader, _
-                                PrepareMessageConsoleMsg(" Servidor> CATÁSTROFE EN PARTIES, NUEVOMIEMBRO DIO FALSE! :S ", _
-                                FontTypeNames.FONTTYPE_PARTY))
-                            End If
-                        Else
-                        'no debe entrar
-                        Call WriteConsoleMsg(leader, razon, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                    End If
-                Else
-                    If .PartyIndex = PI Then
-                        Call WriteConsoleMsg(leader, LCase$(.Name) & _
-                            " ya es miembro de la party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                    Else
-                        Call WriteConsoleMsg(leader, .Name & " ya es miembro de otra party.", _
-                            FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                    End If
-                    
-                    Exit Sub
-                End If
-            Else
-                Call WriteConsoleMsg(leader, "¡Está muerto, no puedes aceptar miembros en ese estado!", _
-                    FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                Exit Sub
-            End If
-        Else
-            If .PartyIndex = PI Then
-                Call WriteConsoleMsg(leader, LCase$(.Name) & _
-                    " ya es miembro de la party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-            Else
-                Call WriteConsoleMsg(leader, LCase$(.Name) & _
-                    " no ha solicitado ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-            End If
-            
-            Exit Sub
-        End If
-    End With
-    
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AprobarIngresoAParty de mdParty.bas")
-End Sub
 
 Public Sub BroadCastParty(ByVal UserIndex As Integer, ByRef texto As String)
 '***************************************************
@@ -616,4 +467,48 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActualizarSumaNivelesElevados de mdParty.bas")
 End Sub
 
+Public Sub JoinMemberToParty(ByVal leader As Integer, ByVal NewMember As Integer)
 
+On Error GoTo ErrHandler
+  
+    Dim PI As Integer
+    Dim razon As String
+    
+    PI = UserList(leader).PartyIndex
+    
+    With UserList(NewMember)
+        
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(leader, "¡Está muerto, no puedes aceptar miembros en ese estado!", _
+                    FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Exit Sub
+        End If
+        
+        If .PartyIndex = 0 Then
+            If Not Parties(PI).PuedeEntrar(NewMember, razon) Then
+                Call WriteConsoleMsg(leader, razon, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                Call WriteConsoleMsg(NewMember, razon, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                Exit Sub
+            End If
+        End If
+   
+        If Parties(PI).NuevoMiembro(NewMember) Then
+            Call Parties(PI).MandarMensajeAConsola(UserList(leader).Name & _
+                " ha agregado a " & .Name & " al grupo.", "Servidor")
+            .PartyIndex = PI
+        Else
+            'no pudo entrar
+            'ACA UNO PUEDE CODIFICAR OTRO TIPO DE ERRORES...
+            Call SendData(SendTarget.ToAdmins, leader, _
+                PrepareMessageConsoleMsg(" Servidor> CATÁSTROFE EN PARTIES, NUEVOMIEMBRO DIO FALSE! :S ", _
+                FontTypeNames.FONTTYPE_PARTY))
+        End If
+
+    End With
+    
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub JoinMemberToParty de mdParty.bas")
+End Sub
