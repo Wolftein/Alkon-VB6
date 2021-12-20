@@ -1042,7 +1042,7 @@ Public Type tQuestFrags
     MaxLevel As Integer
 End Type
 
-Private Type tQuestStage
+Public Type tQuestStage
 
     StarterNpc As tQuestNpc
     EndNpc As tQuestNpc
@@ -1058,11 +1058,11 @@ Private Type tQuestStage
 
 End Type
 
-Private Type tCorrelativeQuest
+Public Type tCorrelativeQuest
     IdQuest As Integer
 End Type
 
-Private Type tQuest
+Public Type tQuest
     Id As Integer
     Title As String
     Desc As String
@@ -1089,12 +1089,7 @@ Private Type tQuest
     Correlatives() As tCorrelativeQuest
 End Type
 
-Public Type tGuildQuests
-    QuestIndex As Integer
-End Type
-
-Public QuestList() As tQuest
-Public QuestGuildList() As tGuildQuests
+Public GuildQuestList() As tQuest
 
 Public Enum eQuestUserAlign
     Ciuda = 1

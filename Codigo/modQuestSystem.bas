@@ -18,8 +18,8 @@ On Error GoTo ErrHandler
                 QuestOldState = .CurrentQuest
                 
                 'look for quest
-                For J = 1 To UBound(QuestList)
-                    If QuestList(J).Id = .CurrentQuest.IdQuest Then
+                For J = 1 To UBound(GuildQuestList)
+                    If GuildQuestList(J).Id = .CurrentQuest.IdQuest Then
                     
                         'set stage initial state for update NPC and OBJ arrays
                         Call modQuestSystem.ChangeGuildQuestStage(I, J, .CurrentQuest.CurrentStage, False)
@@ -61,7 +61,12 @@ ErrHandler:
      Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReloadCurrentQuests de modQuestSystem.bas")
 End Sub
 
-Public Sub LoadQuests()
+
+Public Sub LoadGuildQuests()
+    Call modQuestSystem.LoadQuests("GuildQuests.dat", GuildQuestList)
+End Sub
+
+Public Sub LoadQuests(ByVal FileName As String, ByRef QuestArray() As tQuest)
 '***************************************************
 On Error GoTo ErrorHandler
 
@@ -73,23 +78,23 @@ On Error GoTo ErrorHandler
     Dim ObjDef As String
     Dim StageHeader As String
     Dim Aux() As String
-    Dim GuildQuestQty As Integer
     Dim ReadValue As String
 
     'Cargamos el clsIniReader en memoria
     Set Reader = New clsIniManager
 
-    Call Reader.Initialize(DatPath & "QUESTS.DAT")
+    Call Reader.Initialize(DatPath & FileName)
 
     QuestsQty = Val(Reader.GetValue("INIT", "QuestsQty"))
-    GuildQuestQty = Val(Reader.GetValue("INIT", "GuildQuestsQty"))
-
-    ReDim QuestList(1 To QuestsQty)
-    ReDim QuestGuildList(1 To GuildQuestQty)
+    
+    If QuestsQty = 0 Then
+        Exit Sub
+    End If
+    ReDim QuestArray(1 To QuestsQty)
 
     GuildQuestI = 1
     For I = 1 To QuestsQty
-        With QuestList(I)
+        With QuestArray(I)
             QuestHeader = "QUEST" & I
             
             .Id = I
@@ -112,7 +117,7 @@ On Error GoTo ErrorHandler
                 .Alignment = CInt(ReadValue)
             End If
             
-            .Rewards = ReadReward(Reader, QuestHeader)
+            .Rewards = modQuestSystem.ReadReward(Reader, QuestHeader)
 
             .StageQuantity = CInt(Reader.GetValue(QuestHeader, "StageQuantity"))
 
@@ -131,11 +136,6 @@ On Error GoTo ErrorHandler
                 For J = 1 To .CorrelativesQuantity
                     .Correlatives(J).IdQuest = CInt(Reader.GetValue(QuestHeader, "CorrelativeQuest" & J))
                 Next J
-            End If
-
-            If .CanGuild Then
-                QuestGuildList(GuildQuestI).QuestIndex = I
-                GuildQuestI = GuildQuestI + 1
             End If
 
             If .StageQuantity > 0 Then
@@ -256,7 +256,7 @@ Public Function QuestGetObjForNpc(ByVal UserIndex As Integer, ByVal NpcIndex As 
     End With
     
     
-    With QuestList(QuestId).Stages(Stage)
+    With GuildQuestList(QuestId).Stages(Stage)
         For I = 1 To .ObjsCollectQuantity
             If .ObjsCollect(I).NpcIndex = NpcIndex Then
                 For J = 1 To GuildList(GuildIndex).CurrentQuest.CurrentObjsCollectQuantity
@@ -357,14 +357,14 @@ On Error GoTo ErrHandler
                 Next I
             Case eQuestRequirement.UserKill
                 
-                If QuestList(QuestId).Stages(CurrentStage).Frags.MinLevel <> 0 Then
-                    If UserList(RequirementIndex).Stats.ELV < QuestList(QuestId).Stages(CurrentStage).Frags.MinLevel Then
+                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.MinLevel <> 0 Then
+                    If UserList(RequirementIndex).Stats.ELV < GuildQuestList(QuestId).Stages(CurrentStage).Frags.MinLevel Then
                         Exit Sub
                     End If
                 End If
                 
-                If QuestList(QuestId).Stages(CurrentStage).Frags.MaxLevel <> 0 Then
-                    If UserList(RequirementIndex).Stats.ELV > QuestList(QuestId).Stages(CurrentStage).Frags.MaxLevel Then
+                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.MaxLevel <> 0 Then
+                    If UserList(RequirementIndex).Stats.ELV > GuildQuestList(QuestId).Stages(CurrentStage).Frags.MaxLevel Then
                         Exit Sub
                     End If
                 End If
@@ -445,7 +445,7 @@ Public Function QuestGetNpcForObjCollect(ByVal QuestId As Integer, ByVal Stage A
     
     Dim I As Integer
     
-    With QuestList(QuestId).Stages(Stage)
+    With GuildQuestList(QuestId).Stages(Stage)
         For I = 1 To .ObjsCollectQuantity
             If .ObjsCollect(I).ObjIndex = ObjIndex Then
                 QuestGetNpcForObjCollect = .ObjsCollect(I).NpcIndex
@@ -470,9 +470,9 @@ Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolea
     With GuildList(GuildIndex).CurrentQuest
 
         For I = 1 To .CurrentNpcKillsQuantity
-            For J = 1 To QuestList(.IdQuest).Stages(.CurrentStage).NpcsKillsQuantity
-                If .CurrentNpcKills(I).NpcIndex = QuestList(.IdQuest).Stages(.CurrentStage).NpcKill(J).NpcIndex Then
-                    If .CurrentNpcKills(I).Quantity < QuestList(.IdQuest).Stages(.CurrentStage).NpcKill(J).Quantity Then
+            For J = 1 To GuildQuestList(.IdQuest).Stages(.CurrentStage).NpcsKillsQuantity
+                If .CurrentNpcKills(I).NpcIndex = GuildQuestList(.IdQuest).Stages(.CurrentStage).NpcKill(J).NpcIndex Then
+                    If .CurrentNpcKills(I).Quantity < GuildQuestList(.IdQuest).Stages(.CurrentStage).NpcKill(J).Quantity Then
                         IsGuildQuestStageFinished = False
                         Exit Function
                     End If
@@ -481,9 +481,9 @@ Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolea
         Next I
 
         For I = 1 To .CurrentObjsCollectQuantity
-            For J = 1 To QuestList(.IdQuest).Stages(.CurrentStage).ObjsCollectQuantity
-                If .CurrentObjsCollect(I).ObjIndex = QuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjIndex Then
-                    If .CurrentObjsCollect(I).ObjQty < QuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjQty Then
+            For J = 1 To GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollectQuantity
+                If .CurrentObjsCollect(I).ObjIndex = GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjIndex Then
+                    If .CurrentObjsCollect(I).ObjQty < GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjQty Then
                         IsGuildQuestStageFinished = False
                         Exit Function
                     End If
@@ -491,27 +491,27 @@ Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolea
             Next J
         Next I
 
-        If .CurrentFrags.Army < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Army Then
+        If .CurrentFrags.Army < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Army Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
 
-        If .CurrentFrags.Ciuda < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Ciuda Then
+        If .CurrentFrags.Ciuda < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Ciuda Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
 
-        If .CurrentFrags.Criminal < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Criminal Then
+        If .CurrentFrags.criminal < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.criminal Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
 
-        If .CurrentFrags.Legion < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Legion Then
+        If .CurrentFrags.Legion < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Legion Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
 
-        If .CurrentFrags.Neutral < QuestList(.IdQuest).Stages(.CurrentStage).Frags.Neutral Then
+        If .CurrentFrags.Neutral < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Neutral Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
@@ -519,7 +519,7 @@ Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolea
         .StageIsCompleted = True
 
         'Guild must talk to a NPC
-        If QuestList(.IdQuest).Stages(.CurrentStage).EndNpc.NpcIndex <> 0 Then
+        If GuildQuestList(.IdQuest).Stages(.CurrentStage).EndNpc.NpcIndex <> 0 Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
@@ -570,7 +570,7 @@ ErrHandler:
 End Function
 
 Public Function GetQuestNpcEndIndex(ByVal GuildIndex As Integer) As Integer
-    GetQuestNpcEndIndex = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.NpcIndex
+    GetQuestNpcEndIndex = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.NpcIndex
 End Function
 
 Public Sub NotifyGuildQuestIsFinished(ByVal GuildIndex As Integer)
@@ -579,10 +579,10 @@ On Error GoTo ErrHandler
     Dim Message As String
     Dim I As Integer
     With GuildList(GuildIndex).CurrentQuest
-        If .CurrentStage = QuestList(.IdQuest).StageQuantity Then
-            Message = "Tu clan ha finalizado la misión '" & QuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
+        If .CurrentStage = GuildQuestList(.IdQuest).StageQuantity Then
+            Message = "Tu clan ha finalizado la misión '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
         Else
-            Message = "Tu clan ha finalizado una etapa de la misión '" & QuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
+            Message = "Tu clan ha finalizado una etapa de la misión '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
         End If
 
         If GuildLastMemberOnline(GuildIndex) > 0 Then
@@ -619,7 +619,7 @@ End Sub
 
 Public Function IsLastStage(ByVal GuildIndex As Integer) As Boolean
 
-    IsLastStage = GuildList(GuildIndex).CurrentQuest.CurrentStage = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).StageQuantity
+    IsLastStage = GuildList(GuildIndex).CurrentQuest.CurrentStage = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).StageQuantity
 
 End Function
 
@@ -687,9 +687,9 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
             .QuestCompleted(.QuestCompletedCount).IdQuest = .CurrentQuest.IdQuest
             .QuestCompleted(.QuestCompletedCount).MembersContributed = .MemberCount
             If .CurrentQuest.IsFirstTime Then
-                .QuestCompleted(.QuestCompletedCount).ContributionGained = QuestList(.CurrentQuest.IdQuest).ContributionEarnedFirstTime
+                .QuestCompleted(.QuestCompletedCount).ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarnedFirstTime
             Else
-                 .QuestCompleted(.QuestCompletedCount).ContributionGained = QuestList(.CurrentQuest.IdQuest).ContributionEarned
+                 .QuestCompleted(.QuestCompletedCount).ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarned
             End If
 
             .CurrentQuest.IdQuest = 0
@@ -700,7 +700,7 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
     Else
         QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
 
-        If QuestList(QuestId).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage + 1).StarterNpc.NpcIndex = 0 Then
+        If GuildQuestList(QuestId).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage + 1).StarterNpc.NpcIndex = 0 Then
             Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, GuildList(GuildIndex).CurrentQuest.CurrentStage + 1)
             Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
         Else
@@ -724,22 +724,22 @@ Public Function GiveGuildQuestReward(ByVal GuildIndex As Integer, ByVal UserInde
 
         If Not .StageIsCompleted Then Exit Function
 
-        If Not GiveQuestReward(UserIndex, QuestList(.IdQuest).Stages(.CurrentStage).Rewards) Then
+        If Not GiveQuestReward(UserIndex, GuildQuestList(.IdQuest).Stages(.CurrentStage).Rewards) Then
             GiveGuildQuestReward = False
             Exit Function
         End If
 
         If IsLastStage(GuildIndex) Then
 
-            If Not GiveQuestReward(UserIndex, QuestList(.IdQuest).Rewards) Then
+            If Not GiveQuestReward(UserIndex, GuildQuestList(.IdQuest).Rewards) Then
                 GiveGuildQuestReward = False
                 Exit Function
             End If
 
             If GuildList(GuildIndex).CurrentQuest.IsFirstTime Then
-                GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + QuestList(.IdQuest).ContributionEarnedFirstTime
+                GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + GuildQuestList(.IdQuest).ContributionEarnedFirstTime
             Else
-                GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + QuestList(.IdQuest).ContributionEarned
+                GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + GuildQuestList(.IdQuest).ContributionEarned
             End If
         End If
 
@@ -819,23 +819,23 @@ Public Sub ChangeGuildQuestStage(ByVal GuildIndex As Integer, ByVal QuestId As I
 
         .CurrentFrags.Army = 0
         .CurrentFrags.Ciuda = 0
-        .CurrentFrags.Criminal = 0
+        .CurrentFrags.criminal = 0
         .CurrentFrags.Legion = 0
         .CurrentFrags.Neutral = 0
 
-        ReDim .CurrentNpcKills(1 To QuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity)
-        ReDim .CurrentObjsCollect(1 To QuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity)
+        ReDim .CurrentNpcKills(1 To GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity)
+        ReDim .CurrentObjsCollect(1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity)
 
-        .CurrentNpcKillsQuantity = QuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
-        .CurrentObjsCollectQuantity = QuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
+        .CurrentNpcKillsQuantity = GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
+        .CurrentObjsCollectQuantity = GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
 
-        For I = 1 To QuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
-            .CurrentNpcKills(I).NpcIndex = QuestList(QuestId).Stages(StageNumber).NpcKill(I).NpcIndex
+        For I = 1 To GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
+            .CurrentNpcKills(I).NpcIndex = GuildQuestList(QuestId).Stages(StageNumber).NpcKill(I).NpcIndex
             .CurrentNpcKills(I).Quantity = 0
         Next I
 
-        For I = 1 To QuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
-            .CurrentObjsCollect(I).ObjIndex = QuestList(QuestId).Stages(StageNumber).ObjsCollect(I).ObjIndex
+        For I = 1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
+            .CurrentObjsCollect(I).ObjIndex = GuildQuestList(QuestId).Stages(StageNumber).ObjsCollect(I).ObjIndex
             .CurrentObjsCollect(I).ObjQty = 0
         Next I
 
@@ -898,12 +898,12 @@ Public Function GuildCanStartQuest(ByVal QuestId As Integer, ByVal GuildIndex As
 
     With GuildList(GuildIndex)
         
-        If Not QuestList(QuestId).Active Then
+        If Not GuildQuestList(QuestId).Active Then
             GuildCanStartQuest = False
             Exit Function
         End If
         
-        If QuestList(QuestId).RepetitionQuantity <> 0 Then
+        If GuildQuestList(QuestId).RepetitionQuantity <> 0 Then
             QuestTimesCompleted = 0
 
             For I = 1 To .QuestCompletedCount
@@ -912,20 +912,20 @@ Public Function GuildCanStartQuest(ByVal QuestId As Integer, ByVal GuildIndex As
                 End If
             Next I
 
-            If QuestTimesCompleted > QuestList(QuestId).RepetitionQuantity Then
+            If QuestTimesCompleted > GuildQuestList(QuestId).RepetitionQuantity Then
                  GuildCanStartQuest = False
                  Exit Function
             End If
         End If
 
-        If .MemberCount < QuestList(QuestId).MinMembers Then
+        If .MemberCount < GuildQuestList(QuestId).MinMembers Then
             GuildCanStartQuest = False
             Exit Function
         End If
 
-        If QuestList(QuestId).CorrelativesQuantity > 0 Then
-            For I = 1 To QuestList(QuestId).CorrelativesQuantity
-                If GetQuestGuildCompletedIndexOf(GuildIndex, QuestList(QuestId).Correlatives(I).IdQuest) = 0 Then
+        If GuildQuestList(QuestId).CorrelativesQuantity > 0 Then
+            For I = 1 To GuildQuestList(QuestId).CorrelativesQuantity
+                If GetQuestGuildCompletedIndexOf(GuildIndex, GuildQuestList(QuestId).Correlatives(I).IdQuest) = 0 Then
                     GuildCanStartQuest = False
                     Exit Function
                 End If
@@ -935,7 +935,7 @@ Public Function GuildCanStartQuest(ByVal QuestId As Integer, ByVal GuildIndex As
         If .QuestCompletedCount > 0 Then
             For I = 1 To .QuestCompletedCount
                 If .QuestCompleted(I).IdQuest = QuestId Then
-                    AuxDate = DateAdd("n", QuestList(QuestId).Cooldown, GuildList(GuildIndex).QuestCompleted(I).CompletedDate)
+                    AuxDate = DateAdd("n", GuildQuestList(QuestId).Cooldown, GuildList(GuildIndex).QuestCompleted(I).CompletedDate)
                     If DateDiff("n", Now, AuxDate) > 0 Then
                         GuildCanStartQuest = False
                         Exit Function
@@ -974,7 +974,7 @@ Public Function IsQuestOverdue(ByVal GuildIndex As Integer) As Boolean
     
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
     
-    AuxDate = DateAdd("n", QuestList(QuestId).Time, GuildList(GuildIndex).CurrentQuest.StartedDate)
+    AuxDate = DateAdd("n", GuildQuestList(QuestId).Time, GuildList(GuildIndex).CurrentQuest.StartedDate)
     If DateDiff("n", Now, AuxDate) <= 0 Then
         IsQuestOverdue = True
         Exit Function
@@ -1100,18 +1100,18 @@ On Error GoTo ErrHandler
     With GuildList(GuildIndex).CurrentQuest
         
         If .CurrentStage = 0 Then
-            GetGuildQuestTalkNpc = QuestList(QuestId).Stages(1).StarterNpc.NpcIndex
+            GetGuildQuestTalkNpc = GuildQuestList(QuestId).Stages(1).StarterNpc.NpcIndex
             Exit Function
         End If
         
         If .StageIsCompleted Then
-            If QuestList(QuestId).Stages(.CurrentStage).EndNpc.NpcIndex = 0 Then
+            If GuildQuestList(QuestId).Stages(.CurrentStage).EndNpc.NpcIndex = 0 Then
                 If Not IsLastStage(GuildIndex) Then
-                    GetGuildQuestTalkNpc = QuestList(QuestId).Stages(.CurrentStage + 1).StarterNpc.NpcIndex
+                    GetGuildQuestTalkNpc = GuildQuestList(QuestId).Stages(.CurrentStage + 1).StarterNpc.NpcIndex
                     Exit Function
                 End If
             Else
-                GetGuildQuestTalkNpc = QuestList(QuestId).Stages(.CurrentStage).EndNpc.NpcIndex
+                GetGuildQuestTalkNpc = GuildQuestList(QuestId).Stages(.CurrentStage).EndNpc.NpcIndex
                 Exit Function
             End If
         End If
@@ -1128,10 +1128,10 @@ Public Function QuestLastIndex() As Integer
 
 On Error GoTo ErrHandler
 
-    If ((Not QuestList) = -1) Then
+    If ((Not GuildQuestList) = -1) Then
         QuestLastIndex = 0
     Else
-        QuestLastIndex = UBound(QuestList)
+        QuestLastIndex = UBound(GuildQuestList)
     End If
 
   Exit Function

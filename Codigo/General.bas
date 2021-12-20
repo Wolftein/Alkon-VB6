@@ -334,7 +334,7 @@ On Error Resume Next
     
     ' Quests
     frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
-    Call modQuestSystem.LoadQuests
+    Call LoadGuildQuests
 
     ' Recetas de Crafteo
     frmCargando.Label1(2).Caption = "Cargando Recetas de Crafteo"

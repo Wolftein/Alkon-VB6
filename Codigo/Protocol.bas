@@ -20040,7 +20040,7 @@ On Error GoTo ErrHandler
     Dim QuestQty As Integer
     QuestQty = 0
     For I = 1 To QuestLastIndex()
-         If GuildCanStartQuest(QuestGuildList(I).QuestIndex, UserList(UserIndex).Guild.GuildIndex) Then
+         If GuildCanStartQuest(GuildQuestList(I).ID, UserList(UserIndex).Guild.GuildIndex) Then
             QuestQty = QuestQty + 1
          End If
     Next I
@@ -20050,12 +20050,12 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(ServerPacketID.GuildQuestsList)
     Call Writer.WriteInt(QuestQty)
     
-    For I = 1 To UBound(QuestGuildList)
-        If GuildCanStartQuest(QuestGuildList(I).QuestIndex, UserList(UserIndex).Guild.GuildIndex) Then
-             With QuestList(QuestGuildList(I).QuestIndex)
-                Call Writer.WriteInt(QuestGuildList(I).QuestIndex)
+    For I = 1 To UBound(GuildQuestList)
+        If GuildCanStartQuest(GuildQuestList(I).ID, UserList(UserIndex).Guild.GuildIndex) Then
+             With GuildQuestList(GuildQuestList(I).ID)
+                Call Writer.WriteInt(GuildQuestList(I).ID)
                 Call Writer.WriteString16(.Title)
-                Call Writer.WriteString16(.Desc)
+                Call Writer.WriteString16(.desc)
             End With
         End If
     Next I
@@ -20084,7 +20084,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt(QuestId)
     
     If QuestId <> 0 Then
-        With QuestList(QuestId)
+        With GuildQuestList(QuestId)
             Call Writer.WriteString16(.Title)
             Call Writer.WriteString16(.desc)
             Call Writer.WriteInt(CurrentStage)

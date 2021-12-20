@@ -92,8 +92,8 @@ On Error Resume Next
                     If CheckIfCanStartNextStage(GuildIndex) Then
                         NewStageNumber = GuildList(GuildIndex).CurrentQuest.CurrentStage + 1
 
-                        If QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(NewStageNumber).StarterNpc.NpcIndex = Npclist(tempIndex).Numero Then
-                            Call WriteChatOverHead(UserIndex, QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).StarterNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
+                        If GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(NewStageNumber).StarterNpc.NpcIndex = Npclist(tempIndex).Numero Then
+                            Call WriteChatOverHead(UserIndex, GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).StarterNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
                             Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, NewStageNumber)
                             Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
                             Exit Sub
@@ -103,7 +103,7 @@ On Error Resume Next
                     'check if stage reward giving is pending
                     If CheckIfRewardIsPending(GuildIndex) Then
                         If GetQuestNpcEndIndex(GuildIndex) = Npclist(tempIndex).Numero Then
-                            Call WriteChatOverHead(UserIndex, QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
+                            Call WriteChatOverHead(UserIndex, GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
                             Call FinishGuildQuestStage(GuildIndex, UserIndex)
                             Exit Sub
                         End If
@@ -127,8 +127,8 @@ On Error Resume Next
                     GuildIndex = UserList(UserIndex).Guild.GuildIndex
                     If GuildList(GuildIndex).CurrentQuest.IdQuest > 0 Then
                         If GuildList(GuildIndex).CurrentQuest.CurrentStage = 0 Then
-                            If Npclist(tempIndex).Numero = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(1).StarterNpc.NpcIndex Then
-                                Call WriteChatOverHead(UserIndex, QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(1).StarterNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
+                            If Npclist(tempIndex).Numero = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(1).StarterNpc.NpcIndex Then
+                                Call WriteChatOverHead(UserIndex, GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(1).StarterNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
                                 Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
                                 Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, 1)
                                 Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
@@ -207,7 +207,7 @@ On Error Resume Next
                         'check if guild has finished a quest
                         If CheckIfRewardIsPending(GuildIndex) Then
                             If GetQuestNpcEndIndex(GuildIndex) = 0 Then
-                                Call WriteChatOverHead(UserIndex, QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.Desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
+                                Call WriteChatOverHead(UserIndex, GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
                                 Call FinishGuildQuestStage(GuildIndex, UserIndex)
                                 Exit Sub
                             End If

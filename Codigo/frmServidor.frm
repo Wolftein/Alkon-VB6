@@ -411,7 +411,7 @@ Private Sub cmdGuildMenu_Click()
 End Sub
 
 Private Sub cmdQuests_Click()
-    Call LoadQuests
+    Call LoadGuildQuests
     Call ReloadCurrentQuests
 End Sub
 

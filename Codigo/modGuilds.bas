@@ -1321,7 +1321,7 @@ Private Sub SlitQuestRequired(ByRef SplitedQuest() As GuildQuestReq, ByVal UnSpl
     Dim QuestQty As Integer, TempID As Integer
     Dim SplitRequestString() As String
     
-    QuestQty = UBound(QuestList)
+    QuestQty = UBound(GuildQuestList)
     
     If UnSplitString <> vbNullString And UnSplitString <> "0" Then
         
@@ -1335,8 +1335,8 @@ Private Sub SlitQuestRequired(ByRef SplitedQuest() As GuildQuestReq, ByVal UnSpl
             SplitedQuest(J).ID = TempID
             
             For I = 1 To QuestQty
-                If QuestList(I).ID = TempID Then
-                    SplitedQuest(J).Title = QuestList(I).Title
+                If GuildQuestList(I).ID = TempID Then
+                    SplitedQuest(J).Title = GuildQuestList(I).Title
                     
                 End If
             Next I

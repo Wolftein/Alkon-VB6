@@ -1006,9 +1006,9 @@ Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
     GuildId = GuildList(GuildIndex).IdGuild
 
     If GuildList(GuildIndex).CurrentQuest.IsFirstTime Then
-        Contribution = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).ContributionEarnedFirstTime
+        Contribution = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).ContributionEarnedFirstTime
     Else
-        Contribution = QuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).ContributionEarned
+        Contribution = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).ContributionEarned
     End If
 
     Cmd.CommandType = adCmdStoredProc
