@@ -1026,7 +1026,6 @@ Public clsForos As clsForum
 ' Dats
 Public clsObjs As clsIniManager
 Public clsNpcs As clsIniManager
-Public clsQuests As clsIniManager
 
 Public Traveling As Boolean
 

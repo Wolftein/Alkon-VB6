@@ -1704,18 +1704,7 @@ On Error GoTo ErrHandler
     If FileExist(sPath, vbArchive) Then
         clsNpcs.Initialize sPath
     End If
-    
-    ' Quests.dat
-    Set clsQuests = New clsIniManager
-    sPath = App.path & DAT_PATH & "QUESTS.DAT"
-    
-    If FileExist(sPath, vbArchive) Then
-        clsQuests.Initialize sPath
-    End If
-    
-    ' Quest System
-    'Call modQuests.LoadQuestNPCData
-  
+      
   Exit Sub
   
 ErrHandler:
