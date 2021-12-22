@@ -379,19 +379,15 @@ On Error GoTo ErrHandler
                 ElseIf UserList(RequirementIndex).Faccion.FuerzasCaos = 1 Then
                     UserAlign = eQuestUserAlign.Legion
                     .CurrentFrags.Legion = .CurrentFrags.Legion + Quantity
-                ElseIf criminal(RequirementIndex) Then
+                ElseIf Criminal(RequirementIndex) Then
                     UserAlign = eQuestUserAlign.Crimi
-                    .CurrentFrags.criminal = .CurrentFrags.criminal + Quantity
+                    .CurrentFrags.Criminal = .CurrentFrags.Criminal + Quantity
                 Else
                      UserAlign = eQuestUserAlign.Ciuda
                     .CurrentFrags.Ciuda = .CurrentFrags.Ciuda + Quantity
                 End If
 
             Case eQuestRequirement.ObjCollect
-                If ObjData(RequirementIndex).ObjType <> otQuest Then
-                    Exit Sub
-                End If
-                
                 For I = 1 To .CurrentObjsCollectQuantity
                     If .CurrentObjsCollect(I).ObjIndex = RequirementIndex Then
                         If QuestGetNpcForObjCollect(.IdQuest, .CurrentStage, RequirementIndex) = TargetIndex Then
