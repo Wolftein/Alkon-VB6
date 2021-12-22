@@ -351,6 +351,10 @@ On Error GoTo ErrHandler
                         ReduceMagicDamage = ReduceMagicDamage + RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                     End If
                     
+                    If .flags.Navegando = 1 And .Invent.BarcoObjIndex > 0 Then
+                        ReduceMagicDamage = ReduceMagicDamage + RandomNumber(ObjData(.Invent.BarcoObjIndex).DefensaMagicaMin, ObjData(.Invent.BarcoObjIndex).DefensaMagicaMax)
+                    End If
+                    
                     ReduceMagicDamage = Fix(ReduceMagicDamage * (1 - (Hechizos(SpellIndex).IgnoreMagicDefensePerc / 100)))
                     
                     If ReduceMagicDamage > Damage Then ReduceMagicDamage = Damage 'maximum magic reduction equal to damage

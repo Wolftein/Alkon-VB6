@@ -187,6 +187,9 @@ On Error GoTo ErrHandler
                                     Damage = Damage - RandomNumber(ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                                 End If
                                 
+                                If UserList(UI).flags.Navegando = 1 And UserList(UI).Invent.BarcoObjIndex > 0 Then
+                                    Damage = Damage - RandomNumber(ObjData(UserList(UI).Invent.BarcoObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.BarcoObjIndex).DefensaMagicaMax)
+                                End If
                                 Damage = Max(1, Damage)
                             
                                 UserList(UI).Stats.MinHp = UserList(UI).Stats.MinHp - Damage
@@ -314,6 +317,10 @@ On Error GoTo ErrHandler
                             Damage = Damage - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
                         End If
                         
+                        If UserList(UserTarget(I)).flags.Navegando = 1 And UserList(UserTarget(I)).Invent.BarcoObjIndex > 0 Then
+                            Damage = Damage - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.BarcoObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.BarcoObjIndex).DefensaMagicaMax)
+                        End If
+                        
                         Damage = Max(1, Damage)
                                             
                         UserList(UserTarget(I)).Stats.MinHp = UserList(UserTarget(I)).Stats.MinHp - Damage
@@ -418,6 +425,10 @@ On Error GoTo ErrHandler
                 
                 If .Invent.AnilloEqpObjIndex > 0 Then
                     Damage = Damage - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                End If
+                
+                If .flags.Navegando = 1 And .Invent.BarcoObjIndex > 0 Then
+                    Damage = Damage - RandomNumber(ObjData(.Invent.BarcoObjIndex).DefensaMagicaMin, ObjData(.Invent.BarcoObjIndex).DefensaMagicaMax)
                 End If
                 
                 Damage = Max(1, Damage)
@@ -2474,6 +2485,11 @@ With UserList(TargetIndex)
         'anillos
         If (.Invent.AnilloEqpObjIndex > 0) Then
             Damage = Damage - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+        End If
+        
+        ' barcos
+        If .flags.Navegando = 1 And .Invent.BarcoObjIndex > 0 Then
+            Damage = Damage - RandomNumber(ObjData(.Invent.BarcoObjIndex).DefensaMagicaMin, ObjData(.Invent.BarcoObjIndex).DefensaMagicaMax)
         End If
         
         Damage = Max(1, Damage)
