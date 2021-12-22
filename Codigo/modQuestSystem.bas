@@ -357,6 +357,10 @@ On Error GoTo ErrHandler
                 Next I
             Case eQuestRequirement.UserKill
                 
+                If UserList(RequirementIndex).Guild.GuildIndex = GuildIndex Then
+                    Exit Sub
+                End If
+                
                 If GuildQuestList(QuestId).Stages(CurrentStage).Frags.MinLevel <> 0 Then
                     If UserList(RequirementIndex).Stats.ELV < GuildQuestList(QuestId).Stages(CurrentStage).Frags.MinLevel Then
                         Exit Sub
