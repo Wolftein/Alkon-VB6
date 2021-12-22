@@ -23,6 +23,9 @@ Private Sub ExtractParams(ByRef Message As tMessage)
     Do
         I = I + 1
         ParamIndex = InStr(Message.Message, "%")
+        
+        If ParamIndex = 0 Then Exit Sub
+        
         ParamType = mid$(Message.Message, ParamIndex, 8)
         
         Message.ParamsQty = I
