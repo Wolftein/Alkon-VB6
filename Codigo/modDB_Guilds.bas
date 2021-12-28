@@ -479,19 +479,19 @@ On Error GoTo ErrHandler
                     Next J
 
                 Case eQuestRequirementDb.FragNeutral
-                    .CurrentFrags.Neutral = Quantity
+                    .CurrentFrags.Neutral.Qty = Quantity
 
                 Case eQuestRequirementDb.FragCiuda
-                    .CurrentFrags.Ciuda = Quantity
+                    .CurrentFrags.Ciuda.Qty = Quantity
 
                 Case eQuestRequirementDb.FragCriminal
-                    .CurrentFrags.criminal = Quantity
+                    .CurrentFrags.Criminal.Qty = Quantity
 
                 Case eQuestRequirementDb.FragArmada
-                    .CurrentFrags.Army = Quantity
+                    .CurrentFrags.Army.Qty = Quantity
 
                 Case eQuestRequirementDb.FragLegion
-                    .CurrentFrags.Legion = Quantity
+                    .CurrentFrags.Legion.Qty = Quantity
 
             End Select
 
@@ -1069,32 +1069,32 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
         Sql = Sql & "( " & _
             GuildId & "," & _
             eQuestRequirementDb.FragNeutral & "," & _
-            .CurrentFrags.Neutral & "," & _
+            .CurrentFrags.Neutral.Qty & "," & _
             "NULL),"
 
 
         Sql = Sql & "( " & _
             GuildId & "," & _
             eQuestRequirementDb.FragCiuda & "," & _
-            .CurrentFrags.Ciuda & "," & _
+            .CurrentFrags.Ciuda.Qty & "," & _
             "NULL),"
 
         Sql = Sql & "( " & _
             GuildId & "," & _
             eQuestRequirementDb.FragCriminal & "," & _
-            .CurrentFrags.criminal & "," & _
+            .CurrentFrags.Criminal.Qty & "," & _
             "NULL),"
 
         Sql = Sql & "( " & _
             GuildId & "," & _
             eQuestRequirementDb.FragArmada & "," & _
-            .CurrentFrags.Army & "," & _
+            .CurrentFrags.Army.Qty & "," & _
             "NULL),"
 
         Sql = Sql & "( " & _
             GuildId & "," & _
             eQuestRequirementDb.FragLegion & "," & _
-            .CurrentFrags.Legion & "," & _
+            .CurrentFrags.Legion.Qty & "," & _
             "NULL)"
     End With
 

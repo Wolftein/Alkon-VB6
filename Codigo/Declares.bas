@@ -1032,14 +1032,18 @@ Public Type tQuestNpc
     Desc As String
 End Type
 
+Public Type tQuestFragAlign
+    Qty As Integer
+    MinLevel As Byte
+End Type
+
 Public Type tQuestFrags
-    Neutral As Integer
-    Ciuda As Integer
-    Criminal As Integer
-    Army As Integer
-    Legion As Integer
+    Neutral As tQuestFragAlign
+    Ciuda As tQuestFragAlign
+    Criminal As tQuestFragAlign
+    Army As tQuestFragAlign
+    Legion As tQuestFragAlign
     MinLevel As Integer
-    MaxLevel As Integer
 End Type
 
 Public Type tQuestStage
@@ -1073,9 +1077,9 @@ Public Type tQuest
     ContributionEarnedFirstTime As Long
     ContributionEarned As Long
 
-    CanGuild As Boolean
     MinLevel As Byte
     MaxLevel As Byte
+    
     RepetitionQuantity As Integer
     Time As Integer
     Cooldown As Long
@@ -1096,6 +1100,7 @@ Public Enum eQuestUserAlign
     Crimi
     Army
     Legion
+    Neutral
 End Enum
 
 Public Enum eQuestRequirement

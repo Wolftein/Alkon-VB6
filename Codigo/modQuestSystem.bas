@@ -121,8 +121,6 @@ On Error GoTo ErrorHandler
 
             .StageQuantity = CInt(Reader.GetValue(QuestHeader, "StageQuantity"))
 
-            .CanGuild = Reader.GetValue(QuestHeader, "CanGuild") = "1"
-
             ReadValue = Reader.GetValue(QuestHeader, "CorrelativeQuestsQuantity")
             If ReadValue = "" Then
                 .CorrelativesQuantity = 0
@@ -179,45 +177,24 @@ On Error GoTo ErrorHandler
                             Next k
                         End If
                         
+                        .Frags.Neutral.Qty = 0
+                        .Frags.Ciuda.Qty = 0
+                        .Frags.Criminal.Qty = 0
+                        .Frags.Army.Qty = 0
+                        .Frags.Legion.Qty = 0
                         
-                        .Frags.Neutral = 0
-                        .Frags.Ciuda = 0
-                        .Frags.Criminal = 0
-                        .Frags.Army = 0
-                        .Frags.Legion = 0
-                        .Frags.MaxLevel = 0
                         .Frags.MinLevel = 0
                         
-                        ReadValue = Reader.GetValue(StageHeader, "Frags")
-                        If ReadValue <> "" Then
-                            .Frags.Neutral = CInt(ReadValue)
-                        End If
+                        Call ReadFrag(Reader.GetValue(StageHeader, "Frags"), .Frags.Neutral)
                         
-                        ReadValue = Reader.GetValue(StageHeader, "CiudaFrags")
-                        If ReadValue <> "" Then
-                            .Frags.Ciuda = CInt(ReadValue)
-                        End If
+                        Call ReadFrag(Reader.GetValue(StageHeader, "CriminalFrags"), .Frags.Criminal)
                         
-                        ReadValue = Reader.GetValue(StageHeader, "CriminalFrags")
-                        If ReadValue <> "" Then
-                            .Frags.Criminal = CInt(ReadValue)
-                        End If
+                        Call ReadFrag(Reader.GetValue(StageHeader, "ArmyFrags"), .Frags.Army)
                         
-                        ReadValue = Reader.GetValue(StageHeader, "ArmyFrags")
-                        If ReadValue <> "" Then
-                            .Frags.Army = CInt(ReadValue)
-                        End If
+                        Call ReadFrag(Reader.GetValue(StageHeader, "LegionFrags"), .Frags.Legion)
                         
-                        ReadValue = Reader.GetValue(StageHeader, "LegionFrags")
-                        If ReadValue <> "" Then
-                            .Frags.Legion = CInt(ReadValue)
-                        End If
+                        Call ReadFrag(Reader.GetValue(StageHeader, "CiudaFrags"), .Frags.Ciuda)
                         
-                        
-                        ReadValue = Reader.GetValue(StageHeader, "MaxFragLevel")
-                        If ReadValue <> "" Then
-                            .Frags.MaxLevel = CInt(ReadValue)
-                        End If
                         ReadValue = Reader.GetValue(StageHeader, "MinFragLevel")
                         If ReadValue <> "" Then
                             .Frags.MinLevel = CInt(ReadValue)
@@ -237,6 +214,25 @@ Exit Sub
 ErrorHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadQuests de modQuestSystem.bas")
 End Sub
+
+Public Sub ReadFrag(ByVal ReadValue As String, ByRef QuestFrag As tQuestFragAlign)
+    On Error GoTo ErrHandler
+
+    Dim Aux() As String
+    
+    Aux = Split(ReadValue, "-")
+    
+    QuestFrag.Qty = CInt(Aux(0))
+    
+    If UBound(Aux) = 1 Then
+        QuestFrag.MinLevel = CByte(Aux(1))
+    End If
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReadFrag de modQuestSystem.bas")
+End Sub
+
 
 Public Function QuestGetObjForNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Integer
     On Error GoTo ErrHandler
@@ -357,41 +353,55 @@ On Error GoTo ErrHandler
                 Next I
             Case eQuestRequirement.UserKill
                 
-                If UserList(RequirementIndex).Guild.GuildIndex = GuildIndex Then
-                    Exit Sub
+                UserAlign = eQuestUserAlign.Neutral
+                If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
+                    .CurrentFrags.Neutral.Qty = .CurrentFrags.Neutral.Qty + Quantity
+                    ShouldCheckStageStatus = True
                 End If
                 
-                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.MinLevel <> 0 Then
-                    If UserList(RequirementIndex).Stats.ELV < GuildQuestList(QuestId).Stages(CurrentStage).Frags.MinLevel Then
-                        Exit Sub
-                    End If
-                End If
-                
-                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.MaxLevel <> 0 Then
-                    If UserList(RequirementIndex).Stats.ELV > GuildQuestList(QuestId).Stages(CurrentStage).Frags.MaxLevel Then
-                        Exit Sub
-                    End If
-                End If
-                
-                
-                ShouldCheckStageStatus = True
-                .CurrentFrags.Neutral = .CurrentFrags.Neutral + Quantity
-
                 If UserList(RequirementIndex).Faccion.ArmadaReal = 1 Then
+                
                     UserAlign = eQuestUserAlign.Army
-                    .CurrentFrags.Army = .CurrentFrags.Army + Quantity
+                    If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
+                        .CurrentFrags.Army.Qty = .CurrentFrags.Army.Qty + Quantity
+                        ShouldCheckStageStatus = True
+                    End If
+                    
                 ElseIf UserList(RequirementIndex).Faccion.FuerzasCaos = 1 Then
+                
                     UserAlign = eQuestUserAlign.Legion
-                    .CurrentFrags.Legion = .CurrentFrags.Legion + Quantity
+                    If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
+                        .CurrentFrags.Legion.Qty = .CurrentFrags.Legion.Qty + Quantity
+                        ShouldCheckStageStatus = True
+                    End If
+                    
                 ElseIf Criminal(RequirementIndex) Then
+                
                     UserAlign = eQuestUserAlign.Crimi
-                    .CurrentFrags.Criminal = .CurrentFrags.Criminal + Quantity
+                    If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
+                        .CurrentFrags.Criminal.Qty = .CurrentFrags.Criminal.Qty + Quantity
+                        ShouldCheckStageStatus = True
+                    End If
+                    
                 Else
-                     UserAlign = eQuestUserAlign.Ciuda
-                    .CurrentFrags.Ciuda = .CurrentFrags.Ciuda + Quantity
+                
+                    UserAlign = eQuestUserAlign.Ciuda
+                    If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
+                        .CurrentFrags.Ciuda.Qty = .CurrentFrags.Ciuda.Qty + Quantity
+                        ShouldCheckStageStatus = True
+                    End If
+                    
+                End If
+                
+                If Not ShouldCheckStageStatus Then
+                    Exit Sub
                 End If
 
             Case eQuestRequirement.ObjCollect
+                If ObjData(RequirementIndex).ObjType <> otQuest Then
+                    Exit Sub
+                End If
+                
                 For I = 1 To .CurrentObjsCollectQuantity
                     If .CurrentObjsCollect(I).ObjIndex = RequirementIndex Then
                         If QuestGetNpcForObjCollect(.IdQuest, .CurrentStage, RequirementIndex) = TargetIndex Then
@@ -421,6 +431,40 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildQuestUpdateStatus de modQuestSystem.bas")
 End Sub
+
+Public Function CheckFragLevel(ByVal QuestAlign As eQuestUserAlign, ByVal QuestIndex As Integer, ByVal StageIndex As Integer, ByVal UserLevel As Byte) As Boolean
+    On Error GoTo ErrHandler
+    
+    Dim FragMinLevel As Integer
+    
+    Select Case QuestAlign
+        Case eQuestUserAlign.Army
+            FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Army.MinLevel
+        Case eQuestUserAlign.Ciuda
+            FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Ciuda.MinLevel
+        Case eQuestUserAlign.Legion
+            FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Legion.MinLevel
+        Case eQuestUserAlign.Crimi
+            FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Criminal.MinLevel
+        Case eQuestUserAlign.Neutral
+            FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.Neutral.MinLevel
+    End Select
+    
+    If FragMinLevel = 0 Then
+        FragMinLevel = GuildQuestList(QuestIndex).Stages(StageIndex).Frags.MinLevel
+    End If
+    
+    If FragMinLevel = 0 Then
+        CheckFragLevel = True
+    Else
+        CheckFragLevel = (UserLevel >= FragMinLevel)
+    End If
+    
+     Exit Function
+     
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckFragLevel de modQuestSystem.bas")
+End Function
 
 Public Sub NotifiyGuildMembersQuestUpdateStatus(ByVal GuildIndex As Integer, ByVal Requirement As Integer, ByVal ExtraInfo As Integer, ByVal Quantity As Integer)
     On Error GoTo ErrHandler
@@ -491,27 +535,27 @@ Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolea
             Next J
         Next I
 
-        If .CurrentFrags.Army < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Army Then
+        If .CurrentFrags.Army.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Army.Qty Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
 
-        If .CurrentFrags.Ciuda < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Ciuda Then
+        If .CurrentFrags.Ciuda.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Ciuda.Qty Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
 
-        If .CurrentFrags.criminal < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.criminal Then
+        If .CurrentFrags.Criminal.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Criminal.Qty Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
 
-        If .CurrentFrags.Legion < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Legion Then
+        If .CurrentFrags.Legion.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Legion.Qty Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
 
-        If .CurrentFrags.Neutral < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Neutral Then
+        If .CurrentFrags.Neutral.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Neutral.Qty Then
             IsGuildQuestStageFinished = False
             Exit Function
         End If
@@ -580,9 +624,9 @@ On Error GoTo ErrHandler
     Dim I As Integer
     With GuildList(GuildIndex).CurrentQuest
         If .CurrentStage = GuildQuestList(.IdQuest).StageQuantity Then
-            Message = "Tu clan ha finalizado la misi�n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
+            Message = "Tu clan ha finalizado la misiÃ³n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
         Else
-            Message = "Tu clan ha finalizado una etapa de la misi�n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
+            Message = "Tu clan ha finalizado una etapa de la misiÃ³n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
         End If
 
         If GuildLastMemberOnline(GuildIndex) > 0 Then
@@ -604,7 +648,7 @@ On Error GoTo ErrHandler
     Dim Message As String
     Dim I As Integer
     
-    Message = "Tu clan ha fallado al completar la misi�n."
+    Message = "Tu clan ha fallado al completar la misiÃ³n."
         
     If GuildLastMemberOnline(GuildIndex) > 0 Then
         For I = 1 To GuildLastMemberOnline(GuildIndex)
@@ -817,11 +861,17 @@ Public Sub ChangeGuildQuestStage(ByVal GuildIndex As Integer, ByVal QuestId As I
         .CanStartNextStage = False
         .StageIsCompleted = False
 
-        .CurrentFrags.Army = 0
-        .CurrentFrags.Ciuda = 0
-        .CurrentFrags.criminal = 0
-        .CurrentFrags.Legion = 0
-        .CurrentFrags.Neutral = 0
+        .CurrentFrags.Army.Qty = 0
+        .CurrentFrags.Ciuda.Qty = 0
+        .CurrentFrags.Criminal.Qty = 0
+        .CurrentFrags.Legion.Qty = 0
+        .CurrentFrags.Neutral.Qty = 0
+        
+        .CurrentFrags.Army.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Army.MinLevel
+        .CurrentFrags.Ciuda.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Ciuda.MinLevel
+        .CurrentFrags.Criminal.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Criminal.MinLevel
+        .CurrentFrags.Legion.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Legion.MinLevel
+        .CurrentFrags.Neutral.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Neutral.MinLevel
 
         ReDim .CurrentNpcKills(1 To GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity)
         ReDim .CurrentObjsCollect(1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity)
@@ -1139,4 +1189,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuestLastIndex de modQuestSystem.bas")
 End Function
-

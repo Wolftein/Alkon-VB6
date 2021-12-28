@@ -20126,25 +20126,25 @@ On Error GoTo ErrHandler
                     Next I
                 End If
                 
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Army)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Army)
+                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Army.Qty)
+                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Army.Qty)
                 
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Ciuda)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Ciuda)
+                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Ciuda.Qty)
+                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Ciuda.Qty)
                 
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Legion)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Legion)
+                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Legion.Qty)
+                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Legion.Qty)
                 
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.criminal)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.criminal)
+                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Criminal.Qty)
+                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Criminal.Qty)
                 
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Neutral)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Neutral)
+                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Neutral.Qty)
+                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Neutral.Qty)
                 
                 Call Writer.WriteBool(GuildList(GuildIndex).CurrentQuest.StageIsCompleted)
                 
                 Call Writer.WriteInt(.Rewards.Exp)
-                Call Writer.WriteInt(.Rewards.Gold)
+                Call Writer.WriteInt(.Rewards.gold)
                 Call Writer.WriteInt(.Rewards.ObjsQty)
                 If .Rewards.ObjsQty > 0 Then
                     For I = 1 To .Rewards.ObjsQty
