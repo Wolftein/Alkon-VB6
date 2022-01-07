@@ -505,7 +505,7 @@ On Error GoTo ErrHandler
         Call MakeUserChar(False, UserIndex, UserIndex)
         
         ' Create it on the grid
-        Call ModAreas.CreateEntity(UserIndex, ENTITY_TYPE_PLAYER, UserList(UserIndex).Pos, ModAreas.DEFAULT_ENTITY_WIDTH, ModAreas.DEFAULT_ENTITY_HEIGHT)
+        Call ModAreas.CreateEntity(UserIndex, ENTITY_TYPE_PLAYER, UserList(UserIndex).Pos, ModAreas.DEFAULT_PLAYER_WIDTH, ModAreas.DEFAULT_PLAYER_HEIGHT)
         
         If (Dirty) Then
             Call WriteUserCharIndexInServer(UserIndex)

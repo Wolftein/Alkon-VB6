@@ -37,7 +37,8 @@ End Enum
 
 Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, ByVal Spell As Integer, _
                            Optional ByVal DecirPalabras As Boolean = False, _
-                           Optional ByVal IgnoreVisibilityCheck As Boolean = False)
+                           Optional ByVal IgnoreVisibilityCheck As Boolean = False, _
+                           Optional ByVal IgnoreDistanceCheck As Boolean = False)
 '***************************************************
 'Autor: Unknown (orginal version)
 'Last Modification: 11/11/2010
@@ -60,6 +61,10 @@ On Error GoTo ErrHandler
         ' Doesn't consider if the user is hidden/invisible or not.
         If Not IgnoreVisibilityCheck Then
             If UserList(UserIndex).flags.invisible = 1 Or UserList(UserIndex).flags.Oculto = 1 Then Exit Sub
+        End If
+        
+        If Not IgnoreDistanceCheck Then
+            If Not InRangoVision(UserIndex, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y) Then Exit Sub
         End If
         
         ' Si no se peude usar magia en el mapa, no le deja hacerlo.

@@ -948,7 +948,7 @@ On Error GoTo ErrHandler
                                       .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), NpcData(Npclist(NpcIndex).Numero).flags.TierraInvalida = 1, Npclist(NpcIndex).Numero, .OverHeadIcon)
         End With
     Else
-        Call ModAreas.CreateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos, Npclist(NpcIndex).SizeWidth, Npclist(NpcIndex).SizeWidth)
+        Call ModAreas.CreateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos, Npclist(NpcIndex).SizeWidth, Npclist(NpcIndex).SizeHeight)
     End If
   
     Npclist(NpcIndex).InstanceId = GetTickCount()

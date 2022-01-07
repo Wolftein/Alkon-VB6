@@ -8,6 +8,9 @@ Public Const ENTITY_TYPE_OBJECT As Long = 2
 Public Const DEFAULT_ENTITY_WIDTH As Byte = 2
 Public Const DEFAULT_ENTITY_HEIGHT As Byte = 2
 
+Public Const DEFAULT_PLAYER_WIDTH As Byte = 1
+Public Const DEFAULT_PLAYER_HEIGHT As Byte = 2
+
 Private World As Collision.Grid
 
 Public Sub Initialise(ByVal Zones As Long)
@@ -28,11 +31,11 @@ On Error GoTo ErrHandler
     
     Select Case Tag
         Case ENTITY_TYPE_PLAYER
-            Call World.Create(UUID, 10, Coordinates.Map, Coordinates.X, Coordinates.Y, Width, Height) ' TODO: Width / Height / Radius
+            Call World.Create(UUID, 9, 7, Coordinates.Map, Coordinates.X, Coordinates.Y, Width - 1, Height - 1) ' TODO: Width / Height / Radius
         Case ENTITY_TYPE_NPC
-            Call World.Create(UUID, 8, Coordinates.Map, Coordinates.X, Coordinates.Y, Width, Height)  ' TODO: Width / Height / Radius
+            Call World.Create(UUID, 8, 6, Coordinates.Map, Coordinates.X, Coordinates.Y, Width - 1, Height - 1)    ' TODO: Width / Height / Radius
         Case ENTITY_TYPE_OBJECT
-            Call World.Create(UUID, 0, Coordinates.Map, Coordinates.X, Coordinates.Y, Width, Height)  ' TODO: Width / Height
+            Call World.Create(UUID, 0, 0, Coordinates.Map, Coordinates.X, Coordinates.Y, Width, Height) ' TODO: Width / Height
     End Select
 
     Exit Sub
