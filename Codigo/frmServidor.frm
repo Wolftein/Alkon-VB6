@@ -457,37 +457,15 @@ End Sub
 Public Sub ApagarConBackup()
 On Error GoTo ErrHandler
   
-    
     Dim N As Integer
     
     If MsgBox("¿Está seguro que desea hacer WorldSave, guardar pjs y cerrar?", vbYesNo, _
         "Apagar Magicamente") = vbNo Then Exit Sub
     
+    Call General.StartShutDown(General.ShutDownFrom.User, True)
     Me.MousePointer = 11
     
     FrmStat.Show
-   
-    'WorldSave
-    Call ES.DoBackUp
-
-    'commit experiencia
-    Call mdParty.ActualizaExperiencias
-
-    'Guardar Pjs
-    Call GuardarUsuarios
-    
-    Call SaveQuestStatus
-    
-    'Dejamos en 0 el contador de numusers.log
-    N = FreeFile
-    Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output As N
-    Print #N, 0
-    Close #N
-    
-    'Chauuu
-    Unload frmMain
-
-  
   Exit Sub
   
 ErrHandler:

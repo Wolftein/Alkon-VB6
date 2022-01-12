@@ -11974,9 +11974,7 @@ Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
 'Turns off the server
 '***************************************************
 On Error GoTo ErrHandler
-  
-    Dim handle As Integer
-    
+
     With UserList(UserIndex)
 
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
@@ -11985,14 +11983,9 @@ On Error GoTo ErrHandler
         Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("¡¡¡" & .Name & " VA A APAGAR EL SERVIDOR!!!", FontTypeNames.FONTTYPE_FIGHT))
         
         'Log
-        handle = FreeFile
-        Open ServerConfiguration.ResourcesPaths.Logs & "Main.log" For Append Shared As #handle
+        Call General.LogMain("Server apagado por " & .Name)
         
-        Print #handle, Date & " " & Time & " server apagado por " & .Name & ". "
-        
-        Close #handle
-        
-        Unload frmMain
+        Call General.StartShutDown(ShutDownFrom.User, True)
     End With
   
   Exit Sub

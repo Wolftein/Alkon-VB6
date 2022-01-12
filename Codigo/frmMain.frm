@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   3  'Fixed Dialog
@@ -602,20 +602,7 @@ Private Sub cmdCerrarServer_Click()
         "¿Desea hacerlo de todas maneras?", vbYesNo) = vbYes Then
 On Error GoTo ErrHandler
   
-        General.Running = True
-        
-        Dim N As Integer
-        
-        'Dejamos en 0 el contador de numusers.log
-        N = FreeFile
-        Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output As N
-        Print #N, 0
-        Close #N
-        
-        Dim f
-        For Each f In Forms
-            Unload f
-        Next
+        Call General.StartShutDown(General.ShutDownFrom.User, False)
     End If
   
   Exit Sub
@@ -725,7 +712,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_MouseMove de frmMain.frm")
 End Sub
 
-Private Sub QuitarIconoSystray()
+Public Sub QuitarIconoSystray()
 On Error GoTo ErrHandler
   
 On Error Resume Next
@@ -747,34 +734,13 @@ ErrHandler:
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
-On Error Resume Next
 On Error GoTo ErrHandler
-  
-
-'Save stats!!!
-Call Statistics.DumpStatistics
-
-Call QuitarIconoSystray
-
-Dim LoopC As Integer
-
-For LoopC = 1 To MaxUsers
-    If UserList(LoopC).ConnIDValida Then Call CloseSocket(LoopC)
-Next
-
-'Log
-Dim N As Integer
-N = FreeFile
-Open ServerConfiguration.ResourcesPaths.Logs & "Main.log" For Append Shared As #N
-Print #N, Date & " " & Time & " server cerrado."
-Close #N
-
-End
-
-Set SonidosMapas = Nothing
-
-  
-  Exit Sub
+    If General.ShutdownBy = General.ShutDownFrom.Nobody Then
+        Call General.StartShutDown(General.ShutDownFrom.System, True)
+        Cancel = 1
+    End If
+    
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmMain.frm")

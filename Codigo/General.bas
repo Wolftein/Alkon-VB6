@@ -31,6 +31,15 @@ Option Explicit
 
 Public Running As Boolean
 
+Public Enum ShutDownFrom
+    Nobody
+    System
+    User
+End Enum
+
+Public ShutdownWithBackup As Boolean
+Public ShutdownBy As ShutDownFrom
+
 Sub DarCuerpoDesnudo(ByVal UserIndex As Integer, Optional ByVal Mimetizado As Boolean = False)
 '***************************************************
 'Autor: Nacho (Integer)
@@ -462,7 +471,7 @@ On Error Resume Next
         Call TCP.Poll
     Wend
 
-  Exit Sub
+    Call CloseServer
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Main de General.bas")
@@ -2792,3 +2801,84 @@ ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromUserId del Módulo General")
 End Function
 
+Public Sub StartShutDown(from As ShutDownFrom, withBackup As Boolean)
+    Call LogMain("Starting shutdown from " & from & " with backup:" & withBackup)
+    
+    ShutdownWithBackup = withBackup
+    ShutdownBy = from
+
+    Running = False
+End Sub
+
+Private Sub MakeServerBackup()
+On Error GoTo ErrHandler
+    FrmStat.Show
+   
+    'WorldSave
+    Call ES.DoBackUp
+
+    'commit experiencia
+    Call mdParty.ActualizaExperiencias
+
+    'Guardar Pjs
+    Call GuardarUsuarios
+    
+    Call SaveQuestStatus
+ Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MakeServerBackup de General.frm")
+
+End Sub
+
+Private Sub CloseServer()
+On Error Resume Next
+On Error GoTo ErrHandler
+    Dim LogMessage As String
+    
+    If ShutdownWithBackup Then
+        Call MakeServerBackup
+    End If
+
+    'Save stats!!!
+    Call Statistics.DumpStatistics
+
+    Call frmMain.QuitarIconoSystray
+
+    Dim LoopC As Integer
+
+    For LoopC = 1 To MaxUsers
+        If UserList(LoopC).ConnIDValida Then Call CloseSocket(LoopC)
+    Next
+
+    Dim N As Integer
+    'Dejamos en 0 el contador de numusers.log
+    N = FreeFile
+    Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output As N
+        Print #N, 0
+    Close #N
+        
+    'Log
+    LogMessage = "Server cerrado."
+    
+    Call LogMain(LogMessage)
+    
+    Set SonidosMapas = Nothing
+
+    End
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseServer de General.bas")
+End Sub
+
+Public Sub OutputToLog(FileName As String, Message As String)
+    Dim N As Integer
+    N = FreeFile
+    Open ServerConfiguration.ResourcesPaths.Logs & FileName For Append Shared As #N
+        Print #N, Date & " " & Time & " " & Message
+    Close #N
+End Sub
+
+Public Sub LogMain(Message As String)
+    Call OutputToLog("Main.log", Message)
+End Sub
