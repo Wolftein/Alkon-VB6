@@ -209,7 +209,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsIniManager.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") on file " & File & " en Sub Initialize de clsIniManager.cls")
 End Sub
 
 ''
