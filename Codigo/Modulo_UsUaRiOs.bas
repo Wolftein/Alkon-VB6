@@ -1067,6 +1067,16 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(sendIndex, "Puntos de maestría: " & .Stats.MasteryPoints, FontTypeNames.FONTTYPE_INFO)
         End If
         
+        ' Ranking points of the character
+        If .Stats.ELV >= ConstantesBalance.RankingMinLevel Then
+            Call WriteConsoleMsg(sendIndex, "Puntos de ranking: " & .Stats.RankingPoints, FontTypeNames.FONTTYPE_INFO)
+        End If
+        
+        ' Ranking points of the Guild
+        If .Guild.IdGuild > 0 Then
+            Call WriteConsoleMsg(sendIndex, "Puntos de ranking de clan: " & GuildList(.Guild.GuildIndex).RankingPoints, FontTypeNames.FONTTYPE_INFO)
+        End If
+        
     End With
   
   Exit Sub
@@ -1766,93 +1776,106 @@ On Error GoTo ErrHandler:
     If EsNewbie(VictimIndex) Then Exit Sub
     
     With UserList(AttackerIndex)
+    
         If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
         
         'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then Call Dead_challenge(AttackerIndex, VictimIndex)
         Dim ValidDeath As Boolean
         
         If criminal(VictimIndex) Then
-            If .flags.LastCrimMatado <> UserList(VictimIndex).Name Then
-                ValidDeath = True
-                .flags.LastCrimMatado = UserList(VictimIndex).Name
-                If .Faccion.CriminalesMatados < ConstantesBalance.MaxUsersMatados Then
-                    .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
-                    Call UpdateCharData("USER_FACTION", "CRI_KILLED", GetUserID(.Name), _
-                                        CStr(.Faccion.CriminalesMatados), False)
-                End If
+            If .Faccion.CriminalesMatados < ConstantesBalance.MaxUsersMatados Then
+                .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
             End If
             ' Caos
             If UserList(VictimIndex).Faccion.FuerzasCaos = 1 Then
                 If .Faccion.RecibioExpInicialCaos = 1 Then
-                    .Faccion.Reenlistadas = 200  'jaja que trucho
-                    
                     'con esto evitamos que se vuelva a reenlistar
+                    .Faccion.Reenlistadas = 200  'jaja que trucho
                 End If
             End If
         Else
-            If .flags.LastCiudMatado <> UserList(VictimIndex).Name Then
-                ValidDeath = True
-                
-                .flags.LastCiudMatado = UserList(VictimIndex).Name
-                
-                If .Faccion.CiudadanosMatados < ConstantesBalance.MaxUsersMatados Then
-                    .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
-                    Call UpdateCharData("USER_FACTION", "CITY_KILLED", GetUserID(.Name), _
-                                        CStr(.Faccion.CiudadanosMatados), False)
-                                        
-                End If
+            If .Faccion.CiudadanosMatados < ConstantesBalance.MaxUsersMatados Then
+                .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
             End If
         End If
 
+        
         If .Stats.UsuariosMatados < ConstantesBalance.MaxUsersMatados Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
 
-        ' Valid death => Calculate UserPoints + GuildPoints
-        If ValidDeath Then
-
-            Dim VictimPoints As Long
-            VictimPoints = UserList(VictimIndex).Stats.PlayerPoints
-
-            Dim AttackerPoints As Long
-            AttackerPoints = .Stats.PlayerPoints
-
-            Dim Points As Integer
-            ' 0-30 interval
-            Points = MaximoInt( _
-                MinimoInt(15 + (CInt(UserList(VictimIndex).Stats.ELV) - CInt(.Stats.ELV)) * 1.5, 30), 0)
-
-            ' 0-30 interval
-            Dim MinPoints As Long
-            MinPoints = MinimoInt(Abs(VictimPoints), Abs(AttackerPoints))
-
-            If MinPoints = 0 Then MinPoints = 1
-            Points = Points + _
-                MaximoInt(MinimoInt(15 + 15 * (VictimPoints - AttackerPoints) / MinPoints, 30), 0)
-
-            ' Final interval: 1-60
-            If Points = 0 Then Points = 1
-            
-            ' Add/Substract Points
-            .Stats.PlayerPoints = AttackerPoints + Points
-            UserList(VictimIndex).Stats.PlayerPoints = VictimPoints - Points
-            
-            Call WriteConsoleMsg(AttackerIndex, "¡Has ganado " & Points & " puntos de jugador!", _
-                                 FontTypeNames.FONTTYPE_FIGHT)
-            Call WriteConsoleMsg(VictimIndex, "Has perdido " & Points & " puntos de jugador.", _
-                                 FontTypeNames.FONTTYPE_FIGHT)
-            
-            'update guild quest status
-            If GuildHasQuest(UserList(AttackerIndex).Guild.GuildIndex) Then
-                Call GuildQuestUpdateStatus(UserList(AttackerIndex).Guild.GuildIndex, AttackerIndex, eQuestRequirement.UserKill, VictimIndex)
-            End If
-
+        ' Here we're calculating both the PlayerPoints (for then player) and the RankingPoints for the guild
+        ' PlayerPoints / RankingPoints is only available after certain level, for both players (Victim and Attacker)
+        If .Stats.ELV >= ConstantesBalance.RankingMinLevel And UserList(VictimIndex).Stats.ELV >= ConstantesBalance.RankingMinLevel Then
         
+            Dim PreviousVictimPoints As Long
+            Dim PreviousAttackerPoints As Long
+            Dim AttackerPointsWon As Long
+            Dim AttackerGuildPointsWon As Long
+            Dim VictimPointsLost As Long
+            Dim VictimGuildPointsLost As Long
+            Dim AttackerMessage As String
+            Dim VictimMessage As String
+                        
+            ' PlayerPoints calculation
+            PreviousAttackerPoints = .Stats.RankingPoints
+            PreviousVictimPoints = UserList(VictimIndex).Stats.RankingPoints
+            
+            Call CalculateEloPoints(.Stats.RankingPoints, UserList(VictimIndex).Stats.RankingPoints)
+            
+            AttackerPointsWon = .Stats.RankingPoints - PreviousAttackerPoints
+            VictimPointsLost = (UserList(VictimIndex).Stats.RankingPoints - PreviousVictimPoints) * -1
+            
+            AttackerMessage = "Has ganado " & .Stats.RankingPoints - PreviousAttackerPoints & " puntos de jugador"
+            VictimMessage = "Has perdido " & (UserList(VictimIndex).Stats.RankingPoints - PreviousVictimPoints) * -1 & " puntos de jugador"
+            
+            If .Guild.IdGuild > 0 And UserList(VictimIndex).Guild.IdGuild > 0 And .Guild.IdGuild <> UserList(VictimIndex).Guild.IdGuild Then
+                ' RankingPoints calculation
+                PreviousAttackerPoints = GuildList(.Guild.GuildIndex).RankingPoints
+                PreviousVictimPoints = GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints
+                
+                Call CalculateEloPoints(GuildList(.Guild.GuildIndex).RankingPoints, GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints)
+                
+                AttackerGuildPointsWon = GuildList(.Guild.GuildIndex).RankingPoints - PreviousAttackerPoints
+                VictimGuildPointsLost = (GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints - PreviousVictimPoints) * -1
+                
+                AttackerMessage = AttackerMessage & " y " & AttackerGuildPointsWon & " puntos de ranking de clan"
+                VictimMessage = VictimMessage & " y " & VictimGuildPointsLost & " puntos de ranking de clan"
+            End If
+            
+            Call WriteConsoleMsg(AttackerIndex, "¡" & AttackerMessage & "!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(VictimIndex, "¡" & VictimMessage & "!", FontTypeNames.FONTTYPE_FIGHT)
         End If
+        
+        'update guild quest status
+        If GuildHasQuest(UserList(AttackerIndex).Guild.GuildIndex) Then
+            Call GuildQuestUpdateStatus(UserList(AttackerIndex).Guild.GuildIndex, AttackerIndex, eQuestRequirement.UserKill, VictimIndex)
+        End If
+
+        ' TODO: Add the communication with the ProxyServer to send the Kill event
+        
     End With
+    
     Exit Sub
     
 ErrHandler:
     Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name)
+End Sub
+
+Public Sub CalculateEloPoints(ByRef AttackerPoints As Long, ByRef VictimPoints As Long)
+    
+    Dim PreviousAttackerPoints As Double, PreviousVictimPoints As Double
+    Dim ExpectedAttackerOutcome As Double, ExpectedVictimOutcome As Double
+        
+    PreviousAttackerPoints = AttackerPoints
+    PreviousVictimPoints = VictimPoints
+    
+    ExpectedAttackerOutcome = 10 ^ (PreviousAttackerPoints / 400)
+    ExpectedVictimOutcome = 10 ^ (PreviousVictimPoints / 400)
+    
+    AttackerPoints = Round(PreviousAttackerPoints + (ConstantesBalance.RankingSkewDistance * (1 - (ExpectedAttackerOutcome / (ExpectedAttackerOutcome + ExpectedVictimOutcome)))))
+    VictimPoints = Round(PreviousVictimPoints + (ConstantesBalance.RankingSkewDistance * (0 - (ExpectedVictimOutcome / (ExpectedAttackerOutcome + ExpectedVictimOutcome)))))
+    
+    
 End Sub
 
 Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _

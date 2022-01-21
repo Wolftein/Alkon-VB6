@@ -7698,7 +7698,7 @@ On Error GoTo ErrHandler
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName & ". Puntos: " & Arg1 & ".", FONTTYPE_TALK)
                         Else
-                            UserList(tUser).Stats.PlayerPoints = CLng(Arg1)
+                            UserList(tUser).Stats.RankingPoints = CLng(Arg1)
                         End If
                         
                         ' Log it
@@ -18800,7 +18800,9 @@ On Error GoTo ErrHandler
             Alignment = IsNeutral
         End If
         
-        CreatedGuildIndex = CreateGuildFromDB(GuildName, .ID, Alignment)
+        
+        
+        CreatedGuildIndex = CreateGuildFromDB(GuildName, .ID, Alignment, ConstantesBalance.GuildRankingStartingPoints)
         
         If CreatedGuildIndex <> -1 Then
             .Guild.IdGuild = GuildList(CreatedGuildIndex).IdGuild

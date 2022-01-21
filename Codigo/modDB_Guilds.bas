@@ -17,7 +17,7 @@ Attribute VB_Name = "modGuild_DB"
 
 Option Explicit
 
-Public Function CreateGuildFromDB(ByVal GuildName As String, ByVal LeaderId As Long, ByVal Alignment As Integer) As Integer
+Public Function CreateGuildFromDB(ByVal GuildName As String, ByVal LeaderId As Long, ByVal Alignment As Double, ByVal RankingPoints As Integer) As Integer
 On Error GoTo ErrHandler
   
        
@@ -33,6 +33,7 @@ On Error GoTo ErrHandler
     Cmd.Parameters.Append Cmd.CreateParameter("GuildName", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, GuildName)
     Cmd.Parameters.Append Cmd.CreateParameter("LeaderId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, LeaderId)
     Cmd.Parameters.Append Cmd.CreateParameter("Alignment", DataTypeEnum.adTinyInt, ParameterDirectionEnum.adParamInput, 1, Alignment)
+    Cmd.Parameters.Append Cmd.CreateParameter("RankingPoints", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 10, RankingPoints)
     
     
     Set Rs = ExecuteSqlCommand(Cmd)
@@ -118,6 +119,7 @@ On Error GoTo ErrHandler
             .Status = CInt(Rs.Fields("STATUS"))
             .BankGold = CLng(Rs.Fields("BANK_GOLD"))
             .IdDefaultRole = CLng(Rs.Fields("ID_ROLE_NEW_MEMBERS"))
+            .RankingPoints = CInt(Rs.Fields("RANKING_POINTS"))
             
             'members
             Set Rs = Rs.NextRecordset()

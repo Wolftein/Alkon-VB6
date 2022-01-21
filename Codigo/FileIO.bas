@@ -895,6 +895,12 @@ On Error GoTo ErrHandler
         If .ModTrainingExpMultiplier <= 0 Then .ModTrainingExpMultiplier = 1
         
         .MaxActiveTrapQty = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "CantMaxTrapActivated"))
+        
+        .RankingMinLevel = Val(GetVar(DatPath & "Balance.dat", "RANKING", "RankingMinLevel"))
+        .PlayerRankingStartingPoints = Val(GetVar(DatPath & "Balance.dat", "RANKING", "PlayerRankingStartingPoints"))
+        .GuildRankingStartingPoints = Val(GetVar(DatPath & "Balance.dat", "RANKING", "GuildRankingStartingPoints"))
+        .RankingSkewDistance = Val(GetVar(DatPath & "Balance.dat", "RANKING", "RankingSkewDistance"))
+        
     End With
     
     'Modificadores de Raza

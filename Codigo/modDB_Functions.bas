@@ -491,7 +491,7 @@ Private Function SaveUserHeaderDB(ByVal UserIndex As Integer, ByVal NewChar As B
         Cmd.Parameters.Append Cmd.CreateParameter("UsersKilled", DataTypeEnum.adInteger, adParamInput, 1, .Stats.UsuariosMatados)
         Cmd.Parameters.Append Cmd.CreateParameter("NpcsKilled", DataTypeEnum.adInteger, adParamInput, 1, .Stats.NPCsMuertos)
         
-        Cmd.Parameters.Append Cmd.CreateParameter("PlayerPoints", DataTypeEnum.adInteger, adParamInput, 1, .Stats.PlayerPoints)
+        Cmd.Parameters.Append Cmd.CreateParameter("PlayerPoints", DataTypeEnum.adInteger, adParamInput, 1, .Stats.RankingPoints)
         Cmd.Parameters.Append Cmd.CreateParameter("MasteryPoints", DataTypeEnum.adInteger, adParamInput, 1, .Stats.MasteryPoints)
         Cmd.Parameters.Append Cmd.CreateParameter("DuelsWon", DataTypeEnum.adInteger, adParamInput, 1, .Stats.DuelosGanados)
         Cmd.Parameters.Append Cmd.CreateParameter("DuelsLost", DataTypeEnum.adInteger, adParamInput, 1, .Stats.DuelosPerdidos)

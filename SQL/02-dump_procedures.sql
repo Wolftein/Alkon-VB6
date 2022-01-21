@@ -55,6 +55,7 @@ MainLabel:BEGIN
 		USTAT.USERS_KILLED,
 		USTAT.NPCS_KILLED,
 		USTAT.MASTERY_POINTS,
+		USTAT.PLAYER_POINTS,
 		USTAT.DUELOS_GANADOS,
 		USTAT.DUELOS_PERDIDOS,
 		USTAT.ORO_DUELOS,
@@ -603,7 +604,8 @@ SELECT
 	GUILD_INFO.CONTRIBUTION_AVAILABLE,
 	GUILD_INFO.BANK_GOLD,
 	GUILD_INFO.ID_ROLE_NEW_MEMBERS,
-	GUILD_INFO.CURRENT_QUEST_STAGE
+	GUILD_INFO.CURRENT_QUEST_STAGE,
+	RANKING_POINTS
 FROM GUILD_INFO
 WHERE ID_GUILD = GuildID;
 
@@ -679,7 +681,7 @@ DELIMITER ;
 
 
 DELIMITER $$
-CREATE OR REPLACE PROCEDURE `sp_CreateGuild`(IN GuildName varchar(30), IN LeaderID int, IN Alignment tinyint)
+CREATE OR REPLACE PROCEDURE `sp_CreateGuild`(IN GuildName varchar(30), IN LeaderID int, IN Alignment tinyint, IN RankingPoints int)
 BEGIN
 
 DECLARE NewGuildId, LeaderRoleId, MemberRoleId INT;
@@ -704,18 +706,20 @@ INSERT INTO GUILD_INFO
 	ID_LEADER,
 	ID_RIGHTHAND,
 	MEMBER_COUNT,
-	ID_ROLE_NEW_MEMBERS
+	ID_ROLE_NEW_MEMBERS,
+	RANKING_POINTS
 )
 VALUES
 (
 	GuildName,
 	Alignment,
-	NOW(), /* Creation Date */
-	1, /* Status */
+	NOW(),			/* Creation Date */
+	1, 				/* Status */
 	LeaderID,
-	NULL, /* id right hand */
-	1 /* Starting member count */,
-	MemberRoleId
+	NULL, 			/* id right hand */
+	1 				/* Starting member count */,
+	MemberRoleId,
+	RankingPoints
 );
 
 SET NewGuildId := LAST_INSERT_ID();

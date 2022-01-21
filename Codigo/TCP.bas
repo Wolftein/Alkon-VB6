@@ -502,6 +502,8 @@ With UserList(UserIndex)
     .Stats.ELU = TablaExperiencia(1)
     .Stats.ELV = 1
     
+    .Stats.RankingPoints = ConstantesBalance.PlayerRankingStartingPoints
+        
     '============ HECHIZOS ============
     For I = 1 To Classes(.clase).StartingSpellsQty
         .Stats.UserHechizos(I) = Classes(.clase).StartingSpells(I)
@@ -1416,6 +1418,7 @@ On Error GoTo ErrHandler
             .UserAtributosBackUP(4) = 0
             .UserAtributosBackUP(5) = 0
             .MasteryPoints = 0
+            .RankingPoints = 0
             
             For LoopC = 1 To MAXUSERPASSIVES
                 .UserPassives(LoopC).ID = 0

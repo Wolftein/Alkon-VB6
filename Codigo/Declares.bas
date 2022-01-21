@@ -1338,7 +1338,6 @@ Public Type PassiveSkill
     Enabled As Boolean
 End Type
 
-
 'Estadisticas de los usuarios
 Public Type UserStats
     GLD As Long 'Dinero
@@ -1385,7 +1384,7 @@ Public Type UserStats
     AssignedSkills(1 To NUMSKILLS) As Byte
     NaturalSkills(1 To NUMSKILLS) As Byte
     
-    PlayerPoints As Long
+    RankingPoints As Long
     
     UserPassives(1 To MAXUSERPASSIVES) As PassiveSkill
     
@@ -1479,10 +1478,7 @@ Public Type UserFlags
     PrivEspecial As Boolean
     
     ValCoDe As Integer
-    
-    LastCrimMatado As String
-    LastCiudMatado As String
-    
+        
     OldBody As Integer
     OldHead As Integer
     AdminInvisible As Byte
@@ -2572,6 +2568,10 @@ Public Type tConstantesBalance
     ModExpMultiplier As Double
     ModTrainingExpMultiplier As Double
     MaxActiveTrapQty As Integer
+    RankingMinLevel As Integer
+    PlayerRankingStartingPoints As Integer
+    GuildRankingStartingPoints As Integer
+    RankingSkewDistance As Integer
 End Type
 
 Public ConstantesBalance As tConstantesBalance
@@ -3026,6 +3026,8 @@ Public Type GuildType
     MemberCount As Integer
     ContributionEarned As Long
     ContributionAvailable As Long
+    
+    RankingPoints As Long
     
     ' guild quest
     QuestCompletedCount As Integer
