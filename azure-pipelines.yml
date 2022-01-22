@@ -30,6 +30,7 @@ steps:
         $(Build.SourcesDirectory)\Server.ini.example
         $(Build.SourcesDirectory)\docker-compose.yml
         $(Build.SourcesDirectory)\LICENSE
+        $(Build.SourcesDirectory)\SQL\
       TargetFolder: '$(Build.SourcesDirectory)\build'
 
   - task: ArchiveFiles@2
