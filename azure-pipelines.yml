@@ -30,17 +30,9 @@ steps:
         $(Build.SourcesDirectory)\Server.ini.example
         $(Build.SourcesDirectory)\docker-compose.yml
         $(Build.SourcesDirectory)\LICENSE
-      TargetFolder: '$(Build.SourcesDirectory)\build'
-
-  - task: CopyFiles@2
-    displayName: 'Copying SQL folder content'
-    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
-    inputs:
-      SourceFolder: '$(Build.SourcesDirectory)'
-      Contents: |
         $(Build.SourcesDirectory)\SQL\*
-      TargetFolder: '$(Build.SourcesDirectory)\build\SQL'
-
+      TargetFolder: '$(Build.SourcesDirectory)\build'
+      
   - task: ArchiveFiles@2
     displayName: 'Compressing artifacts'
     condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
