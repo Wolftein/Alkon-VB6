@@ -7694,7 +7694,7 @@ On Error GoTo ErrHandler
                         End If
                         
                         If tUser <= 0 Then
-                            Call UpdateCharData("USER_STATS", "PLAYER_POINTS", UserId, Arg1)
+                            Call UpdateCharData("USER_STATS", "RANKING_POINTS", UserId, Arg1)
 
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName & ". Puntos: " & Arg1 & ".", FONTTYPE_TALK)
                         Else
@@ -14296,7 +14296,7 @@ Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As Stri
     ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal Bank As Long, ByVal reputation As Long, _
     ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal currentPetitions As String, ByVal RoyalArmy As Boolean, _
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
-    ByVal PlayerPoints As Long)
+    ByVal RankingPoints As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/08/06
@@ -14328,7 +14328,7 @@ Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As Stri
         Call Writer.WriteInt32(citicensKilled)
         Call Writer.WriteInt32(criminalsKilled)
         
-        Call Writer.WriteInt32(PlayerPoints)
+        Call Writer.WriteInt32(RankingPoints)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     

@@ -1803,7 +1803,7 @@ On Error GoTo ErrHandler:
         If .Stats.UsuariosMatados < ConstantesBalance.MaxUsersMatados Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
 
-        ' Here we're calculating both the PlayerPoints (for then player) and the RankingPoints for the guild
+        ' Here we're calculating both the RankingPOints for then player and the RankingPoints for the guild
         ' PlayerPoints / RankingPoints is only available after certain level, for both players (Victim and Attacker)
         If .Stats.ELV >= ConstantesBalance.RankingMinLevel And UserList(VictimIndex).Stats.ELV >= ConstantesBalance.RankingMinLevel Then
         

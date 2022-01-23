@@ -236,7 +236,7 @@ On Error GoTo ErrHandler
                 .UsuariosMatados = CLng(Rs.Fields("USERS_KILLED"))
                 .NPCsMuertos = CLng(Rs.Fields("NPCS_KILLED"))
                 .MasteryPoints = CInt(Rs.Fields("MASTERY_POINTS"))
-                .RankingPoints = CLng(Rs.Fields("PLAYER_POINTS"))
+                .RankingPoints = CLng(Rs.Fields("RANKING_POINTS"))
                 
                 .DuelosGanados = CLng(Rs.Fields("DUELOS_GANADOS"))
                 .DuelosPerdidos = CLng(Rs.Fields("DUELOS_PERDIDOS"))
