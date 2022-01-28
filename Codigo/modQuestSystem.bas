@@ -352,6 +352,10 @@ On Error GoTo ErrHandler
                     End If
                 Next I
             Case eQuestRequirement.UserKill
+
+                If UserList(RequirementIndex).Guild.GuildIndex = GuildIndex Then
+                    Exit Sub
+                End If
                 
                 UserAlign = eQuestUserAlign.Neutral
                 If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
