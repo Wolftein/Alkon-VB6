@@ -1182,7 +1182,6 @@ On Error GoTo ErrHandler
                     .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
                     .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
                     .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
-                    .ReduccionApu = Val(Leer.GetValue("OBJ" & Object, "ReduccionApu"))
                     
                 Case eOBJType.otCASCO
                     .CascoAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
@@ -1450,6 +1449,7 @@ On Error GoTo ErrHandler
             .MaxDef = Val(Leer.GetValue("OBJ" & Object, "MAXDEF"))
             .Def = (.MinDef + .MaxDef) / 2
             
+            .ReduccionApu = Val(Leer.GetValue("OBJ" & Object, "ReduccionApu"))
             .Valor = Val(Leer.GetValue("OBJ" & Object, "Valor"))
             .SalePrice = Val(Leer.GetValue("OBJ" & Object, "SalePrice"))
             

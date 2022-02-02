@@ -2855,8 +2855,30 @@ On Error GoTo ErrHandler
         
         With UserList(VictimUserIndex)
             If head = 0 Then
+            
+                ' Escudo
                 If .Invent.EscudoEqpObjIndex > 0 Then
                     Damage = Max(1, Damage - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu)
+                End If
+                
+                ' Armadura
+                If .Invent.ArmourEqpObjIndex > 0 Then
+                    Damage = Max(1, Damage - ObjData(.Invent.ArmourEqpObjIndex).ReduccionApu)
+                End If
+                
+                ' Casco
+                If .Invent.CascoEqpObjIndex > 0 Then
+                    Damage = Max(1, Damage - ObjData(.Invent.CascoEqpObjIndex).ReduccionApu)
+                End If
+                
+                ' Armadura Faccionaria
+                If .Invent.FactionArmourEqpObjIndex > 0 Then
+                    Damage = Max(1, Damage - ObjData(.Invent.FactionArmourEqpObjIndex).ReduccionApu)
+                End If
+                
+                ' Barco
+                If .Invent.BarcoObjIndex > 0 Then
+                    Damage = Max(1, Damage - ObjData(.Invent.BarcoObjIndex).ReduccionApu)
                 End If
             End If
             .Stats.MinHp = .Stats.MinHp - Damage
