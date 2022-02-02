@@ -3661,7 +3661,7 @@ On Error GoTo ErrHandler
     Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUsersCount de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RecalculateCharacterMaxMana de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function RecalculateCharacterMaxHealth(ByVal UserIndex As Integer) As Integer
@@ -3694,5 +3694,21 @@ On Error GoTo ErrHandler
     Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUsersCount de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RecalculateCharacterMaxHealth de Modulo_UsUaRiOs.bas")
 End Function
+
+Public Sub RecalculateUserAttributes(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex)
+        .Stats.UserAtributos(eAtributos.Agilidad) = ModRaza(.raza).Agilidad
+        .Stats.UserAtributos(eAtributos.Carisma) = ModRaza(.raza).Carisma
+        .Stats.UserAtributos(eAtributos.Constitucion) = ModRaza(.raza).Constitucion
+        .Stats.UserAtributos(eAtributos.Fuerza) = ModRaza(.raza).Fuerza
+        .Stats.UserAtributos(eAtributos.Inteligencia) = ModRaza(.raza).Inteligencia
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RecalculateUserAttributes de Modulo_UsUaRiOs.bas")
+End Sub

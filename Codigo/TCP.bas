@@ -453,13 +453,9 @@ With UserList(UserIndex)
     .Guild.IdGuild = 0
     .Guild.RoleId = 0
     
-    '[Pablo (Toxic Waste) 9/01/08]
-    .Stats.UserAtributos(eAtributos.Fuerza) = 18 + ModRaza(UserRaza).Fuerza
-    .Stats.UserAtributos(eAtributos.Agilidad) = 18 + ModRaza(UserRaza).Agilidad
-    .Stats.UserAtributos(eAtributos.Inteligencia) = 18 + ModRaza(UserRaza).Inteligencia
-    .Stats.UserAtributos(eAtributos.Carisma) = 18 + ModRaza(UserRaza).Carisma
-    .Stats.UserAtributos(eAtributos.Constitucion) = 18 + ModRaza(UserRaza).Constitucion
-    '[/Pablo (Toxic Waste)]
+    ' Set attributes from
+    Call RecalculateUserAttributes(UserIndex)
+
     
     For I = 1 To NUMSKILLS
         Call ZeroSkills(UserIndex, I)
@@ -476,13 +472,8 @@ With UserList(UserIndex)
     
     .OrigChar = .Char
     
-    Dim MiInt As Long
-
     .Stats.MaxHp = GetStartingHealth(.clase, .raza)
     .Stats.MinHp = .Stats.MaxHp
-    
-    MiInt = RandomNumber(1, .Stats.UserAtributos(eAtributos.Agilidad) \ 6)
-    If MiInt = 1 Then MiInt = 2
     
     .Stats.MaxSta = Classes(.clase).ClassMods.StaminaStarter
     .Stats.MinSta = .Stats.MaxSta
@@ -884,6 +875,9 @@ With UserList(UserIndex)
     .Stats.MaxMan = RecalculateCharacterMaxMana(UserIndex)
     If .Stats.MinMAN > .Stats.MaxMan Then .Stats.MinMAN = .Stats.MaxMan
     
+    ' Recalculate user attributes
+    Call RecalculateUserAttributes(UserIndex)
+        
     ' Is the user banned?
     If .Punishment.ID > 0 Then
         If .Punishment.EndDate <= Now And .Punishment.EndDate > "0:00:00" Then
