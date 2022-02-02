@@ -1426,3 +1426,13 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetQuestQtyReq de modGuild_Functions.bas")
 End Function
+
+Public Sub GuildEarnContributionPoints(ByVal GuildIndex As Integer, ByVal ContributionPoints As Integer)
+On Error GoTo ErrHandler
+
+    GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + ContributionPoints
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EarnContributionPoints de modGuild_Functions.bas")
+End Sub

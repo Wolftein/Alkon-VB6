@@ -18821,6 +18821,7 @@ On Error GoTo ErrHandler
             Call WriteGuildBankList(UserIndexLeader)
             Call WriteGuildUpgradesList(UserIndexLeader)
             Call WriteGuildUpgradesAcquired(UserIndexLeader)
+            Call WriteGuildQuestsList(UserIndexLeader)
             
             Call WriteGuildCreated(UserIndexLeader)
             Call RefreshCharStatus(UserIndexLeader, False)

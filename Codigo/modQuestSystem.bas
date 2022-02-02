@@ -150,32 +150,37 @@ On Error GoTo ErrorHandler
                         .EndNpc.Desc = Reader.GetValue(StageHeader, "EndNpcDesc")
                         .EndNpc.NpcIndex = CInt(Reader.GetValue(StageHeader, "EndNpcIndex"))
 
-                        .ObjsCollectQuantity = CInt(Reader.GetValue(StageHeader, "ObjsCollectQuantity"))
-
-                        If .ObjsCollectQuantity > 0 Then
-                            ReDim .ObjsCollect(1 To .ObjsCollectQuantity)
-                            For k = 1 To .ObjsCollectQuantity
-                                Aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & k), "-")
-                                .ObjsCollect(k).ObjIndex = CInt(Aux(0))
-                                .ObjsCollect(k).ObjQty = CLng(Aux(1))
-                                If UBound(Aux) = 1 Then
-                                    .ObjsCollect(k).NpcIndex = 0
-                                Else
-                                    .ObjsCollect(k).NpcIndex = CInt(Aux(2))
-                                End If
-                            Next k
+                        ReadValue = Reader.GetValue(StageHeader, "ObjsCollectQuantity")
+                        If ReadValue <> "" Then
+                            .ObjsCollectQuantity = CInt(ReadValue)
+                            If .ObjsCollectQuantity > 0 Then
+                                ReDim .ObjsCollect(1 To .ObjsCollectQuantity)
+                                For k = 1 To .ObjsCollectQuantity
+                                    aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & k), "-")
+                                    .ObjsCollect(k).ObjIndex = CInt(aux(0))
+                                    .ObjsCollect(k).ObjQty = CLng(aux(1))
+                                    If UBound(aux) = 1 Then
+                                        .ObjsCollect(k).NpcIndex = 0
+                                    Else
+                                        .ObjsCollect(k).NpcIndex = CInt(aux(2))
+                                    End If
+                                Next k
+                            End If
                         End If
 
-                        .NpcsKillsQuantity = CInt(Reader.GetValue(StageHeader, "NpcsKillsQuantity"))
-
-                        If .NpcsKillsQuantity > 0 Then
-                            ReDim .NpcKill(1 To .NpcsKillsQuantity)
-                            For k = 1 To .NpcsKillsQuantity
-                                Aux = Split(Reader.GetValue(StageHeader, "NpcKill" & k), "-")
-                                .NpcKill(k).NpcIndex = CInt(Aux(0))
-                                .NpcKill(k).Quantity = CInt(Aux(1))
-                            Next k
+                        ReadValue = Reader.GetValue(StageHeader, "NpcsKillsQuantity")
+                        If ReadValue <> "" Then
+                            .NpcsKillsQuantity = CInt(ReadValue)
+                            If .NpcsKillsQuantity > 0 Then
+                                ReDim .NpcKill(1 To .NpcsKillsQuantity)
+                                For k = 1 To .NpcsKillsQuantity
+                                    aux = Split(Reader.GetValue(StageHeader, "NpcKill" & k), "-")
+                                    .NpcKill(k).NpcIndex = CInt(aux(0))
+                                    .NpcKill(k).Quantity = CInt(aux(1))
+                                Next k
+                            End If
                         End If
+                       
                         
                         .Frags.Neutral.Qty = 0
                         .Frags.Ciuda.Qty = 0
@@ -715,7 +720,13 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
 
     Dim I As Integer
     Dim QuestId As Integer
-
+    
+    If IsLastStage(GuildIndex) And GuildList(GuildIndex).IdRightHand = 0 Then
+        Call WriteConsoleMsg(UserIndex, "Tu clan debe tener una mano derecha para finalizar la misión", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        FinishGuildQuestStage = False
+        Exit Function
+    End If
+    
     If Not GiveGuildQuestReward(GuildIndex, UserIndex) Then
         FinishGuildQuestStage = False
         Exit Function
@@ -734,12 +745,15 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
             .QuestCompleted(.QuestCompletedCount).CompletedDate = Now
             .QuestCompleted(.QuestCompletedCount).IdQuest = .CurrentQuest.IdQuest
             .QuestCompleted(.QuestCompletedCount).MembersContributed = .MemberCount
+            
+            .QuestCompleted(.QuestCompletedCount).ContributionGained = 0
+
             If .CurrentQuest.IsFirstTime Then
                 .QuestCompleted(.QuestCompletedCount).ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarnedFirstTime
             Else
                  .QuestCompleted(.QuestCompletedCount).ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarned
             End If
-
+            
             .CurrentQuest.IdQuest = 0
             .CurrentQuest.StageIsCompleted = False
         End With
@@ -785,9 +799,9 @@ Public Function GiveGuildQuestReward(ByVal GuildIndex As Integer, ByVal UserInde
             End If
 
             If GuildList(GuildIndex).CurrentQuest.IsFirstTime Then
-                GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + GuildQuestList(.IdQuest).ContributionEarnedFirstTime
+                Call GuildEarnContributionPoints(GuildIndex, GuildQuestList(.IdQuest).ContributionEarnedFirstTime)
             Else
-                GuildList(GuildIndex).ContributionEarned = GuildList(GuildIndex).ContributionEarned + GuildQuestList(.IdQuest).ContributionEarned
+                Call GuildEarnContributionPoints(GuildIndex, GuildQuestList(.IdQuest).ContributionEarned)
             End If
         End If
 
@@ -877,21 +891,30 @@ Public Sub ChangeGuildQuestStage(ByVal GuildIndex As Integer, ByVal QuestId As I
         .CurrentFrags.Legion.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Legion.MinLevel
         .CurrentFrags.Neutral.MinLevel = GuildQuestList(QuestId).Stages(StageNumber).Frags.Neutral.MinLevel
 
-        ReDim .CurrentNpcKills(1 To GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity)
-        ReDim .CurrentObjsCollect(1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity)
+        
+        If GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity <> 0 Then
+            ReDim .CurrentNpcKills(1 To GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity)
+            
+            .CurrentNpcKillsQuantity = GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
+            
+             For I = 1 To GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
+                .CurrentNpcKills(I).NpcIndex = GuildQuestList(QuestId).Stages(StageNumber).NpcKill(I).NpcIndex
+                .CurrentNpcKills(I).Quantity = 0
+            Next I
+        End If
+        
+        If GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity <> 0 Then
+            ReDim .CurrentObjsCollect(1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity)
 
-        .CurrentNpcKillsQuantity = GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
-        .CurrentObjsCollectQuantity = GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
+            .CurrentObjsCollectQuantity = GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
+    
+            For I = 1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
+                .CurrentObjsCollect(I).ObjIndex = GuildQuestList(QuestId).Stages(StageNumber).ObjsCollect(I).ObjIndex
+                .CurrentObjsCollect(I).ObjQty = 0
+            Next I
+        End If
+        
 
-        For I = 1 To GuildQuestList(QuestId).Stages(StageNumber).NpcsKillsQuantity
-            .CurrentNpcKills(I).NpcIndex = GuildQuestList(QuestId).Stages(StageNumber).NpcKill(I).NpcIndex
-            .CurrentNpcKills(I).Quantity = 0
-        Next I
-
-        For I = 1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
-            .CurrentObjsCollect(I).ObjIndex = GuildQuestList(QuestId).Stages(StageNumber).ObjsCollect(I).ObjIndex
-            .CurrentObjsCollect(I).ObjQty = 0
-        Next I
 
         If UpdateDb Then
             Call modGuild_DB.UpdateCurrentQuestStage(GuildList(GuildIndex).IdGuild, StageNumber)

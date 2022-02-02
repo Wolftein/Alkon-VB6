@@ -1007,6 +1007,8 @@ Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
     Members = GuildList(GuildIndex).MemberCount
     GuildId = GuildList(GuildIndex).IdGuild
 
+    Contribution = 0
+    
     If GuildList(GuildIndex).CurrentQuest.IsFirstTime Then
         Contribution = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).ContributionEarnedFirstTime
     Else
