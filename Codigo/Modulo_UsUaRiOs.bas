@@ -3650,7 +3650,7 @@ On Error GoTo ErrHandler
         RecalculateCharacterMaxMana = GetStartingMana(UserIndex)
         
         ' Mana per level
-        RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + ((.Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier) * (.Stats.ELV - 1))
+        RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + Int((.Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier)) * (.Stats.ELV - 1)
         
         ' Add the extra mana based on masteries
         RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + Porcentaje(RecalculateCharacterMaxMana, .Masteries.Boosts.AddMaxManaPerc)
