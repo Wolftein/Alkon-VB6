@@ -1710,36 +1710,33 @@ With UserList(UserIndex)
     
     ' <-------- Remueve Paralisis/Inmobilidad ---------->
     If Hechizos(SpellIndex).RemoverParalisis = 1 Then
+        If UserList(TargetIndex).flags.Paralizado = 0 Then Exit Function
         
-        ' Remueve si esta en ese estado
-        If UserList(TargetIndex).flags.Paralizado = 1 Then
-        
-            ' Chequea si el status permite ayudar al otro usuario
-            If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
-            Call RemoveParalisis(TargetIndex)
+        ' Remueve si esta paralizado
+        ' Chequea si el status permite ayudar al otro usuario
+        If Not CanSupportUser(UserIndex, TargetIndex, True) Then Exit Function
+        Call RemoveParalisis(TargetIndex)
 
-        End If
     End If
     
     ' <-------- Remueve Estupidez (Aturdimiento) ---------->
     If Hechizos(SpellIndex).RemoverEstupidez = 1 Then
     
         ' Remueve si esta en ese estado
-        If UserList(TargetIndex).flags.Estupidez = 1 Then
+        If UserList(TargetIndex).flags.Estupidez = 0 Then Exit Function
         
-            ' Chequea si el status permite ayudar al otro usuario
-            If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
-        
-            UserList(TargetIndex).flags.Estupidez = 0
-        
-            'no need to crypt this
-            Call WriteDumbNoMore(TargetIndex)
-
-        End If
+        ' Chequea si el status permite ayudar al otro usuario
+        If Not CanSupportUser(UserIndex, TargetIndex) Then Exit Function
+    
+        UserList(TargetIndex).flags.Estupidez = 0
+    
+        'no need to crypt this
+        Call WriteDumbNoMore(TargetIndex)
     End If
     
     ' <-------- Revive ---------->
     If Hechizos(SpellIndex).Revivir = eReviveTarget.User Then
+    
         If UserList(TargetIndex).flags.Muerto = 0 Then Exit Function
             
         'Seguro de resurreccion (solo afecta a los hechizos, no al sacerdote ni al comando de GM)
