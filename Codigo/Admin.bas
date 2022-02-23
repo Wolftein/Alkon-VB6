@@ -575,6 +575,7 @@ On Error GoTo ErrHandler
     Dim GuildId As Long
     Dim bUserBanned As Boolean
     Dim puedeBanear As Boolean
+    Dim GuildIndex As Integer
     
     puedeBanear = False
     
@@ -590,11 +591,17 @@ On Error GoTo ErrHandler
         UserId = UserList(bannedUserIndex).ID
         GuildId = UserList(bannedUserIndex).Guild.IdGuild
         UserName = UserList(bannedUserIndex).Name
+        GuildIndex = UserList(bannedUserIndex).Guild.GuildIndex
         
         bUserBanned = False
     Else
         Call GetCharInfoWithGuild(UserName, UserId, GuildId, bUserBanned)
+        GuildIndex = GetGuildIndexByGuildId(GuildId)
     End If
+    
+   
+    
+    
     
     With UserList(bannerUserIndex)
         If bannedUserIndex <= 0 Then
@@ -616,7 +623,8 @@ On Error GoTo ErrHandler
                         Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
                         puedeBanear = True
                         Call UpdateCharInfo("BANNED", UserName, "1")
-                        Call modGuild_Functions.GuildBanOfflineChar(UserId)
+                        
+                        Call modGuild_Functions.GuildBanChar(GuildIndex, UserId)
                         
                         If (UserPriv And rank) = (.flags.Privilegios And rank) Then
                             .flags.Ban = 1
@@ -641,7 +649,7 @@ On Error GoTo ErrHandler
                 'Ponemos el flag de ban a 1
                 UserList(bannedUserIndex).flags.Ban = 1
                 
-                Call modGuild_Functions.GuildBanOnlineChar(bannedUserIndex, UserId)
+                Call modGuild_Functions.GuildBanChar(GuildIndex, UserId)
                 
                 If (UserList(bannedUserIndex).flags.Privilegios And rank) = (.flags.Privilegios And rank) Then
                     .flags.Ban = 1

@@ -226,14 +226,32 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildNameIsUsed de modGuild_Functions.bas")
 End Function
 
-Public Function GetGuildIndex(ByVal GuildName As String) As Boolean
+Public Function GetGuildIndexByGuildId(ByVal GuildId As Long) As Long
 
 On Error GoTo ErrHandler
 
     Dim I As Integer
-    
-    GetGuildIndex = False
-    
+        
+    For I = 1 To UBound(GuildList)
+        If GuildList(I).IdGuild = GuildId Then
+            GetGuildIndexByGuildId = I
+            Exit Function
+        End If
+    Next I
+   
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildIndex de modGuild_Functions.bas")
+End Function
+
+
+Public Function GetGuildIndex(ByVal GuildName As String) As Long
+
+On Error GoTo ErrHandler
+
+    Dim I As Integer
+        
     For I = 1 To UBound(GuildList)
         If (GuildList(I).Name = GuildName) Then
             GetGuildIndex = I
@@ -251,7 +269,7 @@ End Function
 Public Sub AddOnlineMember(ByVal UserIndex As Long)
 On Error GoTo ErrHandler
 
-    Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer, UserId As Long
+    Dim GuildIndex As Integer, I As Integer, UserId As Long
     
     If UserList(UserIndex).Guild.IdGuild <= 0 Then Exit Sub
     
@@ -259,16 +277,17 @@ On Error GoTo ErrHandler
     GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     With GuildList(GuildIndex)
-        QtyOnlineMember = GuildLastMemberOnline(GuildIndex) + 1
-        ReDim Preserve .OnlineMembers(1 To QtyOnlineMember) As GuildMembersOnline
+        .OnlineMemberCount = .OnlineMemberCount + 1
+        
+        ReDim Preserve .OnlineMembers(1 To .OnlineMemberCount) As GuildMembersOnline
         UserId = UserList(UserIndex).ID
         
-        .OnlineMembers(QtyOnlineMember).IdUser = UserId
-        .OnlineMembers(QtyOnlineMember).MemberUserIndex = UserIndex
+        .OnlineMembers(.OnlineMemberCount).IdUser = UserId
+        .OnlineMembers(.OnlineMemberCount).MemberUserIndex = UserIndex
         
         For I = 1 To UBound(.Members)
             If .Members(I).IdUser = UserId Then
-                .OnlineMembers(QtyOnlineMember).IdRole = .Members(I).IdRole
+                .OnlineMembers(.OnlineMemberCount).IdRole = .Members(I).IdRole
                 Exit For
             End If
         Next I
@@ -314,17 +333,15 @@ End Sub
 Public Sub RemoveOnlineMember(ByVal UserIndex As Long)
 On Error GoTo ErrHandler
 
-    Dim GuildIndex As Integer, QtyOnlineMember As Integer, I As Integer
+    Dim GuildIndex As Integer, I As Integer
     
     If UserList(UserIndex).Guild.IdGuild > 0 Then
         GuildIndex = UserList(UserIndex).Guild.GuildIndex
+       
+        With GuildList(GuildIndex)
+            If .OnlineMemberCount > 1 Then
         
-        QtyOnlineMember = GuildLastMemberOnline(GuildIndex)
-        
-        If QtyOnlineMember > 1 Then
-            With GuildList(GuildIndex)
-            
-                For I = 1 To QtyOnlineMember
+                For I = 1 To .OnlineMemberCount
                     If .OnlineMembers(I).IdUser = UserList(UserIndex).ID Then
                         .OnlineMembers(I).IdUser = 0
                         .OnlineMembers(I).MemberUserIndex = 0
@@ -333,23 +350,26 @@ On Error GoTo ErrHandler
                     End If
                 Next I
                 
-                If I <> QtyOnlineMember Then
-                    For I = I To QtyOnlineMember - 1
+                If I <> .OnlineMemberCount Then
+                    For I = I To .OnlineMemberCount - 1
                         .OnlineMembers(I).IdUser = .OnlineMembers(I + 1).IdUser
                         .OnlineMembers(I).MemberUserIndex = .OnlineMembers(I + 1).MemberUserIndex
                         .OnlineMembers(I).IdRole = .OnlineMembers(I + 1).IdRole
                     Next I
                 End If
-               
-            End With
             
-            ReDim Preserve GuildList(GuildIndex).OnlineMembers(1 To QtyOnlineMember - 1) As GuildMembersOnline
+                .OnlineMemberCount = .OnlineMemberCount - 1
+                ReDim Preserve GuildList(GuildIndex).OnlineMembers(1 To .OnlineMemberCount) As GuildMembersOnline
+            Else
             
-        Else
-        
-             Erase GuildList(GuildIndex).OnlineMembers
-        
-        End If
+                 Erase GuildList(GuildIndex).OnlineMembers
+                 .OnlineMemberCount = 0
+            
+            End If
+           
+        End With
+            
+
     End If
     
     Exit Sub
@@ -670,6 +690,42 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDepositObjInGB de modBanco.bas")
 End Sub
 
+Public Function GetOldestMemberIndex(ByVal GuildIndex As Integer, ByVal SkipLeader As Boolean, ByVal SkipRightHand As Boolean) As Long
+    
+    ' If no guild provided, it returns 0
+    If GuildIndex = 0 Then Exit Function
+    
+    Dim I As Integer
+    Dim OldestIndex As Integer
+    
+    Dim OldestDate As Date
+    OldestDate = Now()
+    
+    For I = 1 To GuildList(GuildIndex).MemberCount
+        If GuildList(GuildIndex).Members(I).JoinDate < OldestDate Then
+            If Not (SkipLeader And GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader) And Not (SkipRightHand And GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader) Then
+                OldestDate = GuildList(GuildIndex).Members(I).JoinDate
+                OldestIndex = I
+            End If
+        End If
+                      
+    Next I
+    
+    GetOldestMemberIndex = OldestIndex
+    
+End Function
+
+Public Function GetMemberNameByUserId(ByVal GuildIndex As Integer, ByVal UserId As Long) As String
+    Dim I As Integer
+    
+    For I = 1 To GuildList(GuildIndex).MemberCount
+        If GuildList(GuildIndex).Members(I).IdUser = UserId Then
+            GetMemberNameByUserId = GuildList(GuildIndex).Members(I).NameUser
+            Exit Function
+        End If
+    Next I
+
+End Function
 
 Public Function GetMemberIndexOf(ByVal UserIndex As Integer) As Integer
 On Error GoTo ErrHandler
@@ -763,10 +819,18 @@ On Error GoTo ErrHandler
         
         Call CleanCurrentQuestInfo(GuildIndex)
         CurrentLeaderId = GuildList(GuildIndex).IdLeader
-        NewLeaderId = GuildList(GuildIndex).IdRightHand
-    
+
+        ' If the new Leader Id is 0, that means the guild didn't had a right hand, so
+        ' we need to find a new leader from the list of players. It will be the oldest
+        ' member, without counting the leader or righthand
+        If GuildList(GuildIndex).IdRightHand = 0 Then
+            NewLeaderId = GuildList(GuildIndex).Members(GetOldestMemberIndex(GuildIndex, True, True)).IdUser
+        Else
+            NewLeaderId = GuildList(GuildIndex).IdRightHand
+        End If
+        
          ' Clean the right hand role
-        GuildList(GuildIndex).IdLeader = GuildList(GuildIndex).IdRightHand
+        GuildList(GuildIndex).IdLeader = NewLeaderId
         GuildList(GuildIndex).IdRightHand = 0
         
         ' Is the new leader online?
@@ -1262,6 +1326,152 @@ Public Function FriendlyFireProtectionEnabled(ByVal UserIndex As Integer, ByVal 
     FriendlyFireProtectionEnabled = False
     Exit Function
 End Function
+
+Public Sub GuildBanChar(ByVal GuildIndex As Long, ByVal UserId As Long)
+
+    Dim NewMemberRole As Integer
+    Dim NewMemberRoleName As String
+    
+    Dim ChangeMemberRole As Boolean
+    Dim FindNewLeader As Boolean
+    Dim CurrentRightHand As Long
+    
+    Dim NewLeaderId As Long
+    Dim NewLeaderIndex As Integer
+    Dim UserIndex As Integer
+    
+    Dim NewLeaderName As String
+    Dim CurrentUserName As String
+    Dim I As Integer
+    
+    Dim CurrentLeaderId As Long
+    
+    Dim NewMemberRoleIndex As Integer
+    Dim LeaderRoleIndex As Integer
+    
+    ' If the guild has only one member, we just exit as there's nothing to do.
+    ' The leader will be banned and the clan won't be usable anymore.
+    ' TODO: When banning guilds is implemented, the guild should be marked as banned if there's no one
+    ' else to support it's functioning.
+    If GuildList(GuildIndex).MemberCount = 1 Then Exit Sub
+    
+    CurrentLeaderId = GuildList(GuildIndex).IdLeader
+    
+    ' The user index of the player we're banning if
+    UserIndex = GetUserIndexFromUserId(UserId)
+    
+    ' If the user is the leader or the righthand, it will be moved to a normal role (Reclut)
+    If GuildList(GuildIndex).IdLeader = UserId Or GuildList(GuildIndex).IdRightHand = UserId Then
+        ChangeMemberRole = True
+        NewMemberRole = GuildList(GuildIndex).Roles(3).IdRole
+        NewMemberRoleName = GuildList(GuildIndex).Roles(3).RoleName
+        
+        NewMemberRoleIndex = 3
+        LeaderRoleIndex = 1
+        
+        If GuildList(GuildIndex).IdLeader = UserId Then
+            If GuildList(GuildIndex).IdRightHand > 0 Then
+                NewLeaderId = GuildList(GuildIndex).IdRightHand
+                NewLeaderName = GetMemberNameByUserId(GuildIndex, NewLeaderId)
+                
+                GuildList(GuildIndex).IdRightHand = 0
+            Else
+                Dim MemberIndex As Integer
+                MemberIndex = GetOldestMemberIndex(GuildIndex, True, True)
+                ' Find the oldest member as it will be assigned as a leader
+                NewLeaderId = GuildList(GuildIndex).Members(MemberIndex).IdUser
+                NewLeaderName = GuildList(GuildIndex).Members(MemberIndex).NameUser
+            End If
+            
+            GuildList(GuildIndex).IdLeader = NewLeaderId
+        Else
+            GuildList(GuildIndex).IdRightHand = 0
+        End If
+    Else
+        ChangeMemberRole = False
+    End If
+    
+    ' Move users to the new roles
+    If ChangeMemberRole Then
+    
+        ' Let's get the banned user name.. If the user is only we also update the user's metadata
+        If UserIndex > 0 Then
+            UserList(UserIndex).Guild.RoleId = NewMemberRole
+            CurrentUserName = UserList(UserIndex).Name
+        Else
+            For I = 1 To GuildList(GuildIndex).MemberCount
+                If GuildList(GuildIndex).Members(I).IdUser = UserId Then
+                    CurrentUserName = GuildList(GuildIndex).Members(I).NameUser
+                    Exit For
+                End If
+            Next I
+        End If
+    
+        ' Change the role of the banned player
+        Call modGuild_Functions.ChangeUserRole(GuildIndex, UserId, NewMemberRole, UserId)
+        Call modGuild_DB.AssignRoleFromDB(CurrentLeaderId, GuildList(GuildIndex).IdGuild, UserId, NewMemberRole)
+        
+        ' Change the role of the new leader if needed
+        If NewLeaderId > 0 Then
+            NewLeaderIndex = GetUserIndexFromUserId(NewLeaderId)
+                        
+            ' Let's get the new leader name. If the user is only we also update the user's metadata
+            If NewLeaderIndex > 0 Then
+                UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
+                NewLeaderName = UserList(NewLeaderIndex).Name
+            Else
+                For I = 1 To GuildList(GuildIndex).MemberCount
+                    If GuildList(GuildIndex).Members(I).IdUser = GuildList(GuildIndex).IdLeader Then
+                        NewLeaderName = GuildList(GuildIndex).Members(I).NameUser
+                        Exit For
+                    End If
+                Next I
+            End If
+            
+            Call modGuild_DB.AssignRoleFromDB(CurrentLeaderId, GuildList(GuildIndex).IdGuild, NewLeaderId, ID_ROLE_LEADER)
+            Call modGuild_Functions.ChangeUserRole(GuildIndex, NewLeaderId, ID_ROLE_LEADER, UserId)
+            
+            GuildList(GuildIndex).IdLeader = NewLeaderId
+
+        End If
+        
+        ' Update guild leadership again
+        Call UpdateGuildLeadership(GuildList(GuildIndex).IdGuild, NewLeaderId, GuildList(GuildIndex).IdRightHand)
+        
+        ' Notify online members
+        If GuildList(GuildIndex).OnlineMemberCount > 0 Then
+            
+            Dim MessageBannedUser As String
+            Dim MessageDemotedUser As String
+            Dim MessagePromotedUser As String
+            
+            MessageDemotedUser = CurrentUserName & " ha sido cambiado al rol " & GuildList(GuildIndex).Roles(NewMemberRoleIndex).RoleName & "."
+            MessagePromotedUser = NewLeaderName & " ha sido cambiado al rol " & GuildList(GuildIndex).Roles(LeaderRoleIndex).RoleName & "."
+            
+            For I = 1 To GuildList(GuildIndex).OnlineMemberCount
+                
+                If ChangeMemberRole Then
+                    
+                    ' Notify about the change of role of the current user.
+                    Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, UserId, eChangeMember.RoleChange, NewMemberRole, 0)
+                    Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, MessageDemotedUser, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                
+                    ' if the kicked user was the leader, that means there's a new leader being assigned so we need to notify that.
+                    If NewLeaderId > 0 Then
+                        Call WriteGuildMemberStatusChange(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, NewLeaderId, eChangeMember.RoleChange, ID_ROLE_LEADER, 0)
+                        Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, MessagePromotedUser, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                    End If
+                End If
+                
+            Next I
+        End If
+                
+                
+    End If
+    
+    GuildList(GuildIndex).IsDirty = True
+
+End Sub
 
 Public Sub GuildBanOnlineChar(ByVal UserIndex As Integer, ByVal UserId As Integer)
     On Error GoTo ErrHandler

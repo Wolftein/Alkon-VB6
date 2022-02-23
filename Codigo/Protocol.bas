@@ -14679,10 +14679,8 @@ Public Sub WritePong(ByVal UserIndex As Integer, ByVal Tick As Long)
     Call Writer.WriteInt8(ServerPacketID.Pong)
     Call Writer.WriteInt32(Tick)
        
-    Call SendData(ToUser, UserIndex, vbNullString)
-    
-    Call FlushBuffer(UserIndex)
-    
+    Call SendData(ToUser, UserIndex, vbNullString, , True)
+        
 End Sub
 
 ''

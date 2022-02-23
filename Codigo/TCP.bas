@@ -672,6 +672,8 @@ On Error GoTo ErrHandler
   
 
 If UserList(UserIndex).ConnIDValida Then
+    
+    Server.Flush UserIndex
     Server.Kick UserIndex
     
     UserList(UserIndex).ConnIDValida = False

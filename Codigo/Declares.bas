@@ -3047,6 +3047,7 @@ Public Type GuildType
     UpgradeEffect As GuildUpgradeEffectType
     
     OnlineMembers() As GuildMembersOnline
+    OnlineMemberCount As Integer
 End Type
 
 Public GuildList() As GuildType

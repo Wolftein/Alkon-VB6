@@ -657,7 +657,7 @@ On Error GoTo ErrHandler
     Dim Message As String
     Dim I As Integer
     
-    Message = "Tu clan ha fallado al completar la misiÃ³n."
+    Message = "Tu clan ha fallado la misi�n."
         
     If GuildLastMemberOnline(GuildIndex) > 0 Then
         For I = 1 To GuildLastMemberOnline(GuildIndex)
