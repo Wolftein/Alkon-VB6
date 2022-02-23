@@ -449,7 +449,7 @@ With UserList(UserIndex)
             MapData(Map, X, Y).ObjInfo.CurrentGrhIndex = ObjData(ObjIndex).GrhIndex
 
             ' Updates object
-            Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).OBJType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
+            Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).ObjType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
 
             ' Notify object
             Call WriteConsoleMsg(UserIndex, "Has encendido una fogata.", FontTypeNames.FONTTYPE_INFO)
@@ -592,7 +592,7 @@ On Error GoTo ErrHandler
         End If
                     
         If Not .flags.Descansar Then
-            Dim foundPoss As WorldPos
+            Dim FoundPoss As WorldPos
                         
             If FromClick Then
                 'if Distancia(.Pos, .selected
@@ -606,11 +606,25 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 
-                foundPoss = clickedPos
+                FoundPoss = clickedPos
                 
             Else
-                ' Search for a given object based on a given distance range.
-                If Not SearchObjectNearPlayer(ConstantesItems.Fogata, .Pos, foundPoss) = True Then
+                Dim ListObject() As tSpellPosition, LastIndex As Integer, I As Integer
+                Dim AllowRest As Boolean
+                
+                Call ObtainListObjectNearPlayer(.Pos, 2, ListObject, UserIndex)
+                
+                For I = 1 To VectorWorldPosSize(ListObject)
+                    If MapData(ListObject(I).Pos.Map, ListObject(I).Pos.X, ListObject(I).Pos.Y).ObjInfo.ObjIndex > 0 Then
+                        If ObjData(MapData(ListObject(I).Pos.Map, ListObject(I).Pos.X, ListObject(I).Pos.Y).ObjInfo.ObjIndex).AllowResting = True Then
+                            FoundPoss = ListObject(I).Pos
+                            AllowRest = True
+                            Exit For
+                        End If
+                    End If
+                Next I
+                
+                If Not AllowRest = True Then
                     Call WriteConsoleMsg(UserIndex, "No hay ninguna fogata junto a la cual descansar.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
@@ -618,7 +632,7 @@ On Error GoTo ErrHandler
             
 
             
-            .RestObjectCoords = foundPoss
+            .RestObjectCoords = FoundPoss
             
             Call WriteConsoleMsg(UserIndex, "Te acomodás junto a la fogata y comienzas a descansar.", FontTypeNames.FONTTYPE_INFO)
         Else

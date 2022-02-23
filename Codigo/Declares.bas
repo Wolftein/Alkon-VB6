@@ -996,7 +996,8 @@ Public Type ObjData
     
     SizeWidth As Byte   ' Entity size
     SizeHeight As Byte  ' Entity size
-
+    
+    AllowResting As Boolean
 End Type
 
 Public Type Obj

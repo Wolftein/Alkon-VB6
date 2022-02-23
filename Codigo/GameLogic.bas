@@ -2306,3 +2306,97 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisableAllTrapsForUser de GameLogic.bas")
 End Sub
 
+Public Sub ObtainListObjectNearPlayer(ByRef Pos As WorldPos, ByVal MaxDistance As Integer, ByRef ListPosObject() As tSpellPosition, ByVal UserIndex As Integer)
+
+    Dim J As Integer
+    Dim MaxArrayDimension As Integer
+    Dim Index As Integer
+    Dim Query() As Collision.UUID
+    Dim PosObj As WorldPos
+    Dim I       As Long
+    Dim DistanceFromPos As Double
+    
+    MaxArrayDimension = ModAreas.QueryEntities(UserIndex, ENTITY_TYPE_PLAYER, Query, ENTITY_TYPE_OBJECT)
+    ReDim ListPosObject(1 To MaxArrayDimension + 1) As tSpellPosition
+    Index = 0
+    
+    For I = 0 To MaxArrayDimension
+      PosObj = ModAreas.Unpack(Query(I).Name)
+      DistanceFromPos = Distance(Pos.X, Pos.Y, PosObj.X, PosObj.Y)
+      If Pos.Map = PosObj.Map And MaxDistance >= DistanceFromPos Then
+         Call LoadPosObject(ListPosObject, PosObj.Map, PosObj.X, PosObj.Y, DistanceFromPos, Index)
+      End If
+    Next I
+    
+    If Index = 0 Then
+        ReDim ListPosObject(0) As tSpellPosition
+        Exit Sub
+    End If
+    
+    ReDim Preserve ListPosObject(1 To Index) As tSpellPosition
+    Call VectorDistancePosOrder(ListPosObject)
+    
+    Exit Sub
+End Sub
+
+Private Sub LoadPosObject(ByRef Vector() As tSpellPosition, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Distance As Integer, ByRef Indice As Integer)
+    Dim Ret As WorldPos
+    
+    If MapData(Map, X, Y).ObjInfo.ObjIndex = 0 Then
+        Exit Sub
+    End If
+    
+    Indice = Indice + 1
+    
+    Ret.Map = Map
+    Ret.X = X
+    Ret.Y = Y
+    
+    Vector(Indice).Pos = Ret
+    Vector(Indice).DistanceFromTarget = Distance
+    
+    Exit Sub
+End Sub
+
+Public Function VectorWorldPosSize(ByRef Vector() As tSpellPosition) As Integer
+
+On Error GoTo ErrHandler
+
+    If ((Not Vector) = -1) Then
+        VectorWorldPosSize = 0
+    Else
+        VectorWorldPosSize = UBound(Vector)
+    End If
+
+  Exit Function
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function VectorWorldPosSize de GameLogic.bas")
+End Function
+
+Public Sub VectorDistancePosOrder(ByRef Vector() As tSpellPosition)
+
+On Error GoTo ErrHandler
+
+    Dim I As Integer, J As Integer
+    Dim Size As Integer
+    Dim PosAux As tSpellPosition
+    
+    Size = VectorWorldPosSize(Vector)
+    
+    For I = 1 To Size
+        For J = (I + 1) To Size
+            If Vector(I).DistanceFromTarget > Vector(J).DistanceFromTarget Then
+                PosAux = Vector(I)
+                Vector(I) = Vector(J)
+                Vector(J) = PosAux
+            End If
+        Next J
+    Next I
+
+  Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub VectorDistancePosOrder de GameLogic.bas")
+End Sub
+

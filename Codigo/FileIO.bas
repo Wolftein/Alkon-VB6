@@ -1407,7 +1407,7 @@ On Error GoTo ErrHandler
                 Case eOBJType.otFogata
                     .MaxStaRecoveryPerc = CByte(Val(Leer.GetValue("OBJ" & Object, "MaxStaRecoveryPerc")))
                     .DisappearTimeInSec = CByte(Val(Leer.GetValue("OBJ" & Object, "DisappearTimeInSec")))
-                    
+                    .AllowResting = CBool(Val(Leer.GetValue("OBJ" & Object, "AllowResting")))
             End Select
             
             ' Menues desplegables p/objeto
