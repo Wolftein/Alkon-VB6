@@ -875,7 +875,7 @@ On Error GoTo ErrHandler:
         UserList(WorkerIndex).CraftingStore.LastCraftedObjectAt = GetTickCount()
         
         Call MeterItemEnInventario(UserIndex, CraftedObj)
-        Call WriteConsoleMsg(UserIndex, "Compraste un objeto en la tienda de construcción de " & UserList(WorkerIndex).Name, FontTypeNames.FONTTYPE_INFO)
+        Call WriteErrorMsg(UserIndex, "Compraste un/a " & ObjData(CraftedObj.ObjIndex).Name & " en la tienda de construcción de " & UserList(WorkerIndex).Name)
         
         Call WriteConsoleMsg(WorkerIndex, "Construiste un objeto para " & UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
     
