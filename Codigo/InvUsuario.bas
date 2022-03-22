@@ -889,7 +889,7 @@ On Error GoTo ErrHandler
                     
                     If .flags.Navegando <> 1 Then
                         Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado > 0)
-                        .Char.head = .flags.OldHead
+
                     End If
                     
                     .flags.Desnudo = 1 '[TEMPORAL]
