@@ -508,7 +508,7 @@ Public Sub imgConectarse_Click()
 On Error GoTo ErrHandler
 
       If Not ValidInput(txtNombre.text, txtPasswd.text) Then
-        Call MsgBox("Ingrese los datos de autenticación de su cuenta.")
+        Call frmMessageBox.ShowMessage("Ingrese los datos de autenticación de su cuenta.")
         Exit Sub
     End If
     

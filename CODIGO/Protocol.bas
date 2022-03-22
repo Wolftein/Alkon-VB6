@@ -1084,11 +1084,11 @@ On Error GoTo ErrHandler
         Case ServerPacketID.GuildUpgradesAcquired
             Call HandleGuildUpgradesAcquired
             
-		Case ServerPacketID.GuildInfoChange
-            Call HandleGuildInfoChange        
+        Case ServerPacketID.GuildInfoChange
+            Call HandleGuildInfoChange
 
-		Case ServerPacketID.WorkerStore
-            Call HandleWorkerStore    
+        Case ServerPacketID.WorkerStore
+            Call HandleWorkerStore
         
         Case ServerPacketID.GuildQuestsList
             Call HandleGuildQuestsList
@@ -3562,7 +3562,8 @@ Private Sub HandleErrorMessage()
 
     Dim bCloseConnection As Boolean
     
-    Call MsgBox(Reader.ReadString8())
+    Call frmMessageBox.ShowMessage(Reader.ReadString8())
+
     bCloseConnection = Reader.ReadBool()
 
     If bCloseConnection And frmConnect.Visible And (Not frmCrearPersonaje.Visible) Then
@@ -13442,6 +13443,8 @@ Public Sub HandleWorkerStore()
             Call HandleWorkerStore_Show
         Case 2
             Call HandleWorkerStore_GetWorkerRecipes
+        Case 3
+            Call frmCraftingStore.SetStoreStatus(True)
     
     End Select
     

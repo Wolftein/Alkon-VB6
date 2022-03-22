@@ -167,6 +167,24 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SelectGold de clsGrapchicalInventory.cls")
 End Sub
 
+Public Sub SelectItem(ByVal Slot As Integer)
+    
+    If Slot = InvSelectedItem Then Exit Sub
+    
+    If Slot < 1 Or Slot > UBound(Inventory) Then
+        InvSelectedItem = 0
+    End If
+        
+    InvSelectedItem = Slot
+    
+    'Invalidate
+    If Not Invalidated Then
+        Call Invalidate(InventoryWindow.hwnd)
+        Invalidated = True
+    End If
+
+End Sub
+
 Public Sub DeselectItem()
 '***************************************************
 'Author: ZaMa

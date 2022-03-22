@@ -113,6 +113,7 @@ Form=CODIGO\frmGuildCurrentQuest.frm
 Form=CODIGO\frmCraftingStore.frm
 Module=Movement; CODIGO\Movement.bas
 Module=modMessages; CODIGO\Messages.bas
+Form=CODIGO\frmMessageBox.frm
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

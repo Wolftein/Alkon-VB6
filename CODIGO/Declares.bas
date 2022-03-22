@@ -75,7 +75,14 @@ Public Type tCraftingStoreItemMaterial
     Quantity As Integer
 End Type
 
+Public Enum eCraftingStoreInventoryType
+    Weapons
+    Armors
+    Carpenter
+End Enum
+
 Public Type tCraftingStoreItem
+    SelectedInventoryType As eCraftingStoreInventoryType
     ConstructionPrice As Long
     MaterialsPrice As Long
     RecipeNumber As Integer
