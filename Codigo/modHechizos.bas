@@ -1373,9 +1373,9 @@ Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal SpellIndex As 
             wp2 = MapData(Pos.Map, Pos.X, Pos.Y + 1) ' Character Hitbox is [x,y, x,y+1]
             
             ' No area damage, so we are going to hit only to the base target
-            If WP.UserIndex > 0 Or WP.NpcIndex > 0 Or Hechizos(SpellIndex).TargetObj Or Hechizos(SpellIndex).TargetTerrain Then
-                AttackVector(1).Pos = Pos
-            ElseIf wp2.UserIndex > 0 Or wp2.NpcIndex > 0 Then
+            AttackVector(1).Pos = Pos
+            
+            If wp2.UserIndex > 0 Or wp2.NpcIndex > 0 Then
                 AttackVector(1) = GetTarget(Pos, 0, 1)
             End If
             
