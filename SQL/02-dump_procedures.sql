@@ -3,12 +3,66 @@ CREATE OR REPLACE PROCEDURE `sp_LoadChar`(in userID int)
 MainLabel:BEGIN
 
     DECLARE IsBanned INT(11);
+    DECLARE PunishmentEndDate DATETIME;
+    DECLARE PunisherId INT(11);
+    DECLARE PunisherName VARCHAR(30);
+    DECLARE PunishmentReason VARCHAR(300);
+    
+    
+	-- Check if the character is banned before trying to fetch all the tables
+	SELECT 
+		UINF.ID_BAN_PUNISHMENT AS PUNISHMENT_ID, 
+		IFNULL(USPUNISHER.NAME, '') AS PUNISHED_BY,
+		USPUNISHER.ID_USER AS PUNISHER_ID,
+		IFNULL(UPUNI.END_DATE, '2050-12-30 00:00:00') AS PUNISHMENT_END_DATE,
+		IFNULL(PUNTYP.Description, '') AS PUNISHMENT_REASON
+	INTO 
+		@IsBanned,
+		@PunisherName,
+		@PunisherId,
+		@PunishmentEndDate,
+		@PunishmentReason
+	FROM USER_INFO UINF
+	LEFT JOIN USER_PUNISHMENT UPUNI
+		ON UINF.ID_BAN_PUNISHMENT = UPUNI.ID_PUNISHMENT
+	LEFT JOIN PUNISHMENT_TYPE PUNTYP
+		ON UPUNI.ID_PUNISHMENT_TYPE = PUNTYP.ID
+	LEFT JOIN USER_INFO USPUNISHER
+		ON USPUNISHER.ID_USER = UPUNI.ID_PUNISHER		
+	WHERE UINF.ID_USER = userID;
 
+	-- If the user is banned, we need to check if the punishment is over.
+	IF @IsBanned > 0 THEN
+		IF @PunishmentEndDate > NOW() THEN
+		
+			SELECT 	@IsBanned AS PUNISHMENT_ID,	
+						@PunisherId AS PUNISHER_ID, 
+						@PunisherName AS PUNISHER_NAME,
+						@PunishmentEndDate AS PUNISHMENT_END_DATE,
+						@PunishmentReason AS PUNISHMENT_REASON;
+						
+			-- If the user is still banned then we can skip the retrieval of the rest of the tables
+			-- 	as they won't be used by the client. This will give us a small performance saving
+			LEAVE MainLabel;			
+			
+		END IF;
+		
+		-- we need to unban the character
+		CALL sp_UnbanChar(userID, @PunisherId, 1, NOW(), "Automatic UNBAN");
+		
+	END IF;
+	
+		-- Return the emtpy dataset as the user is not banned
+		SELECT	0 AS PUNISHMENT_ID,	
+					0 AS PUNISHER_ID, 
+					"" AS PUNISHER_NAME,
+					'2050-12-30 00:00:00' AS PUNISHMENT_END_DATE,
+					"" AS PUNISHMENT_REASON;
+	
 		-- User Info (joinable) tables
 		-- USER_INFO / USER_STATS / USER_FLAGS 
-		-- USER_ATTRIBUTES / USER_FACTION / USER_REPUTATION¨
+		-- USER_ATTRIBUTES / USER_FACTION / USER_REPUTATION
 	SELECT
-		 @IsBanned := UINF.ID_BAN_PUNISHMENT,
 		UINF.ID_USER,
 		UINF.NAME,
 		UINF.GENDER,
@@ -100,11 +154,11 @@ MainLabel:BEGIN
 		UFACT.SIGNING_KILLED,
 		UFACT.NEXT_REWARD,
 		UFACT.ROYAL_COUNCIL,
-		UFACT.CHAOS_COUNCIL,
-		UINF.ID_BAN_PUNISHMENT,
-		IFNULL(USPUNISHER.NAME, '') AS PUNISHED_BY,
-		IFNULL(PUNTYP.Description, '') AS PUNISHMENT_REASON,
-		IFNULL(UPUNI.END_DATE, '2025-12-30 00:00:00') AS PUNISHMENT_END_DATE
+		UFACT.CHAOS_COUNCIL
+--		UINF.ID_BAN_PUNISHMENT,
+--		IFNULL(USPUNISHER.NAME, '') AS PUNISHED_BY,
+--		IFNULL(PUNTYP.Description, '') AS PUNISHMENT_REASON,
+--		IFNULL(UPUNI.END_DATE, '2050-12-30 00:00:00') AS PUNISHMENT_END_DATE
 	FROM
 		USER_INFO UINF
 			INNER JOIN USER_STATS USTAT
@@ -117,20 +171,15 @@ MainLabel:BEGIN
 				ON UINF.ID_USER = UREP.ID_USER
 			INNER JOIN USER_FACTION UFACT
 				ON UINF.ID_USER = UFACT.ID_USER
-			LEFT JOIN USER_PUNISHMENT UPUNI
-				ON UINF.ID_BAN_PUNISHMENT = UPUNI.ID_PUNISHMENT
-			LEFT JOIN PUNISHMENT_TYPE PUNTYP
-				ON UPUNI.ID_PUNISHMENT_TYPE = PUNTYP.ID
-			LEFT JOIN USER_INFO USPUNISHER
-				ON USPUNISHER.ID_USER = UPUNI.ID_PUNISHER
+--			LEFT JOIN USER_PUNISHMENT UPUNI
+--				ON UINF.ID_BAN_PUNISHMENT = UPUNI.ID_PUNISHMENT
+--			LEFT JOIN PUNISHMENT_TYPE PUNTYP
+--				ON UPUNI.ID_PUNISHMENT_TYPE = PUNTYP.ID
+--			LEFT JOIN USER_INFO USPUNISHER
+--				ON USPUNISHER.ID_USER = UPUNI.ID_PUNISHER
 	WHERE
 		UINF.ID_USER = userID;
-
-	-- If the user is banned, we just return as we don't need the rest of the tables.
-	IF @IsBanned > 0 THEN
-		LEAVE MainLabel;
-	END IF;
-
+		
 	-- User Inventory
 	SELECT
 		SLOT,

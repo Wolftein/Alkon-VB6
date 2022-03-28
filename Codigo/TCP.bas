@@ -389,8 +389,8 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
-    Dim UserID As Long
-    If GetCharInfo(Name, UserID, False) Then
+    Dim UserId As Long
+    If GetCharInfo(Name, UserId, False) Then
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
         Exit Function
     End If
@@ -762,7 +762,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserID As Long, _
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserId As Long, _
                             ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
@@ -868,8 +868,18 @@ With UserList(UserIndex)
     End If
     
     'Now we have userId
-    Call LoadCharFromDB(UserIndex, UserID)
-    
+    Dim CharacterLoaded As Boolean, PunishmentDesc As String, PunisherName As String, PunishmentEndDate As Date
+    CharacterLoaded = LoadCharFromDB(UserIndex, UserId, PunishmentDesc, PunisherName, PunishmentEndDate)
+        
+    ' Is the user banned?
+    If PunishmentDesc <> vbNullString Then
+        Call DisconnectWithMessage(UserIndex, _
+            "Se te ha prohibido la entrada a Argentum Online hasta el " & PunishmentEndDate & " debido a tu mal comportamiento. " & _
+            "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
+            vbNewLine & vbNewLine & "Motivo: " & PunishmentDesc & "." & vbNewLine & "Sanción aplicada por: " & PunisherName & ".")
+        Exit Function
+    End If
+
     ' HP and Mana needs to be recalculated after logging in
     .Stats.MaxHp = RecalculateCharacterMaxHealth(UserIndex)
     If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
@@ -879,20 +889,7 @@ With UserList(UserIndex)
     
     ' Recalculate user attributes
     Call RecalculateUserAttributes(UserIndex)
-        
-    ' Is the user banned?
-    If .Punishment.ID > 0 Then
-        If .Punishment.EndDate <= Now And .Punishment.EndDate > "0:00:00" Then
-            Call UnbanCharacterDB(UserId, -1, PunishmentStaticIds.UnBanChar, "Automatic UNBAN")
-        Else
-            Call DisconnectWithMessage(UserIndex, _
-            "Se te ha prohibido la entrada a Argentum Online hasta el " & .Punishment.EndDate & " debido a tu mal comportamiento. " & _
-            "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
-            vbNewLine & vbNewLine & "Motivo: " & .Punishment.Reason & "." & vbNewLine & "Sanción aplicada por: " & .Punishment.Punisher & ".")
-            Exit Function
-        End If
-    End If
-    
+      
     'Carga la boveda de cuenta
     .flags.AccountBank = GetAccBankIndex(.AccountId)
     If .flags.AccountBank = 0 Then

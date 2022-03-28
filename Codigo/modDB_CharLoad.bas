@@ -18,7 +18,8 @@ Attribute VB_Name = "modDB_CharLoad"
 Option Explicit
 
 
-Public Sub LoadCharFromDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Function LoadCharFromDB(ByVal UserIndex As Integer, ByVal UserId As Long, Optional ByRef PunishmentDescription As String = vbNullString, _
+                            Optional ByRef PunisherName As String = vbNullString, Optional ByRef PunishmentEndDate As Date) As Boolean
 '***************************************************
 'Loads general char info from DB
 '***************************************************
@@ -32,13 +33,41 @@ On Error GoTo ErrHandler
     Cmd.CommandType = adCmdStoredProc
     Cmd.CommandText = "sp_LoadChar"
     
-    Cmd.Parameters.Append Cmd.CreateParameter("userID", adInteger, adParamInput, 1, UserID)
+    Cmd.Parameters.Append Cmd.CreateParameter("userID", adInteger, adParamInput, 1, UserId)
     
     Set Rs = ExecuteSqlCommand(Cmd)
+    
+    ' This stored procedure will return multiple recordsets, in this order:
+    ' - Character punishment status
+    ' - Character tables related to USER_INFO with a 1to1 relationship:  USER_INFO, USER_STATS, USER_FLAGS, USER_ATTRIBUTES, USER_FACTION, USER_REPUTATION
+    ' - Character inventory
+    ' - Character bank
+    ' - Character spells
+    ' - Character skills
+    ' - Character pets
+    ' - Character passive skills
+    ' - Character masteries
+    
    
     With UserList(UserIndex)
+        
         If Not Rs.EOF Then
         
+            ' If the user is banned, skip loading the rest of the tables,
+            ' as they're not going to be returned by the stored procedure
+            If CLng(Rs.Fields("PUNISHMENT_ID")) > 0 Then
+                PunisherName = CStr(Rs.Fields("PUNISHER_NAME"))
+                PunishmentEndDate = CDate(Rs.Fields("PUNISHMENT_END_DATE"))
+                PunishmentDescription = CStr(Rs.Fields("PUNISHMENT_REASON"))
+                
+                LoadCharFromDB = False
+                Exit Function
+            End If
+        
+            
+            ' Load the main user tables
+            Set Rs = Rs.NextRecordset()
+            
             'UserID = CLng(Rs.Fields("ID_USER"))
             .ID = UserId
             .Guild.IdGuild = CLng(Rs.Fields("GUILD_ID"))
@@ -98,14 +127,6 @@ On Error GoTo ErrHandler
             
             ' Remaining time in jail
             .Counters.Pena = CLng(Rs.Fields("PUNISHMENT"))
-            
-            ' Current ban
-            If Not IsNull(Rs.Fields("ID_BAN_PUNISHMENT")) Then
-                .Punishment.ID = CLng(Rs.Fields("ID_BAN_PUNISHMENT"))
-                .Punishment.Punisher = Rs.Fields("PUNISHED_BY")
-                .Punishment.Reason = Rs.Fields("PUNISHMENT_REASON")
-                .Punishment.EndDate = CDate(Rs.Fields("PUNISHMENT_END_DATE"))
-            End If
             
             .Genero = CByte(Rs.Fields("GENDER"))
             .clase = CByte(Rs.Fields("CLASS"))
@@ -259,10 +280,6 @@ On Error GoTo ErrHandler
                 .UserAtributosBackUP(eAtributos.Constitucion) = .UserAtributos(eAtributos.Constitucion)
             End With
         End If
-        
-        ' If the user is banned, skip loading the rest of the tables,
-        ' as they're not going to be returned by the stored procedure
-        If .Punishment.ID <> 0 Then Exit Sub
            
     End With
     
@@ -402,18 +419,19 @@ On Error GoTo ErrHandler
     Set Rs = Rs.NextRecordset()
     Call LoadUserMasteriesDB(UserIndex, Rs)
     
-    
     ' Finish, close the connection and release the objects
     Rs.Close
     Set Rs = Nothing
     Set Cmd = Nothing
     
+    LoadCharFromDB = True
+    
   
-  Exit Sub
+  Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromDB de modDB_CharLoad.bas")
-End Sub
+End Function
 
 Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByRef Rs As Recordset)
 '***************************************************
