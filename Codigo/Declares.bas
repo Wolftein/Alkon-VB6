@@ -1480,8 +1480,6 @@ Public Type UserFlags
     
     ValCoDe As Integer
         
-    OldBody As Integer
-    OldHead As Integer
     AdminInvisible As Byte
     AdminPerseguible As Boolean
     

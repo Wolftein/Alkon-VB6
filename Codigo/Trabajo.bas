@@ -1126,10 +1126,6 @@ On Error GoTo ErrHandler
             .flags.AdminInvisible = 1
             .flags.invisible = 1
             .flags.Oculto = 1
-            .flags.OldBody = .Char.body
-            .flags.OldHead = .Char.head
-            .Char.body = 0
-            .Char.head = 0
             
             ' Solo el admin sabe que se hace invi
             Call SendData(ToUser, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
@@ -1140,12 +1136,8 @@ On Error GoTo ErrHandler
             .flags.invisible = 0
             .flags.Oculto = 0
             .Counters.TiempoOculto = 0
-            .Char.body = .flags.OldBody
-            .Char.head = .flags.OldHead
-            
+
             ' Solo el admin sabe que se hace visible
-            Call SendData(ToUser, UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
-                    .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim, .flags.Navegando, .flags.Muerto = 1, .OverHeadIcon))
             Call SendData(ToUser, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
             'Le mandamos el mensaje para crear el personaje a los clientes que estén cerca
@@ -2418,16 +2410,10 @@ On Error GoTo ErrHandler
         .Char.WeaponAnim = Npclist(NpcIndex).Char.WeaponAnim
         
         ' If admin is invisible the store it in old char
-        If .flags.AdminInvisible = 1 Or .flags.invisible = 1 Or .flags.Oculto = 1 Then
+        .Char.body = Npclist(NpcIndex).Char.body
+        .Char.head = Npclist(NpcIndex).Char.head
             
-            .flags.OldBody = Npclist(NpcIndex).Char.body
-            .flags.OldHead = Npclist(NpcIndex).Char.head
-        Else
-            .Char.body = Npclist(NpcIndex).Char.body
-            .Char.head = Npclist(NpcIndex).Char.head
-            
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-        End If
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
     
     End With
     

@@ -360,7 +360,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarFama de Modulo_UsUaRiOs.bas")
 End Sub
 
-Public Sub EraseUserChar(ByVal UserIndex As Integer, ByVal IsAdminInvisible As Boolean)
+Public Sub EraseUserChar(ByVal UserIndex As Integer)
 '*************************************************
 'Author: Unknown
 'Last modified: 08/01/2009
@@ -2029,8 +2029,8 @@ On Error GoTo ErrHandler
         OldY = .Pos.Y
 
         If OldMap <> Map Then
-            Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
-        
+            Call EraseUserChar(UserIndex)
+
             .flags.Inmunidad = 1
             .Counters.Inmunidad = SetIntervalEnd(IntervaloInmunidad)
             Call WriteChangeMap(UserIndex, Map, MapInfo(.Pos.Map).MapVersion)
@@ -2104,7 +2104,10 @@ On Error GoTo ErrHandler
             If (Not NewUserChar(UserIndex)) Then
                 Exit Sub
             End If
-            
+
+            If (.flags.AdminInvisible) Then
+                Call WriteSetInvisible(UserIndex, .Char.CharIndex, True, True)
+            End If
         Else
             MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
             MapData(.Pos.Map, X, Y).UserIndex = UserIndex

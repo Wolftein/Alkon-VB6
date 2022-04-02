@@ -1526,8 +1526,6 @@ On Error GoTo ErrHandler
         .Privilegios = 0
         .PrivEspecial = False
         .PuedeMoverse = 0
-        .OldBody = 0
-        .OldHead = 0
         .AdminInvisible = 0
         .ValCoDe = 0
         .Hechizo = 0
@@ -1828,12 +1826,8 @@ With UserList(UserIndex)
     .Counters.Saliendo = False
     
     'Le devolvemos el body y head originales
-    If .flags.AdminInvisible = 1 Then
-        .Char.body = .flags.OldBody
-        .Char.head = .flags.OldHead
-        .flags.AdminInvisible = 0
-    End If
-    
+    .flags.AdminInvisible = 0
+
     'Save statistics
     Call Statistics.UserDisconnected(UserIndex)
     
@@ -1869,7 +1863,7 @@ With UserList(UserIndex)
 
     'Borrar el personaje
     If .Char.CharIndex > 0 Then
-        Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
+        Call EraseUserChar(UserIndex)
     End If
     
     'Borrar mascotas
