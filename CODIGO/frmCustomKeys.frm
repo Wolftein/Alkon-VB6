@@ -30,26 +30,6 @@ Begin VB.Form frmCustomKeys
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   210
-      Index           =   28
-      Left            =   4080
-      TabIndex        =   27
-      Top             =   5760
-      Width           =   1605
-   End
-   Begin VB.TextBox Text1 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   210
       Index           =   6
       Left            =   6255
       TabIndex        =   17
