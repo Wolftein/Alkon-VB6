@@ -697,8 +697,12 @@ On Error GoTo ErrHandler
     'If game is paused, abort movement.
     If pausa Then Exit Sub
     
+    'If looking at map, abort movement.
+    If frmMapa.OnFocus = 1 Then Exit Sub
+    
     'TODO: Debería informarle por consola?
     If Traveling Then Exit Sub
+    
     
     LastTick = LastTick + GetInputElapsedTime()
     

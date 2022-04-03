@@ -141,6 +141,14 @@ Public OnFocus As Byte
 
 Public LastButtonPressed As clsGraphicalButton
 
+Private Sub Form_Activate()
+    OnFocus = 1
+End Sub
+
+Private Sub Form_Deactivate()
+    OnFocus = 0
+End Sub
+
 Private Sub Form_GotFocus()
     OnFocus = 1
 End Sub
