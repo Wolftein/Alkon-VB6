@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.2#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -276,7 +276,29 @@ Begin VB.Form frmOpciones
       TabIndex        =   0
       Top             =   120
       Width           =   6495
-      Begin VB.TextBox txtAmbientSoundValue 
+      Begin VB.TextBox txtInterfaceSoundValue 
+         Alignment       =   2  'Center
+         BackColor       =   &H00000000&
+         BorderStyle     =   0  'None
+         BeginProperty Font 
+            Name            =   "Tahoma"
+            Size            =   9.75
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FFFFFF&
+         Height          =   270
+         Left            =   5640
+         MaxLength       =   3
+         TabIndex        =   26
+         Text            =   "100"
+         Top             =   1440
+         Width           =   435
+      End
+      Begin VB.TextBox txtEffectSoundValue 
          Alignment       =   2  'Center
          BackColor       =   &H00000000&
          BorderStyle     =   0  'None
@@ -366,7 +388,7 @@ Begin VB.Form frmOpciones
          Max             =   100
          TickStyle       =   3
       End
-      Begin MSComctlLib.Slider sldAmbientSound 
+      Begin MSComctlLib.Slider sldEffectSound 
          Height          =   255
          Left            =   2760
          TabIndex        =   6
@@ -378,7 +400,35 @@ Begin VB.Form frmOpciones
          Max             =   100
          TickStyle       =   3
       End
-      Begin VB.Image imgCheckEnableAmbientSound 
+      Begin MSComctlLib.Slider sldInterfaceSound 
+         Height          =   255
+         Left            =   2760
+         TabIndex        =   25
+         Top             =   1440
+         Width           =   2775
+         _ExtentX        =   4895
+         _ExtentY        =   450
+         _Version        =   393216
+         Max             =   100
+         TickStyle       =   3
+      End
+      Begin VB.Image imgCheckEnableInterfaceSound 
+         Height          =   225
+         Left            =   2400
+         Top             =   1440
+         Width           =   210
+      End
+      Begin VB.Label lblInterfaceSound 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Volumen de interfaz"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   375
+         Left            =   480
+         TabIndex        =   24
+         Top             =   1440
+         Width           =   1695
+      End
+      Begin VB.Image imgCheckEnableEffectSound 
          Height          =   225
          Left            =   2400
          Top             =   1090
@@ -396,9 +446,9 @@ Begin VB.Form frmOpciones
          Top             =   370
          Width           =   210
       End
-      Begin VB.Label lblAmbientSound 
+      Begin VB.Label lblEffectSound 
          BackStyle       =   0  'Transparent
-         Caption         =   "Sonidos ambientales"
+         Caption         =   "Volumen de efectos"
          ForeColor       =   &H00FFFFFF&
          Height          =   375
          Left            =   480
@@ -408,7 +458,7 @@ Begin VB.Form frmOpciones
       End
       Begin VB.Label lblMusic 
          BackStyle       =   0  'Transparent
-         Caption         =   "Música"
+         Caption         =   "Volumen de música"
          ForeColor       =   &H00FFFFFF&
          Height          =   375
          Left            =   480
@@ -418,7 +468,7 @@ Begin VB.Form frmOpciones
       End
       Begin VB.Label lblMasterSound 
          BackStyle       =   0  'Transparent
-         Caption         =   "Sonido Maestro"
+         Caption         =   "Volumen principal"
          ForeColor       =   &H00FFFFFF&
          Height          =   375
          Left            =   480
@@ -523,7 +573,8 @@ Private cButtonLinksMenu As clsGraphicalButton
 
 Private cButtonEnableMasterSound As clsGraphicalButton
 Private cButtonEnableMusic As clsGraphicalButton
-Private cButtonEnableAmbientSound As clsGraphicalButton
+Private cButtonEnableEffectSound As clsGraphicalButton
+Private cButtonEnableInterfaceSound As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
@@ -538,10 +589,8 @@ Private Const CONTAINER_POSITION_TOP As Byte = 120
 Private CurrentFrame As Frame
 
 Private Sub SetControlSizes()
-    
     Me.Height = 7500
     Me.Width = 7500
-        
 End Sub
 
 Private Sub ShowFrame(ByRef Control As Frame)
@@ -570,13 +619,9 @@ Private Sub ShowFrame(ByRef Control As Frame)
 End Sub
 
 Private Sub cboGuildDialog_Click()
-
     GameConfig.Guilds.bShowDialogsInConsole = IIf(cboGuildDialog.ListIndex = 1, True, False)
     
-    
     txtGuildNewsQty.Enabled = Not GameConfig.Guilds.bShowDialogsInConsole
-    
-    
 End Sub
 
 Private Sub Form_Load()
@@ -611,19 +656,13 @@ Private Sub LoadGuildDialogComboOptions()
     
     Call cboGuildDialog.AddItem("En Pantalla", 0)
     Call cboGuildDialog.AddItem("En Consola", 1)
-        
-End Sub
-
-Private Sub Command1_Click()
-    
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub imgAcceptButton_Click()
-
+Private Sub ImgAcceptButton_Click()
     If Not Loading Then _
         Call Audio.PlayInterface(SND_CLICK)
 
@@ -636,19 +675,26 @@ End Sub
 Private Sub imgAudioButton_Click()
     Call ShowFrame(framAudio)
     
-    Call DrawSlider(sldMasterSound, 100)
-    sldMasterSound.Enabled = False ' Disabling this control for now as we don't have the master sound config implemented yet.
-    
-    Call DrawSlider(sldAmbientSound, GameConfig.Sounds.SoundsVolume)
+    Call DrawSlider(sldMasterSound, GameConfig.Sounds.MasterVolume)
     Call DrawSlider(sldMusic, GameConfig.Sounds.MusicVolume)
+    Call DrawSlider(sldEffectSound, GameConfig.Sounds.SoundsVolume)
+    Call DrawSlider(sldInterfaceSound, GameConfig.Sounds.InterfaceVolume)
     
-    Call DrawCheck(imgCheckEnableMasterSound, False)
+    GameConfig.Sounds.bMasterSoundEnabled = True
+    Call DrawCheck(imgCheckEnableMasterSound, GameConfig.Sounds.bMasterSoundEnabled)
     Call DrawCheck(imgCheckEnableMusic, GameConfig.Sounds.bMusicEnabled)
-    Call DrawCheck(imgCheckEnableAmbientSound, GameConfig.Sounds.bSoundEffectsEnabled)
-    
+    Call DrawCheck(imgCheckEnableEffectSound, GameConfig.Sounds.bSoundEffectsEnabled)
+    Call DrawCheck(imgCheckEnableInterfaceSound, GameConfig.Sounds.bInterfaceEnabled)
+
     txtMasterSoundValue.Enabled = GameConfig.Sounds.bMasterSoundEnabled
     txtMusicValue.Enabled = GameConfig.Sounds.bMusicEnabled
-    txtAmbientSoundValue.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
+    txtEffectSoundValue.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
+    txtInterfaceSoundValue.Enabled = GameConfig.Sounds.bInterfaceEnabled
+    
+    txtMasterSoundValue.text = CStr(GameConfig.Sounds.MasterVolume)
+    txtMusicValue.text = CStr(GameConfig.Sounds.MusicVolume)
+    txtEffectSoundValue.text = CStr(GameConfig.Sounds.SoundsVolume)
+    txtInterfaceSoundValue.text = CStr(GameConfig.Sounds.InterfaceVolume)
     
 End Sub
 
@@ -656,20 +702,15 @@ Private Sub DrawCheck(ByRef ImageControl As Image, ByVal Property As Boolean)
     ImageControl.Picture = IIf(Property = True, PicCheckBoxEnabled, picCheckBoxDisabled)
 End Sub
 
-Private Sub DrawCombobox(ByRef ComboboxControl As ComboBox, ByVal value As Byte)
-
-    ComboboxControl.ListIndex = value
-
+Private Sub DrawCombobox(ByRef ComboboxControl As ComboBox, ByVal Value As Byte)
+    ComboboxControl.ListIndex = Value
 End Sub
 
-Private Sub DrawSlider(ByRef SliderControl As Slider, ByVal value As Integer)
-
-    If value > SliderControl.Max Then value = SliderControl.Max
+Private Sub DrawSlider(ByRef SliderControl As Slider, ByVal Value As Integer)
+    If Value > SliderControl.Max Then Value = SliderControl.Max
     
-    SliderControl.value = value
-    
+    SliderControl.Value = Value
 End Sub
-
 
 Private Sub imgCheckAskForResolutionChange_Click()
 On Error GoTo ErrHandler
@@ -687,22 +728,40 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCheckAskForResolutionChange_Click de frmOpciones.frm")
 End Sub
 
-Private Sub imgCheckEnableAmbientSound_Click()
+Private Sub imgCheckEnableInterfaceSound_Click()
+    If Not Loading Then _
+        Call Audio.PlayInterface(SND_CLICK)
+        
+    GameConfig.Sounds.bInterfaceEnabled = Not GameConfig.Sounds.bInterfaceEnabled
+    
+    Call DrawCheck(imgCheckEnableInterfaceSound, GameConfig.Sounds.bInterfaceEnabled)
+        
+    Audio.InterfaceActivated = GameConfig.Sounds.bInterfaceEnabled
+    
+    sldInterfaceSound.Enabled = GameConfig.Sounds.bInterfaceEnabled
+    txtInterfaceSoundValue.Enabled = GameConfig.Sounds.bInterfaceEnabled
+End Sub
+
+Private Sub imgCheckEnableEffectSound_Click()
     If Not Loading Then _
         Call Audio.PlayInterface(SND_CLICK)
         
     GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
     
-    Call DrawCheck(imgCheckEnableAmbientSound, GameConfig.Sounds.bSoundEffectsEnabled)
+    Call DrawCheck(imgCheckEnableEffectSound, GameConfig.Sounds.bSoundEffectsEnabled)
+        
+    Audio.EffectActivated = GameConfig.Sounds.bSoundEffectsEnabled
     
-    sldAmbientSound.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
-    txtAmbientSoundValue.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
+    sldEffectSound.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
+    txtEffectSoundValue.Enabled = GameConfig.Sounds.bSoundEffectsEnabled
 End Sub
 
 Private Sub imgCheckEnableMasterSound_Click()
     If Not Loading Then _
         Call Audio.PlayInterface(SND_CLICK)
         
+    Exit Sub ' Master sound enable/disable is not yet supported
+    
     GameConfig.Sounds.bMasterSoundEnabled = Not GameConfig.Sounds.bMasterSoundEnabled
     
     Call DrawCheck(imgCheckEnableMasterSound, GameConfig.Sounds.bMasterSoundEnabled)
@@ -718,6 +777,8 @@ Private Sub imgCheckEnableMusic_Click()
     GameConfig.Sounds.bMusicEnabled = Not GameConfig.Sounds.bMusicEnabled
     
     Call DrawCheck(imgCheckEnableMusic, GameConfig.Sounds.bMusicEnabled)
+    
+    Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
     
     sldMusic.Enabled = GameConfig.Sounds.bMusicEnabled
     txtMusicValue.Enabled = GameConfig.Sounds.bMusicEnabled
@@ -775,7 +836,6 @@ Private Sub imgInterfaceButton_Click()
     Call DrawCheck(imgCheckShowLatency, GameConfig.Extras.bShowLatency)
     Call DrawCombobox(cboGuildDialog, IIf(GameConfig.Guilds.bShowDialogsInConsole, 1, 0))
     txtGuildNewsQty.text = GameConfig.Guilds.MaxMessageQuantity
-    
 End Sub
 
 Private Sub imgKeysButton_Click()
@@ -920,7 +980,8 @@ On Error GoTo ErrHandler
     
     Set cButtonEnableMasterSound = New clsGraphicalButton
     Set cButtonEnableMusic = New clsGraphicalButton
-    Set cButtonEnableAmbientSound = New clsGraphicalButton
+    Set cButtonEnableEffectSound = New clsGraphicalButton
+    Set cButtonEnableInterfaceSound = New clsGraphicalButton
 
     Set LastButtonPressed = New clsGraphicalButton
     
@@ -956,7 +1017,7 @@ On Error GoTo ErrHandler
                                     GrhPath & "BotonConsola.jpg", _
                                     GrhPath & "BotonConsola.jpg", Me)
                                     
-    Call cButtonAccept.Initialize(imgAcceptButton, GrhPath & "BotonAceptar.jpg", _
+    Call cButtonAccept.Initialize(ImgAcceptButton, GrhPath & "BotonAceptar.jpg", _
                                     GrhPath & "BotonAceptar.jpg", _
                                     GrhPath & "BotonAceptar.jpg", Me)
                        
@@ -990,47 +1051,46 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmOpciones.frm")
 End Sub
 
-Private Sub sldAmbientSound_Change()
+Private Sub sldMasterSound_Scroll()
 On Error GoTo ErrHandler
 
-    GameConfig.Sounds.SoundsVolume = sldAmbientSound.value
-    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
-    txtAmbientSoundValue.text = GameConfig.Sounds.SoundsVolume
+    GameConfig.Sounds.MasterVolume = sldMasterSound.Value
+    Audio.MasterVolume = GameConfig.Sounds.MasterVolume
+    txtMasterSoundValue.text = CStr(GameConfig.Sounds.MasterVolume)
     
     Exit Sub
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldAmbientSound_Change de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldMasterSound_Scroll de frmOpciones.frm")
 End Sub
 
-Private Sub sldAmbientSound_Scroll()
+Private Sub sldInterfaceSound_Scroll()
 On Error GoTo ErrHandler
 
-    GameConfig.Sounds.SoundsVolume = sldAmbientSound.value
-    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
-    txtAmbientSoundValue.text = GameConfig.Sounds.SoundsVolume
+    GameConfig.Sounds.InterfaceVolume = sldInterfaceSound.Value
+    Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
+    txtInterfaceSoundValue.text = GameConfig.Sounds.InterfaceVolume
     
     Exit Sub
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldAmbientSound_Scroll de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldInterfaceSound_Scroll de frmOpciones.frm")
 End Sub
 
-
-Private Sub sldMusic_Change()
+Private Sub sldEffectSound_Scroll()
 On Error GoTo ErrHandler
 
-    GameConfig.Sounds.MusicVolume = sldMusic.value
-    Audio.MusicVolume = GameConfig.Sounds.MusicVolume
-    txtMusicValue.text = GameConfig.Sounds.MusicVolume
+    GameConfig.Sounds.SoundsVolume = sldEffectSound.Value
+    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    txtEffectSoundValue.text = GameConfig.Sounds.SoundsVolume
     
     Exit Sub
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldMusic_Change de frmOpciones.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sldEffectSound_Scroll de frmOpciones.frm")
 End Sub
 
 Private Sub sldMusic_Scroll()
 On Error GoTo ErrHandler
 
-    GameConfig.Sounds.MusicVolume = sldMusic.value
+    GameConfig.Sounds.MusicVolume = sldMusic.Value
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     txtMusicValue.text = GameConfig.Sounds.MusicVolume
     
@@ -1060,22 +1120,40 @@ Private Sub CheckKeyAsciiNumber(ByRef KeyAscii As Integer)
     End If
 End Sub
 
-Private Sub txtAmbientSoundValue_Change()
+Private Sub txtInterfaceSoundValue_Change()
 On Error GoTo ErrHandler
 
-    If Val(txtAmbientSoundValue.text) > 100 Then
-        txtAmbientSoundValue.text = 100
+    If Val(txtInterfaceSoundValue.text) > 100 Then
+        txtInterfaceSoundValue.text = 100
     End If
     
-    GameConfig.Sounds.SoundsVolume = Val(txtAmbientSoundValue.text)
-    Audio.MusicVolume = GameConfig.Sounds.SoundsVolume
-    sldAmbientSound.value = GameConfig.Sounds.SoundsVolume
-    txtAmbientSoundValue.text = GameConfig.Sounds.SoundsVolume
+    GameConfig.Sounds.InterfaceVolume = Val(txtInterfaceSoundValue.text)
+    Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
+    sldInterfaceSound.Value = GameConfig.Sounds.InterfaceVolume
+    txtInterfaceSoundValue.text = GameConfig.Sounds.InterfaceVolume
     
     Exit Sub
   
 ErrHandler:
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtAmbientSoundValue_Change de frmOpciones.frm")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtInterfaceSoundValue_Change de frmOpciones.frm")
+End Sub
+
+Private Sub txtEffectSoundValue_Change()
+On Error GoTo ErrHandler
+
+    If Val(txtEffectSoundValue.text) > 100 Then
+        txtEffectSoundValue.text = 100
+    End If
+    
+    GameConfig.Sounds.SoundsVolume = Val(txtEffectSoundValue.text)
+    Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
+    sldEffectSound.Value = GameConfig.Sounds.SoundsVolume
+    txtEffectSoundValue.text = GameConfig.Sounds.SoundsVolume
+    
+    Exit Sub
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtEffectSoundValue_Change de frmOpciones.frm")
 End Sub
 
 Private Sub txtMusicValue_Change()
@@ -1087,7 +1165,7 @@ On Error GoTo ErrHandler
 
     GameConfig.Sounds.MusicVolume = Val(txtMusicValue.text)
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
-    sldMusic.value = GameConfig.Sounds.MusicVolume
+    sldMusic.Value = GameConfig.Sounds.MusicVolume
     txtMusicValue.text = GameConfig.Sounds.MusicVolume
     
     Exit Sub
@@ -1104,7 +1182,7 @@ On Error GoTo ErrHandler
     End If
    
     GameConfig.Sounds.MasterVolume = Val(txtMasterSoundValue.text)
-    sldMasterSound.value = GameConfig.Sounds.MasterVolume
+    sldMasterSound.Value = GameConfig.Sounds.MasterVolume
     txtMasterSoundValue.text = GameConfig.Sounds.MasterVolume
 
     Exit Sub
@@ -1112,7 +1190,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtMasterSoundValue_Change de frmOpciones.frm")
 End Sub
 
-Private Sub txtAmbientSoundValue_KeyPress(KeyAscii As Integer)
+Private Sub txtInterfaceSoundValue_KeyPress(KeyAscii As Integer)
+    Call CheckKeyAsciiNumber(KeyAscii)
+End Sub
+
+Private Sub txtEffectSoundValue_KeyPress(KeyAscii As Integer)
     Call CheckKeyAsciiNumber(KeyAscii)
 End Sub
 

@@ -63,14 +63,13 @@ Public Function Initialize(ByVal MusicPath As String, ByVal EffectPath As String
 On Error GoTo clsAudio_Initialize_Error
 
     Call wGL_Audio.Initialise(CHANNEL_COUNT, Me)
-    
-    ' Reset reverb effect
-    Call wGL_Audio.SetReverb(REVERB_Off)
 
     'Set sound & music path
     mMusicPath = MusicPath
     mEffectPath = EffectPath
 
+    Call SetReverb(REVERB_Off)
+    
     ' Empty playlist
     ReDim mMusicList(0) As Long
     
@@ -98,7 +97,7 @@ End Sub
 
 Public Sub SetReverb(ByVal Reverb As wGL_Audio_Reverb)
     
-    Call wGL_Audio.SetReverb(IIf(Reverb = REVERB_Off, REVERB_Default, Reverb)) ' There is a glitch with Off
+    Call wGL_Audio.SetReverb(IIf(Reverb = REVERB_Off, REVERB_Default, Reverb)) ' There is GLITCH with reverb volume, need to investigate
     
 End Sub
 
@@ -271,6 +270,7 @@ Public Sub PlayEffectAt(ByVal Filename As String, ByVal X As Single, ByVal Y As 
     Call wGL_Audio.PlayAt(CHANNEL_EFFECT, Effect, CreateDefaultEmitter(X, Y), True)
 
 End Sub
+
 Public Function PlayAmbient(ByVal Filename As String, Optional ByVal Repeat As Boolean = False) As Long
 
     If Not mEffectEnabled Then Exit Function
@@ -288,6 +288,20 @@ Public Sub StopAmbient(ByRef ID As Long)
     ID = 0
 
 End Sub
+
+Public Property Let MasterVolume(ByVal Volume As Long)
+
+    If Volume < 0 Or Volume > 100 Then Exit Property
+
+    Call wGL_Audio.SetMasterVolume(Volume * 0.01)
+    
+End Property
+
+Public Property Get MasterVolume() As Long
+
+    MasterVolume = wGL_Audio.GetMasterVolume() * 100
+    
+End Property
 
 Public Property Get MusicActivated() As Boolean
 
@@ -348,7 +362,7 @@ Public Property Let EffectVolume(ByVal Volume As Long)
     If Volume < 0 Or Volume > 100 Then Exit Property
 
     Call wGL_Audio.SetSubmixVolume(CHANNEL_EFFECT, Volume * 0.01)
-    
+
     mEffectVolume = Volume
     
 End Property

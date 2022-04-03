@@ -1307,8 +1307,9 @@ On Error GoTo ErrHandler
     
     'Enable / Disable audio
     Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
-    Audio.EffectActivated = GameConfig.Sounds.bSoundsEnabled
+    Audio.EffectActivated = GameConfig.Sounds.bSoundEffectsEnabled
     Audio.InterfaceActivated = GameConfig.Sounds.bInterfaceEnabled
+    Audio.MasterVolume = GameConfig.Sounds.MasterVolume
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
     Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume

@@ -178,6 +178,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -219,6 +220,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -248,6 +250,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -277,6 +280,7 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -1534,8 +1538,8 @@ On Error GoTo ErrHandler
                     Audio.MusicActivated = GameConfig.Sounds.bMusicEnabled
                     
                 Case CustomKeys.BindedKey(eKeyType.mKeyToggleSound)
-                    GameConfig.Sounds.bSoundsEnabled = Not GameConfig.Sounds.bSoundsEnabled
-                    Audio.EffectActivated = GameConfig.Sounds.bSoundsEnabled
+                    GameConfig.Sounds.bSoundEffectsEnabled = Not GameConfig.Sounds.bSoundEffectsEnabled
+                    Audio.EffectActivated = GameConfig.Sounds.bSoundEffectsEnabled
                     IsPlaying = PlayLoop.plNone
 
                 Case CustomKeys.BindedKey(eKeyType.mKeyGetObject)
