@@ -2786,7 +2786,7 @@ Dim sndNick As String, ClanTag As String
 Dim UseInvisibilityTransparency As Boolean
 
 With UserList(UserIndex)
-    Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(userCharIndex, invisible))
+    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageSetInvisible(userCharIndex, invisible))
     
     If (.Guild.GuildIndex > 0) Then
         Call SendData(SendTarget.ToClanArea, UserIndex, PrepareMessageSetInvisible(userCharIndex, invisible, GuildList(.Guild.GuildIndex).UpgradeEffect.IsSeeInvisibleGuildMember))
