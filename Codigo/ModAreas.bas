@@ -223,7 +223,7 @@ On Error GoTo ErrHandler
             End With
         Case ENTITY_TYPE_NPC
             With Npclist(Instigator.Name)
-                Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y, False))
+                Call SendData(ToUser, Observer.Name, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y, Warped))
             End With
     End Select
     
