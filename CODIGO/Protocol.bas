@@ -84,6 +84,14 @@ Private Type tFont
     bold As Boolean
     italic As Boolean
 End Type
+
+Public Enum eWorkerStoreServerSubAction
+    ShowStore = 1
+    SendRecipes = 2
+    OpenStore = 3
+    ItemCrafted = 4
+End Enum
+
 #If EnableSecurity = 0 Then
 
 Private Enum ServerPacketID
@@ -3565,13 +3573,7 @@ Private Sub HandleErrorMessage()
     Call frmMessageBox.ShowMessage(Reader.ReadString8())
 
     bCloseConnection = Reader.ReadBool()
-
-    If bCloseConnection And frmConnect.Visible And (Not frmCrearPersonaje.Visible) Then
-
-    frmMain.Disconnect
-
-    End If
-
+    
 End Sub
 
 ''
@@ -13399,9 +13401,6 @@ Public Sub WriteWorkerStore_Create(ByRef ItemsToCraft As tCurrentOpenStore)
     
     Dim I As Integer
     
-    
-    If ItemsToCraft.ItemsQty <= 0 Then Exit Sub
-    
     Call Writer.WriteInt8(ClientPacketID.WorkerStore)
     
     ' Packet Subtype
@@ -13439,16 +13438,17 @@ End Sub
 Public Sub HandleWorkerStore()
     
     Select Case Reader.ReadInt8
-        Case 1
+        Case eWorkerStoreServerSubAction.ShowStore
             Call HandleWorkerStore_Show
-        Case 2
+        Case eWorkerStoreServerSubAction.SendRecipes
             Call HandleWorkerStore_GetWorkerRecipes
-        Case 3
+        Case eWorkerStoreServerSubAction.OpenStore
             Call frmCraftingStore.SetStoreStatus(True)
-    
+        Case eWorkerStoreServerSubAction.ItemCrafted
+            Call HandleWorkerStore_ItemCraftedNotification
+        
     End Select
     
-
 End Sub
 
 Public Sub HandleWorkerStore_Show()
@@ -13586,8 +13586,26 @@ Public Sub HandleWorkerStore_GetWorkerRecipes()
     Call frmCraftingStore.Show(vbModeless, frmMain)
     Call frmCraftingStore.SetStoreMode(False)
     Call frmCraftingStore.DrawBlacksmithWeapons
+    Call frmCraftingStore_History.CleanControls
 
 End Sub
+
+
+Public Sub HandleWorkerStore_ItemCraftedNotification()
+    Dim BuyerName As String
+    Dim ItemNumber As Integer
+    Dim ConstructionPrice As Double
+    Dim ItemQuantity As Integer
+    
+    BuyerName = Reader.ReadString16()
+    ItemNumber = Reader.ReadInt16()
+    ItemQuantity = Reader.ReadInt16()
+    ConstructionPrice = Reader.ReadInt32()
+    
+    Call frmCraftingStore_History.AddCraftedItemLog(ItemNumber, ItemQuantity, ConstructionPrice, BuyerName)
+  
+End Sub
+
 
 
 Public Sub WriteWorkerStore_CraftItem(ByVal SelectedItemIndex As Integer)

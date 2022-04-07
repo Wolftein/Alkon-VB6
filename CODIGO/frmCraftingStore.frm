@@ -94,6 +94,12 @@ Begin VB.Form frmCraftingStore
       _ExtentX        =   6853
       _ExtentY        =   5371
    End
+   Begin VB.Image imgHistoryButton 
+      Height          =   525
+      Left            =   7200
+      Top             =   3600
+      Width           =   735
+   End
    Begin VB.Image imgClose 
       Height          =   330
       Left            =   9960
@@ -175,6 +181,7 @@ Private cButtonCarpentry As clsGraphicalButton
 Private cButtonAddRecipe As clsGraphicalButton
 Private cButtonCraft As clsGraphicalButton
 Private cButtonOpenStore As clsGraphicalButton
+Private cButtonHistory As clsGraphicalButton
 
 Private cButtonClose As clsGraphicalButton
 
@@ -264,6 +271,7 @@ Public Sub InitUI()
     Set cButtonAddRecipe = New clsGraphicalButton
     Set cButtonCraft = New clsGraphicalButton
     Set cButtonOpenStore = New clsGraphicalButton
+    Set cButtonHistory = New clsGraphicalButton
     
     Set cButtonClose = New clsGraphicalButton
     
@@ -277,8 +285,10 @@ Public Sub InitUI()
     Call cButtonAddRecipe.Initialize(imgAddRecipeToCraftButton, ImgPath & "BotonSelfWorker_Agregar.jpg", ImgPath & "BotonSelfWorker_Agregar.jpg", ImgPath & "BotonSelfWorker_Agregar.jpg", Me, ImgPath & "BotonSelfWorker_Agregar.jpg")
     Call cButtonCraft.Initialize(imgCraftButton, ImgPath & "BotonSelfWorker_Construir.jpg", ImgPath & "BotonSelfWorker_Construir.jpg", ImgPath & "BotonSelfWorker_Construir.jpg", Me, ImgPath & "BotonSelfWorker_Construir.jpg")
     Call cButtonOpenStore.Initialize(imgOpenStoreButton, ImgPath & "BotonSelfWorker_AbrirTienda.jpg", ImgPath & "BotonSelfWorker_AbrirTienda.jpg", ImgPath & "BotonSelfWorker_AbrirTienda.jpg", Me, ImgPath & "BotonSelfWorker_AbrirTienda.jpg")
+    Call cButtonHistory.Initialize(imgHistoryButton, ImgPath & "BotonSelfWorker_History.jpg", ImgPath & "BotonSelfWorker_History.jpg", ImgPath & "BotonSelfWorker_History.jpg", Me, ImgPath & "BotonSelfWorker_History.jpg")
     
     Call cButtonClose.Initialize(imgClose, ImgPath & "BotonSelfWorker_Salir.jpg", ImgPath & "BotonSelfWorker_Salir.jpg", ImgPath & "BotonSelfWorker_Salir.jpg", Me, ImgPath & "BotonSelfWorker_Salir.jpg")
+    
     Exit Sub
         
 End Sub
@@ -323,6 +333,8 @@ Public Sub SetStoreStatus(ByVal OpenState As Boolean)
     imgAddRecipeToCraftButton.Visible = Not OpenState
     imgOpenStoreButton.Visible = Not OpenState
     
+    imgHistoryButton.Visible = OpenState
+    
     IsStoreOpen = OpenState
     
 End Sub
@@ -344,6 +356,8 @@ On Error GoTo ErrHandler
         imgCraftButton.Visible = True
         imgCraftButton.Left = 6600
         
+        imgHistoryButton.Visible = False
+        
     Else
         imgWeaponsButton.Visible = True
         imgArmadurasButton.Visible = True
@@ -353,12 +367,16 @@ On Error GoTo ErrHandler
         
         imgCraftButton.Visible = False
         
+        imgHistoryButton.Visible = IsStoreOpen
+        
         imgAddRecipeToCraftButton.Left = 6120
         imgOpenStoreButton.Left = 7560
         
         imgAddRecipeToCraftButton.Visible = True
         imgOpenStoreButton.Visible = False
         lblWorkerName.Visible = False
+        
+
 
     End If
         
@@ -553,6 +571,10 @@ Private Sub imgCarpentryButton_Click()
     Call ChangeDetailsContainerVisibility(CustomerMode, False)
 End Sub
 
+Private Sub imgHistoryButton_Click()
+    Call frmCraftingStore_History.Show(vbModeless, frmCraftingStore)
+End Sub
+
 Private Sub imgWeaponsButton_Click()
     Call CleanItemSelectedData(CustomerMode)
     Call DrawInventory(eCraftingStoreInventoryType.Weapons)
@@ -566,7 +588,11 @@ Private Sub imgCraftButton_Click()
 End Sub
 
 Private Sub imgOpenStoreButton_Click()
+
+    If WorkerStoreItemsToSell.ItemsQty <= 0 Then Exit Sub
+
     Call WriteWorkerStore_Create(WorkerStoreItemsToSell)
+    
 End Sub
 
 
@@ -875,6 +901,7 @@ Public Sub ChangeDetailsContainerVisibility(ByVal CustomerMode As Boolean, ByVal
         imgCraftButton.Visible = Visibility
     Else
         imgAddRecipeToCraftButton.Visible = Visibility And Not IsStoreOpen
+        imgHistoryButton.Visible = Visibility And IsStoreOpen
     End If
     
     txtConstructionPrice.Visible = Visibility

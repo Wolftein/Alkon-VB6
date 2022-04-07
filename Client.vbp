@@ -114,6 +114,7 @@ Form=CODIGO\frmCraftingStore.frm
 Module=Movement; CODIGO\Movement.bas
 Module=modMessages; CODIGO\Messages.bas
 Form=CODIGO\frmMessageBox.frm
+Form=CODIGO\frmCraftingStore_History.frm
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
