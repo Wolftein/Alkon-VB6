@@ -464,6 +464,13 @@ Public Enum eRoleAction
     Delete
 End Enum
 
+Public Enum eWorkerStoreServerSubAction
+    ShowStore = 1
+    SendRecipes = 2
+    OpenStore = 3
+    ItemCrafted = 4
+End Enum
+
 ' End enumerators for Guild purposes
 
 Public Sub InitAuxiliarBuffer()
@@ -19833,6 +19840,7 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
     End With
         
     Call modCrafting.CreateWorkerStore(UserIndex, CraftingStoreItems)
+    Call WriteWorkerStore_Open(UserIndex)
 
 End Sub
 
@@ -19851,15 +19859,33 @@ Public Sub HandleWorkerStore_CraftItem(ByVal UserIndex As Integer)
 End Sub
 
 Public Sub WriteWorkerStore_Open(ByVal UserIndex As Integer)
-
-     With UserList(UserIndex)
         
-        If Not .CraftingStore.IsOpen Then
-            Call WriteConsoleMsg(UserIndex, "Tu tienda ya se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
+    If Not UserList(UserIndex).CraftingStore.IsOpen Then
+        Call WriteConsoleMsg(UserIndex, "Tu tienda ya se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
     
-    End With
+    Call Writer.WriteInt8(ServerPacketID.WorkerStore)
+    Call Writer.WriteInt8(eWorkerStoreServerSubAction.OpenStore)
+
+    Call SendData(ToUser, UserIndex, vbNullString)
+        
+End Sub
+
+Public Sub WriteWorkerStore_ItemCraftedNotification(ByVal UserIndex As Integer, ByVal BuyerName As String, ByVal ItemNumber As Integer, _
+                                                    ByVal ItemQuantity As Double, ByVal ConstructionPrice As Double)
+        
+    
+    Call Writer.WriteInt8(ServerPacketID.WorkerStore)
+    Call Writer.WriteInt8(eWorkerStoreServerSubAction.ItemCrafted)
+    
+    Call Writer.WriteString16(BuyerName)
+    Call Writer.WriteInt16(ItemNumber)
+    Call Writer.WriteInt16(ItemQuantity)
+    Call Writer.WriteInt32(ConstructionPrice)
+
+    Call SendData(ToUser, UserIndex, vbNullString)
+        
 End Sub
 
 
@@ -19870,7 +19896,7 @@ Public Sub WriteWorkerStore_Show(ByVal UserIndex As Integer, ByVal WorkerUserInd
         If UserIndex = WorkerUserIndex Then Exit Sub
     
         Call Writer.WriteInt8(ServerPacketID.WorkerStore)
-        Call Writer.WriteInt8(1)
+        Call Writer.WriteInt8(eWorkerStoreServerSubAction.ShowStore)
         
         Call Writer.WriteString16(.Name)
         Call Writer.WriteInt8(.CraftingStore.StoreType)
@@ -19926,12 +19952,12 @@ Public Sub HandleWorkerStore_WorkerStoreGetRecipes(ByVal UserIndex As Integer)
     
     End With
 
-    Call WriteWorkerStore_WorkerStoreGetRecipes(UserIndex)
+    Call WriteWorkerStore_SendRecipes(UserIndex)
     
 End Sub
 
 
-Public Sub WriteWorkerStore_WorkerStoreGetRecipes(ByVal UserIndex As Integer)
+Public Sub WriteWorkerStore_SendRecipes(ByVal UserIndex As Integer)
 
 On Error GoTo ErrHandler:
 
@@ -19944,7 +19970,7 @@ On Error GoTo ErrHandler:
     With UserList(UserIndex)
             
         Call Writer.WriteInt8(ServerPacketID.WorkerStore)
-        Call Writer.WriteInt8(2)
+        Call Writer.WriteInt8(eWorkerStoreServerSubAction.SendRecipes)
     
         ' Blacksmith Weapons
         Call Writer.WriteInt16(.CraftableElements.BlacksmithWeaponsQty)

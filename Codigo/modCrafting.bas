@@ -660,8 +660,6 @@ On Error GoTo ErrHandler:
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
     End With
     
-    
-    
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWorkerStore de modCrafting.bas")
@@ -759,6 +757,8 @@ On Error GoTo ErrHandler:
         
         ' Send the change
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        
+        Call WriteWorkerStore_Open(UserIndex)
         
     End With
     
@@ -875,9 +875,10 @@ On Error GoTo ErrHandler:
         UserList(WorkerIndex).CraftingStore.LastCraftedObjectAt = GetTickCount()
         
         Call MeterItemEnInventario(UserIndex, CraftedObj)
-        Call WriteErrorMsg(UserIndex, "Compraste un/a " & ObjData(CraftedObj.ObjIndex).Name & " en la tienda de construcción de " & UserList(WorkerIndex).Name)
         
-        Call WriteConsoleMsg(WorkerIndex, "Construiste un objeto para " & UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
+        Call WriteErrorMsg(UserIndex, "Compraste un/a " & ObjData(CraftedObj.ObjIndex).Name & " en la tienda de construcción de " & UserList(WorkerIndex).Name)
+
+        Call WriteWorkerStore_ItemCraftedNotification(WorkerIndex, UserList(UserIndex).Name, CraftedObj.ObjIndex, CraftedObj.Amount, FullConstructionPrice)
     
     End With
     
