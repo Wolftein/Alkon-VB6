@@ -19832,11 +19832,20 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
 
         Dim foundX As Long, foundY As Long
         
-        If RhombPlayerExists(.Pos, foundX, foundY, 2) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
+        ' Find players close to the user
+        Dim Query() As Collision.UUID
+        Dim TargetIndex As Integer
+  
+        For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, Query, ENTITY_TYPE_PLAYER)
+            TargetIndex = query(I).Name
+            If UserList(TargetIndex).CraftingStore.IsOpen And _
+                Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y) <= 2 Then
+                                                                        
+                Call WriteConsoleMsg(UserIndex, "No puedes abrir tu tienda tan cerca de otro usuario.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+        Next I
+               
     End With
         
     Call modCrafting.CreateWorkerStore(UserIndex, CraftingStoreItems)
