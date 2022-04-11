@@ -1317,6 +1317,7 @@ On Error GoTo ErrHandler
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
     Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
+    Audio.MuteOnBackground = True ' TODO: Configuracion + Opciones
     
     Call Audio.PlayMusic(MP3_Inicio & ".mp3")
     

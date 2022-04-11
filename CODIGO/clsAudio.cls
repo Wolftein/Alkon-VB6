@@ -38,6 +38,10 @@ Private Const CHANNEL_UI       As Long = 2
 
 Private Const EFFECT_FADE_TIME As Long = 1750 ' It Takes 1.75sec to fade in/out between music
 
+Private mMasterMuted   As Boolean
+Private mMasterVolume  As Long
+Private mMasterMuteOnBackground As Boolean
+
 Private mMusicEnabled  As Boolean
 Private mMusicPath     As String
 Private mMusicBuffer   As Long
@@ -86,6 +90,15 @@ End Function
 
 Public Sub Update(ByVal Tick As Long)
     
+    ' Handle Mute/Unmute on background
+    If (mMasterMuteOnBackground) Then
+        If (IsAppActive()) Then
+            If (mMasterMuted) Then Call Unmute
+        Else
+            If (Not mMasterMuted) Then Call Mute
+        End If
+    End If
+    
     ' Handle Fade In/Out of the music channel
     If (mFadeID <> 0) Then
         Call OnFadeEffect(Tick - mFadeTick)
@@ -111,6 +124,22 @@ Public Sub Track(ByVal Id As Long)
     
     Call wGL_Audio.Track(Id)
     
+End Sub
+
+Public Sub Mute()
+    
+    Call wGL_Audio.SetMasterVolume(0)
+    
+    mMasterMuted = True
+    
+End Sub
+
+Public Sub Unmute()
+    
+    Call wGL_Audio.SetMasterVolume(mMasterVolume * 0.01)
+
+    mMasterMuted = False
+
 End Sub
 
 Public Function CreateSource(ByVal X As Single, ByVal Y As Single) As Long
@@ -289,11 +318,25 @@ Public Sub StopAmbient(ByRef ID As Long)
 
 End Sub
 
+Public Property Let MuteOnBackground(ByVal MuteOnBackground As Boolean)
+
+    mMasterMuteOnBackground = MuteOnBackground
+    
+End Property
+
+Public Property Get MuteOnBackground() As Boolean
+
+    MuteOnBackground = mMasterMuteOnBackground
+    
+End Property
+
 Public Property Let MasterVolume(ByVal Volume As Long)
 
     If Volume < 0 Or Volume > 100 Then Exit Property
 
     Call wGL_Audio.SetMasterVolume(Volume * 0.01)
+    
+    mMasterVolume = Volume
     
 End Property
 
