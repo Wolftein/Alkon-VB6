@@ -169,9 +169,9 @@ Begin VB.Form frmBancoObj
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   1
-      Left            =   2160
+      Left            =   2400
       TabIndex        =   2
-      Top             =   6990
+      Top             =   6870
       Visible         =   0   'False
       Width           =   750
    End
@@ -190,9 +190,9 @@ Begin VB.Form frmBancoObj
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   2
-      Left            =   2160
+      Left            =   2400
       TabIndex        =   1
-      Top             =   7245
+      Top             =   7125
       Visible         =   0   'False
       Width           =   750
    End
@@ -211,9 +211,9 @@ Begin VB.Form frmBancoObj
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   0
-      Left            =   2160
+      Left            =   2400
       TabIndex        =   0
-      Top             =   6750
+      Top             =   6630
       Width           =   750
    End
 End
