@@ -1350,9 +1350,10 @@ With UserList(UserIndex)
         
         Case eGMCommands.ResetFactions           '/RAJAR
             Call HandleResetFactions(UserIndex)
-        
        
-        
+       Case eGMCommands.AdminChangeGuildAlign
+            Call HandleAdminChangeGuildAlign(UserIndex)
+       
         Case eGMCommands.RequestCharMail         '/LASTEMAIL
             Call HandleRequestCharMail(UserIndex)
         
@@ -7044,74 +7045,59 @@ On Error GoTo ErrHandler
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
             If LenB(UserName) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Utilice /carcel nick", FontTypeNames.FONTTYPE_INFO)
-            Else
-                tUser = NameIndex(UserName)
-                
-                If tUser <= 0 Then
-                    If (EsDios(UserName) Or EsAdmin(UserName)) Then
-                        Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "El usuario no está online.", FontTypeNames.FONTTYPE_INFO)
-                    End If
-                Else
-                    Dim UserId As Long
-                    Dim Punishment As tPunishmentType
-                    
-                    UserId = GetUserID(UserName)
-                    Punishment = GetPunishmentEndDate(UserId, PunishmentTypeId)
-
-                    If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
-                        Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
-                    Else
-                        If (InStrB(UserName, "\") <> 0) Then
-                            UserName = Replace(UserName, "\", "")
-                        End If
-                        If (InStrB(UserName, "/") <> 0) Then
-                            UserName = Replace(UserName, "/", "")
-                        End If
-       
-                        ' The user exists
-                        If UserId <> 0 Then
-                            'Call AddPunishmentDB2(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
-                            Call AddPunishmentDB(UserId, .ID, PunishmentTypeId, Punishment.EndDate, Reason, AdminNotes)
-                        
-                            If Punishment.AddBan = True Then
-                                Call BanCharacter(UserIndex, UserName, Reason, AdminNotes, Punishment.NextPunishment)
-                                
-                                'Get the applied punishment id (The ban!)
-                                Dim banPunishmentID As Integer
-                                Dim newDate As Date
-     
-                                banPunishmentID = CLng(GetUserNameDataByID("USER_INFO", "ID_BAN_PUNISHMENT", UserId))
-                                
-                                ' newDate the new punishment date based on the severity of the base jail
-                                newDate = DateAdd("d", Punishment.Rules(0).severity, Now)
-                                
-                                'Update the ban date applied in the "BanCharacter" function call based on the jail rules.
-                                Call AdjustPunishmentEndDate(banPunishmentID, newDate)
-                                
-                            Else
-                                If Punishment.EndDate Then
-                                    jailTime = DateDiff("n", Now, Punishment.EndDate)
-                                Else
-                                    jailTime = 0
-                                End If
-                                
-                                If tUser >= 0 Then
-                                    Call Encarcelar(tUser, jailTime, .Name)
-                                End If
-                            End If
-
-                            
-                            
-                            
-                            Call LogGM(.Name, " encarceló a " & UserName)
-                            
-                        End If
-     
-                    End If
-                End If
+                Exit Sub
             End If
+            
+            If (EsDios(UserName) Or EsAdmin(UserName)) Then
+                Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            tUser = NameIndex(UserName)
+            
+            If tUser <= 0 Then
+                Call WriteConsoleMsg(UserIndex, "El usuario no está online.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            Dim UserId As Long
+            UserId = GetUserID(UserName)
+
+            If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
+                Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            If (InStrB(UserName, "\") <> 0) Then
+               UserName = Replace(UserName, "\", "")
+            End If
+            If (InStrB(UserName, "/") <> 0) Then
+               UserName = Replace(UserName, "/", "")
+            End If
+            
+
+            Dim PunishmentResponse As tPunishmentDbResponse
+            PunishmentResponse = AddPunishmentDB(UserId, .ID, PunishmentTypeId, Reason, AdminNotes)
+           
+            ' If a jail was added then we apply the punishment
+            If PunishmentResponse.PunishmentBaseType = 1 Then
+                Call Encarcelar(tUser, PunishmentResponse.PunishmentSeverity, .Name)
+                
+                Call LogGM(.Name, " encarceló a " & UserName)
+            End If
+        
+            ' If the user got jailed several times for the same reason, the punishment can lead to a ban
+            ' If that's the case, it will be considered a "forced punishment" of type 2, so we need to act
+            ' accordingly
+            If PunishmentResponse.ForcedPunismentBaseType = 2 Then
+                UserList(tUser).flags.Ban = 1
+                UserList(tUser).Punishment.ID = PunishmentResponse.LastInsertedPunishmentId
+                
+                Call CloseSocket(tUser, True)
+                
+                Call LogGM(.Name, " aplicó un ban forzado " & UserName & " por acumulación de penas.")
+            End If
+        
         End If
 
     End With
@@ -7188,40 +7174,49 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         Dim UserName As String
         Dim Reason As String
+        Dim AdminNotes As String
         Dim Privs As PlayerType
         Dim Count As Byte
+        Dim PunishmentTypeId As Integer
         
         UserName = Reader.ReadString8()
         Reason = Reader.ReadString8()
+        AdminNotes = Reader.ReadString8()
+        PunishmentTypeId = Reader.ReadInt16()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
             If LenB(UserName) = 0 Or LenB(Reason) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Utilice /advertencia nick@motivo", FontTypeNames.FONTTYPE_INFO)
-            Else
-                Privs = UserDarPrivilegioLevel(UserName)
-                
-                If Not Privs And PlayerType.User Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes advertir a administradores.", FontTypeNames.FONTTYPE_INFO)
-                Else
-                    If (InStrB(UserName, "\") <> 0) Then
-                            UserName = Replace(UserName, "\", "")
-                    End If
-                    If (InStrB(UserName, "/") <> 0) Then
-                            UserName = Replace(UserName, "/", "")
-                    End If
-
-                    Dim UserId As Long
-                    UserId = GetUserID(UserName)
-                    
-                    If UserId <> 0 Then
-                    
-                        Call AddPunishmentDB(UserId, .ID, 46, "01/01/2050 00:01", Reason, vbNullString)
-
-                        Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
-                        Call LogGM(.Name, " advirtio a " & UserName)
-                    End If
-                End If
+                Exit Sub
             End If
+            
+            Privs = UserDarPrivilegioLevel(UserName)
+            
+            If Not Privs And PlayerType.User Then
+                Call WriteConsoleMsg(UserIndex, "No puedes advertir a administradores.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            If (InStrB(UserName, "\") <> 0) Then
+                UserName = Replace(UserName, "\", "")
+            End If
+            
+            If (InStrB(UserName, "/") <> 0) Then
+                UserName = Replace(UserName, "/", "")
+            End If
+
+            Dim UserId As Long
+            UserId = GetUserID(UserName)
+            
+            If UserId <> 0 Then
+            
+                Call AddPunishmentDB(UserId, .ID, PunishmentTypeId, Reason, AdminNotes)
+
+                Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
+                Call LogGM(.Name, " advirtio a " & UserName)
+            End If
+            
+            
         End If
 
     End With
@@ -8886,19 +8881,51 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
     
     With UserList(UserIndex)
 
-        Dim strGuildName As String
-        Dim strNewAlign As Integer
+        Dim GuildName As String
+        Dim NewAlignment As Integer
+        Dim OldAlignment As Integer
         
-        strGuildName = Reader.ReadString8()
-        strNewAlign = Reader.ReadInt8()
+        GuildName = Reader.ReadString8()
+        NewAlignment = Reader.ReadInt8()
 
-        If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
-
-                ' We should not allow to set the alignment to MASTER
-                Call WriteConsoleMsg(UserIndex, "No se puede setear la alineación GameMaster a un clan utilizando este comando.", FontTypeNames.FONTTYPE_INFO)
-
+        ' Only Admins are allowed to use this command.
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
+        
+        'If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
+        
+        Dim GuildIndex As Integer
+        GuildIndex = GetGuildIndex(GuildName)
+        
+        If GuildIndex <= 0 Then
+            Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
         End If
         
+        If NewAlignment = eGuildAlignment.GameMaster Then
+            Call WriteConsoleMsg(UserIndex, "No se puede setear la alineación GameMaster a un clan utilizando este comando.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+                
+        If NewAlignment < 1 Or NewAlignment >= eGuildAlignment.LastElement Then
+            Call WriteConsoleMsg(UserIndex, "La alineación no es un valor válido. Los valores posibles son: Neutral=" & eGuildAlignment.Neutral _
+                & ", Caos=" & eGuildAlignment.Evil & ", Real=" & eGuildAlignment.Real, FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If GuildList(GuildIndex).Alignment = NewAlignment Then
+            Call WriteConsoleMsg(UserIndex, "El clan ya posee esa alineación.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        OldAlignment = GuildList(GuildIndex).Alignment
+        GuildList(GuildIndex).Alignment = NewAlignment
+        
+        Call modGuild_DB.UpdateGuildAlignment(GuildList(GuildIndex).IdGuild, NewAlignment)
+        
+        Call LogGM(UserList(UserIndex).Name, "Cambiada alineación del clan " & GuildList(GuildIndex).Name & " de " & OldAlignment & " a " & NewAlignment)
+        
+        Call WriteConsoleMsg(UserIndex, "La alineación del clan " & GuildList(GuildIndex).Name & " fue cambiada correctamente.", FontTypeNames.FONTTYPE_INFO)
+       
     End With
 
     Exit Sub
@@ -10018,7 +10045,7 @@ On Error GoTo ErrHandler
                             If UserList(I).ConnIDValida Then
                                 If UserList(I).IP = bannedIP Then
                                     ' TODO: Nightw - Remove hardcoded values
-                                    Call BanCharacter(UserIndex, UserList(I).Name, "IP POR " & Reason, "", 1)
+                                    Call BanCharacter(UserIndex, UserList(I).Name, Reason, "", 2)
                                 End If
                             End If
                         Next I
@@ -10235,7 +10262,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
-                Call AddPunishmentDB(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                 Call RefreshCharStatus(tUser, True)
             Else
@@ -10245,7 +10272,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB(UserId, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10307,7 +10334,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas reales.", FontTypeNames.FONTTYPE_FIGHT)
                 Call RefreshCharStatus(tUser, True)
 
-                Call AddPunishmentDB(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
             Else
                 Dim UserId As Long
@@ -10315,7 +10342,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
-                    Call AddPunishmentDB(UserId, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -12077,7 +12104,7 @@ On Error GoTo ErrHandler
                 Else
                     Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB(UserId, .ID, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje reincorporado a la facción.", "")
                 Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -14058,11 +14085,11 @@ Public Sub WriteShowGuildCreate(ByVal UserIndex As Integer)
     Dim Faccion As eGuildAlignment
     
     If UserList(UserIndex).Faccion.ArmadaReal = 1 Then
-        Faccion = IsReal
+        Faccion = eGuildAlignment.Real
     ElseIf UserList(UserIndex).Faccion.FuerzasCaos = 1 Then
-        Faccion = IsEvil
+        Faccion = eGuildAlignment.Evil
     Else
-        Faccion = IsNeutral
+        Faccion = eGuildAlignment.Neutral
     End If
     
     Call Writer.WriteInt8(ServerPacketID.ShowGuildCreate)
@@ -17574,10 +17601,12 @@ Public Sub WritePunishmentTypeList(ByVal UserIndex As Integer, ByVal UserName As
     Dim list() As tPunishmentType
             
     Select Case PunishmentSubtype
-        Case PUNISHMENT_SUBTYPE_BAN
+        Case ePunishmentSubType.Ban
             list = listBanTypes
-        Case PUNISHMENT_SUBTYPE_JAIL
+        Case ePunishmentSubType.Jail
             list = listJailTypes
+        Case ePunishmentSubType.Warning
+            list = listWarningTypes
     End Select
             
             
@@ -17588,7 +17617,7 @@ Public Sub WritePunishmentTypeList(ByVal UserIndex As Integer, ByVal UserName As
         Call Writer.WriteString8(UserName)
                
         ' Write the amount of punishment types
-        Call Writer.WriteInt16(UBound(list) - 1)
+        Call Writer.WriteInt16(UBound(list))
         
         For I = 0 To UBound(list) - 1
             Call Writer.WriteInt16(list(I).ID)
@@ -18798,11 +18827,11 @@ On Error GoTo ErrHandler
         End If
         
         If UserList(UserIndexLeader).Faccion.ArmadaReal = 1 Then
-            Alignment = IsReal
+            Alignment = eGuildAlignment.Real
         ElseIf UserList(UserIndexLeader).Faccion.FuerzasCaos = 1 Then
-            Alignment = IsEvil
+            Alignment = eGuildAlignment.Evil
         Else
-            Alignment = IsNeutral
+            Alignment = eGuildAlignment.Neutral
         End If
         
         
@@ -18951,11 +18980,11 @@ On Error GoTo ErrHandler
                 End If
                         
                 If UserList(UserIndexInvited).Faccion.ArmadaReal = 1 Then
-                    MemberAlignment = IsReal
+                    MemberAlignment = eGuildAlignment.Real
                 ElseIf UserList(UserIndexInvited).Faccion.FuerzasCaos = 1 Then
-                    MemberAlignment = IsEvil
+                    MemberAlignment = eGuildAlignment.Evil
                 Else
-                    MemberAlignment = IsNeutral
+                    MemberAlignment = eGuildAlignment.Neutral
                 End If
                 
                 If MemberAlignment <> GuildList(GuildIndex).Alignment Then

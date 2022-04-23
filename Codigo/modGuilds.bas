@@ -231,6 +231,11 @@ Public Function GetGuildIndexByGuildId(ByVal GuildId As Long) As Long
 On Error GoTo ErrHandler
 
     Dim I As Integer
+    
+    If GuildId = 0 Then
+        GetGuildIndexByGuildId = 0
+        Exit Function
+    End If
         
     For I = 1 To UBound(GuildList)
         If GuildList(I).IdGuild = GuildId Then

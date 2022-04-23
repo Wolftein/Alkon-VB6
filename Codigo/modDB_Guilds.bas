@@ -849,6 +849,27 @@ ErrHandler:
 
 End Sub
 
+
+Public Sub UpdateGuildAlignment(ByVal GuildId As Integer, ByVal Alignment As eGuildAlignment)
+    On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Dim I As Integer
+    
+    Sql = "" & _
+            "UPDATE GUILD_INFO " & _
+            "  SET ALIGNMENT = " & Alignment & _
+            " WHERE ID_GUILD = " & GuildId
+
+    Call ExecuteSql(Sql)
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateGuildAlignment de modGuild_DB.bas")
+
+End Sub
+
+
 Public Sub UpdateGuildLeadership(ByVal GuildId As Integer, ByVal LeaderId As Long, ByVal RightHand As Long)
     On Error GoTo ErrHandler
 

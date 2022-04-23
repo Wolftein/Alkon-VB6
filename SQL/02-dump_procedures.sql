@@ -332,7 +332,7 @@ DELIMITER ;
 
 
 DELIMITER $$
-	CREATE OR REPLACE PROCEDURE sp_SetCharacterLoggedIn(IN userID int, IN userIP varchar(15), IN isConnectionEvent boolean, IN currentConnectionEventId int)
+	CREATE OR REPLACE PROCEDURE `sp_SetCharacterLoggedIn`(IN userID int, IN userIP varchar(15), IN isConnectionEvent boolean, IN currentConnectionEventId int)
 	BEGIN
 
 		-- Set's the user as connected or disconnected
@@ -367,7 +367,7 @@ DELIMITER $$
 DELIMITER ;
 
 DELIMITER $$
-CREATE OR REPLACE procedure sp_SaveCharacterHeader(IN UserID int, IN UserName varchar(30), IN Gender tinyint,
+CREATE OR REPLACE procedure `sp_SaveCharacterHeader`(IN UserID int, IN UserName varchar(30), IN Gender tinyint,
                                                         IN Race tinyint, IN Class tinyint, IN Home tinyint,
                                                         IN CharDescription varchar(50), IN Punishment tinyint,
                                                         IN Heading tinyint, IN Head mediumint, IN Body mediumint,
@@ -881,7 +881,7 @@ DELIMITER ;
 DELIMITER ;
 
 DELIMITER $$
-	CREATE OR REPLACE PROCEDURE sp_AddUserMastery(IN userID int, IN masteryID int, IN groupID INT, IN pointsSpent INT)
+	CREATE OR REPLACE PROCEDURE `sp_AddUserMastery`(IN userID int, IN masteryID int, IN groupID INT, IN pointsSpent INT)
 	BEGIN
 
 		INSERT INTO USER_MASTERIES(ID_USER, ID_MASTERY, ID_MASTERY_GROUP, POINTS_SPENT, DATE_ADDED) VALUES (userID, masteryID, groupID, pointsSpent, NOW());
@@ -973,4 +973,154 @@ DELIMITER $$
 				reason,
 				'');
 	END $$
+DELIMITER ;
+
+
+
+DELIMITER $$
+
+	CREATE OR REPLACE PROCEDURE `sp_AddCharacterPunishment`(
+		IN `UserID` INT,
+		IN `PunisherID` INT,
+		IN `PunishmentTypeID` INT,
+		IN `Reason` VARCHAR(255),
+		IN `AdminNotes` VARCHAR(255))
+	BEGIN
+
+		DECLARE SamePunishmentCount INT;
+		DECLARE PunishmentSeverity INT;
+		DECLARE PunishmentBaseType INT;
+		DECLARE PunishmentEndDate DATETIME;	
+		DECLARE ForcedPunishmentTypeID INT;
+		DECLARE ForcedPunishmentSeverity INT;
+		DECLARE ForcedPunishmentSubtype INT;
+		DECLARE ForcedPunishmentBaseType INT;
+		DECLARE AddBan INT;
+		
+		DECLARE CurrentPunishmentCount INT;
+		
+		SET @CurrentPunishmentCount = (SELECT COUNT(1) AS CNT
+											FROM USER_PUNISHMENT UP
+											WHERE ID_PUNISHMENT_TYPE = PunishmentTypeID 
+												AND ID_USER = UserID);
+		
+		
+		SELECT 	T.BASE_TYPE,
+					TR.PUNISHMENT_SEVERITY,
+					TR.ADD_BAN,
+					TR.NEXT_PUNISHMENT_ID,
+					NEXT_T.BASE_TYPE
+		INTO 		@PunishmentBaseType,
+					@PunishmentSeverity,
+					@AddBan,
+					@ForcedPunishmentTypeID,
+					@ForcedPunishmentBaseType
+		FROM PUNISHMENT_TYPE_RULES TR  
+		INNER JOIN PUNISHMENT_TYPE T 
+			ON TR.ID_PUNISHMENT_TYPE = T.ID  
+		LEFT JOIN PUNISHMENT_TYPE NEXT_T
+			ON TR.NEXT_PUNISHMENT_ID = NEXT_T.ID
+		Where TR.ID_PUNISHMENT_TYPE = PunishmentTypeID 
+			-- AND (T.BASE_TYPE <> 4 AND T.ENABLED = 1 or T.BASE_TYPE = 4)
+			AND PUNISHMENT_COUNT > @CurrentPunishmentCount
+		ORDER BY PUNISHMENT_COUNT 
+		LIMIT 1;
+		
+		
+		-- 1 is JAIL that is increased in minutes. Others are increased in days.
+		IF @PunishmentBaseType = 1 THEN
+			SET @PunishmentEndDate = (DATE_ADD(NOW(), INTERVAL @PunishmentSeverity MINUTE));
+		ELSEIF @PunishmentBaseType = 2 THEN
+			SET @PunishmentEndDate = (DATE_ADD(NOW(), INTERVAL @PunishmentSeverity DAY));
+		ELSE
+			SET @PunishmentEndDate = NOW();
+		END IF;
+
+		-- Add the record to the list of user punishments
+		INSERT INTO USER_PUNISHMENT (	ID_USER,
+												ID_PUNISHER,
+												ID_PUNISHMENT_TYPE,
+												EVENT_DATE,
+												END_DATE,
+												REASON,
+												ADMIN_NOTES)
+		VALUES (	UserID,
+					PunisherID,
+					PunishmentTypeID,
+					NOW(),
+					@PunishmentEndDate,
+					Reason,
+					AdminNotes);
+
+		-- If the current punishment accumulation leads to a BAN, then we need to apply
+		-- add another punishment. Ie: Multiple consecutive jails of the same type
+		-- leads to a ban for some time.
+		IF @AddBan = 1 THEN
+										
+				
+				SET @CurrentPunishmentCount = (SELECT COUNT(1) AS CNT
+													FROM USER_PUNISHMENT UP
+													WHERE ID_PUNISHMENT_TYPE = @ForcedPunishmentTypeID 
+														AND ID_USER = UserID);
+				
+				SELECT 	T.BASE_TYPE,
+					TR.PUNISHMENT_SEVERITY
+				INTO 		@ForcedPunishmentBaseType,
+							@ForcedPunishmentSeverity
+				FROM PUNISHMENT_TYPE_RULES TR  
+				INNER JOIN PUNISHMENT_TYPE T 
+					ON TR.ID_PUNISHMENT_TYPE = T.ID  
+				Where TR.ID_PUNISHMENT_TYPE = @ForcedPunishmentTypeID 
+					AND PUNISHMENT_COUNT >= @CurrentPunishmentCount
+				ORDER BY PUNISHMENT_COUNT 
+				LIMIT 1;
+				
+			-- This is the punishment of the 
+			IF @ForcedPunishmentBaseType = 1 THEN
+				SET @PunishmentEndDate = (DATE_ADD(NOW(), INTERVAL @ForcedPunishmentSeverity MINUTE));
+			ELSEIF @ForcedPunishmentBaseType = 2 THEN
+				SET @PunishmentEndDate = (DATE_ADD(NOW(), INTERVAL @ForcedPunishmentSeverity DAY));
+			ELSE
+				SET @PunishmentEndDate = NOW();
+			END IF;
+					
+			-- Add the record to the list of user punishments
+			INSERT INTO USER_PUNISHMENT (	ID_USER,
+													ID_PUNISHER,
+													ID_PUNISHMENT_TYPE,
+													EVENT_DATE,
+													END_DATE,
+													REASON,
+													ADMIN_NOTES)
+			VALUES (	UserID,
+					PunisherID,
+					@ForcedPunishmentTypeID,
+					NOW(),
+					@PunishmentEndDate,
+					Reason,
+					AdminNotes);
+
+		END IF;
+		
+		IF  @PunishmentBaseType = 2 OR @AddBan = 1 THEN
+		
+			UPDATE USER_INFO 
+			SET 	ID_BAN_PUNISHMENT = (SELECT LAST_INSERT_ID()),
+					BANNED = 1
+			WHERE ID_USER = UserID;
+			
+		END IF;
+		
+		SELECT 	PunishmentTypeID, 
+					@PunishmentBaseType PunishmentBaseType, 
+					@PunishmentEndDate AS PunishmentEndDate, 
+					@PunishmentSeverity AS PunishmentSeverity,
+					@ForcedPunishmentTypeID AS ForcedPunishmentTypeID,
+					@ForcedPunishmentBaseType AS ForcedPunishmentBaseType, 
+					@ForcedPunishmentSeverity AS ForcedPunishmentSeverity,
+					@AddBan AS AddBan,
+					LAST_INSERT_ID() AS LastInsertedPunishment;
+			
+	END $$
+	
 DELIMITER ;

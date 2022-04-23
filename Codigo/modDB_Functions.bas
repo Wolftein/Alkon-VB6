@@ -1191,14 +1191,14 @@ On Error GoTo ErrHandler
             .Rules(0).severity = CInt(Rs.Fields("PUNISHMENT_SEVERITY").value)
             
             Select Case CStr(Rs.Fields("BASE_TYPE").value)
-                Case PUNISHMENT_SUBTYPE_JAIL ' Jail
+                Case ePunishmentSubType.Jail ' Jail
                     If Rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
                         .EndDate = DateValue("01/01/2050")
                     ' Jail might be unlimited.
                     ElseIf Rs.Fields("PUNISHMENT_SEVERITY").value > 0 Then
                         .EndDate = DateAdd("N", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
                     End If
-                Case PUNISHMENT_SUBTYPE_BAN ' Ban
+                Case ePunishmentSubType.Ban ' Ban
                     If Rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
                         .EndDate = DateValue("01/01/2050")
                     Else
@@ -1261,16 +1261,9 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPunishmentTypes de modDB_Functions.bas")
 End Function
 
-Public Sub AddPunishmentDB(ByVal UserId As Long, ByVal PunisherId As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
-'***************************************************
-'Author: Nightw
-'Creation Date: 18/09/2014
-'Last Modification: Added some missing values because schema was changed
-'Saves user punishment into DB and returns the ID of the
-'***************************************************
+Public Sub AddPunishmentDB_OLDBORRAR(ByVal UserId As Long, ByVal PunisherId As Long, ByVal PunishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
 On Error GoTo ErrHandler
   
-                
     Dim Sql As String
         
     Sql = _
@@ -1292,6 +1285,55 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddPunishmentDB de modDB_Functions.bas")
 End Sub
+
+
+Public Function AddPunishmentDB(ByVal UserId As Long, ByVal PunisherId As Long, ByVal PunishmentType As Integer, _
+                                Optional ByRef Reason As String, Optional ByRef AdminNotes As String) As tPunishmentDbResponse
+'***************************************************
+'Author: Nightw
+'Creation Date: 18/09/2014
+'Last Modification: Added some missing values because schema was changed
+'Saves user punishment into DB and returns the ID of the
+' Returns: The punishment that is assigned
+'***************************************************
+On Error GoTo ErrHandler
+  
+                
+    Dim Cmd As ADODB.Command
+    Set Cmd = New ADODB.Command
+        
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_AddCharacterPunishment"
+    
+    Cmd.Parameters.Append Cmd.CreateParameter("UserID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, UserId)
+    Cmd.Parameters.Append Cmd.CreateParameter("PunisherID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, PunisherId)
+    Cmd.Parameters.Append Cmd.CreateParameter("PunishmentTypeID", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, PunishmentType)
+    Cmd.Parameters.Append Cmd.CreateParameter("Reason", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, Reason)
+    Cmd.Parameters.Append Cmd.CreateParameter("AdminNotes", DataTypeEnum.adBSTR, ParameterDirectionEnum.adParamInput, 1, AdminNotes)
+    
+    Dim Rs As Recordset
+        
+    Set Rs = ExecuteSqlCommand(Cmd)
+    
+    
+    Dim Response As tPunishmentDbResponse
+    Response.PunishmentTypeId = CInt(Rs.Fields("PunishmentTypeID"))
+    Response.PunishmentBaseType = CByte(Rs.Fields("PunishmentBaseType"))
+    Response.PunishmentSeverity = CLng(Rs.Fields("PunishmentSeverity"))
+    
+    Response.ForcedPunishmentTypeId = IIf(Not IsNull(Rs.Fields("ForcedPunishmentTypeID")), Rs.Fields("ForcedPunishmentTypeID"), 0)
+    Response.ForcedPunismentBaseType = IIf(Not IsNull(Rs.Fields("ForcedPunishmentBaseType")), Rs.Fields("ForcedPunishmentBaseType"), 0)
+    Response.ForcedPunishmentSeverity = IIf(Not IsNull(Rs.Fields("ForcedPunishmentSeverity")), Rs.Fields("ForcedPunishmentSeverity"), 0)
+    Response.LastInsertedPunishmentId = IIf(Not IsNull(Rs.Fields("LastInsertedPunishment")), Rs.Fields("LastInsertedPunishment"), 0)
+    
+    
+    AddPunishmentDB = Response
+       
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddPunishmentDB de modDB_Functions.bas")
+End Function
 
 Public Sub AdjustPunishmentEndDate(ByVal punishmentID As Long, ByRef EndDate As Date)
 '***************************************************
@@ -2786,30 +2828,38 @@ On Error GoTo ErrHandler
   
     Dim JailCount As Integer
     Dim BanCount As Integer
+    Dim WarningCount As Integer
+    
     Dim I As Integer, J As Integer
     I = 0
     J = 0
     
     Dim rsQuery As Recordset
+
     Set rsQuery = ExecuteSql("SELECT (SELECT COUNT(1) " & _
                             "FROM PUNISHMENT_TYPE " & _
                             "WHERE BASE_TYPE = 1) as JAIL,(SELECT COUNT(1) " & _
                             "FROM PUNISHMENT_TYPE " & _
-                            "WHERE BASE_TYPE = 2) as BAN")
+                            "WHERE BASE_TYPE = 2) as BAN, (SELECT COUNT(1) " & _
+                            "FROM PUNISHMENT_TYPE WHERE BASE_TYPE = 3) AS WARNING")
     
     
     If Not rsQuery.EOF Then
         JailCount = rsQuery.Fields("JAIL")
         BanCount = rsQuery.Fields("BAN")
+        WarningCount = rsQuery.Fields("WARNING")
     End If
+    
     
     
     ReDim listBanTypes(BanCount)
     ReDim listJailTypes(JailCount)
+    ReDim listWarningTypes(WarningCount)
     
     
-    Call GetPunishmentListByType(PUNISHMENT_SUBTYPE_BAN, listBanTypes)
-    Call GetPunishmentListByType(PUNISHMENT_SUBTYPE_JAIL, listJailTypes)
+    Call GetPunishmentListByType(ePunishmentSubType.Ban, listBanTypes)
+    Call GetPunishmentListByType(ePunishmentSubType.Jail, listJailTypes)
+    Call GetPunishmentListByType(ePunishmentSubType.Warning, listWarningTypes)
     
   
   Exit Sub
@@ -2835,7 +2885,7 @@ Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef Punish
             .ID = rsQuery.Fields("ID")
             
             .Name = rsQuery.Fields("DESCRIPTION")
-            .BaseType = PUNISHMENT_SUBTYPE_BAN
+            .BaseType = ePunishmentSubType.Ban
             ReDim .Rules(0)
         End With
         I = I + 1

@@ -2486,9 +2486,13 @@ Public Const TRADING_BANK As Integer = MAXNPCS + 1
 ' PUNISHMENT SUBTYTPES
 Public listBanTypes() As tPunishmentType
 Public listJailTypes() As tPunishmentType
+Public listWarningTypes() As tPunishmentType
 
-Public Const PUNISHMENT_SUBTYPE_JAIL As Byte = 1
-Public Const PUNISHMENT_SUBTYPE_BAN As Byte = 2
+Public Enum ePunishmentSubType
+    Jail = 1
+    Ban = 2
+    Warning = 3
+End Enum
 
 Public Type tPunishmentRule
     Count As Integer
@@ -2506,6 +2510,20 @@ Public Type tPunishmentType
     AddBan As Boolean
     NextPunishment As Integer
 End Type
+
+Public Type tPunishmentDbResponse
+    PunishmentTypeId As Integer
+    PunishmentBaseType As Byte
+    PunishmentSeverity As Long
+    
+    ForcedPunishmentTypeId As Integer
+    ForcedPunismentBaseType As Byte
+    ForcedPunishmentSeverity As Long
+    
+    LastInsertedPunishmentId As Long
+End Type
+
+
 
 ' Let's try to avoid the MySQL Timeout
 Public mysql_requery_time As Byte
@@ -2991,9 +3009,12 @@ Public Type GuildMembersOnline
 End Type
 
 Public Enum eGuildAlignment
-    IsNeutral = 1
-    IsReal
-    IsEvil
+    Neutral = 1
+    Real
+    Evil
+    GameMaster
+    
+    LastElement
 End Enum
 
 Public Type tCurrentQuest

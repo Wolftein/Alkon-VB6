@@ -557,6 +557,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserDarPrivilegioLevel de Admin.bas")
 End Function
 
+
 Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As String, ByVal Reason As String, ByRef AdminNotes As String, ByVal punishmentType As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -599,77 +600,73 @@ On Error GoTo ErrHandler
         GuildIndex = GetGuildIndexByGuildId(GuildId)
     End If
     
+    
+    If UserId = 0 Then
+        Call WriteConsoleMsg(bannerUserIndex, "El pj " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
    
-    
-    
-    
     With UserList(bannerUserIndex)
         If bannedUserIndex <= 0 Then
             Call WriteConsoleMsg(bannerUserIndex, "El usuario no está online.", FontTypeNames.FONTTYPE_TALK)
             
-            If UserId <> 0 Then
-
-                UserPriv = UserDarPrivilegioLevel(UserName)
-                
-                If (UserPriv And rank) > (.flags.Privilegios And rank) Then
-                    Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
-                Else
-
-                    If bUserBanned Then
-
-                        Call WriteConsoleMsg(bannerUserIndex, "El personaje ya se encuentra baneado.", FontTypeNames.FONTTYPE_INFO)
-                    Else
-                        'Call LogBan(UserName, UserList(bannerUserIndex).Name, Reason)
-                        Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
-                        puedeBanear = True
-                        Call UpdateCharInfo("BANNED", UserName, "1")
-                        
-                        Call modGuild_Functions.GuildBanChar(GuildIndex, UserId)
-                        
-                        If (UserPriv And rank) = (.flags.Privilegios And rank) Then
-                            .flags.Ban = 1
-                            Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
-                            Call CloseSocket(bannerUserIndex)
-                        End If
-                        
-                        Call LogGM(.Name, "BAN a " & UserName & ". Razón: " & Reason)
-                    End If
-                End If
-            Else
-                Call WriteConsoleMsg(bannerUserIndex, "El pj " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
+            UserPriv = UserDarPrivilegioLevel(UserName)
+            
+            If (UserPriv And rank) > (.flags.Privilegios And rank) Then
+                Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
             End If
+
+            If bUserBanned Then
+                Call WriteConsoleMsg(bannerUserIndex, "El personaje ya se encuentra baneado.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
+            puedeBanear = True
+            
+            If GuildIndex > 0 Then
+                Call modGuild_Functions.GuildBanChar(GuildIndex, UserId)
+            End If
+            
+            If (UserPriv And rank) = (.flags.Privilegios And rank) Then
+                .flags.Ban = 1
+                Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
+                Call CloseSocket(bannerUserIndex)
+            End If
+ 
         Else
             If (UserList(bannedUserIndex).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
                 Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
-            Else
-                puedeBanear = True
-                Call LogBan(UserList(bannedUserIndex).Name, UserList(bannerUserIndex).Name, Reason)
-                Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserList(bannedUserIndex).Name & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
-
-                'Ponemos el flag de ban a 1
-                UserList(bannedUserIndex).flags.Ban = 1
-                
-                Call modGuild_Functions.GuildBanChar(GuildIndex, UserId)
-                
-                If (UserList(bannedUserIndex).flags.Privilegios And rank) = (.flags.Privilegios And rank) Then
-                    .flags.Ban = 1
-                    Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
-                    Call CloseSocket(bannerUserIndex)
-                End If
-                
-                Call LogGM(.Name, "BAN a " & UserName & ". Razón: " & Reason)
-
-                Call CloseSocket(bannedUserIndex)
+                Exit Sub
             End If
+            
+            puedeBanear = True
+            
+            Call LogBan(UserList(bannedUserIndex).Name, UserList(bannerUserIndex).Name, Reason)
+            Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserList(bannedUserIndex).Name & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
+
+            'Ponemos el flag de ban a 1
+            UserList(bannedUserIndex).flags.Ban = 1
+            
+            Call modGuild_Functions.GuildBanChar(GuildIndex, UserId)
+            
+            If (UserList(bannedUserIndex).flags.Privilegios And rank) = (.flags.Privilegios And rank) Then
+                .flags.Ban = 1
+                
+                Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
+                Call CloseSocket(bannerUserIndex)
+            End If
+ 
+            Call CloseSocket(bannedUserIndex)
+            
         End If
         
+        Call LogGM(.Name, "BAN a " & UserName & ". Razón: " & Reason)
+        
         If puedeBanear Then
-            Dim Punishment As tPunishmentType
-            Punishment = GetPunishmentEndDate(UserId, punishmentType)
-            Call AddPunishmentDB(UserId, .ID, punishmentType, Punishment.EndDate, Reason, AdminNotes)
-            
-            ' Set the ID of the punishment that correspond to the ban applied to the user.
-            Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(UserId))
+        
+            Call AddPunishmentDB(UserId, .ID, punishmentType, Reason, AdminNotes)
             
         End If
 
