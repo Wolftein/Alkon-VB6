@@ -1353,6 +1353,9 @@ With UserList(UserIndex)
        
        Case eGMCommands.AdminChangeGuildAlign
             Call HandleAdminChangeGuildAlign(UserIndex)
+            
+        Case eGMCommands.GuildOnlineMembers
+            Call HandleAdminGuildOnlineMembers(UserIndex)
        
         Case eGMCommands.RequestCharMail         '/LASTEMAIL
             Call HandleRequestCharMail(UserIndex)
@@ -8868,6 +8871,52 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleIPToNick de Protocol.bas")
+End Sub
+
+Private Sub HandleAdminGuildOnlineMembers(ByVal UserIndex As Integer)
+    On Error GoTo ErrHandler
+    
+    Dim GuildName As String
+    Dim GuildIndex As Long
+    
+    GuildName = Reader.ReadString8()
+    
+     ' Only Admins are allowed to use this command.
+    If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
+    
+    If LenB(GuildName) <= 0 Then
+        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vac�o.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    GuildIndex = GetGuildIndex(GuildName)
+    
+    If GuildIndex <= 0 Or GuildIndex > UBound(GuildList) Then
+        Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    Dim I As Integer
+    Dim ListOfUsers As String
+    Dim OnlineUserName As String
+    
+    For I = 1 To GuildList(GuildIndex).OnlineMemberCount
+        OnlineUserName = UserList(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex).Name
+        
+        If LenB(ListOfUsers) > 0 Then
+            ListOfUsers = ListOfUsers & "," & OnlineUserName
+        Else
+            ListOfUsers = OnlineUserName
+        End If
+        
+    Next I
+    
+    Call WriteConsoleMsg(UserIndex, "Los usuarios online del clan " & GuildList(GuildIndex).Name & " son: " & ListOfUsers, FontTypeNames.FONTTYPE_INFO)
+    
+    Exit Sub
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAdminGuildOnlineMembers de Protocol.bas")
 End Sub
 
 ''
