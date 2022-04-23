@@ -704,7 +704,7 @@ On Error GoTo ErrHandler
                 If notNullArguments Then
                     tmpArr = Split(ArgumentosRaw, "@")
                     
-                    Call WriteGetPunishmentTypeList(ArgumentosRaw, PUNISHMENT_SUBTYPE_JAIL)
+                    Call WriteGetPunishmentTypeList(ArgumentosRaw, ePunishmentSubType.Jail)
                     'Call WriteJail(tmpArr(0), "", 25)
 
                     
@@ -730,13 +730,9 @@ On Error GoTo ErrHandler
                 
             Case "/ADVERTENCIA"
                 If notNullArguments Then
-                    tmpArr = Split(ArgumentosRaw, "@", 2)
-                    If UBound(tmpArr) = 1 Then
-                        Call WriteWarnUser(tmpArr(0), tmpArr(1))
-                    Else
-                        'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Formato incorrecto. Utilice /advertencia NICKNAME@MOTIVO.")
-                    End If
+                                        
+                    Call WriteGetPunishmentTypeList(ArgumentosRaw, ePunishmentSubType.Warning)
+                    
                 Else
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /advertencia NICKNAME@MOTIVO.")
@@ -919,7 +915,7 @@ On Error GoTo ErrHandler
                 
             Case "/BAN"
                 If notNullArguments Then
-                    Call WriteGetPunishmentTypeList(ArgumentosRaw, PUNISHMENT_SUBTYPE_BAN)
+                    Call WriteGetPunishmentTypeList(ArgumentosRaw, ePunishmentSubType.Ban)
                 Else
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /ban NICKNAME.")

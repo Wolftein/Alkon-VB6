@@ -8061,7 +8061,7 @@ End Sub
 ' @param    reason Reason for the warning.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWarnUser(ByVal UserName As String, ByVal Reason As String)
+Public Sub WriteWarnUser(ByRef UserName As String, ByRef Reason As String, ByRef AdminNotes As String, ByVal PunishmentID As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -8077,6 +8077,8 @@ On Error GoTo ErrHandler
         
         Call Writer.WriteString8(UserName)
         Call Writer.WriteString8(Reason)
+        Call Writer.WriteString8(AdminNotes)
+        Call Writer.WriteInt16(PunishmentID)
     
     Call modNetwork.Send(False)
     

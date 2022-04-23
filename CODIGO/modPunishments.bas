@@ -1,6 +1,11 @@
 Attribute VB_Name = "ModPunishments"
-Public Const PUNISHMENT_SUBTYPE_JAIL As Byte = 1
-Public Const PUNISHMENT_SUBTYPE_BAN As Byte = 2
+Option Explicit
+
+Public Enum ePunishmentSubType
+    Jail = 1
+    Ban = 2
+    Warning = 3
+End Enum
 
 Public Type tPunishmentRule
     Count As Integer

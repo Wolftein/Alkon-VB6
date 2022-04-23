@@ -163,10 +163,12 @@ On Error GoTo ErrHandler
     End If
     
     Select Case punishmentType
-        Case PUNISHMENT_SUBTYPE_BAN
+        Case ePunishmentSubType.Ban
             Call WriteBanChar(userToPunish, txtReason.Text, txtNotes.Text, punishmentList(cboPunishmentList.ListIndex).ID)
-        Case PUNISHMENT_SUBTYPE_JAIL
+        Case ePunishmentSubType.Jail
             Call WriteJail(userToPunish, txtReason.Text, txtNotes.Text, punishmentList(cboPunishmentList.ListIndex).ID)
+        Case ePunishmentSubType.Warning
+            Call WriteWarnUser(userToPunish, txtReason, txtNotes.text, punishmentList(cboPunishmentList.ListIndex).Id)
     End Select
     
     
