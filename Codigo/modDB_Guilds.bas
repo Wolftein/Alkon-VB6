@@ -1130,3 +1130,27 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SaveCurrentQuestStatus de modGuild_DB.bas")
 End Sub
 
+Public Sub GetGuildInformationFromUserName(ByRef UserName As String, ByRef UserId As Long, ByRef GuildId As Long, ByRef GuildName As String)
+    On Error GoTo ErrHandler
+        
+    Dim Sql As String
+    Dim Rs As Recordset
+    
+    Sql = "SELECT ID_USER, UI.NAME AS USER_NAME, IFNULL(UI.GUILD_ID,0) AS GUILD_ID, IFNULL(GI.NAME, '') AS GUILD_NAME " & _
+        "FROM user_info UI " & _
+        "LEFT JOIN guild_info GI " & _
+        "ON UI.GUILD_ID = GI.ID_GUILD " & _
+        "WHERE UI.NAME = '" & EscapeString(UserName) & "'"
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    UserId = Rs.Fields("ID_USER")
+    GuildId = Rs.Fields("GUILD_ID")
+    GuildName = Rs.Fields("GUILD_NAME")
+    
+    
+    Exit Sub
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildInformationFromUserName de modGuild_DB.bas")
+End Sub
+
