@@ -2388,6 +2388,7 @@ Public Enum eGMCommands
     TurnCriminal            '/CONDEN
     ResetFactions           '/RAJAR
     RemoveCharFromGuild     '/RAJARCLAN
+    ModGuildContribution    '/MODCLANCONTRI
     RequestCharMail         '/LASTEMAIL
     AlterPassword           '/APASS
     AlterMail               '/AEMAIL

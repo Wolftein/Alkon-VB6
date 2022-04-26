@@ -795,7 +795,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuildMemberAdd de modGuild_Functions.bas")
 End Sub
 
-
 Public Sub GuildRemoveMember(ByVal GuildIndex As Long, ByVal UserId As Long, Optional ByRef KickedUsername As String, Optional ByVal NotifyUser As Boolean)
 On Error GoTo ErrHandler
     

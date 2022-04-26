@@ -1362,6 +1362,9 @@ With UserList(UserIndex)
             
         Case eGMCommands.RemoveCharFromGuild
             Call HandleRemoveCharFromGuild(UserIndex)
+            
+        Case eGMCommands.ModGuildContribution    '/MODCLANCONTRI
+            Call HandleModGuildContribution(UserIndex)
        
         Case eGMCommands.RequestCharMail         '/LASTEMAIL
             Call HandleRequestCharMail(UserIndex)
@@ -8891,7 +8894,7 @@ Private Sub HandleAdminGuildMembers(ByVal UserIndex As Integer)
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
     
     If LenB(GuildName) <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vacï¿½o.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vacío.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -8940,7 +8943,7 @@ Private Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
     
     If LenB(UserName) <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El nombre del usuario no puede estar vacï¿½o.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El nombre del usuario no puede estar vacío.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -8973,6 +8976,75 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAdminGuildOnlineMembers de Protocol.bas")
 End Sub
 
+Private Sub HandleModGuildContribution(ByVal UserIndex As Integer)
+    On Error GoTo ErrHandler
+    
+    Dim GuildName As String
+    Dim Quantity As String
+    Dim GuildIndex As Integer
+
+    GuildName = Reader.ReadString8()
+    Quantity = Reader.ReadInt32()
+        
+     ' Only Admins are allowed to use this command.
+    If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
+    
+    If LenB(GuildName) <= 0 Then
+        Call WriteConsoleMsg(UserIndex, "El nombre del usuario no puede estar vacío.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    GuildIndex = GetGuildIndex(GuildName)
+    
+    If GuildIndex <= 0 Or GuildIndex > UBound(GuildList) Then
+        Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    Dim PreviousPoints As Long
+    Dim QuantityTemp As Long
+    
+    ' Add/Substract the contribution from the guild.
+    With GuildList(GuildIndex)
+        
+        PreviousPoints = .ContributionAvailable
+        QuantityTemp = Quantity
+    
+        ' Just checking for underflows/overflows as this could be a destructive operation
+        If (.ContributionAvailable + Quantity) < 0 Then
+            QuantityTemp = .ContributionAvailable
+        ElseIf (.ContributionAvailable + Quantity) > 2147483647 Then
+            QuantityTemp = 2147483647 - .ContributionAvailable
+        Else
+            QuantityTemp = Quantity
+        End If
+        
+        .ContributionAvailable = .ContributionAvailable + QuantityTemp
+        
+        Quantity = QuantityTemp
+        
+        If (.ContributionEarned + Quantity) < 0 Then
+            QuantityTemp = .ContributionEarned
+        ElseIf (.ContributionEarned + Quantity) > 2147483647 Then
+            QuantityTemp = 2147483647 - .ContributionEarned
+        Else
+            QuantityTemp = Quantity
+        End If
+        
+        .ContributionEarned = .ContributionEarned + QuantityTemp
+        
+        Call LogGM(UserList(UserIndex).Name, "MODCLANCONTRI Modificó la contribución del clan " & GuildName & " en " & Quantity & " puntos. Antes: " & PreviousPoints & ", Despues: " & .ContributionAvailable)
+        Call WriteConsoleMsg(UserIndex, "Modificaste los puntos de contribución del clan " & GuildName & " en " & Quantity & " puntos. El clan ahora tiene " & .ContributionAvailable, FontTypeNames.FONTTYPE_INFO)
+    
+        
+    End With
+    
+    Exit Sub
+  
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAdminGuildOnlineMembers de Protocol.bas")
+End Sub
+
 
 Private Sub HandleAdminGuildOnlineMembers(ByVal UserIndex As Integer)
     On Error GoTo ErrHandler
@@ -8986,7 +9058,7 @@ Private Sub HandleAdminGuildOnlineMembers(ByVal UserIndex As Integer)
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
     
     If LenB(GuildName) <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vacï¿½o.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vacío.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
