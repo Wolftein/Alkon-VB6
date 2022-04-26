@@ -10255,6 +10255,31 @@ ErrHandler:
 End Sub
 
 ''
+' Writes the "WriteModGuildContribution" message to the outgoing data buffer.
+'
+' @param    GuildName The name of the guild to which we will be adding or substracting contribution points
+' @param    Amount The amount of contribution points that will be added or substracted
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WriteModGuildContribution(ByVal GuildName As String, ByVal Amount As Long)
+On Error GoTo ErrHandler
+      
+    Call Writer.WriteInt8(ClientPacketID.GMCommands)
+    Call Writer.WriteInt8(eGMCommands.ModGuildContribution)
+    
+    Call Writer.WriteString8(GuildName)
+    Call Writer.WriteInt32(Amount)
+    
+    Call modNetwork.Send(False)
+    
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteRemoveCharFromGuild de Protocol.bas")
+End Sub
+
+''
 ' Writes the "RequestCharMail" message to the outgoing data buffer.
 '
 ' @param    username The name of the user whose mail is requested.

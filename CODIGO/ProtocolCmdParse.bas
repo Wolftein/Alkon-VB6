@@ -1427,6 +1427,25 @@ On Error GoTo ErrHandler
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /rajarclan NICKNAME.")
                 End If
                 
+            Case "/MODCLANCONTRI"
+                If notNullArguments = False Then
+                    Call ShowConsoleMsg("Comando incorrecto. Utilice /MODCLANCONTRI NombreClan@cantidad")
+                    Exit Sub
+                End If
+                
+                tmpArr = Split(ArgumentosRaw, "@", 2)
+                If UBound(tmpArr) <> 1 Then
+                    Call ShowConsoleMsg("Comando incorrecto. Utilice /MODCLANCONTRI NombreClan@cantidad")
+                    Exit Sub
+                End If
+                
+                If Not ValidNumber(tmpArr(1), eNumber_Types.ent_Integer) Then
+                    Call ShowConsoleMsg("Comando incorrecto. Utilice /MODCLANCONTRI NombreClan@cantidad")
+                    Exit Sub
+                End If
+                
+                Call WriteModGuildContribution(tmpArr(0), tmpArr(1))
+                
             Case "/LASTEMAIL"
                 If notNullArguments Then
                     Call WriteRequestCharMail(ArgumentosRaw)
