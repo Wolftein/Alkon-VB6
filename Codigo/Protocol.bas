@@ -3,7 +3,7 @@ Attribute VB_Name = "Protocol"
 ' Protocol.bas - Handles all incoming / outgoing messages for client-server communications.
 ' Uses a binary protocol designed by myself.
 '
-' Designed and implemented by Juan MartÌn Sotuyo Dodero (Maraxus)
+' Designed and implemented by Juan Mart√≠n Sotuyo Dodero (Maraxus)
 ' (juansotuyo@gmail.com)
 '**************************************************************
 
@@ -23,11 +23,11 @@ Attribute VB_Name = "Protocol"
 
 ''
 'Handles all incoming / outgoing packets for client - server communications
-'The binary prtocol here used was designed by Juan MartÌn Sotuyo Dodero.
+'The binary prtocol here used was designed by Juan Mart√≠n Sotuyo Dodero.
 'This is the first time it's used in Alkon, though the second time it's coded.
 'This implementation has several enhacements from the first design.
 '
-' @author Juan MartÌn Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
+' @author Juan Mart√≠n Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
 ' @version 1.0.0
 ' @date 20060517
 
@@ -279,7 +279,7 @@ Private Enum ClientPacketID
     Quit                    '/SALIR
     RequestAccountState     '/BALANCE
     PetStand                '/QUIETO
-    PetFollow               '/ACOMPA—AR
+    PetFollow               '/ACOMPA√ëAR
     ReleasePet              '/LIBERAR
     TrainList               '/ENTRENAR
     Rest                    '/DESCANSAR
@@ -345,7 +345,7 @@ Private Enum ClientPacketID
     AccountRecover
     AccountChangePassword
 
-'desafios - Mithrandir: Se podrÌa crear 1 paquete, en vez de 2 (para aceptar y cancelar)
+'desafios - Mithrandir: Se podr√≠a crear 1 paquete, en vez de 2 (para aceptar y cancelar)
     Chat_desafio
     Cancel_desafio
     Accept_desafio
@@ -496,7 +496,7 @@ End Sub
 
 Public Function HandleIncomingData(ByVal UserIndex As Integer) As Integer
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 01/09/07
 '
 '***************************************************
@@ -677,7 +677,7 @@ On Error Resume Next
         Case ClientPacketID.PetStand                '/QUIETO
             Call HandlePetStand(UserIndex)
         
-        Case ClientPacketID.PetFollow               '/ACOMPA—AR
+        Case ClientPacketID.PetFollow               '/ACOMPA√ëAR
             Call HandlePetFollow(UserIndex)
             
         Case ClientPacketID.ReleasePet              '/LIBERAR
@@ -1033,7 +1033,7 @@ Public Sub WriteMultiMessage(ByVal UserIndex As Integer, ByVal MessageIndex As I
                 Call Writer.WriteInt16(UserList(Arg1).Char.CharIndex) 'VictimIndex
                 Call Writer.WriteInt32(Arg2) 'Level
             
-            Case eMessages.UserKill '"°" & .name & " te ha matado!"
+            Case eMessages.UserKill '"¬°" & .name & " te ha matado!"
                 Call Writer.WriteInt16(UserList(Arg1).Char.CharIndex) 'AttackerIndex
             
             Case eMessages.EarnExp
@@ -1042,7 +1042,7 @@ Public Sub WriteMultiMessage(ByVal UserIndex As Integer, ByVal MessageIndex As I
                 Call Writer.WriteInt8(CByte(Arg1))
                 Call Writer.WriteInt16(CInt(Arg2))
                 'El cliente no conoce nada sobre nombre de mapas y hogares, por lo tanto _
-                 hasta que no se pasen los dats e .INFs al cliente, esto queda asÌ.
+                 hasta que no se pasen los dats e .INFs al cliente, esto queda as√≠.
                 Call Writer.WriteString8(StringArg1) 'Call Writer.WriteInt8(CByte(Arg2))
                 
         End Select
@@ -1571,7 +1571,7 @@ With UserList(UserIndex)
         Call setHome(UserIndex, Npclist(.flags.TargetNPC).Ciudad, .flags.TargetNPC)
     Else
         If .flags.Muerto = 1 Then
-            'Si es un mapa com˙n y no est· en cana
+            'Si es un mapa com√∫n y no est√° en cana
             If (MapInfo(.Pos.Map).Restringir = eRestrict.restrict_no) And (.Counters.Pena = 0) Then
                 If .flags.Traveling = 0 Then
                     If Ciudades(.Hogar).Map <> .Pos.Map Then
@@ -1584,7 +1584,7 @@ With UserList(UserIndex)
                     Cancelled = True
                 End If
             Else
-                Call WriteConsoleMsg(UserIndex, "No puedes usar este comando aquÌ.", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(UserIndex, "No puedes usar este comando aqu√≠.", FontTypeNames.FONTTYPE_FIGHT)
             End If
         Else
             Call WriteConsoleMsg(UserIndex, "Debes estar muerto para utilizar este comando.", FontTypeNames.FONTTYPE_INFO)
@@ -1609,7 +1609,7 @@ End Sub
 
 Private Sub HandleLoginExistingChar(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -1638,7 +1638,7 @@ On Error GoTo ErrHandler
         version = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
         
         If Not AsciiValidos(UserName, False) Then
-            Call DisconnectWithMessage(UserIndex, "Nombre inv·lido.")
+            Call DisconnectWithMessage(UserIndex, "Nombre inv√°lido.")
             Exit Sub
         End If
         
@@ -1655,11 +1655,11 @@ On Error GoTo ErrHandler
         Else
 #ElseIf EnableSecurity Then
         If Not MD5ok(Reader.ReadString8()) Then
-            Call WriteErrorMsg(UserIndex, "El cliente est· daÒado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
+            Call WriteErrorMsg(UserIndex, "El cliente est√° da√±ado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
         Else
 #End If
         If Not VersionOK(version) Then
-                Call WriteErrorMsg(UserIndex, "Esta versiÛn del juego es obsoleta, la versiÛn correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
+                Call WriteErrorMsg(UserIndex, "Esta versi√≥n del juego es obsoleta, la versi√≥n correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
             Else
                 bConFailed = Not ConnectUser(UserIndex, UserName, Password, uName, False)
             End If
@@ -1684,7 +1684,7 @@ End Sub
 
 Private Sub HandleLoginNewChar(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -1708,12 +1708,12 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         
         If PuedeCrearPersonajes = 0 Then
-            Call DisconnectWithMessage(UserIndex, "La creaciÛn de personajes en este servidor se ha deshabilitado.")
+            Call DisconnectWithMessage(UserIndex, "La creaci√≥n de personajes en este servidor se ha deshabilitado.")
             Exit Sub
         End If
         
         If ServerSoloGMs <> 0 Then
-            Call DisconnectWithMessage(UserIndex, "Servidor restringido a administradores. Consulte la p·gina oficial o el foro oficial para m·s informaciÛn.")
+            Call DisconnectWithMessage(UserIndex, "Servidor restringido a administradores. Consulte la p√°gina oficial o el foro oficial para m√°s informaci√≥n.")
             Exit Sub
         End If
         
@@ -1746,12 +1746,12 @@ On Error GoTo ErrHandler
         Else
     #ElseIf EnableSecurity Then
         If Not MD5ok(MD5) Then
-            Call WriteErrorMsg(UserIndex, "El cliente est· daÒado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
+            Call WriteErrorMsg(UserIndex, "El cliente est√° da√±ado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
         Else
     #End If
             
             If Not VersionOK(version) Then
-                Call WriteErrorMsg(UserIndex, "Esta versiÛn del juego es obsoleta, la versiÛn correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
+                Call WriteErrorMsg(UserIndex, "Esta versi√≥n del juego es obsoleta, la versi√≥n correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
             Else
                 Call ConnectNewUser(UserIndex, UserName, Password, race, gender, Class, mail, homeland, head)
             End If
@@ -1774,7 +1774,7 @@ End Sub
 
 Private Sub HandleTalk(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 13/01/2010
 '15/07/2009: ZaMa - Now invisible admins talk by console.
 '23/09/2009: ZaMa - Now invisible admins can't send empty chat.
@@ -1800,7 +1800,7 @@ On Error GoTo ErrHandler
             
             If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
                 Call UsUaRiOs.SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, False)
-                Call WriteConsoleMsg(UserIndex, "°Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "¬°Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
                 
                 ' Enable the Berzerk if needed
                 If BerzerkConditionMet(UserIndex) Then
@@ -1843,7 +1843,7 @@ End Sub
 
 Private Sub HandleYell(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 13/01/2010 (ZaMa)
 '15/07/2009: ZaMa - Now invisible admins yell by console.
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
@@ -1870,14 +1870,14 @@ On Error GoTo ErrHandler
                 If .clase = eClass.Thief Then
                     ' Pierde la apariencia de fragata fantasmal
                     Call ToggleBoatBody(UserIndex)
-                    Call WriteConsoleMsg(UserIndex, "°Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¬°Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
                     Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, _
                                         ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
                 End If
             Else
                 If .flags.invisible = 0 Then
                     Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                    Call WriteConsoleMsg(UserIndex, "°Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¬°Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
@@ -1917,11 +1917,11 @@ End Sub
 
 Private Sub HandleWhisper(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 03/12/2010
 '28/05/2009: ZaMa - Now it doesn't appear any message when private talking to an invisible admin
 '15/07/2009: ZaMa - Now invisible admins wisper by console.
-'03/12/2010: Enanoh - AgreguÈ susurro a Admins en modo consulta y Los Dioses pueden susurrar en ciertos casos.
+'03/12/2010: Enanoh - Agregu√© susurro a Admins en modo consulta y Los Dioses pueden susurrar en ciertos casos.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1940,7 +1940,7 @@ On Error GoTo ErrHandler
         UserPriv = .flags.Privilegios
         
         If .flags.Muerto Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!! Los muertos no pueden comunicarse con el mundo de los vivos. ", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!! Los muertos no pueden comunicarse con el mundo de los vivos. ", FontTypeNames.FONTTYPE_INFO)
         Else
             ' Offline?
             TargetUserIndex = NameIndex(TargetName)
@@ -1984,7 +1984,7 @@ On Error GoTo ErrHandler
                     
                     ' Whisperer admin? (Else say nothing)
                     ElseIf (UserPriv And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Then
-                        Call WriteConsoleMsg(UserIndex, "Est·s muy lejos del usuario.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Est√°s muy lejos del usuario.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
                     '[Consejeros & GMs]
@@ -2044,7 +2044,7 @@ End Sub
 
 Private Sub HandleWalk(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 13/01/2010 (ZaMa)
 '11/19/09 Pato - Now the class bandit can walk hidden.
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
@@ -2092,7 +2092,7 @@ On Error GoTo ErrHandler
         .flags.TimesWalk = .flags.TimesWalk + 1
         
         If .flags.TournamentState = eTournamentState.ieWaitingForFight Then
-            Call WriteConsoleMsg(UserIndex, "A˙n no terminÛ la cuenta regresiva.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "A√∫n no termin√≥ la cuenta regresiva.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
 
@@ -2104,7 +2104,7 @@ On Error GoTo ErrHandler
             Call CloseWorkerStore(UserIndex)
         End If
         
-        'TODO: DeberÌa decirle por consola que no puede?
+        'TODO: Deber√≠a decirle por consola que no puede?
         'Esta usando el /HOGAR, no se puede mover
         If .flags.Traveling = 1 Then Exit Sub
         
@@ -2159,7 +2159,7 @@ On Error GoTo ErrHandler
             If Not .flags.UltimoMensaje = 1 Then
                 .flags.UltimoMensaje = 1
                 
-                Call WriteConsoleMsg(UserIndex, "No puedes moverte porque est·s paralizado.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No puedes moverte porque est√°s paralizado.", FontTypeNames.FONTTYPE_INFO)
             End If
             
             .flags.CountSH = 0
@@ -2179,7 +2179,7 @@ End Sub
 
 Private Sub HandleRequestPositionUpdate(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -2201,7 +2201,7 @@ End Sub
 
 Private Sub HandleAttack(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 13/01/2010
 'Last Modified By: ZaMa
 '10/01/2008: Tavo - Se cancela la salida del juego si el user esta saliendo.
@@ -2214,7 +2214,7 @@ On Error GoTo ErrHandler
 
         'If dead, can't attack
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -2229,7 +2229,7 @@ On Error GoTo ErrHandler
         'If equiped weapon is ranged, can't attack this way
         If .Invent.WeaponEqpObjIndex > 0 Then
             If ObjData(.Invent.WeaponEqpObjIndex).proyectil = 1 Then
-                Call WriteConsoleMsg(UserIndex, "No puedes usar asÌ este arma.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No puedes usar as√≠ este arma.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
@@ -2250,7 +2250,7 @@ On Error GoTo ErrHandler
             
             If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
                 Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                Call WriteConsoleMsg(UserIndex, "°Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "¬°Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
@@ -2269,9 +2269,9 @@ End Sub
 
 Private Sub HandlePickUp(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 07/25/09
-'02/26/2006: Marco - AgreguÈ un checkeo por si el usuario trata de agarrar un item mientras comercia.
+'02/26/2006: Marco - Agregu√© un checkeo por si el usuario trata de agarrar un item mientras comercia.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -2283,7 +2283,7 @@ On Error GoTo ErrHandler
         'Lower rank administrators can't pick up items
         If .flags.Privilegios And PlayerType.Consejero Then
             If Not .flags.Privilegios And PlayerType.RoleMaster Then
-                Call WriteConsoleMsg(UserIndex, "No puedes tomar ning˙n objeto.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No puedes tomar ning√∫n objeto.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
@@ -2304,7 +2304,7 @@ End Sub
 
 Private Sub HandleSafeToggle(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 27/12/2014
 '
 '***************************************************
@@ -2363,7 +2363,7 @@ End Sub
 
 Private Sub HandleRequestSkills(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -2410,7 +2410,7 @@ End Sub
 
 Private Sub HandleCommerceEnd(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -2434,7 +2434,7 @@ End Sub
 
 Private Sub HandleUserCommerceEnd(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 11/03/2010
 '11/03/2010: ZaMa - Le avisa por consola al que cencela que dejo de comerciar.
 '***************************************************
@@ -2532,7 +2532,7 @@ End Sub
 
 Private Sub HandleBankEnd(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -2558,7 +2558,7 @@ End Sub
 
 Private Sub HandleUserCommerceOk(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -2581,7 +2581,7 @@ End Sub
 
 Private Sub HandleUserCommerceReject(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -2718,7 +2718,7 @@ End Sub
 
 Private Sub HandleCastSpell(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '13/11/2009: ZaMa - Ahora los npcs pueden atacar al usuario si quizo castear un hechizo
 '***************************************************
@@ -2732,7 +2732,7 @@ On Error GoTo ErrHandler
         Spell = Reader.ReadInt8()
         
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -2763,7 +2763,7 @@ End Sub
 
 Private Sub HandleLeftClick(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -2795,7 +2795,7 @@ End Sub
 
 Private Sub HandleDoubleClick(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -2856,7 +2856,7 @@ End Sub
 
 Private Sub HandleWork(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 13/04/2014 (D'Artagnan)
 '13/01/2010: ZaMa - El pirata se puede ocultar en barca
 '13/04/2014: D'Artagnan - Interval checking
@@ -2884,12 +2884,12 @@ On Error GoTo ErrHandler
                 
                 ' Verifico si se peude ocultar en este mapa
                 If MapInfo(.Pos.Map).OcultarSinEfecto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "°Ocultarse no funciona aquÌ!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¬°Ocultarse no funciona aqu√≠!", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 If .flags.HelpMode Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes ocultarte si est·s en consulta.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No puedes ocultarte si est√°s en consulta.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
             
@@ -2897,7 +2897,7 @@ On Error GoTo ErrHandler
                     If .clase <> eClass.Thief Then
                         '[CDT 17-02-2004]
                         If Not .flags.UltimoMensaje = 3 Then
-                            Call WriteConsoleMsg(UserIndex, "No puedes ocultarte si est·s navegando.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No puedes ocultarte si est√°s navegando.", FontTypeNames.FONTTYPE_INFO)
                             .flags.UltimoMensaje = 3
                         End If
                         '[/CDT]
@@ -2908,7 +2908,7 @@ On Error GoTo ErrHandler
                 If .flags.Oculto = 1 Then
                     '[CDT 17-02-2004]
                     If Not .flags.UltimoMensaje = 2 Then
-                        Call WriteConsoleMsg(UserIndex, "Ya est·s oculto.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Ya est√°s oculto.", FontTypeNames.FONTTYPE_INFO)
                         .flags.UltimoMensaje = 2
                     End If
                     '[/CDT]
@@ -2977,7 +2977,7 @@ End Sub
 
 Private Sub HandleUseSpellMacro(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3002,7 +3002,7 @@ End Sub
 
 Private Sub HandleUseItem(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3043,7 +3043,7 @@ End Sub
 
 Private Sub HandleCraftBlacksmith(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3077,7 +3077,7 @@ End Sub
 
 Private Sub HandleCraftCarpenter(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3111,11 +3111,11 @@ End Sub
 
 Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 14/01/2010 (ZaMa)
 '16/11/2009: ZaMa - Agregada la posibilidad de extraer madera elfica.
 '12/01/2010: ZaMa - Ahora se admiten armas arrojadizas (proyectiles sin municiones).
-'14/01/2010: ZaMa - Ya no se pierden municiones al atacar npcs con dueÒo.
+'14/01/2010: ZaMa - Ya no se pierden municiones al atacar npcs con due√±o.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -3169,7 +3169,7 @@ On Error GoTo ErrHandler
             Case eSkill.Magia
                 'Check the map allows spells to be casted.
                 If MapInfo(.Pos.Map).MagiaSinEfecto > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Una fuerza oscura te impide canalizar tu energÌa.", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(UserIndex, "Una fuerza oscura te impide canalizar tu energ√≠a.", FontTypeNames.FONTTYPE_FIGHT)
                     Exit Sub
                 End If
                 
@@ -3178,7 +3178,7 @@ On Error GoTo ErrHandler
                 
                 'If it's outside range log it and exit
                 If Abs(.Pos.X - X) > RANGO_VISION_X Or Abs(.Pos.Y - Y) > RANGO_VISION_Y Then
-                    Call LogCheating("Ataque fuera de rango de " & .Name & "(" & .Pos.Map & "/" & .Pos.X & "/" & .Pos.Y & ") ip: " & .IP & " a la posiciÛn (" & .Pos.Map & "/" & X & "/" & Y & ")")
+                    Call LogCheating("Ataque fuera de rango de " & .Name & "(" & .Pos.Map & "/" & .Pos.X & "/" & .Pos.Y & ") ip: " & .IP & " a la posici√≥n (" & .Pos.Map & "/" & X & "/" & Y & ")")
                     Exit Sub
                 End If
                 
@@ -3201,7 +3201,7 @@ On Error GoTo ErrHandler
                     Call LanzarHechizo(.flags.Hechizo, UserIndex) ', X, Y)
                     .flags.Hechizo = 0
                 Else
-                    Call WriteConsoleMsg(UserIndex, "°Primero selecciona el hechizo que quieres lanzar!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¬°Primero selecciona el hechizo que quieres lanzar!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
             Case eSkill.Robar
@@ -3221,19 +3221,19 @@ On Error GoTo ErrHandler
                         If UserList(tU).flags.Privilegios And PlayerType.User Then
                             If UserList(tU).flags.Muerto = 0 Then
                                  If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
-                                     Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+                                     Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                                      Exit Sub
                                  End If
                                  
                                  '17/09/02
                                  'Check the trigger
                                  If MapData(UserList(tU).Pos.Map, X, Y).Trigger = eTrigger.ZONASEGURA Then
-                                     Call WriteConsoleMsg(UserIndex, "No puedes robar aquÌ.", FontTypeNames.FONTTYPE_WARNING)
+                                     Call WriteConsoleMsg(UserIndex, "No puedes robar aqu√≠.", FontTypeNames.FONTTYPE_WARNING)
                                      Exit Sub
                                  End If
                                  
                                  If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then
-                                     Call WriteConsoleMsg(UserIndex, "No puedes robar aquÌ.", FontTypeNames.FONTTYPE_WARNING)
+                                     Call WriteConsoleMsg(UserIndex, "No puedes robar aqu√≠.", FontTypeNames.FONTTYPE_WARNING)
                                      Exit Sub
                                  End If
                                  
@@ -3241,10 +3241,10 @@ On Error GoTo ErrHandler
                             End If
                         End If
                     Else
-                        Call WriteConsoleMsg(UserIndex, "°No hay a quien robarle!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "¬°No hay a quien robarle!", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "°No puedes robar en zonas seguras!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¬°No puedes robar en zonas seguras!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
             Case eSkill.Talar, eSkill.Mineria, eSkill.Pesca
@@ -3257,7 +3257,7 @@ On Error GoTo ErrHandler
                 DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
  
                 If DummyInt = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "No hay ning˙n recurso extraÌble ahÌ.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No hay ning√∫n recurso extra√≠ble ah√≠.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -3266,12 +3266,12 @@ On Error GoTo ErrHandler
                 
                 'Che if the distance against the resource is between the configured values.
                 If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > ObjData(.Invent.WeaponEqpObjIndex).MaxDistanceFromTarget Then
-                    Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 If Not Professions(ProfessionIndex).Enabled Then
-                    Call WriteConsoleMsg(UserIndex, "La profesiÛn se encuentra deshabilitada temporalmente.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "La profesi√≥n se encuentra deshabilitada temporalmente.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -3322,7 +3322,7 @@ On Error GoTo ErrHandler
                         Call DoTameNpc(UserIndex, tN)
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "°No hay ninguna criatura allÌ!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¬°No hay ninguna criatura all√≠!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
             Case FundirMetal    'UGLY!!! This is a constant, not a skill!!
@@ -3331,7 +3331,7 @@ On Error GoTo ErrHandler
                     If CanMelt(UserIndex, True) Then
                         Call FundirMineral(UserIndex)
                     End If
-                'Nightw: FundiciÛn desactivada hasta nuevo aviso
+                'Nightw: Fundici√≥n desactivada hasta nuevo aviso
                 'ElseIf ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
                 '    If CanMelt(UserIndex, False) Then
                 '        Call FundirArmas(UserIndex)
@@ -3362,7 +3362,7 @@ End Sub
 
 Private Sub HandleSpellInfo(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3378,7 +3378,7 @@ On Error GoTo ErrHandler
         
         'Validate slot
         If spellSlot < 1 Or spellSlot > MAXUSERHECHIZOS Then
-            Call WriteConsoleMsg(UserIndex, "°Primero selecciona el hechizo!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°Primero selecciona el hechizo!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -3389,11 +3389,11 @@ On Error GoTo ErrHandler
                 'Send information
                 Call WriteConsoleMsg(UserIndex, "%%%%%%%%%%%% INFO DEL HECHIZO %%%%%%%%%%%%" & vbCrLf _
                                                & "Nombre:" & .Nombre & vbCrLf _
-                                               & "DescripciÛn:" & .desc & vbCrLf _
+                                               & "Descripci√≥n:" & .desc & vbCrLf _
                                                & "Skill requerido: " & .MinSkill & " de magia." & vbCrLf _
-                                               & "Nivel mÌnimo: " & .MinLevel & "." & vbCrLf _
-                                               & "Man· necesario: " & .ManaRequerido & vbCrLf _
-                                               & "EnergÌa necesaria: " & .StaRequerido & vbCrLf _
+                                               & "Nivel m√≠nimo: " & .MinLevel & "." & vbCrLf _
+                                               & "Man√° necesario: " & .ManaRequerido & vbCrLf _
+                                               & "Energ√≠a necesaria: " & .StaRequerido & vbCrLf _
                                                & "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%", FontTypeNames.FONTTYPE_INFO)
             End With
         End If
@@ -3412,7 +3412,7 @@ End Sub
 
 Private Sub HandleEquipItem(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3449,11 +3449,11 @@ End Sub
 
 Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 06/28/2008
 'Last Modified By: NicoNZ
 ' 10/01/2008: Tavo - Se cancela la salida del juego si el user esta saliendo
-' 06/28/2008: NicoNZ - SÛlo se puede cambiar si est· inmovilizado.
+' 06/28/2008: NicoNZ - S√≥lo se puede cambiar si est√° inmovilizado.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -3507,7 +3507,7 @@ End Sub
 
 Private Sub HandleModifySkills(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 11/19/09
 '11/19/09: Pato - Adapting to new skills system.
 '***************************************************
@@ -3526,7 +3526,7 @@ On Error GoTo ErrHandler
             Points(I) = Reader.ReadInt8()
             
             If Points(I) < 0 Then
-                Call LogHackAttemp(.Name & " IP:" & .IP & " tratÛ de hackear los skills.")
+                Call LogHackAttemp(.Name & " IP:" & .IP & " trat√≥ de hackear los skills.")
                 .Stats.SkillPts = 0
                 Call CloseSocket(UserIndex)
                 Exit Sub
@@ -3536,7 +3536,7 @@ On Error GoTo ErrHandler
         Next I
         
         If Count > .Stats.SkillPts Then
-            Call LogHackAttemp(.Name & " IP:" & .IP & " tratÛ de hackear los skills.")
+            Call LogHackAttemp(.Name & " IP:" & .IP & " trat√≥ de hackear los skills.")
             Call CloseSocket(UserIndex)
             Exit Sub
         End If
@@ -3579,7 +3579,7 @@ End Sub
 
 Private Sub HandleTrain(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3609,7 +3609,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         Else
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer m·s criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer m√°s criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
         End If
     End With
   
@@ -3626,7 +3626,7 @@ End Sub
 
 Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3643,22 +3643,22 @@ On Error GoTo ErrHandler
         
         'Dead people can't commerce...
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        'øEl target es un NPC valido?
+        '¬øEl target es un NPC valido?
         If .flags.TargetNPC < 1 Then Exit Sub
             
-        'øEl NPC puede comerciar?
+        '¬øEl NPC puede comerciar?
         If Npclist(.flags.TargetNPC).Comercia = 0 Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ning˙n interÈs en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ning√∫n inter√©s en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
             Exit Sub
         End If
         
         'Only if in commerce mode....
         If Not isTrading(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "No est·s comerciando.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No est√°s comerciando.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -3679,7 +3679,7 @@ End Sub
 
 Private Sub HandleBankExtractItem(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3696,14 +3696,14 @@ On Error GoTo ErrHandler
         
         'Dead people can't commerce
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        'øEl target es un NPC valido?
+        '¬øEl target es un NPC valido?
         If .flags.TargetNPC < 1 Then Exit Sub
         
-        'øEs el banquero?
+        '¬øEs el banquero?
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
             Exit Sub
         End If
@@ -3725,7 +3725,7 @@ End Sub
 
 Private Sub HandleCommerceSell(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3742,16 +3742,16 @@ On Error GoTo ErrHandler
         
         'Dead people can't commerce...
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        'øEl target es un NPC valido?
+        '¬øEl target es un NPC valido?
         If .flags.TargetNPC < 1 Then Exit Sub
         
-        'øEl NPC puede comerciar?
+        '¬øEl NPC puede comerciar?
         If Npclist(.flags.TargetNPC).Comercia = 0 Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ning˙n interÈs en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ning√∫n inter√©s en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
             Exit Sub
         End If
         
@@ -3777,7 +3777,7 @@ End Sub
 
 Private Sub HandleBankDeposit(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3794,14 +3794,14 @@ On Error GoTo ErrHandler
         
         'Dead people can't commerce...
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        'øEl target es un NPC valido?
+        '¬øEl target es un NPC valido?
         If .flags.TargetNPC < 1 Then Exit Sub
         
-        'øEl NPC puede comerciar?
+        '¬øEl NPC puede comerciar?
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
             Exit Sub
         End If
@@ -3828,7 +3828,7 @@ End Sub
 
 Private Sub HandleForumPost(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 02/01/2010
 '02/01/2010: ZaMa - Implemento nuevo sistema de foros
 '***************************************************
@@ -3882,7 +3882,7 @@ End Sub
 
 Private Sub HandleMoveSpell(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -3970,7 +3970,7 @@ End Sub
 
 Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 24/11/2009
 '24/11/2009: ZaMa - Nuevo sistema de comercio
 '***************************************************
@@ -4040,7 +4040,7 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
                 If (IsSecondaryArmour(ObjIndex) Or ObjData(ObjIndex).Intransferible = 1 Or _
                     ObjData(ObjIndex).NoComerciable = 1) Then
 
-                    Call WriteCommerceChat(UserIndex, "No puedes comerciar este Ìtem.", FontTypeNames.FONTTYPE_TALK)
+                    Call WriteCommerceChat(UserIndex, "No puedes comerciar este √≠tem.", FontTypeNames.FONTTYPE_TALK)
 
                     Exit Sub
                 End If
@@ -4075,19 +4075,19 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
             'Don't allow to sell boats if they are equipped (you can't take them off in the water and causes trouble)
             If .flags.Navegando = 1 Then
                 If .Invent.BarcoSlot = Slot Then
-                    Call WriteCommerceChat(UserIndex, "No puedes vender tu barco mientras lo estÈs usando.", FontTypeNames.FONTTYPE_TALK)
+                    Call WriteCommerceChat(UserIndex, "No puedes vender tu barco mientras lo est√©s usando.", FontTypeNames.FONTTYPE_TALK)
                     Exit Sub
                 End If
             End If
 
             If .Invent.MochilaEqpSlot > 0 Then
                 If .Invent.MochilaEqpSlot = Slot Then
-                    Call WriteCommerceChat(UserIndex, "No puedes vender tu mochila mientras la estÈs usando.", FontTypeNames.FONTTYPE_TALK)
+                    Call WriteCommerceChat(UserIndex, "No puedes vender tu mochila mientras la est√©s usando.", FontTypeNames.FONTTYPE_TALK)
                     Exit Sub
                 End If
             End If
             
-            Call WriteCommerceChat(UserIndex, "°Agregaste " & Amount & " " & ObjData(ObjIndex).Name & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+            Call WriteCommerceChat(UserIndex, "¬°Agregaste " & Amount & " " & ObjData(ObjIndex).Name & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
 
         End If
 
@@ -4111,7 +4111,7 @@ End Sub
 
 Private Sub HandleOnline(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4122,7 +4122,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         Count = GetUsersCount()
         
-        Call WriteConsoleMsg(UserIndex, "N˙mero de usuarios: " & CStr(Count), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "N√∫mero de usuarios: " & CStr(Count), FontTypeNames.FONTTYPE_INFO)
     End With
   
   Exit Sub
@@ -4138,7 +4138,7 @@ End Sub
 
 Private Sub HandleQuit(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/15/2008 (NicoNZ)
 'If user is invisible, it automatically becomes
 'visible before doing the countdown to exit
@@ -4170,7 +4170,7 @@ End Sub
 
 Private Sub HandleRequestAccountState(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4182,18 +4182,18 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Dead people can't check their accounts
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4231,7 +4231,7 @@ End Sub
 
 Private Sub HandlePetStand(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4240,13 +4240,13 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Dead people can't use pets
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4255,7 +4255,7 @@ On Error GoTo ErrHandler
         
         'Make sure it's close enough
         If Distancia(Npclist(NpcIndex).Pos, .Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4282,7 +4282,7 @@ End Sub
 
 Private Sub HandlePetFollow(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4291,13 +4291,13 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Dead users can't use pets
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4306,7 +4306,7 @@ On Error GoTo ErrHandler
         
         'Make sure it's close enough
         If Distancia(Npclist(NpcIndex).Pos, .Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4349,7 +4349,7 @@ On Error GoTo ErrHandler
         
         'Dead users can't use pets
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
                 
@@ -4362,7 +4362,7 @@ On Error GoTo ErrHandler
             End If
             
             If petIndexFromForm < 1 Or petIndexFromForm > Classes(.clase).ClassMods.MaxTammedPets Then
-                Call WriteConsoleMsg(UserIndex, "Debes seleccionar un slot v·lido.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Debes seleccionar un slot v√°lido.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
@@ -4382,12 +4382,12 @@ On Error GoTo ErrHandler
         ' if its an invoked pet.
         If invokedPet >= 1 And invokedPet <= Classes(.clase).ClassMods.MaxInvokedPets Then
             If UserList(UserIndex).InvokedPetsCount = 0 Then
-                Call WriteConsoleMsg(UserIndex, "No tienes ninguna invocaciÛn.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No tienes ninguna invocaci√≥n.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             Call QuitarInvocacion(UserIndex, invokedPet)
-            Call WriteConsoleMsg(UserIndex, "Has liberado a tu invocaciÛn.", FontTypeNames.FONTTYPE_INFOBOLD, eMessageType.info)
+            Call WriteConsoleMsg(UserIndex, "Has liberado a tu invocaci√≥n.", FontTypeNames.FONTTYPE_INFOBOLD, eMessageType.info)
 
             ' Exit sub, because the NPC could be or an invocation or a tammed pet, not both.
             Exit Sub
@@ -4423,7 +4423,7 @@ End Sub
 
 Private Sub HandleTrainList(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4432,19 +4432,19 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Dead users can't use pets
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Make sure it's close enough
         If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4467,7 +4467,7 @@ End Sub
 
 Private Sub HandleRest(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4491,9 +4491,9 @@ End Sub
 
 Private Sub HandleMeditate(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/15/08 (NicoNZ)
-'ArreglÈ un bug que mandaba un index de la meditacion diferente
+'Arregl√© un bug que mandaba un index de la meditacion diferente
 'al que decia el server.
 '***************************************************
 On Error GoTo ErrHandler
@@ -4501,20 +4501,20 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Dead users can't use pets
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!! SÛlo puedes meditar cuando est·s vivo.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!! S√≥lo puedes meditar cuando est√°s vivo.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Can he meditate?
         If .Stats.MaxMan = 0 Then
-             Call WriteConsoleMsg(UserIndex, "SÛlo las clases m·gicas conocen el arte de la meditaciÛn.", FontTypeNames.FONTTYPE_INFO)
+             Call WriteConsoleMsg(UserIndex, "S√≥lo las clases m√°gicas conocen el arte de la meditaci√≥n.", FontTypeNames.FONTTYPE_INFO)
              Exit Sub
         End If
         
         'Admins don't have to wait :D
         If Not .flags.Privilegios And PlayerType.User Then
             .Stats.MinMAN = .Stats.MaxMan
-            Call WriteConsoleMsg(UserIndex, "Man· restaurado.", FontTypeNames.FONTTYPE_VENENO)
+            Call WriteConsoleMsg(UserIndex, "Man√° restaurado.", FontTypeNames.FONTTYPE_VENENO)
             Call WriteUpdateMana(UserIndex)
             Exit Sub
         End If
@@ -4530,7 +4530,7 @@ On Error GoTo ErrHandler
         If .flags.Meditando Then
             .Counters.tInicioMeditar = GetTickCount()
             
-            Call WriteConsoleMsg(UserIndex, "Te est·s concentrando. En breve comenzar·s a meditar.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Te est√°s concentrando. En breve comenzar√°s a meditar.", FontTypeNames.FONTTYPE_INFO)
             .Char.Loops = INFINITE_LOOPS
             
             'Show proper FX according to level if not dark zone
@@ -4575,7 +4575,7 @@ End Sub
 
 Private Sub HandleResucitate(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4583,7 +4583,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Se asegura que el target es un npc
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4594,14 +4594,14 @@ On Error GoTo ErrHandler
         
         'Make sure it's close enough
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "El sacerdote no puede resucitarte debido a que est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El sacerdote no puede resucitarte debido a que est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         Call RevivirUsuario(UserIndex)
         .Stats.MinHp = .Stats.MaxHp
         Call WriteUpdateUserStats(UserIndex)
-        Call WriteConsoleMsg(UserIndex, "°°Has sido resucitado!!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¬°¬°Has sido resucitado!!", FontTypeNames.FONTTYPE_INFO)
     End With
     
     Exit Sub
@@ -4638,7 +4638,7 @@ On Error GoTo ErrHandler
         
         'Se asegura que el target es un usuario
         If UserConsulta = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un usuario, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un usuario, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4716,7 +4716,7 @@ End Sub
 
 Private Sub HandleHeal(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4725,7 +4725,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Se asegura que el target es un npc
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4734,7 +4734,7 @@ On Error GoTo ErrHandler
             Or .flags.Muerto <> 0 Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "El sacerdote no puede curarte debido a que est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El sacerdote no puede curarte debido a que est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4742,7 +4742,7 @@ On Error GoTo ErrHandler
         
         Call WriteUpdateHP(UserIndex)
         
-        Call WriteConsoleMsg(UserIndex, "°°Has sido curado!!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¬°¬°Has sido curado!!", FontTypeNames.FONTTYPE_INFO)
     End With
   
   Exit Sub
@@ -4758,7 +4758,7 @@ End Sub
 
 Private Sub HandleRequestStats(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4780,7 +4780,7 @@ End Sub
 
 Private Sub HandleHelp(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4802,7 +4802,7 @@ End Sub
 
 Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 28/10/2014
 '28/10/2014: D'Artagnan - Can't commerce while sailing.
 '***************************************************
@@ -4818,14 +4818,14 @@ On Error GoTo ErrHandler
             'Does the NPC want to trade??
             If Npclist(.flags.TargetNPC).Comercia = 0 Then
                 If LenB(Npclist(.flags.TargetNPC).desc) <> 0 Then
-                    Call WriteChatOverHead(UserIndex, "No tengo ning˙n interÈs en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                    Call WriteChatOverHead(UserIndex, "No tengo ning√∫n inter√©s en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 End If
                 
                 Exit Sub
             End If
             
             If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
-                Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
@@ -4847,25 +4847,25 @@ On Error GoTo ErrHandler
             End If
             
             If Not Valid Then
-                Call WriteConsoleMsg(UserIndex, "No puedes comerciar con alguien de esta jerarquÌa.", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(UserIndex, "No puedes comerciar con alguien de esta jerarqu√≠a.", FontTypeNames.FONTTYPE_WARNING)
                 Exit Sub
             End If
             
             'Is the other one dead??
             If UserList(.flags.TargetUser).flags.Muerto = 1 Then
-                Call WriteConsoleMsg(UserIndex, "°°No puedes comerciar con los muertos!!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "¬°¬°No puedes comerciar con los muertos!!", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             'Is it me??
             If .flags.TargetUser = UserIndex Then
-                Call WriteConsoleMsg(UserIndex, "°°No puedes comerciar con vos mismo!!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "¬°¬°No puedes comerciar con vos mismo!!", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             'Check distance
             If Distancia(UserList(.flags.TargetUser).Pos, .Pos) > 3 Then
-                Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos del usuario.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos del usuario.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
@@ -4909,7 +4909,7 @@ End Sub
 
 Private Sub HandleBankStart(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 28/10/2014
 '28/10/2014: D'Artagnan - Can't commerce while sailing.
 '***************************************************
@@ -4922,7 +4922,7 @@ On Error GoTo ErrHandler
         'Validate target NPC
         If .flags.TargetNPC > 0 Then
             If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
-                Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
@@ -4948,7 +4948,7 @@ End Sub
 
 Private Sub HandleEnlist(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -4958,7 +4958,7 @@ On Error GoTo ErrHandler
 
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4966,7 +4966,7 @@ On Error GoTo ErrHandler
             Or .flags.Muerto <> 0 Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
-            Call WriteConsoleMsg(UserIndex, "Debes acercarte m·s.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Debes acercarte m√°s.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -4990,7 +4990,7 @@ End Sub
 
 Private Sub HandleInformation(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5004,7 +5004,7 @@ On Error GoTo ErrHandler
 
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -5012,7 +5012,7 @@ On Error GoTo ErrHandler
                 Or .flags.Muerto <> 0 Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -5021,7 +5021,7 @@ On Error GoTo ErrHandler
         
         If Npclist(.flags.TargetNPC).flags.Faccion = 0 Then
             If .Faccion.ArmadaReal = 0 Then
-                Call WriteChatOverHead(UserIndex, "°°No perteneces a las tropas reales!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¬°¬°No perteneces a las tropas reales!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 Exit Sub
             End If
             
@@ -5029,13 +5029,13 @@ On Error GoTo ErrHandler
             Diferencia = NextRecom - Matados
             
             If Diferencia > 0 Then
-                Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, mata " & Diferencia & " criminales m·s y te darÈ una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, mata " & Diferencia & " criminales m√°s y te dar√© una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             Else
                 Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, y ya has matado los suficientes como para merecerte una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             End If
         Else
             If .Faccion.FuerzasCaos = 0 Then
-                Call WriteChatOverHead(UserIndex, "°°No perteneces a la legiÛn oscura!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¬°¬°No perteneces a la legi√≥n oscura!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 Exit Sub
             End If
             
@@ -5043,9 +5043,9 @@ On Error GoTo ErrHandler
             Diferencia = NextRecom - Matados
             
             If Diferencia > 0 Then
-                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, mata " & Diferencia & " ciudadanos m·s y te darÈ una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, mata " & Diferencia & " ciudadanos m√°s y te dar√© una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             Else
-                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, y creo que est·s en condiciones de merecer una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, y creo que est√°s en condiciones de merecer una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             End If
         End If
     End With
@@ -5063,7 +5063,7 @@ End Sub
 
 Private Sub HandleReward(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5073,7 +5073,7 @@ On Error GoTo ErrHandler
 
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -5081,19 +5081,19 @@ On Error GoTo ErrHandler
             Or .flags.Muerto <> 0 Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         If Npclist(.flags.TargetNPC).flags.Faccion = 0 Then
              If .Faccion.ArmadaReal = 0 Then
-                 Call WriteChatOverHead(UserIndex, "°°No perteneces a las tropas reales!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                 Call WriteChatOverHead(UserIndex, "¬°¬°No perteneces a las tropas reales!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                  Exit Sub
              End If
              Call RecompensaArmadaReal(UserIndex)
         Else
              If .Faccion.FuerzasCaos = 0 Then
-                 Call WriteChatOverHead(UserIndex, "°°No perteneces a la legiÛn oscura!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                 Call WriteChatOverHead(UserIndex, "¬°¬°No perteneces a la legi√≥n oscura!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                  Exit Sub
              End If
              Call RecompensaCaos(UserIndex)
@@ -5113,7 +5113,7 @@ End Sub
 
 Private Sub HandleUpTime(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 01/10/08
 '01/10/2008 - Marcos Martinez (ByVal) - Automatic restart removed from the server along with all their assignments and varibles
 '***************************************************
@@ -5137,9 +5137,9 @@ On Error GoTo ErrHandler
     Time = Time \ 24
     
     If Time = 1 Then
-        UpTimeStr = Time & " dÌa, " & UpTimeStr
+        UpTimeStr = Time & " d√≠a, " & UpTimeStr
     Else
-        UpTimeStr = Time & " dÌas, " & UpTimeStr
+        UpTimeStr = Time & " d√≠as, " & UpTimeStr
     End If
     
     Call WriteConsoleMsg(UserIndex, "Server Online: " & UpTimeStr, FontTypeNames.FONTTYPE_INFO)
@@ -5157,7 +5157,7 @@ End Sub
 
 Private Sub HandlePartyLeave(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5179,7 +5179,7 @@ End Sub
 
 Private Sub HandlePartyCreate(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5231,7 +5231,7 @@ On Error GoTo ErrHandler
             ' Caos can only share with other caos
             If esCaos(UserIndex) Then
                 If Not esCaos(TargetUserIndex) Then
-                    Call WriteConsoleMsg(UserIndex, "Solo puedes compartir npcs con miembros de tu misma facciÛn!!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Solo puedes compartir npcs con miembros de tu misma facci√≥n!!", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -5317,7 +5317,7 @@ End Sub
 
 Private Sub HandleInquiry(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5375,7 +5375,7 @@ End Sub
 
 Private Sub HandlePartyMessage(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5393,7 +5393,7 @@ On Error GoTo ErrHandler
             
             Call mdParty.BroadCastParty(UserIndex, Chat)
 'TODO : Con la 0.12.1 se debe definir si esto vuelve o se borra (/CMSG overhead)
-            'Call SendData(SendTarget.ToPartyArea, UserIndex, UserList(UserIndex).Pos.map, "||" & vbYellow & "ÔøΩ< " & mid$(rData, 7) & " >ÔøΩ" & CStr(UserList(UserIndex).Char.CharIndex))
+            'Call SendData(SendTarget.ToPartyArea, UserIndex, UserList(UserIndex).Pos.map, "||" & vbYellow & "√Ø¬ø¬Ω< " & mid$(rData, 7) & " >√Ø¬ø¬Ω" & CStr(UserList(UserIndex).Char.CharIndex))
         End If
     End With
 
@@ -5411,7 +5411,7 @@ End Sub
 
 Private Sub HandlePartyOnline(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5433,7 +5433,7 @@ End Sub
 
 Private Sub HandleCouncilMessage(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5473,7 +5473,7 @@ End Sub
 
 Private Sub HandleRoleMasterRequest(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5505,7 +5505,7 @@ End Sub
 
 Private Sub HandleGMRequest(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5514,13 +5514,13 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         If Not Ayuda.Existe(.Name) Then
-            Call WriteConsoleMsg(UserIndex, "El mensaje ha sido entregado, ahora sÛlo debes esperar que se desocupe alg˙n GM.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El mensaje ha sido entregado, ahora s√≥lo debes esperar que se desocupe alg√∫n GM.", FontTypeNames.FONTTYPE_INFO)
             Call SendData(SendTarget.ToAdminsButRMs, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha solicitado consulta.", FontTypeNames.FONTTYPE_SERVER))
             Call Ayuda.Push(.Name)
         Else
             Call Ayuda.Quitar(.Name)
             Call Ayuda.Push(.Name)
-            Call WriteConsoleMsg(UserIndex, "Ya habÌas mandado un mensaje, tu mensaje ha sido movido al final de la cola de mensajes.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Ya hab√≠as mandado un mensaje, tu mensaje ha sido movido al final de la cola de mensajes.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
   
@@ -5537,7 +5537,7 @@ End Sub
 
 Private Sub HandleBugReport(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5576,7 +5576,7 @@ End Sub
 
 Private Sub HandleChangeDescription(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5590,13 +5590,13 @@ On Error GoTo ErrHandler
         Description = Left$(Description, 50)  'Only 50 chars allowed.
 
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "No puedes cambiar la descripciÛn estando muerto.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes cambiar la descripci√≥n estando muerto.", FontTypeNames.FONTTYPE_INFO)
         Else
             If Description <> "" And Not AsciiValidos(Description, True) Then
-                Call WriteConsoleMsg(UserIndex, "La descripciÛn tiene caracteres inv·lidos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "La descripci√≥n tiene caracteres inv√°lidos.", FontTypeNames.FONTTYPE_INFO)
             Else
                 .desc = Trim$(Description)
-                Call WriteConsoleMsg(UserIndex, "La descripciÛn ha cambiado.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "La descripci√≥n ha cambiado.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
@@ -5616,7 +5616,7 @@ End Sub
 
 Private Sub HandlePunishments(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 25/08/2009
 '25/08/2009: ZaMa - Now only admins can see other admins' punishment list
 '***************************************************
@@ -5674,7 +5674,7 @@ End Sub
 
 Private Sub HandleGamble(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '10/07/2010: ZaMa - Now normal npcs don't answer if asked to gamble.
 '***************************************************
@@ -5689,15 +5689,15 @@ On Error GoTo ErrHandler
         
         ' Dead?
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
         
         'Validate target NPC
         ElseIf .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
         
         ' Validate Distance
         ElseIf Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
         
         ' Validate NpcType
         ElseIf Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Timbero Then
@@ -5708,16 +5708,16 @@ On Error GoTo ErrHandler
             
             ' Normal npcs don't speak
             If TargetNpcType <> eNPCType.Comun And TargetNpcType <> eNPCType.DRAGON And TargetNpcType <> eNPCType.Pretoriano Then
-                Call WriteChatOverHead(UserIndex, "No tengo ning˙n interÈs en apostar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "No tengo ning√∫n inter√©s en apostar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             End If
             
         ' Validate amount
         ElseIf Amount < 1 Then
-            Call WriteChatOverHead(UserIndex, "El mÌnimo de apuesta es 1 moneda.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "El m√≠nimo de apuesta es 1 moneda.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         
         ' Validate amount
         ElseIf Amount > 5000 Then
-            Call WriteChatOverHead(UserIndex, "El m·ximo de apuesta es 5000 monedas.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "El m√°ximo de apuesta es 5000 monedas.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         
         ' Validate user gold
         ElseIf .Stats.GLD < Amount Then
@@ -5726,7 +5726,7 @@ On Error GoTo ErrHandler
         Else
             If RandomNumber(1, 100) <= 47 Then
                 .Stats.GLD = .Stats.GLD + Amount
-                Call WriteChatOverHead(UserIndex, "°Felicidades! Has ganado " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¬°Felicidades! Has ganado " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 
                 Apuestas.Perdidas = Apuestas.Perdidas + Amount
                 Call WriteVar(DatPath & "apuestas.dat", "Main", "Perdidas", CStr(Apuestas.Perdidas))
@@ -5759,7 +5759,7 @@ End Sub
 
 Private Sub HandleInquiryVote(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5788,7 +5788,7 @@ End Sub
 
 Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5802,27 +5802,27 @@ On Error GoTo ErrHandler
         
         'Dead people can't leave a faction.. they can't talk...
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
              Exit Sub
         End If
         
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         If Amount > 0 And Amount <= .Stats.Banco Then
              .Stats.Banco = .Stats.Banco - Amount
              .Stats.GLD = .Stats.GLD + Amount
-             Call WriteChatOverHead(UserIndex, "TenÈs " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+             Call WriteChatOverHead(UserIndex, "Ten√©s " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         Else
             Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         End If
@@ -5844,9 +5844,9 @@ End Sub
 
 Private Sub HandleLeaveFaction(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 09/28/2010
-' 09/28/2010 C4b3z0n - Ahora la respuesta de los NPCs sino perteneces a ninguna facciÛn solo la hacen el Rey o el Demonio
+' 09/28/2010 C4b3z0n - Ahora la respuesta de los NPCs sino perteneces a ninguna facci√≥n solo la hacen el Rey o el Demonio
 ' 05/17/06 - Maraxus
 '***************************************************
 On Error GoTo ErrHandler
@@ -5859,7 +5859,7 @@ On Error GoTo ErrHandler
 
         'Dead people can't leave a faction.. they can't talk...
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -5882,13 +5882,13 @@ On Error GoTo ErrHandler
         If .Faccion.ArmadaReal = 1 Then
             ' Si le pidio al demonio salir de la armada, este le responde.
             If TalkToDemon Then
-                Call WriteChatOverHead(UserIndex, "°°°Sal de aquÌ bufÛn!!!", _
+                Call WriteChatOverHead(UserIndex, "¬°¬°¬°Sal de aqu√≠ buf√≥n!!!", _
                                        Npclist(NpcIndex).Char.CharIndex, vbWhite)
             
             Else
                 ' Si le pidio al rey salir de la armada, le responde.
                 If TalkToKing Then
-                    Call WriteChatOverHead(UserIndex, "Ser·s bienvenido a las fuerzas imperiales si deseas regresar.", _
+                    Call WriteChatOverHead(UserIndex, "Ser√°s bienvenido a las fuerzas imperiales si deseas regresar.", _
                                            Npclist(NpcIndex).Char.CharIndex, vbWhite)
                 End If
                 
@@ -5900,12 +5900,12 @@ On Error GoTo ErrHandler
         ElseIf .Faccion.FuerzasCaos = 1 Then
             ' Si le pidio al rey salir del caos, le responde.
             If TalkToKing Then
-                Call WriteChatOverHead(UserIndex, "°°°Sal de aquÌ maldito criminal!!!", _
+                Call WriteChatOverHead(UserIndex, "¬°¬°¬°Sal de aqu√≠ maldito criminal!!!", _
                                        Npclist(NpcIndex).Char.CharIndex, vbWhite)
             Else
                 ' Si le pidio al demonio salir del caos, este le responde.
                 If TalkToDemon Then
-                    Call WriteChatOverHead(UserIndex, "Ya volver·s arrastrandote.", _
+                    Call WriteChatOverHead(UserIndex, "Ya volver√°s arrastrandote.", _
                                            Npclist(NpcIndex).Char.CharIndex, vbWhite)
                 End If
                 
@@ -5917,15 +5917,15 @@ On Error GoTo ErrHandler
         
             ' Si le hablaba al rey o demonio, le repsonden ellos
             'Corregido, solo si son en efecto el rey o el demonio, no cualquier NPC (C4b3z0n)
-            If (TalkToDemon And criminal(UserIndex)) Or (TalkToKing And Not criminal(UserIndex)) Then 'Si se pueden unir a la facciÛn (status), son invitados
-                Call WriteChatOverHead(UserIndex, "No perteneces a nuestra facciÛn. Si deseas unirte, di /ENLISTAR", _
+            If (TalkToDemon And criminal(UserIndex)) Or (TalkToKing And Not criminal(UserIndex)) Then 'Si se pueden unir a la facci√≥n (status), son invitados
+                Call WriteChatOverHead(UserIndex, "No perteneces a nuestra facci√≥n. Si deseas unirte, di /ENLISTAR", _
                                        Npclist(NpcIndex).Char.CharIndex, vbWhite)
             ElseIf (TalkToDemon And Not criminal(UserIndex)) Then
-                Call WriteChatOverHead(UserIndex, "°°°Sal de aquÌ bufÛn!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¬°¬°¬°Sal de aqu√≠ buf√≥n!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
             ElseIf (TalkToKing And criminal(UserIndex)) Then
-                Call WriteChatOverHead(UserIndex, "°°°Sal de aquÌ maldito criminal!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¬°¬°¬°Sal de aqu√≠ maldito criminal!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
             Else
-                Call WriteConsoleMsg(UserIndex, "°No perteneces a ninguna facciÛn!", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(UserIndex, "¬°No perteneces a ninguna facci√≥n!", FontTypeNames.FONTTYPE_FIGHT)
             End If
         
         End If
@@ -5946,7 +5946,7 @@ End Sub
 
 Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -5961,18 +5961,18 @@ On Error GoTo ErrHandler
         
         'Dead people can't leave a faction.. they can't talk...
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -5981,12 +5981,12 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= .Stats.GLD Then
             .Stats.Banco = .Stats.Banco + Amount
             .Stats.GLD = .Stats.GLD - Amount
-            Call WriteChatOverHead(UserIndex, "TenÈs " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "Ten√©s " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             
             Call WriteUpdateGold(UserIndex)
             Call WriteUpdateBankGold(UserIndex)
         Else
-            Call WriteChatOverHead(UserIndex, "No tenÈs esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No ten√©s esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         End If
     End With
   
@@ -6003,7 +6003,7 @@ End Sub
 
 Private Sub HandleDenounce(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 14/11/2010
 '14/11/2010: ZaMa - Now denounces can be desactivated.
 '***************************************************
@@ -6046,7 +6046,7 @@ End Sub
 
 Private Sub HandlePartyKick(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/05/09
 'Last Modification by: Marco Vanotti (Marco)
 '- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
@@ -6089,7 +6089,7 @@ End Sub
 
 Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/05/09
 'Last Modification by: Marco Vanotti (MarKoxX)
 '- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
@@ -6141,7 +6141,7 @@ End Sub
 
 Private Sub HandleGMMessage(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 01/08/07
 'Last Modification by: (liquid)
 '***************************************************
@@ -6179,7 +6179,7 @@ End Sub
 
 Private Sub HandleShowName(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -6207,7 +6207,7 @@ End Sub
 
 Private Sub HandleOnlineRoyalArmy(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - Ahora solo dioses pueden ver otros dioses online.
 '***************************************************
@@ -6258,7 +6258,7 @@ End Sub
 
 Private Sub HandleOnlineChaosLegion(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - Ahora solo dioses pueden ver otros dioses online.
 '***************************************************
@@ -6309,7 +6309,7 @@ End Sub
 
 Private Sub HandleGoNearby(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 01/10/07
 '
 '***************************************************
@@ -6331,7 +6331,7 @@ On Error GoTo ErrHandler
         
         'Check the user has enough powers
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            'Si es dios o Admins no podemos salvo que nosotros tambiÈn lo seamos
+            'Si es dios o Admins no podemos salvo que nosotros tambi√©n lo seamos
             If (Not (EsDios(UserName) Or EsAdmin(UserName))) Or (((.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0) And ((.flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
                 If tIndex <= 0 Then 'existe el usuario destino?
                     Call WriteConsoleMsg(UserIndex, "Usuario offline.", FontTypeNames.FONTTYPE_INFO)
@@ -6357,7 +6357,7 @@ On Error GoTo ErrHandler
                     
                     'No space found??
                     If Not Found Then
-                        Call WriteConsoleMsg(UserIndex, "Todos los lugares est·n ocupados.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Todos los lugares est√°n ocupados.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
             End If
@@ -6379,7 +6379,7 @@ End Sub
 
 Private Sub HandleComment(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -6411,7 +6411,7 @@ End Sub
 
 Private Sub HandleServerTime(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 01/08/07
 'Last Modification by: (liquid)
 '***************************************************
@@ -6439,7 +6439,7 @@ End Sub
 
 Private Sub HandleWhere(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 18/11/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '18/11/2010: ZaMa - Obtengo los privs del charfile antes de mostrar la posicion de un usuario offline.
@@ -6471,7 +6471,7 @@ On Error GoTo ErrHandler
                         
                         MiPos = GetCharData("USER_INFO", "LAST_POS", UserId)
 
-                        Call WriteConsoleMsg(UserIndex, "UbicaciÛn  " & UserName & " (Offline): " & ReadField(1, MiPos, 45) & ", " & ReadField(2, MiPos, 45) & ", " & ReadField(3, MiPos, 45) & ".", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Ubicaci√≥n  " & UserName & " (Offline): " & ReadField(1, MiPos, 45) & ", " & ReadField(2, MiPos, 45) & ", " & ReadField(3, MiPos, 45) & ".", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
                     If Not (EsDios(UserName) Or EsAdmin(UserName)) Then
@@ -6482,7 +6482,7 @@ On Error GoTo ErrHandler
                 End If
             Else
                 If (UserList(tUser).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios)) <> 0 Or ((UserList(tUser).flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin) <> 0) And (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
-                    Call WriteConsoleMsg(UserIndex, "UbicaciÛn  " & UserName & ": " & UserList(tUser).Pos.Map & ", " & UserList(tUser).Pos.X & ", " & UserList(tUser).Pos.Y & ".", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Ubicaci√≥n  " & UserName & ": " & UserList(tUser).Pos.Map & ", " & UserList(tUser).Pos.X & ", " & UserList(tUser).Pos.Y & ".", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
             
@@ -6505,9 +6505,9 @@ End Sub
 
 Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 30/07/06
-'Pablo (ToxicWaste): modificaciones generales para simplificar la visualizaciÛn.
+'Pablo (ToxicWaste): modificaciones generales para simplificar la visualizaci√≥n.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -6530,7 +6530,7 @@ On Error GoTo ErrHandler
             For I = 1 To LastNPC
                 'VB isn't lazzy, so we put more restrictive condition first to speed up the process
                 If Npclist(I).Pos.Map = Map Then
-                    'øesta vivo?
+                    '¬øesta vivo?
                     If Npclist(I).flags.NPCActive And Npclist(I).Hostile = 1 And Npclist(I).Stats.Alineacion = 2 Then
                         If NPCcount1 = 0 Then
                             ReDim List1(0) As String
@@ -6591,7 +6591,7 @@ On Error GoTo ErrHandler
             End If
             Call WriteConsoleMsg(UserIndex, "Otros Npcs en mapa: ", FontTypeNames.FONTTYPE_WARNING)
             If NPCcount2 = 0 Then
-                Call WriteConsoleMsg(UserIndex, "No hay m·s NPCS.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No hay m√°s NPCS.", FontTypeNames.FONTTYPE_INFO)
             Else
                 For J = 0 To NPCcount2 - 1
                     Call WriteConsoleMsg(UserIndex, NPCcant2(J) & " " & List2(J), FontTypeNames.FONTTYPE_INFO)
@@ -6614,7 +6614,7 @@ End Sub
 
 Private Sub HandleWarpMeToTarget(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 26/03/09
 '26/03/06: ZaMa - Chequeo que no se teletransporte donde haya un char o npc
 '***************************************************
@@ -6648,7 +6648,7 @@ End Sub
 
 Private Sub HandleWarpChar(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 26/03/2009
 '26/03/2009: ZaMa -  Chequeo que no se teletransporte a un tile donde haya un char o npc.
 '***************************************************
@@ -6692,7 +6692,7 @@ On Error GoTo ErrHandler
                         Call FindLegalPos(tUser, Map, X, Y)
                         Call WarpUserChar(tUser, Map, X, Y, True, True)
                         Call WriteConsoleMsg(UserIndex, UserList(tUser).Name & " transportado.", FontTypeNames.FONTTYPE_INFO)
-                        Call LogGM(.Name, "TransportÛ a " & UserList(tUser).Name & " hacia " & "Mapa" & Map & " X:" & X & " Y:" & Y)
+                        Call LogGM(.Name, "Transport√≥ a " & UserList(tUser).Name & " hacia " & "Mapa" & Map & " X:" & X & " Y:" & Y)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "No puedes transportar dioses o admins.", FontTypeNames.FONTTYPE_INFO)
@@ -6716,7 +6716,7 @@ End Sub
 
 Private Sub HandleSilence(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -6738,7 +6738,7 @@ On Error GoTo ErrHandler
                 If UserList(tUser).flags.Silenciado = 0 Then
                     UserList(tUser).flags.Silenciado = 1
                     Call WriteConsoleMsg(UserIndex, "Usuario silenciado.", FontTypeNames.FONTTYPE_INFO)
-                    Call WriteShowMessageBox(tUser, "Estimado usuario, ud. ha sido silenciado por los administradores. Sus denuncias ser·n ignoradas por el servidor de aquÌ en m·s. Utilice /GM para contactar un administrador.")
+                    Call WriteShowMessageBox(tUser, "Estimado usuario, ud. ha sido silenciado por los administradores. Sus denuncias ser√°n ignoradas por el servidor de aqu√≠ en m√°s. Utilice /GM para contactar un administrador.")
                     Call LogGM(.Name, "/silenciar " & UserList(tUser).Name)
                 Else
                     UserList(tUser).flags.Silenciado = 0
@@ -6763,7 +6763,7 @@ End Sub
 
 Private Sub HandleSOSShowList(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -6800,7 +6800,7 @@ On Error GoTo ErrHandler
             Call WriteShowPartyForm(UserIndex)
             
         Else
-            Call WriteConsoleMsg(UserIndex, "No perteneces a ning˙n grupo!", FontTypeNames.FONTTYPE_INFOBOLD)
+            Call WriteConsoleMsg(UserIndex, "No perteneces a ning√∫n grupo!", FontTypeNames.FONTTYPE_INFOBOLD)
         End If
     End With
   
@@ -6849,7 +6849,7 @@ End Sub
 
 Private Sub HandleSOSRemove(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -6878,7 +6878,7 @@ End Sub
 
 Private Sub HandleGoToChar(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 26/03/2009
 '26/03/2009: ZaMa -  Chequeo que no se teletransporte a un tile donde haya un char o npc.
 '***************************************************
@@ -6896,7 +6896,7 @@ On Error GoTo ErrHandler
         tUser = NameIndex(UserName)
         
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.Consejero) Then
-            'Si es dios o Admins no podemos salvo que nosotros tambiÈn lo seamos
+            'Si es dios o Admins no podemos salvo que nosotros tambi√©n lo seamos
             If Not (EsDios(UserName) Or EsAdmin(UserName)) Or (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Then
                 If tUser <= 0 Then
                     Call WriteConsoleMsg(UserIndex, "Usuario offline.", FontTypeNames.FONTTYPE_INFO)
@@ -6932,7 +6932,7 @@ End Sub
 
 Private Sub HandleInvisible(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -6958,7 +6958,7 @@ End Sub
 
 Private Sub HandleGMPanel(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 '
 '***************************************************
@@ -6984,7 +6984,7 @@ End Sub
 
 Private Sub HandleRequestUserList(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 01/09/07
 'Last modified by: Lucas Tavolaro Ortiz (Tavo)
 'I haven`t found a solution to split, so i make an array of names
@@ -7028,7 +7028,7 @@ End Sub
 
 Private Sub HandleJail(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 07/06/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
@@ -7068,7 +7068,7 @@ On Error GoTo ErrHandler
             tUser = NameIndex(UserName)
             
             If tUser <= 0 Then
-                Call WriteConsoleMsg(UserIndex, "El usuario no est· online.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "El usuario no est√° online.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
@@ -7095,7 +7095,7 @@ On Error GoTo ErrHandler
             If PunishmentResponse.PunishmentBaseType = 1 Then
                 Call Encarcelar(tUser, PunishmentResponse.PunishmentSeverity, .Name)
                 
-                Call LogGM(.Name, " encarcelÛ a " & UserName)
+                Call LogGM(.Name, " encarcel√≥ a " & UserName)
             End If
         
             ' If the user got jailed several times for the same reason, the punishment can lead to a ban
@@ -7107,7 +7107,7 @@ On Error GoTo ErrHandler
                 
                 Call CloseSocket(tUser, True)
                 
-                Call LogGM(.Name, " aplicÛ un ban forzado " & UserName & " por acumulaciÛn de penas.")
+                Call LogGM(.Name, " aplic√≥ un ban forzado " & UserName & " por acumulaci√≥n de penas.")
             End If
         
         End If
@@ -7128,7 +7128,7 @@ End Sub
 
 Private Sub HandleKillNPC(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/22/08 (NicoNZ)
 '
 '***************************************************
@@ -7287,7 +7287,7 @@ On Error GoTo ErrHandler
         If .flags.Privilegios And PlayerType.RoleMaster Then
             Select Case .flags.Privilegios And (PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)
                 Case PlayerType.Consejero
-                    ' Los RMs consejeros sÛlo se pueden editar su head, body, level y vida
+                    ' Los RMs consejeros s√≥lo se pueden editar su head, body, level y vida
                     valido = tUser = UserIndex And _
                             (opcion = eEditOptions.eo_Body Or _
                              opcion = eEditOptions.eo_Head Or _
@@ -7295,14 +7295,14 @@ On Error GoTo ErrHandler
                              opcion = eEditOptions.eo_Vida)
                 
                 Case PlayerType.SemiDios
-                    ' Los RMs sÛlo se pueden editar su level o vida y el head y body de cualquiera
+                    ' Los RMs s√≥lo se pueden editar su level o vida y el head y body de cualquiera
                     valido = ((opcion = eEditOptions.eo_Level Or opcion = eEditOptions.eo_Vida) And tUser = UserIndex) Or _
                               opcion = eEditOptions.eo_Body Or _
                               opcion = eEditOptions.eo_Head
                     
                 Case PlayerType.Dios
                     ' Los DRMs pueden aplicar los siguientes comandos sobre cualquiera
-                    ' pero si quiere modificar el level o vida sÛlo lo puede hacer sobre sÌ mismo
+                    ' pero si quiere modificar el level o vida s√≥lo lo puede hacer sobre s√≠ mismo
                     valido = ((opcion = eEditOptions.eo_Level Or opcion = eEditOptions.eo_Vida) And tUser = UserIndex) Or _
                             opcion = eEditOptions.eo_Body Or _
                             opcion = eEditOptions.eo_Head Or _
@@ -7345,8 +7345,8 @@ On Error GoTo ErrHandler
             End If
             
             If tUser <= 0 And UserId = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Est·s intentando editar un usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
-                Call LogGM(.Name, "IntentÛ editar un usuario inexistente.")
+                Call WriteConsoleMsg(UserIndex, "Est√°s intentando editar un usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
+                Call LogGM(.Name, "Intent√≥ editar un usuario inexistente.")
             Else
                 'For making the Log
                 CommandString = "/MOD "
@@ -7363,7 +7363,7 @@ On Error GoTo ErrHandler
                                 Call WriteUpdateGold(tUser)
                             End If
                         Else
-                            Call WriteConsoleMsg(UserIndex, "No est· permitido utilizar valores mayores a " & MAX_ORO_EDIT & ". Su comando ha quedado en los logs del juego.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No est√° permitido utilizar valores mayores a " & MAX_ORO_EDIT & ". Su comando ha quedado en los logs del juego.", FontTypeNames.FONTTYPE_INFO)
                         End If
                     
                         ' Log it
@@ -7486,7 +7486,7 @@ On Error GoTo ErrHandler
                         Else
                         
                         If Val(Arg2) > MAX_SKILL_POINTS Then
-                            Call WriteConsoleMsg(UserIndex, "Puedes asignar un m·ximo de " & MAX_SKILL_POINTS & " skills", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "Puedes asignar un m√°ximo de " & MAX_SKILL_POINTS & " skills", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
@@ -7525,7 +7525,7 @@ On Error GoTo ErrHandler
                     
                             
                         If Val(Arg1) > MAX_SKILLS_LIBRES Then
-                            Call WriteConsoleMsg(UserIndex, "Puedes asignar un m·ximo de " & MAX_SKILLS_LIBRES & " skills libres", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "Puedes asignar un m√°ximo de " & MAX_SKILLS_LIBRES & " skills libres", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
@@ -7632,7 +7632,7 @@ On Error GoTo ErrHandler
                         Dim BankGold As Long
                         
                         If Abs(Arg1) > MAX_ORO_EDIT Then
-                            Call WriteConsoleMsg(UserIndex, "No est· permitido utilizar valores mayores a " & MAX_ORO_EDIT & ".", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No est√° permitido utilizar valores mayores a " & MAX_ORO_EDIT & ".", FontTypeNames.FONTTYPE_INFO)
                         Else
                             If tUser <= 0 Then
                                 Dim sConditionValue As String
@@ -7690,7 +7690,7 @@ On Error GoTo ErrHandler
                                 Call WriteConsoleMsg(UserIndex, "Usuario teletransportado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             End If
                         Else
-                            Call WriteConsoleMsg(UserIndex, "PosiciÛn inv·lida", FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "Posici√≥n inv√°lida", FONTTYPE_INFO)
                         End If
                         
                         ' Log it
@@ -7700,11 +7700,11 @@ On Error GoTo ErrHandler
                     
                         If Val(Arg1) > MAX_PP_EDIT Then
                             Arg1 = CStr(MAX_PP_EDIT)
-                            Call WriteConsoleMsg(UserIndex, "No est· permitido utilizar valores mayores a " & MAX_PP_EDIT & ".", FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No est√° permitido utilizar valores mayores a " & MAX_PP_EDIT & ".", FONTTYPE_INFO)
                         
                         ElseIf Val(Arg1) < MIN_PP_EDIT Then
                             Arg1 = CStr(MIN_PP_EDIT)
-                            Call WriteConsoleMsg(UserIndex, "No est· permitido utilizar valores menores a " & MIN_PP_EDIT & ".", FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No est√° permitido utilizar valores menores a " & MIN_PP_EDIT & ".", FONTTYPE_INFO)
                         End If
                         
                         If tUser <= 0 Then
@@ -8005,13 +8005,13 @@ On Error GoTo ErrHandler
                 
                     Call SendUserBovedaTxtFromChar(UserIndex, UserName)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No puedes ver la bÛveda de un dios o admin.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No puedes ver la b√≥veda de un dios o admin.", FontTypeNames.FONTTYPE_INFO)
                 End If
             Else
                 If UserIsAdmin Or Not OtherUserIsAdmin Then
                     Call SendUserBovedaTxt(UserIndex, tUser)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No puedes ver la bÛveda de un dios o admin.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No puedes ver la b√≥veda de un dios o admin.", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
@@ -8276,7 +8276,7 @@ On Error GoTo ErrHandler
                     Call LogGM(.Name, "Intento perdonar un personaje de nivel avanzado.")
                     
                     If Not (EsDios(UserName) Or EsAdmin(UserName)) Then
-                        Call WriteConsoleMsg(UserIndex, "SÛlo se permite perdonar newbies.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "S√≥lo se permite perdonar newbies.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
             End If
@@ -8323,16 +8323,16 @@ On Error GoTo ErrHandler
             
             If tUser <= 0 Then
                 If Not (EsDios(UserName) Or EsAdmin(UserName)) Or IsAdmin Then
-                    Call WriteConsoleMsg(UserIndex, "El usuario no est· online.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "El usuario no est√° online.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No puedes echar a alguien con jerarquÌa mayor a la tuya.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No puedes echar a alguien con jerarqu√≠a mayor a la tuya.", FontTypeNames.FONTTYPE_INFO)
                 End If
             Else
                 If (UserList(tUser).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes echar a alguien con jerarquÌa mayor a la tuya.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No puedes echar a alguien con jerarqu√≠a mayor a la tuya.", FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call CloseSocket(tUser)
-                    Call LogGM(.Name, "EchÛ a " & UserName)
+                    Call LogGM(.Name, "Ech√≥ a " & UserName)
                 End If
             End If
         End If
@@ -8370,7 +8370,7 @@ On Error GoTo ErrHandler
             
             If tUser > 0 Then
                 If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
-                    Call WriteConsoleMsg(UserIndex, "øøEst·s loco?? øøCÛmo vas a piÒatear un gm?? :@", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¬ø¬øEst√°s loco?? ¬ø¬øC√≥mo vas a pi√±atear un gm?? :@", FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call UserDie(tUser)
                     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(.Name & " ha ejecutado a " & UserName & ".", FontTypeNames.FONTTYPE_EJECUCION))
@@ -8378,9 +8378,9 @@ On Error GoTo ErrHandler
                 End If
             Else
                 If Not (EsDios(UserName) Or EsAdmin(UserName)) Then
-                    Call WriteConsoleMsg(UserIndex, "No est· online.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No est√° online.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "øøEst·s loco?? øøCÛmo vas a piÒatear un gm?? :@", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¬ø¬øEst√°s loco?? ¬ø¬øC√≥mo vas a pi√±atear un gm?? :@", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
@@ -8474,7 +8474,7 @@ On Error GoTo ErrHandler
                     Call LogGM(.Name, "/UNBAN a " & UserName)
                     Call WriteConsoleMsg(UserIndex, UserName & " unbanned.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    Call WriteConsoleMsg(UserIndex, UserName & " no est· baneado. Imposible unbanear.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, UserName & " no est√° baneado. Imposible unbanear.", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
@@ -8550,7 +8550,7 @@ On Error GoTo ErrHandler
                     If EsDios(names(I)) Or EsAdmin(names(I)) Then
                         Call WriteConsoleMsg(UserIndex, "Imposible invocar a " & names(I) & ". No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "El jugador " & names(I) & " no est· online.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "El jugador " & names(I) & " no est√° online.", FontTypeNames.FONTTYPE_INFO)
                     End If
                     
                 Else
@@ -8814,7 +8814,7 @@ On Error GoTo ErrHandler
                 End If
             Else
                 If Not (EsDios(UserName) Or EsAdmin(UserName)) Or IsAdmin Then
-                    Call WriteConsoleMsg(UserIndex, "No hay ning˙n personaje con ese nick.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No hay ning√∫n personaje con ese nick.", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
@@ -8894,7 +8894,7 @@ Private Sub HandleAdminGuildMembers(ByVal UserIndex As Integer)
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
     
     If LenB(GuildName) <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vacÌo.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vac√≠o.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -8943,7 +8943,7 @@ Private Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
     
     If LenB(UserName) <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El nombre del usuario no puede estar vacÌo.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El nombre del usuario no puede estar vac√≠o.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -8990,7 +8990,7 @@ Private Sub HandleModGuildContribution(ByVal UserIndex As Integer)
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
     
     If LenB(GuildName) <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El nombre del usuario no puede estar vacÌo.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El nombre del usuario no puede estar vac√≠o.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -9033,8 +9033,8 @@ Private Sub HandleModGuildContribution(ByVal UserIndex As Integer)
         
         .ContributionEarned = .ContributionEarned + QuantityTemp
         
-        Call LogGM(UserList(UserIndex).Name, "MODCLANCONTRI ModificÛ la contribuciÛn del clan " & GuildName & " en " & Quantity & " puntos. Antes: " & PreviousPoints & ", Despues: " & .ContributionAvailable)
-        Call WriteConsoleMsg(UserIndex, "Modificaste los puntos de contribuciÛn del clan " & GuildName & " en " & Quantity & " puntos. El clan ahora tiene " & .ContributionAvailable, FontTypeNames.FONTTYPE_INFO)
+        Call LogGM(UserList(UserIndex).Name, "MODCLANCONTRI Modific√≥ la contribuci√≥n del clan " & GuildName & " en " & Quantity & " puntos. Antes: " & PreviousPoints & ", Despues: " & .ContributionAvailable)
+        Call WriteConsoleMsg(UserIndex, "Modificaste los puntos de contribuci√≥n del clan " & GuildName & " en " & Quantity & " puntos. El clan ahora tiene " & .ContributionAvailable, FontTypeNames.FONTTYPE_INFO)
     
         
     End With
@@ -9058,7 +9058,7 @@ Private Sub HandleAdminGuildOnlineMembers(ByVal UserIndex As Integer)
     If (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
     
     If LenB(GuildName) <= 0 Then
-        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vacÌo.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El nombre del clan no puede estar vac√≠o.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -9124,18 +9124,18 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
         End If
         
         If NewAlignment = eGuildAlignment.GameMaster Then
-            Call WriteConsoleMsg(UserIndex, "No se puede setear la alineaciÛn GameMaster a un clan utilizando este comando.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se puede setear la alineaci√≥n GameMaster a un clan utilizando este comando.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
                 
         If NewAlignment < 1 Or NewAlignment >= eGuildAlignment.LastElement Then
-            Call WriteConsoleMsg(UserIndex, "La alineaciÛn no es un valor v·lido. Los valores posibles son: Neutral=" & eGuildAlignment.Neutral _
+            Call WriteConsoleMsg(UserIndex, "La alineaci√≥n no es un valor v√°lido. Los valores posibles son: Neutral=" & eGuildAlignment.Neutral _
                 & ", Caos=" & eGuildAlignment.Evil & ", Real=" & eGuildAlignment.Real, FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         If GuildList(GuildIndex).Alignment = NewAlignment Then
-            Call WriteConsoleMsg(UserIndex, "El clan ya posee esa alineaciÛn.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El clan ya posee esa alineaci√≥n.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -9144,9 +9144,9 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
         
         Call modGuild_DB.UpdateGuildAlignment(GuildList(GuildIndex).IdGuild, NewAlignment)
         
-        Call LogGM(UserList(UserIndex).Name, "Cambiada alineaciÛn del clan " & GuildList(GuildIndex).Name & " de " & OldAlignment & " a " & NewAlignment)
+        Call LogGM(UserList(UserIndex).Name, "Cambiada alineaci√≥n del clan " & GuildList(GuildIndex).Name & " de " & OldAlignment & " a " & NewAlignment)
         
-        Call WriteConsoleMsg(UserIndex, "La alineaciÛn del clan " & GuildList(GuildIndex).Name & " fue cambiada correctamente.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La alineaci√≥n del clan " & GuildList(GuildIndex).Name & " fue cambiada correctamente.", FontTypeNames.FONTTYPE_INFO)
        
     End With
 
@@ -9526,7 +9526,7 @@ On Error GoTo ErrHandler
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToRealYRMs, 0, PrepareMessageConsoleMsg("EJ…RCITO REAL> " & Message, FontTypeNames.FONTTYPE_TALK))
+            Call SendData(SendTarget.ToRealYRMs, 0, PrepareMessageConsoleMsg("EJ√âRCITO REAL> " & Message, FontTypeNames.FONTTYPE_TALK))
         End If
     End With
 
@@ -10195,7 +10195,7 @@ On Error GoTo ErrHandler
             If GuildIndex = 0 Then
                 Call WriteConsoleMsg(UserIndex, "No existe el clan: " & GuildName & ".", FontTypeNames.FONTTYPE_INFO)
             Else
-                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(.Name & " baneÛ al clan " & UCase$(GuildName), FontTypeNames.FONTTYPE_FIGHT))
+                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(.Name & " bane√≥ al clan " & UCase$(GuildName), FontTypeNames.FONTTYPE_FIGHT))
                 
                 'baneamos a los miembros
                 Call LogGM(.Name, "BANCLAN a " & UCase$(GuildName))
@@ -10222,11 +10222,11 @@ End Sub
 
 Private Sub HandleBanIP(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 07/02/09
 'Agregado un CopyBuffer porque se producia un bucle
 'inifito al intentar banear una ip ya baneada. (NicoNZ)
-'07/02/09 Pato - Ahora no es posible saber si un gm est· o no online.
+'07/02/09 Pato - Ahora no es posible saber si un gm est√° o no online.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -10260,7 +10260,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "La IP " & bannedIP & " ya se encuentra en la lista de bans.", FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call BanIpAgrega(bannedIP)
-                    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " baneÛ la IP " & bannedIP & " por " & Reason, FontTypeNames.FONTTYPE_FIGHT))
+                    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " bane√≥ la IP " & bannedIP & " por " & Reason, FontTypeNames.FONTTYPE_FIGHT))
                     
                     'Find every player with that ip and ban him!
                     For I = 1 To LastUser
@@ -10273,7 +10273,7 @@ On Error GoTo ErrHandler
                         Next I
                 End If
             ElseIf tUser <= 0 Then
-                Call WriteConsoleMsg(UserIndex, "El personaje no est· online.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "El personaje no est√° online.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
 
@@ -10293,7 +10293,7 @@ End Sub
 
 Private Sub HandleUnbanIP(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/30/06
 '
 '***************************************************
@@ -10374,7 +10374,7 @@ On Error GoTo ErrHandler
         End If
         
         Dim Objeto As Obj
-        Call WriteConsoleMsg(UserIndex, "°°ATENCI”N: FUERON CREADOS ***100*** ÕTEMS, TIRE Y /DEST LOS QUE NO NECESITE!!", FontTypeNames.FONTTYPE_GUILD)
+        Call WriteConsoleMsg(UserIndex, "¬°¬°ATENCI√ìN: FUERON CREADOS ***100*** √çTEMS, TIRE Y /DEST LOS QUE NO NECESITE!!", FontTypeNames.FONTTYPE_GUILD)
         
         Objeto.Amount = 100
         Objeto.ObjIndex = tObj
@@ -10429,7 +10429,7 @@ On Error GoTo ErrHandler
         If ObjData(ObjIndex).ObjType = eOBJType.otTeleport And _
             MapData(mapa, X, Y).TileExit.Map > 0 Then
             
-            Call WriteConsoleMsg(UserIndex, "No puede destruir teleports asÌ. Utilice /DT.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puede destruir teleports as√≠. Utilice /DT.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -10484,7 +10484,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
-                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado de la legiÛn oscura por: " & LCase$(Reason), LCase$(Reason))
+                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado de la legi√≥n oscura por: " & LCase$(Reason), LCase$(Reason))
 
                 Call RefreshCharStatus(tUser, True)
             Else
@@ -10494,7 +10494,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje expulsado de la legiÛn oscura por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje expulsado de la legi√≥n oscura por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10547,7 +10547,7 @@ On Error GoTo ErrHandler
             End If
             tUser = NameIndex(UserName)
             
-            Call LogGM(.Name, "ECH” DE LA REAL A: " & UserName)
+            Call LogGM(.Name, "ECH√ì DE LA REAL A: " & UserName)
             
             If tUser > 0 Then
                 Call ExpulsarFaccionReal(tUser, True)
@@ -10556,7 +10556,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas reales.", FontTypeNames.FONTTYPE_FIGHT)
                 Call RefreshCharStatus(tUser, True)
 
-                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado del EjÈrcito Real por: " & LCase$(Reason), LCase$(Reason))
+                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado del Ej√©rcito Real por: " & LCase$(Reason), LCase$(Reason))
 
             Else
                 Dim UserId As Long
@@ -10564,7 +10564,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje expulsado del EjÈrcito Real por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje expulsado del Ej√©rcito Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10602,7 +10602,7 @@ On Error GoTo ErrHandler
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
-        Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(.Name & " broadcast m˙sica: " & midiID, FontTypeNames.FONTTYPE_SERVER))
+        Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(.Name & " broadcast m√∫sica: " & midiID, FontTypeNames.FONTTYPE_SERVER))
         
         Call SendData(SendTarget.ToAll, 0, PrepareMessagePlayMusic(midiID))
     End With
@@ -10682,7 +10682,7 @@ On Error GoTo ErrHandler
                     
                     If punishmentID <> 0 Then
                         Call LogGM(.Name, " borro la pena: " & Punishment & "-" & _
-                            PunishmentDescrip & " de " & UserName & " y la cambiÛ por: " & NewText)
+                            PunishmentDescrip & " de " & UserName & " y la cambi√≥ por: " & NewText)
                       
                         Call UpdateUserPunishmentDB(UserId, punishmentID, NewText)
                     Else
@@ -10861,7 +10861,7 @@ On Error GoTo ErrHandler
                 End If
 
             Else
-                Call WriteConsoleMsg(UserIndex, UserName & " es de mayor jerarquÌa que vos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, UserName & " es de mayor jerarqu√≠a que vos.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
@@ -10882,7 +10882,7 @@ Public Sub HandleChatColor(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Lucas Tavolaro Ortiz (Tavo)
 'Last Modification: 12/23/06
-'Last modified by: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Last modified by: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Change the user`s chat color
 '***************************************************
 
@@ -10962,7 +10962,7 @@ On Error GoTo ErrHandler
 
         If (.flags.Privilegios And PlayerType.SemiDios) <> 0 Or UserIsAdmin Then
             
-            Call LogGM(.Name, .Name & " CheckeÛ el slot " & Slot & " de " & UserName)
+            Call LogGM(.Name, .Name & " Checke√≥ el slot " & Slot & " de " & UserName)
             
             tIndex = NameIndex(UserName)  'Que user index?
             OtherUserIsAdmin = EsDios(UserName) Or EsAdmin(UserName)
@@ -10973,10 +10973,10 @@ On Error GoTo ErrHandler
                         If UserList(tIndex).Invent.Object(Slot).ObjIndex > 0 Then
                             Call WriteConsoleMsg(UserIndex, " Objeto " & Slot & ") " & ObjData(UserList(tIndex).Invent.Object(Slot).ObjIndex).Name & " Cantidad:" & UserList(tIndex).Invent.Object(Slot).Amount, FontTypeNames.FONTTYPE_INFO)
                         Else
-                            Call WriteConsoleMsg(UserIndex, "No hay ning˙n objeto en slot seleccionado.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No hay ning√∫n objeto en slot seleccionado.", FontTypeNames.FONTTYPE_INFO)
                         End If
                     Else
-                        Call WriteConsoleMsg(UserIndex, "Slot Inv·lido.", FontTypeNames.FONTTYPE_TALK)
+                        Call WriteConsoleMsg(UserIndex, "Slot Inv√°lido.", FontTypeNames.FONTTYPE_TALK)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "No puedes ver slots de un dios o admin.", FontTypeNames.FONTTYPE_INFO)
@@ -11044,7 +11044,7 @@ On Error GoTo ErrHandler
         If UCase$(.Name) <> "NIGHTW" Then Exit Sub
         
         'time and Time BUG!
-        Call LogGM(.Name, .Name & " reiniciÛ el mundo.")
+        Call LogGM(.Name, .Name & " reinici√≥ el mundo.")
         
         Call ReiniciarServidor(True)
     End With
@@ -11291,7 +11291,7 @@ Public Sub HandleChangeMapInfoBackup(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Lucas Tavolaro Ortiz (Tavo)
 'Last Modification: 12/24/06
-'Last modified by: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Last modified by: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Change the backup`s info of the map
 '***************************************************
 
@@ -11305,7 +11305,7 @@ On Error GoTo ErrHandler
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
         
-        Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre el BackUp.")
+        Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre el BackUp.")
         
         'Change the boolean to byte in a fast way
         If doTheBackUp Then
@@ -11335,7 +11335,7 @@ Public Sub HandleChangeMapInfoPK(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Lucas Tavolaro Ortiz (Tavo)
 'Last Modification: 12/24/06
-'Last modified by: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Last modified by: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Change the pk`s info of the  map
 '***************************************************
 
@@ -11349,7 +11349,7 @@ On Error GoTo ErrHandler
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then Exit Sub
         
-        Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si es PK el mapa.")
+        Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si es PK el mapa.")
         
         MapInfo(.Pos.Map).Pk = isMapPk
         
@@ -11386,7 +11386,7 @@ On Error GoTo ErrHandler
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "NEWBIE" Or tStr = "NO" Or tStr = "ARMADA" Or tStr = "CAOS" Or tStr = "FACCION" Then
-                Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si es restringido el mapa.")
+                Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si es restringido el mapa.")
                 
                 MapInfo(UserList(UserIndex).Pos.Map).Restringir = RestrictStringToByte(tStr)
                 
@@ -11427,7 +11427,7 @@ On Error GoTo ErrHandler
         nomagic = Reader.ReadBool
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
-            Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si est· permitido usar la magia el mapa.")
+            Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si est√° permitido usar la magia el mapa.")
             MapInfo(UserList(UserIndex).Pos.Map).MagiaSinEfecto = nomagic
             Call WriteVar(MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "MagiaSinEfecto", nomagic)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " MagiaSinEfecto: " & MapInfo(.Pos.Map).MagiaSinEfecto, FontTypeNames.FONTTYPE_INFO)
@@ -11461,7 +11461,7 @@ On Error GoTo ErrHandler
         noinvi = Reader.ReadBool()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
-            Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si est· permitido usar la invisibilidad en el mapa.")
+            Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si est√° permitido usar la invisibilidad en el mapa.")
             MapInfo(UserList(UserIndex).Pos.Map).InviSinEfecto = noinvi
             Call WriteVar(MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "InviSinEfecto", noinvi)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " InviSinEfecto: " & MapInfo(.Pos.Map).InviSinEfecto, FontTypeNames.FONTTYPE_INFO)
@@ -11495,7 +11495,7 @@ On Error GoTo ErrHandler
         noresu = Reader.ReadBool()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
-            Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si est· permitido usar el resucitar en el mapa.")
+            Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si est√° permitido usar el resucitar en el mapa.")
             MapInfo(UserList(UserIndex).Pos.Map).ResuSinEfecto = noresu
             Call WriteVar(MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "ResuSinEfecto", noresu)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " ResuSinEfecto: " & MapInfo(.Pos.Map).ResuSinEfecto, FontTypeNames.FONTTYPE_INFO)
@@ -11529,7 +11529,7 @@ On Error GoTo ErrHandler
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
-                Call LogGM(.Name, .Name & " ha cambiado la informaciÛn del terreno del mapa.")
+                Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n del terreno del mapa.")
                 
                 MapInfo(UserList(UserIndex).Pos.Map).Terreno = TerrainZoneStringToByte(tStr)
                 
@@ -11537,7 +11537,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " Terreno: " & tStr, FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "Opciones para terreno: 'BOSQUE', 'NIEVE', 'DESIERTO', 'CIUDAD', 'CAMPO', 'DUNGEON'", FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "Igualmente, el ˙nico ˙til es 'NIEVE' ya que al ingresarlo, la gente muere de frÌo en el mapa.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Igualmente, el √∫nico √∫til es 'NIEVE' ya que al ingresarlo, la gente muere de fr√≠o en el mapa.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
@@ -11570,13 +11570,13 @@ On Error GoTo ErrHandler
 
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
-                Call LogGM(.Name, .Name & " ha cambiado la informaciÛn de la zona del mapa.")
+                Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n de la zona del mapa.")
                 MapInfo(UserList(UserIndex).Pos.Map).Zona = TerrainZoneStringToByte(tStr)
                 Call WriteVar(MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "Zona", tStr)
                 Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " Zona: " & tStr, FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "Opciones para terreno: 'BOSQUE', 'NIEVE', 'DESIERTO', 'CIUDAD', 'CAMPO', 'DUNGEON'", FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "Igualmente, el ˙nico ˙til es 'DUNGEON' ya que al ingresarlo, NO se sentir· el efecto de la lluvia en este mapa.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Igualmente, el √∫nico √∫til es 'DUNGEON' ya que al ingresarlo, NO se sentir√° el efecto de la lluvia en este mapa.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
@@ -11609,7 +11609,7 @@ On Error GoTo ErrHandler
         RoboNpc = Val(IIf(Reader.ReadBool(), 1, 0))
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
-            Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si est· permitido robar npcs en el mapa.")
+            Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si est√° permitido robar npcs en el mapa.")
             
             MapInfo(UserList(UserIndex).Pos.Map).RoboNpcsPermitido = RoboNpc
             
@@ -11649,7 +11649,7 @@ On Error GoTo ErrHandler
             
             mapa = .Pos.Map
             
-            Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si est· permitido ocultarse en el mapa " & mapa & ".")
+            Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si est√° permitido ocultarse en el mapa " & mapa & ".")
             
             MapInfo(mapa).OcultarSinEfecto = NoOcultar
             
@@ -11691,7 +11691,7 @@ On Error GoTo ErrHandler
             
             mapa = .Pos.Map
             
-            Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si est· permitido invocar en el mapa " & mapa & ".")
+            Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si est√° permitido invocar en el mapa " & mapa & ".")
             
             MapInfo(mapa).InvocarSinEfecto = NoInvocar
             
@@ -11773,7 +11773,7 @@ End Sub
 
 Public Sub HandleAlterName(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/26/06
 'Change user name
 '***************************************************
@@ -11797,7 +11797,7 @@ On Error GoTo ErrHandler
                 changeNameUI = NameIndex(UserName)
                 
                 If changeNameUI > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "El Pj est· online, debe salir para hacer el cambio.", FontTypeNames.FONTTYPE_WARNING)
+                    Call WriteConsoleMsg(UserIndex, "El Pj est√° online, debe salir para hacer el cambio.", FontTypeNames.FONTTYPE_WARNING)
                 Else
                     Dim UserId As Long
                     UserId = GetUserID(UserName)
@@ -11821,7 +11821,7 @@ On Error GoTo ErrHandler
                                     Call LogGM(.Name, "Ha cambiado de nombre al usuario " & _
                                                UserName & ". Ahora se llama " & newName)
                                 Else
-                                    Call WriteConsoleMsg(UserIndex, "El nombre solicitado es inv·lido.", _
+                                    Call WriteConsoleMsg(UserIndex, "El nombre solicitado es inv√°lido.", _
                                                          FontTypeNames.FONTTYPE_INFO)
                                 End If
                             Else
@@ -11849,7 +11849,7 @@ End Sub
 
 Public Sub HandleAlterMail(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/01/2015 (D'Artagnan)
 'Change user password
 '05/01/2015: D'Artagnan - Migrated to accounts.
@@ -11882,7 +11882,7 @@ On Error GoTo ErrHandler
                                              UserName & " cambiado a: " & newMail & ".", _
                                              FontTypeNames.FONTTYPE_INFO)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "La direcciÛn ingresada ya est· en uso.", _
+                        Call WriteConsoleMsg(UserIndex, "La direcci√≥n ingresada ya est√° en uso.", _
                                              FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
@@ -11908,7 +11908,7 @@ End Sub
 
 Public Sub HandleAlterPassword(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/26/06
 'Change user password
 '***************************************************
@@ -11926,15 +11926,15 @@ On Error GoTo ErrHandler
                 NewPassword = Replace(Reader.ReadString8(), "+", " ")
 
                 If LenB(UserName) = 0 Or LenB(NewPassword) = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Alguno de los par·metros est· vacÌo. Use /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Alguno de los par√°metros est√° vac√≠o. Use /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
             Else
                 If LenB(NewPassword) = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "No se puede utilizar una contraseÒa vacÌa. Por favor, aseg˙rese de utilizar el comando /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No se puede utilizar una contrase√±a vac√≠a. Por favor, aseg√∫rese de utilizar el comando /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call UpdateCharPassword(UserName, NewPassword)
                 
                     Call WriteConsoleMsg(UserIndex, .Name & " ha cambiado la password de " & UserName & ".", FontTypeNames.FONTTYPE_INFO)
-                    Call LogGM(.Name, "Ha alterado la contraseÒa de " & UserName)
+                    Call LogGM(.Name, "Ha alterado la contrase√±a de " & UserName)
                 End If
             End If
         End If
@@ -11988,7 +11988,7 @@ End Sub
 
 Public Sub HandleCreateNPC(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 26/09/2010
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
@@ -12011,7 +12011,7 @@ On Error GoTo ErrHandler
         NpcIndex = SpawnNpc(NpcIndex, .Pos, True, False)
         
         If NpcIndex <> 0 Then
-            Call LogGM(.Name, "SumoneÛ a " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
+            Call LogGM(.Name, "Sumone√≥ a " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
         End If
     End With
   
@@ -12029,7 +12029,7 @@ End Sub
 
 Public Sub HandleCreateNPCWithRespawn(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 26/09/2010
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
@@ -12052,7 +12052,7 @@ On Error GoTo ErrHandler
         NpcIndex = SpawnNpc(NpcIndex, .Pos, True, True)
         
         If NpcIndex <> 0 Then
-            Call LogGM(.Name, "SumoneÛ con respawn " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
+            Call LogGM(.Name, "Sumone√≥ con respawn " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
         End If
     End With
   
@@ -12069,7 +12069,7 @@ End Sub
 
 Public Sub HandleImperialArmour(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/24/06
 '
 '***************************************************
@@ -12113,7 +12113,7 @@ End Sub
 
 Public Sub HandleChaosArmour(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/24/06
 '
 '***************************************************
@@ -12158,7 +12158,7 @@ End Sub
 
 Public Sub HandleNavigateToggle(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 01/12/07
 '
 '***************************************************
@@ -12191,7 +12191,7 @@ End Sub
 
 Public Sub HandleServerOpenToUsersToggle(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/24/06
 '
 '***************************************************
@@ -12225,7 +12225,7 @@ End Sub
 
 Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/24/06
 'Turns off the server
 '***************************************************
@@ -12236,7 +12236,7 @@ On Error GoTo ErrHandler
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
         Call LogGM(.Name, "/APAGAR")
-        Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("°°°" & .Name & " VA A APAGAR EL SERVIDOR!!!", FontTypeNames.FONTTYPE_FIGHT))
+        Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("¬°¬°¬°" & .Name & " VA A APAGAR EL SERVIDOR!!!", FontTypeNames.FONTTYPE_FIGHT))
         
         'Log
         Call General.LogMain("Server apagado por " & .Name)
@@ -12257,7 +12257,7 @@ End Sub
 
 Public Sub HandleTurnCriminal(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/26/06
 '
 '***************************************************
@@ -12293,7 +12293,7 @@ End Sub
 
 Public Sub HandleResetFactions(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/03/2015
 '04/03/2015: D'Artagnan - Minor changes and code optimization.
 '***************************************************
@@ -12326,8 +12326,8 @@ On Error GoTo ErrHandler
                 Else
                     Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje reincorporado a la facciÛn.", "")
-                Call WriteConsoleMsg(UserIndex, "EstadÌsticas de facciÛn restablecidas.", FontTypeNames.FONTTYPE_INFO)
+                Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje reincorporado a la facci√≥n.", "")
+                Call WriteConsoleMsg(UserIndex, "Estad√≠sticas de facci√≥n restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -12349,7 +12349,7 @@ End Sub
 
 Public Sub HandleRequestCharMail(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 01/01/2015 (D'Artagnan)
 'Request user mail
 '01/01/2015: D'Artagnan - Retrieve email from the accounts table.
@@ -12427,7 +12427,7 @@ Public Sub HandleSetMOTD(ByVal UserIndex As Integer)
 'Author: Lucas Tavolaro Ortiz (Tavo)
 'Last Modification: 03/31/07
 'Set the MOTD
-'Modified by: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Modified by: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 '   - Fixed a bug that prevented from properly setting the new number of lines.
 '   - Fixed a bug that caused the player to be kicked.
 '***************************************************
@@ -12461,7 +12461,7 @@ On Error GoTo ErrHandler
                 MOTD(LoopC).texto = auxiliaryString(LoopC - 1)
             Next LoopC
             
-            Call WriteConsoleMsg(UserIndex, "Se ha cambiado el MOTD con Èxito.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Se ha cambiado el MOTD con √©xito.", FontTypeNames.FONTTYPE_INFO)
         End If
     
     End With
@@ -12480,7 +12480,7 @@ End Sub
 
 Public Sub HandleChangeMOTD(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n sotuyo Dodero (Maraxus)
 'Last Modification: 12/29/06
 'Change the MOTD
 '***************************************************
@@ -12554,7 +12554,7 @@ On Error GoTo ErrHandler
         Dim sClave As String
         Dim sValor As String
 
-        'Obtengo los par·metros
+        'Obtengo los par√°metros
         sLlave = Reader.ReadString8()
         sClave = Reader.ReadString8()
         sValor = Reader.ReadString8()
@@ -12564,16 +12564,16 @@ On Error GoTo ErrHandler
 
             'No podemos modificar [INIT]Dioses ni [Dioses]*
             If (UCase$(sLlave) = "INIT" And UCase$(sClave) = "DIOSES") Or UCase$(sLlave) = "DIOSES" Then
-                Call WriteConsoleMsg(UserIndex, "°No puedes modificar esa informaciÛn desde aquÌ!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "¬°No puedes modificar esa informaci√≥n desde aqu√≠!", FontTypeNames.FONTTYPE_INFO)
             Else
-                'Obtengo el valor seg˙n llave y clave
+                'Obtengo el valor seg√∫n llave y clave
                 sTmp = GetVar(IniPath & "Server.ini", sLlave, sClave)
 
                 'Si obtengo un valor escribo en el server.ini
                 If LenB(sTmp) Then
                     Call WriteVar(IniPath & "Server.ini", sLlave, sClave, sValor)
-                    Call LogGM(.Name, "ModificÛ en server.ini (" & sLlave & " " & sClave & ") el valor " & sTmp & " por " & sValor)
-                    Call WriteConsoleMsg(UserIndex, "ModificÛ " & sLlave & " " & sClave & " a " & sValor & ". Valor anterior " & sTmp, FontTypeNames.FONTTYPE_INFO)
+                    Call LogGM(.Name, "Modific√≥ en server.ini (" & sLlave & " " & sClave & ") el valor " & sTmp & " por " & sValor)
+                    Call WriteConsoleMsg(UserIndex, "Modific√≥ " & sLlave & " " & sClave & " a " & sValor & ". Valor anterior " & sTmp, FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call WriteConsoleMsg(UserIndex, "No existe la llave y/o clave", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -12617,7 +12617,7 @@ On Error GoTo ErrHandler
         
         ' Valid pos?
         If Not InMapBounds(Map, X, Y) Then
-            Call WriteConsoleMsg(UserIndex, "PosiciÛn inv·lida.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Posici√≥n inv√°lida.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -12632,7 +12632,7 @@ On Error GoTo ErrHandler
         If Not ClanPretoriano(Index).Active Then
             
             If Not ClanPretoriano(Index).SpawnClan(Map, X, Y, Index) Then
-                Call WriteConsoleMsg(UserIndex, "La posiciÛn no es apropiada para crear el clan", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "La posici√≥n no es apropiada para crear el clan", FontTypeNames.FONTTYPE_INFO)
             End If
         
         Else
@@ -12640,7 +12640,7 @@ On Error GoTo ErrHandler
                 ClanPretoriano(Index).ClanMap & ". Utilice /EliminarPretorianos MAPA y reintente.", FontTypeNames.FONTTYPE_INFO)
         End If
         
-        Call LogGM(.Name, "UtilizÛ el comando /CREARPRETORIANOS " & Map & " " & X & " " & Y)
+        Call LogGM(.Name, "Utiliz√≥ el comando /CREARPRETORIANOS " & Map & " " & X & " " & Y)
         
     End With
 
@@ -12675,7 +12675,7 @@ On Error GoTo ErrHandler
         
         ' Valid map?
         If Map < 1 Or Map > NumMaps Then
-            Call WriteConsoleMsg(UserIndex, "Mapa inv·lido.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Mapa inv√°lido.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     
@@ -12689,7 +12689,7 @@ On Error GoTo ErrHandler
         
         Next Index
         
-        Call LogGM(.Name, "UtilizÛ el comando /ELIMINARPRETORIANOS " & Map)
+        Call LogGM(.Name, "Utiliz√≥ el comando /ELIMINARPRETORIANOS " & Map)
         
     End With
 
@@ -12716,7 +12716,7 @@ End Sub
 
 Public Sub WriteLoggedMessage(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "Logged" message to the given user's outgoing data buffer
 '***************************************************
@@ -12739,7 +12739,7 @@ End Sub
 
 Public Sub WriteRemoveAllDialogs(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "RemoveDialogs" message to the given user's outgoing data buffer
 '***************************************************
@@ -12759,7 +12759,7 @@ End Sub
 
 Public Sub WriteRemoveCharDialog(ByVal UserIndex As Integer, ByVal CharIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "RemoveCharDialog" message to the given user's outgoing data buffer
 '***************************************************
@@ -12776,7 +12776,7 @@ End Sub
 
 Public Sub WriteNavigateChange(ByVal UserIndex As Integer, ByVal NewValue As Boolean)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "NavigateChange" message to the given user's outgoing data buffer
 '***************************************************
@@ -12796,7 +12796,7 @@ End Sub
 
 Public Sub WriteDisconnect(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "Disconnect" message to the given user's outgoing data buffer
 '***************************************************
@@ -12835,7 +12835,7 @@ End Sub
 
 Public Sub WriteCommerceEnd(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CommerceEnd" message to the given user's outgoing data buffer
 '***************************************************
@@ -12854,7 +12854,7 @@ End Sub
 
 Public Sub WriteBankEnd(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "BankEnd" message to the given user's outgoing data buffer
 '***************************************************
@@ -12873,7 +12873,7 @@ End Sub
 
 Public Sub WriteCommerceInit(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CommerceInit" message to the given user's outgoing data buffer
 '***************************************************
@@ -12892,7 +12892,7 @@ End Sub
 
 Public Sub WriteBankInit(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "BankInit" message to the given user's outgoing data buffer
 '***************************************************
@@ -12912,7 +12912,7 @@ End Sub
 
 Public Sub WriteUserCommerceInit(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UserCommerceInit" message to the given user's outgoing data buffer
 '***************************************************
@@ -12932,7 +12932,7 @@ End Sub
 
 Public Sub WriteUserCommerceEnd(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UserCommerceEnd" message to the given user's outgoing data buffer
 '***************************************************
@@ -12951,7 +12951,7 @@ End Sub
 
 Public Sub WriteShowBlacksmithForm(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowBlacksmithForm" message to the given user's outgoing data buffer
 '***************************************************
@@ -12970,7 +12970,7 @@ End Sub
 
 Public Sub WriteShowCarpenterForm(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowCarpenterForm" message to the given user's outgoing data buffer
 '***************************************************
@@ -12989,7 +12989,7 @@ End Sub
 
 Public Sub WriteUpdateSta(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UpdateMana" message to the given user's outgoing data buffer
 '***************************************************
@@ -13009,7 +13009,7 @@ End Sub
 
 Public Sub WriteUpdateMana(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UpdateMana" message to the given user's outgoing data buffer
 '***************************************************
@@ -13029,7 +13029,7 @@ End Sub
 
 Public Sub WriteUpdateHP(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UpdateMana" message to the given user's outgoing data buffer
 '***************************************************
@@ -13101,7 +13101,7 @@ End Sub
 
 Public Sub WriteUpdateGold(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UpdateGold" message to the given user's outgoing data buffer
 '***************************************************
@@ -13142,7 +13142,7 @@ End Sub
 
 Public Sub WriteUpdateExp(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UpdateExp" message to the given user's outgoing data buffer
 '***************************************************
@@ -13238,7 +13238,7 @@ End Sub
 
 Public Sub WriteChangeMap(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal version As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ChangeMap" message to the given user's outgoing data buffer
 '***************************************************
@@ -13260,7 +13260,7 @@ End Sub
 
 Public Sub WritePosUpdate(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "PosUpdate" message to the given user's outgoing data buffer
 '***************************************************
@@ -13284,7 +13284,7 @@ End Sub
 
 Public Sub WriteChatOverHead(ByVal UserIndex As Integer, ByVal Chat As String, ByVal CharIndex As Integer, ByVal color As Long)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ChatOverHead" message to the given user's outgoing data buffer
 '***************************************************
@@ -13313,7 +13313,7 @@ End Sub
 
 Public Sub WriteConsoleMsg(ByVal UserIndex As Integer, ByVal Chat As String, ByVal FontIndex As FontTypeNames, Optional ByVal MessageType As eMessageType = info)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ConsoleMsg" message to the given user's outgoing data buffer
 '***************************************************
@@ -13342,7 +13342,7 @@ End Sub
 
 Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal Message As String)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowMessageBox" message to the given user's outgoing data buffer
 '***************************************************
@@ -13362,7 +13362,7 @@ End Sub
 
 Public Sub WriteUserIndexInServer(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UserIndexInServer" message to the given user's outgoing data buffer
 '***************************************************
@@ -13382,7 +13382,7 @@ End Sub
 
 Public Sub WriteUserCharIndexInServer(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UserIndexInServer" message to the given user's outgoing data buffer
 '***************************************************
@@ -13422,7 +13422,7 @@ Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Intege
                                 ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0, _
                                 Optional ByVal OverHeadIcon As Integer = 0)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 17/09/14
 'Writes the "CharacterCreate" message to the given user's outgoing data buffer
 '17/09/14: D'Artagnan - bHostile and bMerchant parameters.
@@ -13446,7 +13446,7 @@ End Sub
 
 Public Sub WriteCharacterRemove(ByVal UserIndex As Integer, ByVal CharIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CharacterRemove" message to the given user's outgoing data buffer
 '***************************************************
@@ -13466,7 +13466,7 @@ End Sub
 
 Public Sub WriteCharacterMove(ByVal UserIndex As Integer, ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CharacterMove" message to the given user's outgoing data buffer
 '***************************************************
@@ -13505,7 +13505,7 @@ Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Intege
                                 ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean, ByVal OverHeadIcon As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CharacterChange" message to the given user's outgoing data buffer
 '***************************************************
@@ -13527,7 +13527,7 @@ Public Sub WriteObjectCreate(ByVal UserIndex As Integer, ByVal GrhIndex As Integ
                                 Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, Optional ByVal LightSize As Integer, _
                                 Optional ByVal CanBeTransparent As Boolean = False, Optional ByVal ObjType As Byte = 0, Optional ByVal ObjMetadata As Long = 0)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ObjectCreate" message to the given user's outgoing data buffer
 '***************************************************
@@ -13546,7 +13546,7 @@ End Sub
 
 Public Sub WriteObjectDelete(ByVal UserIndex As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ObjectDelete" message to the given user's outgoing data buffer
 '***************************************************
@@ -13566,7 +13566,7 @@ End Sub
 
 Public Sub WriteBlockPosition(ByVal UserIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal Blocked As Boolean)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "BlockPosition" message to the given user's outgoing data buffer
 '***************************************************
@@ -13590,7 +13590,7 @@ End Sub
 
 Public Sub WritePlayMusic(ByVal UserIndex As Integer, ByVal Map As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "PlayMusic" message to the given user's outgoing data buffer
 '***************************************************
@@ -13610,7 +13610,7 @@ End Sub
 
 Public Sub WritePlayWave(ByVal UserIndex As Integer, ByVal wave As Byte, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 08/08/07
 'Last Modified by: Rapsodius
 'Added X and Y positions for 3D Sounds
@@ -13628,7 +13628,7 @@ End Sub
 
 Public Sub WritePauseToggle(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "PauseToggle" message to the given user's outgoing data buffer
 '***************************************************
@@ -13645,7 +13645,7 @@ End Sub
 
 Public Sub WriteRainToggle(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "RainToggle" message to the given user's outgoing data buffer
 '***************************************************
@@ -13665,7 +13665,7 @@ End Sub
 
 Public Sub WriteCreateFX(ByVal UserIndex As Integer, ByVal CharIndex As Integer, ByVal FX As Integer, ByVal FXLoops As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "CreateFX" message to the given user's outgoing data buffer
 '***************************************************
@@ -13682,7 +13682,7 @@ End Sub
 
 Public Sub WriteUpdateUserStats(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UpdateUserStats" message to the given user's outgoing data buffer
 '***************************************************
@@ -13714,7 +13714,7 @@ End Sub
 
 Public Sub WriteWorkRequestTarget(ByVal UserIndex As Integer, ByVal skill As eSkill)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "WorkRequestTarget" message to the given user's outgoing data buffer
 '***************************************************
@@ -13738,11 +13738,11 @@ Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As By
 
     
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 25/05/2011 (Amraphen)
 'Writes the "ChangeInventorySlot" message to the given user's outgoing data buffer
 '3/12/09: Budi - Ahora se envia MaxDef y MinDef en lugar de Def
-'25/05/2011: Amraphen - Ahora se envÌa la defensa seg˙n se tiene equipado armadura de segunda jerarquÌa o no.
+'25/05/2011: Amraphen - Ahora se env√≠a la defensa seg√∫n se tiene equipado armadura de segunda jerarqu√≠a o no.
 '***************************************************
 
         Call Writer.WriteInt8(ServerPacketID.ChangeInventorySlot)
@@ -13781,11 +13781,11 @@ End Sub
 Public Sub WriteChangeBankSlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
                                                             ByVal Amount As Integer, ByVal CanUse As Boolean)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
 'Writes the "ChangeBankSlot" message to the given user's outgoing data buffer
-'12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de sÛlo Def
-'03/05/2012: ZaMa - Optimizo el tamaÒo del paquete (los datos los saca del cliente).
+'12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de s√≥lo Def
+'03/05/2012: ZaMa - Optimizo el tama√±o del paquete (los datos los saca del cliente).
 '***************************************************
 
         Call Writer.WriteInt8(ServerPacketID.ChangeBankSlot)
@@ -13807,7 +13807,7 @@ End Sub
 
 Public Sub WriteChangeSpellSlot(ByVal UserIndex As Integer, ByVal Slot As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ChangeSpellSlot" message to the given user's outgoing data buffer
 '***************************************************
@@ -13836,7 +13836,7 @@ End Sub
 
 Public Sub WriteAttributes(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "Atributes" message to the given user's outgoing data buffer
 '***************************************************
@@ -13862,9 +13862,9 @@ End Sub
 
 Public Sub WriteBlacksmithWeapons(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/15/2008 (NicoNZ) Habia un error al fijarse los skills del personaje
-'                   01/04/2017: Anagrama - Modificada la lÛgica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
+'                   01/04/2017: Anagrama - Modificada la l√≥gica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
 'Writes the "BlacksmithWeapons" message to the given user's outgoing data buffer
 '***************************************************
 
@@ -13920,9 +13920,9 @@ End Sub
 
 Public Sub WriteBlacksmithArmors(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/15/2008 (NicoNZ) Habia un error al fijarse los skills del personaje
-'                   01/04/2017: Anagrama - Modificada la lÛgica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
+'                   01/04/2017: Anagrama - Modificada la l√≥gica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
 'Writes the "BlacksmithArmors" message to the given user's outgoing data buffer
 '***************************************************
 
@@ -13978,9 +13978,9 @@ End Sub
 
 Public Sub WriteCarpenterObjects(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
-'                   01/04/2017: Anagrama - Modificada la lÛgica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
+'                   01/04/2017: Anagrama - Modificada la l√≥gica al enviar la lista de objetos para adaptarse al nuevo sistema de crafting.
 'Writes the "CarpenterObjects" message to the given user's outgoing data buffer
 '***************************************************
 
@@ -14036,7 +14036,7 @@ End Sub
 
 Public Sub WriteRestOK(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "RestOK" message to the given user's outgoing data buffer
 '***************************************************
@@ -14057,7 +14057,7 @@ End Sub
 Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal Message As String, _
                          Optional ByVal bCloseConnection As Boolean = True)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 07/14/2014 (D'Artagnan)
 'Writes the "ErrorMsg" Message to the given user's outgoing data buffer
 '07/14/2014: D'Artagnan - New optional parameter: bCloseConnection.
@@ -14077,7 +14077,7 @@ End Sub
 
 Public Sub WriteBlind(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "Blind" message to the given user's outgoing data buffer
 '***************************************************
@@ -14096,7 +14096,7 @@ End Sub
 
 Public Sub WriteDumb(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "Dumb" message to the given user's outgoing data buffer
 '***************************************************
@@ -14116,7 +14116,7 @@ End Sub
 
 Public Sub WriteShowSignal(ByVal UserIndex As Integer, ByVal ObjIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowSignal" message to the given user's outgoing data buffer
 '***************************************************
@@ -14143,12 +14143,12 @@ Public Sub WriteChangeNPCInventorySlot(ByVal UserIndex As Integer, ByVal Slot As
                                                                           ByVal Amount As Integer, ByVal Price As Single, _
                                                                           ByVal ObjIndex As Integer, ByVal CanUse As Boolean)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 03/05/2012
 'Last Modified by: Budi
 'Writes the "ChangeNPCInventorySlot" message to the given user's outgoing data buffer
-'12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de sÛlo Def
-'03/05/2012: ZaMa - Aliviano el paquete y envÌo menos info (lo demas lo saca desde el cliente).
+'12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de s√≥lo Def
+'03/05/2012: ZaMa - Aliviano el paquete y env√≠o menos info (lo demas lo saca desde el cliente).
 '***************************************************
 
     
@@ -14181,7 +14181,7 @@ End Sub
 
 Public Sub WriteUpdateHungerAndThirst(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "UpdateHungerAndThirst" message to the given user's outgoing data buffer
 '***************************************************
@@ -14205,7 +14205,7 @@ End Sub
 
 Public Sub WriteFame(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "Fame" message to the given user's outgoing data buffer
 '***************************************************
@@ -14233,7 +14233,7 @@ End Sub
 
 Public Sub WriteMiniStats(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "MiniStats" message to the given user's outgoing data buffer
 '***************************************************
@@ -14244,7 +14244,7 @@ Public Sub WriteMiniStats(ByVal UserIndex As Integer)
         Call Writer.WriteInt32(UserList(UserIndex).Faccion.CiudadanosMatados)
         Call Writer.WriteInt32(UserList(UserIndex).Faccion.CriminalesMatados)
         
-'TODO : Este valor es calculable, no deberÌa NI EXISTIR, ya sea en el servidor ni en el cliente!!!
+'TODO : Este valor es calculable, no deber√≠a NI EXISTIR, ya sea en el servidor ni en el cliente!!!
         Call Writer.WriteInt32(UserList(UserIndex).Stats.UsuariosMatados)
         
         Call Writer.WriteInt32(UserList(UserIndex).Stats.NPCsMuertos)
@@ -14264,7 +14264,7 @@ End Sub
 
 Public Sub WriteLevelUp(ByVal UserIndex As Integer, ByVal skillPoints As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "LevelUp" message to the given user's outgoing data buffer
 '***************************************************
@@ -14287,7 +14287,7 @@ End Sub
 Public Sub WriteAddForumMsg(ByVal UserIndex As Integer, ByVal ForumType As eForumType, _
                     ByRef Title As String, ByRef Author As String, ByRef Message As String)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 02/01/2010
 'Writes the "AddForumMsg" message to the given user's outgoing data buffer
 '02/01/2010: ZaMa - Now sends Author and forum type
@@ -14336,7 +14336,7 @@ End Sub
 
 Public Sub WriteShowForumForm(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowForumForm" message to the given user's outgoing data buffer
 '***************************************************
@@ -14385,7 +14385,7 @@ End Sub
 
 Public Sub WriteSetInvisible(ByVal UserIndex As Integer, ByVal CharIndex As Integer, ByVal invisible As Boolean, Optional ByVal Transparency As Boolean = False)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "SetInvisible" message to the given user's outgoing data buffer
 '***************************************************
@@ -14402,7 +14402,7 @@ End Sub
 
 Public Sub WriteMeditateToggle(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "MeditateToggle" message to the given user's outgoing data buffer
 '***************************************************
@@ -14421,7 +14421,7 @@ End Sub
 
 Public Sub WriteBlindNoMore(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "BlindNoMore" message to the given user's outgoing data buffer
 '***************************************************
@@ -14440,7 +14440,7 @@ End Sub
 
 Public Sub WriteDumbNoMore(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "DumbNoMore" message to the given user's outgoing data buffer
 '***************************************************
@@ -14459,7 +14459,7 @@ End Sub
 
 Public Sub WriteSendSkills(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 28/04/2015
 'Writes the "SendSkills" message to the given user's outgoing data buffer
 '11/19/09: Pato - Now send the percentage of progress of the skills.
@@ -14503,7 +14503,7 @@ End Sub
 
 Public Sub WriteTrainerCreatureList(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "TrainerCreatureList" message to the given user's outgoing data buffer
 '***************************************************
@@ -14554,7 +14554,7 @@ Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As Stri
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
     ByVal RankingPoints As Long)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/08/06
 '12/08/2014 thesword: adding current petitions list to the parameters
 'Writes the "CharacterInfo" message to the given user's outgoing data buffer
@@ -14598,7 +14598,7 @@ End Sub
 
 Public Sub WriteParalizeOK(ByVal UserIndex As Integer, Optional ByVal UpdatePos As Boolean = True)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 08/12/07
 'Last Modified By: Lucas Tavolaro Ortiz (Tavo)
 'Writes the "ParalizeOK" message to the given user's outgoing data buffer
@@ -14621,7 +14621,7 @@ End Sub
 
 Public Sub WriteShowUserRequest(ByVal UserIndex As Integer, ByVal Details As String)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowUserRequest" message to the given user's outgoing data buffer
 '***************************************************
@@ -14642,7 +14642,7 @@ End Sub
 
 Public Sub WriteTradeOK(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "TradeOK" message to the given user's outgoing data buffer
 '***************************************************
@@ -14660,7 +14660,7 @@ End Sub
 
 Public Sub WriteBankOK(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "BankOK" message to the given user's outgoing data buffer
 '***************************************************
@@ -14681,12 +14681,12 @@ End Sub
 Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, _
                                     ByVal Amount As Long, ByVal CanUse As Boolean)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
 'Writes the "ChangeUserTradeSlot" message to the given user's outgoing data buffer
 '25/11/2009: ZaMa - Now sends the specific offer slot to be modified.
-'12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de sÛlo Def
-'08/05/2012: ZaMa - Reduzco el tamaÒo del paquete (lo maneja todo el cliente ahora).
+'12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de s√≥lo Def
+'08/05/2012: ZaMa - Reduzco el tama√±o del paquete (lo maneja todo el cliente ahora).
 '***************************************************
 
     
@@ -14710,7 +14710,7 @@ End Sub
 
 Public Sub WriteSpawnList(ByVal UserIndex As Integer, ByRef npcNames() As String)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "SpawnList" message to the given user's outgoing data buffer
 '***************************************************
@@ -14742,7 +14742,7 @@ End Sub
 
 Public Sub WriteShowSOSForm(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowSOSForm" message to the given user's outgoing data buffer
 '***************************************************
@@ -14851,7 +14851,7 @@ End Sub
 
 Public Sub WriteShowMOTDEditionForm(ByVal UserIndex As Integer, ByVal currentMOTD As String)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowMOTDEditionForm" message to the given user's outgoing data buffer
 '***************************************************
@@ -14873,7 +14873,7 @@ End Sub
 
 Public Sub WriteShowGMPanelForm(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ShowGMPanelForm" message to the given user's outgoing data buffer
 '***************************************************
@@ -14894,7 +14894,7 @@ End Sub
 
 Public Sub WriteUserNameList(ByVal UserIndex As Integer, ByRef userNamesList() As String, ByVal cant As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06 NIGO:
 'Writes the "UserNameList" message to the given user's outgoing data buffer
 '***************************************************
@@ -14927,7 +14927,7 @@ End Sub
 
 Public Sub WritePong(ByVal UserIndex As Integer, ByVal Tick As Long)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "Pong" message to the given user's outgoing data buffer
 '***************************************************
@@ -14946,7 +14946,7 @@ End Sub
 
 Public Sub FlushBuffer(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Sends all data existing in the buffer
 '***************************************************
@@ -14972,7 +14972,7 @@ End Sub
 
 Public Function PrepareMessageSetInvisible(ByVal CharIndex As Integer, ByVal invisible As Boolean, Optional ByVal Transparency As Boolean = False) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "SetInvisible" message and returns it.
 '***************************************************
@@ -15020,7 +15020,7 @@ End Function
 
 Public Function PrepareMessageChatOverHead(ByVal Chat As String, ByVal CharIndex As Integer, ByVal color As Long) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "ChatOverHead" message and returns it.
 '***************************************************
@@ -15079,7 +15079,7 @@ End Function
 
 Public Function PrepareMessageConsoleMsg(ByVal Chat As String, ByVal FontIndex As FontTypeNames, Optional ByVal MessageType As eMessageType = info) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 12/05/11 (D'Artagnan)
 'Prepares the "MessageType" message and returns it.
 '***************************************************
@@ -15128,7 +15128,7 @@ End Function
 
 Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As Integer, ByVal FXLoops As Integer, Optional ByVal IsGlowEffect As Boolean = False, Optional ByVal Slot As Byte = 255) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "CreateFX" message and returns it
 '***************************************************
@@ -15158,7 +15158,7 @@ End Function
 
 Public Function PrepareMessagePlayWave(ByVal wave As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Entity As Long = 0) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 08/08/07
 'Last Modified by: Rapsodius
 'Added X and Y positions for 3D Sounds
@@ -15252,7 +15252,7 @@ End Function
 
 Public Function PrepareMessagePauseToggle() As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "PauseToggle" message and returns it
 '***************************************************
@@ -15274,7 +15274,7 @@ End Function
 
 Public Function PrepareMessageRainToggle() As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "RainToggle" message and returns it
 '***************************************************
@@ -15298,7 +15298,7 @@ End Function
 
 Public Function PrepareMessageObjectDelete(ByVal X As Byte, ByVal Y As Byte) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "ObjectDelete" message and returns it
 '***************************************************
@@ -15377,7 +15377,7 @@ Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As
                                             Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, _
                                             Optional ByVal LightSize As Integer, Optional ByVal CanBeTransparent As Boolean = False) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'prepares the "ObjectCreate" message and returns it
 '***************************************************
@@ -15411,7 +15411,7 @@ End Function
 
 Public Function PrepareMessageCharacterRemove(ByVal CharIndex As Integer) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "CharacterRemove" message and returns it
 '***************************************************
@@ -15435,7 +15435,7 @@ End Function
 
 Public Function PrepareMessageRemoveCharDialog(ByVal CharIndex As Integer) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "RemoveCharDialog" message to the given user's outgoing data buffer
 '***************************************************
@@ -15478,7 +15478,7 @@ Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head 
                                 ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean, ByVal isSailing As Boolean, Optional ByVal NpcNumber As Integer = 0, _
                                 Optional ByVal OverHeadIcon As Integer = 0) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 17/09/14
 'Prepares the "CharacterCreate" message and returns it
 '17/09/14: D'Artagnan - bHostile and bMerchant parameters.
@@ -15532,7 +15532,7 @@ Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head 
                                 ByVal CharIndex As Integer, ByVal Weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal isSailing As Boolean, ByVal IsDead As Boolean, ByVal OverHeadIcon As Integer) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "CharacterChange" message and returns it
 '***************************************************
@@ -15570,7 +15570,7 @@ End Function
 
 Public Function PrepareMessageCharacterMove(ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal Warped As Boolean) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "CharacterMove" message and returns it
 '***************************************************
@@ -15619,7 +15619,7 @@ Public Function PrepareMessageUpdateTagAndStatus(ByVal UserIndex As Integer, ByV
 '***************************************************
 'Author: Alejandro Salvo (Salvito)
 'Last Modification: 04/07/07
-'Last Modified By: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Last Modified By: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Prepares the "UpdateTagAndStatus" message and returns it
 '15/01/2010: ZaMa - Now sends the nick color instead of the status.
 '***************************************************
@@ -15645,7 +15645,7 @@ End Function
 
 Public Function PrepareMessageErrorMsg(ByVal Message As String, Optional ByVal bCloseConnection As Boolean = False) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "ErrorMsg" message and returns it
 '***************************************************
@@ -15889,10 +15889,10 @@ On Error GoTo ErrHandler
         Obs = Reader.ReadString8
 
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
-            'Agregamos la observaciÛn
+            'Agregamos la observaci√≥n
             Call AddObs(UserIndex, RecordIndex, Obs)
             
-            'Actualizamos la informaciÛn
+            'Actualizamos la informaci√≥n
             Call WriteRecordDetails(UserIndex, RecordIndex)
         End If
     End With
@@ -15925,13 +15925,13 @@ On Error GoTo ErrHandler
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
         
-        'SÛlo dioses pueden remover los seguimientos, los otros reciben una advertencia:
+        'S√≥lo dioses pueden remover los seguimientos, los otros reciben una advertencia:
         If (.flags.Privilegios And PlayerType.Dios) Then
             Call RemoveRecord(RecordIndex)
             Call WriteShowMessageBox(UserIndex, "Se ha eliminado el seguimiento.")
             Call WriteRecordList(UserIndex)
         Else
-            Call WriteShowMessageBox(UserIndex, "SÛlo los dioses pueden eliminar seguimientos.")
+            Call WriteShowMessageBox(UserIndex, "S√≥lo los dioses pueden eliminar seguimientos.")
         End If
     End With
   
@@ -15996,7 +15996,7 @@ Dim TempDate As Date
         'Status del pj (online?)
         Call Writer.WriteBool(tIndex > 0)
         
-        'Escribo la IP seg˙n el estado del personaje
+        'Escribo la IP seg√∫n el estado del personaje
         If tIndex > 0 Then
             'La IP Actual
             tmpStr = UserList(tIndex).IP
@@ -16005,13 +16005,13 @@ Dim TempDate As Date
         End If
         Call Writer.WriteString8(tmpStr)
         
-        'Escribo tiempo online seg˙n el estado del personaje
+        'Escribo tiempo online seg√∫n el estado del personaje
         If tIndex > 0 Then
             'Tiempo logueado.
             TempDate = Now - UserList(tIndex).LogOnTime
             tmpStr = Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate)
         Else
-            'EnvÌo string nulo.
+            'Env√≠o string nulo.
             tmpStr = vbNullString
         End If
         Call Writer.WriteString8(tmpStr)
@@ -16260,13 +16260,13 @@ Dim LoopC As Long
         If .UltimoMensaje = 0 Then
             Call WriteConsoleMsg(UserIndex, "No tienes mensajes privados.", FontTypeNames.FONTTYPE_INFOBOLD)
         Else
-            'EnvÌa la lista de mensajes privados al usuario:
+            'Env√≠a la lista de mensajes privados al usuario:
             Call WriteConsoleMsg(UserIndex, "Mensajes privados: ", FontTypeNames.FONTTYPE_INFOBOLD)
             
             For LoopC = 1 To .UltimoMensaje
                 With .Mensajes(LoopC)
                     If .Contenido = vbNullString Then
-                        Call WriteConsoleMsg(UserIndex, "MENSAJE " & LoopC & "> VACÕO.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "MENSAJE " & LoopC & "> VAC√çO.", FontTypeNames.FONTTYPE_INFO)
                     Else
                         If .Nuevo Then
                             Call WriteConsoleMsg(UserIndex, "MENSAJE " & LoopC & "> (!)" & .Contenido, FontTypeNames.FONTTYPE_FIGHT)
@@ -16446,7 +16446,7 @@ On Error GoTo ErrHandler
                 'Analize chat...
                 Call Statistics.ParseChat(Message)
             
-                Call SendData(SendTarget.ToHigherAdminsButRMs, 0, PrepareMessageConsoleMsg(.Name & "(SÛlo Dioses)> " & Message, FontTypeNames.FONTTYPE_GMMSG))
+                Call SendData(SendTarget.ToHigherAdminsButRMs, 0, PrepareMessageConsoleMsg(.Name & "(S√≥lo Dioses)> " & Message, FontTypeNames.FONTTYPE_GMMSG))
             End If
         End If
     End With
@@ -16549,18 +16549,18 @@ On Error GoTo ErrHandler
             
             ' Tuornament active?
             If Not Tournament.Active Then
-                Call WriteConsoleMsg(UserIndex, "No hay ning˙n torneo activo.", FontTypeNames.FONTTYPE_SERVER)
+                Call WriteConsoleMsg(UserIndex, "No hay ning√∫n torneo activo.", FontTypeNames.FONTTYPE_SERVER)
             
             ' Any competitor remaining?
             ElseIf Tournament.CompetitorsList.Longitud = 0 Then
-                Call WriteConsoleMsg(UserIndex, "No hay ning˙n participante en la lista.", FontTypeNames.FONTTYPE_SERVER)
+                Call WriteConsoleMsg(UserIndex, "No hay ning√∫n participante en la lista.", FontTypeNames.FONTTYPE_SERVER)
                 
             ' User is in the list?
             ElseIf Tournament.CompetitorsList.Existe(CompetitorName) Then
                 Tournament.CompetitorsList.Quitar (CompetitorName)
                 Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(CompetitorName & " ha sido descalificado.", FontTypeNames.FONTTYPE_SERVER))
             Else
-                Call WriteConsoleMsg(UserIndex, "El usuario no est· participando en el torneo.", FontTypeNames.FONTTYPE_SERVER)
+                Call WriteConsoleMsg(UserIndex, "El usuario no est√° participando en el torneo.", FontTypeNames.FONTTYPE_SERVER)
             End If
         End If
     End With
@@ -16833,14 +16833,14 @@ On Error GoTo ErrHandler
             With Tournament
                 If Not .Active Then
                     Dim Mensaje As String
-                    Mensaje = UCase$(UserList(UserIndex).Name) & " EST¡ ORGANIZANDO UN TORNEO, CON " & .MaxCompetitors & " CUPOS, "
+                    Mensaje = UCase$(UserList(UserIndex).Name) & " EST√Å ORGANIZANDO UN TORNEO, CON " & .MaxCompetitors & " CUPOS, "
                     
                     If .MinLevel <> 0 Then
-                        Mensaje = Mensaje & "LEVEL MÕNIMO: " & .MinLevel & ", "
+                        Mensaje = Mensaje & "LEVEL M√çNIMO: " & .MinLevel & ", "
                     End If
                     
                     If .MaxLevel <> 0 Then
-                        Mensaje = Mensaje & "LEVEL M¡XIMO: " & .MaxLevel & ", "
+                        Mensaje = Mensaje & "LEVEL M√ÅXIMO: " & .MaxLevel & ", "
                     End If
                     'TODO_TORNEO: Toda la config
                     
@@ -17020,14 +17020,14 @@ On Error GoTo ErrHandler
         ' Check if the session is valid
         If Not modSession.IsTokenValid(SessionToken, UserIndex, SessionIndex) Then
             Call WriteCloseForm(UserIndex, "frmAccount")
-            Call DisconnectWithMessage(UserIndex, "Su sesiÛn es inv·lida. Por favor vuelva a ingresar.")
+            Call DisconnectWithMessage(UserIndex, "Su sesi√≥n es inv√°lida. Por favor vuelva a ingresar.")
         End If
         
         ' Check if the session expired
         If modSession.SessionExpired(SessionIndex) Then
             Call modSession.CleanSessionSlot(SessionIndex)
             Call WriteCloseForm(UserIndex, "frmAccount")
-            Call DisconnectWithMessage(UserIndex, "Su sesiÛn ha expirado. Por favor vuelva a ingresar.")
+            Call DisconnectWithMessage(UserIndex, "Su sesi√≥n ha expirado. Por favor vuelva a ingresar.")
         End If
         
         .nSessionId = SessionIndex
@@ -17098,7 +17098,7 @@ On Error GoTo ErrHandler
     ' Check if the session is valid
     If Not modSession.IsTokenValid(SessionToken, UserIndex, SessionIndex) Then
         Call WriteCloseForm(UserIndex, "frmAccount")
-        Call DisconnectWithMessage(UserIndex, "Su sesiÛn es inv·lida. Por favor vuelva a ingresar.")
+        Call DisconnectWithMessage(UserIndex, "Su sesi√≥n es inv√°lida. Por favor vuelva a ingresar.")
         Exit Sub
     End If
     
@@ -17106,14 +17106,14 @@ On Error GoTo ErrHandler
     If modSession.SessionExpired(SessionIndex) Then
         Call modSession.CleanSessionSlot(SessionIndex)
         Call WriteCloseForm(UserIndex, "frmAccount")
-        Call DisconnectWithMessage(UserIndex, "Su sesiÛn ha expirado. Por favor vuelva a ingresar.")
+        Call DisconnectWithMessage(UserIndex, "Su sesi√≥n ha expirado. Por favor vuelva a ingresar.")
         Exit Sub
     End If
     
     If aActiveSessions(SessionIndex).nAccountID = 0 Then
         Call modSession.CleanSessionSlot(SessionIndex)
         Call WriteCloseForm(UserIndex, "frmAccount")
-        Call DisconnectWithMessage(UserIndex, "Error al comprobar la integridad de la sesiÛn. Por favor vuelva a ingresar.")
+        Call DisconnectWithMessage(UserIndex, "Error al comprobar la integridad de la sesi√≥n. Por favor vuelva a ingresar.")
         Exit Sub
     End If
         
@@ -17138,7 +17138,7 @@ ErrHandler:
 
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
 
-    Call WriteErrorMsg(UserIndex, "Se produjo un error al crear el personaje. Intente denuevo m·s tarde", False)
+    Call WriteErrorMsg(UserIndex, "Se produjo un error al crear el personaje. Intente denuevo m√°s tarde", False)
     Call WriteCloseForm(UserIndex, "frmCrearPersonaje")
     Call FlushBuffer(UserIndex)
     Call CloseSocket(UserIndex)
@@ -17178,7 +17178,7 @@ On Error GoTo ErrHandler
         
         If MD5ClientesActivado Then
             If Not MD5ok(clientMD5) Then
-                Call WriteErrorMsg(UserIndex, "El cliente est· daÒado, por favor descarguelo nuevamente desde www.comunidadargentum.com")
+                Call WriteErrorMsg(UserIndex, "El cliente est√° da√±ado, por favor descarguelo nuevamente desde www.comunidadargentum.com")
                 isValidData = False
             End If
         End If
@@ -17260,7 +17260,7 @@ On Error GoTo ErrHandler
         If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
             ' Send data and show the account form
             #If USE_MQ Then
-                Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrÛnico fue enviado a su casilla de correo. Por favor, complete el proceso de verificaciÛn antes de ingresar al juego.", True)
+                Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electr√≥nico fue enviado a su casilla de correo. Por favor, complete el proceso de verificaci√≥n antes de ingresar al juego.", True)
                 Call WriteCloseForm(UserIndex, "frmAccountCreate")
             #Else
                 Call modAccount.connect(UserIndex, AccountName, Password, vbNullString, True, .ClientTempCode)
@@ -17309,7 +17309,7 @@ On Error GoTo ErrHandler
         ' Check if the session is valid
         If Not modSession.IsTokenValid(SessionToken, UserIndex, SessionIndex) Then
             Call WriteCloseForm(UserIndex, "frmAccount")
-            Call DisconnectWithMessage(UserIndex, "Su sesiÛn es inv·lida. Por favor vuelva a ingresar.")
+            Call DisconnectWithMessage(UserIndex, "Su sesi√≥n es inv√°lida. Por favor vuelva a ingresar.")
             Exit Sub
         End If
         
@@ -17317,7 +17317,7 @@ On Error GoTo ErrHandler
         If modSession.SessionExpired(SessionIndex) Then
             Call WriteCloseForm(UserIndex, "frmAccount")
             Call modSession.CleanSessionSlot(SessionIndex)
-            Call DisconnectWithMessage(UserIndex, "Su sesiÛn ha expirado. Por favor vuelva a ingresar.")
+            Call DisconnectWithMessage(UserIndex, "Su sesi√≥n ha expirado. Por favor vuelva a ingresar.")
             Exit Sub
         End If
         
@@ -17396,7 +17396,7 @@ On Error GoTo ErrHandler
         Call UpdateAccountPassword(UserList(UserIndex).AccountId, CStr(NewPass), False)
 
         Call WriteCloseForm(UserIndex, "frmAccountRecover")
-        Call DisconnectWithMessage(UserIndex, "°Has recuperado la cuenta! La nueva contraseÒa de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
+        Call DisconnectWithMessage(UserIndex, "¬°Has recuperado la cuenta! La nueva contrase√±a de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
 
        
         'Ya procesamos los datos, cierra el sub.
@@ -17446,7 +17446,7 @@ On Error GoTo ErrHandler
         ' Check if the session is valid
         If Not modSession.IsTokenValid(SessionToken, UserIndex, SessionIndex) Then
             Call WriteCloseForm(UserIndex, "frmAccount")
-            Call DisconnectWithMessage(UserIndex, "Su sesiÛn es inv·lida. Por favor vuelva a ingresar.")
+            Call DisconnectWithMessage(UserIndex, "Su sesi√≥n es inv√°lida. Por favor vuelva a ingresar.")
             Exit Sub
         End If
         
@@ -17455,7 +17455,7 @@ On Error GoTo ErrHandler
             Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
             Call WriteCloseForm(UserIndex, "frmAccount")
             Call modSession.CleanSessionSlot(SessionIndex)
-            Call DisconnectWithMessage(UserIndex, "Su sesiÛn ha expirado. Por favor vuelva a ingresar.")
+            Call DisconnectWithMessage(UserIndex, "Su sesi√≥n ha expirado. Por favor vuelva a ingresar.")
             Exit Sub
         End If
         
@@ -17465,13 +17465,13 @@ On Error GoTo ErrHandler
         
         ' Current password must match
         If AccountData.Password <> sCurrentPasswordInput Then
-            Call DisconnectWithMessage(UserIndex, "ContraseÒa incorrecta.")
+            Call DisconnectWithMessage(UserIndex, "Contrase√±a incorrecta.")
             Exit Sub
         End If
         
         ' Current password must be different than the new password
         If AccountData.Password = sNewPassword Then
-            Call DisconnectWithMessage(UserIndex, "La nueva contraseÒa debe ser diferente a la anterior.")
+            Call DisconnectWithMessage(UserIndex, "La nueva contrase√±a debe ser diferente a la anterior.")
             Exit Sub
         End If
         
@@ -17483,7 +17483,7 @@ On Error GoTo ErrHandler
         End If
 
         Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
-        Call DisconnectWithMessage(UserIndex, "La contraseÒa ha sido cambiada con Èxito.")
+        Call DisconnectWithMessage(UserIndex, "La contrase√±a ha sido cambiada con √©xito.")
         
         Call modSession.ExtendSessionLifetime(SessionIndex)
                 
@@ -17662,7 +17662,7 @@ On Error GoTo ErrHandler
             
             'Call WriteWarMsg(UserIndex, Chat, FontTypeNames.FONTTYPE_PARTY)
             'Call WriteWarMsg(UserList(UserIndex).Challenge.IndexOther, Chat, FontTypeNames.FONTTYPE_PARTY)
-            Call WriteConsoleMsg(UserIndex, "Ac· faltarÌa WriteWarMsg()", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Ac√° faltar√≠a WriteWarMsg()", FontTypeNames.FONTTYPE_INFO)
         
         End If
         
@@ -17750,7 +17750,7 @@ On Error GoTo ErrHandler
 
         'cotrolar valores asignados
         If Not MapaValido(Event_map) Or MapInfo(Event_map).Pk = False Then
-            Call WriteConsoleMsg(UserIndex, "El mapa asignado no es v·lido.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El mapa asignado no es v√°lido.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -17853,7 +17853,7 @@ End Sub
 
 Public Sub WriteBerserkerEnabled(ByVal UserIndex As Integer, ByVal Enabled As Boolean)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "BerserkerEnabled" message to the given user's outgoing data buffer
 '***************************************************
@@ -17982,7 +17982,7 @@ On Error GoTo ErrHandler
         UserList(UserIndex).flags.DueloIndex = 0
         UserList(UserIndex).flags.DueloTeam = 0
         Call CancelarDuelo(DIndex)
-        Call WriteConsoleMsg(UserIndex, "Has rechazado la invitaciÛn al Duelo.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Has rechazado la invitaci√≥n al Duelo.", FontTypeNames.FONTTYPE_INFO)
     End If
   
   Exit Sub
@@ -18179,14 +18179,14 @@ On Error GoTo ErrHandler
         
         'Dead people can't commerce
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        'øEl target es un NPC valido?
+        '¬øEl target es un NPC valido?
         If .flags.TargetNPC < 1 Then Exit Sub
         
-        'øEs el banquero?
+        '¬øEs el banquero?
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
             Exit Sub
         End If
@@ -18220,14 +18220,14 @@ On Error GoTo ErrHandler
         
         'Dead people can't commerce...
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        'øEl target es un NPC valido?
+        '¬øEl target es un NPC valido?
         If .flags.TargetNPC < 1 Then Exit Sub
         
-        'øEl NPC puede comerciar?
+        '¬øEl NPC puede comerciar?
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
             Exit Sub
         End If
@@ -18259,20 +18259,20 @@ On Error GoTo ErrHandler
         
         'Dead people can't open the bank.
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
              Exit Sub
         End If
         
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -18281,7 +18281,7 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= BovedaCuenta(.flags.AccountBank).Oro Then
              BovedaCuenta(.flags.AccountBank).Oro = BovedaCuenta(.flags.AccountBank).Oro - Amount
              .Stats.GLD = .Stats.GLD + Amount
-             Call WriteChatOverHead(UserIndex, "TenÈs " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+             Call WriteChatOverHead(UserIndex, "Ten√©s " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         Else
             Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         End If
@@ -18313,18 +18313,18 @@ On Error GoTo ErrHandler
         
         'Dead people can't leave a faction.. they can't talk...
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate target NPC
         If .flags.TargetNPC = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre Èl.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre √©l.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
-            Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -18335,12 +18335,12 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= .Stats.GLD Then
             BovedaCuenta(.flags.AccountBank).Oro = BovedaCuenta(.flags.AccountBank).Oro + Amount
             .Stats.GLD = .Stats.GLD - Amount
-            Call WriteChatOverHead(UserIndex, "TenÈs " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "Ten√©s " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             
             Call WriteUpdateGold(UserIndex)
             Call WriteUpdateAccBankGold(UserIndex)
         Else
-            Call WriteChatOverHead(UserIndex, "No tenÈs esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No ten√©s esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         End If
     End With
   
@@ -18386,7 +18386,7 @@ On Error GoTo ErrHandler
         If UserList(UserIndex).flags.TargetNPC > 0 Then
             If Npclist(UserList(UserIndex).flags.TargetNPC).NPCtype = eNPCType.Banquero Then
                 If Distancia(Npclist(UserList(UserIndex).flags.TargetNPC).Pos, UserList(UserIndex).Pos) > 3 Then
-                    Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 Call IniciarDepositoAcc(UserIndex, Pass)
@@ -18441,7 +18441,7 @@ Private Sub HandleAccBankChangePass(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 22/08/2016
-'Cambia la contraseÒa de la boveda de cuenta
+'Cambia la contrase√±a de la boveda de cuenta
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -18464,7 +18464,7 @@ Public Sub WriteAccBankRequestPass(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 22/08/2016
-'Solicita la contraseÒa para ingresar a la boveda
+'Solicita la contrase√±a para ingresar a la boveda
 '***************************************************
 
     Call Writer.WriteInt8(ServerPacketID.AccBankRequestPass)
@@ -18488,7 +18488,7 @@ On Error GoTo ErrHandler
         NoInmo = Reader.ReadBool()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
-            Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si est· permitido usar inmovilizar en el mapa.")
+            Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si est√° permitido usar inmovilizar en el mapa.")
             MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = NoInmo
             Call WriteVar(MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "InmovilizarSinEfecto", NoInmo)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " InmovilizarSinEfecto: " & MapInfo(.Pos.Map).InmovilizarSinEfecto, FontTypeNames.FONTTYPE_INFO)
@@ -18517,7 +18517,7 @@ On Error GoTo ErrHandler
         MismoBando = Reader.ReadBool()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
-            Call LogGM(.Name, .Name & " ha cambiado la informaciÛn sobre si est· permitido que ciudas ataquen armadas y criminales ataquen caos en el mapa.")
+            Call LogGM(.Name, .Name & " ha cambiado la informaci√≥n sobre si est√° permitido que ciudas ataquen armadas y criminales ataquen caos en el mapa.")
             MapInfo(UserList(UserIndex).Pos.Map).MismoBando = MismoBando
             Call WriteVar(MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "MismoBando", MismoBando)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " MismoBando: " & MapInfo(.Pos.Map).MismoBando, FontTypeNames.FONTTYPE_INFO)
@@ -18539,7 +18539,7 @@ End Sub
 
 Public Function PrepareStartEffect(ByVal effect As Byte, Optional ByVal Arg1 As String) As String
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "GuildChat" message and returns it
 '14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
@@ -18578,14 +18578,14 @@ On Error GoTo ErrHandler
         BossId = Reader.ReadInt8()
 
         If BossId = 0 Or BossId > UBound(BossData) Then
-            Call WriteConsoleMsg(UserIndex, "El boss que intentas invocar es inv·lido.", FontTypeNames.FONTTYPE_INFO)
-            Call LogGM(.Name, "Intento invocar al boss inv·lido n˙mero:" & BossId)
+            Call WriteConsoleMsg(UserIndex, "El boss que intentas invocar es inv√°lido.", FontTypeNames.FONTTYPE_INFO)
+            Call LogGM(.Name, "Intento invocar al boss inv√°lido n√∫mero:" & BossId)
             Exit Sub
         End If
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If BossData(BossId).Alive = False Then
-                Call LogGM(.Name, "InvocÛ al boss n˙mero:" & BossId)
+                Call LogGM(.Name, "Invoc√≥ al boss n√∫mero:" & BossId)
                 
                 BossData(BossId).Alive = True
                 BossNpcIndex = SpawnNpc(BossData(BossId).NpcIndex, BossData(BossId).SpawnPos, False, False)
@@ -18621,7 +18621,7 @@ Private Sub HandleCraftItem(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 06/04/2017
-'Recibe la peticiÛn para fabricar un item y su estaciÛn de trabajo correspondiente.
+'Recibe la petici√≥n para fabricar un item y su estaci√≥n de trabajo correspondiente.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -18781,7 +18781,7 @@ On Error GoTo ErrHandler
         
         UserList(UserIndex).SelectedPet = MascotaIndex
         
-        Call WriteConsoleMsg(UserIndex, "Has seleccionado a tu " & NpcData(UserList(UserIndex).TammedPets(MascotaIndex).NpcNumber).Name & " como mascota predeterminada. Ahora podr·s resucitarla e invocarla.", FONTTYPE_INFO, info)
+        Call WriteConsoleMsg(UserIndex, "Has seleccionado a tu " & NpcData(UserList(UserIndex).TammedPets(MascotaIndex).NpcNumber).Name & " como mascota predeterminada. Ahora podr√°s resucitarla e invocarla.", FONTTYPE_INFO, info)
     End With
   
   Exit Sub
@@ -18794,7 +18794,7 @@ Private Sub HandleRequestPetSelection(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 13/08/2017
-'Recibe la solicitud para abrir el formulario de selecciÛn de mascota.
+'Recibe la solicitud para abrir el formulario de selecci√≥n de mascota.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -18812,7 +18812,7 @@ Public Sub WriteSendPetSelection(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Anagrama
 'Last Modification: 13/08/2017
-'EnvÌa la mascota seleccionada actualmente para abrir el formulario.
+'Env√≠a la mascota seleccionada actualmente para abrir el formulario.
 '***************************************************
 On Error GoTo ErrHandler
     Dim I As Byte
@@ -18840,7 +18840,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del M√≥dulo Protocol")
 End Sub
 
 Public Sub WriteSendPetList(ByVal UserIndex As Integer)
@@ -18866,7 +18866,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del M√≥dulo Protocol")
 
 End Sub
 
@@ -18880,7 +18880,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendPetSelection del M√≥dulo Protocol")
 End Sub
 
 Public Sub HandleMasteryAssign(ByVal UserIndex As Integer)
@@ -18895,7 +18895,7 @@ Public Sub HandleMasteryAssign(ByVal UserIndex As Integer)
     
     ' Minimum level required
     If UserList(UserIndex).Stats.ELV < ConstantesBalance.MaxLvl Then
-        Call WriteConsoleMsg(UserIndex, "Necesitas ser nivel " & ConstantesBalance.MaxLvl & " para aprender una maestrÌa.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Necesitas ser nivel " & ConstantesBalance.MaxLvl & " para aprender una maestr√≠a.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -18930,7 +18930,7 @@ Public Sub HandleMasteryAssign(ByVal UserIndex As Integer)
 Exit Sub
 
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleMasteryAssign del MÔøΩdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleMasteryAssign del M√Ø¬ø¬Ωdulo Protocol")
 End Sub
 
 Public Sub WriteSendMasteries(ByVal UserIndex As Integer, ByVal TypeMasteries As eSendMasteryType)
@@ -18998,7 +18998,7 @@ On Error GoTo ErrHandler:
 
     Exit Sub
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendMasteries del MÔøΩdulo Protocol")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendMasteries del M√Ø¬ø¬Ωdulo Protocol")
 End Sub
 
 
@@ -19215,7 +19215,7 @@ On Error GoTo ErrHandler
                 End If
                         
                 Call WriteGuildInvitation(UserIndex, GuildIndex, UserIndexInvited)
-                Call WriteConsoleMsg(UserIndexInvited, "El usuario " & UserList(UserIndex).Name & " te invitÛ al clan " & GuildList(GuildIndex).Name & ". Presiona el boton Clanes para aceptar esta invitaciÛn.", FONTTYPE_INFO, info)
+                Call WriteConsoleMsg(UserIndexInvited, "El usuario " & UserList(UserIndex).Name & " te invit√≥ al clan " & GuildList(GuildIndex).Name & ". Presiona el boton Clanes para aceptar esta invitaci√≥n.", FONTTYPE_INFO, info)
                                     
             Case eMemberAction.LeaveGuild
                 
@@ -19584,7 +19584,7 @@ On Error GoTo ErrHandler
     End If
     
     If GuildList(UserList(UserIndex).Guild.GuildIndex).ContributionAvailable < GuildConfiguration.GuildUpgradesList(Upgrade).ContributionCost Then
-        Call WriteConsoleMsg(UserIndex, "No posees suficientes puntos de contribuciÛn para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        Call WriteConsoleMsg(UserIndex, "No posees suficientes puntos de contribuci√≥n para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
         Exit Sub
     End If
     
@@ -19620,7 +19620,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildCreated del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildCreated del M√≥dulo Protocol")
 End Sub
 
 Public Sub WriteGuildInfo(ByVal UserIndex As Integer)
@@ -19667,7 +19667,7 @@ On Error GoTo ErrHandler
            
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildInfo del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildInfo del M√≥dulo Protocol")
 End Sub
 
 
@@ -19694,7 +19694,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMembersList del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMembersList del M√≥dulo Protocol")
 End Sub
 
 
@@ -19737,7 +19737,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildRolesList del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildRolesList del M√≥dulo Protocol")
 End Sub
 
 
@@ -19791,7 +19791,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildUpgradesAcquired del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildUpgradesAcquired del M√≥dulo Protocol")
 End Sub
 
 Public Sub WriteGuildMemberStatusChange(ByVal UserIndex As Integer, ByVal IdUser As Long, ByVal TypeChanged As Byte, Optional ByVal ValueChangedByte As Byte, Optional ByVal ValueChangedLong As Long)
@@ -19808,7 +19808,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del M√≥dulo Protocol")
 End Sub
 
 Public Sub WriteGuildMemberKicked(ByVal UserIndex As Integer)
@@ -19819,7 +19819,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberKicked del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberKicked del M√≥dulo Protocol")
 End Sub
 
 Public Sub WriteGuildBankList(ByVal UserIndex As Integer)
@@ -19853,7 +19853,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildBankList del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildBankList del M√≥dulo Protocol")
 End Sub
 
 Public Sub WriteGuildBankChangeSlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
@@ -19898,13 +19898,13 @@ Public Sub HandleGuildQuest(ByVal UserIndex As Integer)
                     QuestId = Reader.ReadInt
                     
                     If GuildList(GuildIndex).IdRightHand = 0 Then
-                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misiÛn.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misi√≥n.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
                         Exit Sub
                     End If
                     
                     'Can the user start the quest?
                     If Not GuildCanStartQuest(QuestId, GuildIndex) Then
-                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misiÛn.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misi√≥n.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
                         Exit Sub
                     End If
                     
@@ -19945,7 +19945,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildInvitation del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildInvitation del M√≥dulo Protocol")
 End Sub
 
 
@@ -20009,7 +20009,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildUpgradesList del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildUpgradesList del M√≥dulo Protocol")
 End Sub
 
 Public Sub WriteGuildInfoChange(ByVal UserIndex As Integer, ByVal TypeChanged As Byte, Optional ByVal ValueChangedByte As Byte, Optional ByVal ValueChangedLong As Long)
@@ -20025,7 +20025,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildInfoChange del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildInfoChange del M√≥dulo Protocol")
 End Sub
 
 Public Sub HandleWorkerStore(ByVal UserIndex As Integer)
@@ -20053,7 +20053,7 @@ On Error GoTo ErrHandler
         
     Exit Sub
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del MÛdulo Protocol")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del M√≥dulo Protocol")
 End Sub
 
 Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
@@ -20293,7 +20293,7 @@ On Error GoTo ErrHandler:
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del MÛdulo Protocol")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildMemberStatusChange del M√≥dulo Protocol")
 End Sub
 
 
@@ -20309,7 +20309,7 @@ On Error GoTo ErrHandler:
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteStaticConsoleMessageWithoutParams del MÔøΩdulo Protocol")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteStaticConsoleMessageWithoutParams del M√Ø¬ø¬Ωdulo Protocol")
 End Sub
 
 Public Sub WriteGuildQuestsList(ByVal UserIndex As Integer)
@@ -20344,7 +20344,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestsList del MÛdulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestsList del M√≥dulo Protocol")
 End Sub
 
 Public Sub WriteGuildCurrentQuestInfo(ByVal UserIndex As Integer)
@@ -20445,7 +20445,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildCurrentQuestInfo del MÛdulo Protocol")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildCurrentQuestInfo del M√≥dulo Protocol")
 End Sub
 
 
@@ -20460,7 +20460,7 @@ On Error GoTo ErrHandler
     Call SendData(ToUser, UserIndex, vbNullString)
     Exit Sub
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestUpdateStatus del MÛdulo Protocol")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestUpdateStatus del M√≥dulo Protocol")
 End Sub
 
 Private Sub HandlePartyInviteMember(ByVal UserIndex As Integer)
@@ -20496,12 +20496,12 @@ On Error GoTo ErrHandler
         End If
         
         If (UserList(tUser).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes incorporar a tu grupo a personajes de mayor jerarquÌa.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes incorporar a tu grupo a personajes de mayor jerarqu√≠a.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         If UserList(UserIndex).flags.Muerto Then
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             Exit Sub
         End If
         
@@ -20512,7 +20512,7 @@ On Error GoTo ErrHandler
         
         If PI > 0 Then
             If Not Parties(PI).EsPartyLeader(UserIndex) Then
-                Call WriteConsoleMsg(UserIndex, "°No eres el lÌder de tu grupo!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                Call WriteConsoleMsg(UserIndex, "¬°No eres el l√≠der de tu grupo!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                 Exit Sub
             End If
             If Parties(PI).CantMiembros >= Constantes.MaxPartyMembers Then
@@ -20528,7 +20528,7 @@ On Error GoTo ErrHandler
            
         'send invitation
         Call WritePartyInvitation(tUser, UserIndex, UserList(UserIndex).Name)
-        Call WriteConsoleMsg(tUser, "El usuario " & UserList(UserIndex).Name & " te invitÛ a un grupo. Presiona el boton Grupos para aceptar esta invitaciÛn.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        Call WriteConsoleMsg(tUser, "El usuario " & UserList(UserIndex).Name & " te invit√≥ a un grupo. Presiona el boton Grupos para aceptar esta invitaci√≥n.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
         
     End With
 

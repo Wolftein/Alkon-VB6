@@ -1,5 +1,5 @@
 Type=Exe
-Reference=*\G{2A75196C-D9EB-4129-B803-931327F72D5C}#2.8#0#C:\Program Files (x86)\Common Files\System\ado\msado28.tlb#Microsoft ActiveX Data Objects 2.8 Library
+Reference=*\G{2A75196C-D9EB-4129-B803-931327F72D5C}#2.8#0#msado28.tlb#Microsoft ActiveX Data Objects 2.8 Library
 Reference=*\G{88D89F7C-BB59-4F13-9850-93CBD874039D}#1.5#0#Aurora.Network.dll#Aurora.Network - Aurora Engine - Network
 Reference=*\G{2B84961F-42CE-49B1-8EA5-9886D3F17EE8}#1.0#0#Aurora.Collision.dll#Aurora.Collision - Aurora Engine - Collision
 Object={831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0; MSCOMCTL.ocx

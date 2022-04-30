@@ -429,7 +429,7 @@ On Error GoTo ErrHandler
     
     'Dead people can't withdraw
     If UserList(UserIndex).flags.Muerto = 1 Then
-        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!!", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
         
@@ -445,7 +445,7 @@ On Error GoTo ErrHandler
         Call UserReciveObjFromGB(UserIndex, CInt(SlotIndex), Quantity, Box, GuildIndex)
         
         If ObjData(ObjIndex).Log = 1 Then
-            Call LogDesarrollo(UserList(UserIndex).Name & " retiró del Guildbank de " & GuildList(GuildIndex).Name & " la cantidad " & Quantity & " " & _
+            Call LogDesarrollo(UserList(UserIndex).Name & " retirÃ³ del Guildbank de " & GuildList(GuildIndex).Name & " la cantidad " & Quantity & " " & _
                 ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
         End If
     End If
@@ -468,7 +468,7 @@ With UserList(UserIndex)
     
     ObjectIndex = GuildList(GuildIndex).Bank(ObjIndex).IdObject
     
-    '¿Ya tiene un objeto de este tipo?
+    'Â¿Ya tiene un objeto de este tipo?
     Slot = 1
     Do Until .Invent.Object(Slot).ObjIndex = ObjectIndex And _
        .Invent.Object(Slot).Amount + Quantity <= MAX_INVENTORY_OBJS
@@ -486,7 +486,7 @@ With UserList(UserIndex)
             Slot = Slot + 1
 
             If Slot > .CurrentInventorySlots Then
-                Call WriteConsoleMsg(UserIndex, "No podés tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No podÃ©s tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         Loop
@@ -501,7 +501,7 @@ With UserList(UserIndex)
         
         Call UpdateUserInv(False, UserIndex, Slot)
     Else
-        Call WriteConsoleMsg(UserIndex, "No podés tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No podÃ©s tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
     End If
 End With
   
@@ -586,7 +586,7 @@ On Error GoTo ErrHandler
 
         'Dead people can't Deposit
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -619,7 +619,7 @@ On Error GoTo ErrHandler
             Call UserDepositObjInGB(UserIndex, CInt(SlotIndex), Quantity, GuildIndex)
             
             If ObjData(ObjIndex).Log = 1 Then
-                Call LogDesarrollo(.Name & " depositó en Guildbank de " & GuildList(GuildIndex).Name & " la cantidad " & Quantity & " " & _
+                Call LogDesarrollo(.Name & " depositÃ³ en Guildbank de " & GuildList(GuildIndex).Name & " la cantidad " & Quantity & " " & _
                     ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
             End If
         End If
@@ -641,7 +641,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         obji = .Invent.Object(SlotIndex).ObjIndex
         
-        '¿Ya tiene un objeto de este tipo?
+        'Â¿Ya tiene un objeto de este tipo?
         Slot = 1
         Do Until GuildList(GuildIndex).Bank(Slot).IdObject = obji And _
             GuildList(GuildIndex).Bank(Slot).Amount + Quantity <= MAX_INVENTORY_OBJS
