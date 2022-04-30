@@ -1,23 +1,9 @@
-* text eol=crlf
-
-*.msv -text
-*.dll -text
-*.ocx -text
-*.res -text
-*.frx -text
-*.ico -text
-*.png -text
-*.gif -text
-*.jpg -text
-*.gif -text
-*.bmp -text
-*.ind -text
-*.con -text
-*.bin -text
-*.mcl -text
-*.mid -text
-*.mp3 -text
-*.wav -text
-*.ttf -text
-*.fs  -text
-*.vs  -text
+# File encoding and type
+.manifest text
+.rc text
+*.bas text working-tree-encoding=windows-1252
+*.cls text working-tree-encoding=windows-1252
+*.vbp text working-tree-encoding=windows-1252
+*.frm text working-tree-encoding=windows-1252
+*.json text working-tree-encoding=windows-1252
+*.dat text working-tree-encoding=windows-1252

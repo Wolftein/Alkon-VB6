@@ -1,7 +1,7 @@
 Attribute VB_Name = "ProtocolCmdParse"
 'Argentum Online
 '
-'Copyright (C) 2006 Juan Martín Sotuyo Dodero (Maraxus)
+'Copyright (C) 2006 Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Copyright (C) 2006 Alejandro Santos (AlejoLp)
 
 '
@@ -47,7 +47,7 @@ Public Sub AuxWriteWhisper(ByVal UserName As String, ByVal Mensaje As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/12/2010
-'03/12/2010: Enanoh - Ahora se envía el nick en vez del index del usuario.
+'03/12/2010: Enanoh - Ahora se envÃ­a el nick en vez del index del usuario.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -134,7 +134,7 @@ On Error GoTo ErrHandler
         CantidadArgumentos = 0
     End If
     
-    ' Sacar cartel APESTA!! (y es ilógico, estás diciendo una pausa/espacio  :rolleyes: )
+    ' Sacar cartel APESTA!! (y es ilÃ³gico, estÃ¡s diciendo una pausa/espacio  :rolleyes: )
     If Comando = "" Then Comando = " "
     
     If Left$(Comando, 1) = "/" Then
@@ -160,7 +160,7 @@ On Error GoTo ErrHandler
             Case "/BOVEDACUENTA"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -182,7 +182,7 @@ On Error GoTo ErrHandler
             Case "/BALANCE"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -191,16 +191,16 @@ On Error GoTo ErrHandler
             Case "/QUIETO"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
                 Call WritePetStand
                 
-            Case "/ACOMPAÑAR"
+            Case "/ACOMPAÃ‘AR"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -209,7 +209,7 @@ On Error GoTo ErrHandler
             Case "/LIBERAR"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -218,7 +218,7 @@ On Error GoTo ErrHandler
             Case "/ENTRENAR"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -227,7 +227,7 @@ On Error GoTo ErrHandler
             Case "/DESCANSAR"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -238,7 +238,7 @@ On Error GoTo ErrHandler
                 
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -262,13 +262,13 @@ On Error GoTo ErrHandler
             Case "/COMERCIAR"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 
                 ElseIf Comerciando Then 'Comerciando
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("Ya estás comerciando", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Ya estÃ¡s comerciando", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -277,7 +277,7 @@ On Error GoTo ErrHandler
             Case "/BOVEDA"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -301,7 +301,7 @@ On Error GoTo ErrHandler
             Case "/CREARPARTY"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -310,7 +310,7 @@ On Error GoTo ErrHandler
             Case "/COMPARTIRNPC"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -320,7 +320,7 @@ On Error GoTo ErrHandler
             Case "/NOCOMPARTIRNPC"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -386,13 +386,13 @@ On Error GoTo ErrHandler
                     Call WriteBugReport(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Escriba una descripción del bug.")
+                    Call ShowConsoleMsg("Escriba una descripciÃ³n del bug.")
                 End If
             
             Case "/DESC"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -404,13 +404,13 @@ On Error GoTo ErrHandler
                     Call WritePunishments(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /penas NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /penas NICKNAME.")
                 End If
             
             Case "/APOSTAR"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -424,13 +424,13 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /apostar CANTIDAD.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /apostar CANTIDAD.")
                 End If
                 
             Case "/RETIRARFACCION"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -440,7 +440,7 @@ On Error GoTo ErrHandler
             Case "/RETIRAR"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -458,7 +458,7 @@ On Error GoTo ErrHandler
             Case "/DEPOSITAR"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -488,7 +488,7 @@ On Error GoTo ErrHandler
                     Call WritePartyKick(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /echarparty NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /echarparty NICKNAME.")
                 End If
                 
             Case "/PARTYLIDER"
@@ -496,7 +496,7 @@ On Error GoTo ErrHandler
                     Call WritePartySetLeader(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /partylider NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /partylider NICKNAME.")
                 End If
                 
             Case "/INVITAR"
@@ -504,13 +504,13 @@ On Error GoTo ErrHandler
                     Call WritePartyInviteMember(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /invitar NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /invitar NICKNAME.")
                 End If
                     
             Case "/DESAFIO"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                        Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                     End With
                     Exit Sub
                 End If
@@ -523,7 +523,7 @@ On Error GoTo ErrHandler
                 If notNullArguments Then
                     Call WriteTournamentDisqualify(ArgumentosRaw)
                 Else
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /DESCALIFICAR <NICK> .")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /DESCALIFICAR <NICK> .")
                 End If
  
 '            Case "/PELEA"
@@ -532,10 +532,10 @@ On Error GoTo ErrHandler
 '                    If UBound(tmpArr) = 1 Then
 '                        Call WriteTournamentFight(tmpArr(0), tmpArr(1))
 '                    Else
-'                        Call ShowConsoleMsg("Faltan parámetros. Utilice /PELEA <Participante1> @ <Participante2>.")
+'                        Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /PELEA <Participante1> @ <Participante2>.")
 '                    End If
 '                Else
-'                    Call ShowConsoleMsg("Faltan parámetros. Utilice /PELEA <Participante1> @ <Participante2>.")
+'                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /PELEA <Participante1> @ <Participante2>.")
 '                End If
  
             Case "/CERRARTORNEO"
@@ -552,7 +552,7 @@ On Error GoTo ErrHandler
 '                            Call ShowConsoleMsg("Cupos y nivel incorrecto. Utilice /HTORNEO CUPOS@NIVEL.")
 '                        End If
 '                    Else
-'                        Call ShowConsoleMsg("Faltan parámetros. Utilice /HTORNEO CUPOS@NIVEL.")
+'                        Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /HTORNEO CUPOS@NIVEL.")
 '                    End If
 '                End If
             '/TODO_TORNEO
@@ -566,7 +566,7 @@ On Error GoTo ErrHandler
                     Call WriteSpawnBoss(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Escriba el número del boss a invocar.")
+                    Call ShowConsoleMsg("Escriba el nÃºmero del boss a invocar.")
                 End If
                 
             Case "/GMSG"
@@ -591,7 +591,7 @@ On Error GoTo ErrHandler
                     Call WriteGoNearby(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ircerca NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ircerca NICKNAME.")
                 End If
                 
             Case "/REM"
@@ -610,7 +610,7 @@ On Error GoTo ErrHandler
                     Call WriteWhere(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /donde NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /donde NICKNAME.")
                 End If
                 
             Case "/NENE"
@@ -658,7 +658,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /telep NICKNAME MAPA X Y.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /telep NICKNAME MAPA X Y.")
                 End If
                 
             Case "/SILENCIAR"
@@ -666,7 +666,7 @@ On Error GoTo ErrHandler
                     Call WriteSilence(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /silenciar NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /silenciar NICKNAME.")
                 End If
                 
             Case "/SHOW"
@@ -691,7 +691,7 @@ On Error GoTo ErrHandler
                     Call WriteGoToChar(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ira NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ira NICKNAME.")
                 End If
         
             Case "/INVISIBLE"
@@ -722,7 +722,7 @@ On Error GoTo ErrHandler
                     'End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /carcel NICKNAME@MOTIVO@TIEMPO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /carcel NICKNAME@MOTIVO@TIEMPO.")
                 End If
                 
             Case "/RMATA"
@@ -735,7 +735,7 @@ On Error GoTo ErrHandler
                     
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /advertencia NICKNAME@MOTIVO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /advertencia NICKNAME@MOTIVO.")
                 End If
                 
             Case "/MOD"
@@ -816,7 +816,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros.")
                 End If
             
             Case "/INFO"
@@ -824,7 +824,7 @@ On Error GoTo ErrHandler
                     Call WriteRequestCharInfo(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /info NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /info NICKNAME.")
                 End If
                 
             Case "/STAT"
@@ -832,7 +832,7 @@ On Error GoTo ErrHandler
                     Call WriteRequestCharStats(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /stat NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /stat NICKNAME.")
                 End If
                 
             Case "/BAL"
@@ -840,7 +840,7 @@ On Error GoTo ErrHandler
                     Call WriteRequestCharGold(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /bal NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /bal NICKNAME.")
                 End If
                 
             Case "/INV"
@@ -848,7 +848,7 @@ On Error GoTo ErrHandler
                     Call WriteRequestCharInventory(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /inv NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /inv NICKNAME.")
                 End If
                 
             Case "/BOV"
@@ -856,7 +856,7 @@ On Error GoTo ErrHandler
                     Call WriteRequestCharBank(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /bov NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /bov NICKNAME.")
                 End If
                 
             Case "/SKILLS"
@@ -864,7 +864,7 @@ On Error GoTo ErrHandler
                     Call WriteRequestCharSkills(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /skills NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /skills NICKNAME.")
                 End If
                 
             Case "/REVIVIR"
@@ -872,7 +872,7 @@ On Error GoTo ErrHandler
                     Call WriteReviveChar(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /revivir NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /revivir NICKNAME.")
                 End If
     
             Case "/ONLINEGM"
@@ -894,7 +894,7 @@ On Error GoTo ErrHandler
                     Call WriteForgive(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /perdon NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /perdon NICKNAME.")
                 End If
                 
             Case "/ECHAR"
@@ -902,7 +902,7 @@ On Error GoTo ErrHandler
                     Call WriteKick(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /echar NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /echar NICKNAME.")
                 End If
                 
             Case "/EJECUTAR"
@@ -910,7 +910,7 @@ On Error GoTo ErrHandler
                     Call WriteExecute(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ejecutar NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ejecutar NICKNAME.")
                 End If
                 
             Case "/BAN"
@@ -918,7 +918,7 @@ On Error GoTo ErrHandler
                     Call WriteGetPunishmentTypeList(ArgumentosRaw, ePunishmentSubType.Ban)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ban NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ban NICKNAME.")
                 End If
                 
             Case "/UNBAN"
@@ -926,7 +926,7 @@ On Error GoTo ErrHandler
                     Call WriteUnbanChar(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /unban NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /unban NICKNAME.")
                 End If
                 
             Case "/SEGUIR"
@@ -937,7 +937,7 @@ On Error GoTo ErrHandler
                     Call WriteSummonChar(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /sum NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /sum NICKNAME.")
                 End If
                 
             Case "/CC"
@@ -970,7 +970,7 @@ On Error GoTo ErrHandler
                     Call WriteNickToIP(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /nick2ip NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /nick2ip NICKNAME.")
                 End If
                 
             Case "/IP2NICK"
@@ -983,7 +983,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ip2nick IP.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ip2nick IP.")
                 End If
                 
             Case "/ONCLAN"
@@ -1015,7 +1015,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ct MAPA X Y RADIO(Opcional).")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ct MAPA X Y RADIO(Opcional).")
                 End If
                 
             Case "/DT"
@@ -1060,22 +1060,22 @@ On Error GoTo ErrHandler
                             Call WriteForceWAVEToMap(ArgumentosAll(0), 0, 0, 0)
                         Else
                             'No es numerico
-                            Call ShowConsoleMsg("Utilice /forcewavmap WAV MAP X Y, siendo los últimos 3 opcionales.")
+                            Call ShowConsoleMsg("Utilice /forcewavmap WAV MAP X Y, siendo los Ãºltimos 3 opcionales.")
                         End If
                     ElseIf CantidadArgumentos = 4 Then
                         If ValidNumber(ArgumentosAll(0), eNumber_Types.ent_Byte) And ValidNumber(ArgumentosAll(1), eNumber_Types.ent_Integer) And ValidNumber(ArgumentosAll(2), eNumber_Types.ent_Byte) And ValidNumber(ArgumentosAll(3), eNumber_Types.ent_Byte) Then
                             Call WriteForceWAVEToMap(ArgumentosAll(0), ArgumentosAll(1), ArgumentosAll(2), ArgumentosAll(3))
                         Else
                             'No es numerico
-                            Call ShowConsoleMsg("Utilice /forcewavmap WAV MAP X Y, siendo los últimos 3 opcionales.")
+                            Call ShowConsoleMsg("Utilice /forcewavmap WAV MAP X Y, siendo los Ãºltimos 3 opcionales.")
                         End If
                     Else
                         'Avisar que falta el parametro
-                        Call ShowConsoleMsg("Utilice /forcewavmap WAV MAP X Y, siendo los últimos 3 opcionales.")
+                        Call ShowConsoleMsg("Utilice /forcewavmap WAV MAP X Y, siendo los Ãºltimos 3 opcionales.")
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Utilice /forcewavmap WAV MAP X Y, siendo los últimos 3 opcionales.")
+                    Call ShowConsoleMsg("Utilice /forcewavmap WAV MAP X Y, siendo los Ãºltimos 3 opcionales.")
                 End If
                 
             Case "/REALMSG"
@@ -1126,7 +1126,7 @@ On Error GoTo ErrHandler
                     Call WriteAcceptRoyalCouncilMember(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /aceptconse NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /aceptconse NICKNAME.")
                 End If
                 
             Case "/ACEPTCONSECAOS"
@@ -1134,7 +1134,7 @@ On Error GoTo ErrHandler
                     Call WriteAcceptChaosCouncilMember(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /aceptconsecaos NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /aceptconsecaos NICKNAME.")
                 End If
                 
             Case "/PISO"
@@ -1145,7 +1145,7 @@ On Error GoTo ErrHandler
                     Call WriteMakeDumb(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /estupido NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /estupido NICKNAME.")
                 End If
                 
             Case "/NOESTUPIDO"
@@ -1153,7 +1153,7 @@ On Error GoTo ErrHandler
                     Call WriteMakeDumbNoMore(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /noestupido NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /noestupido NICKNAME.")
                 End If
                 
             Case "/DUMPSECURITY"
@@ -1164,7 +1164,7 @@ On Error GoTo ErrHandler
                     Call WriteCouncilKick(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /kickconse NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /kickconse NICKNAME.")
                 End If
                 
             Case "/TRIGGER"
@@ -1191,7 +1191,7 @@ On Error GoTo ErrHandler
                     Call WriteGuildMemberList(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /miembrosclan GUILDNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /miembrosclan GUILDNAME.")
                 End If
                 
             Case "/BANCLAN"
@@ -1199,7 +1199,7 @@ On Error GoTo ErrHandler
                     Call WriteGuildBan(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /banclan GUILDNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /banclan GUILDNAME.")
                 End If
                 
             Case "/BANIP"
@@ -1212,7 +1212,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /banip IP motivo o /banip nick motivo.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /banip IP motivo o /banip nick motivo.")
                 End If
                 
             Case "/UNBANIP"
@@ -1225,7 +1225,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /unbanip IP.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /unbanip IP.")
                 End If
                 
             Case "/CI"
@@ -1238,7 +1238,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ci OBJETO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ci OBJETO.")
                 End If
                 
             Case "/DEST"
@@ -1252,11 +1252,11 @@ On Error GoTo ErrHandler
                         Call WriteChaosLegionKick(tmpArr(0), tmpArr(1))
                     Else
                         'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Faltan parámetros. Utilice /nocaos NICKNAME@MOTIVO.")
+                        Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /nocaos NICKNAME@MOTIVO.")
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /nocaos NICKNAME@MOTIVO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /nocaos NICKNAME@MOTIVO.")
                 End If
     
             Case "/NOREAL"
@@ -1267,11 +1267,11 @@ On Error GoTo ErrHandler
                         Call WriteRoyalArmyKick(tmpArr(0), tmpArr(1))
                     Else
                         'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Faltan parámetros. Utilice /noreal NICKNAME@MOTIVO.")
+                        Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /noreal NICKNAME@MOTIVO.")
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /noreal NICKNAME@MOTIVO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /noreal NICKNAME@MOTIVO.")
                 End If
     
             Case "/FORCEMIDI"
@@ -1284,7 +1284,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /forcemidi MIDI.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /forcemidi MIDI.")
                 End If
     
             Case "/FORCEWAV"
@@ -1297,7 +1297,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /forcewav WAV.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /forcewav WAV.")
                 End If
                 
             Case "/BORRARPENA"
@@ -1311,7 +1311,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /borrarpena NICK@PENA@NuevaPena.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /borrarpena NICK@PENA@NuevaPena.")
                 End If
                 
             Case "/BLOQ"
@@ -1328,7 +1328,7 @@ On Error GoTo ErrHandler
                     Call WriteLastIP(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /lastip NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /lastip NICKNAME.")
                 End If
     
             Case "/MOTDCAMBIA"
@@ -1352,7 +1352,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /acc NPC.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /acc NPC.")
                 End If
                 
             Case "/RACC"
@@ -1365,7 +1365,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /racc NPC.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /racc NPC.")
                 End If
         
             Case "/AI" ' 1 - 4
@@ -1378,7 +1378,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ai ARMADURA OBJETO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ai ARMADURA OBJETO.")
                 End If
                 
             Case "/AC" ' 1 - 4
@@ -1391,7 +1391,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ac ARMADURA OBJETO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ac ARMADURA OBJETO.")
                 End If
                 
             Case "/NAVE"
@@ -1408,7 +1408,7 @@ On Error GoTo ErrHandler
                     Call WriteTurnCriminal(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /conden NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /conden NICKNAME.")
                 End If
                 
             Case "/RAJAR"
@@ -1416,7 +1416,7 @@ On Error GoTo ErrHandler
                     Call WriteResetFactions(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /rajar NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /rajar NICKNAME.")
                 End If
                 
             Case "/RAJARCLAN"
@@ -1424,7 +1424,7 @@ On Error GoTo ErrHandler
                     Call WriteRemoveCharFromGuild(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /rajarclan NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /rajarclan NICKNAME.")
                 End If
                 
             Case "/MODCLANCONTRI"
@@ -1451,7 +1451,7 @@ On Error GoTo ErrHandler
                     Call WriteRequestCharMail(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /lastemail NICKNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /lastemail NICKNAME.")
                 End If
                 
             Case "/APASS"
@@ -1465,7 +1465,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /apass PJSINPASS@PJCONPASS.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /apass PJSINPASS@PJCONPASS.")
                 End If
                 
             Case "/AEMAIL"
@@ -1479,7 +1479,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /aemail NICKNAME-NUEVOMAIL.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /aemail NICKNAME-NUEVOMAIL.")
                 End If
                 
             Case "/ANAME"
@@ -1493,7 +1493,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /aname ORIGEN@DESTINO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /aname ORIGEN@DESTINO.")
                 End If
                 
             Case "/SLOT"
@@ -1512,7 +1512,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /slot NICK@SLOT.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /slot NICK@SLOT.")
                 End If
                                 
             Case "/CREARPRETORIANOS"
@@ -1532,7 +1532,7 @@ On Error GoTo ErrHandler
                     
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /CrearPretorianos MAPA X Y.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /CrearPretorianos MAPA X Y.")
                 End If
                 
             Case "/ELIMINARPRETORIANOS"
@@ -1549,7 +1549,7 @@ On Error GoTo ErrHandler
                     
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /EliminarPretorianos MAPA.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /EliminarPretorianos MAPA.")
                 End If
             
             Case "/DOBACKUP"
@@ -1560,7 +1560,7 @@ On Error GoTo ErrHandler
                     Call WriteShowGuildMessages(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /showcmsg GUILDNAME.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /showcmsg GUILDNAME.")
                 End If
                 
             Case "/GUARDAMAPA"
@@ -1659,7 +1659,7 @@ On Error GoTo ErrHandler
                     Call WriteChatColor(0, 255, 0)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /chatcolor R G B.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /chatcolor R G B.")
                 End If
             
             Case "/IGNORADO"
@@ -1673,7 +1673,7 @@ On Error GoTo ErrHandler
                     ArgumentosAll(2) = Replace(ArgumentosAll(2), "+", " ")
                     Call WriteSetIniVar(ArgumentosAll(0), ArgumentosAll(1), ArgumentosAll(2))
                 Else
-                    Call ShowConsoleMsg("Parámetros incorrectos. Utilice /SETINIVAR LLAVE CLAVE VALOR")
+                    Call ShowConsoleMsg("ParÃ¡metros incorrectos. Utilice /SETINIVAR LLAVE CLAVE VALOR")
                 End If
             
             Case "/HOGAR"
@@ -1685,7 +1685,7 @@ On Error GoTo ErrHandler
                     Call WriteSetDialog(ArgumentosRaw)
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /SETDIALOG DIALOGO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /SETDIALOG DIALOGO.")
                 End If
             
             Case "/IMPERSONAR"
@@ -1707,33 +1707,33 @@ On Error GoTo ErrHandler
                 If CantidadArgumentos >= 2 Then
                     Call WritePMSend(Argumentos2(0), Argumentos2(1))
                 Else
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ENVIARMP USUARIO MENSAJE.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ENVIARMP USUARIO MENSAJE.")
                 End If
             
             Case "/LISTAMPS"
-                If CantidadArgumentos = 0 Then 'Usuarios comunes, sin parámetros
+                If CantidadArgumentos = 0 Then 'Usuarios comunes, sin parÃ¡metros
                     Call WritePMList
-                ElseIf CantidadArgumentos = 1 Then 'GMs, con parámetros.
+                ElseIf CantidadArgumentos = 1 Then 'GMs, con parÃ¡metros.
                     Call WritePMListUser(ArgumentosAll(0), 0)
-                ElseIf CantidadArgumentos = 2 Then 'GMs, con parámetros.
+                ElseIf CantidadArgumentos = 2 Then 'GMs, con parÃ¡metros.
                     If ValidNumber(ArgumentosAll(1), eNumber_Types.ent_Byte) Then
                         Call WritePMListUser(ArgumentosAll(0), ArgumentosAll(1))
                     End If
                 Else
-                    Call ShowConsoleMsg("Parámetros incorrectos. Utilice /LISTAMPS.")
+                    Call ShowConsoleMsg("ParÃ¡metros incorrectos. Utilice /LISTAMPS.")
                 End If
             
             Case "/BORRARMPS"
-                If CantidadArgumentos = 0 Then 'Usuarios comunes, sin parámetros
+                If CantidadArgumentos = 0 Then 'Usuarios comunes, sin parÃ¡metros
                     Call WritePMDeleteList
-                ElseIf CantidadArgumentos = 1 Then 'GMs, con parámetros.
+                ElseIf CantidadArgumentos = 1 Then 'GMs, con parÃ¡metros.
                     Call WritePMDeleteUser(ArgumentosAll(0), 0)
-                ElseIf CantidadArgumentos = 2 Then 'GMs, con parámetros.
+                ElseIf CantidadArgumentos = 2 Then 'GMs, con parÃ¡metros.
                     If ValidNumber(ArgumentosAll(1), eNumber_Types.ent_Byte) Then
                         Call WritePMDeleteUser(ArgumentosAll(0), ArgumentosAll(1))
                     End If
                 Else
-                    Call ShowConsoleMsg("Parámetros incorrectos. Utilice /BORRARMPS.")
+                    Call ShowConsoleMsg("ParÃ¡metros incorrectos. Utilice /BORRARMPS.")
                 End If
             
             Case "/ACLAN"
@@ -1747,7 +1747,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ACLAN ORIGEN@DESTINO.")
+                    Call ShowConsoleMsg("Faltan parÃ¡metros. Utilice /ACLAN ORIGEN@DESTINO.")
                 End If
                     
             Case "/ALIGNCLAN"
@@ -1756,14 +1756,14 @@ On Error GoTo ErrHandler
                     If UBound(tmpArr) = 1 Then
                     
                         If Not IsNumeric(tmpArr(1)) Then
-                            Call ShowConsoleMsg("Formato incorrecto. Utilice /ALIGNCLAN NOMBRE CLAN@ALINEACION. Donde ALINEACION es un número entre 1 y 6.")
+                            Call ShowConsoleMsg("Formato incorrecto. Utilice /ALIGNCLAN NOMBRE CLAN@ALINEACION. Donde ALINEACION es un nÃºmero entre 1 y 6.")
                         Else
                             Call WriteAdminChangeGuildAlign(tmpArr(0), tmpArr(1))
                         End If
                         
                     Else
                         'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Formato incorrecto. Utilice /ALIGNCLAN NOMBRE CLAN@ALINEACION. Donde ALINEACION es un número entre 1 y 6.")
+                        Call ShowConsoleMsg("Formato incorrecto. Utilice /ALIGNCLAN NOMBRE CLAN@ALINEACION. Donde ALINEACION es un nÃºmero entre 1 y 6.")
                     End If
                     
                 End If
@@ -1777,7 +1777,7 @@ On Error GoTo ErrHandler
     ElseIf Left$(Comando, 1) = "\" Then
         If UserEstado = 1 Then 'Muerto
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
             End With
             Exit Sub
         End If
@@ -1787,7 +1787,7 @@ On Error GoTo ErrHandler
     ElseIf Left$(Comando, 1) = "-" Then
         If UserEstado = 1 Then 'Muerto
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
             End With
             Exit Sub
         End If

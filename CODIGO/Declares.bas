@@ -1,7 +1,7 @@
 Attribute VB_Name = "Mod_Declaraciones"
 'Argentum Online 0.11.6
 '
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 'Copyright (C) 2002 Otto Perez
 'Copyright (C) 2002 Aaron Perkins
 '
@@ -25,15 +25,15 @@ Attribute VB_Name = "Mod_Declaraciones"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 
 Option Explicit
 
-'Objetos públicos
+'Objetos pÃºblicos
 Public DialogosClanes As clsGuildDlg
 Public Dialogos As clsDialogs
 Public Audio As clsAudio
@@ -197,7 +197,7 @@ End Type
 
 Public ColoresPJ(0 To 50) As tColor
 
-'CHOTS | Colores de diálogos customizables
+'CHOTS | Colores de diÃ¡logos customizables
 Public Const MAXCOLORESDIALOGOS As Byte = 6
 
 Public ColoresDialogos(1 To MAXCOLORESDIALOGOS) As tColor
@@ -206,11 +206,11 @@ Public ColoresDialogos(1 To MAXCOLORESDIALOGOS) As tColor
 '2=Clan
 '3=Party
 '4=Gritar
-'5=Palabras Mágicas
+'5=Palabras MÃ¡gicas
 '6=Susurrar
 'CHOTS
 
-'Usado para definir cuál es el nombre de la UI por defecto que el cliente va a usar.
+'Usado para definir cuÃ¡l es el nombre de la UI por defecto que el cliente va a usar.
 Public Const SELECTED_UI As String = "Default\"
 
 Public Type tServerInfo
@@ -298,14 +298,14 @@ Public Const GOLD_OFFER_SLOT As Integer = INV_OFFER_SLOTS + 1
 
 Public Enum eClass
     Mage = 1    'Mago
-    Cleric      'Clérigo
+    Cleric      'ClÃ©rigo
     Warrior     'Guerrero
     Assasin     'Asesino
-    Thief       'Ladrón
+    Thief       'LadrÃ³n
     Bard        'Bardo
     Druid       'Druida
     Bandit      'Bandido
-    Paladin     'Paladín
+    Paladin     'PaladÃ­n
     Worker      'Trabajador
     Hunter      'Cazador
 End Enum
@@ -332,7 +332,7 @@ Public Enum eSkill
     Tacticas = 3
     Armas = 4
     Meditar = 5
-    Apuñalar = 6
+    ApuÃ±alar = 6
     Ocultarse = 7
     Supervivencia = 8
     Talar = 9
@@ -383,7 +383,7 @@ Public Enum eObjType
     otForos = 10
     otPociones = 11
     otBebidas = 13
-    otLeña = 14
+    otLeÃ±a = 14
     otFogata = 15
     otEscudo = 16
     otCasco = 17
@@ -586,35 +586,35 @@ End Enum
 ' MENSAJE_*  --> Mensajes de texto que se muestran en el cuadro de texto
 '
 
-Public Const MENSAJE_CRIATURA_FALLA_GOLPE As String = "¡¡¡La criatura falló el golpe!!!"
-Public Const MENSAJE_CRIATURA_MATADO As String = "¡¡¡La criatura te ha matado!!!"
-Public Const MENSAJE_RECHAZO_ATAQUE_ESCUDO As String = "¡¡¡Has rechazado el ataque con el escudo!!!"
-Public Const MENSAJE_USUARIO_RECHAZO_ATAQUE_ESCUDO  As String = "¡¡¡El usuario rechazó el ataque con su escudo!!!"
-Public Const MENSAJE_FALLADO_GOLPE As String = "¡¡¡Has fallado el golpe!!!"
+Public Const MENSAJE_CRIATURA_FALLA_GOLPE As String = "Â¡Â¡Â¡La criatura fallÃ³ el golpe!!!"
+Public Const MENSAJE_CRIATURA_MATADO As String = "Â¡Â¡Â¡La criatura te ha matado!!!"
+Public Const MENSAJE_RECHAZO_ATAQUE_ESCUDO As String = "Â¡Â¡Â¡Has rechazado el ataque con el escudo!!!"
+Public Const MENSAJE_USUARIO_RECHAZO_ATAQUE_ESCUDO  As String = "Â¡Â¡Â¡El usuario rechazÃ³ el ataque con su escudo!!!"
+Public Const MENSAJE_FALLADO_GOLPE As String = "Â¡Â¡Â¡Has fallado el golpe!!!"
 Public Const MENSAJE_SEGURO_ACTIVADO As String = ">>SEGURO ACTIVADO<<"
 Public Const MENSAJE_SEGURO_DESACTIVADO As String = ">>SEGURO DESACTIVADO<<"
 Public Const MENSAJE_SEGURO_ADVIERTE As String = "Recuerda que si matas una criatura o ayudas a otros ciudadanos, puedes volverte uno de ellos."
-Public Const MENSAJE_PIERDE_NOBLEZA As String = "¡¡Has perdido puntaje de nobleza y ganado puntaje de criminalidad!! Si sigues ayudando a criminales te convertirás en uno de ellos y serás perseguido por las tropas de las ciudades."
-Public Const MENSAJE_USAR_MEDITANDO As String = "¡Estás meditando! Debes dejar de meditar para usar objetos."
+Public Const MENSAJE_PIERDE_NOBLEZA As String = "Â¡Â¡Has perdido puntaje de nobleza y ganado puntaje de criminalidad!! Si sigues ayudando a criminales te convertirÃ¡s en uno de ellos y serÃ¡s perseguido por las tropas de las ciudades."
+Public Const MENSAJE_USAR_MEDITANDO As String = "Â¡EstÃ¡s meditando! Debes dejar de meditar para usar objetos."
 
 Public Const MENSAJE_SEGURO_RESU_ON As String = "SEGURO DE RESURRECCION ACTIVADO"
 Public Const MENSAJE_SEGURO_RESU_OFF As String = "SEGURO DE RESURRECCION DESACTIVADO"
 
-Public Const MENSAJE_GOLPE_CABEZA As String = "¡¡La criatura te ha pegado en la cabeza por "
-Public Const MENSAJE_GOLPE_BRAZO_IZQ As String = "¡¡La criatura te ha pegado el brazo izquierdo por "
-Public Const MENSAJE_GOLPE_BRAZO_DER As String = "¡¡La criatura te ha pegado el brazo derecho por "
-Public Const MENSAJE_GOLPE_PIERNA_IZQ As String = "¡¡La criatura te ha pegado la pierna izquierda por "
-Public Const MENSAJE_GOLPE_PIERNA_DER As String = "¡¡La criatura te ha pegado la pierna derecha por "
-Public Const MENSAJE_GOLPE_TORSO  As String = "¡¡La criatura te ha pegado en el torso por "
+Public Const MENSAJE_GOLPE_CABEZA As String = "Â¡Â¡La criatura te ha pegado en la cabeza por "
+Public Const MENSAJE_GOLPE_BRAZO_IZQ As String = "Â¡Â¡La criatura te ha pegado el brazo izquierdo por "
+Public Const MENSAJE_GOLPE_BRAZO_DER As String = "Â¡Â¡La criatura te ha pegado el brazo derecho por "
+Public Const MENSAJE_GOLPE_PIERNA_IZQ As String = "Â¡Â¡La criatura te ha pegado la pierna izquierda por "
+Public Const MENSAJE_GOLPE_PIERNA_DER As String = "Â¡Â¡La criatura te ha pegado la pierna derecha por "
+Public Const MENSAJE_GOLPE_TORSO  As String = "Â¡Â¡La criatura te ha pegado en el torso por "
 
 ' MENSAJE_[12]: Aparecen antes y despues del valor de los mensajes anteriores (MENSAJE_GOLPE_*)
-Public Const MENSAJE_1 As String = "¡¡"
+Public Const MENSAJE_1 As String = "Â¡Â¡"
 Public Const MENSAJE_2 As String = "!!"
 Public Const MENSAJE_22 As String = "!"
 
-Public Const MENSAJE_GOLPE_CRIATURA_1 As String = "¡¡Le has pegado a la criatura por "
+Public Const MENSAJE_GOLPE_CRIATURA_1 As String = "Â¡Â¡Le has pegado a la criatura por "
 
-Public Const MENSAJE_ATAQUE_FALLO As String = " te atacó y falló!!"
+Public Const MENSAJE_ATAQUE_FALLO As String = " te atacÃ³ y fallÃ³!!"
 
 Public Const MENSAJE_RECIVE_IMPACTO_CABEZA As String = " te ha pegado en la cabeza por "
 Public Const MENSAJE_RECIVE_IMPACTO_BRAZO_IZQ As String = " te ha pegado el brazo izquierdo por "
@@ -623,7 +623,7 @@ Public Const MENSAJE_RECIVE_IMPACTO_PIERNA_IZQ As String = " te ha pegado la pie
 Public Const MENSAJE_RECIVE_IMPACTO_PIERNA_DER As String = " te ha pegado la pierna derecha por "
 Public Const MENSAJE_RECIVE_IMPACTO_TORSO As String = " te ha pegado en el torso por "
 
-Public Const MENSAJE_PRODUCE_IMPACTO_1 As String = "¡¡Le has pegado a "
+Public Const MENSAJE_PRODUCE_IMPACTO_1 As String = "Â¡Â¡Le has pegado a "
 Public Const MENSAJE_PRODUCE_IMPACTO_CABEZA As String = " en la cabeza por "
 Public Const MENSAJE_PRODUCE_IMPACTO_BRAZO_IZQ As String = " en el brazo izquierdo por "
 Public Const MENSAJE_PRODUCE_IMPACTO_BRAZO_DER As String = " en el brazo derecho por "
@@ -633,8 +633,8 @@ Public Const MENSAJE_PRODUCE_IMPACTO_TORSO As String = " en el torso por "
 
 Public Const MENSAJE_TRABAJO_MAGIA As String = "Haz click sobre el objetivo..."
 Public Const MENSAJE_TRABAJO_PESCA As String = "Haz click sobre el sitio donde quieres pescar..."
-Public Const MENSAJE_TRABAJO_ROBAR As String = "Haz click sobre la víctima..."
-Public Const MENSAJE_TRABAJO_TALAR As String = "Haz click sobre el árbol..."
+Public Const MENSAJE_TRABAJO_ROBAR As String = "Haz click sobre la vÃ­ctima..."
+Public Const MENSAJE_TRABAJO_TALAR As String = "Haz click sobre el Ã¡rbol..."
 Public Const MENSAJE_TRABAJO_MINERIA As String = "Haz click sobre el yacimiento..."
 Public Const MENSAJE_TRABAJO_FUNDIRMETAL As String = "Haz click sobre la fragua..."
 Public Const MENSAJE_TRABAJO_PROYECTILES As String = "Haz click sobre la victima..."
@@ -909,7 +909,7 @@ End Enum
 ' @param ZONASEGURA no se puede robar o pelear desde este trigger
 ' @param ANTIPIQUETE
 ' @param ZONAPELEA al pelear en este trigger no se caen las cosas y no cambia el estado de ciuda o crimi
-' @param ZONAOSCURA lo que haya en este trigger no será visible
+' @param ZONAOSCURA lo que haya en este trigger no serÃ¡ visible
 ' @param CASA todo lo que tenga este trigger forma parte de una casa
 '
 Public Enum eTrigger
@@ -962,7 +962,7 @@ Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 Public Const SW_SHOWNORMAL As Long = 1
 Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hwnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
 
-'Cambio de resolución
+'Cambio de resoluciÃ³n
 
 Public Declare Function SetTimer Lib "User32" (ByVal hwnd As Long, ByVal nIDEvent As Long, ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
 Public Declare Function KillTimer Lib "User32" (ByVal hwnd As Long, ByVal nIDEvent As Long) As Long
@@ -1066,14 +1066,14 @@ Public Enum eMoveType
 End Enum
 
 'Caracteres
-Public Const CAR_ESPECIALES = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ'"
+Public Const CAR_ESPECIALES = "Ã¡Ã Ã¤Ã¢ÃÃ€Ã„Ã‚Ã©Ã¨Ã«ÃªÃ‰ÃˆÃ‹ÃŠÃ­Ã¬Ã¯Ã®ÃÃŒÃÃŽÃ³Ã²Ã¶Ã´Ã“Ã’Ã–Ã”ÃºÃ¹Ã¼Ã»ÃšÃ™ÃœÃ›Ã±Ã‘'"
 Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN "
 Public Const CAR_ESPECIALES_CLANES = ".;,'"
 Public Const CAR_COMUNES_CLANES = "    "
 
 Public Const DAT_PATH As String = "\DAT\"
 
-'Modificador de defensa para armaduras de segunda jerarquía.
+'Modificador de defensa para armaduras de segunda jerarquÃ­a.
 Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
 
 Public Type tCabecera 'Cabecera de los con
