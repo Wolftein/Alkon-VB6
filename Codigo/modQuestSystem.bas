@@ -633,9 +633,9 @@ On Error GoTo ErrHandler
     Dim I As Integer
     With GuildList(GuildIndex).CurrentQuest
         If .CurrentStage = GuildQuestList(.IdQuest).StageQuantity Then
-            Message = "Tu clan ha finalizado la misiÃ³n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
+            Message = "Tu clan ha finalizado la misiÃƒÂ³n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
         Else
-            Message = "Tu clan ha finalizado una etapa de la misiÃ³n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
+            Message = "Tu clan ha finalizado una etapa de la misiÃƒÂ³n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
         End If
 
         If GuildLastMemberOnline(GuildIndex) > 0 Then
@@ -657,7 +657,7 @@ On Error GoTo ErrHandler
     Dim Message As String
     Dim I As Integer
     
-    Message = "Tu clan ha fallado la misi�n."
+    Message = "Tu clan ha fallado la misión."
         
     If GuildLastMemberOnline(GuildIndex) > 0 Then
         For I = 1 To GuildLastMemberOnline(GuildIndex)
@@ -722,7 +722,7 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
     Dim QuestId As Integer
     
     If IsLastStage(GuildIndex) And GuildList(GuildIndex).IdRightHand = 0 Then
-        Call WriteConsoleMsg(UserIndex, "Tu clan debe tener una mano derecha para finalizar la misi�n", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        Call WriteConsoleMsg(UserIndex, "Tu clan debe tener una mano derecha para finalizar la misión", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
         FinishGuildQuestStage = False
         Exit Function
     End If

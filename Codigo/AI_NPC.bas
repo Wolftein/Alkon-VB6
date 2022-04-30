@@ -1,6 +1,6 @@
 Attribute VB_Name = "AI"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 M�rquez Pablo Ignacio
+'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "AI"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n�mero 983 piso 7 dto A
+'Calle 3 número 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'C�digo Postal 1900
-'Pablo Ignacio M�rquez
+'Código Postal 1900
+'Pablo Ignacio Márquez
 
 Option Explicit
 
@@ -55,21 +55,21 @@ Public Enum TipoAI
     BossDATentaculo = 34
 End Enum
 
-'Damos a los NPCs el mismo rango de visi�n que un PJ
+'Damos a los NPCs el mismo rango de visión que un PJ
 Public Const RANGO_VISION_X As Byte = 8
 Public Const RANGO_VISION_Y As Byte = 6
 
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
+'****************************************************************************************************************
+'****************************************************************************************************************
+'****************************************************************************************************************
 '                        Modulo AI_NPC
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
+'****************************************************************************************************************
+'****************************************************************************************************************
+'****************************************************************************************************************
 'AI de los NPC
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
-'?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
+'****************************************************************************************************************
+'****************************************************************************************************************
+'****************************************************************************************************************
 
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 '''''''''''''''''''''''''''Nuevas IAs''''''''''''''''''''''''''''''''''
@@ -412,7 +412,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        'Si llega aca es que no hab�a ning�n usuario cercano vivo.
+        'Si llega aca es que no había ningún usuario cercano vivo.
         'A bailar. Pablo (ToxicWaste)
         If RandomNumber(0, 10) = 0 Then
             Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
@@ -612,7 +612,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        'Si llega aca es que no hab�a ning�n usuario cercano vivo.
+        'Si llega aca es que no había ningún usuario cercano vivo.
         'A bailar. Pablo (ToxicWaste)
         If RandomNumber(0, 10) = 0 Then
             Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
@@ -777,7 +777,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        'Si llega aca es que no hab�a ning�n usuario cercano vivo.
+        'Si llega aca es que no había ningún usuario cercano vivo.
         'A bailar. Pablo (ToxicWaste)
         If RandomNumber(0, 10) = 0 Then
             Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
@@ -1247,7 +1247,7 @@ On Error GoTo ErrHandler
                         UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.HelpMode
                         
                         If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
-                            '�ES CRIMINAL?
+                            '¿ES CRIMINAL?
                             If Not DelCaos Then
                                 If criminal(UI) Then
                                     If NpcAtacaUser(NpcIndex, UI) Then
@@ -1554,7 +1554,7 @@ On Error GoTo ErrHandler
                 
             End If
             
-            ' No le pertenece a nadie o el due�o no esta en el rango de vision, sigue a cualquiera
+            ' No le pertenece a nadie o el dueño no esta en el rango de vision, sigue a cualquiera
             For I = 0 To ModAreas.QueryEntities(NpcIndex, ENTITY_TYPE_NPC, Query, ENTITY_TYPE_PLAYER)
                 UserIndex = Query(I).Name
 
@@ -1641,7 +1641,7 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
 'Author: Unknown
 'Last Modify by: Marco Vanotti (MarKoxX)
 'Last Modify Date: 08/16/2008
-'08/16/2008: MarKoxX - Now pets that do mel� attacks have to be near the enemy to attack.
+'08/16/2008: MarKoxX - Now pets that do melee attacks have to be near the enemy to attack.
 '**************************************************************
 On Error GoTo ErrHandler
   
@@ -1689,7 +1689,7 @@ On Error GoTo ErrHandler
                         If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
                                 If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
-                                    Call WriteConsoleMsg(.MaestroUser, "La mascota no atacar� a ciudadanos si eres miembro del ej�rcito real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
+                                    Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
                                     .flags.AttackedBy = vbNullString
                                     Exit Sub
                                 End If
@@ -1727,7 +1727,7 @@ On Error GoTo ErrHandler
                         If UserList(UI).Name = .flags.AttackedBy And (Not UserProtected) Then
                             If .MaestroUser > 0 Then
                                 If Not criminal(.MaestroUser) And Not criminal(UI) And (UserList(.MaestroUser).flags.Seguro Or UserList(.MaestroUser).Faccion.ArmadaReal = 1) Then
-                                    Call WriteConsoleMsg(.MaestroUser, "La mascota no atacar� a ciudadanos si eres miembro del ej�rcito real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
+                                    Call WriteConsoleMsg(.MaestroUser, "La mascota no atacará a ciudadanos si eres miembro del ejército real o tienes el seguro activado.", FontTypeNames.FONTTYPE_INFO)
                                     .flags.AttackedBy = vbNullString
                                     Call FollowAmo(NpcIndex)
                                     Exit Sub
@@ -2259,7 +2259,7 @@ On Error GoTo ErrorHandler
         
         If .MaestroUser = 0 Then
             'Busca a alguien para atacar
-            '�Es un guardia?
+            '¿Es un guardia?
             
             If .Movement = TipoAI.BossDM Then
                 Call BossDMAttack(NpcIndex)
@@ -2481,7 +2481,7 @@ On Error GoTo ErrHandler
     
     With Npclist(NpcIndex)
         tmpPos.Map = .Pos.Map
-        tmpPos.X = .PFINFO.Path(.PFINFO.CurPos).Y ' invert� las coordenadas
+        tmpPos.X = .PFINFO.Path(.PFINFO.CurPos).Y ' invertí las coordenadas
         tmpPos.Y = .PFINFO.Path(.PFINFO.CurPos).X
         
         'Debug.Print "(" & tmpPos.X & "," & tmpPos.Y & ")"
