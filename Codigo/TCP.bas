@@ -1,6 +1,6 @@
 Attribute VB_Name = "TCP"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "TCP"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Cñdigo Postal 1900
-'Pablo Ignacio Márquez
+'CÃ±digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -89,8 +89,8 @@ End Sub
 
 Public Sub OnServerClose(ByVal Connection As Long)
     Debug.Print "CHAU CONEXION"
-    'Es el mismo user al que está revisando el centinela??
-    'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
+    'Es el mismo user al que estÃ¡ revisando el centinela??
+    'Si estamos acÃ¡ es porque se cerrÃ³ la conexiÃ³n, no es un /salir, y no queremos banearlo....
 On Error GoTo ErrHandler
 
     If UserList(Connection).flags.UserLogged Then
@@ -374,7 +374,7 @@ With UserList(UserIndex)
     End If
 
     If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Or Not BlacklistIsValidNickname(Name) Then
-        Call WriteErrorMsg(UserIndex, "Nombre inválido.")
+        Call WriteErrorMsg(UserIndex, "Nombre invÃ¡lido.")
         Exit Function
     End If
     
@@ -388,7 +388,7 @@ With UserList(UserIndex)
         Exit Function
     End If
     
-    '¿Existe el personaje?
+    'Â¿Existe el personaje?
     Dim UserId As Long
     If GetCharInfo(Name, UserId, False) Then
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
@@ -398,7 +398,7 @@ With UserList(UserIndex)
     If Not ValidarCabeza(UserRaza, UserSexo, head) Then
         Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & head & " desde la IP " & .IP)
         
-        Call WriteErrorMsg(UserIndex, "Cabeza inválida, elija una cabeza seleccionable.")
+        Call WriteErrorMsg(UserIndex, "Cabeza invÃ¡lida, elija una cabeza seleccionable.")
         Exit Function
     End If
 End With
@@ -566,7 +566,7 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
 '09/01/2008 Pablo (ToxicWaste) - Ahora los modificadores de Raza se controlan desde Balance.dat
 '11/19/2009: Pato - Modifico la mana inicial del bandido.
 '11/19/2009: Pato - Asigno los valores iniciales de ExpSkills y EluSkills.
-'03/12/2009: Budi - Optimización del código.
+'03/12/2009: Budi - OptimizaciÃ³n del cÃ³digo.
 '02/06/2014: D'Artagnan - Code splitted in many functions.
 '*************************************************
 On Error GoTo ErrHandler
@@ -658,7 +658,7 @@ ErrHandler:
 
     Call FreeSlot(UserIndex)
 
-    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.Description & " - UserIndex = " & UserIndex)
+    Call LogError("CloseSocket - Error = " & Err.Number & " - DescripciÃ³n = " & Err.Description & " - UserIndex = " & UserIndex)
 End Sub
 
 '[Alejo-21-5]: Cierra un socket sin limpiar el slot
@@ -771,7 +771,7 @@ Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, By
 '12/06/2009: ZaMa - Agrego chequeo de nivel al loguear
 '14/09/2009: ZaMa - Ahora el usuario esta protegido del ataque de npcs al loguear
 '11/27/2009: Budi - Se envian los InvStats del personaje y su Fuerza y Agilidad
-'03/12/2009: Budi - Optimización del código
+'03/12/2009: Budi - OptimizaciÃ³n del cÃ³digo
 '24/07/2010: ZaMa - La posicion de comienzo es namehuak, como se habia definido inicialmente.
 '16/02/2014: D'Artagnan - Bug fix: head visible on factional users when sailing.
 '04/06/2014: D'Artagnan - Removed password checking when using accounts.
@@ -804,28 +804,28 @@ With UserList(UserIndex)
         
     'Controlamos no pasar el maximo de usuarios
     If NumUsers >= MaxUsers Then
-        Call DisconnectWithMessage(UserIndex, "El servidor ha alcanzado el mñximo de usuarios soportado, por favor vuelva a intertarlo mñs tarde.")
+        Call DisconnectWithMessage(UserIndex, "El servidor ha alcanzado el mÃ±ximo de usuarios soportado, por favor vuelva a intertarlo mÃ±s tarde.")
         Exit Function
     End If
     
-    'ñEste IP ya esta conectado?
+    'Ã±Este IP ya esta conectado?
     If AllowMultiLogins = 0 Then
         If CheckForSameIP(UserIndex, .IP) = True Then
-            Call DisconnectWithMessage(UserIndex, "No es posible usar más de un personaje al mismo tiempo.")
+            Call DisconnectWithMessage(UserIndex, "No es posible usar mÃ¡s de un personaje al mismo tiempo.")
             Exit Function
         End If
     End If
     
     ReDim .Mensajes(1 To Constantes.MaxPrivateMessages) As tUserMensaje
     
-    '¿Existe el personaje?
+    'Â¿Existe el personaje?
     If Not IsNewChar Then
-        '¿Ya esta conectado el personaje?
+        'Â¿Ya esta conectado el personaje?
         If CheckForSameName(Name) Then
             If UserList(NameIndex(Name)).Counters.Saliendo Then
-                Call DisconnectWithMessage(UserIndex, "El usuario está saliendo.")
+                Call DisconnectWithMessage(UserIndex, "El usuario estÃ¡ saliendo.")
             Else
-                Call DisconnectWithMessage(UserIndex, "El personaje está conectado.")
+                Call DisconnectWithMessage(UserIndex, "El personaje estÃ¡ conectado.")
             End If
             Exit Function
         End If
@@ -876,7 +876,7 @@ With UserList(UserIndex)
         Call DisconnectWithMessage(UserIndex, _
             "Se te ha prohibido la entrada a Argentum Online hasta el " & PunishmentEndDate & " debido a tu mal comportamiento. " & _
             "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
-            vbNewLine & vbNewLine & "Motivo: " & PunishmentDesc & "." & vbNewLine & "Sanción aplicada por: " & PunisherName & ".")
+            vbNewLine & vbNewLine & "Motivo: " & PunishmentDesc & "." & vbNewLine & "SanciÃ³n aplicada por: " & PunisherName & ".")
         Exit Function
     End If
 
@@ -935,7 +935,7 @@ With UserList(UserIndex)
     Else
     
         If Not MapaValido(mapa) Then
-            Call WriteErrorMsg(UserIndex, "El PJ se encuenta en un mapa inválido.")
+            Call WriteErrorMsg(UserIndex, "El PJ se encuenta en un mapa invÃ¡lido.")
             Call CloseSocket(UserIndex)
             Exit Function
         End If
@@ -953,7 +953,7 @@ With UserList(UserIndex)
     End If
     
     'Tratamos de evitar en lo posible el "Telefrag". Solo 1 intento de loguear en pos adjacentes.
-    'Codigo por Pablo (ToxicWaste) y revisado por Nacho (Integer), corregido para que realmente ande y no tire el server por Juan Martín Sotuyo Dodero (Maraxus)
+    'Codigo por Pablo (ToxicWaste) y revisado por Nacho (Integer), corregido para que realmente ande y no tire el server por Juan MartÃ­n Sotuyo Dodero (Maraxus)
     If MapData(mapa, .Pos.X, .Pos.Y).UserIndex <> 0 Or MapData(mapa, .Pos.X, .Pos.Y).NpcIndex <> 0 Then
         Dim FoundPlace As Boolean
         Dim esAgua As Boolean
@@ -1009,7 +1009,7 @@ With UserList(UserIndex)
                     'Lo sacamos.
                     If UserList(tempUsu).flags.UserLogged Then
                         Call FinComerciarUsu(tempUsu)
-                        Call WriteErrorMsg(tempUsu, "Alguien se ha conectado donde te encontrabas, por favor reconéctate...")
+                        Call WriteErrorMsg(tempUsu, "Alguien se ha conectado donde te encontrabas, por favor reconÃ©ctate...")
                     End If
                 End If
                 
@@ -1130,12 +1130,12 @@ With UserList(UserIndex)
     
     If haciendoBK Then
         Call WritePauseToggle(UserIndex)
-        Call WriteConsoleMsg(UserIndex, "Servidor> Por favor espera algunos segundos, el WorldSave está ejecutándose.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
+        Call WriteConsoleMsg(UserIndex, "Servidor> Por favor espera algunos segundos, el WorldSave estÃ¡ ejecutÃ¡ndose.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
     End If
     
     If EnPausa Then
         Call WritePauseToggle(UserIndex)
-        Call WriteConsoleMsg(UserIndex, "Servidor> Lo sentimos mucho pero el servidor se encuentra actualmente detenido. Intenta ingresar más tarde.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
+        Call WriteConsoleMsg(UserIndex, "Servidor> Lo sentimos mucho pero el servidor se encuentra actualmente detenido. Intenta ingresar mÃ¡s tarde.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
     End If
     
     If EnTesting And .Stats.ELV >= 18 Then
@@ -1144,7 +1144,7 @@ With UserList(UserIndex)
     End If
     
     If TieneMensajesNuevos(UserIndex) Then
-        Call WriteConsoleMsg(UserIndex, "¡Tienes mensajes privados sin leer! Puedes leerlos escribiendo /LISTAMPS", FontTypeNames.FONTTYPE_FIGHT)
+        Call WriteConsoleMsg(UserIndex, "Â¡Tienes mensajes privados sin leer! Puedes leerlos escribiendo /LISTAMPS", FontTypeNames.FONTTYPE_FIGHT)
     End If
     
     'Actualiza el Num de usuarios
@@ -1177,7 +1177,7 @@ With UserList(UserIndex)
         Dim MascotasIndex As Integer
 
     ElseIf .TammedPetsCount > 0 And MapInfo(.Pos.Map).Pk = False Then
-        Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Ã‰stas te esperarÃ¡n afuera.", FontTypeNames.FONTTYPE_INFO)
     End If
     
     ' Send the pet list to the user.
@@ -1904,7 +1904,7 @@ ErrHandler:
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
 
-    Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description & _
+    Call LogError("Error en CloseUser. NÃºmero " & Err.Number & " DescripciÃ³n: " & Err.Description & _
         ".User: " & UserName & "(" & UserIndex & "). Map: " & Map)
 End Sub
 
