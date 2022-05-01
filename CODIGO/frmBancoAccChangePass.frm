@@ -136,17 +136,17 @@ On Error GoTo ErrHandler
     End If
     
     If Len(txtPass1.text) > 16 Then
-        Call MsgBox("La contraseña no puede tener más de 16 caracteres de largo.")
+        Call MsgBox("La contraseÃ±a no puede tener mÃ¡s de 16 caracteres de largo.")
         Exit Sub
     End If
     
     If txtPass1.text <> txtPass2.text Then
-        Call MsgBox("La confirmación es diferente a la contraseña.")
+        Call MsgBox("La confirmaciÃ³n es diferente a la contraseÃ±a.")
         Exit Sub
     End If
     
     If Not AsciiValidos(txtPass1.text) Then
-        Call MsgBox("No puedes utilizar caracteres inválidos.")
+        Call MsgBox("No puedes utilizar caracteres invÃ¡lidos.")
         Exit Sub
     End If
     

@@ -48,13 +48,13 @@ Private Sub Remove(ByVal Direction As E_Heading)
 On Error GoTo ErrHandler
 
     Dim I As Long
-    Dim A As Long
+    Dim a As Long
     
     For I = LBound(LastDirection) To (UBound(LastDirection) - 1)
         If LastDirection(I) = Direction Then
-            For A = I To (UBound(LastDirection) - 1)
-                LastDirection(A) = LastDirection(A + 1)
-            Next A
+            For a = I To (UBound(LastDirection) - 1)
+                LastDirection(a) = LastDirection(a + 1)
+            Next a
             LastDirection(UBound(LastDirection)) = 0
             Exit Sub
         End If

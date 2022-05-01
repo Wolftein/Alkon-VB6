@@ -2,7 +2,7 @@ VERSION 5.00
 Begin VB.Form frmAccountChangePassword 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
-   Caption         =   "Cambiar Contraseña"
+   Caption         =   "Cambiar ContraseÃ±a"
    ClientHeight    =   3555
    ClientLeft      =   0
    ClientTop       =   -15
@@ -149,7 +149,7 @@ On Error GoTo ErrHandler
             ' Connect.
             Call modAccount.Prepare_And_Connect(E_MODO.AccountChangePassword)
         Else
-            Call MsgBox("Las contraseñas no coinciden.")
+            Call MsgBox("Las contraseÃ±as no coinciden.")
         End If
     Else
         Call MsgBox("Complete todos los campos.")

@@ -802,10 +802,10 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 'Argentum Online 0.11.6
 '
-'Copyright (C) 2002 M·rquez Pablo Ignacio
+'Copyright (C) 2002 M√°rquez Pablo Ignacio
 'Copyright (C) 2002 Otto Perez
 'Copyright (C) 2002 Aaron Perkins
-'Copyright (C) 2002 MatÌas Fernando PequeÒo
+'Copyright (C) 2002 Mat√≠as Fernando Peque√±o
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -827,10 +827,10 @@ Attribute VB_Exposed = False
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n˙mero 983 piso 7 dto A
+'Calle 3 n√∫mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'CÛdigo Postal 1900
-'Pablo Ignacio M·rquez
+'C√≥digo Postal 1900
+'Pablo Ignacio M√°rquez
 
 Option Explicit
 
@@ -911,8 +911,8 @@ Private Type tModClase
     Evasion As Double
     AtaqueArmas As Double
     AtaqueProyectiles As Double
-    DaÒoArmas As Double
-    DaÒoProyectiles As Double
+    Da√±oArmas As Double
+    Da√±oProyectiles As Double
     Escudo As Double
     Magia As Double
     Vida As Double
@@ -961,9 +961,9 @@ On Error GoTo ErrHandler
     Dim I As Integer
         
     For I = LBound(mDevice) To UBound(mDevice) - 1
-        mDevice(I) = wGL_Graphic.Create_Device_From_Display(picHead(I).hWnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
+        mDevice(I) = wGL_Graphic.Create_Device_From_Display(picHead(I).hwnd, picHead(I).ScaleWidth, picHead(I).ScaleHeight)
     Next I
-     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPJ.hWnd, picPJ.ScaleWidth, picPJ.ScaleHeight)
+     mDevice(UBound(mDevice)) = wGL_Graphic.Create_Device_From_Display(picPJ.hwnd, picPJ.ScaleWidth, picPJ.ScaleHeight)
 
 #If EnableSecurity Then
     Call ProtectForm(Me)
@@ -984,13 +984,13 @@ On Error GoTo ErrHandler
     ReDim vEspecialidades(1 To NroClases)
     
     vEspecialidades(eClass.Thief) = "Robar y Ocultarse"
-    vEspecialidades(eClass.Assasin) = "ApuÒalar"
+    vEspecialidades(eClass.Assasin) = "Apu√±alar"
     vEspecialidades(eClass.Bandit) = "Combate Sin Armas"
     vEspecialidades(eClass.Druid) = "Domar"
-    vEspecialidades(eClass.Worker) = "ExtracciÛn y ConstrucciÛn"
-    vEspecialidades(eClass.Bard) = "HechicerÌa y EvasiÛn"
-    vEspecialidades(eClass.Cleric) = "HechicerÌa y Armas"
-    vEspecialidades(eClass.Mage) = "HechicerÌa"
+    vEspecialidades(eClass.Worker) = "Extracci√≥n y Construcci√≥n"
+    vEspecialidades(eClass.Bard) = "Hechicer√≠a y Evasi√≥n"
+    vEspecialidades(eClass.Cleric) = "Hechicer√≠a y Armas"
+    vEspecialidades(eClass.Mage) = "Hechicer√≠a"
     vEspecialidades(eClass.Warrior) = "Durabilidad y Armas"
     vEspecialidades(eClass.Paladin) = "Combate Con Armas"
     vEspecialidades(eClass.Hunter) = "Combate Con Arcos"
@@ -1102,12 +1102,12 @@ On Error GoTo ErrHandler
     End If
     
     If UserSexo = 0 Then
-        MsgBox "Seleccione el gÈnero del personaje."
+        MsgBox "Seleccione el g√©nero del personaje."
         Exit Function
     End If
     
     If UserHogar = 0 Then
-        MsgBox "Seleccione el pueblo de orÌgen del personaje."
+        MsgBox "Seleccione el pueblo de or√≠gen del personaje."
         Exit Function
     End If
     
@@ -1170,7 +1170,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HeadPJ_Click de frmCrearPersonaje.frm")
 End Sub
 
-Private Sub imgCrear_Click()
+Private Sub ImgCrear_Click()
 
 On Error GoTo ErrHandler
   
@@ -1294,7 +1294,7 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub
 
-Private Sub imgVolver_Click()
+Private Sub ImgVolver_Click()
     Call CerrarVentana
 End Sub
 
@@ -1331,7 +1331,7 @@ Private Sub lstHogar_Click()
 On Error GoTo ErrHandler
   
     strText = lstHogar.text
-    If strText = "Argh‚l" Then
+    If strText = "Argh√¢l" Then
         strText = "Arghal"
     End If
     imgOrigin.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Origin" & strText & ".bmp")
@@ -1404,7 +1404,7 @@ Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
 On Error GoTo ErrHandler
   
     Dim Grh As Integer
-    Grh = HeadData(Head).Head(Dir).grhIndex
+    Grh = HeadData(Head).Head(Dir).GrhIndex
 
     Call wGL_Graphic.Use_Device(mDevice(PicIndex))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
@@ -1451,7 +1451,7 @@ Private Sub tAnimacion_Timer()
         
     Call Mod_TileEngine.DrawGrhIndex(Grh, X, Y, -1#, 0)
                     
-    Grh = HeadData(UserHead).Head(Dir).grhIndex
+    Grh = HeadData(UserHead).Head(Dir).GrhIndex
             
     X = picPJ.Width / 2 - GrhData(Grh).pixelWidth / 2
     Y = Y + BodyData(UserBody).HeadOffset.Y - 5
@@ -1549,7 +1549,7 @@ On Error GoTo ErrHandler
         Line1(LineIndex).Visible = bVisible
     Next LineIndex
 
-    currentGrh = BodyData(UserBody).Walk(Dir).grhIndex
+    currentGrh = BodyData(UserBody).Walk(Dir).GrhIndex
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
   
@@ -1687,7 +1687,7 @@ On Error GoTo ErrHandler
     
     CheckDir = Dir
     
-    currentGrh = BodyData(UserBody).Walk(Dir).grhIndex
+    currentGrh = BodyData(UserBody).Walk(Dir).GrhIndex
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
 
@@ -1701,31 +1701,31 @@ End Function
 Private Sub LoadHelp()
 On Error GoTo ErrHandler
   
-    vHelp(eHelp.iePasswd) = "La contraseÒa que utilizar·s para conectar tu personaje al juego."
-    vHelp(eHelp.ieMail) = "Es sumamente importante que ingreses una direcciÛn de correo electrÛnico v·lida, ya que en el caso de perder la contraseÒa de tu personaje, se te enviar· cuando lo requieras, a esa direcciÛn."
-    vHelp(eHelp.ieNombre) = "SÈ cuidadoso al seleccionar el nombre de tu personaje. Argentum es un juego de rol, un mundo m·gico y fant·stico, y si seleccion·s un nombre obsceno o con connotaciÛn polÌtica, los administradores borrar·n tu personaje y no habr· ninguna posibilidad de recuperarlo."
-    vHelp(eHelp.ieConfirmPasswd) = "La contraseÒa que utilizar·s para conectar tu personaje al juego."
+    vHelp(eHelp.iePasswd) = "La contrase√±a que utilizar√°s para conectar tu personaje al juego."
+    vHelp(eHelp.ieMail) = "Es sumamente importante que ingreses una direcci√≥n de correo electr√≥nico v√°lida, ya que en el caso de perder la contrase√±a de tu personaje, se te enviar√° cuando lo requieras, a esa direcci√≥n."
+    vHelp(eHelp.ieNombre) = "S√© cuidadoso al seleccionar el nombre de tu personaje. Argentum es un juego de rol, un mundo m√°gico y fant√°stico, y si seleccion√°s un nombre obsceno o con connotaci√≥n pol√≠tica, los administradores borrar√°n tu personaje y no habr√° ninguna posibilidad de recuperarlo."
+    vHelp(eHelp.ieConfirmPasswd) = "La contrase√±a que utilizar√°s para conectar tu personaje al juego."
     vHelp(eHelp.ieAtributos) = "Son las cualidades que definen tu personaje."
-    vHelp(eHelp.ieD) = "Son los atributos que obtuviste al azar. Presion· la esfera roja para volver a tirarlos."
+    vHelp(eHelp.ieD) = "Son los atributos que obtuviste al azar. Presion√° la esfera roja para volver a tirarlos."
     vHelp(eHelp.ieM) = "Son los modificadores por raza que influyen en los atributos de tu personaje."
     vHelp(eHelp.ieF) = "Los atributos finales de tu personaje, de acuerdo a la raza que elegiste."
-    vHelp(eHelp.ieFuerza) = "De ella depender· quÈ tan potentes ser·n tus golpes, tanto con armas de cuerpo a cuerpo, a distancia o sin armas."
-    vHelp(eHelp.ieAgilidad) = "Este atributo intervendr· en quÈ tan bueno seas, tanto evadiendo como acertando golpes, respecto de otros personajes como de las criaturas a las q te enfrentes."
-    vHelp(eHelp.ieInteligencia) = "Influir· de manera directa en cu·nto man· ganar·s por nivel."
-    vHelp(eHelp.ieCarisma) = "Ser· necesario tanto para la relaciÛn con otros personajes (entrenamiento en parties) como con las criaturas (domar animales)."
-    vHelp(eHelp.ieConstitucion) = "Afectar· a la cantidad de vida que podr·s ganar por nivel."
-    vHelp(eHelp.ieEvasion) = "Eval˙a la habilidad esquivando ataques fÌsicos."
-    vHelp(eHelp.ieMagia) = "Punt˙a la cantidad de man· que se tendr·."
-    vHelp(eHelp.ieVida) = "Valora la cantidad de salud que se podr· llegar a tener."
+    vHelp(eHelp.ieFuerza) = "De ella depender√° qu√© tan potentes ser√°n tus golpes, tanto con armas de cuerpo a cuerpo, a distancia o sin armas."
+    vHelp(eHelp.ieAgilidad) = "Este atributo intervendr√° en qu√© tan bueno seas, tanto evadiendo como acertando golpes, respecto de otros personajes como de las criaturas a las q te enfrentes."
+    vHelp(eHelp.ieInteligencia) = "Influir√° de manera directa en cu√°nto man√° ganar√°s por nivel."
+    vHelp(eHelp.ieCarisma) = "Ser√° necesario tanto para la relaci√≥n con otros personajes (entrenamiento en parties) como con las criaturas (domar animales)."
+    vHelp(eHelp.ieConstitucion) = "Afectar√° a la cantidad de vida que podr√°s ganar por nivel."
+    vHelp(eHelp.ieEvasion) = "Eval√∫a la habilidad esquivando ataques f√≠sicos."
+    vHelp(eHelp.ieMagia) = "Punt√∫a la cantidad de man√° que se tendr√°."
+    vHelp(eHelp.ieVida) = "Valora la cantidad de salud que se podr√° llegar a tener."
     vHelp(eHelp.ieEscudos) = "Estima la habilidad para rechazar golpes con escudos."
-    vHelp(eHelp.ieArmas) = "Eval˙a la habilidad en el combate cuerpo a cuerpo con armas."
-    vHelp(eHelp.ieArcos) = "Eval˙a la habilidad en el combate a distancia con arcos. "
+    vHelp(eHelp.ieArmas) = "Eval√∫a la habilidad en el combate cuerpo a cuerpo con armas."
+    vHelp(eHelp.ieArcos) = "Eval√∫a la habilidad en el combate a distancia con arcos. "
     vHelp(eHelp.ieEspecialidad) = "Indica la fortaleza de un personaje en torno a sus habilidades."
-    vHelp(eHelp.iePuebloOrigen) = "Define el hogar de tu personaje. Sin embargo, el personaje nacer· en Nemahuak, la ciudad de los novatos."
-    vHelp(eHelp.ieRaza) = "De la raza que elijas depender· cÛmo se modifiquen los atributos. PodÈs cambiar de raza para poder visualizar cÛmo se modifican los distintos atributos."
-    vHelp(eHelp.ieClase) = "La clase influir· en las caracterÌsticas principales que tenga tu personaje, asi como en las magias e items que podr· utilizar. Las estrellas que ves abajo te mostrar·n en quÈ habilidades se destaca la misma."
-    vHelp(eHelp.ieGenero) = "Indica si el personaje ser· masculino o femenino. Esto influye en los items que podr· equipar."
-    vHelp(eHelp.ieAlineacion) = "Indica si el personaje seguir· la senda del mal o del bien. (Actualmente deshabilitado)"
+    vHelp(eHelp.iePuebloOrigen) = "Define el hogar de tu personaje. Sin embargo, el personaje nacer√° en Nemahuak, la ciudad de los novatos."
+    vHelp(eHelp.ieRaza) = "De la raza que elijas depender√° c√≥mo se modifiquen los atributos. Pod√©s cambiar de raza para poder visualizar c√≥mo se modifican los distintos atributos."
+    vHelp(eHelp.ieClase) = "La clase influir√° en las caracter√≠sticas principales que tenga tu personaje, asi como en las magias e items que podr√° utilizar. Las estrellas que ves abajo te mostrar√°n en qu√© habilidades se destaca la misma."
+    vHelp(eHelp.ieGenero) = "Indica si el personaje ser√° masculino o femenino. Esto influye en los items que podr√° equipar."
+    vHelp(eHelp.ieAlineacion) = "Indica si el personaje seguir√° la senda del mal o del bien. (Actualmente deshabilitado)"
   
   Exit Sub
   
@@ -1810,13 +1810,13 @@ On Error GoTo ErrHandler
     
     ' Estrellas de armas
     NumStars = (0.509 + 0.01185 * Val(lblAtributoFinal(eAtributos.Fuerza).Caption)) * ModClase(UserClase).Hit * _
-                ModClase(UserClase).DaÒoArmas + 0.119 * ModClase(UserClase).AtaqueArmas * _
+                ModClase(UserClase).Da√±oArmas + 0.119 * ModClase(UserClase).AtaqueArmas * _
                 Val(lblAtributoFinal(eAtributos.Agilidad).Caption)
     Call SetStars(imgArmasStar, NumStars * 2)
     
     ' Estrellas de arcos
     NumStars = (0.4915 + 0.01265 * Val(lblAtributoFinal(eAtributos.Fuerza).Caption)) * _
-                ModClase(UserClase).DaÒoProyectiles * ModClase(UserClase).Hit + 0.119 * ModClase(UserClase).AtaqueProyectiles * _
+                ModClase(UserClase).Da√±oProyectiles * ModClase(UserClase).Hit + 0.119 * ModClase(UserClase).AtaqueProyectiles * _
                 Val(lblAtributoFinal(eAtributos.Agilidad).Caption)
     Call SetStars(imgArcoStar, NumStars * 2)
   
@@ -1908,8 +1908,8 @@ On Error GoTo ErrHandler
             .Evasion = Val(GetVar(IniPath & "CharInfo.dat", "MODEVASION", SearchVar))
             .AtaqueArmas = Val(GetVar(IniPath & "CharInfo.dat", "MODATAQUEARMAS", SearchVar))
             .AtaqueProyectiles = Val(GetVar(IniPath & "CharInfo.dat", "MODATAQUEPROYECTILES", SearchVar))
-            .DaÒoArmas = Val(GetVar(IniPath & "CharInfo.dat", "MODDA—OARMAS", SearchVar))
-            .DaÒoProyectiles = Val(GetVar(IniPath & "CharInfo.dat", "MODDA—OPROYECTILES", SearchVar))
+            .Da√±oArmas = Val(GetVar(IniPath & "CharInfo.dat", "MODDA√ëOARMAS", SearchVar))
+            .Da√±oProyectiles = Val(GetVar(IniPath & "CharInfo.dat", "MODDA√ëOPROYECTILES", SearchVar))
             .Escudo = Val(GetVar(IniPath & "CharInfo.dat", "MODESCUDO", SearchVar))
             .Hit = Val(GetVar(IniPath & "CharInfo.dat", "HIT", SearchVar))
             .Magia = Val(GetVar(IniPath & "CharInfo.dat", "MODMAGIA", SearchVar))

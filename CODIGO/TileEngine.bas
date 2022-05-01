@@ -1,10 +1,10 @@
 Attribute VB_Name = "Mod_TileEngine"
 'Argentum Online 0.11.6
 '
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 'Copyright (C) 2002 Otto Perez
 'Copyright (C) 2002 Aaron Perkins
-'Copyright (C) 2002 Matías Fernando Pequeño
+'Copyright (C) 2002 MatÃ­as Fernando PequeÃ±o
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -26,10 +26,10 @@ Attribute VB_Name = "Mod_TileEngine"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -63,7 +63,7 @@ Public Type WorldPos
     Y As Integer
 End Type
 
-'Contiene info acerca de donde se puede encontrar un grh tamaño y animacion
+'Contiene info acerca de donde se puede encontrar un grh tamaÃ±o y animacion
 Public Type GrhData
     sX As Integer
     sY As Integer
@@ -89,7 +89,7 @@ End Type
 
 'apunta a una estructura grhdata y mantiene la animacion
 Public Type Grh
-    grhIndex As Integer
+    GrhIndex As Integer
     FrameCounter As Single
     FrameTimer As Single
     Speed As Single
@@ -290,7 +290,7 @@ Private fpsLastCheck As Long
 Public HalfWindowTileWidth As Integer
 Public HalfWindowTileHeight As Integer
 
-'Tamaño de los tiles en pixels
+'TamaÃ±o de los tiles en pixels
 Public TilePixelHeight As Integer
 Public TilePixelWidth As Integer
 
@@ -322,7 +322,7 @@ Public CualMI As Integer
 #End If
 
 
-'¿?¿?¿?¿?¿?¿?¿?¿?¿?¿Graficos¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?
+'Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿GraficosÂ¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?
 Public GrhData() As GrhData 'Guarda todos los grh
 Public BodyData() As BodyData
 Public HeadData() As HeadData
@@ -330,14 +330,14 @@ Public FxData() As tIndiceFx
 Public WeaponAnimData() As WeaponAnimData
 Public ShieldAnimData() As ShieldAnimData
 Public CascoAnimData() As HeadData
-'¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?
+'Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?
 
-'¿?¿?¿?¿?¿?¿?¿?¿?¿?¿Mapa?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?
+'Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿Mapa?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?
 Public MapData() As MapBlock ' Mapa
 Public MapInfo As MapInfo ' Info acerca del mapa en uso
-'¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?
+'Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?
 
-Public bRain        As Boolean 'está raineando?
+Public bRain        As Boolean 'estÃ¡ raineando?
 Public bTecho       As Boolean 'hay techo?
 
 
@@ -352,7 +352,7 @@ End Enum
 '[END]'
 '
 '       [END]
-'¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?
+'Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?
 
 'Very percise counter 64bit system counter
 Private Declare Function QueryPerformanceFrequency Lib "kernel32" (lpFrequency As Currency) As Long
@@ -646,11 +646,11 @@ On Error GoTo ErrHandler
         .Moving = (.MoveOffsetX <> 0 Or .MoveOffsetY <> 0)
         
         If (.Moving) Then
-            Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).grhIndex, 1)
+            Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).GrhIndex, 1)
             If (Not .UsandoArma) Then
-                Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, 1)
+                Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).GrhIndex, 1)
             End If
-            Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).grhIndex, 1)
+            Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).GrhIndex, 1)
         End If
         
         'Update position
@@ -751,24 +751,24 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EraseChar de TileEngine.bas")
 End Sub
 
-Public Sub InitGrh(ByRef Grh As Grh, ByVal grhIndex As Integer, Optional ByVal Started As Byte = 2, Optional ByVal Manual As Boolean = True)
+Public Sub InitGrh(ByRef Grh As Grh, ByVal GrhIndex As Integer, Optional ByVal Started As Byte = 2, Optional ByVal Manual As Boolean = True)
 '*****************************************************************
 'Sets up a grh. MUST be done before rendering
 '*****************************************************************
 On Error GoTo ErrHandler
   
-    Grh.grhIndex = grhIndex
-    If grhIndex = 0 Then Exit Sub
+    Grh.GrhIndex = GrhIndex
+    If GrhIndex = 0 Then Exit Sub
     
     If Started = 2 Then
-        If GrhData(Grh.grhIndex).NumFrames > 1 Then
+        If GrhData(Grh.GrhIndex).NumFrames > 1 Then
             Grh.Started = 1
         Else
             Grh.Started = 0
         End If
     Else
         'Make sure the graphic can be started
-        If GrhData(Grh.grhIndex).NumFrames = 1 Then Started = 0
+        If GrhData(Grh.GrhIndex).NumFrames = 1 Then Started = 0
         Grh.Started = Started
     End If
     
@@ -781,7 +781,7 @@ On Error GoTo ErrHandler
     
     Grh.FrameCounter = 1
     Grh.FrameTimer = timerEngine
-    Grh.Speed = GrhData(Grh.grhIndex).Speed
+    Grh.Speed = GrhData(Grh.GrhIndex).Speed
     Grh.Alpha = 255
     
   Exit Sub
@@ -843,11 +843,11 @@ On Error GoTo ErrHandler
         .Moving = 1
         .Heading = nHeading
         
-        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).grhIndex, 1)
+        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).GrhIndex, 1)
         If (Not .UsandoArma) Then
-            Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, 1)
+            Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).GrhIndex, 1)
         End If
-        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).grhIndex, 1)
+        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).GrhIndex, 1)
 
         .scrollDirectionX = addX
         .scrollDirectionY = addY
@@ -952,11 +952,11 @@ On Error Resume Next
         .Moving = 1
         .Heading = nHeading
         
-        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).grhIndex, 1)
+        Call InitGrh(.Body.Walk(.Heading), .Body.Walk(.Heading).GrhIndex, 1)
         If (Not .UsandoArma) Then
-            Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, 1)
+            Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).GrhIndex, 1)
         End If
-        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).grhIndex, 1)
+        Call InitGrh(.Escudo.ShieldWalk(.Heading), .Escudo.ShieldWalk(.Heading).GrhIndex, 1)
         
         .scrollDirectionX = Sgn(addX)
         .scrollDirectionY = Sgn(addY)
@@ -1157,7 +1157,7 @@ On Error GoTo ErrHandler
     End If
     
     CharIndex = MapData(X, Y).CharIndex
-    '¿Hay un personaje?
+    'Â¿Hay un personaje?
     If CharIndex > 0 Then
     
         If MapData(UserPos.X, UserPos.Y).Blocked = 1 Then
@@ -1216,12 +1216,12 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
 
     If Animate Then
         If Grh.Started = 1 Then
-            Grh.FrameCounter = Grh.FrameCounter + ((timerEngine - Grh.FrameTimer) * GrhData(Grh.grhIndex).NumFrames / Grh.Speed)
+            Grh.FrameCounter = Grh.FrameCounter + ((timerEngine - Grh.FrameTimer) * GrhData(Grh.GrhIndex).NumFrames / Grh.Speed)
             Grh.FrameTimer = timerEngine
 
             
-            If Grh.FrameCounter > GrhData(Grh.grhIndex).NumFrames Then
-                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.grhIndex).NumFrames) + 1
+            If Grh.FrameCounter > GrhData(Grh.GrhIndex).NumFrames Then
+                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.GrhIndex).NumFrames) + 1
                 
                 If Grh.Loops <> INFINITE_LOOPS Then
                     If Grh.Loops > 0 Then
@@ -1236,7 +1236,7 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
     End If
 
     'Figure out what frame to draw (always 1 if not animated)
-    CurrentGrhIndex = GrhData(Grh.grhIndex).Frames(Grh.FrameCounter)
+    CurrentGrhIndex = GrhData(Grh.GrhIndex).Frames(Grh.FrameCounter)
 
     With GrhData(CurrentGrhIndex)
         'Center Grh over X,Y pos
@@ -1267,9 +1267,9 @@ Public Sub DrawGrh(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByV
 
 End Sub
 
-Sub DrawGrhIndex(ByVal grhIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal Center As Byte, Optional ByVal color As Long = -1, Optional ByVal Angle As Integer = 0)
+Sub DrawGrhIndex(ByVal GrhIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal Center As Byte, Optional ByVal color As Long = -1, Optional ByVal Angle As Integer = 0)
 
-    With GrhData(grhIndex)
+    With GrhData(GrhIndex)
         'Center Grh over X,Y pos
         If Center Then
             If .TileWidth <> 1 Then
@@ -1301,14 +1301,14 @@ End Sub
 Private Sub SetAlpha(ByRef Alpha As Single, ByVal IsActive As Boolean, ByVal Min As Byte, ByVal Max As Byte, ByVal Speed As Single)
 On Error GoTo ErrHandler
 
-        Dim Value As Single
+        Dim value As Single
         
         If (IsActive) Then
-            Value = Alpha - Speed * timerElapsedTime
-            If (Value < Min) Then Alpha = Min Else Alpha = Value
+            value = Alpha - Speed * timerElapsedTime
+            If (value < Min) Then Alpha = Min Else Alpha = value
         Else
-            Value = Alpha + Speed * timerElapsedTime
-            If (Value > Max) Then Alpha = Max Else Alpha = Value
+            value = Alpha + Speed * timerElapsedTime
+            If (value > Max) Then Alpha = Max Else Alpha = value
         End If
         
         Exit Sub
@@ -1415,7 +1415,7 @@ End Sub
 
 Public Function RenderSounds()
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 3/30/2008
 'Actualiza todos los sonidos del mapa.
 '**************************************************************
@@ -1454,7 +1454,7 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
 '***************************************************
 'Author: Aaron Perkins
 'Last Modification: 08/14/07
-'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
+'Last modified by: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Creates all DX objects and configures the engine to start running.
 '***************************************************
 
@@ -1495,8 +1495,8 @@ On Error Resume Next
     Mode = IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
     
     If (wGL_Graphic.Create_Driver(DRIVER_DIRECT3D9, Mode, frmMain.picMain.hwnd, frmMain.picMain.ScaleWidth, frmMain.picMain.ScaleHeight)) = False Then
-        MsgBox "No se pudo encontrar d3d9.dll. Esto puede deberse a que tu sistema operativo no es compatible, o que alguna de las librerías no está correctamente instalada o actualizada. " _
-               & "Contacta a Soporte para más información."
+        MsgBox "No se pudo encontrar d3d9.dll. Esto puede deberse a que tu sistema operativo no es compatible, o que alguna de las librerÃ­as no estÃ¡ correctamente instalada o actualizada. " _
+               & "Contacta a Soporte para mÃ¡s informaciÃ³n."
         End
     End If
 
@@ -1546,7 +1546,7 @@ End Function
 
 Public Sub DeinitTileEngine()
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modification: 08/14/07
 'Destroys all DX objects
 '***************************************************
@@ -1565,7 +1565,7 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
     '***************************************************
     'Author: Arron Perkins
     'Last Modification: 08/14/07
-    'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
+    'Last modified by: Juan MartÃ­n Sotuyo Dodero (Maraxus)
     'Updates the game's model and renders everything.
     '***************************************************
 
@@ -1778,7 +1778,7 @@ End Function
 
 Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Single, ByVal PixelOffsetY As Single)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 25/05/2011 (Amraphen)
 'Draw char's to screen without offcentering them
 '16/09/2010: ZaMa - Ya no se dibujan los bodies cuando estan invisibles.
@@ -1869,26 +1869,26 @@ On Error GoTo ErrHandler
         If Not .invisible Then
 #End If
             'Draw Body
-            If .Body.Walk(.Heading).grhIndex Then _
+            If .Body.Walk(.Heading).GrhIndex Then _
                 Call DrawGrh(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 2), 1, 1, , 0, , True)
             
             'Draw Head
-            If .Head.Head(.Heading).grhIndex Or .NpcNumber > 0 Then
-                If .Head.Head(.Heading).grhIndex Then
+            If .Head.Head(.Heading).GrhIndex Or .NpcNumber > 0 Then
+                If .Head.Head(.Heading).GrhIndex Then
                     Call DrawGrh(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, GetDepth(3, .Pos.X, .Pos.Y, 3), 1, 0, , , , True)
                 End If
                 
                 'Draw Helmet
-                If .Casco.Head(.Heading).grhIndex Then
+                If .Casco.Head(.Heading).GrhIndex Then
                     Call DrawGrh(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, GetDepth(3, .Pos.X, .Pos.Y, 4), 1, 0, , , , True)
                 End If
                 
                 'Draw Weapon
-                If .Arma.WeaponWalk(.Heading).grhIndex Then _
+                If .Arma.WeaponWalk(.Heading).GrhIndex Then _
                     Call DrawGrh(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 6), 1, 1, , 0, , True)
                 
                 'Draw Shield
-                If .Escudo.ShieldWalk(.Heading).grhIndex Then _
+                If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
                     Call DrawGrh(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 5), 1, 1, , 0, , True)
                 
 
@@ -1913,7 +1913,7 @@ On Error GoTo ErrHandler
                                     End If
                                 End If
                             Else
-                                'TODO: Ver qué corno es esta fuente.
+                                'TODO: Ver quÃ© corno es esta fuente.
                                 fuente = GetFontByPrivs(.priv)
                             End If
                         Else
@@ -1932,66 +1932,66 @@ On Error GoTo ErrHandler
         Else
             If .UseInvisibilityAlpha Or CharIndex = UserCharIndex Or esGM(UserCharIndex) Then
             
-	                'Draw Body
-	            If .Body.Walk(.Heading).GrhIndex Then _
-	                Call DrawGrh(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 2), 1, 1, Alpha, 0, , True)
+                        'Draw Body
+                    If .Body.Walk(.Heading).GrhIndex Then _
+                        Call DrawGrh(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 2), 1, 1, Alpha, 0, , True)
             
-	            'Draw Head
-	            If .Head.Head(.Heading).GrhIndex Or .NpcNumber > 0 Then
-	                If .Head.Head(.Heading).GrhIndex Then
-	                    Call DrawGrh(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, GetDepth(3, .Pos.X, .Pos.Y, 3), 1, 0, Alpha, , , True)
-	                End If
+                    'Draw Head
+                    If .Head.Head(.Heading).GrhIndex Or .NpcNumber > 0 Then
+                        If .Head.Head(.Heading).GrhIndex Then
+                            Call DrawGrh(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, GetDepth(3, .Pos.X, .Pos.Y, 3), 1, 0, Alpha, , , True)
+                        End If
                 
-	                'Draw Helmet
-	                If .Casco.Head(.Heading).GrhIndex Then
-	                    Call DrawGrh(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, GetDepth(3, .Pos.X, .Pos.Y, 4), 1, 0, Alpha, , , True)
-	                End If
+                        'Draw Helmet
+                        If .Casco.Head(.Heading).GrhIndex Then
+                            Call DrawGrh(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, GetDepth(3, .Pos.X, .Pos.Y, 4), 1, 0, Alpha, , , True)
+                        End If
                 
-	                'Draw Weapon
-	                If .Arma.WeaponWalk(.Heading).GrhIndex Then _
-	                    Call DrawGrh(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 6), 1, 1, Alpha, 0, , True)
+                        'Draw Weapon
+                        If .Arma.WeaponWalk(.Heading).GrhIndex Then _
+                            Call DrawGrh(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 6), 1, 1, Alpha, 0, , True)
                 
-	                'Draw Shield
-	                If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
-	                    Call DrawGrh(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 5), 1, 1, Alpha, 0, , True)
+                        'Draw Shield
+                        If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
+                            Call DrawGrh(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, GetDepth(3, .Pos.X, .Pos.Y, 5), 1, 1, Alpha, 0, , True)
                 
                 
-	                'Draw name over head
-	                If LenB(.Nombre) > 0 Then
-	                    If (Nombres = eNombresView.Rollover _
-	                        And (Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2)) _
-	                        Or (Nombres = eNombresView.Fixed And (.NpcNumber = 0 Or Abs(MouseTileX - .Pos.X) < 2 _
-	                        And (Abs(MouseTileY - .Pos.Y)) < 2)) Then
-	                        Pos = getTagPosition(.Nombre)
+                        'Draw name over head
+                        If LenB(.Nombre) > 0 Then
+                            If (Nombres = eNombresView.Rollover _
+                                And (Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2)) _
+                                Or (Nombres = eNombresView.Fixed And (.NpcNumber = 0 Or Abs(MouseTileX - .Pos.X) < 2 _
+                                And (Abs(MouseTileY - .Pos.Y)) < 2)) Then
+                                Pos = getTagPosition(.Nombre)
                         
-	                        If .NpcNumber = 0 Then
-	                            If .priv = 0 Then
-	                                If .Atacable Then
-	                                    fuente = FuentesJuego.NickAtacable
-	                                Else
-	                                    If .Criminal Then
-	                                        fuente = FuentesJuego.NickCriminal
-	                                    Else
-	                                        fuente = FuentesJuego.NickCiudadano
-	                                    End If
-	                                End If
-	                            Else
-	                                'TODO: Ver qué corno es esta fuente.
-	                                fuente = GetFontByPrivs(.priv)
-	                            End If
-	                        Else
-	                            fuente = FuentesJuego.NickNpcs
-	                        End If
+                                If .NpcNumber = 0 Then
+                                    If .priv = 0 Then
+                                        If .Atacable Then
+                                            fuente = FuentesJuego.NickAtacable
+                                        Else
+                                            If .Criminal Then
+                                                fuente = FuentesJuego.NickCriminal
+                                            Else
+                                                fuente = FuentesJuego.NickCiudadano
+                                            End If
+                                        End If
+                                    Else
+                                        'TODO: Ver quÃ© corno es esta fuente.
+                                        fuente = GetFontByPrivs(.priv)
+                                    End If
+                                Else
+                                    fuente = FuentesJuego.NickNpcs
+                                End If
                         
-	                        line = Left$(.Nombre, Pos - 2)
-	                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
+                                line = Left$(.Nombre, Pos - 2)
+                                Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
     
-	                        'Clan
-	                        line = mid$(.Nombre, Pos)
-	                        Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
-	                    End If
-	                End If
-	            End If
+                                'Clan
+                                line = mid$(.Nombre, Pos)
+                                Call DrawText(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, GetDepth(3, .Pos.X, .Pos.Y, 8), line, fuente.color, FONT_ALIGNMENT_TOP Or FONT_ALIGNMENT_CENTER, fuente, True)
+                            End If
+                        End If
+                    End If
             End If
         End If
         
@@ -2061,13 +2061,13 @@ Public Function GetChatOverheadTextOffset(ByVal CharIndex As Integer, ByVal Pixe
     Dim BodyGrhIndex As Long
 
     With charlist(CharIndex)
-        HeadGrhIndex = .Head.Head(.Heading).grhIndex
+        HeadGrhIndex = .Head.Head(.Heading).GrhIndex
 
         If (HeadGrhIndex > 0) Then
             ' Set the offset for the chat overhead
             GetChatOverheadTextOffset = (PixelOffsetY + .Body.HeadOffset.Y) - Int(GrhData(HeadGrhIndex).TileHeight * TilePixelHeight) + TilePixelHeight
         Else
-            BodyGrhIndex = .Body.Walk(.Heading).grhIndex
+            BodyGrhIndex = .Body.Walk(.Heading).GrhIndex
             
             If BodyGrhIndex > 0 Then
                 ' If the user has no head, then we set the text offset chat overhead to be based on the body size.
@@ -2083,7 +2083,7 @@ End Function
 
 Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal Loops As Integer, Optional ByVal Slot As Byte = 255)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
 'Sets an FX to the character.
 '11/10/2016: Anagrama - It now has layers.
@@ -2120,7 +2120,7 @@ On Error GoTo ErrHandler
                 For I = 0 To cantFx
                         .Fx(I).FxGrh.FrameTimer = 0
                         .Fx(I).FxGrh.FrameCounter = 0
-                        .Fx(I).FxGrh.grhIndex = 0
+                        .Fx(I).FxGrh.GrhIndex = 0
                         .Fx(I).FxGrh.Loops = 0
                         .Fx(I).FxGrh.Speed = 0
                         .Fx(I).FxGrh.Started = 0
@@ -2153,7 +2153,7 @@ End Sub
 
 Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal Loops As Integer)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
 'Sets an FX to the character.
 '***************************************************
@@ -2315,11 +2315,11 @@ Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX A
         ' Try to calculate the best width and height using all four direction of the entity's body
         If (.iBody <> 0) Then
             For I = 1 To 4
-                If (GrhData(.Body.Walk(I).grhIndex).TileWidth > RangeX) Then
-                    RangeX = GrhData(.Body.Walk(I).grhIndex).TileWidth
+                If (GrhData(.Body.Walk(I).GrhIndex).TileWidth > RangeX) Then
+                    RangeX = GrhData(.Body.Walk(I).GrhIndex).TileWidth
                 End If
-                If (GrhData(.Body.Walk(I).grhIndex).TileHeight > RangeY) Then
-                    RangeY = GrhData(.Body.Walk(I).grhIndex).TileHeight
+                If (GrhData(.Body.Walk(I).GrhIndex).TileHeight > RangeY) Then
+                    RangeY = GrhData(.Body.Walk(I).GrhIndex).TileHeight
                 End If
             Next I
         End If
@@ -2328,11 +2328,11 @@ Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX A
         If (.iHead <> 0) Then
 
             For I = 1 To 4
-                If (GrhData(.Head.Head(I).grhIndex).TileWidth > RangeX) Then
-                    RangeX = GrhData(.Head.Head(I).grhIndex).TileWidth
+                If (GrhData(.Head.Head(I).GrhIndex).TileWidth > RangeX) Then
+                    RangeX = GrhData(.Head.Head(I).GrhIndex).TileWidth
                 End If
-                If (GrhData(.Head.Head(I).grhIndex).TileHeight > BestY) Then
-                    BestY = GrhData(.Head.Head(I).grhIndex).TileHeight
+                If (GrhData(.Head.Head(I).GrhIndex).TileHeight > BestY) Then
+                    BestY = GrhData(.Head.Head(I).GrhIndex).TileHeight
                 End If
             Next I
 
@@ -2353,11 +2353,11 @@ Public Function GetCharacterDimension(ByVal CharIndex As Integer, ByRef RangeX A
         
         For I = 0 To 9
             If (.Fx(I).FxIndex <> 0) Then
-                If (GrhData(.Fx(I).FxGrh.grhIndex).TileWidth > BestX) Then
-                    BestX = GrhData(.Fx(I).FxGrh.grhIndex).TileWidth
+                If (GrhData(.Fx(I).FxGrh.GrhIndex).TileWidth > BestX) Then
+                    BestX = GrhData(.Fx(I).FxGrh.GrhIndex).TileWidth
                 End If
-                If (GrhData(.Fx(I).FxGrh.grhIndex).TileHeight > BestY) Then
-                    BestY = GrhData(.Fx(I).FxGrh.grhIndex).TileHeight
+                If (GrhData(.Fx(I).FxGrh.GrhIndex).TileHeight > BestY) Then
+                    BestY = GrhData(.Fx(I).FxGrh.GrhIndex).TileHeight
                 End If
             End If
         Next I
@@ -2387,11 +2387,11 @@ Public Function LoadBytes(ByVal fileName As String) As Byte()
     
 End Function
 
-Public Function ARGB(ByVal Red As Long, ByVal Green As Long, ByVal Blue As Long, ByVal Alpha As Long) As Long
+Public Function ARGB(ByVal red As Long, ByVal green As Long, ByVal blue As Long, ByVal Alpha As Long) As Long
     If Alpha > 127 Then
-       ARGB = ((Alpha - 128) * &H1000000 Or &H80000000) Or Blue Or (Green * &H100&) Or (Red * &H10000)
+       ARGB = ((Alpha - 128) * &H1000000 Or &H80000000) Or blue Or (green * &H100&) Or (red * &H10000)
     Else
-       ARGB = (Alpha * &H1000000) Or Blue Or (Green * &H100&) Or (Red * &H10000)
+       ARGB = (Alpha * &H1000000) Or blue Or (green * &H100&) Or (red * &H10000)
     End If
 End Function
 

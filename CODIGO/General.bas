@@ -1,10 +1,10 @@
 Attribute VB_Name = "Mod_General"
 'Argentum Online 0.11.6
 '
-'Copyright (C) 2002 M·rquez Pablo Ignacio
+'Copyright (C) 2002 M√°rquez Pablo Ignacio
 'Copyright (C) 2002 Otto Perez
 'Copyright (C) 2002 Aaron Perkins
-'Copyright (C) 2002 MatÌas Fernando PequeÒo
+'Copyright (C) 2002 Mat√≠as Fernando Peque√±o
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -26,10 +26,10 @@ Attribute VB_Name = "Mod_General"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n˙mero 983 piso 7 dto A
+'Calle 3 n√∫mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'CÛdigo Postal 1900
-'Pablo Ignacio M·rquez
+'C√≥digo Postal 1900
+'Pablo Ignacio M√°rquez
 
 Option Explicit
 
@@ -201,7 +201,7 @@ Dim archivoC As String
     
     If Not FileExist(archivoC, vbArchive) Then
 'TODO : Si hay que reinstalar, porque no cierra???
-        Call MsgBox("ERROR: no se ha podido cargar los di·logos. Falta el archivo dialogos.dat, reinstale el juego", vbCritical + vbOKOnly)
+        Call MsgBox("ERROR: no se ha podido cargar los di√°logos. Falta el archivo dialogos.dat, reinstale el juego", vbCritical + vbOKOnly)
         Exit Sub
     End If
     
@@ -301,7 +301,7 @@ Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal text As String, _
 'Text box MUST be multiline and have a 3D
 'apperance!
 'Pablo (ToxicWaste) 01/26/2007 : Now the list refeshes properly.
-'Juan MartÌn Sotuyo Dodero (Maraxus) 03/29/2007 : Replaced ToxicWaste's code for extra performance.
+'Juan Mart√≠n Sotuyo Dodero (Maraxus) 03/29/2007 : Replaced ToxicWaste's code for extra performance.
 '08/02/12 (D'Artagnan) - Multiple consoles.
 '******************************************
 On Error GoTo ErrHandler
@@ -465,7 +465,7 @@ On Error GoTo ErrHandler
     For loopc = 1 To Len(UserPassword)
         CharAscii = Asc(mid$(UserPassword, loopc, 1))
         If Not LegalCharacter(CharAscii, False) Then
-            MsgBox ("Password inv·lido. El caracter " & Chr$(CharAscii) & " no est· permitido.")
+            MsgBox ("Password inv√°lido. El caracter " & Chr$(CharAscii) & " no est√° permitido.")
             Exit Function
         End If
     Next loopc
@@ -483,7 +483,7 @@ On Error GoTo ErrHandler
     For loopc = 1 To Len(UserName)
         CharAscii = Asc(mid$(UserName, loopc, 1))
         If Not LegalCharacter(CharAscii, True) Then
-            MsgBox ("Nombre inv·lido. El caractÈr " & Chr$(CharAscii) & " no est· permitido.")
+            MsgBox ("Nombre inv√°lido. El caract√©r " & Chr$(CharAscii) & " no est√° permitido.")
             Exit Function
         End If
     Next loopc
@@ -537,7 +537,7 @@ Dim I As Long
     End If
     
     If KeyAscii > 126 Then
-        If inLogin Then 'Est· chequeando un logueo
+        If inLogin Then 'Est√° chequeando un logueo
             For I = 1 To Len(CAR_ESPECIALES)
                 If KeyAscii = Asc(mid$(CAR_ESPECIALES, I, 1)) Then
                     LegalCharacter = True
@@ -585,7 +585,7 @@ On Error GoTo ErrHandler
     Unload frmConnect
     
     frmMain.Second.Enabled = True
-    frmMain.LblName.Caption = UserName
+    frmMain.lblName.Caption = UserName
     'Load main form
     Call TempClearForm
     frmMain.Visible = True
@@ -612,7 +612,7 @@ Sub MoveTo(ByVal Direccion As E_Heading)
 'Last Modified By: Lucas Tavolaro Ortiz (Tavo)
 ' 06/03/2006: AlejoLp - Elimine las funciones Move[NSWE] y las converti a esta
 ' 12/08/2007: Tavo    - Si el usuario esta paralizado no se puede mover.
-' 06/28/2008: NicoNZ - SaquÈ lo que impedÌa que si el usuario estaba paralizado se ejecute el sub.
+' 06/28/2008: NicoNZ - Saqu√© lo que imped√≠a que si el usuario estaba paralizado se ejecute el sub.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -700,7 +700,7 @@ On Error GoTo ErrHandler
     'If looking at map, abort movement.
     If frmMapa.OnFocus = 1 Then Exit Sub
     
-    'TODO: DeberÌa informarle por consola?
+    'TODO: Deber√≠a informarle por consola?
     If Traveling Then Exit Sub
     
     
@@ -745,11 +745,11 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckKeys de General.bas")
 End Sub
 
-'TODO : Si bien nunca estuvo allÌ, el mapa es algo independiente o a lo sumo dependiente del engine, no va ac·!!!
+'TODO : Si bien nunca estuvo all√≠, el mapa es algo independiente o a lo sumo dependiente del engine, no va ac√°!!!
 Sub SwitchMap(ByVal Map As Integer)
 '**************************************************************
 'Formato de mapas optimizado para reducir el espacio que ocupan.
-'DiseÒado y creado por Juan MartÌn Sotuyo Dodero (Maraxus) (juansotuyo@hotmail.com)
+'Dise√±ado y creado por Juan Mart√≠n Sotuyo Dodero (Maraxus) (juansotuyo@hotmail.com)
 '**************************************************************
 On Error GoTo ErrHandler
   
@@ -793,43 +793,43 @@ On Error GoTo ErrHandler
                 
                 .Blocked = (ByFlags And 1)
                 
-                .Graphic(1).grhIndex = Reader.ReadInt16
-                InitGrh .Graphic(1), .Graphic(1).grhIndex
+                .Graphic(1).GrhIndex = Reader.ReadInt16
+                InitGrh .Graphic(1), .Graphic(1).GrhIndex
                     
                 'Layer 2 used?
                 If ByFlags And 2 Then
-                    .Graphic(2).grhIndex = Reader.ReadInt16
-                    InitGrh .Graphic(2), .Graphic(2).grhIndex
+                    .Graphic(2).GrhIndex = Reader.ReadInt16
+                    InitGrh .Graphic(2), .Graphic(2).GrhIndex
                   
-                    With GrhData(.Graphic(2).grhIndex)
+                    With GrhData(.Graphic(2).GrhIndex)
                         Call g_Swarm.Insert(1, -1, X, Y, .TileWidth, .TileHeight)
                     End With
                 Else
-                    .Graphic(2).grhIndex = 0
+                    .Graphic(2).GrhIndex = 0
                 End If
                     
                 'Layer 3 used?
                 If ByFlags And 4 Then
-                    .Graphic(3).grhIndex = Reader.ReadInt16
-                    InitGrh .Graphic(3), .Graphic(3).grhIndex
+                    .Graphic(3).GrhIndex = Reader.ReadInt16
+                    InitGrh .Graphic(3), .Graphic(3).GrhIndex
                   
-                    With GrhData(.Graphic(3).grhIndex)
+                    With GrhData(.Graphic(3).GrhIndex)
                         Call g_Swarm.Insert(2, -1, X, Y, .TileWidth, .TileHeight)
                     End With
                 Else
-                    .Graphic(3).grhIndex = 0
+                    .Graphic(3).GrhIndex = 0
                 End If
     
                 'Layer 4 used?
                 If ByFlags And 8 Then
-                    .Graphic(4).grhIndex = Reader.ReadInt16
-                    InitGrh .Graphic(4), .Graphic(4).grhIndex
+                    .Graphic(4).GrhIndex = Reader.ReadInt16
+                    InitGrh .Graphic(4), .Graphic(4).GrhIndex
                   
-                    With GrhData(.Graphic(4).grhIndex)
+                    With GrhData(.Graphic(4).GrhIndex)
                         Call g_Swarm.Insert(3, -1, X, Y, .TileWidth, .TileHeight)
                     End With
                 Else
-                    .Graphic(4).grhIndex = 0
+                    .Graphic(4).GrhIndex = 0
                 End If
                     
                 'Trigger used?
@@ -845,10 +845,10 @@ On Error GoTo ErrHandler
                 End If
                 
                 'Erase OBJs
-                If (.ObjGrh.grhIndex > 0) Then
+                If (.ObjGrh.GrhIndex > 0) Then
                     Call Audio.DeleteSource(.OBJInfo.SoundSource, True)
                     
-                    .ObjGrh.grhIndex = 0
+                    .ObjGrh.GrhIndex = 0
                 End If
                 
             End With
@@ -869,7 +869,7 @@ End Sub
 Function ReadField(ByVal Pos As Integer, ByRef text As String, ByVal SepASCII As Byte) As String
 '*****************************************************************
 'Gets a field from a delimited string
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 11/15/2004
 '*****************************************************************
 On Error GoTo ErrHandler
@@ -901,7 +901,7 @@ End Function
 Function FieldCount(ByRef text As String, ByVal SepASCII As Byte) As Long
 '*****************************************************************
 'Gets the number of fields in a delimited string
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 07/29/2007
 '*****************************************************************
 On Error GoTo ErrHandler
@@ -1082,7 +1082,7 @@ Sub Main()
 
 #If Testeo = 0 Then
     If FindPreviousInstance Then
-        Call MsgBox("Argentum Online ya est· corriendo! No es posible correr otra instancia del juego. Haga click en Aceptar para salir.", vbApplicationModal + vbInformation + vbOKOnly, "Error al ejecutar")
+        Call MsgBox("Argentum Online ya est√° corriendo! No es posible correr otra instancia del juego. Haga click en Aceptar para salir.", vbApplicationModal + vbInformation + vbOKOnly, "Error al ejecutar")
         End
     End If
 #End If
@@ -1147,12 +1147,12 @@ Public Sub StartGame()
     PresPath = DirGraficos & "Presentacion" & RandomNumber(1, 4) & ".jpg"
     
     frmPres.Picture = LoadPicture(PresPath)
-    frmPres.Show vbModal    'Es modal, asÌ que se detiene la ejecuciÛn de Main hasta que se desaparece
+    frmPres.Show vbModal    'Es modal, as√≠ que se detiene la ejecuci√≥n de Main hasta que se desaparece
 #End If
 
     frmConnect.Visible = True
     
-    'InicializaciÛn de variables globales
+    'Inicializaci√≥n de variables globales
     ShowPerformanceData = False
     PrimeraVez = True
     prgRun = True
@@ -1169,7 +1169,7 @@ Public Sub StartGame()
 
     Do While prgRun
 
-        'SÛlo dibujamos si la ventana no est· minimizada
+        'S√≥lo dibujamos si la ventana no est√° minimizada
         If frmMain.WindowState <> 1 And frmMain.Visible Then
             If (ShowNextFrame(frmMain.MouseX, frmMain.MouseY)) Then
                 Mod_TileEngine.FPS = Mod_TileEngine.FPS + 1
@@ -1231,7 +1231,7 @@ On Error GoTo ErrHandler
     
     '###########
     ' SERVIDORES
-    'TODO : esto de ServerRecibidos no se podrÌa sacar???
+    'TODO : esto de ServerRecibidos no se podr√≠a sacar???
     Call CargarServidores
     ServersRecibidos = True
 
@@ -1284,13 +1284,13 @@ On Error GoTo ErrHandler
     Call SetInitialConfigStatusIcon(frmCargando.imgDats, True, "Dats")
     
     '##############
-    ' MOTOR GR¡FICO
-    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, False, "Motor Gr·fico")
+    ' MOTOR GR√ÅFICO
+    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, False, "Motor Gr√°fico")
     
     If Not InitTileEngine(frmMain.hwnd, 32, 32, 13, 17, 8, 8) Then
         Call CloseClient
     End If
-    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Motor Gr·fico")
+    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Motor Gr√°fico")
 
     '###################
     ' ANIMACIONES EXTRAS
@@ -1323,7 +1323,7 @@ On Error GoTo ErrHandler
     
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
     
-    'Inicializamos el inventario gr·fico
+    'Inicializamos el inventario gr√°fico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
     
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
@@ -1450,9 +1450,9 @@ End Function
 
 '[CODE 002]:MatuX
 '
-'  FunciÛn para chequear el email
+'  Funci√≥n para chequear el email
 '
-'  Corregida por Maraxus para que reconozca como v·lidas casillas con puntos antes de la arroba y evitar un chequeo innecesario
+'  Corregida por Maraxus para que reconozca como v√°lidas casillas con puntos antes de la arroba y evitar un chequeo innecesario
 Public Function CheckMailString(ByVal sString As String) As Boolean
 On Error GoTo errHnd
     Dim lPos  As Long
@@ -1462,11 +1462,11 @@ On Error GoTo errHnd
     '1er test: Busca un simbolo @
     lPos = InStr(sString, "@")
     If (lPos <> 0) Then
-        '2do test: Busca un simbolo . despuÈs de @ + 1
+        '2do test: Busca un simbolo . despu√©s de @ + 1
         If Not (InStr(lPos, sString, ".", vbBinaryCompare) > lPos + 1) Then _
             Exit Function
         
-        '3er test: Recorre todos los caracteres y los valÌda
+        '3er test: Recorre todos los caracteres y los val√≠da
         For lX = 0 To Len(sString) - 1
             If Not (lX = (lPos - 1)) Then   'No chequeamos la '@'
                 iAsc = Asc(mid$(sString, (lX + 1), 1))
@@ -1481,7 +1481,7 @@ On Error GoTo errHnd
 errHnd:
 End Function
 
-'  Corregida por Maraxus para que reconozca como v·lidas casillas con puntos antes de la arroba
+'  Corregida por Maraxus para que reconozca como v√°lidas casillas con puntos antes de la arroba
 Private Function CMSValidateChar_(ByVal iAsc As Integer) As Boolean
     CMSValidateChar_ = (iAsc >= 48 And iAsc <= 57) Or _
                         (iAsc >= 65 And iAsc <= 90) Or _
@@ -1489,14 +1489,14 @@ Private Function CMSValidateChar_(ByVal iAsc As Integer) As Boolean
                         (iAsc = 95) Or (iAsc = 45) Or (iAsc = 46)
 End Function
 
-'TODO : como todo lo relativo a mapas, no tiene nada que hacer ac·....
+'TODO : como todo lo relativo a mapas, no tiene nada que hacer ac√°....
 Function HayAgua(ByVal X As Integer, ByVal Y As Integer) As Boolean
 On Error GoTo ErrHandler
   
-    HayAgua = ((MapData(X, Y).Graphic(1).grhIndex >= 1505 And MapData(X, Y).Graphic(1).grhIndex <= 1520) Or _
-            (MapData(X, Y).Graphic(1).grhIndex >= 5665 And MapData(X, Y).Graphic(1).grhIndex <= 5680) Or _
-            (MapData(X, Y).Graphic(1).grhIndex >= 13547 And MapData(X, Y).Graphic(1).grhIndex <= 13562)) And _
-                MapData(X, Y).Graphic(2).grhIndex = 0
+    HayAgua = ((MapData(X, Y).Graphic(1).GrhIndex >= 1505 And MapData(X, Y).Graphic(1).GrhIndex <= 1520) Or _
+            (MapData(X, Y).Graphic(1).GrhIndex >= 5665 And MapData(X, Y).Graphic(1).GrhIndex <= 5680) Or _
+            (MapData(X, Y).Graphic(1).GrhIndex >= 13547 And MapData(X, Y).Graphic(1).GrhIndex <= 13562)) And _
+                MapData(X, Y).Graphic(2).GrhIndex = 0
                 
   
   Exit Function
@@ -1570,7 +1570,7 @@ On Error GoTo Error
         'No recibe update, ejecutar AU
         'Ejecuto el AoUpdate, sino me voy
         If Dir(App.path & "\AoUpdate.exe", vbArchive) = vbNullString Then
-            MsgBox "No se encuentra el archivo de actualizaciÛn AoUpdate.exe por favor descarguelo y vuelva a intentar", vbCritical
+            MsgBox "No se encuentra el archivo de actualizaci√≥n AoUpdate.exe por favor descarguelo y vuelva a intentar", vbCritical
             End
         Else
             FileCopy App.path & "\AoUpdate.exe", App.path & "\AoUpdateTMP.exe"
@@ -1592,7 +1592,7 @@ On Error GoTo Error
 Exit Sub
 
 Error:
-    If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe est· en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
+    If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe est√° en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
     Else
@@ -1603,7 +1603,7 @@ End Sub
 
 Private Sub LoadClientSetup()
 '**************************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 11/19/09
 '11/19/09: Pato - Is optional show the frmGuildNews form
 '**************************************************************
@@ -1625,7 +1625,7 @@ End Sub
 
 Private Sub InicializarNombres()
 '**************************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 11/27/2005
 'Inicializa los nombres de razas, ciudades, clases, skills, atributos, etc.
 '**************************************************************
@@ -1635,7 +1635,7 @@ On Error GoTo ErrHandler
     Ciudades(eCiudad.cNix) = "Nix"
     Ciudades(eCiudad.cBanderbill) = "Banderbill"
     Ciudades(eCiudad.cLindos) = "Lindos"
-    Ciudades(eCiudad.cArghal) = "Argh‚l"
+    Ciudades(eCiudad.cArghal) = "Argh√¢l"
     
     ListaRazas(eRaza.Humano) = "Humano"
     ListaRazas(eRaza.Elfo) = "Elfo"
@@ -1657,18 +1657,18 @@ On Error GoTo ErrHandler
     
     SkillsNames(eSkill.Magia) = "Magia"
     SkillsNames(eSkill.Robar) = "Robar"
-    SkillsNames(eSkill.Tacticas) = "EvasiÛn en combate"
+    SkillsNames(eSkill.Tacticas) = "Evasi√≥n en combate"
     SkillsNames(eSkill.Armas) = "Combate cuerpo a cuerpo"
     SkillsNames(eSkill.Meditar) = "Meditar"
-    SkillsNames(eSkill.ApuÒalar) = "ApuÒalar"
+    SkillsNames(eSkill.Apu√±alar) = "Apu√±alar"
     SkillsNames(eSkill.Ocultarse) = "Ocultarse"
     SkillsNames(eSkill.Supervivencia) = "Supervivencia"
-    SkillsNames(eSkill.Talar) = "Talar ·rboles"
+    SkillsNames(eSkill.Talar) = "Talar √°rboles"
     SkillsNames(eSkill.Defensa) = "Defensa con escudos"
     SkillsNames(eSkill.Pesca) = "Pesca"
-    SkillsNames(eSkill.Mineria) = "MinerÌa"
-    SkillsNames(eSkill.Carpinteria) = "CarpinterÌa"
-    SkillsNames(eSkill.Herreria) = "HerrerÌa"
+    SkillsNames(eSkill.Mineria) = "Miner√≠a"
+    SkillsNames(eSkill.Carpinteria) = "Carpinter√≠a"
+    SkillsNames(eSkill.Herreria) = "Herrer√≠a"
     SkillsNames(eSkill.Domar) = "Domar animales"
     SkillsNames(eSkill.Proyectiles) = "Combate a distancia"
     SkillsNames(eSkill.Wrestling) = "Combate sin armas"
@@ -1723,7 +1723,7 @@ End Sub
 
 Public Sub CleanDialogs()
 '**************************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 11/27/2005
 'Removes all text from the console and dialogs
 '**************************************************************
@@ -1747,7 +1747,7 @@ End Sub
 
 Public Sub CloseClient()
 '**************************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 8/14/2007
 'Frees all used resources, cleans up and leaves
 '**************************************************************
@@ -1767,7 +1767,7 @@ On Error GoTo ErrHandler
     
     Call SaveGameConfig
     
-    'Destruimos los objetos p˙blicos creados
+    'Destruimos los objetos p√∫blicos creados
     Set CustomMessages = Nothing
     Set CustomKeys = Nothing
 
@@ -2356,7 +2356,7 @@ Public Sub PartyPendingInvitation()
     
     'TODO : sacar este msjbox  y agregar notificacion
     IsAccepted = False
-    Reply = MsgBox(PartyTempInvitation.UserNameRequest & " te ha enviado una invitaciÛn para unirte a un grupo ", vbYesNo, "Invitacion de Grupo")
+    Reply = MsgBox(PartyTempInvitation.UserNameRequest & " te ha enviado una invitaci√≥n para unirte a un grupo ", vbYesNo, "Invitacion de Grupo")
     
     If Reply = vbYes Then
         IsAccepted = True

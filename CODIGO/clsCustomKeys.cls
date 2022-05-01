@@ -42,7 +42,7 @@ Attribute VB_Exposed = False
 '03/08/2007 - Rapsodius
 '   - First Release
 '
-'13/04/2008 - Juan Martín Sotuyo Dodero (Maraxus) - (juansotuyo@gmail.com)
+'13/04/2008 - Juan MartÃ­n Sotuyo Dodero (Maraxus) - (juansotuyo@gmail.com)
 '   - Removed lots of unwanted buggy features keeping it clean. Revised documentation and coding standards.
 
 
@@ -154,7 +154,7 @@ On Error GoTo ErrHandler
             ReadableName = Chr$(KeyCode)
         
         Case KeyCodeConstants.vbKeyNumpad0 To KeyCodeConstants.vbKeyNumpad9
-            ReadableName = KeyCode - KeyCodeConstants.vbKeyNumpad0 & " (teclado numérico)"
+            ReadableName = KeyCode - KeyCodeConstants.vbKeyNumpad0 & " (teclado numÃ©rico)"
         
         Case KeyCodeConstants.vbKeyF1 To KeyCodeConstants.vbKeyF16
             ReadableName = "F" & (KeyCode - KeyCodeConstants.vbKeyF1 + 1)
@@ -169,7 +169,7 @@ On Error GoTo ErrHandler
             'Note: Separator appears in MSDN as the Enter key for
             'the numpad, but MS recognizes it as the normal
             'Enter key
-            ReadableName = "Enter (teclado numérico)"
+            ReadableName = "Enter (teclado numÃ©rico)"
         
         Case KeyCodeConstants.vbKeySubtract
             ReadableName = "- (teclado numerico)"
@@ -263,8 +263,8 @@ Public Sub LoadCustomKeys()
 '***************************************************
 'Author: Rapsodius
 'Last Modification: 18/11/2010
-'16/11/2010: Amraphen - Adapté el procedimiento para cargar todas las configuraciones de teclas.
-'18/11/2010: Amraphen - Modifiqué la forma en que se cargan los bindings y ahora carga los del formato viejo.
+'16/11/2010: Amraphen - AdaptÃ© el procedimiento para cargar todas las configuraciones de teclas.
+'18/11/2010: Amraphen - ModifiquÃ© la forma en que se cargan los bindings y ahora carga los del formato viejo.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -281,7 +281,7 @@ Dim fileNum As Integer
         ActiveConfig = 1
         
         Call SaveCustomKeys
-    Else 'Existe el archivo, verificamos qué formato tiene:
+    Else 'Existe el archivo, verificamos quÃ© formato tiene:
         
         fileNum = FreeFile
     
@@ -329,8 +329,8 @@ Public Sub SaveCustomKeys()
 '***************************************************
 'Author: Rapsodius
 'Last Modification: 18/11/10
-'16/11/2010: Amraphen - Adapté el procedimiento para guardar todas las configuraciones de teclas.
-'18/11/2010: Amraphen - Ahora se guarda la configuración activa.
+'16/11/2010: Amraphen - AdaptÃ© el procedimiento para guardar todas las configuraciones de teclas.
+'18/11/2010: Amraphen - Ahora se guarda la configuraciÃ³n activa.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -342,7 +342,7 @@ Dim fileNum As Integer
     
     Open App.path & KEY_CONFIG_FILE For Binary Access Write As fileNum
     
-    'Guardo la configuración activa:
+    'Guardo la configuraciÃ³n activa:
     Put fileNum, , ActiveConfig
     
     'Guardo las distintas configuraciones:
@@ -370,7 +370,7 @@ Public Property Get BindedKey(ByVal Index As eKeyType) As Integer
 '***************************************************
 'Author: Rapsodius
 'Last Modification: 16/11/2010
-'16/11/2010: Amraphen - Adapté la propiedad para que cargue el bind de la tecla en la configuración activa.
+'16/11/2010: Amraphen - AdaptÃ© la propiedad para que cargue el bind de la tecla en la configuraciÃ³n activa.
 '***************************************************
     If Index < 1 Or Index > NUM_CUSTOM_KEYS Then Exit Property
     
@@ -387,7 +387,7 @@ Public Property Let BindedKey(ByVal Index As eKeyType, ByVal NewVal As Integer)
 '***************************************************
 'Author: Rapsodius
 'Last Modification: 16/11/2010
-'16/11/2010: Amraphen - Adapté la propiedad para que guarde el bind de la tecla en la configuración activa.
+'16/11/2010: Amraphen - AdaptÃ© la propiedad para que guarde el bind de la tecla en la configuraciÃ³n activa.
 '***************************************************
     If Index < 1 Or Index > NUM_CUSTOM_KEYS Then Exit Property
     
@@ -411,7 +411,7 @@ Public Sub LoadDefaults(ByVal KeyConfig As Byte)
 '***************************************************
 'Author: Rapsodius
 'Last Modification: 16/11/2010
-'16/11/2010: Amraphen - Adapté el procedimiento para que cargue los bindings por default en una sola configuración.
+'16/11/2010: Amraphen - AdaptÃ© el procedimiento para que cargue los bindings por default en una sola configuraciÃ³n.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -461,7 +461,7 @@ Public Function KeyAssigned(ByVal KeyCode As Integer) As Boolean
 '***************************************************
 'Author: Rapsodius
 'Last Modification: 16/11/2010
-'16/11/2010: Amraphen - Adapté la función para que trabaje sobre la configuración activa.
+'16/11/2010: Amraphen - AdaptÃ© la funciÃ³n para que trabaje sobre la configuraciÃ³n activa.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -491,7 +491,7 @@ Public Property Get KeyCount() As Byte
 '***************************************************
 'Author: Rapsodius
 'Last Modification: 16/11/2010
-'16/11/2010: Amraphen - Cambié el nombre para evitar confusiones.
+'16/11/2010: Amraphen - CambiÃ© el nombre para evitar confusiones.
 '***************************************************
     KeyCount = NUM_CUSTOM_KEYS
 End Property
@@ -547,7 +547,7 @@ Private Sub Class_Initialize()
 '***************************************************
 'Author: Rapsodius
 'Last Modification: 18/11/2010
-'16/11/2010: Amraphen - Adapté el procedimiento para que trabaje sobre las distintas configuraciones de teclas.
+'16/11/2010: Amraphen - AdaptÃ© el procedimiento para que trabaje sobre las distintas configuraciones de teclas.
 '18/11/2010: Amraphen - Ahora el manejo de errores se hace desde el sub LoadCustomKeys
 '***************************************************
 On Error GoTo ErrHandler

@@ -3,7 +3,7 @@ Attribute VB_Name = "modAccount"
  
 Option Explicit
  
-'M·ximos pjs por cuenta.
+'M√°ximos pjs por cuenta.
 Public Const ACCPJS          As Byte = 8
  
 Public Type Acc_Chars
@@ -53,7 +53,7 @@ Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 On Error GoTo ErrHandler
   
     With frmAccount
-        .picPj(nCharSlot - 1).Cls
+        .picPJ(nCharSlot - 1).Cls
         .lblInfoChar(nCharSlot - 1).Caption = vbNullString
     End With
   
@@ -333,7 +333,7 @@ On Error GoTo ErrHandler
             
             bSailing = .bSailing
             
-            'Est· vivo, dibuja.
+            'Est√° vivo, dibuja.
             With .Char_Character
                 'Cuerpo
                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then

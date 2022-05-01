@@ -152,22 +152,22 @@ Public Function CreateSource(ByVal X As Single, ByVal Y As Single) As Long
     
 End Function
 
-Public Sub UpdateSource(ByVal ID As Long, ByVal X As Single, ByVal Y As Single)
+Public Sub UpdateSource(ByVal Id As Long, ByVal X As Single, ByVal Y As Single)
 
-    If (ID <> 0) Then
-        Call wGL_Audio.UpdateSource(ID, CreateDefaultEmitter(X, Y))
+    If (Id <> 0) Then
+        Call wGL_Audio.UpdateSource(Id, CreateDefaultEmitter(X, Y))
     End If
 
 End Sub
 
-Public Sub DeleteSource(ByRef ID As Long, ByVal StopImmediately As Boolean)
+Public Sub DeleteSource(ByRef Id As Long, ByVal StopImmediately As Boolean)
     
-    If (ID <> 0) Then
-        Call wGL_Audio.StopBySource(ID, StopImmediately)
-        Call wGL_Audio.DeleteSource(ID)
+    If (Id <> 0) Then
+        Call wGL_Audio.StopBySource(Id, StopImmediately)
+        Call wGL_Audio.DeleteSource(Id)
     End If
 
-    ID = 0
+    Id = 0
         
 End Sub
 
@@ -183,13 +183,13 @@ Public Sub Halt()
     
 End Sub
 
-Public Sub PlayMusic(ByVal Filename As String, Optional ByVal Repeat As Boolean = False, Optional ByVal Fade As Boolean = False)
+Public Sub PlayMusic(ByVal fileName As String, Optional ByVal Repeat As Boolean = False, Optional ByVal Fade As Boolean = False)
    
     ' Check if music is enabled, or if parameters are valid
-    If (Not mMusicEnabled Or Filename = vbNullString Or Not FileExist(mMusicPath & Filename, vbNormal)) Then Exit Sub
+    If (Not mMusicEnabled Or fileName = vbNullString Or Not FileExist(mMusicPath & fileName, vbNormal)) Then Exit Sub
     
     ' Check if we we're already playing the same song
-    If (mMusicFilename = Filename And mMusicID <> 0 And mFadeID = 0) Then Exit Sub
+    If (mMusicFilename = fileName And mMusicID <> 0 And mFadeID = 0) Then Exit Sub
         
     ' Continue playing the music if we're trying to play the same music again while is active or fading
     If (Fade) Then
@@ -197,7 +197,7 @@ Public Sub PlayMusic(ByVal Filename As String, Optional ByVal Repeat As Boolean 
         ' If we were already fading, then exchange the fading song to master
         If (mFadeID <> 0) Then
             
-            If (mFadeFilename = Filename) Then Exit Sub
+            If (mFadeFilename = fileName) Then Exit Sub
         
             If (mMusicID <> 0) Then
                 Call wGL_Audio.Stop(mMusicID)
@@ -213,8 +213,8 @@ Public Sub PlayMusic(ByVal Filename As String, Optional ByVal Repeat As Boolean 
             
         End If
         
-        mFadeFilename = Filename
-        mFadeBuffer = wGL_Audio.CreateSound(mMusicPath & Filename, AUDIO_FORMAT_MP3)
+        mFadeFilename = fileName
+        mFadeBuffer = wGL_Audio.CreateSound(mMusicPath & fileName, AUDIO_FORMAT_MP3)
         mFadeID = wGL_Audio.Play(CHANNEL_MUSIC, mFadeBuffer, 0, 0#, Repeat, False)
         mFadeTick = GetTickCount()
     Else
@@ -224,8 +224,8 @@ Public Sub PlayMusic(ByVal Filename As String, Optional ByVal Repeat As Boolean 
             Call wGL_Audio.DeleteSound(mMusicBuffer)
         End If
             
-        mMusicFilename = Filename
-        mMusicBuffer = wGL_Audio.CreateSound(mMusicPath & Filename, AUDIO_FORMAT_MP3)
+        mMusicFilename = fileName
+        mMusicBuffer = wGL_Audio.CreateSound(mMusicPath & fileName, AUDIO_FORMAT_MP3)
         mMusicID = wGL_Audio.Play(CHANNEL_MUSIC, mMusicBuffer, 0, 1#, Repeat, False)
         
         Call wGL_Audio.Track(mMusicID)
@@ -281,26 +281,26 @@ Public Sub PlayInterface(ByVal fileName As String)
     
 End Sub
 
-Public Sub PlayEffectAt(ByVal Filename As String, ByVal X As Single, ByVal Y As Single)
+Public Sub PlayEffectAt(ByVal fileName As String, ByVal X As Single, ByVal Y As Single)
 
     If Not mEffectEnabled Then Exit Sub
 
     Dim Effect As Long
-    Effect = FindEffectFileInBank(Filename)
+    Effect = FindEffectFileInBank(fileName)
     
     If (Effect = 0) Then
-        Effect = wGL_Audio.CreateSound(mEffectPath & Filename, AUDIO_FORMAT_WAV)
+        Effect = wGL_Audio.CreateSound(mEffectPath & fileName, AUDIO_FORMAT_WAV)
         
         If (Effect = 0) Then Exit Sub
         
-        Call mEffectBank.Add(Item:=Effect, Key:=Filename)
+        Call mEffectBank.Add(Item:=Effect, Key:=fileName)
     End If
     
     Call wGL_Audio.PlayAt(CHANNEL_EFFECT, Effect, CreateDefaultEmitter(X, Y), True)
 
 End Sub
 
-Public Function PlayAmbient(ByVal Filename As String, Optional ByVal Repeat As Boolean = False) As Long
+Public Function PlayAmbient(ByVal fileName As String, Optional ByVal Repeat As Boolean = False) As Long
 
     If Not mEffectEnabled Then Exit Function
     
@@ -308,13 +308,13 @@ Public Function PlayAmbient(ByVal Filename As String, Optional ByVal Repeat As B
     
 End Function
 
-Public Sub StopAmbient(ByRef ID As Long)
+Public Sub StopAmbient(ByRef Id As Long)
     
-    If (ID <> 0) Then
-        Call wGL_Audio.Stop(ID)
+    If (Id <> 0) Then
+        Call wGL_Audio.Stop(Id)
     End If
     
-    ID = 0
+    Id = 0
 
 End Sub
 

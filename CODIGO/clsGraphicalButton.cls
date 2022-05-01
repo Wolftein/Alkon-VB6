@@ -34,7 +34,7 @@ Attribute VB_Exposed = False
 '**************************************************************************
 Option Explicit
 
-Private WithEvents ButtonHolder As image
+Private WithEvents ButtonHolder As Image
 Attribute ButtonHolder.VB_VarHelpID = -1
 
 Private RollOverButtonImage As Picture  'img holder
@@ -50,7 +50,7 @@ Private FormActual As Form ' Form owner
 Private OverButton As Boolean 'Indicates wether the mouse is over the button or not
 Private Disabled As Boolean 'Indicates wether it's enabled or not
 
-Public Sub Initialize(ByRef imgButton As image, ByVal imgNormalPath As String, _
+Public Sub Initialize(ByRef imgButton As Image, ByVal imgNormalPath As String, _
             ByVal imgRollOverPath As String, ByVal imgClickPath As String, ByRef Formulario As Form, _
             Optional ByVal imgDisabledPath As String, Optional ByVal StartDisabled As Boolean = False, _
             Optional ByVal MakeClickSound As Boolean = True, Optional ByVal ShowHandPointer As Boolean = True, _

@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmPanelGm 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Panel GM"
@@ -66,7 +66,7 @@ Begin VB.Form frmPanelGm
          Width           =   3735
       End
       Begin VB.CommandButton cmdAddObs 
-         Caption         =   "Agregar Observación"
+         Caption         =   "Agregar ObservaciÃ³n"
          BeginProperty Font 
             Name            =   "Arial"
             Size            =   8.25
@@ -128,7 +128,7 @@ Begin VB.Form frmPanelGm
          Width           =   1695
       End
       Begin VB.ListBox lstUsers 
-         Height          =   2370
+         Height          =   2205
          Left            =   120
          TabIndex        =   87
          Top             =   240
@@ -153,7 +153,7 @@ Begin VB.Form frmPanelGm
          Width           =   660
       End
       Begin VB.Label Label9 
-         Caption         =   "Descripción"
+         Caption         =   "DescripciÃ³n"
          BeginProperty Font 
             Name            =   "Arial"
             Size            =   8.25
@@ -210,7 +210,7 @@ Begin VB.Form frmPanelGm
          Width           =   1575
       End
       Begin VB.Label Label6 
-         Caption         =   "Descripción"
+         Caption         =   "DescripciÃ³n"
          BeginProperty Font 
             Name            =   "Arial"
             Size            =   8.25
@@ -1182,7 +1182,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea aceptar a " & Nick & " como consejero real?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea aceptar a " & Nick & " como consejero real?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteAcceptRoyalCouncilMember(Nick)
   
   Exit Sub
@@ -1200,7 +1200,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea aceptar a " & Nick & " como consejero del caos?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea aceptar a " & Nick & " como consejero del caos?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteAcceptChaosCouncilMember(Nick)
   
   Exit Sub
@@ -1210,24 +1210,24 @@ ErrHandler:
 End Sub
 
 Private Sub cmdAddFollow_Click()
-Dim i As Long
+Dim I As Long
 On Error GoTo ErrHandler
   
 
-    For i = 0 To lstUsers.ListCount
-        If UCase$(lstUsers.List(i)) = UCase$(txtNuevoUsuario.text) Then
-            Call MsgBox("¡El usuario ya está en la lista!", vbOKOnly + vbExclamation)
+    For I = 0 To lstUsers.ListCount
+        If UCase$(lstUsers.List(I)) = UCase$(txtNuevoUsuario.text) Then
+            Call MsgBox("Â¡El usuario ya estÃ¡ en la lista!", vbOKOnly + vbExclamation)
             Exit Sub
         End If
-    Next i
+    Next I
             
     If LenB(txtNuevoUsuario.text) = 0 Then
-        Call MsgBox("¡Escribe el nombre de un usuario!", vbOKOnly + vbExclamation)
+        Call MsgBox("Â¡Escribe el nombre de un usuario!", vbOKOnly + vbExclamation)
         Exit Sub
     End If
     
     If LenB(txtNuevaDescrip.text) = 0 Then
-        Call MsgBox("¡Escribe el motivo del seguimiento!", vbOKOnly + vbExclamation)
+        Call MsgBox("Â¡Escribe el motivo del seguimiento!", vbOKOnly + vbExclamation)
         Exit Sub
     End If
     
@@ -1247,15 +1247,15 @@ Dim Obs As String
 On Error GoTo ErrHandler
   
     
-    Obs = InputBox("Ingrese la observación", "Nueva Observación")
+    Obs = InputBox("Ingrese la observaciÃ³n", "Nueva ObservaciÃ³n")
     
     If LenB(Obs) = 0 Then
-        Call MsgBox("¡Escribe una observación!", vbOKOnly + vbExclamation)
+        Call MsgBox("Â¡Escribe una observaciÃ³n!", vbOKOnly + vbExclamation)
         Exit Sub
     End If
     
     If lstUsers.ListIndex = -1 Then
-        Call MsgBox("¡Seleccione un seguimiento!", vbOKOnly + vbExclamation)
+        Call MsgBox("Â¡Seleccione un seguimiento!", vbOKOnly + vbExclamation)
         Exit Sub
     End If
     
@@ -1321,7 +1321,7 @@ On Error GoTo ErrHandler
         tStr = InputBox("Escriba el motivo del ban.", "BAN a " & Nick)
                 
         'If LenB(tStr) <> 0 Then _
-            'If MsgBox("¿Seguro desea banear a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
+            'If MsgBox("Â¿Seguro desea banear a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             '    Call WriteBanChar(Nick, tStr)
     End If
   
@@ -1339,7 +1339,7 @@ On Error GoTo ErrHandler
     
     tStr = InputBox("Escriba el nombre del clan.", "Banear clan")
     If LenB(tStr) <> 0 Then _
-        If MsgBox("¿Seguro desea banear al clan " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea banear al clan " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteGuildBan(tStr)
   
   Exit Sub
@@ -1360,7 +1360,7 @@ On Error GoTo ErrHandler
     Reason = InputBox("Escriba el motivo del ban.", "Banear IP")
     
     If LenB(tStr) <> 0 Then _
-        If MsgBox("¿Seguro desea banear la ip " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea banear la ip " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call ParseUserCommand("/BANIP " & tStr & " " & Reason) 'We use the Parser to control the command format
   
   Exit Sub
@@ -1397,7 +1397,7 @@ Private Sub cmdBORRAR_SOS_Click()
     '/BORRAR SOS
 On Error GoTo ErrHandler
   
-    If MsgBox("¿Seguro desea borrar el SOS?", vbYesNo, "Atencion!") = vbYes Then _
+    If MsgBox("Â¿Seguro desea borrar el SOS?", vbYesNo, "Atencion!") = vbYes Then _
         Call WriteCleanSOS
   
   Exit Sub
@@ -1416,9 +1416,9 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
-        tStr = InputBox("Indique el número de la pena a borrar.", "Borrar pena")
+        tStr = InputBox("Indique el nÃºmero de la pena a borrar.", "Borrar pena")
         If LenB(tStr) <> 0 Then _
-            If MsgBox("¿Seguro desea borrar la pena " & tStr & " a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
+            If MsgBox("Â¿Seguro desea borrar la pena " & tStr & " a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
                 Call ParseUserCommand("/BORRARPENA " & Nick & "@" & tStr) 'We use the Parser to control the command format
     End If
   
@@ -1520,9 +1520,9 @@ On Error GoTo ErrHandler
   
     Dim tStr As String
     
-    tStr = InputBox("Indique el número del objeto a crear.", "Crear Objeto")
+    tStr = InputBox("Indique el nÃºmero del objeto a crear.", "Crear Objeto")
     If LenB(tStr) <> 0 Then _
-        If MsgBox("¿Seguro desea crear el objeto " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea crear el objeto " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call ParseUserCommand("/CI " & tStr) 'We use the Parser to control the command format
   
   Exit Sub
@@ -1556,7 +1556,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea volver criminal a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea volver criminal a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteTurnCriminal(Nick)
   
   Exit Sub
@@ -1575,7 +1575,7 @@ On Error GoTo ErrHandler
   
     Dim tStr As String
     
-    tStr = InputBox("Indique la posición donde lleva el portal (MAPA X Y).", "Crear Portal")
+    tStr = InputBox("Indique la posiciÃ³n donde lleva el portal (MAPA X Y).", "Crear Portal")
     If LenB(tStr) <> 0 Then _
         Call ParseUserCommand("/CT " & tStr) 'We use the Parser to control the command format
   
@@ -1589,7 +1589,7 @@ Private Sub cmdDEST_Click()
     '/DEST
 On Error GoTo ErrHandler
   
-    If MsgBox("¿Seguro desea destruir el objeto sobre el que esta parado?", vbYesNo, "Atencion!") = vbYes Then _
+    If MsgBox("Â¿Seguro desea destruir el objeto sobre el que esta parado?", vbYesNo, "Atencion!") = vbYes Then _
         Call WriteDestroyItems
   
   Exit Sub
@@ -1619,7 +1619,7 @@ Private Sub cmdDT_Click()
     'DT
 On Error GoTo ErrHandler
   
-    If MsgBox("¿Seguro desea destruir el portal?", vbYesNo, "Atencion!") = vbYes Then _
+    If MsgBox("Â¿Seguro desea destruir el portal?", vbYesNo, "Atencion!") = vbYes Then _
         Call WriteTeleportDestroy
   
   Exit Sub
@@ -1654,7 +1654,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea ejecutar a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea ejecutar a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteExecute(Nick)
   
   Exit Sub
@@ -1825,7 +1825,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea destituir a " & Nick & " de su cargo de consejero?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea destituir a " & Nick & " de su cargo de consejero?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteCouncilKick(Nick)
   
   Exit Sub
@@ -1896,7 +1896,7 @@ Private Sub cmdMASSDEST_Click()
     '/MASSDEST
 On Error GoTo ErrHandler
   
-    If MsgBox("¿Seguro desea destruir todos los items del mapa?", vbYesNo, "Atencion!") = vbYes Then _
+    If MsgBox("Â¿Seguro desea destruir todos los items del mapa?", vbYesNo, "Atencion!") = vbYes Then _
         Call WriteDestroyAllItemsInArea
   
   Exit Sub
@@ -1951,7 +1951,7 @@ On Error GoTo ErrHandler
   
     Dim tStr As String
     
-    tStr = InputBox("Indique el mapa.", "Número de NPCs enemigos.")
+    tStr = InputBox("Indique el mapa.", "NÃºmero de NPCs enemigos.")
     If LenB(tStr) <> 0 Then _
         Call ParseUserCommand("/NENE " & tStr) 'We use the Parser to control the command format
   
@@ -1988,10 +1988,10 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
-        tStr = InputBox("Escriba el motivo de la expulsión.", "Expulsión de la Legión Oscura a " & Nick)
+        tStr = InputBox("Escriba el motivo de la expulsiÃ³n.", "ExpulsiÃ³n de la LegiÃ³n Oscura a " & Nick)
         
         If LenB(tStr) <> 0 Then _
-            If MsgBox("¿Seguro desea expulsar a " & Nick & " de la legión oscura?", vbYesNo, "Atencion!") = vbYes Then _
+            If MsgBox("Â¿Seguro desea expulsar a " & Nick & " de la legiÃ³n oscura?", vbYesNo, "Atencion!") = vbYes Then _
                 Call WriteChaosLegionKick(Nick, tStr)
     End If
   
@@ -2028,10 +2028,10 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
-        tStr = InputBox("Escriba el motivo de la expulsión.", "Expulsión del Ejército Real a " & Nick)
+        tStr = InputBox("Escriba el motivo de la expulsiÃ³n.", "ExpulsiÃ³n del EjÃ©rcito Real a " & Nick)
         
         If LenB(tStr) <> 0 Then _
-            If MsgBox("¿Seguro desea expulsar a " & Nick & " de la armada real?", vbYesNo, "Atencion!") = vbYes Then _
+            If MsgBox("Â¿Seguro desea expulsar a " & Nick & " de la armada real?", vbYesNo, "Atencion!") = vbYes Then _
                 Call WriteRoyalArmyKick(Nick, tStr)
     End If
   
@@ -2144,7 +2144,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea resetear la facción de " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea resetear la facciÃ³n de " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteResetFactions(Nick)
   
   Exit Sub
@@ -2162,7 +2162,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea expulsar a " & Nick & " de su clan?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea expulsar a " & Nick & " de su clan?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteRemoveCharFromGuild(Nick)
   
   Exit Sub
@@ -2414,7 +2414,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then
-        tStr = InputBox("Indique la posición (MAPA X Y).", "Transportar a " & Nick)
+        tStr = InputBox("Indique la posiciÃ³n (MAPA X Y).", "Transportar a " & Nick)
         If LenB(tStr) <> 0 Then _
             Call ParseUserCommand("/TELEP " & Nick & " " & tStr) 'We use the Parser to control the command format
     End If
@@ -2435,7 +2435,7 @@ On Error GoTo ErrHandler
     Nick = cboListaUsus.text
     
     If LenB(Nick) <> 0 Then _
-        If MsgBox("¿Seguro desea unbanear a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea unbanear a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call WriteUnbanChar(Nick)
   
   Exit Sub
@@ -2452,7 +2452,7 @@ On Error GoTo ErrHandler
     
     tStr = InputBox("Escriba el ip.", "Unbanear IP")
     If LenB(tStr) <> 0 Then _
-        If MsgBox("¿Seguro desea unbanear la ip " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
+        If MsgBox("Â¿Seguro desea unbanear la ip " & tStr & "?", vbYesNo, "Atencion!") = vbYes Then _
             Call ParseUserCommand("/UNBANIP " & tStr) 'We use the Parser to control the command format
   
   Exit Sub
@@ -2472,7 +2472,7 @@ On Error GoTo ErrHandler
     'Actualiza los seguimientos
     Call cmdRefresh_Click
     
-    'Oculta el menú usado para el PopUp
+    'Oculta el menÃº usado para el PopUp
     mnuSeguimientos.Visible = False
   
   Exit Sub
@@ -2555,11 +2555,11 @@ On Error GoTo ErrHandler
   
     With lstUsers
         If .ListIndex = -1 Then
-            Call MsgBox("¡Seleccione un usuario para remover el seguimiento!", vbOKOnly + vbExclamation)
+            Call MsgBox("Â¡Seleccione un usuario para remover el seguimiento!", vbOKOnly + vbExclamation)
             Exit Sub
         End If
         
-        If MsgBox("¿Desea eliminar el seguimiento al personaje " & .List(.ListIndex) & "?", vbYesNo) = vbYes Then
+        If MsgBox("Â¿Desea eliminar el seguimiento al personaje " & .List(.ListIndex) & "?", vbYesNo) = vbYes Then
             Call WriteRecordRemove(.ListIndex + 1)
             Call ClearRecordDetails
         End If
@@ -2608,11 +2608,11 @@ End Sub
 Private Sub showTab(TabId As Byte)
 On Error GoTo ErrHandler
   
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To Frame.UBound
-        Frame(i).Visible = (i = TabId)
-    Next i
+    For I = 1 To Frame.UBound
+        Frame(I).Visible = (I = TabId)
+    Next I
     
     With Frame(TabId)
         frmPanelGm.Height = .Height + 1280

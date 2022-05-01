@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "Richtx32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
 Object = "{97FD4A65-A045-4F5C-8C6C-262505F7C013}#6.0#0"; "Argentum.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
@@ -975,10 +975,10 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 'Argentum Online 0.11.6
 '
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 'Copyright (C) 2002 Otto Perez
 'Copyright (C) 2002 Aaron Perkins
-'Copyright (C) 2002 Matías Fernando Pequeño
+'Copyright (C) 2002 MatÃ­as Fernando PequeÃ±o
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -1000,10 +1000,10 @@ Attribute VB_Exposed = False
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -1118,7 +1118,7 @@ On Error GoTo ErrHandler
         EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
     Next cs
 
-    Call Inventario.Initialize(frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
 
     CtrlMaskOn = False
 
@@ -1218,7 +1218,7 @@ On Error GoTo ErrHandler
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdINFO.MouseIcon = picMouseIcon
+    cmdInfo.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -1308,23 +1308,23 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LightSkillStar de frmMain.frm")
 End Sub
 
-Public Sub MoveSpell(ByVal direction As Byte)
+Public Sub MoveSpell(ByVal Direction As Byte)
 On Error GoTo ErrHandler
   
     If hlst.Visible = True Then
         If hlst.ListIndex = -1 Then Exit Sub
         Dim sTemp As String
     
-        Select Case direction
+        Select Case Direction
             Case 1 'subir
                 If hlst.ListIndex = 0 Then Exit Sub
             Case 0 'bajar
                 If hlst.ListIndex = hlst.ListCount - 1 Then Exit Sub
         End Select
     
-        Call WriteMoveSpell(direction = 1, hlst.ListIndex + 1)
+        Call WriteMoveSpell(Direction = 1, hlst.ListIndex + 1)
         
-        Select Case direction
+        Select Case Direction
             Case 1 'subir
                 sTemp = hlst.List(hlst.ListIndex - 1)
                 hlst.List(hlst.ListIndex - 1) = hlst.List(hlst.ListIndex)
@@ -1387,11 +1387,11 @@ On Error GoTo ErrHandler
                 Images(Index) = 4978
                 
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
-                picSM(Index).ToolTipText = "Seguro de resucitación activado."
+                picSM(Index).ToolTipText = "Seguro de resucitaciÃ³n activado."
             Else
                 Images(Index) = 4982
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
-                picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
+                picSM(Index).ToolTipText = "Seguro de resucitaciÃ³n desactivado."
             End If
             
         Case eSMType.sSafemode
@@ -1464,7 +1464,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
 'Autor: Unknown
 'Last Modification: 18/11/2010
 '18/11/2009: ZaMa - Ahora se pueden poner comandos en los mensajes personalizados (execpto guildchat y privados)
-'18/11/2010: Amraphen - Agregué el handle correspondiente para las nuevas configuraciones de teclas (CTRL+0..9).
+'18/11/2010: Amraphen - AgreguÃ© el handle correspondiente para las nuevas configuraciones de teclas (CTRL+0..9).
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -1472,29 +1472,29 @@ On Error GoTo ErrHandler
     If LOGGING Then Call CheatingDeath.StoreKey(KeyCode, False)
 #End If
 
-    'Cambio de pestañas (D'Artagnan)
+    'Cambio de pestaÃ±as (D'Artagnan)
     If (Not SendTxt.Visible) And (Not SendCMSTXT.Visible) Then
     
-        'Verificamos si se está presionando la tecla CTRL.
+        'Verificamos si se estÃ¡ presionando la tecla CTRL.
         If Shift = 2 Then
             If KeyCode >= vbKey0 And KeyCode <= vbKey9 Then
                 If KeyCode = vbKey0 Then
-                    'Si es CTRL+0 muestro la ventana de configuración de teclas.
+                    'Si es CTRL+0 muestro la ventana de configuraciÃ³n de teclas.
                     Call frmCustomKeys.Show(, Me)
                     
                 ElseIf KeyCode >= vbKey1 And KeyCode <= vbKey9 Then
-                    'Si es CTRL+1..9 cambio la configuración.
+                    'Si es CTRL+1..9 cambio la configuraciÃ³n.
                     If KeyCode - vbKey0 = CustomKeys.CurrentConfig Then Exit Sub
                     
                     CustomKeys.CurrentConfig = KeyCode - vbKey0
                     
                     Dim sMsg As String
                     
-                    sMsg = "¡Se ha cargado la configuración "
+                    sMsg = "Â¡Se ha cargado la configuraciÃ³n "
                     If CustomKeys.CurrentConfig = 0 Then
                         sMsg = sMsg & "default"
                     Else
-                        sMsg = sMsg & "perzonalizada número " & CStr(CustomKeys.CurrentConfig)
+                        sMsg = sMsg & "perzonalizada nÃºmero " & CStr(CustomKeys.CurrentConfig)
                     End If
                     sMsg = sMsg & "!"
 
@@ -1511,7 +1511,7 @@ On Error GoTo ErrHandler
         End If
         
         
-        'Cambio de pestañas (D'Artagnan)
+        'Cambio de pestaÃ±as (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
                 If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
@@ -1555,7 +1555,7 @@ On Error GoTo ErrHandler
                 Case CustomKeys.BindedKey(eKeyType.mKeyTamAnimal)
                     If UserEstado = 1 Then
                         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                            Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                         End With
                     Else
                         Call WriteWork(eSkill.Domar)
@@ -1564,7 +1564,7 @@ On Error GoTo ErrHandler
                 Case CustomKeys.BindedKey(eKeyType.mKeySteal)
                     If UserEstado = 1 Then
                         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                            Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                         End With
                     Else
                         Call WriteWork(eSkill.Robar)
@@ -1573,7 +1573,7 @@ On Error GoTo ErrHandler
                 Case CustomKeys.BindedKey(eKeyType.mKeyHide)
                     If UserEstado = 1 Then
                         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                            Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                         End With
                     Else
                         Call WriteWork(eSkill.Ocultarse)
@@ -1602,7 +1602,7 @@ On Error GoTo ErrHandler
             End Select
         Else
             
-            'Evito que se muestren los mensajes personalizados cuando se cambie una configuración de teclas.
+            'Evito que se muestren los mensajes personalizados cuando se cambie una configuraciÃ³n de teclas.
             If Shift = 2 Then Exit Sub
             
             Select Case KeyCode
@@ -1645,7 +1645,7 @@ On Error GoTo ErrHandler
             
             If UserEstado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                    Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                    Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                 End With
                 Exit Sub
             End If
@@ -1653,13 +1653,13 @@ On Error GoTo ErrHandler
             If MainTimer.Check(TimersIndex.Meditate) Then
                 Call RequestMeditate
             Else
-                AddtoRichTextBox frmMain.RecTxt(0), "No tan rápido..!", 255, 255, 255, False, False, True, eMessageType.Info
+                AddtoRichTextBox frmMain.RecTxt(0), "No tan rÃ¡pido..!", 255, 255, 255, False, False, True, eMessageType.Info
             End If
         
         Case CustomKeys.BindedKey(eKeyType.mKeyCastSpellMacro)
             If UserEstado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                    Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                    Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                 End With
                 Exit Sub
             End If
@@ -1673,7 +1673,7 @@ On Error GoTo ErrHandler
         Case CustomKeys.BindedKey(eKeyType.mKeyWorkMacro)
             If UserEstado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                    Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                    Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
                 End With
                 Exit Sub
             End If
@@ -1718,7 +1718,7 @@ On Error GoTo ErrHandler
             If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
             If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
 
-            If frmCustomKeys.Visible Then Exit Sub 'Chequeo si está visible la ventana de configuración de teclas.
+            If frmCustomKeys.Visible Then Exit Sub 'Chequeo si estÃ¡ visible la ventana de configuraciÃ³n de teclas.
             
             Call WriteAttack
             
@@ -1780,7 +1780,7 @@ Private Sub lblLvl_Click()
 On Error GoTo ErrHandler
   
     If UserLvl = 42 Then
-        Call AddtoRichTextBox(frmMain.RecTxt(0), "Hás logrado llegar a nivel máximo. Ahora, por cada barra de experiencia que completes ganarás un punto de maestría, canjeable por beneficios dentro del juego.", 0, 200, 200, False, True, True, eMessageType.Trabajo)
+        Call AddtoRichTextBox(frmMain.RecTxt(0), "HÃ¡s logrado llegar a nivel mÃ¡ximo. Ahora, por cada barra de experiencia que completes ganarÃ¡s un punto de maestrÃ­a, canjeable por beneficios dentro del juego.", 0, 200, 200, False, True, True, eMessageType.Trabajo)
     End If
   
   Exit Sub
@@ -1973,7 +1973,7 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     If UserGuild.IdGuild = 0 Then
-        Call ShowConsoleMsg("No pertences a ningún clan.", 100, 100, 100, False, False)
+        Call ShowConsoleMsg("No pertences a ningÃºn clan.", 100, 100, 100, False, False)
         Exit Sub
     End If
     
@@ -2035,7 +2035,7 @@ On Error GoTo ErrHandler
     End If
     
     'Macros are disabled if not using Argentum!
-    'If Not Application.IsAppActive() Then  'Implemento lo propuesto por GD, se puede usar macro aun que se esté en otra ventana
+    'If Not Application.IsAppActive() Then  'Implemento lo propuesto por GD, se puede usar macro aun que se estÃ© en otra ventana
     '    Call DesactivarMacroTrabajo
     '    Exit Sub
     'End If
@@ -2119,7 +2119,7 @@ Private Sub mnuUsar_Click()
 End Sub
 
 Private Sub Coord_Click()
-    Call AddtoRichTextBox(frmMain.RecTxt(0), "Estas coordenadas son tu ubicación en el mapa. Utiliza la letra L para corregirla si esta no se corresponde con la del servidor por efecto del Lag.", 255, 255, 255, False, False, True, eMessageType.Info)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), "Estas coordenadas son tu ubicaciÃ³n en el mapa. Utiliza la letra L para corregirla si esta no se corresponde con la del servidor por efecto del Lag.", 255, 255, 255, False, False, True, eMessageType.Info)
 
 End Sub
 
@@ -2137,7 +2137,7 @@ Select Case Index
     Case eSMType.mSpells
         If UserEstado = 1 Then
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
             End With
             Exit Sub
         End If
@@ -2151,7 +2151,7 @@ Select Case Index
     Case eSMType.mWork
         If UserEstado = 1 Then
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
             End With
             Exit Sub
         End If
@@ -2205,8 +2205,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2221,10 +2221,10 @@ ErrHandler:
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
+If picInv.Visible Then
 On Error GoTo ErrHandler
   
-    PicInv.SetFocus
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2272,7 +2272,7 @@ Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
             CustomMessages.Message(NroMsg) = SendTxt.text
             
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡""" & SendTxt.text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("Â¡Â¡""" & SendTxt.text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
             End With
             
         End If
@@ -2285,7 +2285,7 @@ ErrHandler:
     'Did detected an invalid message??
     If Err.Number = CustomMessages.InvalidMessageErrCode Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-            Call ShowConsoleMsg("El Mensaje es inválido. Modifiquelo por favor.", .red, .green, .blue, .bold, .italic)
+            Call ShowConsoleMsg("El Mensaje es invÃ¡lido. Modifiquelo por favor.", .red, .green, .blue, .bold, .italic)
         End With
     End If
     
@@ -2303,8 +2303,8 @@ On Error GoTo ErrHandler
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2340,7 +2340,7 @@ On Error GoTo ErrHandler
     
     If UserEstado = 1 Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+            Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
         End With
     Else
         If (Inventario.SelectedItem > 0 And Inventario.SelectedItem < MAX_INVENTORY_SLOTS + 1) Or (Inventario.SelectedItem = FLAGORO) Then
@@ -2365,7 +2365,7 @@ On Error GoTo ErrHandler
   
     If UserEstado = 1 Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+            Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
         End With
     Else
         Call WritePickUp
@@ -2400,7 +2400,7 @@ On Error GoTo ErrHandler
   
     If UserEstado = 1 Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
         End With
     Else
         If Comerciando Then Exit Sub
@@ -2481,7 +2481,7 @@ On Error GoTo ErrHandler
   
         If UserEstado = 1 Then
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("Â¡Â¡EstÃ¡s muerto!!", .red, .green, .blue, .bold, .italic)
             End With
         Else
             Call WriteCastSpell(hlst.ListIndex + 1)
@@ -2567,7 +2567,7 @@ End If
                                 frmMain.MousePointer = vbDefault
                                 UsingSkill = 0
                                 With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rÃ¡pido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
                                 End With
                                 Exit Sub
                             End If
@@ -2577,7 +2577,7 @@ End If
                                     frmMain.MousePointer = vbDefault
                                     UsingSkill = 0
                                     With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                        Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                        Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rÃ¡pido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
                                     End With
                                     Exit Sub
                                 End If
@@ -2646,7 +2646,7 @@ On Error GoTo ErrHandler
   
     Call ConvertCPtoTP(MouseX, MouseY, tX, tY)
     If Not MirandoForo And Not Comerciando Then 'frmComerciar.Visible And Not frmBancoObj.Visible Then
-        If MapData(tX, tY).ObjGrh.grhIndex = 600 Then
+        If MapData(tX, tY).ObjGrh.GrhIndex = 600 Then
             Call WriteWorkLeftClick(tX, tY, eSkill.Herreria)
         Else
             Call WriteDoubleClick(tX, tY)
@@ -2764,11 +2764,11 @@ Public Sub ShowInventory()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdINFO.Visible = False
+    cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2789,14 +2789,14 @@ On Error GoTo ErrHandler
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdINFO.Visible = True
+    cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
 
   
   Exit Sub
@@ -2837,7 +2837,7 @@ Private Sub SendTxt_Change()
 '**************************************************************
 'Author: Unknown
 'Last Modify Date: 3/06/2006
-'3/06/2006: Maraxus - impedí se inserten caractéres no imprimibles
+'3/06/2006: Maraxus - impedÃ­ se inserten caractÃ©res no imprimibles
 '**************************************************************
 On Error GoTo ErrHandler
   
@@ -2846,20 +2846,20 @@ On Error GoTo ErrHandler
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
         Dim I As Long
-        Dim temp As String
+        Dim Temp As String
         Dim CharAscii As Integer
         
         For I = 1 To Len(SendTxt.text)
             CharAscii = Asc(mid$(SendTxt.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
-                temp = temp & Chr$(CharAscii)
+                Temp = Temp & Chr$(CharAscii)
             End If
         Next I
 
-        If temp <> SendTxt.text Then
+        If Temp <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.text = temp
+            SendTxt.text = Temp
         End If
         
         stxtbuffer = SendTxt.text
@@ -2893,8 +2893,8 @@ On Error GoTo ErrHandler
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2920,20 +2920,20 @@ On Error GoTo ErrHandler
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
         Dim I As Long
-        Dim temp As String
+        Dim Temp As String
         Dim CharAscii As Integer
         
         For I = 1 To Len(SendCMSTXT.text)
             CharAscii = Asc(mid$(SendCMSTXT.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
-                temp = temp & Chr$(CharAscii)
+                Temp = Temp & Chr$(CharAscii)
             End If
         Next I
 
-        If temp <> SendCMSTXT.text Then
+        If Temp <> SendCMSTXT.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendCMSTXT.text = temp
+            SendCMSTXT.text = Temp
         End If
         
         stxtbuffercmsg = SendCMSTXT.text

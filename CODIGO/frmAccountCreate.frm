@@ -32,7 +32,7 @@ Begin VB.Form frmAccountCreate
       IMEMode         =   3  'DISABLE
       Left            =   4125
       TabIndex        =   4
-      ToolTipText     =   "Código de seguridad en caso de olvidar su contraseña."
+      ToolTipText     =   "CÃ³digo de seguridad en caso de olvidar su contraseÃ±a."
       Top             =   6270
       Width           =   3795
    End
@@ -154,7 +154,7 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CloseWindow
 End Sub
 
-Private Sub imgClose_Click()
+Private Sub ImgClose_Click()
     Call frmMain.Disconnect
 On Error GoTo ErrHandler
   
@@ -214,10 +214,10 @@ On Error GoTo ErrHandler
                     Call MsgBox("El token no puede ser igual al nombre de la cuenta")
                 End If
             Else
-                Call MsgBox("Ingrese una dirección de correo electrónico válida.")
+                Call MsgBox("Ingrese una direcciÃ³n de correo electrÃ³nico vÃ¡lida.")
             End If
         Else
-            Call MsgBox("Las contraseñas no coinciden.")
+            Call MsgBox("Las contraseÃ±as no coinciden.")
         End If
     Else
         Call MsgBox("Complete todos los campos.")

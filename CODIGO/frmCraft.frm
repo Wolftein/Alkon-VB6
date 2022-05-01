@@ -19,174 +19,125 @@ Begin VB.Form frmCraft
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin ArgentumOCX.MyPicture picItem7 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
-      ForeColor       =   &H80000008&
       Height          =   480
       Left            =   525
-      ScaleHeight     =   36.571
-      ScaleMode       =   0  'User
-      ScaleWidth      =   36.571
       TabIndex        =   24
       Top             =   6255
       Visible         =   0   'False
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picItem6 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
-      ForeColor       =   &H80000008&
       Height          =   480
       Left            =   525
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   22
       Top             =   5415
       Visible         =   0   'False
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picItem5 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
-      ForeColor       =   &H80000008&
       Height          =   480
       Left            =   525
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   15
       Top             =   4575
       Visible         =   0   'False
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picMaterial8 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   5865
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   14
       Top             =   2415
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picMaterial7 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   4305
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   13
       Top             =   2415
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picMaterial6 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   5085
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   12
       Top             =   2415
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picMaterial5 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   5865
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   11
       Top             =   3135
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picMaterial4 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   4305
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   10
       Top             =   3135
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picMaterial3 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   4305
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   9
       Top             =   3885
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picMaterial2 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   5865
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   8
       Top             =   3885
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picMaterial1 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   5085
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   7
       Top             =   3885
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picSelItem 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
       Height          =   480
       Left            =   5085
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   6
       Top             =   3135
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picItem1 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
-      ForeColor       =   &H80000008&
       Height          =   480
       Left            =   525
-      ScaleHeight     =   24
-      ScaleMode       =   0  'User
-      ScaleWidth      =   24
       TabIndex        =   5
       Top             =   1410
       Visible         =   0   'False
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin VB.VScrollBar Scroll 
       Height          =   5775
@@ -197,49 +148,34 @@ Begin VB.Form frmCraft
       Width           =   255
    End
    Begin ArgentumOCX.MyPicture picItem2 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
-      ForeColor       =   &H80000008&
       Height          =   480
       Left            =   525
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   3
       Top             =   2205
       Visible         =   0   'False
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picItem3 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
-      ForeColor       =   &H80000008&
       Height          =   480
       Left            =   525
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   2
       Top             =   3000
       Visible         =   0   'False
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin ArgentumOCX.MyPicture picItem4 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      FillStyle       =   0  'Solid
-      ForeColor       =   &H80000008&
       Height          =   480
       Left            =   525
-      ScaleHeight     =   480
-      ScaleWidth      =   480
       TabIndex        =   1
       Top             =   3795
       Visible         =   0   'False
       Width           =   480
+      _ExtentX        =   0
+      _ExtentY        =   0
    End
    Begin VB.TextBox txtCantItems 
       Alignment       =   2  'Center
@@ -784,7 +720,7 @@ On Error GoTo ErrHandler
 
     If 1 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(1).SetItem(1, CraftList(1 + Inicio).ObjIndex, 0, 0, CraftList(1 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(1 + Inicio).Name, 1)
+        Call InvCraftItem(1).SetItem(1, CraftList(1 + Inicio).ObjIndex, 0, 0, CraftList(1 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(1 + Inicio).Name, 1)
         picItem1.ToolTipText = CraftList(1 + Inicio).Name
         lblItem(0).Caption = CraftList(1 + Inicio).Name
         picItem1.Visible = True
@@ -793,7 +729,7 @@ On Error GoTo ErrHandler
     End If
     If 2 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(2).SetItem(1, CraftList(2 + Inicio).ObjIndex, 0, 0, CraftList(2 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(2 + Inicio).Name, 1)
+        Call InvCraftItem(2).SetItem(1, CraftList(2 + Inicio).ObjIndex, 0, 0, CraftList(2 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(2 + Inicio).Name, 1)
         picItem2.ToolTipText = CraftList(2 + Inicio).Name
         lblItem(1).Caption = CraftList(2 + Inicio).Name
         picItem2.Visible = True
@@ -802,7 +738,7 @@ On Error GoTo ErrHandler
     End If
     If 3 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(3).SetItem(1, CraftList(3 + Inicio).ObjIndex, 0, 0, CraftList(3 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(3 + Inicio).Name, 1)
+        Call InvCraftItem(3).SetItem(1, CraftList(3 + Inicio).ObjIndex, 0, 0, CraftList(3 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(3 + Inicio).Name, 1)
         picItem3.ToolTipText = CraftList(3 + Inicio).Name
         lblItem(2).Caption = CraftList(3 + Inicio).Name
         picItem3.Visible = True
@@ -811,7 +747,7 @@ On Error GoTo ErrHandler
     End If
     If 4 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(4).SetItem(1, CraftList(4 + Inicio).ObjIndex, 0, 0, CraftList(4 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(4 + Inicio).Name, 1)
+        Call InvCraftItem(4).SetItem(1, CraftList(4 + Inicio).ObjIndex, 0, 0, CraftList(4 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(4 + Inicio).Name, 1)
         picItem4.ToolTipText = CraftList(4 + Inicio).Name
         lblItem(3).Caption = CraftList(4 + Inicio).Name
         picItem4.Visible = True
@@ -820,7 +756,7 @@ On Error GoTo ErrHandler
     End If
     If 5 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(5).SetItem(1, CraftList(5 + Inicio).ObjIndex, 0, 0, CraftList(5 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(5 + Inicio).Name, 1)
+        Call InvCraftItem(5).SetItem(1, CraftList(5 + Inicio).ObjIndex, 0, 0, CraftList(5 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(5 + Inicio).Name, 1)
         picItem5.ToolTipText = CraftList(5 + Inicio).Name
         lblItem(4).Caption = CraftList(5 + Inicio).Name
         picItem5.Visible = True
@@ -829,7 +765,7 @@ On Error GoTo ErrHandler
     End If
     If 6 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(6).SetItem(1, CraftList(6 + Inicio).ObjIndex, 0, 0, CraftList(6 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(6 + Inicio).Name, 1)
+        Call InvCraftItem(6).SetItem(1, CraftList(6 + Inicio).ObjIndex, 0, 0, CraftList(6 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(6 + Inicio).Name, 1)
         picItem6.ToolTipText = CraftList(6 + Inicio).Name
         lblItem(5).Caption = CraftList(6 + Inicio).Name
         picItem6.Visible = True
@@ -838,7 +774,7 @@ On Error GoTo ErrHandler
     End If
     If 7 + Inicio <= NumItems Then
         ' Agrego el item
-        Call InvCraftItem(7).SetItem(1, CraftList(7 + Inicio).ObjIndex, 0, 0, CraftList(7 + Inicio).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(7 + Inicio).Name, 1)
+        Call InvCraftItem(7).SetItem(1, CraftList(7 + Inicio).ObjIndex, 0, 0, CraftList(7 + Inicio).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(7 + Inicio).Name, 1)
         picItem7.ToolTipText = CraftList(7 + Inicio).Name
         lblItem(6).Caption = CraftList(7 + Inicio).Name
         picItem7.Visible = True
@@ -876,7 +812,7 @@ On Error GoTo ErrHandler
     
     NumItems = UBound(CraftList(SelItem).CraftItem)
     
-    Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).grhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
+    Call InvCraftSelItem.SetItem(1, CraftList(SelItem).ObjIndex, 0, 0, CraftList(SelItem).GrhIndex, 0, 0, 0, 0, 0, 0, CraftList(SelItem).Name, 0)
     picSelItem.ToolTipText = CraftList(SelItem).Name
     lblSelItem.Caption = CraftList(SelItem).Name
   

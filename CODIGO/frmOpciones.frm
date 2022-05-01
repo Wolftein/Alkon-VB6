@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.2#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -140,7 +140,7 @@ Begin VB.Form frmOpciones
       End
       Begin VB.Label Label5 
          BackStyle       =   0  'Transparent
-         Caption         =   "Cantidad de Líneas de Diálogos"
+         Caption         =   "Cantidad de LÃ­neas de DiÃ¡logos"
          ForeColor       =   &H00FFFFFF&
          Height          =   375
          Left            =   480
@@ -186,7 +186,7 @@ Begin VB.Form frmOpciones
       End
       Begin VB.Label Label1 
          BackStyle       =   0  'Transparent
-         Caption         =   "Ver Diálogos de Clanes"
+         Caption         =   "Ver DiÃ¡logos de Clanes"
          ForeColor       =   &H00FFFFFF&
          Height          =   375
          Left            =   480
@@ -247,7 +247,7 @@ Begin VB.Form frmOpciones
       End
       Begin VB.Label lblAskForResolutionChange 
          BackStyle       =   0  'Transparent
-         Caption         =   "Preguntar por cambio de resolución"
+         Caption         =   "Preguntar por cambio de resoluciÃ³n"
          ForeColor       =   &H00FFFFFF&
          Height          =   375
          Left            =   480
@@ -458,7 +458,7 @@ Begin VB.Form frmOpciones
       End
       Begin VB.Label lblMusic 
          BackStyle       =   0  'Transparent
-         Caption         =   "Volumen de música"
+         Caption         =   "Volumen de mÃºsica"
          ForeColor       =   &H00FFFFFF&
          Height          =   375
          Left            =   480
@@ -521,10 +521,10 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 'Argentum Online 0.11.6
 '
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 'Copyright (C) 2002 Otto Perez
 'Copyright (C) 2002 Aaron Perkins
-'Copyright (C) 2002 Matías Fernando Pequeño
+'Copyright (C) 2002 MatÃ­as Fernando PequeÃ±o
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -546,10 +546,10 @@ Attribute VB_Exposed = False
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -702,14 +702,14 @@ Private Sub DrawCheck(ByRef ImageControl As Image, ByVal Property As Boolean)
     ImageControl.Picture = IIf(Property = True, PicCheckBoxEnabled, picCheckBoxDisabled)
 End Sub
 
-Private Sub DrawCombobox(ByRef ComboboxControl As ComboBox, ByVal Value As Byte)
-    ComboboxControl.ListIndex = Value
+Private Sub DrawCombobox(ByRef ComboboxControl As ComboBox, ByVal value As Byte)
+    ComboboxControl.ListIndex = value
 End Sub
 
-Private Sub DrawSlider(ByRef SliderControl As Slider, ByVal Value As Integer)
-    If Value > SliderControl.Max Then Value = SliderControl.Max
+Private Sub DrawSlider(ByRef SliderControl As Slider, ByVal value As Integer)
+    If value > SliderControl.Max Then value = SliderControl.Max
     
-    SliderControl.Value = Value
+    SliderControl.value = value
 End Sub
 
 Private Sub imgCheckAskForResolutionChange_Click()
@@ -1017,7 +1017,7 @@ On Error GoTo ErrHandler
                                     GrhPath & "BotonConsola.jpg", _
                                     GrhPath & "BotonConsola.jpg", Me)
                                     
-    Call cButtonAccept.Initialize(ImgAcceptButton, GrhPath & "BotonAceptar.jpg", _
+    Call cButtonAccept.Initialize(imgAcceptButton, GrhPath & "BotonAceptar.jpg", _
                                     GrhPath & "BotonAceptar.jpg", _
                                     GrhPath & "BotonAceptar.jpg", Me)
                        
@@ -1054,7 +1054,7 @@ End Sub
 Private Sub sldMasterSound_Scroll()
 On Error GoTo ErrHandler
 
-    GameConfig.Sounds.MasterVolume = sldMasterSound.Value
+    GameConfig.Sounds.MasterVolume = sldMasterSound.value
     Audio.MasterVolume = GameConfig.Sounds.MasterVolume
     txtMasterSoundValue.text = CStr(GameConfig.Sounds.MasterVolume)
     
@@ -1066,7 +1066,7 @@ End Sub
 Private Sub sldInterfaceSound_Scroll()
 On Error GoTo ErrHandler
 
-    GameConfig.Sounds.InterfaceVolume = sldInterfaceSound.Value
+    GameConfig.Sounds.InterfaceVolume = sldInterfaceSound.value
     Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
     txtInterfaceSoundValue.text = GameConfig.Sounds.InterfaceVolume
     
@@ -1078,7 +1078,7 @@ End Sub
 Private Sub sldEffectSound_Scroll()
 On Error GoTo ErrHandler
 
-    GameConfig.Sounds.SoundsVolume = sldEffectSound.Value
+    GameConfig.Sounds.SoundsVolume = sldEffectSound.value
     Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
     txtEffectSoundValue.text = GameConfig.Sounds.SoundsVolume
     
@@ -1090,7 +1090,7 @@ End Sub
 Private Sub sldMusic_Scroll()
 On Error GoTo ErrHandler
 
-    GameConfig.Sounds.MusicVolume = sldMusic.Value
+    GameConfig.Sounds.MusicVolume = sldMusic.value
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
     txtMusicValue.text = GameConfig.Sounds.MusicVolume
     
@@ -1129,7 +1129,7 @@ On Error GoTo ErrHandler
     
     GameConfig.Sounds.InterfaceVolume = Val(txtInterfaceSoundValue.text)
     Audio.InterfaceVolume = GameConfig.Sounds.InterfaceVolume
-    sldInterfaceSound.Value = GameConfig.Sounds.InterfaceVolume
+    sldInterfaceSound.value = GameConfig.Sounds.InterfaceVolume
     txtInterfaceSoundValue.text = GameConfig.Sounds.InterfaceVolume
     
     Exit Sub
@@ -1147,7 +1147,7 @@ On Error GoTo ErrHandler
     
     GameConfig.Sounds.SoundsVolume = Val(txtEffectSoundValue.text)
     Audio.EffectVolume = GameConfig.Sounds.SoundsVolume
-    sldEffectSound.Value = GameConfig.Sounds.SoundsVolume
+    sldEffectSound.value = GameConfig.Sounds.SoundsVolume
     txtEffectSoundValue.text = GameConfig.Sounds.SoundsVolume
     
     Exit Sub
@@ -1165,7 +1165,7 @@ On Error GoTo ErrHandler
 
     GameConfig.Sounds.MusicVolume = Val(txtMusicValue.text)
     Audio.MusicVolume = GameConfig.Sounds.MusicVolume
-    sldMusic.Value = GameConfig.Sounds.MusicVolume
+    sldMusic.value = GameConfig.Sounds.MusicVolume
     txtMusicValue.text = GameConfig.Sounds.MusicVolume
     
     Exit Sub
@@ -1182,7 +1182,7 @@ On Error GoTo ErrHandler
     End If
    
     GameConfig.Sounds.MasterVolume = Val(txtMasterSoundValue.text)
-    sldMasterSound.Value = GameConfig.Sounds.MasterVolume
+    sldMasterSound.value = GameConfig.Sounds.MasterVolume
     txtMasterSoundValue.text = GameConfig.Sounds.MasterVolume
 
     Exit Sub

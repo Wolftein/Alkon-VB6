@@ -61,7 +61,7 @@ Private Sub Form_Load()
     lblGuildName.Caption = GuildCreation.Name
 End Sub
 
-Private Sub imgClose_Click()
+Private Sub ImgClose_Click()
     Unload frmGuildCreateStep1
     Unload frmGuildCreateStep2
     Unload frmGuildCreateStep3

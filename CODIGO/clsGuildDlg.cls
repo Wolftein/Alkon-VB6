@@ -38,7 +38,7 @@ End Property
 
 Public Sub RemoveDialogs()
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/02/07
 'Removes all dialogs
 '***************************************************
@@ -63,7 +63,7 @@ End Sub
 
 Public Property Get CantidadDialogos() As Byte
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modification: 04/01/07
 'Retrieves the number of dialogs to be displayed on screen
 '***************************************************
@@ -143,7 +143,7 @@ End Sub
 
 Public Sub PushBackText(ByVal s As String)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modification: 07/04/2009
 'Splits dialogs into lines fitting properly the render area and inserts them
 '07/04/2009: Now cuts the string properly in spite of not fitting in the screen. This avoids an infite loop.
@@ -161,7 +161,7 @@ On Error GoTo ErrHandler
         
         If tmp = 0 Then Exit Do
         
-        str = left$(str, tmp - 1)
+        str = Left$(str, tmp - 1)
     Loop
     
     'Show message and continue with the rest
@@ -219,7 +219,7 @@ End Sub
 
 Public Property Get Font() As StdFont
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 04/27/06
 'Retrieves the font being used to render dialogs.
 '**************************************************************
@@ -233,7 +233,7 @@ End Property
 
 Public Property Let Font(ByRef nValue As StdFont)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 04/27/06
 'Sets the font being used to render dialogs.
 '**************************************************************

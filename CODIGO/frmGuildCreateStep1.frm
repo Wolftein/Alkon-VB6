@@ -68,7 +68,7 @@ Begin VB.Form frmGuildCreateStep1
    Begin VB.Label LblAlign 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "La alineaci髇 del clan sera dada por la alineacion del lider al momento de ser creada, esta no podra se cambiada luego."
+      Caption         =   "La alineaci贸n del clan sera dada por la alineacion del lider al momento de ser creada, esta no podra se cambiada luego."
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   9.75
@@ -117,7 +117,7 @@ Public Sub SetAlignment(ByVal Alignment As eGuildAlignment)
    Align = Alignment
 End Sub
 
-Private Sub ImgCancelar_Click()
+Private Sub imgCancelar_Click()
     Unload frmGuildCreateStep1
     Unload frmGuildCreateStep2
 End Sub
@@ -160,11 +160,11 @@ Private Sub LoadControlData()
     Dim GuildToCreate As tGuildInfo
     Dim RealText As String, NeutralText As String, EvilText, AlignText As String
     
-    AlignText = "La alineaci髇 del clan sera dada por la alineacion del lider al momento de ser creada, esta no podra se cambiada luego."
+    AlignText = "La alineaci贸n del clan sera dada por la alineacion del lider al momento de ser creada, esta no podra se cambiada luego."
     
-    RealText = "En los clanes de alineaci髇 Real solo se admiten miembros del Ejercito Real de Banderbill. Lucharan contra todos los criminales de estas tierras siempre junto al rey y bajo las 髍denes del Consejo de Banderbill. Los personajes que se alejen del ej閞cito no podr醤 pertenecer a un clan real."
-    NeutralText = "Los clanes neutrales son aquellos que no tienen ninguna alineaci髇 manifiesta. Solo se aceptar醤 personajes criminales o ciudadanos que no pertenezcan a ninguna facci髇."
-    EvilText = "Estos Clanes estar醤 formados 鷑icamente por miembros de la Legi髇 Oscura y bajo las 髍denes del demonio y sus s鷅ditos. Los clanes que le juren lealtad no podr醤 tener miembros que se alejen de sus ej閞citos."
+    RealText = "En los clanes de alineaci贸n Real solo se admiten miembros del Ejercito Real de Banderbill. Lucharan contra todos los criminales de estas tierras siempre junto al rey y bajo las 贸rdenes del Consejo de Banderbill. Los personajes que se alejen del ej茅rcito no podr谩n pertenecer a un clan real."
+    NeutralText = "Los clanes neutrales son aquellos que no tienen ninguna alineaci贸n manifiesta. Solo se aceptar谩n personajes criminales o ciudadanos que no pertenezcan a ninguna facci贸n."
+    EvilText = "Estos Clanes estar谩n formados 煤nicamente por miembros de la Legi贸n Oscura y bajo las 贸rdenes del demonio y sus s煤bditos. Los clanes que le juren lealtad no podr谩n tener miembros que se alejen de sus ej茅rcitos."
     
     'set default data
     GuildCreation = GuildToCreate

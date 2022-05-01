@@ -263,7 +263,7 @@ On Error GoTo ErrHandler
     Dim I As Long, N As Long, Pos As Long
     
     If Len(txtMotd.text) >= 2 Then
-        If Right$(txtMotd.text, 2) = vbCrLf Then txtMotd.text = left$(txtMotd.text, Len(txtMotd.text) - 2)
+        If Right$(txtMotd.text, 2) = vbCrLf Then txtMotd.text = Left$(txtMotd.text, Len(txtMotd.text) - 2)
     End If
     
     T = Split(txtMotd.text, vbCrLf)

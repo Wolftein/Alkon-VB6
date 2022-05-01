@@ -284,7 +284,7 @@ Public Sub CloseForm()
         Call WriteGuildBankEnd
         GuildBankIsDirty = False
     End If
-    Call LoadForm(frmGuildInformation, "Informaci髇 del clan")
+    Call LoadForm(frmGuildInformation, "Informaci贸n del clan")
     If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
@@ -303,13 +303,13 @@ End Sub
 
 Private Sub ImgGuildSettings_Click()
     Call frmGuildRolesList.UpdateRoleList
-    Call LoadForm(frmGuildRolesList, "Edici髇 de Roles")
+    Call LoadForm(frmGuildRolesList, "Edici贸n de Roles")
     Call frmGuildRolesList.CleanUCs
     Call frmGuildRolesList.InitializeUCs
 End Sub
 
 Private Sub ImgInfo_Click()
-    Call LoadForm(frmGuildInformation, "Informaci髇 del clan")
+    Call LoadForm(frmGuildInformation, "Informaci贸n del clan")
 End Sub
 
 Private Sub ImgMembers_Click()
@@ -351,7 +351,7 @@ End Sub
 
 Public Sub ShowPartial()
     Me.Show , frmMain
-    Call LoadForm(frmGuildInformation, "Informaci髇 del clan")
+    Call LoadForm(frmGuildInformation, "Informaci贸n del clan")
     Call DisableOptions
     UserGuild.IsFullFormOpen = False
     Call cButtonBank.EnableButton(False)
@@ -359,7 +359,7 @@ End Sub
 
 Public Sub ShowFull()
     Me.Show , frmMain
-    Call LoadForm(frmGuildInformation, "Informaci髇 del clan")
+    Call LoadForm(frmGuildInformation, "Informaci贸n del clan")
     Call DisableOptions
     UserGuild.IsFullFormOpen = True
     If UserGuild.BankAvalaible Then

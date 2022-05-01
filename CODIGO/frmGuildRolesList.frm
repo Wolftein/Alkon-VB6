@@ -160,7 +160,7 @@ End Function
 
 Private Sub DoScroll()
     Dim Top As Double
-    Top = (PboRoles.Height - PboRolesContainer.Height) * VScroll.Value / 100
+    Top = (PboRoles.Height - PboRolesContainer.Height) * VScroll.value / 100
     PboRoles.Top = -Top
 End Sub
 

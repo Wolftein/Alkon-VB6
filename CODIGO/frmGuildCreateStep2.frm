@@ -93,7 +93,7 @@ Private Sub ImgCrear_Click()
     Dim Result As Integer
 
     If TxtNombreClan.text = "" Then
-        MsgBox ("¡Ingrese un nombre para el clan!")
+        MsgBox ("Â¡Ingrese un nombre para el clan!")
         Exit Sub
     End If
     

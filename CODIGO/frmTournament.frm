@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{BDC217C8-ED16-11CD-956C-0000C04E4C0A}#1.1#0"; "TABCTL32.OCX"
+Object = "{BDC217C8-ED16-11CD-956C-0000C04E4C0A}#1.1#0"; "TabCtl32.Ocx"
 Begin VB.Form frmTournament 
    BorderStyle     =   3  'Fixed Dialog
    Caption         =   "Configurar Torneo"
@@ -42,7 +42,7 @@ Begin VB.Form frmTournament
       Tab(0).ControlEnabled=   0   'False
       Tab(0).Control(0)=   "Frame1(0)"
       Tab(0).ControlCount=   1
-      TabCaption(1)   =   "Configuración"
+      TabCaption(1)   =   "ConfiguraciÃ³n"
       TabPicture(1)   =   "frmTournament.frx":001C
       Tab(1).ControlEnabled=   -1  'True
       Tab(1).Control(0)=   "Frame2"
@@ -278,7 +278,7 @@ Begin VB.Form frmTournament
             End
             Begin VB.Label Label2 
                BackStyle       =   0  'Transparent
-               Caption         =   "Selección"
+               Caption         =   "SelecciÃ³n"
                Height          =   255
                Index           =   0
                Left            =   120
@@ -381,7 +381,7 @@ Begin VB.Form frmTournament
             End
          End
          Begin VB.CommandButton cmdConfiguracionActual 
-            Caption         =   "Mostrar Configuración actual"
+            Caption         =   "Mostrar ConfiguraciÃ³n actual"
             Height          =   255
             Left            =   120
             TabIndex        =   21
@@ -808,7 +808,7 @@ On Error GoTo ErrHandler
         sParticipante = .List(.ListIndex)
             
         If txtParticipante1.text = sParticipante Or txtParticipante2.text = sParticipante Then
-            Call MsgBox("Ya se ingresó el participante!", vbInformation)
+            Call MsgBox("Ya se ingresÃ³ el participante!", vbInformation)
             Exit Sub
         End If
         

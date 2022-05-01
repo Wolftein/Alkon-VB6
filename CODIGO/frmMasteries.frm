@@ -174,7 +174,7 @@ Begin VB.Form frmMasteries
    Begin VB.Label lblMasteryName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "Nombre de MaestrÌa"
+      Caption         =   "Nombre de Maestr√≠a"
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   4250
@@ -314,7 +314,7 @@ End Sub
 Private Sub imgAssignButton_Click()
     
     If (SelectedMasteryIndex < 1 Or SelectedMasteryIndex > GameMetadata.MasteriesQty) Or SelectedMasteryGroup > MAX_MASTERY_GROUPS Then
-        Call MsgBox("Seleccione una maestrÌa v·lida")
+        Call MsgBox("Seleccione una maestr√≠a v√°lida")
         Exit Sub
     End If
        
@@ -369,7 +369,7 @@ Private Sub picMastery_Click(ByRef Index As Integer)
     
 End Sub
 
-Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal grhIndex As Integer, ByVal ScaleWidth As Integer, ByVal ScaleHeight As Integer, ByVal LastMastery As Boolean, ByVal DrawSelection As Boolean)
+Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal GrhIndex As Integer, ByVal ScaleWidth As Integer, ByVal ScaleHeight As Integer, ByVal LastMastery As Boolean, ByVal DrawSelection As Boolean)
 
     Call wGL_Graphic.Use_Device(MasterySlotsDevices(MasterySlot))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
@@ -378,9 +378,9 @@ Public Sub DrawMasteryImage(ByVal MasterySlot As Integer, ByVal grhIndex As Inte
     Call SetEffect(False)
     
     If LastMastery Then
-        Call DrawGrhIndex(grhIndex, 0, 0, -1#, 0, &HFF262626)
+        Call DrawGrhIndex(GrhIndex, 0, 0, -1#, 0, &HFF262626)
     Else
-        Call DrawGrhIndex(grhIndex, 0, 0, -1#, 0, &HFFFFFFFF)
+        Call DrawGrhIndex(GrhIndex, 0, 0, -1#, 0, &HFFFFFFFF)
     End If
     
     If DrawSelection Then
@@ -404,7 +404,7 @@ Public Sub InitializeDevices(ByVal DevicesQty As Integer)
     ReDim MasterySlotsDevices(1 To DevicesQty)
     
     For I = 1 To DevicesQty
-        MasterySlotsDevices(I) = wGL_Graphic.Create_Device_From_Display(picMastery(I).hWnd, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight)
+        MasterySlotsDevices(I) = wGL_Graphic.Create_Device_From_Display(picMastery(I).hwnd, picMastery(I).ScaleWidth, picMastery(I).ScaleHeight)
     Next I
 
 End Sub

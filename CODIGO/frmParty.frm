@@ -329,7 +329,7 @@ On Error GoTo ErrHandler
         Call WritePartyKick(fName)
         CerrarVentana
         
-        ' Para que no llame al form si disolvió la party
+        ' Para que no llame al form si disolviÃ³ la party
         If UCase$(fName) <> UCase$(UserName) Then Call WriteRequestPartyForm
     End If
 
@@ -430,16 +430,16 @@ On Error GoTo ErrHandler
         sPartyChat = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim i As Long
+        Dim I As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For i = 1 To Len(SendTxt.text)
-            CharAscii = Asc(mid$(SendTxt.text, i, 1))
+        For I = 1 To Len(SendTxt.text)
+            CharAscii = Asc(mid$(SendTxt.text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next i
+        Next I
         
         If tempstr <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised

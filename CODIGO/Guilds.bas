@@ -1,5 +1,5 @@
 Attribute VB_Name = "Guilds"
-Public Declare Function SetParent Lib "User32" (ByVal hWndChild As Long, ByVal hWndNewParent As Long) As Long
+Public Declare Function SetParent Lib "user32" (ByVal hWndChild As Long, ByVal hWndNewParent As Long) As Long
 
 Public Const GP_EDIT_GUILD_DESC As String = "EDIT_GUILD_DESC"
 Public Const GP_RIGHT_HAND_ASSIGN As String = "RIGHT_HAND_ASSIGN"
@@ -248,11 +248,11 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     If MemberName = UserName Then
         ActionToSend = LeaveGuild
         Title = "Salir de Clan"
-        Messege = "¿Estas seguro que quieres salir del clan?"
+        Messege = "Â¿Estas seguro que quieres salir del clan?"
     Else
         ActionToSend = KickMember
         Title = "Expulsion de Clan"
-        Messege = "¿Esta seguro que desea expulsar a " & MemberName & " del clan?"
+        Messege = "Â¿Esta seguro que desea expulsar a " & MemberName & " del clan?"
     End If
     
     For I = 1 To UserGuild.MemberCount
@@ -315,7 +315,7 @@ Public Sub UpdateFormInfo()
     End If
     
     If frmGuildQuests.Visible Then
-        If UserGuild.CurrentQuest.ID <> 0 Then
+        If UserGuild.CurrentQuest.Id <> 0 Then
             Call frmGuildMain.LoadForm(frmGuildQuestActive, "Mision actual")
             Call frmGuildQuestActive.ShowData
             
@@ -404,7 +404,7 @@ End Sub
 Public Sub GuildPendingInvitation()
     
     'TODO : sacar este msjbox  y agregar notificacion
-    Reply = MsgBox(TempInvitation.UserNameRequest & " te ha enviado una invitación para unirte al clan " & TempInvitation.GuildName, vbYesNo, "Invitacion de Clan")
+    Reply = MsgBox(TempInvitation.UserNameRequest & " te ha enviado una invitaciÃ³n para unirte al clan " & TempInvitation.GuildName, vbYesNo, "Invitacion de Clan")
     
     If Reply = vbYes Then
         Call WriteGuildMember(TempInvitation.GuildId, TempInvitation.UserIndexRequest, eMemberAction.AcceptInvitation, , True)

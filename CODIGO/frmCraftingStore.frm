@@ -4,7 +4,7 @@ Begin VB.Form frmCraftingStore
    Appearance      =   0  'Flat
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
-   Caption         =   "Tienda de Construcción"
+   Caption         =   "Tienda de ConstrucciÃ³n"
    ClientHeight    =   6510
    ClientLeft      =   0
    ClientTop       =   0
@@ -487,7 +487,7 @@ Private Sub imgAddRecipeToCraftButton_Click()
     If Not IsNumeric(txtConstructionPrice.text) Or Not IsNumeric(txtMaterialsPrice.text) Then Exit Sub
     
     If Val(txtConstructionPrice.text) = 0 Then
-        Call frmMessageBox.ShowMessage("Necesitas especificar un precio de construcción.")
+        Call frmMessageBox.ShowMessage("Necesitas especificar un precio de construcciÃ³n.")
         Exit Sub
     End If
     

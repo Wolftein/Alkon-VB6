@@ -1517,7 +1517,7 @@ Set InvComNpc.dropInventory = InvComUsu
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .grhIndex(I), _
+                    .Amount(I), .Equipped(I), .GrhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .CanUse(I))
             End With
@@ -1529,7 +1529,7 @@ Set InvComNpc.dropInventory = InvComUsu
         If NPCInventory(I).ObjIndex <> 0 Then
             With NPCInventory(I)
                 Call InvComNpc.SetItem(I, .ObjIndex, _
-                    .Amount, 0, .grhIndex, _
+                    .Amount, 0, .GrhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0, .CanUse)
             End With
@@ -1563,13 +1563,13 @@ Private Sub HandleBankInit()
     Call InvBanco(0).Initialize(frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
 
-    Call InvBanco(1).Initialize(frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call InvBanco(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .grhIndex(I), _
+                .Amount(I), .Equipped(I), .GrhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .CanUse(I))
         End With
@@ -1578,7 +1578,7 @@ Private Sub HandleBankInit()
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With UserBancoInventory(I)
             Call InvBanco(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .grhIndex, _
+                .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .CanUse)
         End With
@@ -1648,7 +1648,7 @@ Private Sub HandleUserCommerceInit()
         If Inventario.ObjIndex(I) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .grhIndex(I), _
+                    .Amount(I), .Equipped(I), .GrhIndex(I), _
                     .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                     .Valor(I), .ItemName(I), 0, .CanUse(I))
             End With
@@ -2226,7 +2226,7 @@ End Sub
 
 Private Sub HandleStaticConsoleMsg()
     Dim I           As Integer
-    Dim K           As Integer
+    Dim k           As Integer
     Dim MessageQty  As Integer
     Dim Id          As Integer
     Dim Message     As String
@@ -2242,18 +2242,18 @@ Private Sub HandleStaticConsoleMsg()
         
         'Si tiene params, es un mensaje con contenido dinamico
         If Messages(Id).ParamsQty > 0 Then
-            For K = 1 To Messages(Id).ParamsQty
+            For k = 1 To Messages(Id).ParamsQty
             
-                If Messages(Id).Params(K) = eMessageParam.Number Then
+                If Messages(Id).Params(k) = eMessageParam.Number Then
                     Param = Reader.ReadInt
-                    Call SetParam(Message, K, Param)
+                    Call SetParam(Message, k, Param)
                 
-                ElseIf Messages(Id).Params(K) = eMessageParam.Text Then
+                ElseIf Messages(Id).Params(k) = eMessageParam.text Then
                     Param = Reader.ReadString8
-                    Call SetParam(Message, K, Param)
+                    Call SetParam(Message, k, Param)
                 
                 End If
-            Next K
+            Next k
         End If
         
         ConsoleMsg = ConsoleMsg + Message
@@ -2720,7 +2720,7 @@ Private Sub HandleObjectCreate()
     Dim Y As Byte
     Dim Luminous As Byte
     Dim LightSize As Integer
-    Dim grhIndex As Integer
+    Dim GrhIndex As Integer
     Dim OffsetX As Integer
     Dim OffsetY As Integer
     Dim CanBeTransparent As Boolean
@@ -2729,7 +2729,7 @@ Private Sub HandleObjectCreate()
     
     X = Reader.ReadInt8()
     Y = Reader.ReadInt8()
-    grhIndex = Reader.ReadInt16()
+    GrhIndex = Reader.ReadInt16()
     Luminous = Reader.ReadInt8()
     OffsetX = Reader.ReadInt16
     OffsetY = Reader.ReadInt16
@@ -2740,7 +2740,7 @@ Private Sub HandleObjectCreate()
     
     With MapData(X, Y)
 
-        .ObjGrh.grhIndex = grhIndex
+        .ObjGrh.GrhIndex = GrhIndex
         .OBJInfo.Luminous = Luminous
         .OBJInfo.LightOffsetX = OffsetX
         .OBJInfo.LightOffsetY = OffsetY
@@ -2748,10 +2748,10 @@ Private Sub HandleObjectCreate()
         .OBJInfo.CanBeTransparent = CanBeTransparent
         
         
-        Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
+        Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
         
-        If (grhIndex <> 0) Then
-            With GrhData(grhIndex)
+        If (GrhIndex <> 0) Then
+            With GrhData(GrhIndex)
                 Call g_Swarm.Insert(4, -1, X, Y, .TileWidth, .TileHeight)
             End With
         End If
@@ -2791,11 +2791,11 @@ Private Sub HandleObjectDelete()
 
     Call Audio.DeleteSource(MapData(X, Y).OBJInfo.SoundSource, True)
     
-    With GrhData(MapData(X, Y).ObjGrh.grhIndex)
+    With GrhData(MapData(X, Y).ObjGrh.GrhIndex)
         Call g_Swarm.Remove(4, -1, X, Y, .TileWidth, .TileHeight)
     End With
 
-    MapData(X, Y).ObjGrh.grhIndex = 0
+    MapData(X, Y).ObjGrh.GrhIndex = 0
 End Sub
 
 ''
@@ -2804,21 +2804,21 @@ End Sub
 Private Sub HandleObjectUpdate()
     Dim X As Byte
     Dim Y As Byte
-    Dim grhIndex As Integer
+    Dim GrhIndex As Integer
     Dim OBJType As Long
     Dim ObjMetadata As Long
     
     X = Reader.ReadInt8()
     Y = Reader.ReadInt8()
-    grhIndex = Reader.ReadInt()
+    GrhIndex = Reader.ReadInt()
     OBJType = Reader.ReadInt
     ObjMetadata = Reader.ReadInt
    
     With MapData(X, Y)
 
-        .ObjGrh.grhIndex = grhIndex
+        .ObjGrh.GrhIndex = GrhIndex
 
-        Call InitGrh(.ObjGrh, .ObjGrh.grhIndex)
+        Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
 
         Select Case OBJType
             Case eObjType.otPuertas
@@ -3137,7 +3137,7 @@ Private Sub HandleChangeInventorySlot()
     Dim OldName As String
     Dim Amount As Integer
     Dim Equipped As Boolean
-    Dim grhIndex As Integer
+    Dim GrhIndex As Integer
     Dim OBJType As Byte
     Dim MaxHit As Integer
     Dim MinHit As Integer
@@ -3177,7 +3177,7 @@ Private Sub HandleChangeInventorySlot()
             
             With clsObjs
                 Name = .GetValue(sMain, "Name")
-                grhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
+                GrhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
                 OBJType = CInt(Val(.GetValue(sMain, "OBJType")))
                 MaxHit = CInt(Val(.GetValue(sMain, "MaxHit")))
                 MinHit = CInt(Val(.GetValue(sMain, "MinHit")))
@@ -3246,7 +3246,7 @@ Private Sub HandleChangeInventorySlot()
         oldObjIndex = Inventario.ObjIndex(Slot)
         SalePrice = Inventario.Valor(Slot)
         
-        Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+        Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
             MaxHit, MinHit, MaxDef, MinDef, SalePrice, Name, 0, CanUse)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -3260,7 +3260,7 @@ Private Sub HandleChangeInventorySlot()
         End If
 
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, grhIndex, OBJType, _
+            Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, 0, Name, 0, CanUse)
         End If
 
@@ -3365,7 +3365,7 @@ Private Sub HandleChangeBankSlot()
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -3375,7 +3375,7 @@ Private Sub HandleChangeBankSlot()
             .CanUse = CanUse
             
             If Comerciando Then
-                Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
+                Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .CanUse)
             End If
@@ -3455,7 +3455,7 @@ Private Sub HandleBlacksmithWeapons()
         With ArmasHerrero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
@@ -3492,7 +3492,7 @@ Private Sub HandleBlacksmithArmors()
         With ArmadurasHerrero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
@@ -3531,7 +3531,7 @@ Dim IsInitialized As Boolean
         With ObjCarpintero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
@@ -3658,7 +3658,7 @@ Private Sub HandleChangeNPCInventorySlot()
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
             .Valor = Price
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -3670,7 +3670,7 @@ Private Sub HandleChangeNPCInventorySlot()
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
                 If .ObjIndex <> InvComNpc.ObjIndex(Slot) Then
                     Call InvComNpc.SetItem(Slot, .ObjIndex, _
-                        .Amount, 0, .grhIndex, _
+                        .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .CanUse)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
@@ -4030,7 +4030,7 @@ Private Sub HandleTradeOK()
             If Inventario.ObjIndex(I) <> InvComUsu.ObjIndex(I) Then
                 With Inventario
                     Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .grhIndex(I), _
+                        .Amount(I), .Equipped(I), .GrhIndex(I), _
                         .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                         .Valor(I), .ItemName(I), 0, .CanUse(I))
                 End With
@@ -4046,7 +4046,7 @@ Private Sub HandleTradeOK()
             If NPCInventory(I).ObjIndex <> InvComNpc.ObjIndex(I) Then
                 With NPCInventory(I)
                     Call InvComNpc.SetItem(I, .ObjIndex, _
-                        .Amount, 0, .grhIndex, _
+                        .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0, .CanUse)
                 End With
@@ -4076,7 +4076,7 @@ Private Sub HandleBankOK()
         For I = 1 To Inventario.MaxObjs
             With Inventario
                 Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
-                    .Equipped(I), .grhIndex(I), .OBJType(I), .MaxHit(I), _
+                    .Equipped(I), .GrhIndex(I), .OBJType(I), .MaxHit(I), _
                     .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0, .CanUse(I))
             End With
         Next I
@@ -4465,7 +4465,7 @@ Dim CharIndex As Integer
         CharIndex = Reader.ReadInt16
         
         With charlist(CharIndex)
-            Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).grhIndex, , False)
+            Call InitGrh(.Arma.WeaponWalk(.Heading), .Arma.WeaponWalk(.Heading).GrhIndex, , False)
             
             .UsandoArma = True
         End With
@@ -4862,7 +4862,7 @@ Private Sub HandleAccBankChangeSlot()
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            .grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
             .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
@@ -4873,7 +4873,7 @@ Private Sub HandleAccBankChangeSlot()
             
             If Comerciando Then
                 Call AccBank(0).SetItem(Slot, .ObjIndex, .Amount, _
-                    .Equipped, .grhIndex, .OBJType, .MaxHit, _
+                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0, .CanUse)
             End If
         End With
@@ -4899,13 +4899,13 @@ Private Sub HandleAccBankInit()
     Call AccBank(0).Initialize(frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, AccBank(1))
 
-    Call AccBank(1).Initialize(frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
         With Inventario
             Call AccBank(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .grhIndex(I), _
+                .Amount(I), .Equipped(I), .GrhIndex(I), _
                 .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
                 .Valor(I), .ItemName(I), 0, .CanUse(I))
         End With
@@ -4914,7 +4914,7 @@ Private Sub HandleAccBankInit()
     For I = 1 To MAX_BANCOINVENTORY_SLOTS
         With AccBankInventory(I)
             Call AccBank(0).SetItem(I, .ObjIndex, _
-                .Amount, .Equipped, .grhIndex, _
+                .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0, .CanUse)
         End With
@@ -5033,7 +5033,7 @@ Private Sub HandleBlacksmithUpgrades()
         With UpgradeHerrero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
@@ -5068,7 +5068,7 @@ Private Sub HandleCarpenterUpgrades()
         With UpgradeCarpintero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .grhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
+            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
             .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
@@ -7999,7 +7999,7 @@ End Sub
 ' @param    time The time (in minutes) the user will have to spend there.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteJail(ByVal UserName As String, ByRef Reason As String, ByRef AdminNotes As String, ByVal punishmentID As Integer)
+Public Sub WriteJail(ByVal UserName As String, ByRef Reason As String, ByRef AdminNotes As String, ByVal PunishmentID As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -8018,7 +8018,7 @@ On Error GoTo ErrHandler
         
         'Call Writer.WriteInt8(Time)
         
-        Call Writer.WriteInt16(punishmentID) ' Punishment ID
+        Call Writer.WriteInt16(PunishmentID) ' Punishment ID
         
         Call Writer.WriteString8(AdminNotes) ' AdminNotes
     
@@ -13236,8 +13236,8 @@ Private Sub HandleGuildCurrentQuestInfo()
     Dim I As Integer
     
     With UserGuild.CurrentQuest
-        .ID = Reader.ReadInt
-        If .ID <> 0 Then
+        .Id = Reader.ReadInt
+        If .Id <> 0 Then
             .Title = Reader.ReadString16
             .Description = Reader.ReadString16
             
@@ -13373,7 +13373,7 @@ Private Sub HandleGuildBankChangeSlot()
     Dim Slot As Byte
     Dim CanUse As Boolean
     Dim Amount As Integer, Box As Integer, ObjIndex As Integer
-    Dim grhIndex As Integer, OBJType As Integer
+    Dim GrhIndex As Integer, OBJType As Integer
     Dim NameObj As String
     
     Slot = Reader.ReadInt8()
@@ -13392,14 +13392,14 @@ Private Sub HandleGuildBankChangeSlot()
             .IdObject = ObjIndex
             NameObj = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
-            grhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .CanUse = CanUse
             
             If Not (frmGuildBank.GBankInv Is Nothing) Then
                 If frmGuildBank.Visible Then
                     Call frmGuildBank.GBankInv.SetItem(Slot, .IdObject, .Amount, _
-                        0, grhIndex, OBJType, 0, _
+                        0, GrhIndex, OBJType, 0, _
                         0, 0, 0, 0, NameObj, 0, .CanUse)
                 End If
             End If

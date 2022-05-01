@@ -13,7 +13,7 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 '*****************************************************
 'Graphical inventory for ORE 0.4.1
-'Designed and implemented by Juan Martín Sotuyo Dodero (Maraxus)
+'Designed and implemented by Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'juansotuyo@hotmail.com
 '*****************************************************
 
@@ -72,7 +72,7 @@ Private Invalidated As Boolean
 
 Private Sub Class_Terminate()
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 '
 '***************************************************
@@ -89,7 +89,7 @@ End Sub
 
 Public Sub ScrollInventory(ByVal Up As Boolean)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 14/01/2010
 'Scrolls the graphical inventory up / down
 '14/01/2010: ZaMa - Now redraws inventory only if needed
@@ -139,7 +139,7 @@ End Function
 
 Public Sub SelectGold()
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Sets the gold as the currently selected item
 '***************************************************
@@ -275,7 +275,7 @@ End Function
 
 Public Property Get SelectedItem() As Long
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item index
 '***************************************************
@@ -284,7 +284,7 @@ End Property
 
 Public Property Get MaxHit(ByVal Slot As Byte) As Integer
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the max hit of the selected item
 '***************************************************
@@ -293,7 +293,7 @@ End Property
 
 Public Property Get MinHit(ByVal Slot As Byte) As Integer
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the min hit of the selected item
 '***************************************************
@@ -302,7 +302,7 @@ End Property
 
 Public Property Get MaxDef(ByVal Slot As Byte) As Integer
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the defense of the selected item
 '***************************************************
@@ -318,18 +318,18 @@ Public Property Get MinDef(ByVal Slot As Byte) As Integer
     MinDef = Inventory(Slot).MinDef
 End Property
 
-Public Property Get grhIndex(ByVal Slot As Byte) As Integer
+Public Property Get GrhIndex(ByVal Slot As Byte) As Integer
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the grh index of the selected item
 '***************************************************
-    grhIndex = Inventory(Slot).grhIndex
+    GrhIndex = Inventory(Slot).GrhIndex
 End Property
 
 Public Property Get Valor(ByVal Slot As Byte) As Single
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the value of the selected item
 '***************************************************
@@ -338,7 +338,7 @@ End Property
 
 Public Property Get Amount(ByVal Slot As Byte) As Long
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's amount
 '***************************************************
@@ -351,7 +351,7 @@ End Property
 
 Public Property Get ObjIndex(ByVal Slot As Byte) As Integer
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object index
 '***************************************************
@@ -360,7 +360,7 @@ End Property
 
 Public Property Get OBJType(ByVal Slot As Byte) As Integer
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object type
 '***************************************************
@@ -369,7 +369,7 @@ End Property
 
 Public Property Get ItemName(ByVal Slot As Byte) As String
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's name
 '***************************************************
@@ -378,7 +378,7 @@ End Property
 
 Public Property Get Equipped(ByVal Slot As Byte) As Boolean
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves True if the item at the given pos is eqiupped
 '***************************************************
@@ -509,7 +509,7 @@ Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
     ByVal MaxDef As Integer, ByVal MinDef As Integer, ByVal eValor As Single, ByVal eName As String, _
     ByVal MaxAmount As Long, Optional ByVal CanUse As Boolean = True)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/04/06
 'Sets all data for a given inventory slot
 '***************************************************
@@ -522,7 +522,7 @@ On Error GoTo ErrHandler
         .MaxDef = MaxDef
         .MinDef = MinDef
         .Equipped = eEquipped
-        .grhIndex = eGrhIndex
+        .GrhIndex = eGrhIndex
         .MaxHit = eMaxHit
         .MinHit = eMinHit
         .Name = eName
@@ -548,7 +548,7 @@ End Sub
 
 Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Selects the item clicked if it's valid and return's it's index
 '***************************************************
@@ -566,7 +566,7 @@ On Error GoTo ErrHandler
     'Make sure it's within limits
     If TempItem > 0 And TempItem <= UBound(Inventory) Then
         'Make sure slot isn't empty
-        If Inventory(TempItem).grhIndex Then
+        If Inventory(TempItem).GrhIndex Then
             ClickItem = TempItem
         Else
             ClickItem = 0
@@ -587,7 +587,7 @@ End Sub
 
 Public Sub DrawInventory()
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Renders the inventory to the given PictureBox
 '***************************************************
@@ -610,7 +610,7 @@ On Error GoTo ErrHandler
     
     For I = 0 To UBound(Inventory) - 1
         With Inventory(I + 1)
-            If .grhIndex Then
+            If .GrhIndex Then
 
                 Dim DestX As Long, DestY As Long
                 DestX = (I Mod lastTileRow) * ownTilePixelWidth
@@ -618,9 +618,9 @@ On Error GoTo ErrHandler
                     
                 'Render the item grh and the amount
                 If Not .CanUse Then
-                    Call DrawGrhIndex(.grhIndex, DestX, DestY, -1#, 0, &HFFFF0000)
+                    Call DrawGrhIndex(.GrhIndex, DestX, DestY, -1#, 0, &HFFFF0000)
                 Else
-                    Call DrawGrhIndex(.grhIndex, DestX, DestY, -1#, 0, &HFFFFFFFF)
+                    Call DrawGrhIndex(.GrhIndex, DestX, DestY, -1#, 0, &HFFFFFFFF)
                 End If
                 
                 If .Amount > 0 Then Call DrawText(DestX, DestY, -1#, CStr(.Amount), FuentesJuego.Inventarios.color, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
@@ -648,7 +648,7 @@ End Sub
 
 Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Implements the mouse move event of the inventory picture box
 'Displays a ToolTip of the item under the mouse
@@ -739,7 +739,7 @@ On Error GoTo ErrHandler
     If nSlot > (UBound(Inventory) - 1) Then
         DragAllowed = False
     Else
-        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).grhIndex, False)
+        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
     End If
     
   
@@ -761,7 +761,7 @@ Friend Sub Initialize(ByRef InvPic As MyPicture, ByVal MaxObjs As Byte, _
 On Error GoTo ErrHandler
 
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 24/08/14
 'Sets the reference to the picture box on which to render the inventory
 '03/12/09: I added the optionals args FontSize, TileWidth, TileHeight, startX and startY. (Budi)

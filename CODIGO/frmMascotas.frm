@@ -138,9 +138,9 @@ On Error GoTo ErrHandler
     
     Dim I As Long
     For I = 0 To 2
-        Devices(I) = wGL_Graphic.Create_Device_From_Display(picMascota(I).hWnd, picMascota(I).ScaleWidth, picMascota(I).ScaleHeight)
+        Devices(I) = wGL_Graphic.Create_Device_From_Display(picMascota(I).hwnd, picMascota(I).ScaleWidth, picMascota(I).ScaleHeight)
         
-        Call Invalidate(picMascota(I).hWnd)
+        Call Invalidate(picMascota(I).hwnd)
     Next I
 
   Exit Sub
@@ -249,7 +249,7 @@ Private Sub picMascota_Paint(Index As Integer)
     
     If PetIndex > PetListQty Then Exit Sub
     If PetList(PetIndex) <> 0 Then
-        Grh = GrhData(BodyData(PetList(PetIndex)).Walk(SOUTH).grhIndex)
+        Grh = GrhData(BodyData(PetList(PetIndex)).Walk(SOUTH).GrhIndex)
 
         X = (picMascota(Index).ScaleWidth / 2) - (Grh.pixelWidth / 2)
         Y = (picMascota(Index).ScaleHeight / 2) - (Grh.pixelHeight / 2)

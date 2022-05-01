@@ -106,7 +106,7 @@ Begin VB.Form frmGuildQuestActive
    Begin VB.Label LblQuestName 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "Nombre Misión"
+      Caption         =   "Nombre MisiÃ³n"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   13.5

@@ -443,7 +443,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmBancoAcc.frm")
 End Sub
 
-Private Sub imgCambiarContraseña_Click()
+Private Sub imgCambiarContraseÃ±a_Click()
     frmBancoAccChangePass.Show , Me
 End Sub
 
@@ -498,14 +498,14 @@ On Error GoTo ErrHandler
             
             Select Case .OBJType
                 Case 2, 32
-                    Label1(1).Caption = "Máx Golpe:" & .MaxHit
-                    Label1(2).Caption = "Mín Golpe:" & .MinHit
+                    Label1(1).Caption = "MÃ¡x Golpe:" & .MaxHit
+                    Label1(2).Caption = "MÃ­n Golpe:" & .MinHit
                     Label1(1).Visible = True
                     Label1(2).Visible = True
                     
                 Case 3, 16, 17
-                    Label1(1).Caption = "Máx Defensa:" & .MaxDef
-                    Label1(2).Caption = "Mín Defensa:" & .MinDef
+                    Label1(1).Caption = "MÃ¡x Defensa:" & .MaxDef
+                    Label1(2).Caption = "MÃ­n Defensa:" & .MinDef
                     Label1(1).Visible = True
                     Label1(2).Visible = True
                     
@@ -544,14 +544,14 @@ On Error GoTo ErrHandler
             
             Select Case .OBJType(AccBank(1).SelectedItem)
                 Case eObjType.otWeapon, eObjType.otFlechas, eObjType.otTool
-                    Label1(1).Caption = "Máx Golpe:" & .MaxHit(AccBank(1).SelectedItem)
-                    Label1(2).Caption = "Mín Golpe:" & .MinHit(AccBank(1).SelectedItem)
+                    Label1(1).Caption = "MÃ¡x Golpe:" & .MaxHit(AccBank(1).SelectedItem)
+                    Label1(2).Caption = "MÃ­n Golpe:" & .MinHit(AccBank(1).SelectedItem)
                     Label1(1).Visible = True
                     Label1(2).Visible = True
                     
                 Case eObjType.otCasco, eObjType.otArmadura, eObjType.otEscudo ' 3, 16, 17
-                    Label1(1).Caption = "Máx Defensa:" & .MaxDef(AccBank(1).SelectedItem)
-                    Label1(2).Caption = "Mín Defensa:" & .MinDef(AccBank(1).SelectedItem)
+                    Label1(1).Caption = "MÃ¡x Defensa:" & .MaxDef(AccBank(1).SelectedItem)
+                    Label1(2).Caption = "MÃ­n Defensa:" & .MinDef(AccBank(1).SelectedItem)
                     Label1(1).Visible = True
                     Label1(2).Visible = True
                     

@@ -1989,12 +1989,12 @@ End Function
 
 Public Function IsGMCommand(ByVal Command As String) As Boolean
 
-    Dim TempStr As String
+    Dim tempstr As String
     Dim I As Integer
     
     For I = 1 To UBound(ListGMCommand)
-        TempStr = "/" & ListGMCommand(I)
-        If TempStr = Command Then
+        tempstr = "/" & ListGMCommand(I)
+        If tempstr = Command Then
             IsGMCommand = True
             Exit Function
         End If

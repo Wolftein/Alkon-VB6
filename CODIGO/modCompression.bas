@@ -82,7 +82,7 @@ Private Declare Function GetDiskFreeSpace Lib "kernel32" Alias "GetDiskFreeSpace
 
 Private Function General_Drive_Get_Free_Bytes(ByVal DriveName As String) As Currency
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 6/07/2004
 '
 '**************************************************************
@@ -93,7 +93,7 @@ On Error GoTo ErrHandler
     Dim BT As Currency
     Dim FBT As Currency
     
-    retval = GetDiskFreeSpace(left$(DriveName, 2), FB, BT, FBT)
+    retval = GetDiskFreeSpace(Left$(DriveName, 2), FB, BT, FBT)
     
     General_Drive_Get_Free_Bytes = FB * 10000 'convert result to actual size in bytes
   
@@ -245,7 +245,7 @@ On Local Error GoTo ErrHandler
         
         'Check the file for validity
         If LOF(ResourceFile) <> FileHead.lngFileSize Then
-            MsgBox "Archivo de recursos dañado. " & ResourceFilePath, , "Error"
+            MsgBox "Archivo de recursos daÃ±ado. " & ResourceFilePath, , "Error"
             Close ResourceFile
             Exit Function
         End If
@@ -265,7 +265,7 @@ Exit Function
 ErrHandler:
     Close ResourceFile
     
-    Call MsgBox("Error al intentar leer el archivo " & ResourceFilePath & ". Razón: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
+    Call MsgBox("Error al intentar leer el archivo " & ResourceFilePath & ". RazÃ³n: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
 End Function
 
 ''
@@ -275,7 +275,7 @@ End Function
 
 Private Sub Compress_Data(ByRef data() As Byte)
 '*****************************************************************
-'Author: Juan Martín Dotuyo Dodero
+'Author: Juan MartÃ­n Dotuyo Dodero
 'Last Modify Date: 10/13/2004
 'Compresses binary data avoiding data loses
 '*****************************************************************
@@ -322,7 +322,7 @@ End Sub
 
 Private Sub Decompress_Data(ByRef data() As Byte, ByVal OrigSize As Long)
 '*****************************************************************
-'Author: Juan Martín Dotuyo Dodero
+'Author: Juan MartÃ­n Dotuyo Dodero
 'Last Modify Date: 10/13/2004
 'Decompresses binary data
 '*****************************************************************
@@ -419,7 +419,7 @@ On Local Error GoTo ErrHandler
     
     
     If FileHead.lngNumFiles = 0 Then
-        MsgBox "No se encontraron archivos de extención " & GRH_SOURCE_FILE_EXT & " en " & SourcePath & ".", , "Error"
+        MsgBox "No se encontraron archivos de extenciÃ³n " & GRH_SOURCE_FILE_EXT & " en " & SourcePath & ".", , "Error"
         Exit Function
     End If
     
@@ -514,7 +514,7 @@ ErrHandler:
     Erase InfoHead
     Close OutputFile
     
-    Call MsgBox("No se pudo crear el archivo binario. Razón: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
+    Call MsgBox("No se pudo crear el archivo binario. RazÃ³n: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
 End Function
 
 ''
@@ -637,7 +637,7 @@ On Local Error GoTo ErrHandler
         
         'Check the file for validity
         If LOF(ResourceFile) <> FileHead.lngFileSize Then
-            Call MsgBox("Archivo de recursos dañado. " & ResourceFilePath, , "Error")
+            Call MsgBox("Archivo de recursos daÃ±ado. " & ResourceFilePath, , "Error")
             Close ResourceFile
             Exit Function
         End If
@@ -657,7 +657,7 @@ On Local Error GoTo ErrHandler
             RequiredSpace = RequiredSpace + InfoHead(loopc).lngFileSizeUncompressed
         Next loopc
         
-        If RequiredSpace >= General_Drive_Get_Free_Bytes(left$(App.path, 3)) Then
+        If RequiredSpace >= General_Drive_Get_Free_Bytes(Left$(App.path, 3)) Then
             Erase InfoHead
             Close ResourceFile
             Call MsgBox("No hay suficiente espacio en el disco para extraer los archivos.", , "Error")
@@ -928,7 +928,7 @@ On Error Resume Next
 
         Call Get_Bitmap(ResourcePath, InfoHead.strFileName, bmpInfo, data())
         fileName = Trim$(InfoHead.strFileName)
-        fileIndex = CLng(left$(fileName, Len(fileName) - 4))
+        fileIndex = CLng(Left$(fileName, Len(fileName) - 4))
             
         GetNext_Bitmap = True
         Close ResourceFile
@@ -999,7 +999,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
         
         'Check the file for validity
         If LOF(OldResourceFile) <> OldFileHead.lngFileSize Then
-            Call MsgBox("Archivo de recursos anterior dañado. " & OldResourceFilePath, , "Error")
+            Call MsgBox("Archivo de recursos anterior daÃ±ado. " & OldResourceFilePath, , "Error")
             Close OldResourceFile
             Exit Function
         End If
@@ -1017,7 +1017,7 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
             
             'Check the file for validity
             If LOF(NewResourceFile) <> NewFileHead.lngFileSize Then
-                Call MsgBox("Archivo de recursos anterior dañado. " & NewResourceFilePath, , "Error")
+                Call MsgBox("Archivo de recursos anterior daÃ±ado. " & NewResourceFilePath, , "Error")
                 Close NewResourceFile
                 Close OldResourceFile
                 Exit Function
@@ -1266,7 +1266,7 @@ On Local Error GoTo ErrHandler
         
         'Check the file for validity
         If LOF(ResourceFile) <> FileHead.lngFileSize Then
-            Call MsgBox("Archivo de recursos anterior dañado. " & ResourceFilePath, , "Error")
+            Call MsgBox("Archivo de recursos anterior daÃ±ado. " & ResourceFilePath, , "Error")
             Close ResourceFile
             Exit Function
         End If
@@ -1512,7 +1512,7 @@ End Function
 
 Public Function GetVersion(ByVal ResourceFilePath As String) As Long
 '*****************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 11/23/2008
 '
 '*****************************************************************

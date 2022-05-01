@@ -53,7 +53,7 @@ Begin VB.Form frmGuildUpgrades
    Begin VB.Label LblUpgradeDesc 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "Descripción de la misión"
+      Caption         =   "DescripciÃ³n de la misiÃ³n"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -238,7 +238,7 @@ End Sub
 
 Public Sub LoadUpgrades()
     Dim MaxUpgradesList As Integer, Obtained As Boolean
-    Dim I As Integer, J As Integer, K As Integer
+    Dim I As Integer, J As Integer, k As Integer
     Dim ItemPos As Integer, MaxUpgradeGroup As Integer
     
     MaxUpgradesList = GetQtyGuildUpgradesList()
@@ -252,11 +252,11 @@ Public Sub LoadUpgrades()
             
             For J = 1 To GuildUpgradesGroup(I).UpgradeQty 'upgrade
                 Obtained = False
-                For K = 1 To GetQtyGuildUpgrades() 'upgrade Obtained
-                    If UserGuild.Upgrades(K).IdUpgrade = GuildUpgradesGroup(I).Upgrades(J) Then
+                For k = 1 To GetQtyGuildUpgrades() 'upgrade Obtained
+                    If UserGuild.Upgrades(k).IdUpgrade = GuildUpgradesGroup(I).Upgrades(J) Then
                         Obtained = True
                     End If
-                Next K
+                Next k
                 
                 Call GUpgrades.SetItem(ItemPos, _
                     0, _
@@ -333,7 +333,7 @@ Private Sub Load_ReqUpgrade(ByVal UpgradeIndex As Integer)
 End Sub
 
 Private Sub Load_ReqQuest(ByVal UpgradeIndex As Integer)
-    Dim I As Integer, J As Integer, K As Integer
+    Dim I As Integer, J As Integer, k As Integer
     Dim QtyQstReq As Integer
     'Dim QuestQty As Integer
     

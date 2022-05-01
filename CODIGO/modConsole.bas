@@ -1,7 +1,7 @@
 Attribute VB_Name = "modConsole"
 'Argentum Online 0.11.6
 '
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 'Copyright (C) 2002 Otto Perez
 'Copyright (C) 2002 Aaron Perkins
 '
@@ -25,10 +25,10 @@ Attribute VB_Name = "modConsole"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -56,17 +56,17 @@ Private Type TEXTRANGE
     lpstrText As String
 End Type
 
-Private Declare Function SetWindowLong Lib "User32" Alias "SetWindowLongA" _
-    (ByVal hWnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
-Private Declare Function CallWindowProc Lib "User32" Alias "CallWindowProcA" _
-    (ByVal lpPrevWndFunc As Long, ByVal hWnd As Long, ByVal msg As Long, _
+Private Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" _
+    (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
+Private Declare Function CallWindowProc Lib "user32" Alias "CallWindowProcA" _
+    (ByVal lpPrevWndFunc As Long, ByVal hwnd As Long, ByVal msg As Long, _
     ByVal wParam As Long, ByVal lParam As Long) As Long
-Private Declare Function SendMessage Lib "User32" Alias "SendMessageA" _
-    (ByVal hWnd As Long, ByVal wMsg As Long, ByVal wParam As Long, lParam As Any) As Long
+Private Declare Function SendMessage Lib "user32" Alias "SendMessageA" _
+    (ByVal hwnd As Long, ByVal wMsg As Long, ByVal wParam As Long, lParam As Any) As Long
 Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" _
     (destination As Any, source As Any, ByVal length As Long)
 Private Declare Function ShellExecute Lib "shell32" Alias "ShellExecuteA" _
-    (ByVal hWnd As Long, ByVal lpOperation As String, ByVal lpFile As String, _
+    (ByVal hwnd As Long, ByVal lpOperation As String, ByVal lpFile As String, _
     ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
 
 Private Const WM_NOTIFY = &H4E
@@ -103,7 +103,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnableURLDetect de modConsole.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnableURLDetect de modConsole.bas")
 End Sub
 
 Public Sub DisableURLDetect()
@@ -115,16 +115,16 @@ Public Sub DisableURLDetect()
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim i As Integer
-    For i = 0 To 3
-        SendMessage hWndRTB(i), EM_AUTOURLDETECT, 0, ByVal 0
-    Next i
+    Dim I As Integer
+    For I = 0 To 3
+        SendMessage hWndRTB(I), EM_AUTOURLDETECT, 0, ByVal 0
+    Next I
     StopCheckingLinks
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisableURLDetect de modConsole.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisableURLDetect de modConsole.bas")
 End Sub
 
 Public Sub StartCheckingLinks()
@@ -145,7 +145,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub StartCheckingLinks de modConsole.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub StartCheckingLinks de modConsole.bas")
 End Sub
 
 Public Sub StopCheckingLinks()
@@ -167,10 +167,10 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub StopCheckingLinks de modConsole.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub StopCheckingLinks de modConsole.bas")
 End Sub
 
-Public Function WndProc(ByVal hWnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
+Public Function WndProc(ByVal hwnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
 '***************************************************
 'Author: ZaMa
 'Last Modification: 13/02/2012
@@ -215,11 +215,11 @@ On Error GoTo ErrHandler
         End If
     End If
     
-    WndProc = CallWindowProc(lOldProc, hWnd, uMsg, wParam, lParam)
+    WndProc = CallWindowProc(lOldProc, hwnd, uMsg, wParam, lParam)
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WndProc de modConsole.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function WndProc de modConsole.bas")
 End Function
 

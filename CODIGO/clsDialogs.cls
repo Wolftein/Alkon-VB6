@@ -15,7 +15,7 @@ Attribute VB_Exposed = False
 ' clsDialogs.cls - Chats over head manager.
 ' Creates and manipulates chats over heads, rendering and updating them.
 '
-' Designed and implemented by Juan Martín Sotuyo Dodero (Maraxus)
+' Designed and implemented by Juan MartÃ­n Sotuyo Dodero (Maraxus)
 ' (juansotuyo@gmail.com)
 '**************************************************************
 
@@ -37,7 +37,7 @@ Attribute VB_Exposed = False
 ' Creates and manipulates chats over heads, rendering and updating them.
 '
 ' @file     clsDialogs.cls
-' @author   Juan Martín Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
+' @author   Juan MartÃ­n Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
 ' @version  1.0.0
 ' @date     20070729
 
@@ -108,7 +108,7 @@ Private Declare Function GetTickCount Lib "kernel32" () As Long
 
 Private Sub Class_Initialize()
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modification: 07/28/07
 'Initializes the dialog instance
 '***************************************************
@@ -127,7 +127,7 @@ End Sub
 
 Private Sub Class_Terminate()
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modification: 07/28/07
 'Clean up
 '***************************************************
@@ -135,7 +135,7 @@ End Sub
 
 Private Function BinarySearch(ByVal CharIndex As Integer) As Integer
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Returns the index of the dialog in the list, or the negation
 'of the position were it should be if not found (for binary insertion)
@@ -187,7 +187,7 @@ End Function
 
 Friend Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByVal color As Long)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modification: 08/29/07 by Rapsodius
 'Changed life time of the dialogs to a variable amount,
 'depending on the number of chars
@@ -253,7 +253,7 @@ End Sub
 
 Private Function FormatChat(ByRef chat As String) As String()
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Formats a dialog into different text lines.
 '**************************************************************
@@ -331,7 +331,7 @@ End Function
 
 Public Sub UpdateDialogPos(ByVal X As Integer, ByVal Y As Integer, ByVal Z As Single, ByVal CharIndex As Integer)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Updates a dialog's position.
 '**************************************************************
@@ -361,7 +361,7 @@ End Sub
 
 Public Sub Render()
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modification: 08/29/07 by Rapsodius
 'Changed the way it gets rid of older dialogs.
 '**************************************************************
@@ -415,7 +415,7 @@ End Sub
 
 Public Sub RemoveDialog(ByVal CharIndex As Integer)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Removes the dialog from the requested char.
 '**************************************************************
@@ -445,7 +445,7 @@ End Sub
 
 Public Sub RemoveAllDialogs()
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Removes all dialogs from all chars.
 '**************************************************************
@@ -466,7 +466,7 @@ End Sub
 
 Friend Property Get Font() As tFuente
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Retrieves the font being used to render dialogs.
 '**************************************************************
@@ -480,7 +480,7 @@ End Property
 
 Friend Property Let Font(ByRef nValue As tFuente)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Sets the font being used to render dialogs.
 '**************************************************************

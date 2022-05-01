@@ -4,7 +4,7 @@ Option Explicit
 Public Enum eMessageParam
     None = 0
     Number = 1
-    Text = 2
+    text = 2
 End Enum
 
 Private Type tMessage
@@ -32,7 +32,7 @@ Private Sub ExtractParams(ByRef Message As tMessage)
         ReDim Preserve Message.Params(1 To Message.ParamsQty)
         
         If ParamType = "%string%" Then
-            Message.Params(I) = eMessageParam.Text
+            Message.Params(I) = eMessageParam.text
         ElseIf ParamType = "%number%" Then
             Message.Params(I) = eMessageParam.Number
         Else
@@ -56,7 +56,7 @@ Public Sub LoadMessages()
 On Error GoTo ErrHandler
   
     Dim I As Integer
-    Dim K As Integer
+    Dim k As Integer
     Dim MessagesQty As Integer
 
     Dim clsMessages As clsIniManager
@@ -79,7 +79,7 @@ ErrHandler:
 End Sub
 
 
-Public Sub SetParam(ByRef Message As String, ByRef ParamId As Integer, ByRef Value As Variant)
-    Message = Replace(Message, "$" + CStr(ParamId), CStr(Value))
+Public Sub SetParam(ByRef Message As String, ByRef ParamId As Integer, ByRef value As Variant)
+    Message = Replace(Message, "$" + CStr(ParamId), CStr(value))
 End Sub
 

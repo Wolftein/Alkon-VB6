@@ -678,7 +678,7 @@ End Enum
 Type Inventory
     ObjIndex As Integer
     Name As String
-    grhIndex As Integer
+    GrhIndex As Integer
     '[Alejo]: tipo de datos ahora es Long
     Amount As Long
     '[/Alejo]
@@ -696,7 +696,7 @@ End Type
 Type NpCinV
     ObjIndex As Integer
     Name As String
-    grhIndex As Integer
+    GrhIndex As Integer
     Amount As Integer
     Valor As Single
     OBJType As Integer
@@ -743,7 +743,7 @@ Type tItemsConstruibles
     Name As String
     ObjIndex As Integer
     StationRecipeIndex As Integer
-    grhIndex As Integer
+    GrhIndex As Integer
     CraftItem() As tCraftItem
 End Type
 
@@ -953,8 +953,8 @@ Public Declare Function WritePrivateProfileString Lib "kernel32" Alias "WritePri
 Public Declare Function GetPrivateProfileString Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
-Public Declare Function GetKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
-Public Declare Function GetAsyncKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
@@ -964,8 +964,8 @@ Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (By
 
 'Cambio de resolución
 
-Public Declare Function SetTimer Lib "User32" (ByVal hwnd As Long, ByVal nIDEvent As Long, ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
-Public Declare Function KillTimer Lib "User32" (ByVal hwnd As Long, ByVal nIDEvent As Long) As Long
+Public Declare Function SetTimer Lib "user32" (ByVal hwnd As Long, ByVal nIDEvent As Long, ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
+Public Declare Function KillTimer Lib "user32" (ByVal hwnd As Long, ByVal nIDEvent As Long) As Long
 
 'Lista de cabezas
 Public Type tIndiceCabeza
@@ -1148,7 +1148,7 @@ End Type
 Public EstadoLogin As E_MODO
    
 'GDI->WGL
-Public Declare Function PostMessage Lib "User32" Alias "PostMessageA" _
+Public Declare Function PostMessage Lib "user32" Alias "PostMessageA" _
     (ByVal hwnd As Long, _
      ByVal wMsg As Long, _
      ByVal wParam As Long, _

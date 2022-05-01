@@ -76,7 +76,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddPost de clsForum.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddPost de clsForum.cls")
 End Sub
 
 Public Sub ClearForums()
@@ -154,7 +154,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClearForums de clsForum.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearForums de clsForum.cls")
 End Sub
 
 Public Function GetNroPost(ByVal ForumType As eForumType) As Byte
@@ -171,7 +171,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetNroPost de clsForum.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetNroPost de clsForum.cls")
 End Function
 
 Public Function GetNroSticky(ByVal ForumType As eForumType) As Byte
@@ -188,7 +188,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetNroSticky de clsForum.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetNroSticky de clsForum.cls")
 End Function
 
 Private Sub MoveArray(ByVal ForumType As eForumType, ByVal Sticky As Boolean)
@@ -215,5 +215,5 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveArray de clsForum.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveArray de clsForum.cls")
 End Sub

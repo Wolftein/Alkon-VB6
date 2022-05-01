@@ -176,7 +176,7 @@ Attribute GMemberInv.VB_VarHelpID = -1
 Public WithEvents GBankInv As clsGraphicalInventory
 Attribute GBankInv.VB_VarHelpID = -1
 Private Const DEFAULTBOX As Integer = 1
-
+ 
 Private cButtonTakeItem As clsGraphicalButton
 Private cButtonDepositItem As clsGraphicalButton
 Private cButtonTakeGold As clsGraphicalButton

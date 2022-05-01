@@ -130,7 +130,6 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -359,7 +358,7 @@ Private Sub imgAgregar_Click()
 On Error GoTo ErrHandler
   
     If InvComUsu.SelectedItem = 0 Then
-        Call PrintCommerceMsg("°No tienes ning˙n item seleccionado!", FontTypeNames.FONTTYPE_FIGHT)
+        Call PrintCommerceMsg("¬°No tienes ning√∫n item seleccionado!", FontTypeNames.FONTTYPE_FIGHT)
         Exit Sub
     End If
     
@@ -373,7 +372,7 @@ On Error GoTo ErrHandler
     With InvComUsu
         If .SelectedItem = FLAGORO Then
             If Val(txtAgregar.text) > InvOroComUsu(0).Amount(1) Then
-                Call PrintCommerceMsg("°No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
+                Call PrintCommerceMsg("¬°No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
             End If
             
@@ -386,11 +385,11 @@ On Error GoTo ErrHandler
             Call InvOroComUsu(0).ChangeSlotItemAmount(1, InvOroComUsu(0).Amount(1) - Val(txtAgregar.text))
             Call InvOroComUsu(1).ChangeSlotItemAmount(1, Amount)
             
-            Call PrintCommerceMsg("°Agregaste " & Val(txtAgregar.text) & " moneda" & IIf(Val(txtAgregar.text) = 1, "", "s") & " de oro a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+            Call PrintCommerceMsg("¬°Agregaste " & Val(txtAgregar.text) & " moneda" & IIf(Val(txtAgregar.text) = 1, "", "s") & " de oro a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
             
         ElseIf .SelectedItem > 0 Then
              If Val(txtAgregar.text) > .Amount(.SelectedItem) Then
-                Call PrintCommerceMsg("°No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
+                Call PrintCommerceMsg("¬°No tienes esa cantidad!", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
             End If
              
@@ -399,7 +398,7 @@ On Error GoTo ErrHandler
             ' Hay espacio o lugar donde sumarlo?
             If OfferSlot > 0 Then
                 If IsSecondaryArmour(.ObjIndex(OfferSlot)) Then
-                    Call PrintCommerceMsg("No puedes comerciar este Ìtem.", FontTypeNames.FONTTYPE_TALK)
+                    Call PrintCommerceMsg("No puedes comerciar este √≠tem.", FontTypeNames.FONTTYPE_TALK)
                     Exit Sub
                 End If
   
@@ -419,7 +418,7 @@ On Error GoTo ErrHandler
                     InvSlot = .SelectedItem
                     ' Si no agrego todo
                     Call InvOfferComUsu(0).SetItem(OfferSlot, .ObjIndex(InvSlot), _
-                                                    Amount, 0, .GrhIndex(InvSlot), .ObjType(InvSlot), _
+                                                    Amount, 0, .GrhIndex(InvSlot), .OBJType(InvSlot), _
                                                     .MaxHit(InvSlot), .MinHit(InvSlot), .MaxDef(InvSlot), .MinDef(InvSlot), _
                                                     .Valor(InvSlot), .ItemName(InvSlot), 0, .CanUse(InvSlot))
                 End If
@@ -449,7 +448,7 @@ On Error GoTo ErrHandler
     imgQuitar.Visible = False
     txtAgregar.Enabled = False
     
-    Call PrintCommerceMsg("°Has confirmado tu oferta! Ya no puedes cambiarla.", FontTypeNames.FONTTYPE_CONSE)
+    Call PrintCommerceMsg("¬°Has confirmado tu oferta! Ya no puedes cambiarla.", FontTypeNames.FONTTYPE_CONSE)
     Call WriteUserCommerceConfirm
   
   Exit Sub
@@ -465,7 +464,7 @@ On Error GoTo ErrHandler
 
     ' No tiene seleccionado ningun item
     If InvOfferComUsu(0).SelectedItem = 0 Then
-        Call PrintCommerceMsg("°No tienes ning˙n Ìtem seleccionado!", FontTypeNames.FONTTYPE_FIGHT)
+        Call PrintCommerceMsg("¬°No tienes ning√∫n √≠tem seleccionado!", FontTypeNames.FONTTYPE_FIGHT)
         Exit Sub
     End If
     
@@ -487,7 +486,7 @@ On Error GoTo ErrHandler
             Call InvOroComUsu(0).ChangeSlotItemAmount(1, InvOroComUsu(0).Amount(1) - Amount)
             Call InvOroComUsu(1).ChangeSlotItemAmount(1, InvOroComUsu(1).Amount(1) + Amount)
         
-            Call PrintCommerceMsg("°°Quitaste " & Amount * (-1) & " moneda" & IIf(Val(txtAgregar.text) = 1, "", "s") & " de oro de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+            Call PrintCommerceMsg("¬°¬°Quitaste " & Amount * (-1) & " moneda" & IIf(Val(txtAgregar.text) = 1, "", "s") & " de oro de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
         End If
     Else
         Amount = IIf(Val(txtAgregar.text) > InvOfferComUsu(0).Amount(InvOfferComUsu(0).SelectedItem), _
@@ -499,7 +498,7 @@ On Error GoTo ErrHandler
         If Amount <> 0 Then
             With InvOfferComUsu(0)
                 
-                Call PrintCommerceMsg("°°Quitaste " & Amount * (-1) & " " & .ItemName(.SelectedItem) & " de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
+                Call PrintCommerceMsg("¬°¬°Quitaste " & Amount * (-1) & " " & .ItemName(.SelectedItem) & " de tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
     
                 ' Le aviso al otro de mi cambio de oferta
                 Call WriteUserCommerceOffer(0, Amount, .SelectedItem)
@@ -563,10 +562,10 @@ On Error GoTo ErrHandler
         
     Call LoadControls
     
-    Call PrintCommerceMsg("> Una vez termines de formar tu oferta, debes presionar en ""Confirmar"", tras lo cual ya no podr·s modificarla.", FontTypeNames.FONTTYPE_GUILDMSG)
-    Call PrintCommerceMsg("> Luego que el otro usuario confirme su oferta, podr·s aceptarla o rechazarla. Si la rechazas, se terminar· el comercio.", FontTypeNames.FONTTYPE_GUILDMSG)
-    Call PrintCommerceMsg("> Cuando ambos acepten la oferta del otro, se realizar· el intercambio.", FontTypeNames.FONTTYPE_GUILDMSG)
-    Call PrintCommerceMsg("> Si se intercambian m·s Ìtems de los que pueden entrar en tu inventario, es probable que caigan al suelo, asÌ que presta mucha atenciÛn a esto.", FontTypeNames.FONTTYPE_GUILDMSG)
+    Call PrintCommerceMsg("> Una vez termines de formar tu oferta, debes presionar en ""Confirmar"", tras lo cual ya no podr√°s modificarla.", FontTypeNames.FONTTYPE_GUILDMSG)
+    Call PrintCommerceMsg("> Luego que el otro usuario confirme su oferta, podr√°s aceptarla o rechazarla. Si la rechazas, se terminar√° el comercio.", FontTypeNames.FONTTYPE_GUILDMSG)
+    Call PrintCommerceMsg("> Cuando ambos acepten la oferta del otro, se realizar√° el intercambio.", FontTypeNames.FONTTYPE_GUILDMSG)
+    Call PrintCommerceMsg("> Si se intercambian m√°s √≠tems de los que pueden entrar en tu inventario, es probable que caigan al suelo, as√≠ que presta mucha atenci√≥n a esto.", FontTypeNames.FONTTYPE_GUILDMSG)
 
   Exit Sub
   

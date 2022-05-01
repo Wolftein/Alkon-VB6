@@ -14,7 +14,7 @@ End Type
 
 
 Public Type tPunishmentType
-    ID As String
+    Id As String
     Name As String
     BaseType As Byte
     Rules() As tPunishmentRule

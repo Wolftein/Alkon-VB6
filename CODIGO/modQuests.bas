@@ -53,10 +53,10 @@ On Error GoTo ErrHandler
     Dim Mensaje As String
     Dim I As Integer
     
-    Mensaje = "Para finalizar la misión necesitas aún "
+    Mensaje = "Para finalizar la misiÃ³n necesitas aÃºn "
     
     If UserGuild.CurrentQuest.CurrentStage.StageIsCompleted Then
-        GetPendingDescription = "Has completado todos los objetivos de esta misión."
+        GetPendingDescription = "Has completado todos los objetivos de esta misiÃ³n."
         Exit Function
     End If
     

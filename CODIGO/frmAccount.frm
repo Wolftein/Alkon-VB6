@@ -317,7 +317,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
 
     For I = LBound(modAccount.mDevice) To UBound(modAccount.mDevice)
-        modAccount.mDevice(I) = wGL_Graphic.Create_Device_From_Display(picPJ(I).hWnd, picPJ(I).ScaleWidth, picPJ(I).ScaleHeight)
+        modAccount.mDevice(I) = wGL_Graphic.Create_Device_From_Display(picPj(I).hwnd, picPj(I).ScaleWidth, picPj(I).ScaleHeight)
     Next I
     
     Call ResetAllInfo(False)
@@ -380,7 +380,7 @@ On Error GoTo ErrHandler
         EstadoLogin = E_MODO.Dados
         Call HandleLogin
     Else
-        Call MsgBox("Has alcanzado el número máximo de personajes.", vbInformation)
+        Call MsgBox("Has alcanzado el nÃºmero mÃ¡ximo de personajes.", vbInformation)
     End If
   
   Exit Sub
@@ -408,10 +408,10 @@ On Error GoTo ErrHandler
         Acc_Data.Acc_Char_Selected = Index + 1
         
         If (Last <> 0) Then
-            Call Invalidate(picPJ(Last - 1).hWnd)
+            Call Invalidate(picPj(Last - 1).hwnd)
         End If
 
-        Call Invalidate(picPJ(Index).hWnd)
+        Call Invalidate(picPj(Index).hwnd)
 
     End If
   
@@ -465,7 +465,7 @@ Private Sub picPj_Paint(Index As Integer)
             
         Call wGL_Graphic.Use_Device(mDevice(Index))
         Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
-        Call wGL_Graphic_Renderer.Update_Projection(&H0, frmAccount.picPJ(Index).ScaleWidth, frmAccount.picPJ(Index).ScaleHeight)
+        Call wGL_Graphic_Renderer.Update_Projection(&H0, frmAccount.picPj(Index).ScaleWidth, frmAccount.picPj(Index).ScaleHeight)
         
         Call SetEffect(False)
     

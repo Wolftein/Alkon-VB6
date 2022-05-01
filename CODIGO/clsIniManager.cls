@@ -16,7 +16,7 @@ Attribute VB_Exposed = False
 ' Use it instead of GetVar when reading several values form the same file at once, otherwise it's not usefull.
 ' Based in the idea of AlejoLP and his clsLeerInis.
 '
-' Designed and implemented by Juan Martín Sotuyo Dodero (Maraxus)
+' Designed and implemented by Juan MartÃ­n Sotuyo Dodero (Maraxus)
 ' (juansotuyo@gmail.com)
 '**************************************************************
 
@@ -40,14 +40,14 @@ Attribute VB_Exposed = False
 'It's particularly usefull when you can keep a whole file in memory such as NPCs.dat'
 ' Based in the idea of AlejoLP and his clsLeerInis.
 '
-' @author Juan Martín Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
+' @author Juan MartÃ­n Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
 ' @version 1.1.0
 ' @date 20060501
 
-'01/05/2006 - Juan Martín Sotuyo Dodero (Maraxus) - (juansotuyo@gmail.com)
+'01/05/2006 - Juan MartÃ­n Sotuyo Dodero (Maraxus) - (juansotuyo@gmail.com)
 '   - First Release
 '
-'01/04/2008 - Juan Martín Sotuyo Dodero (Maraxus) - (juansotuyo@gmail.com)
+'01/04/2008 - Juan MartÃ­n Sotuyo Dodero (Maraxus) - (juansotuyo@gmail.com)
 '   - Add: KeyExists method allows to check for valid section keys.
 '
 '10/10/2010 - Torres Patricio(Pato)
@@ -72,8 +72,8 @@ Option Base 0
 '
 
 Private Type childNode
-    key As String
-    Value As String
+    Key As String
+    value As String
 End Type
 
 ''
@@ -117,7 +117,7 @@ Private Const LNG_MAX_VALUE As Long = 2147483647
 
 Private Sub Class_Initialize()
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 5/01/2006
 '
 '**************************************************************
@@ -130,7 +130,7 @@ End Sub
 
 Private Sub Class_Terminate()
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 5/01/2006
 '
 '**************************************************************
@@ -163,7 +163,7 @@ End Sub
 
 Public Sub Initialize(ByVal File As String)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 27/07/2006
 'Opens the requested file and loads it's data into memory
 '**************************************************************
@@ -211,8 +211,8 @@ On Error GoTo ErrHandler
                             'Add it to the main node's value
                             ReDim Preserve .values(.numValues) As childNode
                             
-                            .values(.numValues).Value = Right$(text, Len(text) - Pos)
-                            .values(.numValues).key = UCase$(Left$(text, Pos - 1))
+                            .values(.numValues).value = Right$(text, Len(text) - Pos)
+                            .values(.numValues).Key = UCase$(Left$(text, Pos - 1))
                             
                             .numValues = .numValues + 1
                         End With
@@ -252,7 +252,7 @@ End Sub
 
 Private Sub SortChildNodes(ByRef Node As MainNode, ByVal First As Integer, ByVal Last As Integer)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 5/01/2006
 'Sorts the list of values in a given MainNode using quicksort,
 'this allows the use of Binary Search for faster searches
@@ -262,25 +262,25 @@ Private Sub SortChildNodes(ByRef Node As MainNode, ByVal First As Integer, ByVal
     Dim comp As String      'Item used to compare
 On Error GoTo ErrHandler
   
-    Dim temp As childNode
+    Dim Temp As childNode
     
     Min = First
     Max = Last
     
     With Node
-        comp = .values((Min + Max) \ 2).key
+        comp = .values((Min + Max) \ 2).Key
     
         Do While Min <= Max
-            Do While .values(Min).key < comp And Min < Last
+            Do While .values(Min).Key < comp And Min < Last
                 Min = Min + 1
             Loop
-            Do While .values(Max).key > comp And Max > First
+            Do While .values(Max).Key > comp And Max > First
                 Max = Max - 1
             Loop
             If Min <= Max Then
-                temp = .values(Min)
+                Temp = .values(Min)
                 .values(Min) = .values(Max)
-                .values(Max) = temp
+                .values(Max) = Temp
                 Min = Min + 1
                 Max = Max - 1
             End If
@@ -304,7 +304,7 @@ End Sub
 
 Private Sub SortMainNodes(ByVal First As Integer, ByVal Last As Integer)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 5/01/2006
 'Sorts the MainNodes list using quicksort,
 'this allows the use of Binary Search for faster searches
@@ -314,7 +314,7 @@ Private Sub SortMainNodes(ByVal First As Integer, ByVal Last As Integer)
     Dim comp As String      'Item used to compare
 On Error GoTo ErrHandler
   
-    Dim temp As MainNode
+    Dim Temp As MainNode
     
     Min = First
     Max = Last
@@ -329,9 +329,9 @@ On Error GoTo ErrHandler
             Max = Max - 1
         Loop
         If Min <= Max Then
-            temp = fileData(Min)
+            Temp = fileData(Min)
             fileData(Min) = fileData(Max)
-            fileData(Max) = temp
+            fileData(Max) = Temp
             Min = Min + 1
             Max = Max - 1
         End If
@@ -353,9 +353,9 @@ End Sub
 ' @param    key The key of the value we are looking for.
 ' @returns  The value asociated with the given key under the requeted main section of the INI file or a null string if it's not found.
 
-Public Function GetValue(ByVal Main As String, ByVal key As String) As String
+Public Function GetValue(ByVal Main As String, ByVal Key As String) As String
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 5/01/2006
 'Returns a value if the key and main node exist, or a nullstring otherwise
 '**************************************************************
@@ -369,10 +369,10 @@ On Error GoTo ErrHandler
     
     If I >= 0 Then
         'If valid, binary search among keys
-        J = FindKey(fileData(I), UCase$(key))
+        J = FindKey(fileData(I), UCase$(Key))
         
         'If we found it we return it
-        If J >= 0 Then GetValue = fileData(I).values(J).Value
+        If J >= 0 Then GetValue = fileData(I).values(J).value
     End If
   
   Exit Function
@@ -388,7 +388,7 @@ End Function
 ' @param    key The key of the value we are looking for.
 ' @returns  The value asociated with the given key under the requeted main section of the INI file or a null string if it's not found.
 
-Public Sub ChangeValue(ByVal Main As String, ByVal key As String, ByVal Value As String)
+Public Sub ChangeValue(ByVal Main As String, ByVal Key As String, ByVal value As String)
 '**************************************************************
 'Author: ZaMa
 'Last Modify Date: 27/05/2009
@@ -405,13 +405,13 @@ On Error GoTo ErrHandler
     If I < 0 Then I = AddNode(Main)
     
     'If valid, binary search among keys
-    J = FindKey(fileData(I), UCase$(key))
+    J = FindKey(fileData(I), UCase$(Key))
     
     If J < 0 Then
-        Call AddKey(Main, key, Value)
+        Call AddKey(Main, Key, value)
     Else
         'If we found it we change it
-        fileData(I).values(J).Value = Value
+        fileData(I).values(J).value = value
     End If
   
   Exit Sub
@@ -427,9 +427,9 @@ End Sub
 ' @param    key The key of the value we are looking for.
 ' @returns  The index in which the value with the key we are looking for is stored or the negation of the index in which it should be if not found.
 
-Private Function FindKey(ByRef Node As MainNode, ByVal key As String) As Long
+Private Function FindKey(ByRef Node As MainNode, ByVal Key As String) As Long
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 5/01/2006
 'Returns the index of the value which key matches the requested one,
 'or the negation of the position were it should be if not found
@@ -446,9 +446,9 @@ On Error GoTo ErrHandler
     Do While Min <= Max
         mid = (Min + Max) \ 2
         
-        If Node.values(mid).key < key Then
+        If Node.values(mid).Key < Key Then
             Min = mid + 1
-        ElseIf Node.values(mid).key > key Then
+        ElseIf Node.values(mid).Key > Key Then
             Max = mid - 1
         Else
             'We found it
@@ -475,7 +475,7 @@ End Function
 
 Private Function FindMain(ByVal Name As String) As Long
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 5/01/2006
 'Returns the index of the MainNode which name matches the requested one,
 'or the negation of the position were it should be if not found
@@ -521,7 +521,7 @@ End Function
 
 Public Function KeyExists(ByVal Name As String) As Boolean
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 04/01/2008
 'Returns true of the key exists, false otherwise.
 '**************************************************************
@@ -576,7 +576,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddNode de clsIniManager.cls")
 End Function
 
-Private Function AddKey(ByRef Main As String, ByRef key As String, Optional ByRef Value As String = vbNullString) As Long
+Private Function AddKey(ByRef Main As String, ByRef Key As String, Optional ByRef value As String = vbNullString) As Long
 '**************************************************************
 'Author: Torres Patricio (Pato)
 'Last Modify Date: 10/10/2010
@@ -589,7 +589,7 @@ Dim KeyPos As Long
 Dim I As Long
 
 Main = UCase$(Main)
-key = UCase$(key)
+Key = UCase$(Key)
 
 MainPos = FindMain(Main)
 
@@ -601,7 +601,7 @@ With fileData(MainPos)
     
     If .numValues > 0 Then
         I = .numValues - 1
-        KeyPos = Not FindKey(fileData(MainPos), key)
+        KeyPos = Not FindKey(fileData(MainPos), Key)
         
         Do While I >= KeyPos
             .values(I + 1) = .values(I)
@@ -609,8 +609,8 @@ With fileData(MainPos)
         Loop
     End If
     
-    .values(KeyPos).key = key
-    .values(KeyPos).Value = Value
+    .values(KeyPos).Key = Key
+    .values(KeyPos).value = value
     
     .numValues = .numValues + 1
 End With
@@ -659,7 +659,7 @@ Open File For Output As hFile
             Print #hFile, "[" & .Name & "]"
             
             For J = 0 To .numValues - 1
-                Print #hFile, .values(J).key & "=" & .values(J).Value
+                Print #hFile, .values(J).Key & "=" & .values(J).value
             Next J
             
             Print #hFile, ""
@@ -683,7 +683,7 @@ End Sub
 ' @param    defaultValue A default value if the read key was outside the boundaries or not found
 ' @returns  The value asociated with the given key under the requeted main section of the INI file or a null string if it's not found.
 
-Public Function GetValueInt(ByRef Main As String, ByRef key As String, Optional ByVal defaultValue As Integer = 0) As Integer
+Public Function GetValueInt(ByRef Main As String, ByRef Key As String, Optional ByVal defaultValue As Integer = 0) As Integer
 '**************************************************************
 'Author: Alejandro Masolini
 'Last Modify Date: 28/12/2017
@@ -693,7 +693,7 @@ On Error GoTo ErrHandler
   
     Dim tmpValue As String
     Dim tmpValueNumeric As Variant
-    tmpValue = GetValue(Main, key)
+    tmpValue = GetValue(Main, Key)
     
     ' Check if the value is a number
     If Not IsNumeric(tmpValue) Then
@@ -723,7 +723,7 @@ End Function
 ' @param    defaultValue A default value if the read key was outside the boundaries or not found
 ' @returns  The value asociated with the given key under the requeted main section of the INI file or a null string if it's not found.
 
-Public Function GetValueByte(ByRef Main As String, ByRef key As String, Optional ByVal defaultValue As Byte = 0) As Byte
+Public Function GetValueByte(ByRef Main As String, ByRef Key As String, Optional ByVal defaultValue As Byte = 0) As Byte
 '**************************************************************
 'Author: Alejandro Masolini
 'Last Modify Date: 28/12/2017
@@ -733,7 +733,7 @@ On Error GoTo ErrHandler
   
     Dim tmpValue As String
     Dim tmpValueNumeric As Variant
-    tmpValue = GetValue(Main, key)
+    tmpValue = GetValue(Main, Key)
     
     ' Check if the value is a number
     If Not IsNumeric(tmpValue) Then
@@ -763,7 +763,7 @@ End Function
 ' @param    defaultValue A default value if the read key was outside the boundaries or not found
 ' @returns  The value asociated with the given key under the requeted main section of the INI file or a null string if it's not found.
 
-Public Function GetValueBoolean(ByRef Main As String, ByRef key As String, Optional ByVal defaultValue As Boolean = True) As Boolean
+Public Function GetValueBoolean(ByRef Main As String, ByRef Key As String, Optional ByVal defaultValue As Boolean = True) As Boolean
 '**************************************************************
 'Author: Alejandro Masolini
 'Last Modify Date: 28/12/2017
@@ -772,7 +772,7 @@ Public Function GetValueBoolean(ByRef Main As String, ByRef key As String, Optio
 On Error GoTo ErrHandler
   
     Dim tmpValue As String
-    tmpValue = UCase(GetValue(Main, key))
+    tmpValue = UCase(GetValue(Main, Key))
     
     ' Check if the value is a number
     If Not IsNumeric(tmpValue) Then
@@ -811,9 +811,9 @@ End Function
 ' @param    defaultValue A default value if the read key was outside the boundaries or not found
 ' @returns  The value asociated with the given key under the requeted main section of the INI file or a null string if it's not found.
 
-Public Function GetValueString(ByRef Main As String, ByRef key As String, Optional ByRef defaultValue As String = "") As String
+Public Function GetValueString(ByRef Main As String, ByRef Key As String, Optional ByRef defaultValue As String = "") As String
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 5/01/2006
 'Returns a value if the key and main node exist, or a nullstring otherwise
 '**************************************************************
@@ -821,7 +821,7 @@ On Error GoTo ErrHandler
   
     Dim tmpValue As String
     
-    tmpValue = GetValue(Main, key)
+    tmpValue = GetValue(Main, Key)
     
     If tmpValue = vbNullString Then
         GetValueString = defaultValue

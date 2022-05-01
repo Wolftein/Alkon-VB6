@@ -95,7 +95,7 @@ On Error GoTo ErrHandler
 If Not MainTimer.Check(TimersIndex.Action) Then Exit Sub
 
 If Trim(frmAccountRecover.txtName.text) = "" Or Trim(frmAccountRecover.txtToken.text) = "" Then
-    Call MsgBox("Los campos Cuenta y Token no pueden estar vacíos")
+    Call MsgBox("Los campos Cuenta y Token no pueden estar vacÃ­os")
     Exit Sub
 End If
 
@@ -105,7 +105,7 @@ End If
 
   
   Exit Sub
-  
+ 
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRecover_Click de frmAccountRecover.frm")
 End Sub

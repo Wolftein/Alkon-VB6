@@ -50,7 +50,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsSkill.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsSkill.cls")
 End Sub
 
 Public Property Get Assigned() As Byte
@@ -112,5 +112,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Reset de clsSkill.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Reset de clsSkill.cls")
 End Sub

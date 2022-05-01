@@ -14,7 +14,7 @@ Attribute VB_Exposed = False
 '**************************************************************
 ' clsMD5.cls - Computes MD5 hashes of strings and files alike
 '
-' Developed by Maraxus (Juan Martín Sotuyo Dodero - juansotuyo@hotmail.com)
+' Developed by Maraxus (Juan MartÃ­n Sotuyo Dodero - juansotuyo@hotmail.com)
 ' Last Modify Date: 17/06/2006
 '**************************************************************
 
@@ -192,7 +192,7 @@ Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (pDst As Any
 
 Private Sub Class_Initialize()
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Initializes everything to compute MD5 hashes
 '**************************************************************
@@ -201,7 +201,7 @@ End Sub
 
 Public Sub MD5Reset()
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Resets all private info (otherwise next MD5 will depend on the previous one)
 '**************************************************************
@@ -221,11 +221,11 @@ End Sub
 
 Public Function GetMD5File(ByVal filePath As String) As String
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Computes de MD5 hash of the given file
 '**************************************************************
-    If dir$(filePath, vbArchive) = "" Then Exit Function
+    If Dir$(filePath, vbArchive) = "" Then Exit Function
     
     Dim handle As Integer
     handle = FreeFile
@@ -256,7 +256,7 @@ End Function
 
 Public Function GetMD5String(ByVal str As String) As String
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Computes the MD5 hash of the given string
 '**************************************************************
@@ -273,7 +273,7 @@ End Function
 
 Private Function RotateLeft(ByVal num As Long, ByVal times As Byte) As Long
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Rotates left the bits of a long the given amount of times
 '**************************************************************
@@ -295,7 +295,7 @@ End Function
 
 Private Function ShiftLeft(ByVal num As Long, ByVal times As Byte) As Long
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'VB can't shift, so we fake it
 '**************************************************************
@@ -311,7 +311,7 @@ End Function
 
 Private Function ShiftRight(ByVal num As Long, ByVal times As Byte) As Long
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'VB can't shift, so we fake it
 '**************************************************************
@@ -320,7 +320,7 @@ End Function
 
 Private Function CurToLong(ByVal cur As Currency) As Long
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Returns a long with the same bit configuration as an
 'unsigned long would have if it had the value of the passed currency
@@ -342,7 +342,7 @@ End Function
 
 Private Function LongToCur(ByVal num As Long) As Currency
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Returns a currency with the same value as an unsigned long
 'would have if it had the same bit configuration of the passed long
@@ -356,7 +356,7 @@ End Function
 
 Private Function ModMAX_ULONG(ByVal num As Currency) As Currency
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Mod won't work on Currency, so we fake it
 '**************************************************************
@@ -367,69 +367,69 @@ Private Function ModMAX_ULONG(ByVal num As Currency) As Currency
     ModMAX_ULONG = num
 End Function
 
-Private Sub FF(ByRef a As Currency, ByVal b As Currency, ByVal c As Currency, ByVal d As Currency, ByVal X As Long, ByVal S As Byte, ByVal T As Currency)
+Private Sub FF(ByRef a As Currency, ByVal b As Currency, ByVal c As Currency, ByVal d As Currency, ByVal X As Long, ByVal s As Byte, ByVal T As Currency)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'FF Transformation - MD5 specific
 '**************************************************************
-    Dim temp As Currency
+    Dim Temp As Currency
     
-    temp = LongToCur((CurToLong(b) And CurToLong(c)) Or (Not CurToLong(b) And CurToLong(d)))
-    temp = CurToLong(a + X + T + temp)
-    temp = LongToCur(RotateLeft(temp, S)) + b
+    Temp = LongToCur((CurToLong(b) And CurToLong(c)) Or (Not CurToLong(b) And CurToLong(d)))
+    Temp = CurToLong(a + X + T + Temp)
+    Temp = LongToCur(RotateLeft(Temp, s)) + b
     
-    a = ModMAX_ULONG(temp)
+    a = ModMAX_ULONG(Temp)
 End Sub
 
-Private Sub GG(ByRef a As Currency, ByVal b As Currency, ByVal c As Currency, ByVal d As Currency, ByVal X As Long, ByVal S As Byte, ByVal T As Currency)
+Private Sub GG(ByRef a As Currency, ByVal b As Currency, ByVal c As Currency, ByVal d As Currency, ByVal X As Long, ByVal s As Byte, ByVal T As Currency)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'GG Transformation - MD5 specific
 '**************************************************************
-    Dim temp As Currency
+    Dim Temp As Currency
     
-    temp = LongToCur((CurToLong(b) And CurToLong(d)) Or (CurToLong(c) And Not CurToLong(d)))
-    temp = CurToLong(temp + a + X + T)
-    temp = LongToCur(RotateLeft(temp, S)) + b
+    Temp = LongToCur((CurToLong(b) And CurToLong(d)) Or (CurToLong(c) And Not CurToLong(d)))
+    Temp = CurToLong(Temp + a + X + T)
+    Temp = LongToCur(RotateLeft(Temp, s)) + b
     
-    a = ModMAX_ULONG(temp)
+    a = ModMAX_ULONG(Temp)
 End Sub
 
-Private Sub HH(ByRef a As Currency, ByVal b As Currency, ByVal c As Currency, ByVal d As Currency, ByVal X As Long, ByVal S As Byte, ByVal T As Currency)
+Private Sub HH(ByRef a As Currency, ByVal b As Currency, ByVal c As Currency, ByVal d As Currency, ByVal X As Long, ByVal s As Byte, ByVal T As Currency)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'HH Transformation - MD5 specific
 '**************************************************************
-    Dim temp As Currency
+    Dim Temp As Currency
     
-    temp = LongToCur(CurToLong(b) Xor CurToLong(c) Xor CurToLong(d))
-    temp = CurToLong(temp + a + X + T)
-    temp = LongToCur(RotateLeft(temp, S)) + b
+    Temp = LongToCur(CurToLong(b) Xor CurToLong(c) Xor CurToLong(d))
+    Temp = CurToLong(Temp + a + X + T)
+    Temp = LongToCur(RotateLeft(Temp, s)) + b
     
-    a = ModMAX_ULONG(temp)
+    a = ModMAX_ULONG(Temp)
 End Sub
 
-Private Sub II(ByRef a As Currency, ByVal b As Currency, ByVal c As Currency, ByVal d As Currency, ByVal X As Long, ByVal S As Byte, ByVal T As Currency)
+Private Sub II(ByRef a As Currency, ByVal b As Currency, ByVal c As Currency, ByVal d As Currency, ByVal X As Long, ByVal s As Byte, ByVal T As Currency)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'II Transformation - MD5 specific
 '**************************************************************
-    Dim temp As Currency
+    Dim Temp As Currency
     
-    temp = LongToCur(CurToLong(c) Xor (CurToLong(b) Or Not CurToLong(d)))
-    temp = CurToLong(temp + a + X + T)
-    temp = LongToCur(RotateLeft((temp), S)) + b
+    Temp = LongToCur(CurToLong(c) Xor (CurToLong(b) Or Not CurToLong(d)))
+    Temp = CurToLong(Temp + a + X + T)
+    Temp = LongToCur(RotateLeft((Temp), s)) + b
     
-    a = ModMAX_ULONG(temp)
+    a = ModMAX_ULONG(Temp)
 End Sub
 
 Private Sub Transform(ByRef block() As Byte)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Transforms the passed block to compute a partial hash
 '**************************************************************
@@ -529,7 +529,7 @@ End Sub
 
 Private Function MD5Final() As String
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Does some finishing calculations and creates the string with the hexa hash
 '**************************************************************
@@ -570,16 +570,16 @@ Private Function MD5Final() As String
     'Convert the hexadecimal checksum to a CString
     For I = 0 To 15
         If arMD5(I) <= 15 Then
-            MD5Final = MD5Final & "0" & hex$(arMD5(I))
+            MD5Final = MD5Final & "0" & Hex$(arMD5(I))
         Else
-            MD5Final = MD5Final & hex$(arMD5(I))
+            MD5Final = MD5Final & Hex$(arMD5(I))
         End If
     Next I
 End Function
 
 Private Sub UpdateChecksum(ByRef arInput() As Byte, ByVal InputLen As Long)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero
+'Author: Juan MartÃ­n Sotuyo Dodero
 'Last Modify Date: 17/06/2006
 'Updates the partial hash
 '**************************************************************
@@ -600,23 +600,23 @@ Private Sub UpdateChecksum(ByRef arInput() As Byte, ByVal InputLen As Long)
     Dim PartLen As Integer
     PartLen = 64 - Index
     If InputLen >= PartLen Then
-        Dim temp() As Byte
+        Dim Temp() As Byte
         
         'Copy string to temp byte array
-        ReDim temp(63) As Byte
-        temp = StrConv(MD5Buffer, vbFromUnicode)
+        ReDim Temp(63) As Byte
+        Temp = StrConv(MD5Buffer, vbFromUnicode)
         
         'replace bytes in the middle
-        Call CopyMemory(temp(Index), arInput(0), PartLen)
+        Call CopyMemory(Temp(Index), arInput(0), PartLen)
         'Transform and copy back the result
-        Call Transform(temp)
-        MD5Buffer = StrConv(temp, vbUnicode)
+        Call Transform(Temp)
+        MD5Buffer = StrConv(Temp, vbUnicode)
         
         For I = PartLen To InputLen - 63 Step 64
             'Transform each block
-            Call CopyMemory(temp(0), arInput(I), 64)
-            Call Transform(temp)
-            Call CopyMemory(arInput(I), temp(0), 64)
+            Call CopyMemory(Temp(0), arInput(I), 64)
+            Call Transform(Temp)
+            Call CopyMemory(arInput(I), Temp(0), 64)
         Next I
         Index = 0
     Else
