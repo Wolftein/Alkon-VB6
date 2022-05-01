@@ -1200,6 +1200,7 @@ On Error GoTo ErrHandler
     If Not HandleHechizoNpcValidate(UserIndex, TargetNpc) Then
         Exit Function
     End If
+    Dim TargetKilled As Boolean
 
     With UserList(UserIndex)
         Select Case Hechizos(SpellIndex).Tipo
@@ -1209,11 +1210,14 @@ On Error GoTo ErrHandler
                 
             Case TipoHechizo.uPropiedades
                 ' Afectan HP,MANA,STAMINA,ETC
-                IsAttackSuccessful = HechizoPropNPC(UserIndex, TargetNpc, SpellIndex, TargetDistance)
+                IsAttackSuccessful = HechizoPropNPC(UserIndex, TargetNpc, SpellIndex, TargetDistance, TargetKilled)
         End Select
         
         If IsAttackSuccessful Then
-            Call CastSpellToNpcFX(UserIndex, TargetNpc, SpellIndex)
+            
+            If Not TargetKilled Then
+                Call CastSpellToNpcFX(UserIndex, TargetNpc, SpellIndex)
+            End If
             
             ' Bonificación para druidas.
             If .clase = eClass.Druid Then
@@ -2028,7 +2032,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoNPC de modHechizos.bas")
 End Function
 
-Function HechizoPropNPC(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Boolean
+Function HechizoPropNPC(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte, Optional ByRef TargetKilled As Boolean) As Boolean
 On Error GoTo ErrHandler
 
 Dim Damage As Long
@@ -2071,6 +2075,7 @@ With Npclist(NpcIndex)
         If .Stats.MinHp < 1 Then
             .Stats.MinHp = 0
             Call MuereNpc(NpcIndex, UserIndex)
+            TargetKilled = True
         Else
             If .ExtraBodies > 0 Then
                 If .ActualBody < .ExtraBodies Then
