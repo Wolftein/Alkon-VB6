@@ -1852,7 +1852,7 @@ On Error GoTo ErrHandler
     Dim iCounter As Integer
     
     Dim sLista As String
-    sLista = "Las ultimas IPs con las que " & UserName & " se conectÛ son:"
+    sLista = "Las ultimas IPs con las que " & UserName & " se conect√≥ son:"
     With Rs
         While Not .EOF
             
@@ -1933,17 +1933,17 @@ On Error GoTo ErrHandler
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
     
-    Call WriteConsoleMsg(UserIndex, "EstadÌsticas de: " & UserName, FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(UserIndex, "Estad√≠sticas de: " & UserName, FontTypeNames.FONTTYPE_INFO)
     
     If Not Rs.EOF Then
         Call WriteConsoleMsg(UserIndex, "Nivel: " & CStr(Rs.Fields("NIVEL")) & _
             "  EXP: " & CStr(Rs.Fields("EXP")) & _
             "/" & CStr(Rs.Fields("EXP_NEXT")), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(UserIndex, "EnergÌa: " & CStr(Rs.Fields("STAMINA_MIN")) & _
+        Call WriteConsoleMsg(UserIndex, "Energ√≠a: " & CStr(Rs.Fields("STAMINA_MIN")) & _
             "/" & CStr(Rs.Fields("STAMINA_MAX")), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(UserIndex, "Salud: " & CStr(Rs.Fields("HP_MIN")) & _
             "/" & CStr(Rs.Fields("HP_MAX")) & _
-            "  Man·: " & CStr(Rs.Fields("MANA_MIN")) & _
+            "  Man√°: " & CStr(Rs.Fields("MANA_MIN")) & _
             "/" & CStr(Rs.Fields("MANA_MAX")), FontTypeNames.FONTTYPE_INFO)
         
         Call WriteConsoleMsg(UserIndex, "Menor Golpe/Mayor Golpe: " & _
@@ -1956,7 +1956,7 @@ On Error GoTo ErrHandler
         Dim TempSecs As Long
         Dim TempStr As String
         TempSecs = Val(Rs.Fields("UP_TIME"))
-        TempStr = (TempSecs \ 86400) & " DÌas, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
+        TempStr = (TempSecs \ 86400) & " D√≠as, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
         Call WriteConsoleMsg(UserIndex, "Tiempo Logeado: " & TempStr, FontTypeNames.FONTTYPE_INFO)
 #End If
         
@@ -2122,7 +2122,7 @@ On Error GoTo ErrHandler
             If Not IsNull(.Fields("SIGNING_DATE")) Then
                 sFechaIngreso = Format$(CDate(.Fields("SIGNING_DATE")), "yyyy-mm-dd h:mm:ss")
             Else
-                sFechaIngreso = "No ingresÛ a ninguna FacciÛn"
+                sFechaIngreso = "No ingres√≥ a ninguna Facci√≥n"
             End If
             
             Dim sNivelIngreso As String
@@ -2132,23 +2132,23 @@ On Error GoTo ErrHandler
             sReenlistadas = CStr(Val(.Fields("NUM_SIGNS")))
             
             If Val(.Fields("ARMY")) = 1 Then
-                Call WriteConsoleMsg(UserIndex, "EjÈrcito real desde: " & sFechaIngreso, FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "IngresÛ en nivel: " & sNivelIngreso & " con " & _
+                Call WriteConsoleMsg(UserIndex, "Ej√©rcito real desde: " & sFechaIngreso, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Ingres√≥ en nivel: " & sNivelIngreso & " con " & _
                     CStr(Val(.Fields("SIGNING_KILLED"))) & " ciudadanos matados.", FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "Veces que ingresÛ: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Veces que ingres√≥: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
             
             ElseIf Val(.Fields("CHAOS")) = 1 Then
-                Call WriteConsoleMsg(UserIndex, "LegiÛn oscura desde: " & sFechaIngreso, FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "IngresÛ en nivel: " & sNivelIngreso, FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "Veces que ingresÛ: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Legi√≥n oscura desde: " & sFechaIngreso, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Ingres√≥ en nivel: " & sNivelIngreso, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Veces que ingres√≥: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
             
             ElseIf Val(.Fields("ARMY_EXP_GIVEN")) = 1 Then
-                Call WriteConsoleMsg(UserIndex, "Fue ejÈrcito real", FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "Veces que ingresÛ: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Fue ej√©rcito real", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Veces que ingres√≥: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
             
             ElseIf Val(.Fields("CHAOS_EXP_GIVEN")) = 1 Then
-                Call WriteConsoleMsg(UserIndex, "Fue legiÛn oscura", FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "Veces que ingresÛ: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Fue legi√≥n oscura", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Veces que ingres√≥: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
             End If
         
             
@@ -2412,7 +2412,7 @@ On Error GoTo ErrHandler
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
     
-    Call WriteConsoleMsg(UserIndex, "Items en bÛveda de " & UserName, FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(UserIndex, "Items en b√≥veda de " & UserName, FontTypeNames.FONTTYPE_INFO)
     
     Dim sMensaje As String
     Dim lNumItems As Long

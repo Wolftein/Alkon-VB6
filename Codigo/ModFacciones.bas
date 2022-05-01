@@ -1,6 +1,6 @@
 Attribute VB_Name = "ModFacciones"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "ModFacciones"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 
 Option Explicit
@@ -209,7 +209,7 @@ Public Sub EnlistarArmadaReal(ByVal UserIndex As Integer)
 'Autor: Pablo (ToxicWaste) & Unknown (orginal version)
 'Last Modification: 15/04/2010
 'Handles the entrance of users to the "Armada Real"
-'15/03/2009: ZaMa - No se puede enlistar el fundador de un clan con alineación neutral.
+'15/03/2009: ZaMa - No se puede enlistar el fundador de un clan con alineaciÃ³n neutral.
 '27/11/2009: ZaMa - Ahora no se puede enlistar un miembro de un clan neutro, por ende saque la antifaccion.
 '15/04/2010: ZaMa - Cambio en recompensas iniciales.
 '08/07/2016: Anagrama - Reducido el costo de nobleza para ingresar a 500.000 y eliminado requisito de frags para trabajadores.
@@ -220,39 +220,39 @@ On Error GoTo ErrHandler
 
 With UserList(UserIndex)
     If .Faccion.ArmadaReal = 1 Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡Ya perteneces a las tropas reales!!! Ve a combatir criminales.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡Ya perteneces a las tropas reales!!! Ve a combatir criminales.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     If .Faccion.FuerzasCaos = 1 Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡Maldito insolente!!! Vete de aquí seguidor de las sombras.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡Maldito insolente!!! Vete de aquÃ­ seguidor de las sombras.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     If criminal(UserIndex) Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡No se permiten criminales en el ejército real!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡No se permiten criminales en el ejÃ©rcito real!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     If .Stats.ELV < 20 Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡Para unirte a nuestras fuerzas debes ser al menos nivel 20!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡Para unirte a nuestras fuerzas debes ser al menos nivel 20!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
      
     If .Faccion.CiudadanosMatados > 0 Then
-        Call WriteChatOverHead(UserIndex, "¡Has asesinado gente inocente, no aceptamos asesinos en las tropas reales!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Has asesinado gente inocente, no aceptamos asesinos en las tropas reales!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     If .Faccion.Reenlistadas >= 3 Then
-        Call WriteChatOverHead(UserIndex, "¡Has sido expulsado de las fuerzas reales demasiadas veces!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Has sido expulsado de las fuerzas reales demasiadas veces!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     .Faccion.ArmadaReal = 1
     .Faccion.Reenlistadas = .Faccion.Reenlistadas + 1
     
-    Call WriteChatOverHead(UserIndex, "¡¡¡Bienvenido al ejército real!!! Aquí tienes tus vestimentas. Cumple bien tu labor exterminando criminales y me encargaré de recompensarte.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+    Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡Bienvenido al ejÃ©rcito real!!! AquÃ­ tienes tus vestimentas. Cumple bien tu labor exterminando criminales y me encargarÃ© de recompensarte.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
     
     ' TODO: Dejo esta variable por ahora, pero con chequear las reenlistadas deberia ser suficiente :S
     If .Faccion.RecibioArmaduraReal = 0 Then
@@ -262,7 +262,7 @@ With UserList(UserIndex)
         .Faccion.RecibioArmaduraReal = 1
         .Faccion.NivelIngreso = .Stats.ELV
         .Faccion.FechaIngreso = Now
-        'Esto por ahora es inútil, siempre va a ser cero, pero bueno, despues va a servir.
+        'Esto por ahora es inÃºtil, siempre va a ser cero, pero bueno, despues va a servir.
         .Faccion.MatadosIngreso = .Faccion.CiudadanosMatados
         
         .Faccion.RecibioExpInicialReal = 1
@@ -273,7 +273,7 @@ With UserList(UserIndex)
     
     If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
     
-    Call LogEjercitoReal(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
+    Call LogEjercitoReal(.Name & " ingresÃ³ el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
     Call UpdateFactionaryItems(UserIndex)
@@ -306,14 +306,14 @@ With UserList(UserIndex)
     Nobleza = .Reputacion.NobleRep
     
     If Crimis < NextRecom Then
-        Call WriteChatOverHead(UserIndex, "Mata " & NextRecom - Crimis & " criminales más para recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Mata " & NextRecom - Crimis & " criminales mÃ¡s para recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     Select Case NextRecom
         Case 50:
             If Lvl < 27 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 27 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 27 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 1
@@ -321,7 +321,7 @@ With UserList(UserIndex)
         
         Case 100:
             If Lvl < 29 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 29 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 29 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 2
@@ -329,7 +329,7 @@ With UserList(UserIndex)
         
         Case 150:
             If Lvl < 31 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 31 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 31 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 3
@@ -341,7 +341,7 @@ With UserList(UserIndex)
         
         Case 300:
             If Nobleza < 1000000 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 1000000 - Nobleza & " puntos de nobleza para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 1000000 - Nobleza & " puntos de nobleza para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 5
@@ -349,7 +349,7 @@ With UserList(UserIndex)
         
         Case 450:
             If Lvl < 33 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 27 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 27 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 6
@@ -361,7 +361,7 @@ With UserList(UserIndex)
         
         Case 800:
             If Lvl < 35 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 35 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 35 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 8
@@ -369,7 +369,7 @@ With UserList(UserIndex)
         
         Case 1100:
             If Nobleza < 2000000 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 2000000 - Nobleza & " puntos de nobleza para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 2000000 - Nobleza & " puntos de nobleza para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 9
@@ -377,7 +377,7 @@ With UserList(UserIndex)
         
         Case 1400:
             If Lvl < 36 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 36 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 36 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 10
@@ -385,7 +385,7 @@ With UserList(UserIndex)
         
         Case 1800:
             If Lvl < 37 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 37 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 37 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 11
@@ -393,11 +393,11 @@ With UserList(UserIndex)
         
         Case 2200:
             If Lvl < 38 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 38 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 38 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             If Nobleza < 3000000 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 3000000 - Nobleza & " puntos de nobleza para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 3000000 - Nobleza & " puntos de nobleza para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 12
@@ -405,7 +405,7 @@ With UserList(UserIndex)
         
         Case 2600:
             If Lvl < 39 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 39 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 39 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 13
@@ -413,25 +413,25 @@ With UserList(UserIndex)
         
         Case 3000:
             If Lvl < 40 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 40 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 40 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             If Nobleza < 5000000 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 5000000 - Nobleza & " puntos de nobleza para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes criminales, pero te faltan " & 5000000 - Nobleza & " puntos de nobleza para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 14
             .Faccion.NextRecompensa = 10000
         
         Case 10000:
-            Call WriteChatOverHead(UserIndex, "Eres uno de mis mejores soldados. Mataste " & Crimis & " criminales, sigue así. Ya no tengo más recompensa para darte que mi agradecimiento. ¡Felicidades!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+            Call WriteChatOverHead(UserIndex, "Eres uno de mis mejores soldados. Mataste " & Crimis & " criminales, sigue asÃ­. Ya no tengo mÃ¡s recompensa para darte que mi agradecimiento. Â¡Felicidades!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
             Exit Sub
         
         Case Else:
             Exit Sub
     End Select
     
-    Call WriteChatOverHead(UserIndex, "¡¡¡Aquí tienes tu recompensa " & TituloReal(UserIndex) & "!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+    Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡AquÃ­ tienes tu recompensa " & TituloReal(UserIndex) & "!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
 
     ' Recompensas de armaduras y exp
     Call GiveExpReward(UserIndex, .Faccion.RecompensasReal)
@@ -449,7 +449,7 @@ Public Sub ExpulsarFaccionReal(ByVal UserIndex As Integer, Optional Expulsado As
     '***************************************************
     'Author: Unknown
     'Last Modification: -
-    ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
+    ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponÃ­a de parametro el ObjIndex del escudo en vez del EqpSlot.
     '***************************************************
     On Error GoTo ErrHandler
 
@@ -457,21 +457,21 @@ Public Sub ExpulsarFaccionReal(ByVal UserIndex As Integer, Optional Expulsado As
         .Faccion.ArmadaReal = 0
 
         If Expulsado Then
-            Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado del ejército real!!!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "Â¡Â¡Â¡Has sido expulsado del ejÃ©rcito real!!!", FontTypeNames.FONTTYPE_FIGHT)
         Else
-            Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado del ejército real!!!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "Â¡Â¡Â¡Te has retirado del ejÃ©rcito real!!!", FontTypeNames.FONTTYPE_FIGHT)
         End If
     
         Dim bRefresh As Boolean
     
         If .Invent.ArmourEqpObjIndex <> 0 Then
-            'Desequipamos la armadura real si está equipada
+            'Desequipamos la armadura real si estÃ¡ equipada
             If ObjData(.Invent.ArmourEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
             bRefresh = True
         End If
     
         If .Invent.EscudoEqpObjIndex <> 0 Then
-            'Desequipamos el escudo de caos si está equipado
+            'Desequipamos el escudo de caos si estÃ¡ equipado
             If ObjData(.Invent.EscudoEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
             bRefresh = True
         End If
@@ -501,7 +501,7 @@ Public Sub ExpulsarFaccionCaos(ByVal UserIndex As Integer, Optional Expulsado As
     '***************************************************
     'Author: Unknown
     'Last Modification: -
-    ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
+    ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponÃ­a de parametro el ObjIndex del escudo en vez del EqpSlot.
     '***************************************************
     On Error GoTo ErrHandler
 
@@ -509,21 +509,21 @@ Public Sub ExpulsarFaccionCaos(ByVal UserIndex As Integer, Optional Expulsado As
         .Faccion.FuerzasCaos = 0
 
         If Expulsado Then
-            Call WriteConsoleMsg(UserIndex, "¡¡¡Has sido expulsado de la Legión Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "Â¡Â¡Â¡Has sido expulsado de la LegiÃ³n Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
         Else
-            Call WriteConsoleMsg(UserIndex, "¡¡¡Te has retirado de la Legión Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "Â¡Â¡Â¡Te has retirado de la LegiÃ³n Oscura!!!", FontTypeNames.FONTTYPE_FIGHT)
         End If
     
         Dim bRefresh As Boolean
     
         If .Invent.ArmourEqpObjIndex <> 0 Then
-            'Desequipamos la armadura de caos si está equipada
+            'Desequipamos la armadura de caos si estÃ¡ equipada
             If ObjData(.Invent.ArmourEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
             bRefresh = True
         End If
     
         If .Invent.EscudoEqpObjIndex <> 0 Then
-            'Desequipamos el escudo de caos si está equipado
+            'Desequipamos el escudo de caos si estÃ¡ equipado
             If ObjData(.Invent.EscudoEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
             bRefresh = True
         End If
@@ -582,7 +582,7 @@ Public Function TituloReal(ByVal UserIndex As Integer) As String
 'Autor: Unknown
 'Last Modification: 23/01/2007 Pablo (ToxicWaste)
 '08/07/2016: Anagrama - Trabajadores tienen un titulo fijo.
-'                       Modificados nombres de los rangos y otorgada distinción por género.
+'                       Modificados nombres de los rangos y otorgada distinciÃ³n por gÃ©nero.
 'Handles the titles of the members of the "Armada Real"
 '***************************************************
 On Error GoTo ErrHandler
@@ -604,7 +604,7 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
 'Rango 4: Sargento (210 Criminales)
 'Rango 5: Caballero (320 Criminales)
 'Rango 6: Comandante (460 Criminales)
-'Rango 7: Capitán (640 Criminales + > lvl 27)
+'Rango 7: CapitÃ¡n (640 Criminales + > lvl 27)
 'Rango 8: Senescal (870 Criminales)
 'Rango 9: Mariscal (1160 Criminales)
 'Rango 10: Condestable (2000 Criminales + > lvl 30)
@@ -612,8 +612,8 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
 'Rango 11: Ejecutor Imperial (2500 Criminales + 2.000.000 Nobleza)
 'Rango 12: Protector del Reino (3000 Criminales + 3.000.000 Nobleza)
 'Rango 13: Avatar de la Justicia (3500 Criminales + 4.000.000 Nobleza + > lvl 35)
-'Rango 14: Guardián del Bien (4000 Criminales + 5.000.000 Nobleza + > lvl 36)
-'Rango 15: Campeón de la Luz (5000 Criminales + 6.000.000 Nobleza + > lvl 37)
+'Rango 14: GuardiÃ¡n del Bien (4000 Criminales + 5.000.000 Nobleza + > lvl 36)
+'Rango 15: CampeÃ³n de la Luz (5000 Criminales + 6.000.000 Nobleza + > lvl 37)
     
     Case 0
         TituloReal = "Recluta"
@@ -624,7 +624,7 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
     Case 3
         TituloReal = "Teniente"
     Case 4
-        TituloReal = "Capitán"
+        TituloReal = "CapitÃ¡n"
     Case 5
         TituloReal = "Comandante"
     Case 6
@@ -653,7 +653,7 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
         End If
     Case 12
         If UserList(UserIndex).Genero = eGenero.Hombre Then
-            TituloReal = "Guardián del Bien"
+            TituloReal = "GuardiÃ¡n del Bien"
         Else
             TituloReal = "Guardiana del Bien"
         End If
@@ -661,7 +661,7 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
         TituloReal = "Lider de la Justicia"
     Case Else
         If UserList(UserIndex).Genero = eGenero.Hombre Then
-            TituloReal = "Campeón de la Luz"
+            TituloReal = "CampeÃ³n de la Luz"
         Else
             TituloReal = "Campeona de la Luz"
         End If
@@ -679,53 +679,53 @@ Public Sub EnlistarCaos(ByVal UserIndex As Integer)
 '***************************************************
 'Autor: Pablo (ToxicWaste) & Unknown (orginal version)
 'Last Modification: 27/11/2009
-'15/03/2009: ZaMa - No se puede enlistar el fundador de un clan con alineación neutral.
+'15/03/2009: ZaMa - No se puede enlistar el fundador de un clan con alineaciÃ³n neutral.
 '27/11/2009: ZaMa - Ahora no se puede enlistar un miembro de un clan neutro, por ende saque la antifaccion.
 '08/07/2016: Anagrama - Los trabajadores ya no necesitan ciudadanos matados para ingresar.
 '                       Reducidos los frags requeridos a 35 y el siguiente rango a 100.
-'Handles the entrance of users to the "Legión Oscura"
+'Handles the entrance of users to the "LegiÃ³n Oscura"
 '***************************************************
 On Error GoTo ErrHandler
   
 
 With UserList(UserIndex)
     If Not criminal(UserIndex) Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡Lárgate de aquí, bufón!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡LÃ¡rgate de aquÃ­, bufÃ³n!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     If .Faccion.FuerzasCaos = 1 Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡Ya perteneces a la legión oscura!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡Ya perteneces a la legiÃ³n oscura!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     If .Faccion.ArmadaReal = 1 Then
-        Call WriteChatOverHead(UserIndex, "Las sombras reinarán en Argentum. ¡¡¡Fuera de aquí insecto real!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Las sombras reinarÃ¡n en Argentum. Â¡Â¡Â¡Fuera de aquÃ­ insecto real!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     '[Barrin 17-12-03] Si era miembro de la Armada Real no se puede enlistar
-    If .Faccion.RecibioExpInicialReal = 1 Then 'Tomamos el valor de ahí: ¿Recibio la experiencia para entrar?
-        Call WriteChatOverHead(UserIndex, "No permitiré que ningún insecto real ingrese a mis tropas.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+    If .Faccion.RecibioExpInicialReal = 1 Then 'Tomamos el valor de ahÃ­: Â¿Recibio la experiencia para entrar?
+        Call WriteChatOverHead(UserIndex, "No permitirÃ© que ningÃºn insecto real ingrese a mis tropas.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     '[/Barrin]
     
     If Not criminal(UserIndex) Then
-        Call WriteChatOverHead(UserIndex, "¡¡Ja ja ja!! Tú no eres bienvenido aquí asqueroso ciudadano.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Â¡Ja ja ja!! TÃº no eres bienvenido aquÃ­ asqueroso ciudadano.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     If .Stats.ELV < 20 Then
-        Call WriteChatOverHead(UserIndex, "¡¡¡Para unirte a nuestras fuerzas debes ser al menos nivel 20!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡Para unirte a nuestras fuerzas debes ser al menos nivel 20!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     If .Faccion.Reenlistadas > 4 Then
         If .Faccion.Reenlistadas = 200 Then
-            Call WriteChatOverHead(UserIndex, "Has sido expulsado de las fuerzas oscuras y durante tu rebeldía has atacado a mi ejército. ¡Vete de aquí!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+            Call WriteChatOverHead(UserIndex, "Has sido expulsado de las fuerzas oscuras y durante tu rebeldÃ­a has atacado a mi ejÃ©rcito. Â¡Vete de aquÃ­!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Else
-            Call WriteChatOverHead(UserIndex, "¡Has sido expulsado de las fuerzas oscuras demasiadas veces!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+            Call WriteChatOverHead(UserIndex, "Â¡Has sido expulsado de las fuerzas oscuras demasiadas veces!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         End If
         Exit Sub
     End If
@@ -733,7 +733,7 @@ With UserList(UserIndex)
     .Faccion.Reenlistadas = .Faccion.Reenlistadas + 1
     .Faccion.FuerzasCaos = 1
     
-    Call WriteChatOverHead(UserIndex, "¡¡¡Bienvenido al lado oscuro!!! Aquí tienes tus armaduras. Derrama sangre ciudadana y real, y serás recompensado, lo prometo.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+    Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡Bienvenido al lado oscuro!!! AquÃ­ tienes tus armaduras. Derrama sangre ciudadana y real, y serÃ¡s recompensado, lo prometo.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
     
     If .Faccion.RecibioArmaduraCaos = 0 Then
                 
@@ -750,10 +750,10 @@ With UserList(UserIndex)
     
     If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
 
-    Call LogEjercitoCaos(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
+    Call LogEjercitoCaos(.Name & " ingresÃ³ el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
-    Call UpdateFactionaryItems(UserIndex)    
+    Call UpdateFactionaryItems(UserIndex)
   Exit Sub
   
 ErrHandler:
@@ -764,7 +764,7 @@ Public Sub RecompensaCaos(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Pablo (ToxicWaste) & Unknown (orginal version)
 'Last Modification: 15/04/2010
-'Handles the way of gaining new ranks in the "Legión Oscura"
+'Handles the way of gaining new ranks in the "LegiÃ³n Oscura"
 '15/04/2010: ZaMa - Agrego recompensas de oro y armaduras
 '08/07/2016: Anagrama - Modificados los requisitos de cada rango.
 '***************************************************
@@ -780,14 +780,14 @@ With UserList(UserIndex)
     NextRecom = .Faccion.NextRecompensa
     
     If Ciudas < NextRecom Then
-        Call WriteChatOverHead(UserIndex, "Mata " & NextRecom - Ciudas & " cuidadanos más para recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+        Call WriteChatOverHead(UserIndex, "Mata " & NextRecom - Ciudas & " cuidadanos mÃ¡s para recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
     
     Select Case NextRecom
         Case 100:
             If Lvl < 27 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 27 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 27 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 1
@@ -795,7 +795,7 @@ With UserList(UserIndex)
         
         Case 200:
             If Lvl < 29 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 29 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 29 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 2
@@ -803,7 +803,7 @@ With UserList(UserIndex)
         
         Case 300:
             If Lvl < 31 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 31 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 31 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 3
@@ -819,7 +819,7 @@ With UserList(UserIndex)
         
         Case 1100:
             If Lvl < 33 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 33 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 33 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 6
@@ -831,7 +831,7 @@ With UserList(UserIndex)
         
         Case 1700:
             If Lvl < 35 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 35 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 35 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 8
@@ -843,7 +843,7 @@ With UserList(UserIndex)
         
         Case 2400:
             If Lvl < 36 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 36 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 36 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 10
@@ -851,7 +851,7 @@ With UserList(UserIndex)
         
         Case 2800:
             If Lvl < 37 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 37 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 37 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 11
@@ -859,7 +859,7 @@ With UserList(UserIndex)
         
         Case 3200:
             If Lvl < 38 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 38 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 38 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 12
@@ -867,7 +867,7 @@ With UserList(UserIndex)
         
         Case 3600:
             If Lvl < 39 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 39 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 39 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 13
@@ -875,14 +875,14 @@ With UserList(UserIndex)
         
         Case 4000:
             If Lvl < 40 Then
-                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 40 - Lvl & " niveles para poder recibir la próxima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+                Call WriteChatOverHead(UserIndex, "Mataste suficientes ciudadanos, pero te faltan " & 40 - Lvl & " niveles para poder recibir la prÃ³xima recompensa.", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 14
             .Faccion.NextRecompensa = 23000
         
         Case 23000:
-            Call WriteChatOverHead(UserIndex, "Eres uno de mis mejores soldados. Mataste " & Ciudas & " ciudadanos . Tu única recompensa será la sangre derramada. ¡¡Continúa así!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+            Call WriteChatOverHead(UserIndex, "Eres uno de mis mejores soldados. Mataste " & Ciudas & " ciudadanos . Tu Ãºnica recompensa serÃ¡ la sangre derramada. Â¡Â¡ContinÃºa asÃ­!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
             Exit Sub
         
         Case Else:
@@ -890,7 +890,7 @@ With UserList(UserIndex)
             
     End Select
     
-    Call WriteChatOverHead(UserIndex, "¡¡¡Bien hecho " & TituloCaos(UserIndex) & ", aquí tienes tu recompensa!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
+    Call WriteChatOverHead(UserIndex, "Â¡Â¡Â¡Bien hecho " & TituloCaos(UserIndex) & ", aquÃ­ tienes tu recompensa!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
     
     ' Recompensas de armaduras y exp
     Call GiveExpReward(UserIndex, .Faccion.RecompensasCaos)
@@ -909,10 +909,10 @@ Public Function TituloCaos(ByVal UserIndex As Integer) As String
 'Autor: Unknown (orginal version)
 'Last Modification: 23/01/2007 Pablo (ToxicWaste)
 '08/07/2016: Anagrama - El titulo de los trabajadores es fijo.
-'                       Modificados los nombres de los rangos y otorgada distinción por género.
-'Handles the titles of the members of the "Legión Oscura"
+'                       Modificados los nombres de los rangos y otorgada distinciÃ³n por gÃ©nero.
+'Handles the titles of the members of the "LegiÃ³n Oscura"
 '***************************************************
-'Rango 1: Acólito (70)
+'Rango 1: AcÃ³lito (70)
 'Rango 2: Alma Corrupta (160)
 'Rango 3: Paria (300)
 'Rango 4: Condenado (490)
@@ -921,27 +921,27 @@ Public Function TituloCaos(ByVal UserIndex As Integer) As String
 'Rango 7: Corruptor (1500 + lvl 27)
 'Rango 8: Heraldo Impio (2010)
 'Rango 9: Caballero de la Oscuridad (2700)
-'Rango 10: Señor del Miedo (4600 + lvl 30)
+'Rango 10: SeÃ±or del Miedo (4600 + lvl 30)
 'Rango 11: Ejecutor Infernal (5800 + lvl 31)
 'Rango 12: Protector del Averno (6990 + lvl 33)
-'Rango 13: Avatar de la Destrucción (8100 + lvl 35)
-'Rango 14: Guardián del Mal (9300 + lvl 36)
-'Rango 15: Campeón de la Oscuridad (11500 + lvl 37)
+'Rango 13: Avatar de la DestrucciÃ³n (8100 + lvl 35)
+'Rango 14: GuardiÃ¡n del Mal (9300 + lvl 36)
+'Rango 15: CampeÃ³n de la Oscuridad (11500 + lvl 37)
 On Error GoTo ErrHandler
   
 
 If UserList(UserIndex).clase = eClass.Worker Then
     If UserList(UserIndex).Genero = eGenero.Hombre Then
-        TituloCaos = "Trabajador Caótico"
+        TituloCaos = "Trabajador CaÃ³tico"
     Else
-        TituloCaos = "Trabajadora Caótica"
+        TituloCaos = "Trabajadora CaÃ³tica"
     End If
     Exit Function
 End If
 
 Select Case UserList(UserIndex).Faccion.RecompensasCaos
     Case 0
-        TituloCaos = "Acólito"
+        TituloCaos = "AcÃ³lito"
     Case 1
         TituloCaos = "Alma Siniestra"
     Case 2
@@ -952,16 +952,16 @@ Select Case UserList(UserIndex).Faccion.RecompensasCaos
         End If
     Case 3
         If UserList(UserIndex).Genero = eGenero.Hombre Then
-            TituloCaos = "Acechador Sombrío"
+            TituloCaos = "Acechador SombrÃ­o"
         Else
-            TituloCaos = "Acechadora Sombría"
+            TituloCaos = "Acechadora SombrÃ­a"
         End If
     Case 4
         TituloCaos = "Esbirro"
     Case 5
         TituloCaos = "Verdugo"
     Case 6
-        TituloCaos = "Vigía Espectral"
+        TituloCaos = "VigÃ­a Espectral"
     Case 7
         If UserList(UserIndex).Genero = eGenero.Hombre Then
             TituloCaos = "Caballero Oscuro"
@@ -984,12 +984,12 @@ Select Case UserList(UserIndex).Faccion.RecompensasCaos
         End If
     Case 11
         If UserList(UserIndex).Genero = eGenero.Hombre Then
-            TituloCaos = "Señor del Miedo"
+            TituloCaos = "SeÃ±or del Miedo"
         Else
-            TituloCaos = "Señora del Miedo"
+            TituloCaos = "SeÃ±ora del Miedo"
         End If
     Case 12
-        TituloCaos = "Bastión de la Destrucción"
+        TituloCaos = "BastiÃ³n de la DestrucciÃ³n"
     Case 13
         If UserList(UserIndex).Genero = eGenero.Hombre Then
             TituloCaos = "Devorador de Almas"
@@ -998,7 +998,7 @@ Select Case UserList(UserIndex).Faccion.RecompensasCaos
         End If
     Case Else
         If UserList(UserIndex).Genero = eGenero.Hombre Then
-            TituloCaos = "Campeón de la Oscuridad"
+            TituloCaos = "CampeÃ³n de la Oscuridad"
         Else
             TituloCaos = "Campeona de la Oscuridad"
         End If

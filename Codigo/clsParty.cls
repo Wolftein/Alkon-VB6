@@ -109,7 +109,7 @@ Public Function MiExperiencia(ByVal UserIndex As Integer) As Long
 'Last Modification By: Budi
 ' - 09/29/07 Experience is round to the biggest number less than that number
 ' - 09/29/07 Now experience is a real-number
-' - 11/27/09 Arreglé el Out of Range.
+' - 11/27/09 ArreglÃ© el Out of Range.
 '***************************************************
 'Me dice cuanta experiencia tengo colectada ya en la party
 On Error GoTo ErrHandler
@@ -184,7 +184,7 @@ End Sub
 
 Public Sub MandarMensajeAConsola(ByVal texto As String, ByVal Sender As String)
 'feo feo, muy feo acceder a senddata desde aca, pero BUEEEEEEEEEEE...
-'CHOTS: Más que "FEO" diría "DESAGRADABLEMENTE FEO"
+'CHOTS: MÃ¡s que "FEO" dirÃ­a "DESAGRADABLEMENTE FEO"
 On Error GoTo ErrHandler
   
 
@@ -274,7 +274,7 @@ On Error GoTo ErrHandler
     If I = 1 Then
         'sale el founder, la party se disuelve
         SaleMiembro = True
-        Call MandarMensajeAConsola("El líder disuelve la party.", "Servidor")
+        Call MandarMensajeAConsola("El lÃ­der disuelve la party.", "Servidor")
         
         For J = Constantes.MaxPartyMembers To 1 Step -1
             
@@ -371,7 +371,7 @@ If Not HacerLeader Then Exit Function
 If UserIndexIndex = 0 Then
     'catastrofe! esto no deberia pasar nunca! pero como es AO.... :p
     Call LogError("INCONSISTENCIA DE PARTIES")
-    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("¡¡¡Inconsistencia de parties en HACERLEADER (UII = 0), AVISE A UN PROGRAMADOR ESTO ES UNA CATASTROFE!!!!", FontTypeNames.FONTTYPE_GUILD))
+    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("Â¡Â¡Â¡Inconsistencia de parties en HACERLEADER (UII = 0), AVISE A UN PROGRAMADOR ESTO ES UNA CATASTROFE!!!!", FontTypeNames.FONTTYPE_GUILD))
     HacerLeader = False
     Exit Function
 End If
@@ -406,7 +406,7 @@ Public Sub ObtenerMiembrosOnline(ByRef MemberList() As Integer)
 ' - 09/29/07 Experience is round to the biggest number less than that number
 ' - 09/29/07 Now experience is a real-number (Tavo)
 ' - 08/18/08 Now TotalExperience is fixed (MarKoxX)
-' - 11/27/09 Rehice la función, ahora devuelve el array con los UI online (Budi)
+' - 11/27/09 Rehice la funciÃ³n, ahora devuelve el array con los UI online (Budi)
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -474,22 +474,22 @@ If rv Then
             'aspirante armada en party crimi
             If UI > 0 Then
                 If esArmada And criminal(UI) Then
-                    razon = "Los miembros del ejército real no entran a una party con criminales."
+                    razon = "Los miembros del ejÃ©rcito real no entran a una party con criminales."
                     rv = False
                 End If
                 'aspirante caos en party ciuda
                 If esCaos And Not criminal(UI) Then
-                    razon = "Los miembros de la legión oscura no entran a una party con ciudadanos."
+                    razon = "Los miembros de la legiÃ³n oscura no entran a una party con ciudadanos."
                     rv = False
                 End If
                 'aspirante crimi en party armada
                 If UserList(UI).Faccion.ArmadaReal = 1 And criminal(UserIndex) Then
-                    razon = "Los criminales no entran a parties con miembros del ejército real."
+                    razon = "Los criminales no entran a parties con miembros del ejÃ©rcito real."
                     rv = False
                 End If
                 'aspirante ciuda en party caos
                 If UserList(UI).Faccion.FuerzasCaos = 1 And Not criminal(UserIndex) Then
-                    razon = "Los ciudadanos no entran a parties con miembros de la legión oscura."
+                    razon = "Los ciudadanos no entran a parties con miembros de la legiÃ³n oscura."
                     rv = False
                 End If
             
@@ -500,7 +500,7 @@ If rv Then
         razon = "La mayor cantidad de miembros es " & Constantes.MaxPartyMembers
     End If
 Else
-    '¿Con o sin nombre?
+    'Â¿Con o sin nombre?
     razon = "El usuario " & UserList(UserIndex).Name & " se encuentra muy lejos."
 End If
 

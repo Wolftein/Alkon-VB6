@@ -3,7 +3,7 @@ Attribute VB_Name = "modSendData"
 ' SendData.bas - Has all methods to send data to different user groups.
 ' Makes use of the modAreas module.
 '
-' Implemented by Juan Martín Sotuyo Dodero (Maraxus) (juansotuyo@gmail.com)
+' Implemented by Juan MartÃ­n Sotuyo Dodero (Maraxus) (juansotuyo@gmail.com)
 '**************************************************************
 
 '**************************************************************************
@@ -24,7 +24,7 @@ Attribute VB_Name = "modSendData"
 ' Contains all methods to send data to different user groups.
 ' Makes use of the modAreas module.
 '
-' @author Juan Martín Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
+' @author Juan MartÃ­n Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
 ' @version 1.0.0
 ' @date 20070107
 
@@ -73,7 +73,7 @@ End Enum
 Public Sub SendData(ByVal sndRoute As SendTarget, ByVal sndIndex As Integer, ByVal sndData As String, _
                     Optional ByVal IsDenounce As Boolean = False, Optional ByVal IsUrgent As Boolean = False)
 '**************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus) - Rewrite of original
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus) - Rewrite of original
 'Last Modify Date: 14/11/2010
 'Last modified by: ZaMa
 '14/11/2010: ZaMa - Now denounces can be desactivated.

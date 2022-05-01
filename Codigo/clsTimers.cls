@@ -52,8 +52,8 @@ End Sub
 ''
 ' Sets a new interval for a timer.
 '
-' @param TimerIndex Timer´s Index
-' @param Interval New lenght for the Timer´s cicle in miliseconds.
+' @param TimerIndex TimerÂ´s Index
+' @param Interval New lenght for the TimerÂ´s cicle in miliseconds.
 ' @remarks  Must be done after creating the timer and before using it, otherwise, Interval will be 0
 
 Public Sub SetInterval(ByVal TimerIndex As TimersIndex, ByVal Interval As Integer)
@@ -77,13 +77,13 @@ End Sub
 ''
 ' Retrieves the interval of a timer.
 '
-' @param TimerIndex Timer´s Index
+' @param TimerIndex TimerÂ´s Index
 '
 ' @return The requested timer's interval.
 
 Public Function GetInterval(ByVal TimerIndex As TimersIndex) As Integer
 '*************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last modified: 13/10/2008
 'Desc: Retrieves the interval of a timer.
 '*************************************************
@@ -102,7 +102,7 @@ End Function
 ''
 ' Starts the timer.
 '
-' @param TimerIndex Timer´s Index
+' @param TimerIndex TimerÂ´s Index
 ' @remarks  Do this for starting the timer.
 
 Public Sub Start(ByVal TimerIndex As TimersIndex)
@@ -126,7 +126,7 @@ End Sub
 ''
 ' Resume the timer form where we had stoped.
 '
-' @param TimerIndex Timer´s Index
+' @param TimerIndex TimerÂ´s Index
 ' @remarks  Makes the Timer continue from where it had stoped.
 
 Public Sub Continue(ByVal TimerIndex As TimersIndex)
@@ -141,7 +141,7 @@ On Error GoTo ErrHandler
     
     Timer(TimerIndex).Run = True 'We allow the Timer to run.
     
-    'We´ll set the StartTick again
+    'WeÂ´ll set the StartTick again
     Timer(TimerIndex).startTick = Timer(TimerIndex).startTick + Timer(TimerIndex).CurrentTick
   
   Exit Sub
@@ -153,7 +153,7 @@ End Sub
 ''
 ' Pauses the Timer
 '
-' @param TimerIndex Timer´s Index
+' @param TimerIndex TimerÂ´s Index
 ' @remarks  Can be resumed with Continue()
 
 Public Sub Pause(ByVal TimerIndex As TimersIndex)
@@ -166,7 +166,7 @@ On Error GoTo ErrHandler
   
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
-    Timer(TimerIndex).Run = False 'Don´t allow the timer to run.
+    Timer(TimerIndex).Run = False 'DonÂ´t allow the timer to run.
     
     Timer(TimerIndex).CurrentTick = GetTickCount() - Timer(TimerIndex).startTick 'Calculates acutual tick
   
@@ -177,12 +177,12 @@ ErrHandler:
 End Sub
 
 ''
-' Check if the timer has already completed it´s cicle.
+' Check if the timer has already completed itÂ´s cicle.
 '
-' @param TimerIndex Timer´s Index
+' @param TimerIndex TimerÂ´s Index
 ' @param Restart If true, restart if we timer has ticked
 ' @return True if the interval has already been elapsed
-' @remarks  Can´t be done if the timer is stoped or if it had never been started.
+' @remarks  CanÂ´t be done if the timer is stoped or if it had never been started.
 
 Public Function Check(ByVal TimerIndex As TimersIndex, Optional Restart As Boolean = True) As Boolean
 '*************************************************
@@ -197,7 +197,7 @@ On Error GoTo ErrHandler
 
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Function
     
-    If Not Timer(TimerIndex).Run Then Exit Function 'If we+ weren´t allowed to run, exit function
+    If Not Timer(TimerIndex).Run Then Exit Function 'If we+ werenÂ´t allowed to run, exit function
     
     Timer(TimerIndex).CurrentTick = GetTickCount() - Timer(TimerIndex).startTick 'Calcutates CurrentTick
     
@@ -217,7 +217,7 @@ End Function
 ''
 ' Restarts timer.
 '
-' @param TimerIndex Timer´s Index
+' @param TimerIndex TimerÂ´s Index
 
 Public Sub Restart(ByVal TimerIndex As TimersIndex)
 '*************************************************

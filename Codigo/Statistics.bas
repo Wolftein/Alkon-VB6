@@ -2,7 +2,7 @@ Attribute VB_Name = "Statistics"
 '**************************************************************
 ' modStatistics.bas - Takes statistics on the game for later study.
 '
-' Implemented by Juan Martín Sotuyo Dodero (Maraxus)
+' Implemented by Juan MartÃ­n Sotuyo Dodero (Maraxus)
 ' (juansotuyo@gmail.com)
 '**************************************************************
 
@@ -77,10 +77,10 @@ On Error GoTo ErrHandler
         Dim Descrip As String
         
         If Not LogMasteryPoint Then
-            Descrip = "Completó el nivel " & CStr(.Stats.ELV) & " en " & _
+            Descrip = "CompletÃ³ el nivel " & CStr(.Stats.ELV) & " en " & _
                 CStr(.trainningData.trainningTime + (GetTickCount() - .trainningData.startTick) / 1000) & " segundos."
         Else
-            Descrip = "Ganó una maestría. Ahora tiene: " & CStr(.Stats.MasteryPoints) & " en " & _
+            Descrip = "GanÃ³ una maestrÃ­a. Ahora tiene: " & CStr(.Stats.MasteryPoints) & " en " & _
                 CStr(.trainningData.trainningTime + (GetTickCount() - .trainningData.startTick) / 1000) & " segundos."
         End If
         

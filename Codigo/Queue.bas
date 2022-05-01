@@ -1,6 +1,6 @@
 Attribute VB_Name = "Queue"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "Queue"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -49,7 +49,7 @@ IsEmpty = m_size = 0
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsEmpty de Queue.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsEmpty de Queue.bas")
 End Function
 
 Public Function IsFull() As Boolean
@@ -60,7 +60,7 @@ IsFull = m_lastelem = MAXELEM
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsFull de Queue.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsFull de Queue.bas")
 End Function
 
 Public Function Push(ByRef Vertice As tVertice) As Boolean
@@ -84,7 +84,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Push de Queue.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Push de Queue.bas")
 End Function
 
 Public Function Pop() As tVertice
@@ -109,7 +109,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Pop de Queue.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Pop de Queue.bas")
 End Function
 
 Public Sub InitQueue()
@@ -123,6 +123,6 @@ m_size = 0
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitQueue de Queue.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitQueue de Queue.bas")
 End Sub
 

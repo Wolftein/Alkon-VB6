@@ -1,6 +1,6 @@
 Attribute VB_Name = "General"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "General"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -392,7 +392,7 @@ On Error Resume Next
         Call LoadMapData
     End If
     
-    OUTDATED_VERSION = "Esta versión del juego es obsoleta, la versión correcta es la " & _
+    OUTDATED_VERSION = "Esta versiÃ³n del juego es obsoleta, la versiÃ³n correcta es la " & _
                        ULTIMAVERSION & ". La misma se encuentra disponible en www.comunidadargentum.com."
     
     ' Map Sounds
@@ -571,10 +571,10 @@ On Error Resume Next
     ' Skills
     SkillsNames(eSkill.Magia) = "Magia"
     SkillsNames(eSkill.Robar) = "Robar"
-    SkillsNames(eSkill.Tacticas) = "Evasión en combate"
+    SkillsNames(eSkill.Tacticas) = "EvasiÃ³n en combate"
     SkillsNames(eSkill.Armas) = "Combate con armas"
     SkillsNames(eSkill.Meditar) = "Meditar"
-    SkillsNames(eSkill.Apuñalar) = "Apuñalar"
+    SkillsNames(eSkill.ApuÃ±alar) = "ApuÃ±alar"
     SkillsNames(eSkill.Ocultarse) = "Ocultarse"
     SkillsNames(eSkill.Supervivencia) = "Supervivencia"
     SkillsNames(eSkill.Talar) = "Talar"
@@ -684,14 +684,14 @@ On Error Resume Next
         .LingoteHierro = Val(Leer.GetValue("Items", "LingoteHierro"))
         .LingotePlata = Val(Leer.GetValue("Items", "LingotePlata"))
         .LingoteOro = Val(Leer.GetValue("Items", "LingoteOro"))
-        .Leña = Val(Leer.GetValue("Items", "Leña"))
-        .LeñaElfica = Val(Leer.GetValue("Items", "LeñaElfica"))
-        .HachaLeñador = Val(Leer.GetValue("Items", "HachaLeñador"))
-        .HachaLeñaElfica = Val(Leer.GetValue("Items", "HachaLeñaElfica"))
+        .LeÃ±a = Val(Leer.GetValue("Items", "LeÃ±a"))
+        .LeÃ±aElfica = Val(Leer.GetValue("Items", "LeÃ±aElfica"))
+        .HachaLeÃ±ador = Val(Leer.GetValue("Items", "HachaLeÃ±ador"))
+        .HachaLeÃ±aElfica = Val(Leer.GetValue("Items", "HachaLeÃ±aElfica"))
         .PiqueteMinero = Val(Leer.GetValue("Items", "PiqueteMinero"))
-        .HachaLeñadorNW = Val(Leer.GetValue("Items", "HachaLeñadorNW"))
+        .HachaLeÃ±adorNW = Val(Leer.GetValue("Items", "HachaLeÃ±adorNW"))
         .PiqueteMineroNW = Val(Leer.GetValue("Items", "PiqueteMineroNW"))
-        .CañaPescaNW = Val(Leer.GetValue("Items", "CañaPescaNW"))
+        .CaÃ±aPescaNW = Val(Leer.GetValue("Items", "CaÃ±aPescaNW"))
         .SerruchoCarpinteroNW = Val(Leer.GetValue("Items", "SerruchoCarpinteroNW"))
         .MartilloHerreroNW = Val(Leer.GetValue("Items", "MartilloHerreroNW"))
         .Daga = Val(Leer.GetValue("Items", "Daga"))
@@ -702,7 +702,7 @@ On Error Resume Next
         .MartilloHerrero = Val(Leer.GetValue("Items", "MartilloHerrero"))
         .SerruchoCarpintero = Val(Leer.GetValue("Items", "SerruchoCarpintero"))
         .RedPesca = Val(Leer.GetValue("Items", "RedPesca"))
-        .CañaPesca = Val(Leer.GetValue("Items", "CañaPesca"))
+        .CaÃ±aPesca = Val(Leer.GetValue("Items", "CaÃ±aPesca"))
         .Flecha = Val(Leer.GetValue("Items", "Flecha"))
         .Flecha1 = Val(Leer.GetValue("Items", "Flecha1"))
         .Flecha2 = Val(Leer.GetValue("Items", "Flecha2"))
@@ -729,13 +729,13 @@ On Error Resume Next
     
     With ConstantesCombate
         .ProbAcuchillar = Val(Leer.GetValue("Combate", "ProbAcuchillar"))
-        .DañoAcuchillar = Val(Leer.GetValue("Combate", "DañoAcuchillar"))
+        .DaÃ±oAcuchillar = Val(Leer.GetValue("Combate", "DaÃ±oAcuchillar"))
         .AssassinNpcStabChance = Val(Leer.GetValue("Combate", "AssassinNpcStabChance"))
     End With
     
     With ConstantesTrabajo
         .EsfuerzoTalarGeneral = Val(Leer.GetValue("Trabajo", "EsfuerzoTalarGeneral"))
-        .EsfuerzoTalarLeñador = Val(Leer.GetValue("Trabajo", "EsfuerzoTalarLeñador"))
+        .EsfuerzoTalarLeÃ±ador = Val(Leer.GetValue("Trabajo", "EsfuerzoTalarLeÃ±ador"))
         .EsfuerzoPescarGeneral = Val(Leer.GetValue("Trabajo", "EsfuerzoPescarGeneral"))
         .EsfuerzoPescarPescador = Val(Leer.GetValue("Trabajo", "EsfuerzoPescarPescador"))
         .EsfuerzoExcavarGeneral = Val(Leer.GetValue("Trabajo", "EsfuerzoExcavarGeneral"))
@@ -774,7 +774,7 @@ On Error Resume Next
         .UserMuere = Val(Leer.GetValue("Sonidos", "UserMuere"))
         .Impacto = Val(Leer.GetValue("Sonidos", "Impacto"))
         .Impacto2 = Val(Leer.GetValue("Sonidos", "Impacto2"))
-        .Leñador = Val(Leer.GetValue("Sonidos", "Leñador"))
+        .LeÃ±ador = Val(Leer.GetValue("Sonidos", "LeÃ±ador"))
         .Fogata = Val(Leer.GetValue("Sonidos", "Fogata"))
         .Ave = Val(Leer.GetValue("Sonidos", "Ave"))
         .Ave2 = Val(Leer.GetValue("Sonidos", "Ave2"))
@@ -1026,7 +1026,7 @@ End Function
 
 Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
 '*****************************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Author: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modify Date: 11/15/2004
 'Gets a field from a delimited string
 '*****************************************************************
@@ -1466,12 +1466,12 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If IsIntervalReached(.Counters.Frio) Then
             If MapInfo(.Pos.Map).Terreno = eTerrainZone.terrain_nieve Then
-                Call WriteConsoleMsg(UserIndex, "¡¡Estás muriendo de frío, abrigate o morirás!!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muriendo de frÃ­o, abrigate o morirÃ¡s!!", FontTypeNames.FONTTYPE_INFO)
        
                 .Stats.MinHp = .Stats.MinHp - MinimoInt(Porcentaje(.Stats.MaxHp, 5), 15)
                 
                 If .Stats.MinHp < 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Has muerto de frío!!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡Has muerto de frÃ­o!!", FontTypeNames.FONTTYPE_INFO)
                     .Stats.MinHp = 0
                     Call UserDie(UserIndex)
                 End If
@@ -1500,12 +1500,12 @@ On Error GoTo ErrHandler
       With UserList(UserIndex)
         If IsIntervalReached(.Counters.Lava) Then
             If HayLava(.Pos.Map, .Pos.X, .Pos.Y) Then
-                Call WriteConsoleMsg(UserIndex, "¡¡Quitate de la lava, te estás quemando!!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡Â¡Quitate de la lava, te estÃ¡s quemando!!", FontTypeNames.FONTTYPE_INFO)
                 
                 .Stats.MinHp = .Stats.MinHp - Porcentaje(.Stats.MaxHp, 5)
                 
                 If .Stats.MinHp < 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Has muerto quemado!!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡Has muerto quemado!!", FontTypeNames.FONTTYPE_INFO)
                     .Stats.MinHp = 0
                     Call UserDie(UserIndex)
                 End If
@@ -1658,7 +1658,7 @@ On Error GoTo ErrHandler
     
                 ' Si navega ya esta visible..
                 If Not ThiefRestoreBoatAppearance(UserIndex) Then
-                    'Si está en un oscuro no lo hacemos visible
+                    'Si estÃ¡ en un oscuro no lo hacemos visible
                     If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
                         Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                     End If
@@ -1863,7 +1863,7 @@ On Error GoTo ErrHandler
             Damage = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
             .Stats.MinHp = .Stats.MinHp - Damage
             
-            Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & Damage & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
+            Call WriteConsoleMsg(UserIndex, "La putrefacciÃ³n te ha quitado " & Damage & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
                                   eMessageType.Combate)
                                  
             If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
@@ -1884,7 +1884,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If Not IsIntervalReached(.Counters.Veneno) Then Exit Sub
         
-        Call WriteConsoleMsg(UserIndex, "Estás envenenado, si no te curas morirás.", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
+        Call WriteConsoleMsg(UserIndex, "EstÃ¡s envenenado, si no te curas morirÃ¡s.", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
         .Counters.Veneno = SetIntervalEnd(IntervaloVeneno)
         .Stats.MinHp = .Stats.MinHp - RandomNumber(1, 5)
 
@@ -1903,9 +1903,9 @@ Public Sub DuracionPociones(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ??????
 'Last Modification: 08/06/11 (CHOTS)
-'Le agregué que avise antes cuando se te está por ir
+'Le agreguÃ© que avise antes cuando se te estÃ¡ por ir
 '
-'Cuando se pierde el efecto de la poción updatea fz y agi (No me gusta que ambos atributos aunque se haya modificado solo uno, pero bueno :p)
+'Cuando se pierde el efecto de la pociÃ³n updatea fz y agi (No me gusta que ambos atributos aunque se haya modificado solo uno, pero bueno :p)
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -2614,7 +2614,7 @@ End Sub
 
 Public Sub FreeNPCs()
 '***************************************************
-'Autor: Juan Martín Sotuyo Dodero (Maraxus)
+'Autor: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Releases all NPC Indexes
 '***************************************************
@@ -2635,7 +2635,7 @@ End Sub
 
 Public Sub FreeCharIndexes()
 '***************************************************
-'Autor: Juan Martín Sotuyo Dodero (Maraxus)
+'Autor: Juan MartÃ­n Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Releases all char indexes
 '***************************************************
@@ -2773,7 +2773,7 @@ End Function
 
 Public Sub InitSessionSystem()
     If ServerConfiguration.Session.Lifetime <= 0 Or ServerConfiguration.Session.MaxQuantity <= 0 Or ServerConfiguration.Session.TokenSize <= 1 Then
-        Call MsgBox("La configuración del sistema de sesiones de cuenta posee valores invalidos")
+        Call MsgBox("La configuraciÃ³n del sistema de sesiones de cuenta posee valores invalidos")
         End
     End If
 
@@ -2798,7 +2798,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromUserId del Módulo General")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserIndexFromUserId del MÃ³dulo General")
 End Function
 
 Public Sub StartShutDown(from As ShutDownFrom, withBackup As Boolean)

@@ -141,7 +141,7 @@ On Error GoTo ErrHandler
         ' Assign the new Alignment to the guild
         'modGuilds.Guilds(selectedGuild).Alignment = cboAlign.ListIndex
     Else
-        lblError.Caption = "Seleccion inv·lida"
+        lblError.Caption = "Seleccion inv√°lida"
     End If
     
   
@@ -177,7 +177,7 @@ Private Sub Form_Load()
     Call cboAlign.AddItem("-----", 0)
 On Error GoTo ErrHandler
   
-    Call cboAlign.AddItem("LegiÛn", 1)
+    Call cboAlign.AddItem("Legi√≥n", 1)
     Call cboAlign.AddItem("Criminal", 2)
     Call cboAlign.AddItem("Neutral", 3)
     Call cboAlign.AddItem("Ciudadano", 4)

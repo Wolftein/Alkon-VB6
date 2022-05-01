@@ -1,6 +1,6 @@
 Attribute VB_Name = "modTorneos"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 M·rquez Pablo Ignacio
+'Copyright (C) 2002 M√°rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "modTorneos"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n˙mero 983 piso 7 dto A
+'Calle 3 n√∫mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'CÛdigo Postal 1900
-'Pablo Ignacio M·rquez
+'C√≥digo Postal 1900
+'Pablo Ignacio M√°rquez
 Option Explicit
 
 Public Enum eTournamentState
@@ -152,7 +152,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TournamentCountdownCheck de modTorneos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TournamentCountdownCheck de modTorneos.bas")
 End Sub
 
 Public Function UserCanRegisterIntoTorunament(ByVal UserIndex As Integer) As Boolean
@@ -167,32 +167,32 @@ On Error GoTo ErrHandler
         
         ' Tournament available?
         If Not Tournament.Active Then
-            WriteConsoleMsg UserIndex, "°°°No hay ning˙n torneo activo!!!", FontTypeNames.FONTTYPE_INFO
+            WriteConsoleMsg UserIndex, "¬°¬°¬°No hay ning√∫n torneo activo!!!", FontTypeNames.FONTTYPE_INFO
             Exit Function
         End If
         
         ' Registration available?
         If Not Tournament.RegistrationOpen Then
-            WriteConsoleMsg UserIndex, "°°°Las inscripciones est·n cerradas!!!", FontTypeNames.FONTTYPE_INFO
+            WriteConsoleMsg UserIndex, "¬°¬°¬°Las inscripciones est√°n cerradas!!!", FontTypeNames.FONTTYPE_INFO
             Exit Function
         End If
         
         ' Registration countdown?
         If Tournament.RegistrationCountdown <> 0 Then
-            WriteConsoleMsg UserIndex, "°°°Las inscripciones no se han abierto a˙n!!!", FontTypeNames.FONTTYPE_INFO
+            WriteConsoleMsg UserIndex, "¬°¬°¬°Las inscripciones no se han abierto a√∫n!!!", FontTypeNames.FONTTYPE_INFO
             Exit Function
         End If
         
         ' Is alive?
         If .flags.Muerto = 1 Then
-            WriteConsoleMsg UserIndex, "°°°Estas muerto!!!", FontTypeNames.FONTTYPE_INFO
+            WriteConsoleMsg UserIndex, "¬°¬°¬°Estas muerto!!!", FontTypeNames.FONTTYPE_INFO
             Exit Function
         End If
      
         ' Level min?
         If Tournament.MinLevel <> 0 Then
             If .Stats.ELV < Tournament.MinLevel Then
-                WriteConsoleMsg UserIndex, "°°°Tu nivel es menor al requerido: " & Tournament.MinLevel & ", no puedes participar!!!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¬°¬°¬°Tu nivel es menor al requerido: " & Tournament.MinLevel & ", no puedes participar!!!", FontTypeNames.FONTTYPE_INFO
                 Exit Function
             End If
         End If
@@ -200,7 +200,7 @@ On Error GoTo ErrHandler
         ' Level max?
         If Tournament.MaxLevel <> 0 Then
             If .Stats.ELV > Tournament.MaxLevel Then
-                WriteConsoleMsg UserIndex, "°°°Tu nivel es mayor al requerido: " & Tournament.MaxLevel & ", no puedes participar!!!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¬°¬°¬°Tu nivel es mayor al requerido: " & Tournament.MaxLevel & ", no puedes participar!!!", FontTypeNames.FONTTYPE_INFO
                 Exit Function
             End If
         End If
@@ -208,7 +208,7 @@ On Error GoTo ErrHandler
         ' Required gold?
         If .Stats.GLD < Tournament.RequiredGold Then
             If .Stats.Banco < Tournament.RequiredGold Then
-                WriteConsoleMsg UserIndex, "°°°No tienes oro suficiente, se requiere: " & Tournament.RequiredGold & ", no puedes participar!!!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¬°¬°¬°No tienes oro suficiente, se requiere: " & Tournament.RequiredGold & ", no puedes participar!!!", FontTypeNames.FONTTYPE_INFO
                 Exit Function
             End If
         End If
@@ -230,7 +230,7 @@ On Error GoTo ErrHandler
         Next Counter
         
         If HasForbiddenItem Then
-            WriteConsoleMsg UserIndex, "°°°No puedes participar si tienes un item prohibido!!!", FontTypeNames.FONTTYPE_INFO
+            WriteConsoleMsg UserIndex, "¬°¬°¬°No puedes participar si tienes un item prohibido!!!", FontTypeNames.FONTTYPE_INFO
             Exit Function
         End If
         
@@ -243,20 +243,20 @@ On Error GoTo ErrHandler
         Next Counter
         
         If Counter > Tournament.NumPermitedClass Then
-            WriteConsoleMsg UserIndex, "°°°Tu clase no puede participar del torneo!!!", FontTypeNames.FONTTYPE_INFO
+            WriteConsoleMsg UserIndex, "¬°¬°¬°Tu clase no puede participar del torneo!!!", FontTypeNames.FONTTYPE_INFO
             Exit Function
         End If
         
         
         ' In Prision?
         If .Pos.Map = Prision.Map Then
-            WriteConsoleMsg UserIndex, "°°°No puedes participar si estas en la carcel!!!", FontTypeNames.FONTTYPE_INFO
+            WriteConsoleMsg UserIndex, "¬°¬°¬°No puedes participar si estas en la carcel!!!", FontTypeNames.FONTTYPE_INFO
             Exit Function
         End If
        
         ' Already registered?
         If Tournament.CompetitorsList.Existe(.Name) Then
-            WriteConsoleMsg UserIndex, "°°°Ya te has registrado en el torneo!!!", FontTypeNames.FONTTYPE_INFO
+            WriteConsoleMsg UserIndex, "¬°¬°¬°Ya te has registrado en el torneo!!!", FontTypeNames.FONTTYPE_INFO
             Exit Function
         End If
         
@@ -268,7 +268,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserCanRegisterIntoTorunament de modTorneos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserCanRegisterIntoTorunament de modTorneos.bas")
 End Function
 
 Public Sub RegisterUserToTournament(ByVal UserIndex As Integer)
@@ -315,7 +315,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RegisterUserToTournament de modTorneos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RegisterUserToTournament de modTorneos.bas")
 End Sub
 
 Public Sub SendCompetitorsList(ByVal UserIndex As Integer)
@@ -344,7 +344,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendCompetitorsList de modTorneos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCompetitorsList de modTorneos.bas")
 End Sub
 
 Public Sub TournamentFightBegin(ByVal UserIndex As Integer, ByRef Competitor1 As String, ByRef Competitor2 As String, _
@@ -363,7 +363,7 @@ On Error GoTo ErrHandler
         
             ' Valid index?
             If ArenaIndex <= 0 Or ArenaIndex > MAX_ARENAS Then
-                Call WriteConsoleMsg(UserIndex, "Õndice de la arena inv·lido. Rango: 1-" & MAX_ARENAS & ".", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "√çndice de la arena inv√°lido. Rango: 1-" & MAX_ARENAS & ".", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         
@@ -438,14 +438,14 @@ On Error GoTo ErrHandler
             .CountdownActivated = True
             .PreparingArena = ArenaIndex
         Else
-            Call WriteConsoleMsg(UserIndex, "No hay ning˙n torneo activo.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No hay ning√∫n torneo activo.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TournamentFightBegin de modTorneos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TournamentFightBegin de modTorneos.bas")
 End Sub
 
 Public Sub TournamentUserExpell(ByVal UserIndex As Integer, ByVal Motive As Byte)
@@ -464,7 +464,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TournamentUserExpell de modTorneos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TournamentUserExpell de modTorneos.bas")
 End Sub
 
 Private Function GetArena(ByVal UserIndex As Integer) As Integer
@@ -491,6 +491,6 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetArena de modTorneos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetArena de modTorneos.bas")
 End Function
 

@@ -1,6 +1,6 @@
 Attribute VB_Name = "PathFinding"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "PathFinding"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 '#######################################################
 'PathFinding Module
@@ -104,7 +104,7 @@ Limites = ((vcolu >= 1) And (vcolu <= COLUMS) And (vfila >= 1) And (vfila <= ROW
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Limites de PathFinding.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Limites de PathFinding.bas")
 End Function
 
 Private Function IsWalkable(ByVal Map As Integer, ByVal row As Integer, ByVal Col As Integer, ByVal NpcIndex As Integer) As Boolean
@@ -128,7 +128,7 @@ End With
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsWalkable de PathFinding.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsWalkable de PathFinding.bas")
 End Function
 
 Private Sub ProcessAdjacents(ByVal MapIndex As Integer, ByRef T() As tIntermidiateWork, ByRef vfila As Integer, ByRef vcolu As Integer, ByVal NpcIndex As Integer)
@@ -148,7 +148,7 @@ On Error GoTo ErrHandler
     If Limites(J, vcolu) Then
         If IsWalkable(MapIndex, J, vcolu, NpcIndex) Then
             With T(J, vcolu)
-                'Nos aseguramos que no hay un camino más corto
+                'Nos aseguramos que no hay un camino mÃ¡s corto
                 If .DistV = MAXINT Then
                     'Actualizamos la tabla de calculos intermedios
                     .DistV = T(vfila, vcolu).DistV + 1
@@ -168,7 +168,7 @@ On Error GoTo ErrHandler
     If Limites(J, vcolu) Then
         If IsWalkable(MapIndex, J, vcolu, NpcIndex) Then
             With T(J, vcolu)
-                'Nos aseguramos que no hay un camino más corto
+                'Nos aseguramos que no hay un camino mÃ¡s corto
                 If .DistV = MAXINT Then
                     'Actualizamos la tabla de calculos intermedios
                     .DistV = T(vfila, vcolu).DistV + 1
@@ -188,7 +188,7 @@ On Error GoTo ErrHandler
     If Limites(vfila, J) Then
         If IsWalkable(MapIndex, vfila, J, NpcIndex) Then
             With T(vfila, J)
-                'Nos aseguramos que no hay un camino más corto
+                'Nos aseguramos que no hay un camino mÃ¡s corto
                 If .DistV = MAXINT Then
                     'Actualizamos la tabla de calculos intermedios
                     .DistV = T(vfila, vcolu).DistV + 1
@@ -208,7 +208,7 @@ On Error GoTo ErrHandler
     If Limites(vfila, J) Then
         If IsWalkable(MapIndex, vfila, J, NpcIndex) Then
             With T(vfila, J)
-                'Nos aseguramos que no hay un camino más corto
+                'Nos aseguramos que no hay un camino mÃ¡s corto
                 If .DistV = MAXINT Then
                     'Actualizamos la tabla de calculos intermedios
                     .DistV = T(vfila, vcolu).DistV + 1
@@ -227,7 +227,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ProcessAdjacents de PathFinding.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ProcessAdjacents de PathFinding.bas")
 End Sub
 
 Public Sub SeekPath(ByVal NpcIndex As Integer, Optional ByVal MaxSteps As Integer = 30)
@@ -276,7 +276,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SeekPath de PathFinding.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SeekPath de PathFinding.bas")
 End Sub
 
 Private Sub MakePath(ByVal NpcIndex As Integer)
@@ -321,7 +321,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MakePath de PathFinding.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MakePath de PathFinding.bas")
 End Sub
 
 Private Sub InitializeTable(ByRef T() As tIntermidiateWork, ByRef S As tVertice, Optional ByVal MaxSteps As Integer = 30)
@@ -354,5 +354,5 @@ T(S.Y, S.X).DistV = 0
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitializeTable de PathFinding.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitializeTable de PathFinding.bas")
 End Sub

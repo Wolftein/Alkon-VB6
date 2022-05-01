@@ -1,7 +1,7 @@
 Attribute VB_Name = "SistemaCombate"
 
 'Argentum Online 0.14.0
-'Copyright (C) 2002 M·rquez Pablo Ignacio
+'Copyright (C) 2002 M√°rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -23,12 +23,12 @@ Attribute VB_Name = "SistemaCombate"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n˙mero 983 piso 7 dto A
+'Calle 3 n√∫mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'CÛdigo Postal 1900
-'Pablo Ignacio M·rquez
+'C√≥digo Postal 1900
+'Pablo Ignacio M√°rquez
 '
-'DiseÒo y correcciÛn del modulo de combate por
+'Dise√±o y correcci√≥n del modulo de combate por
 'Gerardo Saiz, gerardosaiz@yahoo.com
 '
 
@@ -233,7 +233,7 @@ On Error GoTo ErrHandler
             PoderAtaque = PoderAtaqueArma(UserIndex)
             skill = eSkill.Armas
         End If
-    Else 'Peleando con puÒos
+    Else 'Peleando con pu√±os
         PoderAtaque = PoderAtaqueWrestling(UserIndex)
         skill = eSkill.Wrestling
     End If
@@ -260,7 +260,7 @@ Public Function NpcImpacto(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 'Author: Unknown
 'Last modified: 03/15/2006
 'Revisa si un NPC logra impactar a un user o no
-'03/15/2006 Maraxus - EvitÈ una divisiÛn por cero que eliminaba NPCs
+'03/15/2006 Maraxus - Evit√© una divisi√≥n por cero que eliminaba NPCs
 '*************************************************
 On Error GoTo ErrHandler
   
@@ -291,11 +291,11 @@ On Error GoTo ErrHandler
     ' el usuario esta usando un escudo ???
     If UserList(UserIndex).Invent.EscudoEqpObjIndex > 0 Then
         If Not NpcImpacto Then
-            If SkillDefensa + SkillTacticas > 0 Then  'Evitamos divisiÛn por cero
+            If SkillDefensa + SkillTacticas > 0 Then  'Evitamos divisi√≥n por cero
                 ' Chances are rounded
                 ProbRechazo = MaximoInt(10, MinimoInt(90, 100 * SkillDefensa / (SkillDefensa + SkillTacticas)))
             Else
-                ProbRechazo = 10 'Si no tiene skills le dejamos el 10% mÌnimo
+                ProbRechazo = 10 'Si no tiene skills le dejamos el 10% m√≠nimo
             End If
             
             Rechazo = (RandomNumber(1, 100) <= ProbRechazo)
@@ -381,7 +381,7 @@ On Error GoTo ErrHandler
                     
                     If .Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then
                         ClassModifier = Classes(.clase).ClassMods.DamageWeapons
-                        WeaponDamage = 1 ' Si usa la espada mataDragones daÒo es 1
+                        WeaponDamage = 1 ' Si usa la espada mataDragones da√±o es 1
                         MaxWeaponDamage = 1
                     Else
                         WeaponDamage = RandomNumber(Weapon.MinHit, Weapon.MaxHit)
@@ -467,8 +467,8 @@ Public Sub UserDanioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, B
 'Author: Unknown
 'Last Modification: 07/04/2010 (Pato)
 '25/01/2010: ZaMa - Agrego poder acuchillar npcs.
-'07/04/2010: ZaMa - Los asesinos apuÒalan acorde al Danio base sin descontar la defensa del npc.
-'07/04/2010: Pato - Si se mata al dragÛn en party se loguean los miembros de la misma.
+'07/04/2010: ZaMa - Los asesinos apu√±alan acorde al Danio base sin descontar la defensa del npc.
+'07/04/2010: Pato - Si se mata al drag√≥n en party se loguean los miembros de la misma.
 '11/07/2010: ZaMa - Ahora la defensa es solo ignorada para asesinos.
 '***************************************************
 On Error GoTo ErrHandler
@@ -531,8 +531,8 @@ On Error GoTo ErrHandler
         End If
         
         If .Stats.MinHp > 0 Then
-            'Trata de apuÒalar por la espalda al enemigo
-            If PuedeApuÒalar(UserIndex) Then
+            'Trata de apu√±alar por la espalda al enemigo
+            If PuedeApu√±alar(UserIndex) Then
                 
                 ' La defensa se ignora solo en asesinos
                 If UserList(UserIndex).clase <> eClass.Assasin Then
@@ -543,7 +543,7 @@ On Error GoTo ErrHandler
                 
             End If
 
-            'trata de dar golpe crÌtico
+            'trata de dar golpe cr√≠tico
             Call DoGolpeCritico(UserIndex, NpcIndex, 0, Danio)
             
             If PuedeAcuchillar(UserIndex) Then
@@ -559,7 +559,7 @@ On Error GoTo ErrHandler
                     Call QuitarObjetos(ConstantesItems.EspadaMataDragones, 1, UserIndex)
                 End If
                 If .Stats.MaxHp > 100000 Then
-                    Text = UserList(UserIndex).Name & " matÛ un dragÛn"
+                    Text = UserList(UserIndex).Name & " mat√≥ un drag√≥n"
                     PI = UserList(UserIndex).PartyIndex
                     
                     If PI > 0 Then
@@ -632,7 +632,7 @@ Public Sub NpcDanio(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 'Author: Unknown
 'Last Modification: 03/06/2011 (Amraphen)
 '18/09/2010: ZaMa - Ahora se considera siempre la defensa del barco y el escudo.
-'03/06/2011: Amraphen - Agrego defensa adicional de armadura de segunda jerarquÌa.
+'03/06/2011: Amraphen - Agrego defensa adicional de armadura de segunda jerarqu√≠a.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -699,7 +699,7 @@ On Error GoTo ErrHandler
                     MaxDef = Obj.MaxDef
                 End If
                 
-                'Si tiene armadura de segunda jerarquÌa obtiene un porcentaje de defensa adicional.
+                'Si tiene armadura de segunda jerarqu√≠a obtiene un porcentaje de defensa adicional.
                 If .Invent.FactionArmourEqpObjIndex > 0 Then
                     MinDef = MinDef * ConstantesBalance.ModDefSegJerarquia
                     MaxDef = MaxDef * ConstantesBalance.ModDefSegJerarquia
@@ -940,7 +940,7 @@ On Error GoTo ErrHandler
             Call NpcDanio(NpcIndex, UserIndex)
             Call WriteUpdateHP(UserIndex)
             
-            'øPuede envenenar?
+            '¬øPuede envenenar?
             If Npclist(NpcIndex).Veneno = 1 Then Call NpcEnvenenarUser(UserIndex)
             
         End With
@@ -1041,7 +1041,7 @@ On Error GoTo ErrHandler
         'Es el Rey Preatoriano?
         If Npclist(Victima).NPCtype = eNPCType.Pretoriano Then
             If Not ClanPretoriano(Npclist(Victima).ClanIndex).CanAtackMember(Victima) Then
-                Call WriteConsoleMsg(.MaestroUser, "Debes matar al resto del ejÈrcito antes de atacar al rey!", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(.MaestroUser, "Debes matar al resto del ej√©rcito antes de atacar al rey!", FontTypeNames.FONTTYPE_FIGHT)
                 .TargetNPC = 0
                 Exit Sub
             End If
@@ -1060,7 +1060,7 @@ On Error GoTo ErrHandler
         
         ' Tiene maestro?
         If MasterIndex > 0 Then
-            ' Su maestro es dueÒo del npc al que ataca?
+            ' Su maestro es due√±o del npc al que ataca?
             If Npclist(Victima).Owner = MasterIndex Then
                 ' Renuevo el timer de pertenencia
                 Call IntervaloPerdioNpc(MasterIndex, True)
@@ -1104,10 +1104,10 @@ Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As In
 'Author: Unknown
 'Last Modification: 03/08/2012 (Amraphen)
 '12/01/2010: ZaMa - Los druidas pierden la inmunidad de ser atacados por npcs cuando los atacan.
-'14/01/2010: ZaMa - Lo transformo en funciÛn, para que no se pierdan municiones al atacar targets inv·lidos.
+'14/01/2010: ZaMa - Lo transformo en funci√≥n, para que no se pierdan municiones al atacar targets inv√°lidos.
 '13/02/2011: Amraphen - Ahora la stamina es quitada cuando efectivamente se ataca al NPC.
-'24/05/2011: Amraphen - Ahora se envÌa la animaciÛn del pj al golpear.
-'03/08/2012: ZaMa - Ahora apuÒlar sube skills como fallido al fallar el golpe.
+'24/05/2011: Amraphen - Ahora se env√≠a la animaci√≥n del pj al golpear.
+'03/08/2012: ZaMa - Ahora apu√±lar sube skills como fallido al fallar el golpe.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1126,16 +1126,16 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y, Npclist(NpcIndex).Char.CharIndex))
         End If
         
-        'y ahora, el ladrÛn puede llegar a paralizar con el golpe.
+        'y ahora, el ladr√≥n puede llegar a paralizar con el golpe.
         If UserList(UserIndex).clase = eClass.Thief Then
             Call DoHandInmoNpc(UserIndex, NpcIndex)
         End If
             
         Call UserDanioNpc(UserIndex, NpcIndex, IsFirstHitFromArea)
     Else
-        ' Si no impacta, apuÒalar sube como fallido
-        If PuedeApuÒalar(UserIndex) Then
-            Call SubirSkill(UserIndex, eSkill.ApuÒalar, False)
+        ' Si no impacta, apu√±alar sube como fallido
+        If PuedeApu√±alar(UserIndex) Then
+            Call SubirSkill(UserIndex, eSkill.Apu√±alar, False)
         End If
 
         'Send animation
@@ -1146,7 +1146,7 @@ On Error GoTo ErrHandler
         Call WriteMultiMessage(UserIndex, eMessages.UserSwing)
     End If
     
-    ' RevelÛ su condiciÛn de usuario al atacar, los npcs lo van a atacar
+    ' Revel√≥ su condici√≥n de usuario al atacar, los npcs lo van a atacar
     UserList(UserIndex).flags.Ignorado = False
     
     UsuarioAtacaNpc = True
@@ -1168,7 +1168,7 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
 'Author: Unknown
 'Last Modification: 24/05/2011 (Amraphen)
 '13/02/2011: Amraphen - Ahora se quita la stamina en el sub UsuarioAtacaNPC.
-'24/05/2011: Amraphen - Ahora se envÌa la animaciÛn del pj al golpear.
+'24/05/2011: Amraphen - Ahora se env√≠a la animaci√≥n del pj al golpear.
 '***************************************************
 On Error GoTo ErrHandler
     
@@ -1194,9 +1194,9 @@ On Error GoTo ErrHandler
         Dim RequiredStamina As Integer
         RequiredStamina = GetStaminaRequiredToAttack(UserIndex)
         
-        'Chequeamos que tenga la energÌa necesaria para atacar
+        'Chequeamos que tenga la energ√≠a necesaria para atacar
         If .Stats.MinSta < RequiredStamina Then
-            Call WriteConsoleMsg(UserIndex, "No tenÈs suficiente energÌa para luchar.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No ten√©s suficiente energ√≠a para luchar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     
@@ -1374,10 +1374,10 @@ Public Function UsuarioAtacaUsuario(ByVal AtacanteIndex As Integer, ByVal Victim
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/08/2012
-'14/01/2010: ZaMa - Lo transformo en funciÛn, para que no se pierdan municiones al atacar targets
-'                    inv·lidos, y evitar un doble chequeo innecesario
-'24/05/2011: Amraphen - Ahora se envÌa la animaciÛn del user al golpear.
-'03/08/2012: ZaMa - Ahora apuÒlar sube skills como fallido al fallar el golpe.
+'14/01/2010: ZaMa - Lo transformo en funci√≥n, para que no se pierdan municiones al atacar targets
+'                    inv√°lidos, y evitar un doble chequeo innecesario
+'24/05/2011: Amraphen - Ahora se env√≠a la animaci√≥n del user al golpear.
+'03/08/2012: ZaMa - Ahora apu√±lar sube skills como fallido al fallar el golpe.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1386,7 +1386,7 @@ On Error GoTo ErrHandler
     
     With UserList(AtacanteIndex)
         If Distancia(.Pos, UserList(VictimaIndex).Pos) > MAXDISTANCIAARCO Then
-           Call WriteConsoleMsg(AtacanteIndex, "Est·s muy lejos para disparar.", FontTypeNames.FONTTYPE_FIGHT)
+           Call WriteConsoleMsg(AtacanteIndex, "Est√°s muy lejos para disparar.", FontTypeNames.FONTTYPE_FIGHT)
            Exit Function
         End If
         
@@ -1402,11 +1402,11 @@ On Error GoTo ErrHandler
                 Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessageCreateFX(UserList(VictimaIndex).Char.CharIndex, ConstantesFX.FxSangre, 0))
             End If
             
-            'Pablo (ToxicWaste): Guantes de Hurto del Bandido en acciÛn
+            'Pablo (ToxicWaste): Guantes de Hurto del Bandido en acci√≥n
             If .clase = eClass.Bandit Then
                 Call DoDesequipar(AtacanteIndex, VictimaIndex)
                 
-            'y ahora, el ladrÛn puede llegar a paralizar con el golpe.
+            'y ahora, el ladr√≥n puede llegar a paralizar con el golpe.
             ElseIf .clase = eClass.Thief Then
                 Call DoHandInmo(AtacanteIndex, VictimaIndex)
             End If
@@ -1415,9 +1415,9 @@ On Error GoTo ErrHandler
             Call UserDanioUser(AtacanteIndex, VictimaIndex, IsFirstHitFromArea)
         Else
             
-            ' Si apuÒala sube como fallido
-            If PuedeApuÒalar(AtacanteIndex) Then
-                Call SubirSkill(AtacanteIndex, eSkill.ApuÒalar, False)
+            ' Si apu√±ala sube como fallido
+            If PuedeApu√±alar(AtacanteIndex) Then
+                Call SubirSkill(AtacanteIndex, eSkill.Apu√±alar, False)
             End If
                     
             ' Invisible admins doesn't make sound to other clients except itself
@@ -1456,7 +1456,7 @@ Public Sub UserDanioUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As I
 '12/01/2010: ZaMa - Implemento armas arrojadizas y probabilidad de acuchillar.
 '11/03/2010: ZaMa - Ahora no cuenta la muerte si estaba en estado atacable, y no se vuelve criminal.
 '18/09/2010: ZaMa - Ahora se cosidera la defensa de los barcos siempre.
-'03/06/2011: Amraphen - Agrego defensa adicional de armadura de segunda jerarquÌa.
+'03/06/2011: Amraphen - Agrego defensa adicional de armadura de segunda jerarqu√≠a.
 '***************************************************
     
 On Error GoTo ErrHandler
@@ -1538,7 +1538,7 @@ On Error GoTo ErrHandler
                     MaxDef = Obj.MaxDef
                 End If
                 
-                'Si tiene armadura de segunda jerarquÌa obtiene un porcentaje de defensa adicional.
+                'Si tiene armadura de segunda jerarqu√≠a obtiene un porcentaje de defensa adicional.
                 If UserList(VictimaIndex).Invent.FactionArmourEqpObjIndex > 0 Then
                     MinDef = MinDef * ConstantesBalance.ModDefSegJerarquia
                     MaxDef = MaxDef * ConstantesBalance.ModDefSegJerarquia
@@ -1583,11 +1583,11 @@ On Error GoTo ErrHandler
                 Call SubirSkill(AtacanteIndex, eSkill.Wrestling, True)
             End If
                     
-            'Trata de apuÒalar por la espalda al enemigo
-            If PuedeApuÒalar(AtacanteIndex) Then
+            'Trata de apu√±alar por la espalda al enemigo
+            If PuedeApu√±alar(AtacanteIndex) Then
                 Call DoStab(AtacanteIndex, 0, VictimaIndex, Danio, (Lugar = PartesCuerpo.bCabeza))
             End If
-            'e intenta dar un golpe crÌtico [Pablo (ToxicWaste)]
+            'e intenta dar un golpe cr√≠tico [Pablo (ToxicWaste)]
             Call DoGolpeCritico(AtacanteIndex, 0, VictimaIndex, Danio)
         End If
         
@@ -1626,7 +1626,7 @@ On Error GoTo ErrHandler
             Call ActStats(VictimaIndex, AtacanteIndex)
             Call UserDie(VictimaIndex)
         Else
-            'Est· vivo - Actualizamos el HP
+            'Est√° vivo - Actualizamos el HP
             Call WriteUpdateHP(VictimaIndex)
         End If
     End With
@@ -1764,14 +1764,14 @@ On Error GoTo ErrHandler
     
     'Estas muerto no podes atacar
     If UserList(AttackerIndex).flags.Muerto = 1 Then
-        Call WriteConsoleMsg(AttackerIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(AttackerIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
         PuedeAtacar = False
         Exit Function
     End If
     
     'No podes atacar a alguien muerto
     If UserList(VictimIndex).flags.Muerto = 1 Then
-        Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a un espÌritu.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a un esp√≠ritu.", FontTypeNames.FONTTYPE_INFO)
         PuedeAtacar = False
         Exit Function
     End If
@@ -1791,18 +1791,18 @@ On Error GoTo ErrHandler
     If EnMapaDuelos(AttackerIndex) Then
         If UserList(AttackerIndex).flags.DueloIndex > 0 Then
             If DuelData.Duelo(UserList(AttackerIndex).flags.DueloIndex).estado = eDuelState.Esperando_Final Then
-                Call WriteConsoleMsg(AttackerIndex, "°El duelo ya ha finalizado!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(AttackerIndex, "¬°El duelo ya ha finalizado!", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
             
             If Not DuelData.Duelo(UserList(AttackerIndex).flags.DueloIndex).estado = eDuelState.Iniciado Then
-                Call WriteConsoleMsg(AttackerIndex, "°El duelo aun no ha iniciado!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(AttackerIndex, "¬°El duelo aun no ha iniciado!", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
             
             If Not GetTipoDuelo(UserList(AttackerIndex).flags.DueloIndex) = eDuelType.vs1 Then
                 If GetUserTeam(UserList(AttackerIndex).flags.DueloIndex, AttackerIndex) = GetUserTeam(UserList(VictimIndex).flags.DueloIndex, VictimIndex) Then
-                    Call WriteConsoleMsg(AttackerIndex, "°No puedes atacar a alguien de tu equipo!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(AttackerIndex, "¬°No puedes atacar a alguien de tu equipo!", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
             End If
@@ -1837,7 +1837,7 @@ On Error GoTo ErrHandler
                 ' La victima es armada?
                 If esArmada(VictimIndex) Then
                     ' No puede
-                    Call WriteConsoleMsg(AttackerIndex, "Los soldados del ejÈrcito real tienen prohibido atacar ciudadanos.", FontTypeNames.FONTTYPE_WARNING)
+                    Call WriteConsoleMsg(AttackerIndex, "Los soldados del ej√©rcito real tienen prohibido atacar ciudadanos.", FontTypeNames.FONTTYPE_WARNING)
                     Exit Function
                 End If
             End If
@@ -1853,7 +1853,7 @@ On Error GoTo ErrHandler
             
             If MapInfo(UserList(VictimIndex).Pos.Map).MismoBando = 1 Then
                 ' No puede
-                Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compaÒeros ciudadanos en este mapa.", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compa√±eros ciudadanos en este mapa.", FontTypeNames.FONTTYPE_WARNING)
                 Exit Function
             End If
         End If
@@ -1862,12 +1862,12 @@ On Error GoTo ErrHandler
         'Sos un Caos atacando otro caos?
         If esCaos(VictimIndex) Then
             If esCaos(AttackerIndex) Then
-                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legiÛn oscura tienen prohibido atacarse entre sÌ.", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legi√≥n oscura tienen prohibido atacarse entre s√≠.", FontTypeNames.FONTTYPE_WARNING)
                 Exit Function
             ElseIf criminal(AttackerIndex) Then
                 If MapInfo(UserList(VictimIndex).Pos.Map).MismoBando = 1 Then
                     ' No puede
-                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compaÒeros del caos en este mapa.", FontTypeNames.FONTTYPE_WARNING)
+                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compa√±eros del caos en este mapa.", FontTypeNames.FONTTYPE_WARNING)
                     Exit Function
                 End If
             End If
@@ -1875,7 +1875,7 @@ On Error GoTo ErrHandler
             If criminal(AttackerIndex) Then
                 If MapInfo(UserList(VictimIndex).Pos.Map).MismoBando = 1 Then
                     ' No puede
-                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compaÒeros criminales en este mapa.", FontTypeNames.FONTTYPE_WARNING)
+                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar a tus compa√±eros criminales en este mapa.", FontTypeNames.FONTTYPE_WARNING)
                     Exit Function
                 End If
             End If
@@ -1895,7 +1895,7 @@ On Error GoTo ErrHandler
             ' Por un armada sin seguro
             If esArmada(AttackerIndex) Then
                 ' No puede
-                Call WriteConsoleMsg(AttackerIndex, "Los soldados del ejÈrcito real tienen prohibido atacar ciudadanos.", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(AttackerIndex, "Los soldados del ej√©rcito real tienen prohibido atacar ciudadanos.", FontTypeNames.FONTTYPE_WARNING)
                 PuedeAtacar = False
                 Exit Function
             End If
@@ -1907,7 +1907,7 @@ On Error GoTo ErrHandler
         If esArmada(AttackerIndex) Then
             If UserList(AttackerIndex).Faccion.RecompensasReal > 11 Then
                 If UserList(VictimIndex).Pos.Map = 58 Or UserList(VictimIndex).Pos.Map = 59 Or UserList(VictimIndex).Pos.Map = 60 Then
-                Call WriteConsoleMsg(VictimIndex, "°Huye de la ciudad! Est·s siendo atacado y no podr·s defenderte.", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(VictimIndex, "¬°Huye de la ciudad! Est√°s siendo atacado y no podr√°s defenderte.", FontTypeNames.FONTTYPE_WARNING)
                 PuedeAtacar = True 'Beneficio de Armadas que atacan en su ciudad.
                 Exit Function
                 End If
@@ -1916,13 +1916,13 @@ On Error GoTo ErrHandler
         If esCaos(AttackerIndex) Then
             If UserList(AttackerIndex).Faccion.RecompensasCaos > 11 Then
                 If UserList(VictimIndex).Pos.Map = 151 Or UserList(VictimIndex).Pos.Map = 156 Then
-                Call WriteConsoleMsg(VictimIndex, "°Huye de la ciudad! Est·s siendo atacado y no podr·s defenderte.", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(VictimIndex, "¬°Huye de la ciudad! Est√°s siendo atacado y no podr√°s defenderte.", FontTypeNames.FONTTYPE_WARNING)
                 PuedeAtacar = True 'Beneficio de Caos que atacan en su ciudad.
                 Exit Function
                 End If
             End If
         End If
-        Call WriteConsoleMsg(AttackerIndex, "Esta es una zona segura, aquÌ no puedes atacar a otros usuarios.", FontTypeNames.FONTTYPE_WARNING)
+        Call WriteConsoleMsg(AttackerIndex, "Esta es una zona segura, aqu√≠ no puedes atacar a otros usuarios.", FontTypeNames.FONTTYPE_WARNING)
         PuedeAtacar = False
         Exit Function
     End If
@@ -1930,7 +1930,7 @@ On Error GoTo ErrHandler
     'Estas atacando desde un trigger seguro? o tu victima esta en uno asi?
     If MapData(UserList(VictimIndex).Pos.Map, UserList(VictimIndex).Pos.X, UserList(VictimIndex).Pos.Y).Trigger = eTrigger.ZONASEGURA Or _
         MapData(UserList(AttackerIndex).Pos.Map, UserList(AttackerIndex).Pos.X, UserList(AttackerIndex).Pos.Y).Trigger = eTrigger.ZONASEGURA Then
-        Call WriteConsoleMsg(AttackerIndex, "No puedes pelear aquÌ.", FontTypeNames.FONTTYPE_WARNING)
+        Call WriteConsoleMsg(AttackerIndex, "No puedes pelear aqu√≠.", FontTypeNames.FONTTYPE_WARNING)
         PuedeAtacar = False
         Exit Function
     End If
@@ -1954,9 +1954,9 @@ Public Function PuedeAtacarNPC(ByVal AttackerIndex As Integer, ByVal NpcIndex As
 'Autor: Unknown Author (Original version)
 'Returns True if AttackerIndex can attack the NpcIndex
 'Last Modification: 04/07/2010
-'24/01/2007 Pablo (ToxicWaste) - Orden y correcciÛn de ataque sobre una mascota y guardias
+'24/01/2007 Pablo (ToxicWaste) - Orden y correcci√≥n de ataque sobre una mascota y guardias
 '14/08/2007 Pablo (ToxicWaste) - Reescribo y agrego TODOS los casos posibles cosa de usar
-'esta funciÛn para todo lo referente a ataque a un NPC. Ya sea Magia, FÌsico o a Distancia.
+'esta funci√≥n para todo lo referente a ataque a un NPC. Ya sea Magia, F√≠sico o a Distancia.
 '16/11/2009: ZaMa - Agrego validacion de pertenencia de npc.
 '02/04/2010: ZaMa - Los armadas ya no peuden atacar npcs no hotiles.
 '23/05/2010: ZaMa - El inmo/para renuevan el timer de pertenencia si el ataque fue a un npc propio.
@@ -1969,7 +1969,7 @@ On Error GoTo ErrHandler
     
         'Estas muerto?
         If UserList(AttackerIndex).flags.Muerto = 1 Then
-            Call WriteConsoleMsg(AttackerIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(AttackerIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
@@ -1993,7 +1993,7 @@ On Error GoTo ErrHandler
         
         'Es valida la distancia a la cual estamos atacando?
         If Distancia(UserList(AttackerIndex).Pos, .Pos) >= MAXDISTANCIAARCO Then
-           Call WriteConsoleMsg(AttackerIndex, "Est·s muy lejos para disparar.", FontTypeNames.FONTTYPE_FIGHT)
+           Call WriteConsoleMsg(AttackerIndex, "Est√°s muy lejos para disparar.", FontTypeNames.FONTTYPE_FIGHT)
            Exit Function
         End If
         
@@ -2003,14 +2003,14 @@ On Error GoTo ErrHandler
             If .NPCtype = eNPCType.GuardiasCaos Then
                 'Lo quiere atacar un caos?
                 If esCaos(AttackerIndex) Then
-                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar Guardias del Caos siendo de la legiÛn oscura.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar Guardias del Caos siendo de la legi√≥n oscura.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
             'Es guardia Real?
             ElseIf .NPCtype = eNPCType.GuardiaReal Then
                 'Lo quiere atacar un Armada?
                 If esArmada(AttackerIndex) Then
-                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar Guardias Reales siendo del ejÈrcito real.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(AttackerIndex, "No puedes atacar Guardias Reales siendo del ej√©rcito real.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
                 'Tienes el seguro puesto?
@@ -2018,13 +2018,13 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(AttackerIndex, "Para poder atacar Guardias Reales debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 Else
-                    Call WriteConsoleMsg(AttackerIndex, "°Atacaste un Guardia Real! Eres un criminal.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(AttackerIndex, "¬°Atacaste un Guardia Real! Eres un criminal.", FontTypeNames.FONTTYPE_INFO)
                     Call VolverCriminal(AttackerIndex)
                     PuedeAtacarNPC = True
                     Exit Function
                 End If
         
-            'No era un Guardia, asi que es una criatura No-Hostil com˙n.
+            'No era un Guardia, asi que es una criatura No-Hostil com√∫n.
             'Para asegurarnos que no sea una Mascota:
             ElseIf .MaestroUser = 0 Then
                 'Si sos ciudadano tenes que quitar el seguro para atacarla.
@@ -2032,7 +2032,7 @@ On Error GoTo ErrHandler
                     
                     ' Si sos armada no podes atacarlo directamente
                     If esArmada(AttackerIndex) Then
-                        Call WriteConsoleMsg(AttackerIndex, "Los miembros del ejÈrcito real no pueden atacar npcs no hostiles.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(AttackerIndex, "Los miembros del ej√©rcito real no pueden atacar npcs no hostiles.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                     End If
                 
@@ -2042,7 +2042,7 @@ On Error GoTo ErrHandler
                         Exit Function
                     Else
                         'No tiene seguro puesto. Puede atacar pero es penalizado.
-                        Call WriteConsoleMsg(AttackerIndex, "Atacaste un NPC no-hostil. Contin˙a haciÈndolo y te podr·s convertir en criminal.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(AttackerIndex, "Atacaste un NPC no-hostil. Contin√∫a haci√©ndolo y te podr√°s convertir en criminal.", FontTypeNames.FONTTYPE_INFO)
                         'NicoNZ: Cambio para que al atacar npcs no hostiles no bajen puntos de nobleza
                         Call DisNobAuBan(AttackerIndex, 0, 1000)
                         PuedeAtacarNPC = True
@@ -2066,7 +2066,7 @@ On Error GoTo ErrHandler
                 Exit Function
             End If
             
-            ' DueÒo de la mascota ciuda?
+            ' Due√±o de la mascota ciuda?
             If Not criminal(MasterIndex) Then
                 
                 ' Atacante ciuda?
@@ -2083,7 +2083,7 @@ On Error GoTo ErrHandler
                     'Atacante armada?
                     If esArmada(AttackerIndex) Then
                         'El atacante es Armada y esta intentando atacar mascota de un Ciudadano
-                        Call WriteConsoleMsg(AttackerIndex, "Los miembros del ejÈrcito real no pueden atacar mascotas de ciudadanos.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(AttackerIndex, "Los miembros del ej√©rcito real no pueden atacar mascotas de ciudadanos.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                     End If
                     
@@ -2106,10 +2106,10 @@ On Error GoTo ErrHandler
             
             'Es mascota de un caos?
             ElseIf esCaos(MasterIndex) Then
-                'Es Caos el DueÒo.
+                'Es Caos el Due√±o.
                 If esCaos(AttackerIndex) Then
                     'Un Caos intenta atacar una criatura de un Caos. No puede atacar.
-                    Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legiÛn oscura no pueden atacar mascotas de otros legionarios. ", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legi√≥n oscura no pueden atacar mascotas de otros legionarios. ", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
             End If
@@ -2149,7 +2149,7 @@ On Error GoTo ErrHandler
                     ' Si ya esta paralizado o inmobilizado, no puedo inmobilizarlo de nuevo
                     If .flags.Inmovilizado = 1 Or .flags.Paralizado = 1 Then
                         
-                        'FALTA_CLANES: Si dejo esto asi, los pks con seguro peusto van a poder inmobilizar criaturas con dueÒo
+                        'FALTA_CLANES: Si dejo esto asi, los pks con seguro peusto van a poder inmobilizar criaturas con due√±o
                         ' Si es pk neutral, puede hacer lo que quiera :P.
                         If Not criminal(AttackerIndex) And Not criminal(OwnerUserIndex) Then
                         
@@ -2159,7 +2159,7 @@ On Error GoTo ErrHandler
                                  'Intententa paralizar un npc de un armada?
                                 If esArmada(OwnerUserIndex) Then
                                     'El atacante es Armada y esta intentando paralizar un npc de un armada: No puede
-                                    Call WriteConsoleMsg(AttackerIndex, "Los miembros del EjÈrcito Real no pueden paralizar criaturas ya paralizadas pertenecientes a otros miembros del EjÈrcito Real", FontTypeNames.FONTTYPE_INFO)
+                                    Call WriteConsoleMsg(AttackerIndex, "Los miembros del Ej√©rcito Real no pueden paralizar criaturas ya paralizadas pertenecientes a otros miembros del Ej√©rcito Real", FontTypeNames.FONTTYPE_INFO)
                                     Exit Function
                                 
                                 'El atacante es Armada y esta intentando paralizar un npc de un ciuda
@@ -2169,9 +2169,9 @@ On Error GoTo ErrHandler
                                         Call WriteConsoleMsg(AttackerIndex, "Para paralizar criaturas ya paralizadas pertenecientes a ciudadanos debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
                                         Exit Function
                                     Else
-                                        ' Si ya estaba atacable, no podr· atacar a un npc perteneciente a otro ciuda
+                                        ' Si ya estaba atacable, no podr√° atacar a un npc perteneciente a otro ciuda
                                         If ToogleToAtackable(AttackerIndex, OwnerUserIndex) Then
-                                            Call WriteConsoleMsg(AttackerIndex, "Has paralizado la criatura de un ciudadano, ahora eres atacable por Èl.", FontTypeNames.FONTTYPE_INFO)
+                                            Call WriteConsoleMsg(AttackerIndex, "Has paralizado la criatura de un ciudadano, ahora eres atacable por √©l.", FontTypeNames.FONTTYPE_INFO)
                                             PuedeAtacarNPC = True
                                         End If
                                         
@@ -2189,9 +2189,9 @@ On Error GoTo ErrHandler
                                     
                                 'El atacante no tiene el seguro puesto, ataca.
                                 Else
-                                    ' Si ya estaba atacable, no podr· atacar a un npc perteneciente a otro ciuda
+                                    ' Si ya estaba atacable, no podr√° atacar a un npc perteneciente a otro ciuda
                                     If ToogleToAtackable(AttackerIndex, OwnerUserIndex) Then
-                                        Call WriteConsoleMsg(AttackerIndex, "Has paralizado la criatura de un ciudadano, ahora eres atacable por Èl.", FontTypeNames.FONTTYPE_INFO)
+                                        Call WriteConsoleMsg(AttackerIndex, "Has paralizado la criatura de un ciudadano, ahora eres atacable por √©l.", FontTypeNames.FONTTYPE_INFO)
                                         PuedeAtacarNPC = True
                                     End If
                                     
@@ -2204,14 +2204,14 @@ On Error GoTo ErrHandler
                             ' Si ambos son caos
                             If esCaos(AttackerIndex) And esCaos(OwnerUserIndex) Then
                                 'El atacante es Caos y esta intentando paralizar un npc de un Caos
-                                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legiÛn oscura no pueden paralizar criaturas ya paralizadas por otros legionarios.", FontTypeNames.FONTTYPE_INFO)
+                                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la legi√≥n oscura no pueden paralizar criaturas ya paralizadas por otros legionarios.", FontTypeNames.FONTTYPE_INFO)
                                 Exit Function
                             End If
                         End If
                     
                     ' El npc no esta inmobilizado ni paralizado
                     Else
-                        ' Si no tiene dueÒo, puede apropiarselo
+                        ' Si no tiene due√±o, puede apropiarselo
                         If OwnerUserIndex = 0 Then
                         
                             ' Siempre que no posea uno ya (el inmo/para no cambia pertenencia de npcs).
@@ -2224,14 +2224,14 @@ On Error GoTo ErrHandler
                             Call IntervaloPerdioNpc(OwnerUserIndex, True) ' Renuevo el timer
                         End If
                         
-                        ' Siempre se pueden paralizar/inmobilizar npcs con o sin dueÒo
+                        ' Siempre se pueden paralizar/inmobilizar npcs con o sin due√±o
                         ' que no tengan ese estado
                         PuedeAtacarNPC = True
                         Exit Function
 
                     End If
                     
-                ' No lanzÛ hechizos inmobilizantes
+                ' No lanz√≥ hechizos inmobilizantes
                 Else
                     
                     ' El npc le pertenece a un ciudadano
@@ -2243,7 +2243,7 @@ On Error GoTo ErrHandler
                             'Intententa atacar un npc de un armada?
                             If esArmada(OwnerUserIndex) Then
                                 'El atacante es Armada y esta intentando atacar el npc de un armada: No puede
-                                Call WriteConsoleMsg(AttackerIndex, "Los miembros del EjÈrcito Real no pueden atacar criaturas pertenecientes a otros miembros del EjÈrcito Real", FontTypeNames.FONTTYPE_INFO)
+                                Call WriteConsoleMsg(AttackerIndex, "Los miembros del Ej√©rcito Real no pueden atacar criaturas pertenecientes a otros miembros del Ej√©rcito Real", FontTypeNames.FONTTYPE_INFO)
                                 Exit Function
                             
                             'El atacante es Armada y esta intentando atacar un npc de un ciuda
@@ -2254,9 +2254,9 @@ On Error GoTo ErrHandler
                                     Call WriteConsoleMsg(AttackerIndex, "Para atacar criaturas ya pertenecientes a ciudadanos debes quitarte el seguro.", FontTypeNames.FONTTYPE_INFO)
                                     Exit Function
                                 Else
-                                    ' Si ya estaba atacable, no podr· atacar a un npc perteneciente a otro ciuda
+                                    ' Si ya estaba atacable, no podr√° atacar a un npc perteneciente a otro ciuda
                                     If ToogleToAtackable(AttackerIndex, OwnerUserIndex) Then
-                                        Call WriteConsoleMsg(AttackerIndex, "Has atacado a la criatura de un ciudadano, ahora eres atacable por Èl.", FontTypeNames.FONTTYPE_INFO)
+                                        Call WriteConsoleMsg(AttackerIndex, "Has atacado a la criatura de un ciudadano, ahora eres atacable por √©l.", FontTypeNames.FONTTYPE_INFO)
                                         PuedeAtacarNPC = True
                                     End If
                                     
@@ -2278,7 +2278,7 @@ On Error GoTo ErrHandler
                                 'El atacante no tiene el seguro puesto, ataca.
                                 Else
                                     If ToogleToAtackable(AttackerIndex, OwnerUserIndex) Then
-                                        Call WriteConsoleMsg(AttackerIndex, "Has atacado a la criatura de un ciudadano, ahora eres atacable por Èl.", FontTypeNames.FONTTYPE_INFO)
+                                        Call WriteConsoleMsg(AttackerIndex, "Has atacado a la criatura de un ciudadano, ahora eres atacable por √©l.", FontTypeNames.FONTTYPE_INFO)
                                         PuedeAtacarNPC = True
                                     End If
                                     
@@ -2300,10 +2300,10 @@ On Error GoTo ErrHandler
                     ' Es npc de un criminal
                     Else
                         If esCaos(OwnerUserIndex) Then
-                            'Es Caos el DueÒo.
+                            'Es Caos el Due√±o.
                             If esCaos(AttackerIndex) Then
                                 'Un Caos intenta atacar una npc de un Caos. No puede atacar.
-                                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la LegiÛn Oscura no pueden atacar criaturas de otros legionarios. ", FontTypeNames.FONTTYPE_INFO)
+                                Call WriteConsoleMsg(AttackerIndex, "Los miembros de la Legi√≥n Oscura no pueden atacar criaturas de otros legionarios. ", FontTypeNames.FONTTYPE_INFO)
                                 Exit Function
                             End If
                         End If
@@ -2311,7 +2311,7 @@ On Error GoTo ErrHandler
                 End If
             End If
             
-        ' Si no tiene dueÒo el npc, se lo apropia
+        ' Si no tiene due√±o el npc, se lo apropia
         Else
             ' Solo pueden apropiarse de npcs los caos, armadas o ciudas.
             If Not criminal(AttackerIndex) Or esCaos(AttackerIndex) Then
@@ -2321,12 +2321,12 @@ On Error GoTo ErrHandler
                     If Npclist(NpcIndex).NPCtype <> DRAGON Then
                         ' Si es una mascota atacando, no se apropia del npc
                         If Not IsPet Then
-                            ' No es dueÒo de ningun npc => Se lo apropia.
+                            ' No es due√±o de ningun npc => Se lo apropia.
                             If UserList(AttackerIndex).flags.OwnedNpc = 0 Then
                                 Call ApropioNpc(AttackerIndex, NpcIndex)
-                            ' Es dueÒo de un npc, pero no puede ser de este porque no tiene propietario.
+                            ' Es due√±o de un npc, pero no puede ser de este porque no tiene propietario.
                             Else
-                                ' Se va a adueÒar del npc (y perder el otro) solo si no inmobiliza/paraliza
+                                ' Se va a adue√±ar del npc (y perder el otro) solo si no inmobiliza/paraliza
                                 If Not Paraliza Then Call ApropioNpc(AttackerIndex, NpcIndex)
                             End If
                         End If
@@ -2339,7 +2339,7 @@ On Error GoTo ErrHandler
     'Es el Rey Preatoriano?
     If Npclist(NpcIndex).NPCtype = eNPCType.Pretoriano Then
         If Not ClanPretoriano(Npclist(NpcIndex).ClanIndex).CanAtackMember(NpcIndex) Then
-            Call WriteConsoleMsg(AttackerIndex, "Debes matar al resto del ejÈrcito antes de atacar al rey.", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(AttackerIndex, "Debes matar al resto del ej√©rcito antes de atacar al rey.", FontTypeNames.FONTTYPE_FIGHT)
             Exit Function
         End If
     End If
@@ -2395,7 +2395,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SameParty de SistemaCombate.bas")
 End Function
 
-Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal ElDaÒo As Long)
+Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal ElDa√±o As Long)
 '***************************************************
 'Autor: Nacho (Integer)
 'Last Modification: 03/09/06 Nacho
@@ -2408,15 +2408,15 @@ On Error GoTo ErrHandler
     Dim nExperience As Long
     
     '[Nacho] Chekeamos que las variables sean validas para las operaciones
-    If ElDaÒo <= 0 Then ElDaÒo = 0
+    If ElDa√±o <= 0 Then ElDa√±o = 0
     If Npclist(NpcIndex).Stats.MaxHp <= 0 Then Exit Sub
-    If ElDaÒo > Npclist(NpcIndex).Stats.MinHp Then ElDaÒo = Npclist(NpcIndex).Stats.MinHp
+    If ElDa√±o > Npclist(NpcIndex).Stats.MinHp Then ElDa√±o = Npclist(NpcIndex).Stats.MinHp
     
     ' Pets should not give exp.
     If Npclist(NpcIndex).MaestroUser > 0 Then Exit Sub
     
     '[Nacho] La experiencia a dar es la porcion de vida quitada * toda la experiencia
-    ExpaDar = CLng(ElDaÒo * (Npclist(NpcIndex).GiveEXP / Npclist(NpcIndex).Stats.MaxHp))
+    ExpaDar = CLng(ElDa√±o * (Npclist(NpcIndex).GiveEXP / Npclist(NpcIndex).Stats.MaxHp))
     If ExpaDar <= 0 Then Exit Sub
     
     '[Nacho] Vamos contando cuanta experiencia sacamos, porque se da toda la que no se dio al user que mata al NPC
@@ -2458,7 +2458,7 @@ Public Function TriggerZonaPelea(ByVal Origen As Integer, ByVal Destino As Integ
 '***************************************************
 
 'TODO: Pero que rebuscado!!
-'Nigo:  Te lo rediseÒe, pero no te borro el TODO para que lo revises.
+'Nigo:  Te lo redise√±e, pero no te borro el TODO para que lo revises.
 On Error GoTo ErrHandler
     Dim tOrg As eTrigger
     Dim tDst As eTrigger
@@ -2505,9 +2505,9 @@ On Error GoTo ErrHandler
                 
                 If RandomNumber(1, 100) < 60 Then
                     UserList(VictimaIndex).flags.Envenenado = 1
-                    Call WriteConsoleMsg(VictimaIndex, "°°" & UserList(AtacanteIndex).Name & " te ha envenenado!!", _
+                    Call WriteConsoleMsg(VictimaIndex, "¬°¬°" & UserList(AtacanteIndex).Name & " te ha envenenado!!", _
                                          FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call WriteConsoleMsg(AtacanteIndex, "°°Has envenenado a " & UserList(VictimaIndex).Name & "!!", _
+                    Call WriteConsoleMsg(AtacanteIndex, "¬°¬°Has envenenado a " & UserList(VictimaIndex).Name & "!!", _
                                          FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End If
             End If
@@ -2556,12 +2556,12 @@ On Error GoTo ErrHandler
             DummyInt = 1
             Call WriteConsoleMsg(UserIndex, "No tienes un arco o cuchilla equipada.", FontTypeNames.FONTTYPE_INFO)
             
-        ' En un slot v·lido?
+        ' En un slot v√°lido?
         ElseIf WeaponSlot < 1 Or WeaponSlot > .CurrentInventorySlots Then
             DummyInt = 1
             Call WriteConsoleMsg(UserIndex, "No tienes un arco o cuchilla equipada.", FontTypeNames.FONTTYPE_INFO)
             
-        ' Usa municiÛn? (Si no la usa, puede ser un arma arrojadiza)
+        ' Usa munici√≥n? (Si no la usa, puede ser un arma arrojadiza)
         ElseIf ObjData(WeaponIndex).Municion = 1 Then
         
             ' La municion esta equipada en un slot valido?
@@ -2569,7 +2569,7 @@ On Error GoTo ErrHandler
                 DummyInt = 1
                 Call WriteConsoleMsg(UserIndex, "No tienes municiones equipadas.", FontTypeNames.FONTTYPE_INFO)
                 
-            ' Tiene municiÛn?
+            ' Tiene munici√≥n?
             ElseIf MunicionIndex = 0 Then
                 DummyInt = 1
                 Call WriteConsoleMsg(UserIndex, "No tienes municiones equipadas.", FontTypeNames.FONTTYPE_INFO)
@@ -2604,7 +2604,7 @@ On Error GoTo ErrHandler
     
         ' Substract the stamina required for attacking
         If .Stats.MinSta < RequiredStamina Then
-            Call WriteConsoleMsg(UserIndex, "No tenÈs suficiente energÌa para luchar.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No ten√©s suficiente energ√≠a para luchar.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -2620,7 +2620,7 @@ On Error GoTo ErrHandler
                 '    .flags.Oculto = 0
                 '    .Counters.TiempoOculto = 0
                 '    Call ToggleBoatBody(UserIndex)
-                '    Call WriteConsoleMsg(UserIndex, "°Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
+                '    Call WriteConsoleMsg(UserIndex, "¬°Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
                 '    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                 '                        NingunEscudo, NingunCasco)
                 'End If
@@ -2636,13 +2636,13 @@ On Error GoTo ErrHandler
         If TargetUserIndex > 0 Then
             'Only allow to atack if the other one can retaliate (can see us)
             If Abs(UserList(TargetUserIndex).Pos.Y - .Pos.Y) > RANGO_VISION_Y Or Abs(UserList(TargetUserIndex).Pos.X - .Pos.X) > RANGO_VISION_X Then
-                Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos para atacar.", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos para atacar.", FontTypeNames.FONTTYPE_WARNING)
                 Exit Sub
             End If
             
             'Prevent from hitting self
             If TargetUserIndex = UserIndex Then
-                Call WriteConsoleMsg(UserIndex, "°No puedes atacarte a vos mismo!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "¬°No puedes atacarte a vos mismo!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 Exit Sub
             End If
             
@@ -2652,7 +2652,7 @@ On Error GoTo ErrHandler
         ElseIf TargetNpcIndex > 0 Then
             'Only allow to atack if the other one can retaliate (can see us)
             If Abs(Npclist(TargetNpcIndex).Pos.Y - .Pos.Y) > RANGO_VISION_Y Or Abs(Npclist(TargetNpcIndex).Pos.X - .Pos.X) > RANGO_VISION_X Then
-                Call WriteConsoleMsg(UserIndex, "Est·s demasiado lejos para atacar.", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(UserIndex, "Est√°s demasiado lejos para atacar.", FontTypeNames.FONTTYPE_WARNING)
                 Exit Sub
             End If
             
@@ -2663,7 +2663,7 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        ' Solo pierde la municiÛn si pudo atacar al target, o tiro al aire
+        ' Solo pierde la munici√≥n si pudo atacar al target, o tiro al aire
         If Threw Then
             
             Dim Slot As Byte
@@ -2821,7 +2821,7 @@ On Error GoTo ErrHandler
     Dim skill As Integer
     Dim TmpDamage As Integer
     
-    skill = GetSkills(UserIndex, eSkill.ApuÒalar)
+    skill = GetSkills(UserIndex, eSkill.Apu√±alar)
     
     If VictimUserIndex <> 0 Then
         StabChance = Int(skill * (Classes(UserList(UserIndex).clase).ClassMods.StabChance - 5) / 100 + 5)
@@ -2836,8 +2836,8 @@ On Error GoTo ErrHandler
     
     ' If there's no luck hitting the enemy, we exit.
     If RandomNumber(0, 100) > StabChance Then
-        Call WriteConsoleMsg(UserIndex, "°No has logrado apuÒalar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-        Call SubirSkill(UserIndex, eSkill.ApuÒalar, False)
+        Call WriteConsoleMsg(UserIndex, "¬°No has logrado apu√±alar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Call SubirSkill(UserIndex, eSkill.Apu√±alar, False)
         Exit Sub
     End If
     
@@ -2882,8 +2882,8 @@ On Error GoTo ErrHandler
                 End If
             End If
             .Stats.MinHp = .Stats.MinHp - Damage
-            Call WriteConsoleMsg(UserIndex, "Has apuÒalado a " & .Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(VictimUserIndex, "Te ha apuÒalado " & UserList(UserIndex).Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Has apu√±alado a " & .Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(VictimUserIndex, "Te ha apu√±alado " & UserList(UserIndex).Name & " por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End With
         
     Else
@@ -2896,12 +2896,12 @@ On Error GoTo ErrHandler
         End If
                 
         Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Damage
-        Call WriteConsoleMsg(UserIndex, "Has apuÒalado a la criatura por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Call WriteConsoleMsg(UserIndex, "Has apu√±alado a la criatura por " & Damage, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
 
         Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage)
     End If
     
-    Call SubirSkill(UserIndex, eSkill.ApuÒalar, True)
+    Call SubirSkill(UserIndex, eSkill.Apu√±alar, True)
  
   Exit Sub
   

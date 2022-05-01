@@ -111,7 +111,7 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -133,10 +133,10 @@ Attribute VB_Exposed = False
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -160,9 +160,9 @@ For I = 1 To MaxUsers
 Next I
 
 If c = MaxUsers Then
-    Label1.Caption = "¡No hay slots vacios!"
+    Label1.Caption = "Â¡No hay slots vacios!"
 Else
-    Label1.Caption = "¡Hay " & MaxUsers - c & " slots vacios!"
+    Label1.Caption = "Â¡Hay " & MaxUsers - c & " slots vacios!"
 End If
 
   
@@ -186,4 +186,8 @@ Next I
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command3_Click de frmConID.frm")
+End Sub
+
+Private Sub Form_Load()
+
 End Sub

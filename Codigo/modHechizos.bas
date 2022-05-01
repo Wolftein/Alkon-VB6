@@ -1,6 +1,6 @@
 Attribute VB_Name = "modHechizos"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "modHechizos"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -47,7 +47,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 '21/09/2010: ZaMa - Amplio los tipos de hechizos que pueden lanzar los npcs.
 '21/09/2010: ZaMa - Permito que se ignore el chequeo de visibilidad (pueden atacar a invis u ocultos).
 '11/11/2010: ZaMa - No se envian los efectos del hechizo si no lo castea.
-'05/09/2016: Anagrama - Agregados muchos tipos de hechizos diseñados para los mini-bosses.
+'05/09/2016: Anagrama - Agregados muchos tipos de hechizos diseÃ±ados para los mini-bosses.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -364,7 +364,7 @@ On Error GoTo ErrHandler
 
                 If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
                 
-                Call WriteConsoleMsg(UserIndex, "¡¡" & Npclist(NpcIndex).Name & " te ha petrificado!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Â¡Â¡" & Npclist(NpcIndex).Name & " te ha petrificado!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 .flags.Petrificado = 1
                 .flags.Paralizado = 1
@@ -380,7 +380,7 @@ On Error GoTo ErrHandler
             MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex = NpcIndex
             Npclist(NpcIndex).Pos = nPos
             
-            Call WriteConsoleMsg(UserIndex, "¡¡" & Npclist(NpcIndex).Name & " ha aparecido sobre ti!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Â¡Â¡" & Npclist(NpcIndex).Name & " ha aparecido sobre ti!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
 
             Call ModAreas.UpdateEntity(NpcIndex, ENTITY_TYPE_NPC, Npclist(NpcIndex).Pos, True)
         End If
@@ -393,7 +393,7 @@ On Error GoTo ErrHandler
 
                 If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
                 
-                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado Putrefacción.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado PutrefacciÃ³n.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 .flags.Putrefaccion = Spell
                 .flags.Paralizado = 1
@@ -524,19 +524,19 @@ On Error GoTo ErrHandler
                 
                 If Hechizos(Spell).ByPassPassive = 0 Then
                     If PassiveConditionMet(UserIndex, IndomitableWill) Then
-                        Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del efecto de turbación del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del efecto de turbaciÃ³n del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                         Exit Sub
                     End If
                 End If
                 
                 If AnilloObjIndex > 0 Then
                     If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
-                        Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbación.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbaciÃ³n.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                         Exit Sub
                     End If
                 End If
                   
-                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado turbación.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado turbaciÃ³n.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 .flags.Estupidez = 1
                 .Counters.Ceguera = SetIntervalEnd(IntervaloInvisible)
@@ -578,7 +578,7 @@ On Error GoTo ErrHandler
                 .flags.Oculto = 0
                 .Counters.TiempoOculto = 0
                 Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                Call WriteConsoleMsg(UserIndex, "¡Has sido detectado!", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Â¡Has sido detectado!", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
             Else
                 'sino, solo lo "iniciamos" en la sacada de invisibilidad.
                 Call WriteConsoleMsg(UserIndex, "Comienzas a hacerte visible.", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
@@ -771,7 +771,7 @@ With UserList(UserIndex)
     '    Next J
     '
     '    If .Stats.UserHechizos(J) <> 0 Then
-    '        Call WriteConsoleMsg(UserIndex, "No tienes espacio para más hechizos.", FontTypeNames.FONTTYPE_INFO)
+    '        Call WriteConsoleMsg(UserIndex, "No tienes espacio para mÃ¡s hechizos.", FontTypeNames.FONTTYPE_INFO)
     '    Else
     '        .Stats.UserHechizos(J) = hIndex
     '        Call UpdateUserHechizos(False, UserIndex, CByte(J))
@@ -808,7 +808,7 @@ On Error GoTo ErrHandler
             Next J
                 
             If .Stats.UserHechizos(J) <> 0 Then
-                Call WriteConsoleMsg(nUserIndex, "No tienes espacio para más hechizos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(nUserIndex, "No tienes espacio para mÃ¡s hechizos.", FontTypeNames.FONTTYPE_INFO)
             Else
                 .Stats.UserHechizos(J) = nSpellIndex
                 Call UpdateUserHechizos(False, nUserIndex, CByte(J))
@@ -868,7 +868,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 '***************************************************
 'Author: Unknown
 'Last Modification: 05/04/2015 (D'Artagnan)
-'06/11/09 - Corregida la bonificación de maná del mimetismo en el druida con flauta mágica equipada.
+'06/11/09 - Corregida la bonificaciÃ³n de manÃ¡ del mimetismo en el druida con flauta mÃ¡gica equipada.
 '19/11/2009: ZaMa - Validacion de mana para el Invocar Mascotas
 '12/01/2010: ZaMa - Validacion de mana para hechizos lanzados por druida.
 '05/04/2015: D'Artagnan - New requirements for casting spells.
@@ -881,7 +881,7 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If .flags.HelpMode Then
-            Call WriteConsoleMsg(UserIndex, "No puedes lanzar hechizos si estás en consulta.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes lanzar hechizos si estÃ¡s en consulta.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
     
@@ -905,9 +905,9 @@ On Error GoTo ErrHandler
         
         If .Stats.MinSta < Hechizos(HechizoIndex).StaRequerido Then
             If .Genero = eGenero.Hombre Then
-                Call WriteConsoleMsg(UserIndex, "Estás muy cansado para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "EstÃ¡s muy cansado para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Else
-                Call WriteConsoleMsg(UserIndex, "Estás muy cansada para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "EstÃ¡s muy cansada para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             End If
             Exit Function
         End If
@@ -926,12 +926,12 @@ On Error GoTo ErrHandler
         End If
         
         If .Stats.MinMAN < modHechizos.GetSpellRequiredMana(HechizoIndex, UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No tienes suficiente manÃ¡.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
         If Hechizos(HechizoIndex).RequireFullMana = 1 And (.Stats.MinMAN < .Stats.MaxMan) Then
-            Call WriteConsoleMsg(UserIndex, "Este hechizo requiere tu barra de maná completa.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Este hechizo requiere tu barra de manÃ¡ completa.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
@@ -959,7 +959,7 @@ With UserList(UserIndex)
     
     'No permitimos se invoquen criaturas en mapas donde esta prohibido hacerlo
     If MapInfo(TargetPos.Map).InvocarSinEfecto = 1 Then
-        Call WriteConsoleMsg(UserIndex, "Invocar no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+        Call WriteConsoleMsg(UserIndex, "Invocar no estÃ¡ permitido aquÃ­! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
         Exit Function
     End If
     
@@ -976,7 +976,7 @@ With UserList(UserIndex)
     'No usar elementales en desafios si no lo permite
     'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
     '    If SandsChallenge(.Challenge.InSand).Elementary > 0 Then
-    '        Call WriteConsoleMsg(UserIndex, "¡Invocar no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
+    '        Call WriteConsoleMsg(UserIndex, "Â¡Invocar no estÃ¡ permitido aquÃ­!", FontTypeNames.FONTTYPE_INFO)
     '        HechizoCasteado = False
     '        Exit Sub
     '    End If
@@ -1004,7 +1004,7 @@ With UserList(UserIndex)
         If (.InvokedPetsCount >= Classes(.clase).ClassMods.MaxInvokedPets Or _
            (.InvokedPetsCount + ActiveTammedPetsQty) >= Classes(.clase).ClassMods.MaxActivePets) And _
             .TammedPets(.SelectedPet).NpcIndex = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad mÃ¡xima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
         
@@ -1014,7 +1014,7 @@ With UserList(UserIndex)
         End If
         
         If .TammedPets(.SelectedPet).RemainingLife = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estÃ©n vivas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
         
@@ -1045,9 +1045,9 @@ With UserList(UserIndex)
             Call SubirSkill(UserIndex, eSkill.Domar, True)
         Else ' Si la mascota no fue creada, entonces la creamos
             
-            'Validamos si la mascota está muerta
+            'Validamos si la mascota estÃ¡ muerta
             If .TammedPets(.SelectedPet).RemainingLife = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estén vivas.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Este hechizo solo funciona con mascotas que estÃ©n vivas.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
         
@@ -1076,7 +1076,7 @@ With UserList(UserIndex)
         
         If (.InvokedPetsCount >= Classes(.clase).ClassMods.MaxInvokedPets Or _
            (.InvokedPetsCount + ActiveTammedPetsQty) >= Classes(.clase).ClassMods.MaxActivePets) Then
-            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad máxima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Has superado la cantidad mÃ¡xima de mascotas invocadas.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
      
@@ -1215,9 +1215,9 @@ On Error GoTo ErrHandler
         If IsAttackSuccessful Then
             Call CastSpellToNpcFX(UserIndex, TargetNpc, SpellIndex)
             
-            ' Bonificación para druidas.
+            ' BonificaciÃ³n para druidas.
             If .clase = eClass.Druid Then
-                ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
+                ' SerÃ¡ ignorado hasta que pierda el efecto del mimetismo o ataque un npc
                 .flags.Ignorado = (Hechizos(SpellIndex).Mimetiza = 1)
             End If
         End If
@@ -1244,9 +1244,9 @@ On Error GoTo ErrHandler
         IsAttackSuccessful = HechizoEstadoObj(UserIndex, TargetObj, SpellIndex)
             
         If IsAttackSuccessful Then
-            ' Bonificación para druidas.
+            ' BonificaciÃ³n para druidas.
             If .clase = eClass.Druid Then
-                ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
+                ' SerÃ¡ ignorado hasta que pierda el efecto del mimetismo o ataque un npc
                 .flags.Ignorado = (Hechizos(SpellIndex).Mimetiza = 1)
             End If
         End If
@@ -1269,7 +1269,7 @@ Public Function HandleHechizoNpcValidate(ByVal UserIndex As Integer, ByVal Targe
         
         
         If TargetNpc = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Este hechizo sólo afecta a los npcs.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Este hechizo sÃ³lo afecta a los npcs.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
     End With
@@ -1480,16 +1480,16 @@ With UserList(UserIndex)
     ' <-------- Agrega Invisibilidad ---------->
     If Hechizos(SpellIndex).Invisibilidad = 1 Then
         If UserList(TargetIndex).flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡El usuario está muerto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Â¡El usuario estÃ¡ muerto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
 
             Exit Function
         End If
         
         If UserList(TargetIndex).flags.invisible = 1 Then
             If UserIndex <> TargetIndex Then
-                Call WriteConsoleMsg(UserIndex, "¡El usuario ya se encuentra invisible!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Â¡El usuario ya se encuentra invisible!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Else
-                Call WriteConsoleMsg(UserIndex, "¡Ya eres invisible!", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(UserIndex, "Â¡Ya eres invisible!", FontTypeNames.FONTTYPE_WARNING)
             End If
 
             Exit Function
@@ -1497,9 +1497,9 @@ With UserList(UserIndex)
         
         If UserList(TargetIndex).Counters.Saliendo Then
             If UserIndex <> TargetIndex Then
-                Call WriteConsoleMsg(UserIndex, "¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Â¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Else
-                Call WriteConsoleMsg(UserIndex, "¡No puedes hacerte invisible mientras te encuentras saliendo!", FontTypeNames.FONTTYPE_WARNING)
+                Call WriteConsoleMsg(UserIndex, "Â¡No puedes hacerte invisible mientras te encuentras saliendo!", FontTypeNames.FONTTYPE_WARNING)
             End If
 
             Exit Function
@@ -1507,7 +1507,7 @@ With UserList(UserIndex)
         
         'No usar invi mapas InviSinEfecto
         If MapInfo(UserList(TargetIndex).Pos.Map).InviSinEfecto > 0 Then
-            Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Â¡La invisibilidad no funciona aquÃ­!", FontTypeNames.FONTTYPE_INFO)
 
             Exit Function
         End If
@@ -1515,7 +1515,7 @@ With UserList(UserIndex)
         'No usar invi desafios si no lo permite
         If .Challenge.InSand > 0 Then
             If .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map And SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
-                Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡La invisibilidad no funciona aquÃ­!", FontTypeNames.FONTTYPE_INFO)
     
                 Exit Function
             End If
@@ -1591,7 +1591,7 @@ With UserList(UserIndex)
     
         'Verificamos que el usuario no este muerto
         If UserList(TargetIndex).flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡El usuario está muerto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Â¡El usuario estÃ¡ muerto!", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
 
             Exit Function
         End If
@@ -1675,7 +1675,7 @@ With UserList(UserIndex)
             If AnilloObjIndex > 0 Then
                 If ObjData(AnilloObjIndex).ImpideParalizar <> 0 Then
                     Call WriteConsoleMsg(TargetIndex, "Tu anillo rechaza los efectos de la paralisis.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call WriteConsoleMsg(UserIndex, " Â¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Exit Function
                 End If
             End If
@@ -1684,7 +1684,7 @@ With UserList(UserIndex)
         If Hechizos(SpellIndex).Inmoviliza = 1 Then
             If HasPassiveEnabled(TargetIndex, Berserk) Then
                 Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, " Â¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Exit Function
             End If
             
@@ -1741,14 +1741,14 @@ With UserList(UserIndex)
             
         'Seguro de resurreccion (solo afecta a los hechizos, no al sacerdote ni al comando de GM)
         If UserList(TargetIndex).flags.SeguroResu Then
-            Call WriteConsoleMsg(UserIndex, "¡El espíritu no tiene intenciones de regresar al mundo de los vivos!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Â¡El espÃ­ritu no tiene intenciones de regresar al mundo de los vivos!", FontTypeNames.FONTTYPE_INFO)
 
             Exit Function
         End If
     
         'No usar resu en mapas con ResuSinEfecto
         If MapInfo(UserList(TargetIndex).Pos.Map).ResuSinEfecto > 0 Then
-            Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Â¡Revivir no estÃ¡ permitido aquÃ­! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
 
             Exit Function
         End If
@@ -1756,7 +1756,7 @@ With UserList(UserIndex)
         If EnMapaDuelos(UserIndex) Then
             If UserList(UserIndex).flags.DueloIndex > 0 Then
                 If Not DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Resucitar Then
-                    Call WriteConsoleMsg(UserIndex, "¡No está permitido resucitar en este duelo!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡No estÃ¡ permitido resucitar en este duelo!", FontTypeNames.FONTTYPE_INFO)
         
                     Exit Function
                 End If
@@ -1766,7 +1766,7 @@ With UserList(UserIndex)
         'No usar resu en desafios si no lo permite
         'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
         '    If SandsChallenge(.Challenge.InSand).Resucitar > 0 Then
-        '        Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
+        '        Call WriteConsoleMsg(UserIndex, "Â¡Revivir no estÃ¡ permitido aquÃ­!", FontTypeNames.FONTTYPE_INFO)
         '        HechizoCasteado = False
         '        Exit Sub
         '    End If
@@ -1781,7 +1781,7 @@ With UserList(UserIndex)
         If Not criminal(TargetIndex) Then
             If TargetIndex <> UserIndex And Not .flags.Seguro Then
                 Call EarnNobility(UserIndex, 500)
-                Call WriteConsoleMsg(UserIndex, "¡Los Dioses te sonríen, has ganado 500 puntos de nobleza!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡Los Dioses te sonrÃ­en, has ganado 500 puntos de nobleza!", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
@@ -1790,7 +1790,7 @@ With UserList(UserIndex)
         End If
         
         
-        'Agregado para quitar la penalización de vida en el ring y cambio de ecuacion. (NicoNZ)
+        'Agregado para quitar la penalizaciÃ³n de vida en el ring y cambio de ecuacion. (NicoNZ)
         If (TriggerZonaPelea(UserIndex, TargetIndex) <> TRIGGER6_PERMITE) Then
             'Solo saco vida si es User. no quiero que exploten GMs por ahi.
             If .flags.Privilegios And PlayerType.User Then
@@ -1833,7 +1833,7 @@ With UserList(UserIndex)
         If AnilloObjIndex > 0 Then
             If ObjData(AnilloObjIndex).ImpideCegar <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la ceguera.", FontTypeNames.FONTTYPE_FIGHT)
-                Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(UserIndex, " Â¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Function
             End If
         End If
@@ -1867,8 +1867,8 @@ With UserList(UserIndex)
 
         If AnilloObjIndex > 0 Then
             If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
-                Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbación.", FontTypeNames.FONTTYPE_FIGHT)
-                Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbaciÃ³n.", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(UserIndex, " Â¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Function
             End If
         End If
@@ -1876,7 +1876,7 @@ With UserList(UserIndex)
         If PassiveConditionMet(TargetIndex, IndomitableWill) Then
 
             Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo aturdidor de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, " Â¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
             Exit Function
         End If
 
@@ -1895,7 +1895,7 @@ HechizoEstadoUsuario = True
 
 Exit Function
 ErrHandler:
-    Call LogError("Error HechizoEstadoUsuario en línea " & "")
+    Call LogError("Error HechizoEstadoUsuario en lÃ­nea " & "")
 
 End Function
 
@@ -1967,11 +1967,11 @@ With Npclist(NpcIndex)
                         .Contadores.Paralisis = 0
                         Exit Function
                     Else
-                        Call WriteConsoleMsg(UserIndex, "Sólo puedes remover la parálisis de los Guardias si perteneces a su facción.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "SÃ³lo puedes remover la parÃ¡lisis de los Guardias si perteneces a su facciÃ³n.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                     End If
 
-                    Call WriteConsoleMsg(UserIndex, "Solo puedes remover la parálisis de los NPCs que te consideren su amo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Solo puedes remover la parÃ¡lisis de los NPCs que te consideren su amo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 Else
                     If .NPCtype = eNPCType.GuardiasCaos Then
@@ -1980,14 +1980,14 @@ With Npclist(NpcIndex)
                             .Contadores.Paralisis = 0
                             Exit Function
                         Else
-                            Call WriteConsoleMsg(UserIndex, "Solo puedes remover la parálisis de los Guardias si perteneces a su facción.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "Solo puedes remover la parÃ¡lisis de los Guardias si perteneces a su facciÃ³n.", FontTypeNames.FONTTYPE_INFO)
                             Exit Function
                         End If
                     End If
                 End If
             End If
        Else
-          Call WriteConsoleMsg(UserIndex, "Este NPC no está paralizado", FontTypeNames.FONTTYPE_INFO)
+          Call WriteConsoleMsg(UserIndex, "Este NPC no estÃ¡ paralizado", FontTypeNames.FONTTYPE_INFO)
           Exit Function
        End If
     End If
@@ -2062,7 +2062,7 @@ With Npclist(NpcIndex)
                     
         .Stats.MinHp = .Stats.MinHp - Damage
         
-        Call WriteConsoleMsg(UserIndex, "¡Le has quitado " & Damage & " puntos de vida a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        Call WriteConsoleMsg(UserIndex, "Â¡Le has quitado " & Damage & " puntos de vida a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         
         Call LifeLeechEffect(ieUser, UserIndex, Damage, Hechizos(SpellIndex).LifeLeechPerc)
         
@@ -2147,7 +2147,7 @@ Sub CastSpellToTerrainFX(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
     Dim TargetIndex As Integer
     
     With UserList(UserIndex)
-        ' Si estamos clieckeando sobre el suelo, el hechizo es de invocación y el último npc invocado es > 0
+        ' Si estamos clieckeando sobre el suelo, el hechizo es de invocaciÃ³n y el Ãºltimo npc invocado es > 0
         If Hechizos(SpellIndex).Tipo = uInvocacion And UserList(UserIndex).flags.LastNpcInvoked > 0 Then
             TargetIndex = UserList(UserIndex).flags.LastNpcInvoked
             
@@ -2438,7 +2438,7 @@ With UserList(TargetIndex)
         
         'Verifica que el usuario no este muerto
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡El usuario está muerto!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Â¡El usuario estÃ¡ muerto!", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
@@ -2460,7 +2460,7 @@ With UserList(TargetIndex)
             Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
-    ' <-------- Quita salud (Daña) ---------->
+    ' <-------- Quita salud (DaÃ±a) ---------->
     ElseIf Hechizos(SpellIndex).SubeHP = 2 Then
         Dim DamageLeech As Integer
         
@@ -2543,10 +2543,10 @@ With UserList(TargetIndex)
         Call WriteUpdateMana(TargetIndex)
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de maná a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de manÃ¡ a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de manÃ¡.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de manÃ¡.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
     ' <-------- Quita Mana ---------->
@@ -2560,10 +2560,10 @@ With UserList(TargetIndex)
         End If
                 
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de maná a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de manÃ¡ a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de manÃ¡.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has quitado " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has quitado " & Damage & " puntos de manÃ¡.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         .Stats.MinMAN = .Stats.MinMAN - Damage
@@ -2586,10 +2586,10 @@ With UserList(TargetIndex)
         Call WriteUpdateSta(TargetIndex)
         
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de energía a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de energía.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has restaurado " & Damage & " puntos de energÃ­a a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha restaurado " & Damage & " puntos de energÃ­a.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de energía.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has restaurado " & Damage & " puntos de energÃ­a.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
     ' <-------- Quita Stamina ---------->
@@ -2603,10 +2603,10 @@ With UserList(TargetIndex)
         End If
                 
         If UserIndex <> TargetIndex Then
-            Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de energía a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de energía.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Le has quitado " & Damage & " puntos de energÃ­a a " & .Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(TargetIndex, UserList(UserIndex).Name & " te ha quitado " & Damage & " puntos de energÃ­a.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Else
-            Call WriteConsoleMsg(UserIndex, "Te has quitado " & Damage & " puntos de energía.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Te has quitado " & Damage & " puntos de energÃ­a.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         .Stats.MinSta = .Stats.MinSta - Damage
@@ -2664,13 +2664,13 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
             
                 ' Armadas no pueden ayudar
                 If esArmada(CasterIndex) Then
-                    Call WriteConsoleMsg(CasterIndex, "Los miembros del ejército real no pueden ayudar a los criminales.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(CasterIndex, "Los miembros del ejÃ©rcito real no pueden ayudar a los criminales.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
                 
                 ' Si el ciuda tiene el seguro puesto no puede ayudar
                 If .flags.Seguro Then
-                    Call WriteConsoleMsg(CasterIndex, "Para ayudar criminales debes sacarte el seguro ya que te volverás criminal como ellos.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(CasterIndex, "Para ayudar criminales debes sacarte el seguro ya que te volverÃ¡s criminal como ellos.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 Else
                     ' Penalizacion
@@ -2686,7 +2686,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
         Else
             ' Casteador es caos? => No Pueden ayudar ciudas
             If esCaos(CasterIndex) Then
-                Call WriteConsoleMsg(CasterIndex, "Los miembros de la legión oscura no pueden ayudar a los ciudadanos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(CasterIndex, "Los miembros de la legiÃ³n oscura no pueden ayudar a los ciudadanos.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
                 
             ' Casteador ciuda/army?
@@ -2700,7 +2700,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
                     
                         ' Si es armada no puede ayudar
                         If esArmada(CasterIndex) Then
-                            Call WriteConsoleMsg(CasterIndex, "Los miembros del ejército real no pueden ayudar a ciudadanos en estado atacable.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(CasterIndex, "Los miembros del ejÃ©rcito real no pueden ayudar a ciudadanos en estado atacable.", FontTypeNames.FONTTYPE_INFO)
                             Exit Function
                         End If
     
@@ -2783,7 +2783,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
         
         OwnerIndex = Npclist(TargetIndex).Owner
         
-        ' Si no tiene dueño puede
+        ' Si no tiene dueÃ±o puede
         If OwnerIndex = 0 Then
             CanSupportNpc = True
             Exit Function
@@ -2814,7 +2814,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
                 ' Atacante caos?
                 If esCaos(CasterIndex) Then
                     ' No podes ayudar a un npc de un caos si sos caos
-                    Call WriteConsoleMsg(CasterIndex, "No puedes ayudar npcs que están luchando contra un miembro de tu facción.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(CasterIndex, "No puedes ayudar npcs que estÃ¡n luchando contra un miembro de tu facciÃ³n.", FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
             End If
@@ -2832,7 +2832,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
                     ' Victima armada?
                     If esArmada(OwnerIndex) Then
                         ' No podes ayudar a un npc de un armada si sos armada
-                        Call WriteConsoleMsg(CasterIndex, "No puedes ayudar npcs que están luchando contra un miembro de tu facción.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(CasterIndex, "No puedes ayudar npcs que estÃ¡n luchando contra un miembro de tu facciÃ³n.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                     End If
                 End If
@@ -2910,7 +2910,7 @@ Dim TempHechizo As Integer
 With UserList(UserIndex)
     If Dire = 1 Then 'Mover arriba
         If HechizoDesplazado = 1 Then
-            Call WriteConsoleMsg(UserIndex, "No puedes mover el hechizo en esa dirección.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes mover el hechizo en esa direcciÃ³n.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         Else
             TempHechizo = .Stats.UserHechizos(HechizoDesplazado)
@@ -2919,7 +2919,7 @@ With UserList(UserIndex)
         End If
     Else 'mover abajo
         If HechizoDesplazado = MAXUSERHECHIZOS Then
-            Call WriteConsoleMsg(UserIndex, "No puedes mover el hechizo en esa dirección.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes mover el hechizo en esa direcciÃ³n.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         Else
             TempHechizo = .Stats.UserHechizos(HechizoDesplazado)
@@ -3003,21 +3003,21 @@ On Error GoTo ErrHandler
             If EsGm(TargetIndex) Then
                 ' Only if visible..
                 If UserList(TargetIndex).flags.AdminInvisible = 0 Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con administradores!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                    WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con administradores!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 End If
                 
                 Exit Function
         
             ' Only with visible chars
             ElseIf UserList(TargetIndex).flags.invisible = 1 Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios invisibles!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con usuarios invisibles!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
                 
             ' Only with living chars
             ElseIf UserList(TargetIndex).flags.Muerto = 1 Then
                 ' Except for druids..
                 If Not IsDruid Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                    WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con usuarios muertos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                     Exit Function
                 End If
             End If
@@ -3026,9 +3026,9 @@ On Error GoTo ErrHandler
             If (UserList(UserIndex).flags.Navegando Xor UserList(TargetIndex).flags.Navegando) <> 0 Then
                 
                 If UserList(TargetIndex).flags.Navegando = 1 Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios que navegan mientras no navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                    WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con usuarios que navegan mientras no navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Else
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios que no navegan mientras navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                    WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con usuarios que no navegan mientras navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 End If
                 
                 Exit Function
@@ -3037,7 +3037,7 @@ On Error GoTo ErrHandler
             ElseIf UserList(TargetIndex).flags.Mimetizado = 2 Then
                 ' Except for druids..
                 If Not IsDruid Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios mimetizados de criaturas o árboles!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                    WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con usuarios mimetizados de criaturas o Ã¡rboles!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                     Exit Function
                 End If
             End If
@@ -3046,26 +3046,26 @@ On Error GoTo ErrHandler
         Case eTargetType.ieNpc
             ' Only allowed to druids
             If Not IsDruid Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con criaturas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
                 
             ' Some restrictions to no-hostile npcs
             ElseIf Npclist(TargetIndex).Hostile = 0 Then
                 ' Can't mimetize with gobernators or nobles
                 If Npclist(TargetIndex).NPCtype = eNPCType.Gobernador Or Npclist(TargetIndex).NPCtype = eNPCType.Noble Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con este personaje!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                    WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con este personaje!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                     Exit Function
                 End If
             End If
             
             ' if sailing, npc must be an aquatic type (or amphibian)
             If UserList(UserIndex).flags.Navegando = 1 And Npclist(TargetIndex).flags.AguaValida = 0 Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas terrestres mientras navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con criaturas terrestres mientras navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
                 
             ' if not sailing, npc must be a land type (or amphibian)
             ElseIf UserList(UserIndex).flags.Navegando = 0 And Npclist(TargetIndex).flags.TierraInvalida = 1 Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas acuáticas mientras no navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con criaturas acuÃ¡ticas mientras no navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
             End If
             
@@ -3073,17 +3073,17 @@ On Error GoTo ErrHandler
         Case eTargetType.ieObject
             ' Only allowed to druids
             If Not IsDruid Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con objetos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con objetos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
             
             ' Not allowed while sailing.
             ElseIf UserList(UserIndex).flags.Navegando = 1 Then
-                Call WriteConsoleMsg(UserIndex, "¡Estás navegando!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡EstÃ¡s navegando!", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             
             ' Only with trees
             ElseIf (ObjData(TargetIndex).ObjType <> otResource) Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con ese objeto!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                WriteConsoleMsg UserIndex, "Â¡No puedes mimetizarte con ese objeto!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
             End If
     End Select
@@ -3300,7 +3300,7 @@ Public Sub LifeLeechEffect(ByVal SourceType As eTargetType, ByVal SourceIndex As
         End With
         
         If LeechedLife > 0 Then
-            Call WriteConsoleMsg(SourceIndex, "Te has curado " & LeechedLife & " punto" & IIf(LeechedLife > 1, "s", "") & " de vida basado en tu daño", FontTypeNames.FONTTYPE_TALK)
+            Call WriteConsoleMsg(SourceIndex, "Te has curado " & LeechedLife & " punto" & IIf(LeechedLife > 1, "s", "") & " de vida basado en tu daÃ±o", FontTypeNames.FONTTYPE_TALK)
             Call WriteUpdateHP(SourceIndex)
         End If
         

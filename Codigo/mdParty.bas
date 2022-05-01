@@ -50,7 +50,7 @@ Public Const CASTIGOS As Boolean = False
 
 ''
 'Numero al que elevamos el nivel de cada miembro de la party
-'Esto es usado para calcular la distribuciÛn de la experiencia entre los miembros
+'Esto es usado para calcular la distribuci√≥n de la experiencia entre los miembros
 'Se lee del archivo de balance
 Public ExponenteNivelParty As Single
 
@@ -104,13 +104,13 @@ On Error GoTo ErrHandler
     
     If (UserList(UserIndex).flags.Privilegios And PlayerType.User) = 0 Then
     'staff members aren't allowed to party anyone.
-        Call WriteConsoleMsg(UserIndex, "°Los miembros del staff no pueden crear partys!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+        Call WriteConsoleMsg(UserIndex, "¬°Los miembros del staff no pueden crear partys!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
         PuedeCrearParty = False
     'ElseIf CInt(UserList(UserIndex).Stats.UserAtributos(eAtributos.Carisma)) * UserList(UserIndex).Stats.UserSkills(eSkill.Liderazgo) < 100 Then
     '    Call WriteConsoleMsg(UserIndex, "Tu carisma no es suficiente para liderar una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
     '    PuedeCrearParty = False
     ElseIf UserList(UserIndex).flags.Muerto = 1 Then
-        Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_PARTY)
+        Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_PARTY)
         PuedeCrearParty = False
     End If
   
@@ -136,27 +136,27 @@ With UserList(UserIndex)
         If .flags.Muerto = 0 Then
             tInt = mdParty.NextParty
             If tInt = -1 Then
-                Call WriteConsoleMsg(UserIndex, "Por el momento no se pueden crear m·s parties.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                Call WriteConsoleMsg(UserIndex, "Por el momento no se pueden crear m√°s parties.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                 Exit Sub
             Else
                 Set Parties(tInt) = New clsParty
                 If Not Parties(tInt).NuevoMiembro(UserIndex) Then
-                    Call WriteConsoleMsg(UserIndex, "La party est· llena, no puedes entrar.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                    Call WriteConsoleMsg(UserIndex, "La party est√° llena, no puedes entrar.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                     Set Parties(tInt) = Nothing
                     Exit Sub
                 Else
-                    Call WriteConsoleMsg(UserIndex, "°Has formado una party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                    Call WriteConsoleMsg(UserIndex, "¬°Has formado una party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                     .PartyIndex = tInt
                     .PartySolicitud = 0
                     If Not Parties(tInt).HacerLeader(UserIndex) Then
-                        Call WriteConsoleMsg(UserIndex, "No puedes hacerte lÌder.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                        Call WriteConsoleMsg(UserIndex, "No puedes hacerte l√≠der.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "°Te has convertido en lÌder de la party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                        Call WriteConsoleMsg(UserIndex, "¬°Te has convertido en l√≠der de la party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                     End If
                 End If
             End If
         Else
-            Call WriteConsoleMsg(UserIndex, "°°Est·s muerto!!", FontTypeNames.FONTTYPE_PARTY)
+            Call WriteConsoleMsg(UserIndex, "¬°¬°Est√°s muerto!!", FontTypeNames.FONTTYPE_PARTY)
         End If
     Else
         Call WriteConsoleMsg(UserIndex, "Ya perteneces a una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
@@ -251,7 +251,7 @@ On Error GoTo ErrHandler
         If Parties(PI).EsPartyLeader(User) Then
             UserPuedeEjecutarComandos = True
         Else
-            Call WriteConsoleMsg(User, "°No eres el lÌder de tu party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Call WriteConsoleMsg(User, "¬°No eres el l√≠der de tu party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             Exit Function
         End If
     Else
@@ -293,7 +293,7 @@ Public Sub OnlineParty(ByVal UserIndex As Integer)
 '*************************************************
 'Author: Unknown
 'Last modified: 11/27/09 (Budi)
-'Adapte la funciÛn a los nuevos mÈtodos de clsParty
+'Adapte la funci√≥n a los nuevos m√©todos de clsParty
 '*************************************************
 On Error GoTo ErrHandler
   
@@ -343,12 +343,12 @@ PI = UserList(OldLeader).PartyIndex
 If PI = UserList(NewLeader).PartyIndex Then
     If UserList(NewLeader).flags.Muerto = 0 Then
         If Parties(PI).HacerLeader(NewLeader) Then
-            Call Parties(PI).MandarMensajeAConsola("El nuevo lÌder de la party es " & UserList(NewLeader).Name, UserList(OldLeader).Name)
+            Call Parties(PI).MandarMensajeAConsola("El nuevo l√≠der de la party es " & UserList(NewLeader).Name, UserList(OldLeader).Name)
         Else
-            Call WriteConsoleMsg(OldLeader, "°No se ha hecho el cambio de mando!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            Call WriteConsoleMsg(OldLeader, "¬°No se ha hecho el cambio de mando!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
         End If
     Else
-        Call WriteConsoleMsg(OldLeader, "°Est· muerto!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(OldLeader, "¬°Est√° muerto!", FontTypeNames.FONTTYPE_INFO)
     End If
 Else
     Call WriteConsoleMsg(OldLeader, LCase$(UserList(NewLeader).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
@@ -479,7 +479,7 @@ On Error GoTo ErrHandler
     With UserList(NewMember)
         
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(leader, "°Est· muerto, no puedes aceptar miembros en ese estado!", _
+            Call WriteConsoleMsg(leader, "¬°Est√° muerto, no puedes aceptar miembros en ese estado!", _
                     FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             Exit Sub
         End If
@@ -500,7 +500,7 @@ On Error GoTo ErrHandler
             'no pudo entrar
             'ACA UNO PUEDE CODIFICAR OTRO TIPO DE ERRORES...
             Call SendData(SendTarget.ToAdmins, leader, _
-                PrepareMessageConsoleMsg(" Servidor> CAT¡STROFE EN PARTIES, NUEVOMIEMBRO DIO FALSE! :S ", _
+                PrepareMessageConsoleMsg(" Servidor> CAT√ÅSTROFE EN PARTIES, NUEVOMIEMBRO DIO FALSE! :S ", _
                 FontTypeNames.FONTTYPE_PARTY))
         End If
 

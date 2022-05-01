@@ -44,7 +44,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
 '27/07/08 (MarKoxX) | New changes in the way of trading (now when you buy it rounds to ceil and when you sell it rounds to floor)
 '  - 06/13/08 (NicoNZ)
 '07/06/2010: ZaMa - Los objetos se loguean si superan la cantidad de 1k (antes era solo si eran 1k).
-'10/04/2012: ZaMa - Muevo una conidición para que los sastres reales compren cualquier objeto real.
+'10/04/2012: ZaMa - Muevo una conidiciÃ³n para que los sastres reales compren cualquier objeto real.
 '10/04/2015: D'Artagnan - The "commerce" skill affects no longer the item price.
 '*************************************************
 On Error GoTo ErrHandler
@@ -61,7 +61,7 @@ On Error GoTo ErrHandler
             Exit Sub
         ElseIf Cantidad > MAX_INVENTORY_OBJS Then
             Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha sido baneado por el sistema anti-cheats.", FontTypeNames.FONTTYPE_FIGHT))
-            Call LogBan(UserList(UserIndex).Name, "Sistema Anti Cheats", "Intentar hackear el sistema de comercio. Quiso comprar demasiados ítems:" & Cantidad)
+            Call LogBan(UserList(UserIndex).Name, "Sistema Anti Cheats", "Intentar hackear el sistema de comercio. Quiso comprar demasiados Ã­tems:" & Cantidad)
             UserList(UserIndex).flags.Ban = 1
             Call DisconnectWithMessage(UserIndex, "Has sido baneado por el Sistema AntiCheat.")
             Exit Sub
@@ -99,18 +99,18 @@ On Error GoTo ErrHandler
         'Bien, ahora logueo de ser necesario. Pablo (ToxicWaste) 07/09/07
         'Es un Objeto que tenemos que loguear?
         If ObjData(Objeto.ObjIndex).Log = 1 Then
-            Call LogDesarrollo(UserList(UserIndex).Name & " compró del NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
+            Call LogDesarrollo(UserList(UserIndex).Name & " comprÃ³ del NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
         ElseIf Objeto.Amount >= 1000 Then 'Es mucha cantidad?
             'Si no es de los prohibidos de loguear, lo logueamos.
             If ObjData(Objeto.ObjIndex).NoLog <> 1 Then
-                Call LogDesarrollo(UserList(UserIndex).Name & " compró del NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
+                Call LogDesarrollo(UserList(UserIndex).Name & " comprÃ³ del NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
             End If
         End If
         
         'Agregado para que no se vuelvan a vender las llaves si se recargan los .dat.
         If ObjData(Objeto.ObjIndex).OBJType = otLlaves Then
             Call WriteVar(DatPath & "NPCs.dat", "NPC" & Npclist(NpcIndex).Numero, "obj" & Slot, Objeto.ObjIndex & "-0")
-            Call logVentaCasa(UserList(UserIndex).Name & " compró " & ObjData(Objeto.ObjIndex).Name)
+            Call logVentaCasa(UserList(UserIndex).Name & " comprÃ³ " & ObjData(Objeto.ObjIndex).Name)
         End If
         
     ElseIf Modo = eModoComercio.Venta Then
@@ -138,13 +138,13 @@ On Error GoTo ErrHandler
         
         If ObjData(Objeto.ObjIndex).Real <> 0 Then
             If Npclist(NpcIndex).Name <> "SR" Then
-                Call WriteConsoleMsg(UserIndex, "Las armaduras y equipo del ejército real sólo pueden ser vendidos a los sastres reales.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Las armaduras y equipo del ejÃ©rcito real sÃ³lo pueden ser vendidos a los sastres reales.", FontTypeNames.FONTTYPE_INFO)
                 'Call WriteTradeOK(UserIndex)
                 Exit Sub
             End If
         ElseIf ObjData(Objeto.ObjIndex).Caos <> 0 Then
             If Npclist(NpcIndex).Name <> "SC" Then
-                Call WriteConsoleMsg(UserIndex, "Las armaduras y equipo de la legión oscura sólo pueden ser vendidos a los sastres del demonio.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Las armaduras y equipo de la legiÃ³n oscura sÃ³lo pueden ser vendidos a los sastres del demonio.", FontTypeNames.FONTTYPE_INFO)
                 'Call WriteTradeOK(UserIndex)
                 Exit Sub
             End If
@@ -153,12 +153,12 @@ On Error GoTo ErrHandler
         ElseIf Slot < LBound(UserList(UserIndex).Invent.Object()) Or Slot > UBound(UserList(UserIndex).Invent.Object()) Then
             Exit Sub
         ElseIf UserList(UserIndex).flags.Privilegios And PlayerType.Consejero Then
-            Call WriteConsoleMsg(UserIndex, "No puedes vender ítems.", FontTypeNames.FONTTYPE_WARNING)
+            Call WriteConsoleMsg(UserIndex, "No puedes vender Ã­tems.", FontTypeNames.FONTTYPE_WARNING)
             'Call WriteTradeOK(UserIndex)
             Exit Sub
         ElseIf UserList(UserIndex).flags.DueloIndex > 0 Then
             If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop Then
-                Call WriteConsoleMsg(UserIndex, "No puedes vender objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No puedes vender objetos mientras tienes una peticiÃ³n de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         ElseIf UserList(UserIndex).Stats.GLD >= ConstantesBalance.MaxOro Then
@@ -194,11 +194,11 @@ On Error GoTo ErrHandler
         'Bien, ahora logueo de ser necesario. Pablo (ToxicWaste) 07/09/07
         'Es un Objeto que tenemos que loguear?
         If ObjData(Objeto.ObjIndex).Log = 1 Then
-            Call LogDesarrollo(UserList(UserIndex).Name & " vendió al NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
+            Call LogDesarrollo(UserList(UserIndex).Name & " vendiÃ³ al NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
         ElseIf Objeto.Amount >= 1000 Then 'Es mucha cantidad?
             'Si no es de los prohibidos de loguear, lo logueamos.
             If ObjData(Objeto.ObjIndex).NoLog <> 1 Then
-                Call LogDesarrollo(UserList(UserIndex).Name & " vendió al NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
+                Call LogDesarrollo(UserList(UserIndex).Name & " vendiÃ³ al NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
             End If
         End If
     End If
@@ -276,7 +276,7 @@ Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Author: Nacho (Integer)
 'Last Modified: 10/04/2015
 'Last Modified By: ZaMa
-'03/05/2012: ZaMa - Solo envío los slots con items
+'03/05/2012: ZaMa - Solo envÃ­o los slots con items
 '10/04/2015: D'Artagnan - Take off removed.
 '*************************************************
 On Error GoTo ErrHandler

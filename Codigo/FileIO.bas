@@ -1,6 +1,6 @@
 Attribute VB_Name = "ES"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "ES"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -190,7 +190,7 @@ Public Sub loadAdministrativeUsers()
 On Error GoTo ErrHandler
   
 
-    'Si esta mierda tuviese array asociativos el código sería tan lindo.
+    'Si esta mierda tuviese array asociativos el cÃ³digo serÃ­a tan lindo.
     Dim Buf As Integer
     Dim I As Long
     Dim Name As String
@@ -391,10 +391,10 @@ Public Sub CargarHechizos()
 '#               ATENCION PELIGRO                  #
 '###################################################
 '
-'  ¡¡¡¡ NO USAR GetVar PARA LEER Hechizos.dat !!!!
+'  Â¡Â¡Â¡Â¡ NO USAR GetVar PARA LEER Hechizos.dat !!!!
 '
-'El que ose desafiar esta LEY, se las tendrá que ver
-'con migo. Para leer Hechizos.dat se deberá usar
+'El que ose desafiar esta LEY, se las tendrÃ¡ que ver
+'con migo. Para leer Hechizos.dat se deberÃ¡ usar
 'la nueva clase clsLeerInis.
 '
 'Alejo
@@ -707,7 +707,7 @@ On Error Resume Next
     
                 If .TileExit.Map Then ByFlags = ByFlags Or 1
                 
-                ' No hacer backup de los NPCs inválidos (Pretorianos, Mascotas e Invocados)
+                ' No hacer backup de los NPCs invÃ¡lidos (Pretorianos, Mascotas e Invocados)
                 If .NpcIndex Then
                     NpcInvalido = (Npclist(.NpcIndex).NPCtype = eNPCType.Pretoriano) Or (Npclist(.NpcIndex).MaestroUser > 0)
                     
@@ -914,7 +914,7 @@ On Error GoTo ErrHandler
         End With
     Next I
         
-    'Distribución de Vida
+    'DistribuciÃ³n de Vida
     For I = 1 To 5
         DistribucionEnteraVida(I) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "E" + CStr(I)))
     Next I
@@ -1091,10 +1091,10 @@ Sub LoadOBJData()
 '#               ATENCION PELIGRO                  #
 '###################################################
 '
-'¡¡¡¡ NO USAR GetVar PARA LEER DESDE EL OBJ.DAT !!!!
+'Â¡Â¡Â¡Â¡ NO USAR GetVar PARA LEER DESDE EL OBJ.DAT !!!!
 '
-'El que ose desafiar esta LEY, se las tendrá que ver
-'con migo. Para leer desde el OBJ.DAT se deberá usar
+'El que ose desafiar esta LEY, se las tendrÃ¡ que ver
+'con migo. Para leer desde el OBJ.DAT se deberÃ¡ usar
 'la nueva clase clsLeerInis.
 '
 'Alejo
@@ -1194,7 +1194,7 @@ On Error GoTo ErrHandler
                 
                 Case eOBJType.otWeapon
                     .WeaponAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
-                    .Apuñala = Val(Leer.GetValue("OBJ" & Object, "Apuñala"))
+                    .ApuÃ±ala = Val(Leer.GetValue("OBJ" & Object, "ApuÃ±ala"))
                     .Envenena = Val(Leer.GetValue("OBJ" & Object, "Envenena"))
                     .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
                     .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
@@ -1411,7 +1411,7 @@ On Error GoTo ErrHandler
             End Select
             
             ' Menues desplegables p/objeto
-            If Object = ConstantesItems.Leña Or Object = ConstantesItems.LeñaElfica Then
+            If Object = ConstantesItems.LeÃ±a Or Object = ConstantesItems.LeÃ±aElfica Then
                 .MenuIndex = eMenues.ieLenia
             ElseIf Object = ConstantesItems.Fogata Then
                 .MenuIndex = eMenues.ieFogata
@@ -2185,8 +2185,8 @@ Public Function LegalNpcSpawnPos(ByVal Map As Long, ByVal X As Byte, ByVal Y As 
 '***************************************************
 'Author: Anagrama
 'Last Modification: 07/01/2017
-'Revisa si la posición es válida para el spawn de un npc de tierra o agua de forma diferenciada.
-'Luego devuelve si es válida, si es de tierra o agua.
+'Revisa si la posiciÃ³n es vÃ¡lida para el spawn de un npc de tierra o agua de forma diferenciada.
+'Luego devuelve si es vÃ¡lida, si es de tierra o agua.
 '***************************************************
 On Error GoTo ErrHandler
     Dim IsLegal As Boolean
@@ -2869,27 +2869,27 @@ On Error GoTo ErrHandler
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
     
-        ' Defensa máxima para armadas altos
+        ' Defensa mÃ¡xima para armadas altos
         ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxArmyAlto"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Drow).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Elfo).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Humano).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
         
-        ' Defensa máxima para armadas bajos
+        ' Defensa mÃ¡xima para armadas bajos
         ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxArmyBajo"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
         
-        ' Defensa máxima para caos altos
+        ' Defensa mÃ¡xima para caos altos
         ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxCaosAlto"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Drow).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Elfo).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Humano).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
         
-        ' Defensa máxima para caos bajos
+        ' Defensa mÃ¡xima para caos bajos
         ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxCaosBajo"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
@@ -3120,7 +3120,7 @@ End Function
 Public Sub LoadMasteries()
     On Error GoTo ErrHandler
 
-    If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando maestrías."
+    If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando maestrÃ­as."
     
     Dim Index As Integer
     Dim J As Integer

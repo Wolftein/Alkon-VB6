@@ -115,7 +115,7 @@ On Error GoTo ErrHandler
         Call UserReciveObj(UserIndex, CInt(SlotIndex), Cantidad)
         
         If ObjData(ObjIndex).Log = 1 Then
-            Call LogDesarrollo(UserList(UserIndex).Name & " retiró " & Cantidad & " " & _
+            Call LogDesarrollo(UserList(UserIndex).Name & " retirÃ³ " & Cantidad & " " & _
                 ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
         End If
     End If
@@ -145,7 +145,7 @@ With UserList(UserIndex)
     obji = .BancoInvent.Object(ObjIndex).ObjIndex
     
     
-    '¿Ya tiene un objeto de este tipo?
+    'Â¿Ya tiene un objeto de este tipo?
     Slot = 1
     Do Until .Invent.Object(Slot).ObjIndex = obji And _
        .Invent.Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS
@@ -163,7 +163,7 @@ With UserList(UserIndex)
             Slot = Slot + 1
 
             If Slot > .CurrentInventorySlots Then
-                Call WriteConsoleMsg(UserIndex, "No podés tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No podÃ©s tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         Loop
@@ -179,7 +179,7 @@ With UserList(UserIndex)
         Call QuitarBancoInvItem(UserIndex, CByte(ObjIndex), Cantidad)
         Call UpdateUserInv(False, UserIndex, Slot)
     Else
-        Call WriteConsoleMsg(UserIndex, "No podés tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No podÃ©s tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
     End If
 End With
 
@@ -236,7 +236,7 @@ On Error GoTo ErrHandler
     
     If UserList(UserIndex).flags.DueloIndex > 0 Then
         If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop Then
-            Call WriteConsoleMsg(UserIndex, "No puedes depositar objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes depositar objetos mientras tienes una peticiÃ³n de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
@@ -253,7 +253,7 @@ On Error GoTo ErrHandler
             Call UserDejaObj(UserIndex, CInt(SlotIndex), Cantidad)
             
             If ObjData(ObjIndex).Log = 1 Then
-                Call LogDesarrollo(.Name & " depositó " & Cantidad & " " & _
+                Call LogDesarrollo(.Name & " depositÃ³ " & Cantidad & " " & _
                     ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
             End If
         End If
@@ -281,7 +281,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         obji = .Invent.Object(ObjIndex).ObjIndex
         
-        '¿Ya tiene un objeto de este tipo?
+        'Â¿Ya tiene un objeto de este tipo?
         Slot = 1
         Do Until .BancoInvent.Object(Slot).ObjIndex = obji And _
             .BancoInvent.Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS

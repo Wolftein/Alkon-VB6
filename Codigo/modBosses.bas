@@ -55,7 +55,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadBossData del M骴ulo modBosses")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadBossData del M贸dulo modBosses")
 End Sub
 
 Public Sub RestartBossSpawn(ByVal BossIndex As Byte)
@@ -70,7 +70,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub RestartBossSpawn del M骴ulo modBosses")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub RestartBossSpawn del M贸dulo modBosses")
 End Sub
 
 Public Sub CheckBossSpawn(ByVal NpcIndex As Integer)
@@ -118,7 +118,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CheckBossSpawn del M骴ulo modBosses")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CheckBossSpawn del M贸dulo modBosses")
 End Sub
 
 Public Function GetBossIndexFromMap(ByVal Map As Integer) As Byte
@@ -140,5 +140,5 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetBossIndexFromMap del M骴ulo modBosses")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetBossIndexFromMap del M贸dulo modBosses")
 End Function

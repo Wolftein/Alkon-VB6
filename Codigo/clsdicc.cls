@@ -97,7 +97,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddKey de clsdicc.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddKey de clsdicc.cls")
 End Sub
 
 Public Function At(ByVal key As String) As Integer
@@ -119,7 +119,7 @@ Dim I As Integer
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function At de clsdicc.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function At de clsdicc.cls")
 End Function
 
 Public Function AtIndex(ByVal I As Integer) As String
@@ -130,7 +130,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AtIndex de clsdicc.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AtIndex de clsdicc.cls")
 End Function
 
 Public Function MaxKeyValue(ByRef MaxValueCounter As Integer) As String
@@ -170,7 +170,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaxKeyValue de clsdicc.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MaxKeyValue de clsdicc.cls")
 End Function
 
 Public Sub DumpAll()
@@ -188,5 +188,5 @@ NumKeys = 0
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DumpAll de clsdicc.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DumpAll de clsdicc.cls")
 End Sub

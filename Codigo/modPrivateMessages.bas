@@ -25,13 +25,13 @@ Dim LoopC As Long
             .Nuevo = True
         End With
         
-        Call WriteConsoleMsg(UserIndex, "¡Has recibido un mensaje privado de un Game Master!", FontTypeNames.FONTTYPE_GM)
+        Call WriteConsoleMsg(UserIndex, "Â¡Has recibido un mensaje privado de un Game Master!", FontTypeNames.FONTTYPE_GM)
     End With
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarMensaje de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AgregarMensaje de modPrivateMessages.bas")
 End Sub
 
 Public Sub AgregarMensajeOFF(ByRef Destinatario As String, ByRef Autor As String, ByRef Mensaje As String)
@@ -68,7 +68,7 @@ Dim LoopC As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarMensajeOFF de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AgregarMensajeOFF de modPrivateMessages.bas")
 End Sub
 
 Public Function TieneMensajesNuevos(ByVal UserIndex As Integer) As Boolean
@@ -93,7 +93,7 @@ Dim LoopC As Long
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneMensajesNuevos de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TieneMensajesNuevos de modPrivateMessages.bas")
 End Function
 
 Public Sub GuardarMensajes(ByVal UserIndex As Integer, ByRef Manager As clsIniManager)
@@ -122,7 +122,7 @@ Dim LoopC As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GuardarMensajes de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuardarMensajes de modPrivateMessages.bas")
 End Sub
 
 Public Sub CargarMensajes(ByVal UserIndex As Integer, ByRef Manager As clsIniManager)
@@ -149,7 +149,7 @@ Dim LoopC As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarMensajes de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarMensajes de modPrivateMessages.bas")
 End Sub
 
 Private Sub LimpiarMensajeSlot(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -168,7 +168,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajeSlot de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajeSlot de modPrivateMessages.bas")
 End Sub
 
 Public Sub LimpiarMensajes(ByVal UserIndex As Integer)
@@ -192,7 +192,7 @@ Dim LoopC As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajes de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajes de modPrivateMessages.bas")
 End Sub
 
 Public Sub BorrarMensaje(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -223,7 +223,7 @@ Dim LoopC As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BorrarMensaje de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BorrarMensaje de modPrivateMessages.bas")
 End Sub
 
 Public Sub BorrarMensajeOFF(ByVal UserName As String, ByVal Slot As Byte)
@@ -261,7 +261,7 @@ Dim LoopC As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BorrarMensajeOFF de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BorrarMensajeOFF de modPrivateMessages.bas")
 End Sub
 
 Public Sub LimpiarMensajesOFF(ByVal UserName As String)
@@ -292,7 +292,7 @@ Dim LoopC As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajesOFF de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajesOFF de modPrivateMessages.bas")
 End Sub
 
 Public Sub EnviarMensaje(ByVal UserIndex As Integer, ByVal MpIndex As Byte, ByRef Mensaje As String, _
@@ -300,7 +300,7 @@ Public Sub EnviarMensaje(ByVal UserIndex As Integer, ByVal MpIndex As Byte, ByRe
 '***************************************************
 'Author: Amraphen
 'Last Modification: 18/08/2011
-'Envía mensaje por consola.
+'EnvÃ­a mensaje por consola.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -315,5 +315,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarMensaje de modPrivateMessages.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarMensaje de modPrivateMessages.bas")
 End Sub

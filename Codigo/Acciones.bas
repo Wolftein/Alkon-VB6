@@ -1,6 +1,6 @@
 Attribute VB_Name = "Acciones"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "Acciones"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -59,12 +59,12 @@ On Error GoTo ErrHandler
     Dim ObjSlot As Integer
     
 On Error Resume Next
-    '¿Rango Visión? (ToxicWaste)
+    'Â¿Rango VisiÃ³n? (ToxicWaste)
     If (Abs(UserList(UserIndex).Pos.Y - Y) > RANGO_VISION_Y) Or (Abs(UserList(UserIndex).Pos.X - X) > RANGO_VISION_X) Then
         Exit Sub
     End If
     
-    '¿Posicion valida?
+    'Â¿Posicion valida?
     If InMapBounds(Map, X, Y) Then
         With UserList(UserIndex)
             If MapData(Map, X, Y).UserIndex > 0 Then     'Acciones Usuarios
@@ -142,7 +142,7 @@ On Error Resume Next
                     If Not CommerceAllowed(UserIndex) Then Exit Sub
                     
                     If Distancia(Npclist(tempIndex).Pos, .Pos) > 3 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "EstÃ¡s demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
@@ -153,7 +153,7 @@ On Error Resume Next
                     If Not CommerceAllowed(UserIndex) Then Exit Sub
                     
                     If Distancia(Npclist(tempIndex).Pos, .Pos) > 3 Then
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "EstÃ¡s demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
@@ -162,7 +162,7 @@ On Error Resume Next
                 
                 ElseIf Npclist(tempIndex).NPCtype = eNPCType.Revividor Or Npclist(tempIndex).NPCtype = eNPCType.ResucitadorNewbie Then
                     If Distancia(.Pos, Npclist(tempIndex).Pos) > 10 Then
-                        Call WriteConsoleMsg(UserIndex, "El sacerdote no puede curarte debido a que estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "El sacerdote no puede curarte debido a que estÃ¡s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
@@ -177,21 +177,21 @@ On Error Resume Next
                         Call WriteUpdateUserStats(UserIndex)
                     End If
                 ElseIf Npclist(tempIndex).NPCtype = eNPCType.Entrenador Then
-                    '¿Esta el user muerto? Si es asi no puede sacar npcs
+                    'Â¿Esta el user muerto? Si es asi no puede sacar npcs
                     If .flags.Muerto = 1 Then
-                        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!!", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
                     Call WriteTrainerCreatureList(UserIndex, .flags.TargetNPC)
                 ElseIf Npclist(tempIndex).MasteryStarter Then
                     If .flags.Muerto = 1 Then
-                        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!!", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
                     If .Stats.ELV < ConstantesBalance.MaxLvl Then
-                        Call WriteChatOverHead(UserIndex, "No eres lo suficientemente poderoso como para aprender una maestría. Regresa cuando seas nivel " & ConstantesBalance.MaxLvl, Npclist(tempIndex).Char.CharIndex, vbWhite)
+                        Call WriteChatOverHead(UserIndex, "No eres lo suficientemente poderoso como para aprender una maestrÃ­a. Regresa cuando seas nivel " & ConstantesBalance.MaxLvl, Npclist(tempIndex).Char.CharIndex, vbWhite)
                         Exit Sub
                     End If
                     
@@ -230,13 +230,13 @@ On Error Resume Next
                         Call AccionParaCartel(Map, X, Y, UserIndex)
                     Case eOBJType.otForos 'Foro
                         Call AccionParaForo(Map, X, Y, UserIndex)
-                    Case eOBJType.otLeña    'Leña
+                    Case eOBJType.otLeÃ±a    'LeÃ±a
                         If (tempIndex = ConstantesItems.FogataApagada Or tempIndex = ConstantesItems.RamitaElfica) And .flags.Muerto = 0 Then
                             If tempIndex = ConstantesItems.RamitaElfica And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
                                 If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
-                                    Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                                    Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauraciÃ³n vital.", FontTypeNames.FONTTYPE_INFO)
                                 Else
-                                    Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
+                                    Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas Ã©lficas", FontTypeNames.FONTTYPE_INFO)
                                 End If
                                 Exit Sub
                             End If
@@ -325,7 +325,7 @@ On Error GoTo ErrHandler
 
     ' Too far away
     If Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2 Then
-        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "EstÃ¡s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -411,7 +411,7 @@ Pos.Y = Y
 
 With UserList(UserIndex)
     If Distancia(Pos, .Pos) > 2 Then
-        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "EstÃ¡s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -495,7 +495,7 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
     End If
     
     If Distancia(TrapPos, UserList(UserIndex).Pos) > 2 Then
-        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "EstÃ¡s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -587,7 +587,7 @@ On Error GoTo ErrHandler
         
         'Dead users can't use pets
         If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Solo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! Solo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
                     
@@ -634,7 +634,7 @@ On Error GoTo ErrHandler
             
             .RestObjectCoords = FoundPoss
             
-            Call WriteConsoleMsg(UserIndex, "Te acomodás junto a la fogata y comienzas a descansar.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Te acomodÃ¡s junto a la fogata y comienzas a descansar.", FontTypeNames.FONTTYPE_INFO)
         Else
         
             Call WriteConsoleMsg(UserIndex, "Te levantas.", FontTypeNames.FONTTYPE_INFO)

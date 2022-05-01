@@ -1,6 +1,6 @@
 Attribute VB_Name = "Trabajo"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "Trabajo"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -51,7 +51,7 @@ On Error GoTo ErrHandler
         If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
             Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
             
-            'Si está en el oscuro no lo hacemos visible
+            'Si estÃ¡ en el oscuro no lo hacemos visible
             If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
                 Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
             End If
@@ -73,7 +73,7 @@ Public Sub DoOcultarse(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 13/01/2010 (ZaMa)
-'Modifique la fórmula y ahora anda bien.
+'Modifique la fÃ³rmula y ahora anda bien.
 '13/01/2010: ZaMa - El pirata se transforma en galeon fantasmal cuando se oculta en agua.
 '***************************************************
 
@@ -117,7 +117,7 @@ On Error GoTo ErrHandler
             If .flags.Navegando = 0 Then
                 Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, True)
         
-                Call WriteConsoleMsg(UserIndex, "¡Te has escondido entre las sombras!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡Te has escondido entre las sombras!", FontTypeNames.FONTTYPE_INFO)
             ' Es un pirata navegando
             Else
                 ' Le cambiamos el body a galeon fantasmal
@@ -126,14 +126,14 @@ On Error GoTo ErrHandler
                 Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, _
                                     ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
                 
-                Call WriteConsoleMsg(UserIndex, "¡Has adquirido una apariencia fantasmal!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡Has adquirido una apariencia fantasmal!", FontTypeNames.FONTTYPE_INFO)
             End If
             
             Call SubirSkill(UserIndex, eSkill.Ocultarse, True)
         Else
             '[CDT 17-02-2004]
             If Not .flags.UltimoMensaje = 4 Then
-                Call WriteConsoleMsg(UserIndex, "¡No has logrado esconderte!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡No has logrado esconderte!", FontTypeNames.FONTTYPE_INFO)
                 .flags.UltimoMensaje = 4
             End If
             '[/CDT]
@@ -156,7 +156,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByVal Slot As Byte)
 'Last Modification: 07/02/2015 (D'Artagnan)
 '13/01/2010: ZaMa - El pirata pierde el ocultar si desequipa barca.
 '16/09/2010: ZaMa - Ahora siempre se va el invi para los clientes al equipar la barca (Evita cortes de cabeza).
-'10/12/2010: Pato - Limpio las variables del inventario que hacen referencia a la barca, sino el pirata que la última barca que equipo era el galeón no explotaba(Y capaz no la tenía equipada :P).
+'10/12/2010: Pato - Limpio las variables del inventario que hacen referencia a la barca, sino el pirata que la Ãºltima barca que equipo era el galeÃ³n no explotaba(Y capaz no la tenÃ­a equipada :P).
 '07/02/2015: D'Artagnan - Restore secondary armour.
 '***************************************************
 On Error GoTo ErrHandler
@@ -172,7 +172,7 @@ On Error GoTo ErrHandler
         If .Stats.ELV < 25 Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente nivel para navegar.", FontTypeNames.FONTTYPE_INFO)
             If ModNave = 2 And Barco.MinSkill <> 35 Then
-                Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar esta embarcación.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar esta embarcaciÃ³n.", FontTypeNames.FONTTYPE_INFO)
             End If
             Exit Sub
         End If
@@ -200,7 +200,7 @@ On Error GoTo ErrHandler
                 If .flags.Oculto = 1 Then
                     .flags.Oculto = 0
                     Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                    Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
                     
                     ' If the users was hidden and we made it visible again, let's check the berserk passive
                     'If BerzerkConditionMet(UserIndex) Then
@@ -258,9 +258,9 @@ On Error GoTo ErrHandler
                 
                 If .clase = eClass.Thief Then
                     If .flags.Oculto = 1 Then
-                        ' Al desequipar barca, perdió el ocultar
+                        ' Al desequipar barca, perdiÃ³ el ocultar
                         .flags.Oculto = 0
-                        Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Â¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
                 
@@ -336,7 +336,7 @@ On Error GoTo ErrHandler
                 ObjData(.flags.TargetObjInvIndex).MinSkill <= GetSkills(UserIndex, eSkill.Mineria) / ModFundicion(.clase) Then
                 Call DoLingotes(UserIndex)
            Else
-                Call WriteConsoleMsg(UserIndex, "No tienes conocimientos de minería suficientes para trabajar este mineral.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No tienes conocimientos de minerÃ­a suficientes para trabajar este mineral.", FontTypeNames.FONTTYPE_INFO)
            End If
         
         End If
@@ -363,7 +363,7 @@ On Error GoTo ErrHandler
                 If ObjData(.flags.TargetObjInvIndex).SkHerreria <= GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(.clase) Then
                     Call DoFundir(UserIndex)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No tienes los conocimientos suficientes en herrería para fundir este objeto.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No tienes los conocimientos suficientes en herrerÃ­a para fundir este objeto.", FontTypeNames.FONTTYPE_INFO)
                 End If
             Else
                 Call WriteConsoleMsg(UserIndex, "Solo puedes fundir armas.", FontTypeNames.FONTTYPE_INFO)
@@ -473,8 +473,8 @@ Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As In
 On Error GoTo ErrHandler
   
     With ObjData(ItemIndex)
-        If .Madera > 0 Then Call QuitarObjetos(ConstantesItems.Leña, .Madera * CantidadItems, UserIndex)
-        If .MaderaElfica > 0 Then Call QuitarObjetos(ConstantesItems.LeñaElfica, .MaderaElfica * CantidadItems, UserIndex)
+        If .Madera > 0 Then Call QuitarObjetos(ConstantesItems.LeÃ±a, .Madera * CantidadItems, UserIndex)
+        If .MaderaElfica > 0 Then Call QuitarObjetos(ConstantesItems.LeÃ±aElfica, .MaderaElfica * CantidadItems, UserIndex)
     End With
   
   Exit Sub
@@ -495,7 +495,7 @@ On Error GoTo ErrHandler
     
     With ObjData(ItemIndex)
         If .Madera > 0 Then
-            If Not TieneObjetos(ConstantesItems.Leña, .Madera * Cantidad, UserIndex) Then
+            If Not TieneObjetos(ConstantesItems.LeÃ±a, .Madera * Cantidad, UserIndex) Then
                 If ShowMsg Then Call WriteConsoleMsg(UserIndex, "No tienes suficiente madera.", FontTypeNames.FONTTYPE_INFO)
                 CarpinteroTieneMateriales = False
                 Exit Function
@@ -503,8 +503,8 @@ On Error GoTo ErrHandler
         End If
         
         If .MaderaElfica > 0 Then
-            If Not TieneObjetos(ConstantesItems.LeñaElfica, .MaderaElfica * Cantidad, UserIndex) Then
-                If ShowMsg Then Call WriteConsoleMsg(UserIndex, "No tienes suficiente madera élfica.", FontTypeNames.FONTTYPE_INFO)
+            If Not TieneObjetos(ConstantesItems.LeÃ±aElfica, .MaderaElfica * Cantidad, UserIndex) Then
+                If ShowMsg Then Call WriteConsoleMsg(UserIndex, "No tienes suficiente madera Ã©lfica.", FontTypeNames.FONTTYPE_INFO)
                 CarpinteroTieneMateriales = False
                 Exit Function
             End If
@@ -597,7 +597,7 @@ On Error GoTo ErrHandler
         End If
         
         If .Madera > 0 Then
-            If Not TieneObjetos(ConstantesItems.Leña, CInt(.Madera - ObjData(ItemIndex).Madera * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex) Then
+            If Not TieneObjetos(ConstantesItems.LeÃ±a, CInt(.Madera - ObjData(ItemIndex).Madera * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex) Then
                 Call WriteConsoleMsg(UserIndex, "No tienes suficiente madera.", FontTypeNames.FONTTYPE_INFO)
                 TieneMaterialesUpgrade = False
                 Exit Function
@@ -605,8 +605,8 @@ On Error GoTo ErrHandler
         End If
         
         If .MaderaElfica > 0 Then
-            If Not TieneObjetos(ConstantesItems.LeñaElfica, CInt(.MaderaElfica - ObjData(ItemIndex).MaderaElfica * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex) Then
-                Call WriteConsoleMsg(UserIndex, "No tienes suficiente madera élfica.", FontTypeNames.FONTTYPE_INFO)
+            If Not TieneObjetos(ConstantesItems.LeÃ±aElfica, CInt(.MaderaElfica - ObjData(ItemIndex).MaderaElfica * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex) Then
+                Call WriteConsoleMsg(UserIndex, "No tienes suficiente madera Ã©lfica.", FontTypeNames.FONTTYPE_INFO)
                 TieneMaterialesUpgrade = False
                 Exit Function
             End If
@@ -637,8 +637,8 @@ On Error GoTo ErrHandler
         If .LingH > 0 Then Call QuitarObjetos(ConstantesItems.LingoteHierro, CInt(.LingH - ObjData(ItemIndex).LingH * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex)
         If .LingP > 0 Then Call QuitarObjetos(ConstantesItems.LingotePlata, CInt(.LingP - ObjData(ItemIndex).LingP * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex)
         If .LingO > 0 Then Call QuitarObjetos(ConstantesItems.LingoteOro, CInt(.LingO - ObjData(ItemIndex).LingO * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex)
-        If .Madera > 0 Then Call QuitarObjetos(ConstantesItems.Leña, CInt(.Madera - ObjData(ItemIndex).Madera * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex)
-        If .MaderaElfica > 0 Then Call QuitarObjetos(ConstantesItems.LeñaElfica, CInt(.MaderaElfica - ObjData(ItemIndex).MaderaElfica * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex)
+        If .Madera > 0 Then Call QuitarObjetos(ConstantesItems.LeÃ±a, CInt(.Madera - ObjData(ItemIndex).Madera * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex)
+        If .MaderaElfica > 0 Then Call QuitarObjetos(ConstantesItems.LeÃ±aElfica, CInt(.MaderaElfica - ObjData(ItemIndex).MaderaElfica * ConstantesTrabajo.PorcentajeMaterialesUpgrade), UserIndex)
     End With
     
     Call QuitarObjetos(ItemIndex, 1, UserIndex)
@@ -695,8 +695,8 @@ On Error GoTo ErrHandler
             OtroUserIndex = getTradingUser(UserIndex)
                 
             If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
-                Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
-                Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(UserIndex, "Â¡Â¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(OtroUserIndex, "Â¡Â¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(UserIndex)
             End If
@@ -735,7 +735,7 @@ On Error GoTo ErrHandler
         
         Call QuitarUserInvItem(UserIndex, Slot, NumLingotes * CantidadItems)
         
-        Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & CantidadItems & " lingote" & _
+        Call WriteConsoleMsg(UserIndex, "Â¡Has obtenido " & CantidadItems & " lingote" & _
                             IIf(CantidadItems = 1, "", "s") & "!", FontTypeNames.FONTTYPE_INFO)
     
     End With
@@ -750,8 +750,8 @@ Public Sub DoFundir(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/06/2010
-'03/06/2010 - Pato: Si es el último ítem a fundir y está equipado lo desequipamos.
-'11/03/2010 - ZaMa: Reemplazo división por producto para uan mejor performanse.
+'03/06/2010 - Pato: Si es el Ãºltimo Ã­tem a fundir y estÃ¡ equipado lo desequipamos.
+'11/03/2010 - ZaMa: Reemplazo divisiÃ³n por producto para uan mejor performanse.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -767,8 +767,8 @@ Dim ItemIndex As Integer
             OtroUserIndex = getTradingUser(UserIndex)
                 
             If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
-                Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
-                Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(UserIndex, "Â¡Â¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(OtroUserIndex, "Â¡Â¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(UserIndex)
             End If
@@ -791,7 +791,7 @@ Dim ItemIndex As Integer
         
         For I = 0 To 2
             MiObj(I).Amount = Lingotes(I)
-            MiObj(I).ObjIndex = ConstantesItems.LingoteHierro + I 'Una gran negrada pero práctica
+            MiObj(I).ObjIndex = ConstantesItems.LingoteHierro + I 'Una gran negrada pero prÃ¡ctica
             
             If MiObj(I).Amount > 0 Then
                 If Not MeterItemEnInventario(UserIndex, MiObj(I)) Then
@@ -800,11 +800,11 @@ Dim ItemIndex As Integer
             End If
         Next I
         
-        Call WriteConsoleMsg(UserIndex, "¡Has obtenido el " & Num & "% de los lingotes utilizados para la construcción del objeto!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Â¡Has obtenido el " & Num & "% de los lingotes utilizados para la construcciÃ³n del objeto!", FontTypeNames.FONTTYPE_INFO)
         
         If ItemIndex > 0 Then
             If ObjData(ItemIndex).Log = 1 Then _
-                Call LogDesarrollo(.Name & " ha fundido el ítem " & ObjData(ItemIndex).Name)
+                Call LogDesarrollo(.Name & " ha fundido el Ã­tem " & ObjData(ItemIndex).Name)
         End If
         
     End With
@@ -970,7 +970,7 @@ On Error GoTo ErrHandler
     
         If .TammedPetsCount >= Classes(.clase).ClassMods.MaxTammedPets And _
                (.TammedPetsCount + .InvokedPetsCount) >= Classes(.clase).ClassMods.MaxActivePets Then
-            Call WriteConsoleMsg(UserIndex, "No puedes controlar más criaturas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes controlar mÃ¡s criaturas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
 
@@ -985,18 +985,18 @@ On Error GoTo ErrHandler
         End If
         
         If Not PuedeDomarMascota(UserIndex, NpcIndex) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes domar más criaturas del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes domar mÃ¡s criaturas del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
                     
-        'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
+        'Nueva fÃ³rmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
         puntosDomar = (CInt(GetSkills(UserIndex, eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
                       Classes(.clase).ClassMods.Taming) + .Masteries.Boosts.AddTamingPoints
                                     
         puntosRequeridos = Npclist(NpcIndex).flags.Domable
         
         If puntosRequeridos > puntosDomar Then
-            Call WriteConsoleMsg(UserIndex, "Todavía no puedes domar esta criatura.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "TodavÃ­a no puedes domar esta criatura.", FontTypeNames.FONTTYPE_INFO)
             Call SubirSkill(UserIndex, eSkill.Domar, False)
             Exit Sub
         End If
@@ -1053,7 +1053,7 @@ On Error GoTo ErrHandler
                 .TammedPets(Index).NpcNumber = petType
                 .TammedPetsCount = NroPets
                 
-                Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Ã‰stas te esperarÃ¡n afuera.", FontTypeNames.FONTTYPE_INFO)
             End If
         Else
             Call WriteConsoleMsg(UserIndex, "No has logrado domar la criatura.", FontTypeNames.FONTTYPE_INFO)
@@ -1129,7 +1129,7 @@ On Error GoTo ErrHandler
             
             ' Solo el admin sabe que se hace invi
             Call SendData(ToUser, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
-            'Le mandamos el mensaje para que borre el personaje a los clientes que estén cerca
+            'Le mandamos el mensaje para que borre el personaje a los clientes que estÃ©n cerca
             Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
         Else
             .flags.AdminInvisible = 0
@@ -1140,7 +1140,7 @@ On Error GoTo ErrHandler
             ' Solo el admin sabe que se hace visible
             Call SendData(ToUser, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
-            'Le mandamos el mensaje para crear el personaje a los clientes que estén cerca
+            'Le mandamos el mensaje para crear el personaje a los clientes que estÃ©n cerca
             Call MakeUserChar(True, UserIndex, UserIndex)
         End If
     End With
@@ -1193,12 +1193,12 @@ With UserList(UserIndex)
         End If
         
         Call AddInventoryItem(UserIndex, Pescado, nAmount)
-        Call WriteConsoleMsg(UserIndex, "¡Has pescado un lindo pez!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+        Call WriteConsoleMsg(UserIndex, "Â¡Has pescado un lindo pez!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         ' Fishing rod.
         If RandomNumber(1, 10000) = 5000 Then
             Call AddInventoryItem(UserIndex, RED_PESCA, 1)
-            Call WriteConsoleMsg(UserIndex, "¡Has obtenido una red de pesca!", FontTypeNames.FONTTYPE_INFO, _
+            Call WriteConsoleMsg(UserIndex, "Â¡Has obtenido una red de pesca!", FontTypeNames.FONTTYPE_INFO, _
                                  eMessageType.Trabajo)
         End If
         
@@ -1206,7 +1206,7 @@ With UserList(UserIndex)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 6 Then
-          Call WriteConsoleMsg(UserIndex, "¡No has pescado nada!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+          Call WriteConsoleMsg(UserIndex, "Â¡No has pescado nada!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
           .flags.UltimoMensaje = 6
         End If
         '[/CDT]
@@ -1287,7 +1287,7 @@ On Error GoTo ErrHandler
                 End If
                 
                 Call AddInventoryItem(UserIndex, nItemID, nAmount)
-                Call WriteConsoleMsg(UserIndex, "¡Has pescado algunos peces!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡Has pescado algunos peces!", FontTypeNames.FONTTYPE_INFO)
                 
                 ' Surprise items.
                 If .flags.Navegando = 1 Then
@@ -1303,7 +1303,7 @@ On Error GoTo ErrHandler
                 
                         Call AddInventoryItem(UserIndex, nItemID, 1)
                         Call WriteConsoleMsg(UserIndex, _
-                            "¡Has obtenido un cofre" & IIf(nItemID = 1127, " pirata", "") & "!", _
+                            "Â¡Has obtenido un cofre" & IIf(nItemID = 1127, " pirata", "") & "!", _
                             FontTypeNames.FONTTYPE_INFOBOLD)
                     End If
                 End If
@@ -1311,7 +1311,7 @@ On Error GoTo ErrHandler
                 Call SubirSkill(UserIndex, eSkill.Pesca, True)
             Else
                 If Not .flags.UltimoMensaje = 6 Then
-                  Call WriteConsoleMsg(UserIndex, "¡No has pescado nada!", FontTypeNames.FONTTYPE_INFO)
+                  Call WriteConsoleMsg(UserIndex, "Â¡No has pescado nada!", FontTypeNames.FONTTYPE_INFO)
                   .flags.UltimoMensaje = 6
                 End If
                 
@@ -1359,7 +1359,7 @@ On Error GoTo ErrHandler
     If Not MapInfo(UserList(VictimaIndex).Pos.Map).Pk Then Exit Sub
     
     If UserList(VictimaIndex).flags.HelpMode Then
-        Call WriteConsoleMsg(LadrOnIndex, "¡¡¡No puedes robar a usuarios en consulta!!!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(LadrOnIndex, "Â¡Â¡Â¡No puedes robar a usuarios en consulta!!!", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -1373,7 +1373,7 @@ On Error GoTo ErrHandler
         Else
             If .Faccion.ArmadaReal = 1 Then
                 If Not criminal(VictimaIndex) Then
-                    Call WriteConsoleMsg(LadrOnIndex, "Los miembros del ejército real no tienen permitido robarle a ciudadanos.", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(LadrOnIndex, "Los miembros del ejÃ©rcito real no tienen permitido robarle a ciudadanos.", FontTypeNames.FONTTYPE_FIGHT)
                     Exit Sub
                 End If
             End If
@@ -1381,7 +1381,7 @@ On Error GoTo ErrHandler
         
         ' Caos robando a caos?
         If UserList(VictimaIndex).Faccion.FuerzasCaos = 1 And .Faccion.FuerzasCaos = 1 Then
-            Call WriteConsoleMsg(LadrOnIndex, "No puedes robar a otros miembros de la legión oscura.", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(LadrOnIndex, "No puedes robar a otros miembros de la legiÃ³n oscura.", FontTypeNames.FONTTYPE_FIGHT)
             Exit Sub
         End If
         
@@ -1391,9 +1391,9 @@ On Error GoTo ErrHandler
         ' Tiene energia?
         If .Stats.MinSta < 15 Then
             If .Genero = eGenero.Hombre Then
-                Call WriteConsoleMsg(LadrOnIndex, "Estás muy cansado para robar.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(LadrOnIndex, "EstÃ¡s muy cansado para robar.", FontTypeNames.FONTTYPE_INFO)
             Else
-                Call WriteConsoleMsg(LadrOnIndex, "Estás muy cansada para robar.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(LadrOnIndex, "EstÃ¡s muy cansada para robar.", FontTypeNames.FONTTYPE_INFO)
             End If
             
             Exit Sub
@@ -1445,8 +1445,8 @@ On Error GoTo ErrHandler
                     OtroUserIndex = getTradingUser(VictimaIndex)
                     
                     If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
-                        Call WriteConsoleMsg(VictimaIndex, "¡¡Comercio cancelado, te están robando!!", FontTypeNames.FONTTYPE_TALK)
-                        Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
+                        Call WriteConsoleMsg(VictimaIndex, "Â¡Â¡Comercio cancelado, te estÃ¡n robando!!", FontTypeNames.FONTTYPE_TALK)
+                        Call WriteConsoleMsg(OtroUserIndex, "Â¡Â¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                         
                         Call LimpiarComercioSeguro(VictimaIndex)
                     End If
@@ -1488,8 +1488,8 @@ On Error GoTo ErrHandler
                     End If
                 End If
             Else
-                Call WriteConsoleMsg(LadrOnIndex, "¡No has logrado robar nada!", FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(VictimaIndex, "¡" & .Name & " ha intentado robarte!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(LadrOnIndex, "Â¡No has logrado robar nada!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(VictimaIndex, "Â¡" & .Name & " ha intentado robarte!", FontTypeNames.FONTTYPE_INFO)
             End If
             
             Call SubirSkill(LadrOnIndex, eSkill.Robar, True)
@@ -1526,8 +1526,8 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
 '***************************************************
 'Author: Unknown
 'Last Modification: -
-' Agregué los barcos
-' Esta funcion determina qué objetos son robables.
+' AgreguÃ© los barcos
+' Esta funcion determina quÃ© objetos son robables.
 ' 22/05/2010: Los items newbies ya no son robables.
 ' 28/02/2015: D'Artagnan - Factional items can be stolen.
 '***************************************************
@@ -1572,7 +1572,7 @@ On Error GoTo ErrHandler
             ' Update client.
             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, _
                                 ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
-            Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", _
+            Call WriteConsoleMsg(UserIndex, "Â¡Has recuperado tu apariencia normal!", _
                                  FontTypeNames.FONTTYPE_INFO)
             ThiefRestoreBoatAppearance = True
         End If
@@ -1653,7 +1653,7 @@ With UserList(VictimaIndex)
             Call WriteConsoleMsg(LadrOnIndex, "Has hurtado " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name, FontTypeNames.FONTTYPE_INFO)
         End If
     Else
-        Call WriteConsoleMsg(LadrOnIndex, "No has logrado robar ningún objeto.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(LadrOnIndex, "No has logrado robar ningÃºn objeto.", FontTypeNames.FONTTYPE_INFO)
     End If
 
     'If exiting, cancel de quien es robado
@@ -1677,7 +1677,7 @@ On Error GoTo ErrHandler
   
 
     If RandomNumber(1, 100) <= ConstantesCombate.ProbAcuchillar Then
-        Damage = Int(Damage * ConstantesCombate.DañoAcuchillar)
+        Damage = Int(Damage * ConstantesCombate.DaÃ±oAcuchillar)
         
         If VictimUserIndex <> 0 Then
         
@@ -1741,14 +1741,14 @@ On Error GoTo ErrHandler
             
                 With UserList(VictimUserIndex)
                     .Stats.MinHp = .Stats.MinHp - Damage
-                    Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a " & .Name & " por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call WriteConsoleMsg(VictimUserIndex, UserList(UserIndex).Name & " te ha golpeado críticamente por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call WriteConsoleMsg(UserIndex, "Has golpeado crÃ­ticamente a " & .Name & " por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call WriteConsoleMsg(VictimUserIndex, UserList(UserIndex).Name & " te ha golpeado crÃ­ticamente por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End With
             
             Else
         
                 Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Damage
-                Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a la criatura por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Has golpeado crÃ­ticamente a la criatura por " & Damage & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call CalcularDarExp(UserIndex, VictimNpcIndex, Damage)
             
             End If
@@ -1864,7 +1864,7 @@ With UserList(UserIndex)
     If HasExtracted Then
         'Verify if exp is gained with each sub resource or the total extraction
         Call SubirSkill(UserIndex, SkillNumber, True, Professions(ProfessionIndex).SkillExpSuccess)
-        Call WriteConsoleMsg(UserIndex, "¡Has conseguido recursos!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+        Call WriteConsoleMsg(UserIndex, "Â¡Has conseguido recursos!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 8 Then
@@ -1937,13 +1937,13 @@ With UserList(UserIndex)
         If Not MeterItemEnInventario(UserIndex, MiObj) Then _
             Call TirarItemAlPiso(.Pos, MiObj)
         
-        Call WriteConsoleMsg(UserIndex, "¡Has extraido algunos minerales!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+        Call WriteConsoleMsg(UserIndex, "Â¡Has extraido algunos minerales!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         Call SubirSkill(UserIndex, eSkill.Mineria, True)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 9 Then
-            Call WriteConsoleMsg(UserIndex, "¡No has conseguido nada!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+            Call WriteConsoleMsg(UserIndex, "Â¡No has conseguido nada!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             .flags.UltimoMensaje = 9
         End If
         '[/CDT]
@@ -2050,7 +2050,7 @@ On Error GoTo ErrHandler
                 .Stats.MinMAN = .Stats.MaxMan
             
             If Not .flags.UltimoMensaje = 22 Then
-                Call WriteConsoleMsg(UserIndex, "¡Has recuperado " & cant & " puntos de maná!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡Has recuperado " & cant & " puntos de manÃ¡!", FontTypeNames.FONTTYPE_INFO)
                 .flags.UltimoMensaje = 22
             End If
             
@@ -2106,7 +2106,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Has logrado desequipar el escudo de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
                 If .Stats.ELV < 20 Then
-                    Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el escudo!", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(VictimIndex, "Â¡Tu oponente te ha desequipado el escudo!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
 
                 Exit Sub
@@ -2124,10 +2124,10 @@ On Error GoTo ErrHandler
                 ' Se lo desequipo
                 Call Desequipar(VictimIndex, .Invent.WeaponEqpSlot, True)
                 
-                Call WriteConsoleMsg(UserIndex, "¡Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(UserIndex, "Â¡Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
                 If .Stats.ELV < 20 Then
-                    Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(VictimIndex, "Â¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
 
                 Exit Sub
@@ -2148,7 +2148,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Has logrado desequipar el casco de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
                 If .Stats.ELV < 20 Then
-                    Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el casco!", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(VictimIndex, "Â¡Tu oponente te ha desequipado el casco!", FontTypeNames.FONTTYPE_FIGHT)
                 End If
 
                 Exit Sub
@@ -2160,7 +2160,7 @@ On Error GoTo ErrHandler
         If AlgoEquipado Then
             Call WriteConsoleMsg(UserIndex, "Tu oponente no tiene equipado items!", FontTypeNames.FONTTYPE_FIGHT)
         Else
-            Call WriteConsoleMsg(UserIndex, "No has logrado desequipar ningún item a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "No has logrado desequipar ningÃºn item a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
         End If
     
     End With
@@ -2178,7 +2178,7 @@ Public Sub DoHurtar(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 'Author: Pablo (ToxicWaste)
 'Last Modif: 03/03/2010
 'Implements the pick pocket skill of the Bandit :)
-'03/03/2010 - Pato: Sólo se puede hurtar si no está en trigger 6 :)
+'03/03/2010 - Pato: SÃ³lo se puede hurtar si no estÃ¡ en trigger 6 :)
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -2187,7 +2187,7 @@ Dim OtroUserIndex As Integer
 If TriggerZonaPelea(UserIndex, VictimaIndex) <> TRIGGER6_AUSENTE Then Exit Sub
 
 If UserList(UserIndex).clase <> eClass.Bandit Then Exit Sub
-'Esto es precario y feo, pero por ahora no se me ocurrió nada mejor.
+'Esto es precario y feo, pero por ahora no se me ocurriÃ³ nada mejor.
 'Uso el slot de los anillos para "equipar" los guantes.
 'Y los reconozco porque les puse DefensaMagicaMin y Max = 0
 If UserList(UserIndex).Invent.AnilloEqpObjIndex <> ConstantesItems.GuanteHurto Then Exit Sub
@@ -2201,15 +2201,15 @@ If (res < 20) Then
             OtroUserIndex = getTradingUser(VictimaIndex)
                 
             If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
-                Call WriteConsoleMsg(VictimaIndex, "¡¡Comercio cancelado, te están robando!!", FontTypeNames.FONTTYPE_TALK)
-                Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(VictimaIndex, "Â¡Â¡Comercio cancelado, te estÃ¡n robando!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(OtroUserIndex, "Â¡Â¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(VictimaIndex)
             End If
         End If
                 
         Call RobarObjeto(UserIndex, VictimaIndex)
-        Call WriteConsoleMsg(VictimaIndex, "¡" & UserList(UserIndex).Name & " es un Bandido!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(VictimaIndex, "Â¡" & UserList(UserIndex).Name & " es un Bandido!", FontTypeNames.FONTTYPE_INFO)
     Else
         Call WriteConsoleMsg(UserIndex, UserList(VictimaIndex).Name & " no tiene objetos.", FontTypeNames.FONTTYPE_INFO)
     End If
@@ -2252,8 +2252,8 @@ On Error GoTo ErrHandler
         UserList(VictimaIndex).flags.ParalizedBy = UserList(UserIndex).Name
         
         Call WriteParalizeOK(VictimaIndex)
-        Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmóvil a tu oponente", FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(VictimaIndex, "¡El golpe te ha dejado inmóvil!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmÃ³vil a tu oponente", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(VictimaIndex, "Â¡El golpe te ha dejado inmÃ³vil!", FontTypeNames.FONTTYPE_INFO)
     End If
 
   
@@ -2287,7 +2287,7 @@ On Error GoTo ErrHandler
             .flags.Paralizado = 0
             .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
             
-            Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmóvil a la criatura", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmÃ³vil a la criatura", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
   
@@ -2323,9 +2323,9 @@ On Error GoTo ErrHandler
         
         If Resultado <= Probabilidad Then
             Call Desequipar(VictimIndex, UserList(VictimIndex).Invent.WeaponEqpSlot, True)
-            Call WriteConsoleMsg(UserIndex, "¡Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "Â¡Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
             If UserList(VictimIndex).Stats.ELV < 20 Then
-                Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(VictimIndex, "Â¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
             End If
         End If
     End With
@@ -2479,9 +2479,9 @@ On Error GoTo ErrHandler
                     'If the passiveskill is not assigned, do nothing
                     If .flags.TargetObj = ConstantesItems.RamitaElfica And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
                              If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
-                                Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                                Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauraciÃ³n vital.", FontTypeNames.FONTTYPE_INFO)
                             Else
-                                Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
+                                Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas Ã©lficas", FontTypeNames.FONTTYPE_INFO)
                             End If
                         Exit Sub
                     End If
@@ -2513,12 +2513,12 @@ On Error GoTo ErrHandler
         End If
     
         If Abs(UserList(UserIndex).Pos.X - .Pos.X) + Abs(UserList(UserIndex).Pos.Y - .Pos.Y) > 2 Then
-            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "EstÃ¡s demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
         If LenB(.flags.AttackedBy) <> 0 Then
-            Call WriteConsoleMsg(UserIndex, "No puedes domar una criatura que está luchando con un jugador.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes domar una criatura que estÃ¡ luchando con un jugador.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
     End With
@@ -2552,12 +2552,12 @@ On Error GoTo ErrHandler
         ObjIndex = .flags.TargetObj
     
         If ObjIndex = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "AhÃ­ no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
         If ObjData(ObjIndex).OBJType <> eOBJType.otFragua Then
-            Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "AhÃ­ no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
             
@@ -2581,7 +2581,7 @@ On Error GoTo ErrHandler
             If (ObjData(ObjSlotIndex).OBJType = eOBJType.otMinerales) Then
                 If .Invent.Object(TargetObjInvSlot).ObjIndex <> .flags.TargetObjInvIndex Then
                     If .Invent.Object(TargetObjInvSlot).ObjIndex = 0 Or .Invent.Object(TargetObjInvSlot).Amount = 0 Then
-                        Call WriteConsoleMsg(UserIndex, "No tienes más minerales.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "No tienes mÃ¡s minerales.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                     End If
                     
@@ -2591,7 +2591,7 @@ On Error GoTo ErrHandler
                     Exit Function
                 End If
             Else
-                Call WriteConsoleMsg(UserIndex, "Debes seleccionar algún mineral para hacer lingotes.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Debes seleccionar algÃºn mineral para hacer lingotes.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
         End If
@@ -2624,12 +2624,12 @@ On Error GoTo ErrHandler
         If Slot < 1 Or Slot > .CurrentInventorySlots Then Exit Function
     
         If .flags.TargetObj = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "AhÃ­ no hay ningÃºn yunque.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
         If ObjData(.flags.TargetObj).OBJType <> eOBJType.otYunque Then
-            Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "AhÃ­ no hay ningÃºn yunque.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
@@ -2641,7 +2641,7 @@ On Error GoTo ErrHandler
         
         ' Equiped?
         If (.Invent.Object(Slot).Equipped = 0) Then
-            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberÃ­as equipartela.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
 
@@ -2661,7 +2661,7 @@ Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Intege
 'Author: ZaMa
 'Last Modification: 06/04/2017
 'Checks if user can make FireWood.
-'06/04/2017 - G Toyz - Los chequeos para la leña élfica los hago acá.
+'06/04/2017 - G Toyz - Los chequeos para la leÃ±a Ã©lfica los hago acÃ¡.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -2673,14 +2673,14 @@ On Error GoTo ErrHandler
         End If
 
         ' Target is wood?
-        If (.flags.TargetObj <> ConstantesItems.Leña And .flags.TargetObj <> ConstantesItems.LeñaElfica) Then
+        If (.flags.TargetObj <> ConstantesItems.LeÃ±a And .flags.TargetObj <> ConstantesItems.LeÃ±aElfica) Then
             Call WriteConsoleMsg(UserIndex, "Debes clickear sobre los troncos.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
         ' Using dagger?
         If (.Invent.Object(Slot).ObjIndex <> ConstantesItems.Daga) Then
-            Call WriteConsoleMsg(UserIndex, "Debes seleccionar una daga común no newbie para hacer ramitas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Debes seleccionar una daga comÃºn no newbie para hacer ramitas.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
@@ -2691,16 +2691,16 @@ On Error GoTo ErrHandler
         
         ' Equiped?
         If (.Invent.Object(Slot).Equipped = 0) Then
-            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberÃ­as equipartela.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
-        If .flags.TargetObj = ConstantesItems.LeñaElfica Then
+        If .flags.TargetObj = ConstantesItems.LeÃ±aElfica Then
             If Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
                 If (.clase = eClass.Thief Or .clase = eClass.Worker Or .clase = eClass.Warrior) Then
-                    Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauración vital.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Debes tener la habilidad pasiva restauraciÃ³n vital.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas élficas", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Tu clase no te permite realizar fogatas Ã©lficas", FontTypeNames.FONTTYPE_INFO)
                 End If
                 Exit Function
             End If

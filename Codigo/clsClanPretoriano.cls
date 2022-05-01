@@ -723,9 +723,9 @@ On Error GoTo ErrHandler
                         Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.BlindAttack), True, True)
                         
                         ' King Message
-                        Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto estúpido.", FontTypeNames.FONTTYPE_FIGHT)
+                        Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto estÃºpido.", FontTypeNames.FONTTYPE_FIGHT)
                         Call WriteConsoleMsg(BestTarget, "El rey pretoriano te ha vuelto ciego ", FontTypeNames.FONTTYPE_FIGHT)
-                        Call WriteConsoleMsg(BestTarget, "A la distancia escuchas las siguientes palabras: ¡Cobarde, no eres digno de luchar conmigo si escapas! ", FontTypeNames.FONTTYPE_VENENO)
+                        Call WriteConsoleMsg(BestTarget, "A la distancia escuchas las siguientes palabras: Â¡Cobarde, no eres digno de luchar conmigo si escapas! ", FontTypeNames.FONTTYPE_VENENO)
                     End If
                 End If
                 
@@ -1341,16 +1341,16 @@ On Error GoTo ErrHandler
                 Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead("Rahma", .Char.CharIndex, vbGreen))
                 Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(SONIDO_DRAGON_VIVO, .Pos.X, .Pos.Y, .Char.CharIndex))
             Case 4
-                Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead("vôrtax", .Char.CharIndex, vbGreen))
+                Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead("vÃ´rtax", .Char.CharIndex, vbGreen))
                 Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(SONIDO_DRAGON_VIVO, .Pos.X, .Pos.Y, .Char.CharIndex))
             Case 3
                 Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead("Zill", .Char.CharIndex, vbGreen))
                 Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(SONIDO_DRAGON_VIVO, .Pos.X, .Pos.Y, .Char.CharIndex))
             Case 2
-                Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead("yäkà E'nta", .Char.CharIndex, vbGreen))
+                Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead("yÃ¤kÃ  E'nta", .Char.CharIndex, vbGreen))
                 Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(SONIDO_DRAGON_VIVO, .Pos.X, .Pos.Y, .Char.CharIndex))
             Case 1
-                Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead("¡¡Koràtá!!", .Char.CharIndex, vbGreen))
+                Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead("Â¡Â¡KorÃ tÃ¡!!", .Char.CharIndex, vbGreen))
                 Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(SONIDO_DRAGON_VIVO, .Pos.X, .Pos.Y, .Char.CharIndex))
             Case 0
                 Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageChatOverHead(vbNullString, .Char.CharIndex, vbGreen))
@@ -1825,7 +1825,7 @@ Private Sub ShooterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integer)
 'Author: ZaMa
 'Last Modification: 24/06/2010
 'Vamos a setear el hold on del cazador en el medio entre el rey
-'y el atacante. De esta manera se lo podra atacar aun asi está lejos
+'y el atacante. De esta manera se lo podra atacar aun asi estÃ¡ lejos
 'pero sin alejarse del rango de los an hoax vorps de los
 'clerigos o rey. A menos q este paralizado, claro
 '***************************************************
@@ -2053,7 +2053,7 @@ On Error GoTo ErrHandler
                         ' Can paralize
                         If RandomNumber(1, 100) < 10 Then
                             Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eThiefSpells.Paralisis), False, True)
-                            Call WriteConsoleMsg(BestTarget, "¡¡" & .Name & " te ha paralizado con su golpe!!", FontTypeNames.FONTTYPE_VENENO)
+                            Call WriteConsoleMsg(BestTarget, "Â¡Â¡" & .Name & " te ha paralizado con su golpe!!", FontTypeNames.FONTTYPE_VENENO)
                         
                         ' Can unequip weapon
                         ElseIf RandomNumber(1, 100) < 22 Then
@@ -2073,7 +2073,7 @@ On Error GoTo ErrHandler
                             If WeaponEqpSlot <> 0 Then
                                 
                                 If SnatchItem(BestTarget, WeaponEqpSlot) Then
-                                    Call WriteConsoleMsg(BestTarget, "¡¡" & .Name & " te ha arrebatado tu arma!!", FontTypeNames.FONTTYPE_VENENO)
+                                    Call WriteConsoleMsg(BestTarget, "Â¡Â¡" & .Name & " te ha arrebatado tu arma!!", FontTypeNames.FONTTYPE_VENENO)
                                 End If
                                 
                             Else
@@ -2081,7 +2081,7 @@ On Error GoTo ErrHandler
                                 If MunicionEqpSlot <> 0 Then
                                 
                                     If SnatchItem(BestTarget, MunicionEqpSlot) Then
-                                        Call WriteConsoleMsg(BestTarget, "¡¡" & .Name & " te ha arrebatado tus municiones!!", FontTypeNames.FONTTYPE_VENENO)
+                                        Call WriteConsoleMsg(BestTarget, "Â¡Â¡" & .Name & " te ha arrebatado tus municiones!!", FontTypeNames.FONTTYPE_VENENO)
                                     End If
                                     
                                 End If
@@ -2094,7 +2094,7 @@ On Error GoTo ErrHandler
                             Slot = RandomNumber(1, UserList(BestTarget).CurrentInventorySlots)
                             
                             If ThiefStealITem(NpcIndex, BestTarget, Slot) Then
-                                Call WriteConsoleMsg(BestTarget, "¡¡" & .Name & " te está robando!!", FontTypeNames.FONTTYPE_VENENO)
+                                Call WriteConsoleMsg(BestTarget, "Â¡Â¡" & .Name & " te estÃ¡ robando!!", FontTypeNames.FONTTYPE_VENENO)
                             End If
                             
                         End If
@@ -2358,12 +2358,12 @@ Private Sub GreedyWalkTo(ByVal NpcIndex As Integer, ByVal TargetMap As Integer, 
 '***************************************************
 'Author: Unknown
 '  Este procedimiento es llamado cada vez que un NPC deba ir
-'  a otro lugar en el mismo TargetMap. Utiliza una técnica
-'  de programación greedy no determinística.
+'  a otro lugar en el mismo TargetMap. Utiliza una tÃ©cnica
+'  de programaciÃ³n greedy no determinÃ­stica.
 '  Cada paso azaroso que me acerque al destino, es un buen paso.
-'  Si no hay mejor paso válido, entonces hay que volver atrás y reintentar.
+'  Si no hay mejor paso vÃ¡lido, entonces hay que volver atrÃ¡s y reintentar.
 '  Si no puedo moverme, me considero piketeado
-'  La funcion es larga, pero es O(1) - orden algorítmico temporal constante
+'  La funcion es larga, pero es O(1) - orden algorÃ­tmico temporal constante
 'Last Modification: 26/09/2010
 'Rapsodius - Changed Mod by And for speed
 '26/09/2010: ZaMa - Now make movements as normal npcs, which allows to kick caspers and invisible admins.
@@ -2594,7 +2594,7 @@ On Error GoTo ErrHandler
     With Npclist(NpcIndex)
         If (RandomNumber(1, 100) > 95) Then
             Call SendData(SendTarget.ToNPCArea, NpcIndex, _
-                PrepareMessageChatOverHead("Maldito bastardo, ¡Ven aquí!", .Char.CharIndex, vbYellow))
+                PrepareMessageChatOverHead("Maldito bastardo, Â¡Ven aquÃ­!", .Char.CharIndex, vbYellow))
         End If
     End With
 

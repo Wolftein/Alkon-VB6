@@ -79,7 +79,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadCraftingRecipes del MÛdulo modCrafting")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadCraftingRecipes del M√≥dulo modCrafting")
 End Sub
 
 Public Sub LoadCraftingStations()
@@ -99,7 +99,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadCraftingStations del MÛdulo modCrafting")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadCraftingStations del M√≥dulo modCrafting")
 End Sub
 
 Public Sub LoadArmasHerrero()
@@ -130,7 +130,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadArmasHerrero del MÛdulo modCrafting")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadArmasHerrero del M√≥dulo modCrafting")
 End Sub
 
 Public Sub LoadArmadurasHerrero()
@@ -161,7 +161,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadArmadurasHerrero del MÛdulo modCrafting")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadArmadurasHerrero del M√≥dulo modCrafting")
 End Sub
 
 Public Sub LoadUpgradeHerrero()
@@ -192,7 +192,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadUpgradeHerrero del MÛdulo modCrafting")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadUpgradeHerrero del M√≥dulo modCrafting")
 End Sub
 
 Public Sub LoadObjCarpintero()
@@ -223,7 +223,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadObjCarpintero del MÛdulo modCrafting")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadObjCarpintero del M√≥dulo modCrafting")
 End Sub
 
 Public Sub LoadUpgradeCarpintero()
@@ -254,7 +254,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadUpgradeCarpintero del MÛdulo modCrafting")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadUpgradeCarpintero del M√≥dulo modCrafting")
 End Sub
 
 Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal Station As Byte, ByVal StationRecipeIndex As Integer) As Boolean
@@ -285,11 +285,11 @@ On Error GoTo ErrHandler
                 Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                 If Not ArmasHerrero(StationRecipeIndex).CarpenterSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                        Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en carpinterÌa!.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en carpinter√≠a!.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                 End If
             Else
-                Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en herrerÌa!.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en herrer√≠a!.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
         
@@ -309,11 +309,11 @@ On Error GoTo ErrHandler
                 Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                 If Not ArmadurasHerrero(StationRecipeIndex).CarpenterSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                        Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en carpinterÌa!.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en carpinter√≠a!.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                 End If
             Else
-                Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en herrerÌa!.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en herrer√≠a!.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
             
@@ -333,11 +333,11 @@ On Error GoTo ErrHandler
         '        Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
         '        If Not UpgradeHerrero(StationRecipeIndex).CarpenterSkillNeeded <= _
         '            Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-        '                Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en carpinterÌa!.", FontTypeNames.FONTTYPE_INFO)
+        '                Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en carpinter√≠a!.", FontTypeNames.FONTTYPE_INFO)
         '                Exit Function
         '        End If
         '    Else
-        '        Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en herrerÌa!.", FontTypeNames.FONTTYPE_INFO)
+        '        Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en herrer√≠a!.", FontTypeNames.FONTTYPE_INFO)
         '        Exit Function
         '    End If
         '
@@ -357,11 +357,11 @@ On Error GoTo ErrHandler
                 Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                 If Not ObjCarpintero(StationRecipeIndex).CarpenterSkillNeeded <= _
                     Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-                        Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en carpinterÌa!.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en carpinter√≠a!.", FontTypeNames.FONTTYPE_INFO)
                         Exit Function
                 End If
             Else
-                Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en herrerÌa!.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en herrer√≠a!.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
             
@@ -381,11 +381,11 @@ On Error GoTo ErrHandler
         '        Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
         '        If Not UpgradeCarpintero(StationRecipeIndex).CarpenterSkillNeeded <= _
         '            Round(GetSkills(UserIndex, eSkill.Carpinteria) / ModCarpinteria(UserList(UserIndex).clase), 0) Then
-        '                Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en carpinterÌa!.", FontTypeNames.FONTTYPE_INFO)
+        '                Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en carpinter√≠a!.", FontTypeNames.FONTTYPE_INFO)
         '                Exit Function
         '        End If
         '    Else
-        '        Call WriteConsoleMsg(UserIndex, "°No tienes skills suficientes en herrerÌa!.", FontTypeNames.FONTTYPE_INFO)
+        '        Call WriteConsoleMsg(UserIndex, "¬°No tienes skills suficientes en herrer√≠a!.", FontTypeNames.FONTTYPE_INFO)
         '        Exit Function
         '    End If
         '
@@ -414,8 +414,8 @@ On Error GoTo ErrHandler
             OtroUserIndex = getTradingUser(UserIndex)
                 
             If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
-                Call WriteConsoleMsg(UserIndex, "°°Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
-                Call WriteConsoleMsg(OtroUserIndex, "°°Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(UserIndex, "¬°¬°Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(OtroUserIndex, "¬°¬°Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
                 Call LimpiarComercioSeguro(UserIndex)
             End If
@@ -443,19 +443,19 @@ On Error GoTo ErrHandler
         Wend
         
         If CantidadItems = 0 Then
-            Call WriteConsoleMsg(UserIndex, "°No tienes suficientes materiales para construir este objeto!.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¬°No tienes suficientes materiales para construir este objeto!.", FontTypeNames.FONTTYPE_INFO)
             Call WriteStopWorking(UserIndex)
             Exit Function
         End If
         
-        'Sacamos energÌa
+        'Sacamos energ√≠a
         If .clase = eClass.Worker Then
             'Chequeamos que tenga los puntos antes de sacarselos
             If .Stats.MinSta >= ConstantesTrabajo.EsfuerzoExcavarMinero Then
                 .Stats.MinSta = .Stats.MinSta - ConstantesTrabajo.EsfuerzoExcavarMinero
                 Call WriteUpdateSta(UserIndex)
             Else
-                Call WriteConsoleMsg(UserIndex, "No tienes suficiente energÌa.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No tienes suficiente energ√≠a.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
         Else
@@ -464,7 +464,7 @@ On Error GoTo ErrHandler
                 .Stats.MinSta = .Stats.MinSta - ConstantesTrabajo.EsfuerzoExcavarGeneral
                 Call WriteUpdateSta(UserIndex)
             Else
-                Call WriteConsoleMsg(UserIndex, "No tienes suficiente energÌa.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No tienes suficiente energ√≠a.", FontTypeNames.FONTTYPE_INFO)
                 Exit Function
             End If
         End If
@@ -476,15 +476,15 @@ On Error GoTo ErrHandler
         Select Case ObjData(CraftingRecipes(RecipeIndex).ObjIndex).OBJType
         
             Case eOBJType.otWeapon
-                Call WriteConsoleMsg(UserIndex, "°Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+                Call WriteConsoleMsg(UserIndex, "¬°Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case eOBJType.otESCUDO
-                Call WriteConsoleMsg(UserIndex, "°Has construido " & IIf(CantidadItems > 1, CantidadItems & " escudos!", "el escudo!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+                Call WriteConsoleMsg(UserIndex, "¬°Has construido " & IIf(CantidadItems > 1, CantidadItems & " escudos!", "el escudo!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case Is = eOBJType.otCASCO
-                Call WriteConsoleMsg(UserIndex, "°Has construido " & IIf(CantidadItems > 1, CantidadItems & " cascos!", "el casco!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+                Call WriteConsoleMsg(UserIndex, "¬°Has construido " & IIf(CantidadItems > 1, CantidadItems & " cascos!", "el casco!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case eOBJType.otArmadura
-                Call WriteConsoleMsg(UserIndex, "°Has construido " & IIf(CantidadItems > 1, CantidadItems & " armaduras!", "la armadura!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+                Call WriteConsoleMsg(UserIndex, "¬°Has construido " & IIf(CantidadItems > 1, CantidadItems & " armaduras!", "la armadura!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case Else
-                Call WriteConsoleMsg(UserIndex, "°Has construido " & IIf(CantidadItems > 1, CantidadItems & " objetos!", "el objeto!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+                Call WriteConsoleMsg(UserIndex, "¬°Has construido " & IIf(CantidadItems > 1, CantidadItems & " objetos!", "el objeto!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         End Select
         
         Dim MiObj As Obj
@@ -495,9 +495,9 @@ On Error GoTo ErrHandler
             Call TirarItemAlPiso(.Pos, MiObj)
         End If
         
-        'Log de construcciÛn de Items. Pablo (ToxicWaste) 10/09/07
+        'Log de construcci√≥n de Items. Pablo (ToxicWaste) 10/09/07
         If ObjData(MiObj.ObjIndex).Log = 1 Then
-            Call LogDesarrollo(.Name & " ha construÌdo " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name)
+            Call LogDesarrollo(.Name & " ha constru√≠do " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name)
         End If
         
         If .Invent.WeaponEqpObjIndex = ConstantesItems.MartilloHerrero Or .Invent.WeaponEqpObjIndex = ConstantesItems.MartilloHerreroNW Then
@@ -640,10 +640,10 @@ On Error GoTo ErrHandler:
     With UserList(UserIndex)
         Erase .CraftingStore.Items
         
-        Call WriteConsoleMsg(UserIndex, "Cerraste tu tienda de construcciÛn.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Cerraste tu tienda de construcci√≥n.", FontTypeNames.FONTTYPE_INFO)
         
         If .CraftingStore.CraftedObjectsQty > 0 Then
-            Call WriteConsoleMsg(UserIndex, "Mientras estuvo abierta, construÌste " & .CraftingStore.CraftedObjectsQty & " objetos y ganaste " & .CraftingStore.MoneyEarned & " monedas de oro.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Mientras estuvo abierta, constru√≠ste " & .CraftingStore.CraftedObjectsQty & " objetos y ganaste " & .CraftingStore.MoneyEarned & " monedas de oro.", FontTypeNames.FONTTYPE_INFO)
         End If
         
         .CraftingStore.ItemsQty = 0
@@ -696,7 +696,7 @@ On Error GoTo ErrHandler:
     With UserList(UserIndex)
         
         If .clase <> eClass.Worker Then
-            Call WriteConsoleMsg(UserIndex, "Solo los trabajadores pueden abrir tiendas de construcciÛn.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Solo los trabajadores pueden abrir tiendas de construcci√≥n.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -717,17 +717,17 @@ On Error GoTo ErrHandler:
             Recipe = CraftingList(I).Recipe
             
             If Recipe > UBound(CraftingRecipes) Or Recipe < 1 Then
-                ValidationErrorMessage = "Recipe inv·lido."
+                ValidationErrorMessage = "Recipe inv√°lido."
                 Exit For
             End If
                        
             If CraftingRecipes(Recipe).BlacksmithSkillNeeded > GetSkills(UserIndex, eSkill.Herreria) Then
-                ValidationErrorMessage = "No tienes los suficientes puntos de herrerÌa."
+                ValidationErrorMessage = "No tienes los suficientes puntos de herrer√≠a."
                 Exit For
             End If
             
             If CraftingRecipes(Recipe).CarpenterSkillNeeded > GetSkills(UserIndex, eSkill.Carpinteria) Then
-                ValidationErrorMessage = "No tienes los suficientes puntos de carpinterÌa."
+                ValidationErrorMessage = "No tienes los suficientes puntos de carpinter√≠a."
                 Exit For
             End If
             
@@ -750,7 +750,7 @@ On Error GoTo ErrHandler:
         .CraftingStore.CraftedObjectsQty = 0
         .CraftingStore.MoneyEarned = 0
     
-        Call WriteConsoleMsg(UserIndex, "Tu tienda de construcciÛn se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Tu tienda de construcci√≥n se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
         
         ' Write things related to the character icon
         .OverheadIcon = Constantes.CraftingStoreOverheadIcon
@@ -806,7 +806,7 @@ On Error GoTo ErrHandler:
         End If
         
         If StoreRecipeIndex < 1 Or StoreRecipeIndex > .CraftingStore.ItemsQty Then
-            Call WriteConsoleMsg(UserIndex, "El objeto seleccionado para construir es inv·lido.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El objeto seleccionado para construir es inv√°lido.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -832,7 +832,7 @@ On Error GoTo ErrHandler:
         
         ' Validate if the user has the required gold
         If UserList(UserIndex).Stats.GLD < FullConstructionPrice Then
-            Call WriteConsoleMsg(UserIndex, "No tienes oro suficiente para pagar la contrucciÛn de este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No tienes oro suficiente para pagar la contrucci√≥n de este objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
@@ -845,7 +845,7 @@ On Error GoTo ErrHandler:
             CraftObj = CraftingRecipes(CraftingStoreItem.Recipe).CraftItem(I)
             
             If Not TieneObjetos(CraftObj.ObjIndex, CraftObj.Amount, UserIndexMaterials) Then
-                Call WriteConsoleMsg(UserIndex, "No hay materiales suficientes para la construcciÛn de este objeto.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No hay materiales suficientes para la construcci√≥n de este objeto.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         Next I
@@ -876,7 +876,7 @@ On Error GoTo ErrHandler:
         
         Call MeterItemEnInventario(UserIndex, CraftedObj)
         
-        Call WriteErrorMsg(UserIndex, "Compraste un/a " & ObjData(CraftedObj.ObjIndex).Name & " en la tienda de construcciÛn de " & UserList(WorkerIndex).Name)
+        Call WriteErrorMsg(UserIndex, "Compraste un/a " & ObjData(CraftedObj.ObjIndex).Name & " en la tienda de construcci√≥n de " & UserList(WorkerIndex).Name)
 
         Call WriteWorkerStore_ItemCraftedNotification(WorkerIndex, UserList(UserIndex).Name, CraftedObj.ObjIndex, CraftedObj.Amount, FullConstructionPrice)
     

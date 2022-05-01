@@ -105,7 +105,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         
-        Call WriteConsoleMsg(UserIndex, "Est·s siendo expulsado por una solicitud desde la web.", FontTypeNames.FONTTYPE_WARNING)
+        Call WriteConsoleMsg(UserIndex, "Est√°s siendo expulsado por una solicitud desde la web.", FontTypeNames.FONTTYPE_WARNING)
         
         If .flags.Paralizado <> 1 Then
             ' Do shit here.

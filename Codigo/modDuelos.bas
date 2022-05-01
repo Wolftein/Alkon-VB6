@@ -138,7 +138,7 @@ On Error GoTo ErrHandler
 ErrHandler:
     DuelData.On = False
     frmMain.TimerDuelos.Enabled = False
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadDuelData del MÛdulo modDuelos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadDuelData del M√≥dulo modDuelos")
 End Sub
 
 Public Sub CancelarEsperaDuelo(ByVal UserIndex As Integer)
@@ -165,8 +165,8 @@ On Error GoTo ErrHandler
     
     MySlot = GetNewDueloSlot(eDuelType.vs1)
     If Not MySlot > 0 Then
-        Call WriteConsoleMsg(PublicDuel(Duelo1), "Todas las Arenas para Duelos 1vs1 est·n ocupadas, por favor espera.", FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(PublicDuel(Duelo2), "Todas las Arenas para Duelos 1vs1 est·n ocupadas, por favor espera.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(PublicDuel(Duelo1), "Todas las Arenas para Duelos 1vs1 est√°n ocupadas, por favor espera.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(PublicDuel(Duelo2), "Todas las Arenas para Duelos 1vs1 est√°n ocupadas, por favor espera.", FontTypeNames.FONTTYPE_INFO)
         UserList(PublicDuel(Duelo1)).flags.DueloPublico = 1
         UserList(PublicDuel(Duelo2)).flags.DueloPublico = 1
         Exit Sub
@@ -288,7 +288,7 @@ On Error GoTo ErrHandler
     End If
     If UserList(Retador).flags.Muerto = 1 Then
         PuedeDuelo = False
-        Call WriteConsoleMsg(Retador, "°°Estas Muerto!!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retador, "¬°¬°Estas Muerto!!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If UserList(Retador).flags.invisible = 1 Then
@@ -308,12 +308,12 @@ On Error GoTo ErrHandler
     End If
     If UserList(Retador).flags.DueloIndex > 0 Then
         PuedeDuelo = False
-        Call WriteConsoleMsg(Retador, "°Ya est·s en un duelo!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retador, "¬°Ya est√°s en un duelo!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If UserList(Retador).flags.DueloPublico > 0 Then
         PuedeDuelo = False
-        Call WriteConsoleMsg(Retador, "°Ya est·s en la lista de espera!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retador, "¬°Ya est√°s en la lista de espera!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If Not UserList(Retador).Stats.ELV >= DuelData.MinLevel Then
@@ -340,7 +340,7 @@ On Error GoTo ErrHandler
     End If
     If UserList(Retado).flags.Muerto = 1 Then
         PuedeParticiparDuelo = False
-        Call WriteConsoleMsg(Retador, "°°Tu oponente esta muerto!!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retador, "¬°¬°Tu oponente esta muerto!!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If UserList(Retado).flags.invisible = 1 Then
@@ -360,12 +360,12 @@ On Error GoTo ErrHandler
     End If
     If UserList(Retado).flags.DueloIndex > 0 And Not UserList(Retado).flags.DueloIndex = UserList(Retador).flags.DueloIndex Then
         PuedeParticiparDuelo = False
-        Call WriteConsoleMsg(Retador, "°Tu oponente ya est· en un duelo!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retador, "¬°Tu oponente ya est√° en un duelo!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If UserList(Retado).flags.DueloPublico > 0 Then
         PuedeParticiparDuelo = False
-        Call WriteConsoleMsg(Retador, "°Tu oponente est· en la lista de espera!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retador, "¬°Tu oponente est√° en la lista de espera!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If Not UserList(Retado).Stats.ELV >= DuelData.MinLevel Then
@@ -391,7 +391,7 @@ On Error GoTo ErrHandler
     End If
     If UserList(Retado).flags.Muerto = 1 Then
         PuedeAceptarDuelo = False
-        Call WriteConsoleMsg(Retado, "°°Est·s Muerto!!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retado, "¬°¬°Est√°s Muerto!!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If UserList(Retado).flags.invisible = 1 Then
@@ -416,12 +416,12 @@ On Error GoTo ErrHandler
     End If
     If UserList(Retado).flags.DueloIndex > 0 And Not UserList(Retado).flags.DueloIndex = Slot Then
         PuedeAceptarDuelo = False
-        Call WriteConsoleMsg(Retado, "°Ya est·s en un duelo!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retado, "¬°Ya est√°s en un duelo!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If UserList(Retado).flags.DueloPublico > 0 Then
         PuedeAceptarDuelo = False
-        Call WriteConsoleMsg(Retado, "°Ya est·s en la lista de espera!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(Retado, "¬°Ya est√°s en la lista de espera!", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
     If Not UserList(Retado).Stats.ELV >= DuelData.MinLevel Then
@@ -548,7 +548,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetTipoDuelo del MÛdulo modDuelos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetTipoDuelo del M√≥dulo modDuelos")
 End Function
 
 Sub AssignTeamMember(ByVal Slot As Byte, ByVal Team As Byte, ByVal Player As Integer)
@@ -748,7 +748,7 @@ On Error GoTo ErrHandler
 
     Exit Function
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserTeam del MÛdulo modDuelos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetUserTeam del M√≥dulo modDuelos")
 End Function
 
 Sub TerminoDuelo(ByVal Slot As Byte, ByVal LoserTeam As Byte)
@@ -817,7 +817,7 @@ On Error GoTo ErrHandler
     DuelData.Duelo(Slot).estado = eDuelState.Esperando_Final
     DuelData.Duelo(Slot).Counter = 2
         
-    Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("Se ha acabado el tiempo m·ximo para completar el duelo.", FontTypeNames.FONTTYPE_TALK))
+    Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("Se ha acabado el tiempo m√°ximo para completar el duelo.", FontTypeNames.FONTTYPE_TALK))
     'Call TerminoDuelo(Slot, 0)
     
     Exit Sub
@@ -1037,7 +1037,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetTeamSlot del MÛdulo modDuelos. Slot de Duelo: " & Slot & " - Slot de Equipo: " & Team & " - Estado del Duelo: " & DuelData.Duelo(Slot).estado)
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function GetTeamSlot del M√≥dulo modDuelos. Slot de Duelo: " & Slot & " - Slot de Equipo: " & Team & " - Estado del Duelo: " & DuelData.Duelo(Slot).estado)
 End Function
 
 Sub PerdioDuelo(ByVal Slot As Byte, ByVal Team As Byte)
@@ -1220,7 +1220,7 @@ On Error GoTo ErrHandler
             If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(1))
         End If
-        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("°H·s ganado el duelo!. Prep·rate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_TALK))
+        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¬°H√°s ganado el duelo!. Prep√°rate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_TALK))
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs2 Then
         If DuelData.Duelo(Slot).Team(Team).Player(1) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD + DuelData.Duelo(Slot).Oro
@@ -1236,7 +1236,7 @@ On Error GoTo ErrHandler
             If UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(2))
         End If
-        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("°H·s ganado el duelo!. Prep·rate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_TALK))
+        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¬°H√°s ganado el duelo!. Prep√°rate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_TALK))
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs3 Then
         If DuelData.Duelo(Slot).Team(Team).Player(1) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD + DuelData.Duelo(Slot).Oro
@@ -1259,7 +1259,7 @@ On Error GoTo ErrHandler
             If UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(3))
         End If
-        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("°H·s ganado el duelo!. Prep·rate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_TALK))
+        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¬°H√°s ganado el duelo!. Prep√°rate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_TALK))
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
         If DuelData.Duelo(Slot).Team(Team).Player(1) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD + DuelData.Duelo(Slot).Oro
@@ -1289,7 +1289,7 @@ On Error GoTo ErrHandler
             If UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(4))
         End If
-        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("°H·s ganado el duelo!. Prep·rate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_TALK))
+        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¬°H√°s ganado el duelo!. Prep√°rate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_TALK))
     End If
     Exit Sub
 
@@ -1556,7 +1556,7 @@ Sub InvocarDueloPlayers(ByVal Slot As Byte)
 On Error GoTo ErrHandler
   
     If Not CondicionPlayerOK(Slot) Then
-        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("El duelo ha sido cancelado, pues no todos los jugadores cumplÌan los requisitos necesarios.", FontTypeNames.FONTTYPE_INFO))
+        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("El duelo ha sido cancelado, pues no todos los jugadores cumpl√≠an los requisitos necesarios.", FontTypeNames.FONTTYPE_INFO))
         Call ClearDueloSlot(Slot)
         Exit Sub
     End If
@@ -1579,7 +1579,7 @@ On Error GoTo ErrHandler
     DuelData.Duelo(Slot).Counter = DuelData.DuelDuration
     
     DuelData.Duelo(Slot).estado = eDuelState.Iniciado
-    Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("°El duelo ha iniciado!", FontTypeNames.FONTTYPE_TALK))
+    Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¬°El duelo ha iniciado!", FontTypeNames.FONTTYPE_TALK))
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
         If DuelData.Duelo(Slot).Team(1).Player(1) > 0 Then Call WriteParalizeOK(DuelData.Duelo(Slot).Team(1).Player(1), False)
         If DuelData.Duelo(Slot).Team(2).Player(1) > 0 Then Call WriteParalizeOK(DuelData.Duelo(Slot).Team(2).Player(1), False)
@@ -1890,13 +1890,13 @@ On Error GoTo ErrHandler
     
     If Not Drop Then
         If Not Oro >= DuelData.MinGold Then
-            Call WriteConsoleMsg(UserIndex, "La apuesta mÌnima para duelos sin drop es de " & DuelData.MinGold & " Monedas de Oro.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "La apuesta m√≠nima para duelos sin drop es de " & DuelData.MinGold & " Monedas de Oro.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
     
     If Not Oro >= 0 Then
-        Call WriteConsoleMsg(UserIndex, "°No puedes apostar cantidades negativas!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¬°No puedes apostar cantidades negativas!", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
@@ -2035,7 +2035,7 @@ On Error GoTo ErrHandler
     If vs = 1 Then
         MySlot = GetNewDueloSlot(eDuelType.vs1)
         If Not MySlot > 0 Then
-            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitaciÛn, todas las arenas para duelos 1vs1 est·n ocupadas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitaci√≥n, todas las arenas para duelos 1vs1 est√°n ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         Call GiveDueloSlot(eDuelType.vs1, MySlot, UserIndex)
@@ -2043,7 +2043,7 @@ On Error GoTo ErrHandler
     ElseIf vs = 2 Then
         MySlot = GetNewDueloSlot(eDuelType.vs2)
         If Not MySlot > 0 Then
-            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitaciÛn, todas las arenas para duelos 2vs2 est·n ocupadas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitaci√≥n, todas las arenas para duelos 2vs2 est√°n ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         Call GiveDueloSlot(eDuelType.vs2, MySlot, UserIndex)
@@ -2051,7 +2051,7 @@ On Error GoTo ErrHandler
     ElseIf vs = 3 Then
         MySlot = GetNewDueloSlot(eDuelType.vs3)
         If Not MySlot > 0 Then
-            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitaciÛn, todas las arenas para duelos 3vs3 est·n ocupadas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitaci√≥n, todas las arenas para duelos 3vs3 est√°n ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         Call GiveDueloSlot(eDuelType.vs3, MySlot, UserIndex)
@@ -2059,7 +2059,7 @@ On Error GoTo ErrHandler
     ElseIf vs = 4 Then
         MySlot = GetNewDueloSlot(eDuelType.vs4)
         If Not MySlot > 0 Then
-            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitaciÛn, todas las arenas para duelos 4vs4 est·n ocupadas.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitaci√≥n, todas las arenas para duelos 4vs4 est√°n ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         Call GiveDueloSlot(eDuelType.vs4, MySlot, UserIndex)
@@ -2072,7 +2072,7 @@ On Error GoTo ErrHandler
         
         UserList(n1).flags.DueloIndex = MySlot
         UserList(n1).flags.DueloTeam = 2
-        Call WriteConsoleMsg(UserIndex, "La invitaciÛn ha sido enviada.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La invitaci√≥n ha sido enviada.", FontTypeNames.FONTTYPE_INFO)
     ElseIf vs = 2 Then
         Call WriteMensajeDuelo(n1, MySlot, True, UserList(UserIndex).Name, UserList(n2).Name, UserList(n3).Name)
         Call WriteMensajeDuelo(n2, MySlot, False, UserList(n3).Name, UserList(UserIndex).Name, UserList(n1).Name)
@@ -2200,7 +2200,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CerrarTodosLosDuelos del MÛdulo modDuelos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub CerrarTodosLosDuelos del M√≥dulo modDuelos")
 End Sub
 
 Public Sub WarpReturnDuelo(ByVal UserIndex As Integer)
@@ -2255,6 +2255,6 @@ On Error GoTo ErrHandler
     
     Exit Function
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function NextOpenArena del MÛdulo modDuelos")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Function NextOpenArena del M√≥dulo modDuelos")
 
 End Function

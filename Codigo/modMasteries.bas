@@ -282,7 +282,7 @@ On Error GoTo ErrHandler:
     
     Call WriteUpdateUserStats(UserIndex)
     
-    Call WriteConsoleMsg(UserIndex, "Adquiriste la maestría " & Masteries(MasteryID).Name, FontTypeNames.FONTTYPE_TALK)
+    Call WriteConsoleMsg(UserIndex, "Adquiriste la maestrÃ­a " & Masteries(MasteryID).Name, FontTypeNames.FONTTYPE_TALK)
     
     Exit Sub
     

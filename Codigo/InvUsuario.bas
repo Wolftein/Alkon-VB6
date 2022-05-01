@@ -1,6 +1,6 @@
 Attribute VB_Name = "InvUsuario"
 'Argentum Online 0.12.2
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "InvUsuario"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -37,7 +37,7 @@ Public Function TieneObjetosRobables(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 
 '17/09/02
-'Agregue que la función se asegure que el objeto no es un barco
+'Agregue que la funciÃ³n se asegure que el objeto no es un barco
 
 On Error GoTo ErrHandler
 
@@ -123,7 +123,7 @@ With UserList(UserIndex)
         End If
     Next J
     
-    '[Barrin 17-12-03] Si el usuario dejó de ser Newbie, y estaba en el Newbie Dungeon
+    '[Barrin 17-12-03] Si el usuario dejÃ³ de ser Newbie, y estaba en el Newbie Dungeon
     'es transportado a su hogar de origen ;)
     If MapInfo(.Pos.Map).Restringir = eRestrict.restrict_newbie Then
         
@@ -227,7 +227,7 @@ With UserList(UserIndex)
             Dim Loops As Integer
             
             If .flags.DueloIndex > 0 Then
-                Call WriteConsoleMsg(UserIndex, "No puedes tirar oro mientras tienes una petición de duelo.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No puedes tirar oro mientras tienes una peticiÃ³n de duelo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
@@ -271,7 +271,7 @@ With UserList(UserIndex)
     
                 MiObj.ObjIndex = ConstantesItems.Oro
                 
-                If EsGm(UserIndex) Then Call LogGM(.Name, "Tiró cantidad:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
+                If EsGm(UserIndex) Then Call LogGM(.Name, "TirÃ³ cantidad:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
                 Dim AuxPos As WorldPos
                 
                 If .clase = eClass.Thief And .Invent.BarcoObjIndex = 476 Then
@@ -326,7 +326,7 @@ On Error GoTo ErrHandler
         
         'Quita un objeto
         .Amount = .Amount - Cantidad
-        '¿Quedan mas?
+        'Â¿Quedan mas?
         If .Amount <= 0 Then
             UserList(UserIndex).Invent.NroItems = UserList(UserIndex).Invent.NroItems - 1
             .ObjIndex = 0
@@ -466,7 +466,7 @@ On Error GoTo ErrHandler
 
             If UserList(UserIndex).flags.DueloIndex > 0 Then
                 If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop And (.Pos.Map = 1 Or .Pos.Map = 171) Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes tirar objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No puedes tirar objetos mientras tienes una peticiÃ³n de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
             End If
@@ -494,28 +494,28 @@ On Error GoTo ErrHandler
                         Exit Sub
                     End If
 
-                    Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN!! ¡ACABAS DE TIRAR TU BARCA!", FontTypeNames.FONTTYPE_TALK)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡ATENCIÃ“N!! Â¡ACABAS DE TIRAR TU BARCA!", FontTypeNames.FONTTYPE_TALK)
                 End If
 
                 Call MakeObj(DropObj, Map, X, Y)
                 Call QuitarUserInvItem(UserIndex, Slot, DropObj.Amount)
                 
-                If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "Tiró cantidad:" & DropObj.Amount & " Objeto:" & ObjData(DropObj.ObjIndex).Name)
+                If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "TirÃ³ cantidad:" & DropObj.Amount & " Objeto:" & ObjData(DropObj.ObjIndex).Name)
                 
                 'Log de Objetos que se tiran al piso. Pablo (ToxicWaste) 07/09/07
                 'Es un Objeto que tenemos que loguear?
                 If ObjData(DropObj.ObjIndex).Log = 1 Or (ObjData(DropObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
-                    Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
-                ElseIf DropObj.Amount > MIN_AMOUNT_LOG Then  'Es mucha cantidad? > Subí a 5000 el minimo porque si no se llenaba el log de cosas al pedo. (NicoNZ)
+                    Call LogDesarrollo(.Name & " tirÃ³ al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                ElseIf DropObj.Amount > MIN_AMOUNT_LOG Then  'Es mucha cantidad? > SubÃ­ a 5000 el minimo porque si no se llenaba el log de cosas al pedo. (NicoNZ)
                     'Si no es de los prohibidos de loguear, lo logueamos.
                     If ObjData(DropObj.ObjIndex).NoLog <> 1 Then
-                        Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                        Call LogDesarrollo(.Name & " tirÃ³ al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
                     End If
                     
                 ElseIf (DropObj.Amount * ObjData(DropObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
                     'Si no es de los prohibidos de loguear, lo logueamos.
                     If ObjData(DropObj.ObjIndex).NoLog <> 1 Then
-                        Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                        Call LogDesarrollo(.Name & " tirÃ³ al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
                     End If
                 End If
             Else
@@ -612,7 +612,7 @@ On Error GoTo ErrHandler
     Dim Slot As Byte
     
     With UserList(UserIndex)
-        '¿el user ya tiene un objeto del mismo tipo?
+        'Â¿el user ya tiene un objeto del mismo tipo?
         Slot = 1
         
         Do Until .Invent.Object(Slot).ObjIndex = MiObj.ObjIndex And _
@@ -629,7 +629,7 @@ On Error GoTo ErrHandler
            Do Until .Invent.Object(Slot).ObjIndex = 0
                Slot = Slot + 1
                If Slot > .CurrentInventorySlots Then
-                   Call WriteConsoleMsg(UserIndex, "No puedes cargar más objetos.", FontTypeNames.FONTTYPE_FIGHT)
+                   Call WriteConsoleMsg(UserIndex, "No puedes cargar mÃ¡s objetos.", FontTypeNames.FONTTYPE_FIGHT)
                    MeterItemEnInventario = False
                    Exit Function
                End If
@@ -702,9 +702,9 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .flags.Muerto = 1 Then Exit Sub
         
-        '¿Hay algun obj?
+        'Â¿Hay algun obj?
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex > 0 Then
-            '¿Esta permitido agarrar este obj?
+            'Â¿Esta permitido agarrar este obj?
             If ObjData(MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex).Agarrable <> 1 Then
                 Dim X As Integer
                 Dim Y As Integer
@@ -740,7 +740,7 @@ On Error GoTo ErrHandler
                     
                     If QtyLiftUp >= MIN_GOLD_AMOUNT_LOG Then
                         ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
-                        Call LogDesarrollo(.Name & " juntó del piso " & QtyLiftUp & " monedas de oro" & ObjData(MiObj.ObjIndex).Name & ObjPos)
+                        Call LogDesarrollo(.Name & " juntÃ³ del piso " & QtyLiftUp & " monedas de oro" & ObjData(MiObj.ObjIndex).Name & ObjPos)
                     End If
                 Else
                     If MeterItemEnInventario(UserIndex, MiObj) Then
@@ -757,25 +757,25 @@ On Error GoTo ErrHandler
                         'Es un Objeto que tenemos que loguear?
                         If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
                             ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
-                            Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
+                            Call LogDesarrollo(.Name & " juntÃ³ del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                         ElseIf MiObj.Amount > MIN_AMOUNT_LOG Then 'Es mucha cantidad?
                             'Si no es de los prohibidos de loguear, lo logueamos.
                             If ObjData(MiObj.ObjIndex).NoLog <> 1 Then
                                 ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
-                                Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
+                                Call LogDesarrollo(.Name & " juntÃ³ del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                             End If
                         ElseIf (MiObj.Amount * ObjData(MiObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
                             'Si no es de los prohibidos de loguear, lo logueamos.
                             If ObjData(MiObj.ObjIndex).NoLog <> 1 Then
                                 ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
-                                Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
+                                Call LogDesarrollo(.Name & " juntÃ³ del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                             End If
                         End If
                     End If
                 End If
             End If
         Else
-            Call WriteConsoleMsg(UserIndex, "No hay nada aquí.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No hay nada aquÃ­.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
 
@@ -790,7 +790,7 @@ Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Refr
 '***************************************************
 'Author: Unknown
 'Last Modification: 21/02/2014 (D'Artagnan)
-'26/05/2011: Amraphen - Agregadas armaduras faccionarias de segunda jerarquía.
+'26/05/2011: Amraphen - Agregadas armaduras faccionarias de segunda jerarquÃ­a.
 '21/02/2014: D'Artagnan - Bug fixes and code optimization.
 '***************************************************
 
@@ -843,7 +843,7 @@ On Error GoTo ErrHandler
                 End With
             
             Case eOBJType.otArmadura
-                'Nos fijamos si es armadura de segunda jerarquía
+                'Nos fijamos si es armadura de segunda jerarquÃ­a
                 If (Obj.Real = 2) Or (Obj.Caos = 2) Then
                     With .Invent
                         .Object(Slot).Equipped = 0
@@ -869,10 +869,10 @@ On Error GoTo ErrHandler
                         End If
                     End If
                     
-                    'TODO: Antes también actualizaba el slot de la armadura común, la verdad no sé por qué ya que no se modifica la cantidad ni si está equipada/desequipada..
+                    'TODO: Antes tambiÃ©n actualizaba el slot de la armadura comÃºn, la verdad no sÃ© por quÃ© ya que no se modifica la cantidad ni si estÃ¡ equipada/desequipada..
                 Else
                     With .Invent
-                        'Si tiene armadura faccionaria de segunda jerarquía equipada la sacamos:
+                        'Si tiene armadura faccionaria de segunda jerarquÃ­a equipada la sacamos:
                         If .FactionArmourEqpObjIndex > 0 Then
                             .Object(.FactionArmourEqpSlot).Equipped = 0
                             
@@ -977,7 +977,7 @@ On Error GoTo ErrHandler
         SexoPuedeUsarItem = True
     End If
     
-    If Not SexoPuedeUsarItem Then sMotivo = "Tu género no puede usar este objeto."
+    If Not SexoPuedeUsarItem Then sMotivo = "Tu gÃ©nero no puede usar este objeto."
     
     Exit Function
 ErrHandler:
@@ -990,7 +990,7 @@ Function FaccionPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Inte
 'Author: Unknown
 'Last Modification: 26/05/2011 (Amraphen)
 '14/01/2010: ZaMa - Agrego el motivo por el que no puede equipar/usar el item.
-'26/05/2011: Amraphen - Agrego validación para armaduras faccionarias de segunda jerarquía.
+'26/05/2011: Amraphen - Agrego validaciÃ³n para armaduras faccionarias de segunda jerarquÃ­a.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -1008,7 +1008,7 @@ Dim FaltaPrimeraJerarquia As Boolean
                     FaccionPuedeUsarItem = False
                     FaltaPrimeraJerarquia = True
                 End If
-            Else 'Es item faccionario común
+            Else 'Es item faccionario comÃºn
                 FaccionPuedeUsarItem = True
             End If
         Else
@@ -1025,7 +1025,7 @@ Dim FaltaPrimeraJerarquia As Boolean
                     FaccionPuedeUsarItem = False
                     FaltaPrimeraJerarquia = True
                 End If
-            Else 'Es item faccionario común
+            Else 'Es item faccionario comÃºn
                 FaccionPuedeUsarItem = True
             End If
         Else
@@ -1039,7 +1039,7 @@ Dim FaltaPrimeraJerarquia As Boolean
         If FaltaPrimeraJerarquia Then
             sMotivo = "Debes tener equipada una armadura faccionaria."
         Else
-            sMotivo = "Tu alineación no puede usar este objeto."
+            sMotivo = "Tu alineaciÃ³n no puede usar este objeto."
         End If
     End If
   
@@ -1055,7 +1055,7 @@ Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 'Last modified: 03/02/2015 (D'Artagnan)
 '01/08/2009: ZaMa - Now it's not sent any sound made by an invisible admin
 '14/01/2010: ZaMa - Agrego el motivo especifico por el que no puede equipar/usar el item.
-'26/05/2011: Amraphen - Agregadas armaduras faccionarias de segunda jerarquía.
+'26/05/2011: Amraphen - Agregadas armaduras faccionarias de segunda jerarquÃ­a.
 '10/04/2012: ZaMa - Evito actualizar el cliente si no equipo/desequipo nada.
 '21/02/2014: D'Artagnan - Bug fixes and code optimization.
 '03/02/2015: D'Artagnan - Changes in armors behavior.
@@ -1075,13 +1075,13 @@ On Error GoTo ErrHandler
         
         If Obj.Newbie = 1 Then
             If Not EsNewbie(UserIndex) Then
-                Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "SÃ³lo los newbies pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
         
         If Obj.ItemGM And Not EsGm(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "Sólo los Game Masters pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "SÃ³lo los Game Masters pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
                 
@@ -1241,7 +1241,7 @@ On Error GoTo ErrHandler
                         .Invent.FactionArmourEqpObjIndex = ObjIndex
                         .Invent.FactionArmourEqpSlot = Slot
                         
-                        'Si tiene la armadura necesaria para que se vea la segunda jerarquía la mostramos, sino no hacemos nada.
+                        'Si tiene la armadura necesaria para que se vea la segunda jerarquÃ­a la mostramos, sino no hacemos nada.
                         If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
                            .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieAlta) Or _
                            .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Or _
@@ -1383,7 +1383,7 @@ On Error GoTo ErrHandler
                  
             Case eOBJType.otMochilas
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estas muerto!! Solo podes usar items cuando estas vivo. ", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡Estas muerto!! Solo podes usar items cuando estas vivo. ", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 If .Invent.Object(Slot).Equipped Then
@@ -1490,8 +1490,8 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 'Author: Unknown
 'Last modified: 08/11/2015
 'Handels the usage of items from inventory box.
-'24/01/2007 Pablo (ToxicWaste) - Agrego el Cuerno de la Armada y la Legión.
-'24/01/2007 Pablo (ToxicWaste) - Utilización nueva de Barco en lvl 20 por clase Pirata y Pescador.
+'24/01/2007 Pablo (ToxicWaste) - Agrego el Cuerno de la Armada y la LegiÃ³n.
+'24/01/2007 Pablo (ToxicWaste) - UtilizaciÃ³n nueva de Barco en lvl 20 por clase Pirata y Pescador.
 '01/08/2009: ZaMa - Now it's not sent any sound made by an invisible admin, except to its own client
 '17/11/2009: ZaMa - Ahora se envia una orientacion de la posicion hacia donde esta el que uso el cuerno.
 '27/11/2009: Budi - Se envia indivualmente cuando se modifica a la Agilidad o la Fuerza del personaje.
@@ -1514,13 +1514,13 @@ On Error GoTo ErrHandler
         Obj = ObjData(.Invent.Object(Slot).ObjIndex)
         
         If .flags.Petrificado Then
-            Call WriteConsoleMsg(UserIndex, "¡Estás petrificado!.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Â¡EstÃ¡s petrificado!.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         If Obj.Newbie = 1 Then
             If Not EsNewbie(UserIndex) Then
-                Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar estos objetos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "SÃ³lo los newbies pueden usar estos objetos.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
@@ -1545,7 +1545,7 @@ On Error GoTo ErrHandler
         Select Case Obj.OBJType
             Case eOBJType.otUseOnce
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
         
@@ -1568,7 +1568,7 @@ On Error GoTo ErrHandler
         
             Case eOBJType.otGuita
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -1582,19 +1582,19 @@ On Error GoTo ErrHandler
                 
             Case eOBJType.otWeapon, eOBJType.otTool
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 If Not .Stats.MinSta > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Estás muy cansad" & _
+                    Call WriteConsoleMsg(UserIndex, "EstÃ¡s muy cansad" & _
                                 IIf(.Genero = eGenero.Hombre, "o", "a") & ".", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 If ObjData(ObjIndex).proyectil = 1 Then
                     If .Invent.Object(Slot).Equipped = 0 Then
-                        Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberÃ­as equipartela.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Proyectiles)  'Call WriteWorkRequestTarget(UserIndex, Proyectiles)
@@ -1610,7 +1610,7 @@ On Error GoTo ErrHandler
                     
                     Select Case ObjIndex
                     
-                        Case ConstantesItems.CañaPesca, ConstantesItems.RedPesca, ConstantesItems.CañaPescaNW
+                        Case ConstantesItems.CaÃ±aPesca, ConstantesItems.RedPesca, ConstantesItems.CaÃ±aPescaNW
                             
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1619,7 +1619,7 @@ On Error GoTo ErrHandler
                                  Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        'Case ConstantesItems.HachaLeñador, ConstantesItems.HachaLeñaElfica, ConstantesItems.HachaLeñadorNW
+                        'Case ConstantesItems.HachaLeÃ±ador, ConstantesItems.HachaLeÃ±aElfica, ConstantesItems.HachaLeÃ±adorNW
                             
                             ' Lo tiene equipado?
                         '    If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1668,12 +1668,12 @@ On Error GoTo ErrHandler
             
             Case eOBJType.otPociones
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo. ", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo. ", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 If Not IntervaloPermiteGolpeUsar(UserIndex, False) Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Debes esperar unos momentos para tomar otra poción!!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡Debes esperar unos momentos para tomar otra pociÃ³n!!", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -1815,7 +1815,7 @@ On Error GoTo ErrHandler
         
              Case eOBJType.otBebidas
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 .Stats.MinAGU = .Stats.MinAGU + Obj.MinSed
@@ -1836,17 +1836,17 @@ On Error GoTo ErrHandler
             
             Case eOBJType.otLlaves
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 If .flags.TargetObj = 0 Then Exit Sub
                 TargObj = ObjData(.flags.TargetObj)
-                '¿El objeto clickeado es una puerta?
+                'Â¿El objeto clickeado es una puerta?
                 If TargObj.OBJType = eOBJType.otPuertas Then
-                    '¿Esta cerrada?
+                    'Â¿Esta cerrada?
                     If TargObj.Cerrada = 1 Then
-                          '¿Cerrada con llave?
+                          'Â¿Cerrada con llave?
                           If TargObj.Llave > 0 Then
                              If TargObj.clave = Obj.clave Then
                  
@@ -1872,14 +1872,14 @@ On Error GoTo ErrHandler
                              End If
                           End If
                     Else
-                          Call WriteConsoleMsg(UserIndex, "No está cerrada.", FontTypeNames.FONTTYPE_INFO)
+                          Call WriteConsoleMsg(UserIndex, "No estÃ¡ cerrada.", FontTypeNames.FONTTYPE_INFO)
                           Exit Sub
                     End If
                 End If
             
             Case eOBJType.otBotellaVacia
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -1889,12 +1889,12 @@ On Error GoTo ErrHandler
                 clickPos.Y = .flags.TargetY
                 
                 If Not HayAgua(.Pos.Map, .flags.TargetX, .flags.TargetY) Then
-                    Call WriteConsoleMsg(UserIndex, "No hay agua allí.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No hay agua allÃ­.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 If Distancia(clickPos, .Pos) > 2 Then
-                    Call WriteConsoleMsg(UserIndex, "Estás muy lejos para realizar esta acción.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "EstÃ¡s muy lejos para realizar esta acciÃ³n.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -1909,7 +1909,7 @@ On Error GoTo ErrHandler
             
             Case eOBJType.otBotellaLlena
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -1932,7 +1932,7 @@ On Error GoTo ErrHandler
             
             Case eOBJType.otPergaminos
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
@@ -1941,7 +1941,7 @@ On Error GoTo ErrHandler
                         .flags.Sed = 0 Then
                         Call AgregarHechizo(UserIndex, Slot)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado hambriento y sediento.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "EstÃ¡s demasiado hambriento y sediento.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "No tienes conocimientos de las Artes Arcanas.", FontTypeNames.FONTTYPE_INFO)
@@ -1949,21 +1949,21 @@ On Error GoTo ErrHandler
                 
             Case eOBJType.otMinerales
                 If .flags.Muerto = 1 Then
-                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                     Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                      Exit Sub
                 End If
                 Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, FundirMetal) 'Call WriteWorkRequestTarget(UserIndex, FundirMetal)
                
             Case eOBJType.otInstrumentos
                 If .flags.Muerto = 1 Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                If Obj.Real Then '¿Es el Cuerno Real?
+                If Obj.Real Then 'Â¿Es el Cuerno Real?
                     If FaccionPuedeUsarItem(UserIndex, ObjIndex) Then
                         If MapInfo(.Pos.Map).Pk = False Then
-                            Call WriteConsoleMsg(UserIndex, "No hay peligro aquí. Es zona segura.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No hay peligro aquÃ­. Es zona segura.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
@@ -1977,13 +1977,13 @@ On Error GoTo ErrHandler
                         
                         Exit Sub
                     Else
-                        Call WriteConsoleMsg(UserIndex, "Sólo miembros del ejército real pueden usar este cuerno.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "SÃ³lo miembros del ejÃ©rcito real pueden usar este cuerno.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
-                ElseIf Obj.Caos Then '¿Es el Cuerno Legión?
+                ElseIf Obj.Caos Then 'Â¿Es el Cuerno LegiÃ³n?
                     If FaccionPuedeUsarItem(UserIndex, ObjIndex) Then
                         If MapInfo(.Pos.Map).Pk = False Then
-                            Call WriteConsoleMsg(UserIndex, "No hay peligro aquí. Es zona segura.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, "No hay peligro aquÃ­. Es zona segura.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
@@ -1997,7 +1997,7 @@ On Error GoTo ErrHandler
                         
                         Exit Sub
                     Else
-                        Call WriteConsoleMsg(UserIndex, "Sólo miembros de la legión oscura pueden usar este cuerno.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "SÃ³lo miembros de la legiÃ³n oscura pueden usar este cuerno.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                 End If
@@ -2019,7 +2019,7 @@ On Error GoTo ErrHandler
                         (UserAreaHasLand(UserIndex) And .flags.Navegando = 1) Then
                         Call DoNavega(UserIndex, Slot)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte a la costa para usar el barco!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Â¡Debes aproximarte a la costa para usar el barco!", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, sMessage, FontTypeNames.FONTTYPE_INFO)
@@ -2028,7 +2028,7 @@ On Error GoTo ErrHandler
             Case eOBJType.otTrigger
                 ' Dead?
                 If .flags.Muerto = 1 Then
-                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                     Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                      Exit Sub
                 End If
                 
@@ -2045,20 +2045,20 @@ On Error GoTo ErrHandler
             Case eOBJType.otSurpriseBox
                 ' Dead?
                 If .flags.Muerto = 1 Then
-                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                     Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                      Exit Sub
                 End If
                 
                 MiObj = SurpriseObj(ObjIndex)
                 
                 If MiObj.ObjIndex <> 0 Then
-                    Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & ObjData(MiObj.ObjIndex).Name & "(" & MiObj.Amount & ") de la caja sorpresa!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Â¡Has obtenido " & ObjData(MiObj.ObjIndex).Name & "(" & MiObj.Amount & ") de la caja sorpresa!", FontTypeNames.FONTTYPE_INFO)
                     
                     If Not MeterItemEnInventario(UserIndex, MiObj) Then
                         Call TirarItemAlPiso(.Pos, MiObj)
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "Parece que la caja sorpresa no ha arrojado ningún objeto.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Parece que la caja sorpresa no ha arrojado ningÃºn objeto.", FontTypeNames.FONTTYPE_INFO)
                 End If
                 
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
@@ -2066,16 +2066,16 @@ On Error GoTo ErrHandler
             Case eOBJType.otGuildBook
                 ' Dead?
                 If .flags.Muerto = 1 Then
-                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                     Call WriteConsoleMsg(UserIndex, "Â¡Â¡EstÃ¡s muerto!! SÃ³lo puedes usar Ã­tems cuando estÃ¡s vivo.", FontTypeNames.FONTTYPE_INFO)
                      Exit Sub
                 End If
                 
                 If .Guild.IdGuild = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "No perteneces a ningún clan.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No perteneces a ningÃºn clan.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, "¡Hás aumentado el cupo máximo de miembros de tu clan en " & ObjData(ObjIndex).Cupos & "!.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡HÃ¡s aumentado el cupo mÃ¡ximo de miembros de tu clan en " & ObjData(ObjIndex).Cupos & "!.", FontTypeNames.FONTTYPE_INFO)
                 
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
         End Select
@@ -2218,7 +2218,7 @@ On Error GoTo ErrHandler
                         Case eClass.Thief
                             ' Si tiene galeon equipado
                             If .Invent.BarcoObjIndex = 476 Then
-                                ' Limitación por nivel, después dropea normalmente
+                                ' LimitaciÃ³n por nivel, despuÃ©s dropea normalmente
                                 If .Stats.ELV = 28 Then
                                     ' No dropea en agua
                                     DropAgua = False
@@ -2365,9 +2365,9 @@ Public Sub moveItem(ByVal UserIndex As Integer, ByVal originalSlot As Integer, B
 'Autor: -
 'Last Modification: 04/04/2017
 '30/03/2017: G Toyz - Retabulado, ahora los objetos se unen en caso de ser el mismo y tener una cantidad menor a 10.000.
-'04/04/2017: G Toyz - Ahora sólo se switchean los objetos que no son del mismo tipo. Los demás se tratan de unir y en caso _
+'04/04/2017: G Toyz - Ahora sÃ³lo se switchean los objetos que no son del mismo tipo. Los demÃ¡s se tratan de unir y en caso _
                                       de superar la cantidad 10.000 en objetos entre ambos lo que hace es dejar en 10000 al lugar en donde _
-                                      draggeaste y la posición original del objeto que quisiste mover queda el resto de 10000.
+                                      draggeaste y la posiciÃ³n original del objeto que quisiste mover queda el resto de 10000.
 '**************************************************************
 
 On Error GoTo ErrHandler

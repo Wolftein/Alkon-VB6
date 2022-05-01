@@ -1,7 +1,7 @@
 VERSION 5.00
 Begin VB.Form frmServidor 
    BackColor       =   &H00FFC0C0&
-   Caption         =   "Configuración del Servidor"
+   Caption         =   "ConfiguraciÃ³n del Servidor"
    ClientHeight    =   7350
    ClientLeft      =   60
    ClientTop       =   345
@@ -74,7 +74,7 @@ Begin VB.Form frmServidor
    End
    Begin VB.Frame Frame3 
       BackColor       =   &H00FFC0C0&
-      Caption         =   "Administración"
+      Caption         =   "AdministraciÃ³n"
       Height          =   2895
       Left            =   120
       TabIndex        =   16
@@ -142,7 +142,7 @@ Begin VB.Form frmServidor
       End
       Begin VB.CommandButton frmAdministracion 
          BackColor       =   &H00FFC0C0&
-         Caption         =   "Administración"
+         Caption         =   "AdministraciÃ³n"
          Height          =   375
          Left            =   2280
          Style           =   1  'Graphical
@@ -172,7 +172,7 @@ Begin VB.Form frmServidor
       End
       Begin VB.CommandButton cmdVerTrafico 
          BackColor       =   &H00FFC0C0&
-         Caption         =   "Tráfico"
+         Caption         =   "TrÃ¡fico"
          Height          =   375
          Left            =   2280
          Style           =   1  'Graphical
@@ -377,7 +377,7 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -399,10 +399,10 @@ Attribute VB_Exposed = False
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 Option Explicit
 
@@ -459,7 +459,7 @@ On Error GoTo ErrHandler
   
     Dim N As Integer
     
-    If MsgBox("¿Está seguro que desea hacer WorldSave, guardar pjs y cerrar?", vbYesNo, _
+    If MsgBox("Â¿EstÃ¡ seguro que desea hacer WorldSave, guardar pjs y cerrar?", vbYesNo, _
         "Apagar Magicamente") = vbNo Then Exit Sub
     
     Call General.StartShutDown(General.ShutDownFrom.User, True)
@@ -630,8 +630,8 @@ Private Sub cmdReiniciar_Click()
 
 On Error GoTo ErrHandler
   
-    If MsgBox("¡¡Atencion!! Si reinicia el servidor puede provocar la pérdida de datos de los usarios. " & _
-    "¿Desea reiniciar el servidor de todas maneras?", vbYesNo) = vbNo Then Exit Sub
+    If MsgBox("Â¡Â¡Atencion!! Si reinicia el servidor puede provocar la pÃ©rdida de datos de los usarios. " & _
+    "Â¿Desea reiniciar el servidor de todas maneras?", vbYesNo) = vbNo Then Exit Sub
     
     Me.Visible = False
     Call General.Restart
@@ -658,7 +658,7 @@ ErrHandler:
 End Sub
 
 Private Sub cmdResetSockets_Click()
-    If MsgBox("¿Está seguro que desea reiniciar los sockets? Se cerrarán todas las conexiones activas.", vbYesNo, "Reiniciar Sockets") = vbYes Then
+    If MsgBox("Â¿EstÃ¡ seguro que desea reiniciar los sockets? Se cerrarÃ¡n todas las conexiones activas.", vbYesNo, "Reiniciar Sockets") = vbYes Then
 On Error GoTo ErrHandler
   
         'WOLFTEIN
@@ -683,7 +683,7 @@ On Error GoTo ErrHandler
     
     Dim sENtrada As String
     
-    sENtrada = InputBox("Escribe ""estoy DE acuerdo"" sin comillas y con distinción de mayúsculas minúsculas para desbanear a todos los personajes", "UnBan", "hola")
+    sENtrada = InputBox("Escribe ""estoy DE acuerdo"" sin comillas y con distinciÃ³n de mayÃºsculas minÃºsculas para desbanear a todos los personajes", "UnBan", "hola")
     If sENtrada = "estoy DE acuerdo" Then
         
         N = BanIps.Count

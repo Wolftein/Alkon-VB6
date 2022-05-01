@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.3#0"; "COMCTL32.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmSessionsManagement 
    Caption         =   "Manejo de Sesiones"
    ClientHeight    =   5280
@@ -142,7 +142,7 @@ Begin VB.Form frmSessionsManagement
          LabelEdit       =   1
          LabelWrap       =   -1  'True
          HideSelection   =   -1  'True
-         _Version        =   327682
+         _Version        =   393217
          ForeColor       =   -2147483640
          BackColor       =   -2147483643
          BorderStyle     =   1

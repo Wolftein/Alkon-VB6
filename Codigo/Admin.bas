@@ -1,6 +1,6 @@
 Attribute VB_Name = "Admin"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 M·rquez Pablo Ignacio
+'Copyright (C) 2002 M√°rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "Admin"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n˙mero 983 piso 7 dto A
+'Calle 3 n√∫mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'CÛdigo Postal 1900
-'Pablo Ignacio M·rquez
+'C√≥digo Postal 1900
+'Pablo Ignacio M√°rquez
 
 Option Explicit
 
@@ -212,7 +212,7 @@ On Error Resume Next
     
     Call SaveForums
     
-    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> WorldSave ha concluÌdo.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
+    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> WorldSave ha conclu√≠do.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
   
   Exit Sub
   
@@ -239,7 +239,7 @@ On Error GoTo ErrHandler
                 If UserList(I).Counters.Pena < 1 Then
                     UserList(I).Counters.Pena = 0
                     Call WarpUserChar(I, Libertad.Map, Libertad.X, Libertad.Y, True)
-                    Call WriteConsoleMsg(I, "°Has sido liberado!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(I, "¬°Has sido liberado!", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
@@ -267,9 +267,9 @@ On Error GoTo ErrHandler
     Call WarpUserChar(UserIndex, Prision.Map, Prision.X, Prision.Y, True)
     
     If LenB(GmName) = 0 Then
-        Call WriteConsoleMsg(UserIndex, "Has sido encarcelado, deber·s permanecer en la c·rcel " & Minutos & " minutos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Has sido encarcelado, deber√°s permanecer en la c√°rcel " & Minutos & " minutos.", FontTypeNames.FONTTYPE_INFO)
     Else
-        Call WriteConsoleMsg(UserIndex, GmName & " te ha encarcelado, deber·s permanecer en la c·rcel " & Minutos & " minutos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, GmName & " te ha encarcelado, deber√°s permanecer en la c√°rcel " & Minutos & " minutos.", FontTypeNames.FONTTYPE_INFO)
     End If
     If UserList(UserIndex).flags.Traveling = 1 Then
         Call EndTravel(UserIndex, True)
@@ -534,7 +534,7 @@ Public Function UserDarPrivilegioLevel(ByVal Name As String) As PlayerType
 '***************************************************
 'Author: Unknown
 'Last Modification: 03/02/07
-'Last Modified By: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Last Modified By: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -560,10 +560,10 @@ End Function
 
 Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As String, ByVal Reason As String, ByRef AdminNotes As String, ByVal punishmentType As Integer)
 '***************************************************
-'Author: Juan MartÌn Sotuyo Dodero (Maraxus)
+'Author: Juan Mart√≠n Sotuyo Dodero (Maraxus)
 'Last Modification: 03/01/15
 '22/05/2010: Ya no se peude banear admins de mayor rango si estan online.
-'03/01/2015: Nightw - Hice algo de limpieza en el cÛdigo y arreglÈ el bug que no guardaba las penas si el user estaba online
+'03/01/2015: Nightw - Hice algo de limpieza en el c√≥digo y arregl√© el bug que no guardaba las penas si el user estaba online
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -608,12 +608,12 @@ On Error GoTo ErrHandler
    
     With UserList(bannerUserIndex)
         If bannedUserIndex <= 0 Then
-            Call WriteConsoleMsg(bannerUserIndex, "El usuario no est· online.", FontTypeNames.FONTTYPE_TALK)
+            Call WriteConsoleMsg(bannerUserIndex, "El usuario no est√° online.", FontTypeNames.FONTTYPE_TALK)
             
             UserPriv = UserDarPrivilegioLevel(UserName)
             
             If (UserPriv And rank) > (.flags.Privilegios And rank) Then
-                Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarquÌa.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarqu√≠a.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
 
@@ -637,7 +637,7 @@ On Error GoTo ErrHandler
  
         Else
             If (UserList(bannedUserIndex).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
-                Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarquÌa.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarqu√≠a.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
@@ -662,7 +662,7 @@ On Error GoTo ErrHandler
             
         End If
         
-        Call LogGM(.Name, "BAN a " & UserName & ". RazÛn: " & Reason)
+        Call LogGM(.Name, "BAN a " & UserName & ". Raz√≥n: " & Reason)
         
         If puedeBanear Then
         

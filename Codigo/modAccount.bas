@@ -14,7 +14,7 @@ Attribute VB_Name = "modAccount"
 '**************************************************************************
 Option Explicit
 
-' Creado por Zama (Basado en cÛdigo de maTih.-)
+' Creado por Zama (Basado en c√≥digo de maTih.-)
 
 Public Enum eAccountStatus
     ActivationPending = 0
@@ -65,7 +65,7 @@ On Error GoTo ErrHandler
 #If USE_MQ Then
     ' Validate if the ProxySender is connected
     If frmMain.sckProxySender.State <> sckConnected Then
-        Call DisconnectWithMessage(UserIndex, "No se puede crear una cuenta en este momento, intentelo nuevamente m·s tarde.")
+        Call DisconnectWithMessage(UserIndex, "No se puede crear una cuenta en este momento, intentelo nuevamente m√°s tarde.")
         Exit Function
     End If
 #End If
@@ -98,7 +98,7 @@ On Error GoTo ErrHandler
 #End If
 
     Else
-        Call DisconnectWithMessage(UserIndex, "No se pudo crear la cuenta. Intente nuevamente m·s tarde.")
+        Call DisconnectWithMessage(UserIndex, "No se pudo crear la cuenta. Intente nuevamente m√°s tarde.")
         Exit Function
     End If
 
@@ -273,14 +273,14 @@ On Error GoTo ErrHandler
         ' This is to reuse the slot and avoid going the list of sessions to find a new one.
         If Not modSession.IsTokenValid(sPreviousToken, UserIndex, AccountSessionId) Then
             AccountSessionId = modSession.GetNewSession(UserIndex, ClientTempCode, AccountName)
-            Call LogError(AccountName & ": Token inv·lido. Creando token nuevo: " & AccountSessionId & " (" & aActiveSessions(AccountSessionId).ServerTempCode & ")")
+            Call LogError(AccountName & ": Token inv√°lido. Creando token nuevo: " & AccountSessionId & " (" & aActiveSessions(AccountSessionId).ServerTempCode & ")")
         End If
     End If
     
     If AccountSessionId = -1 Then
         ' ERROR - Close connection, let the user know that we couldn't create a new session to connect
         ' The server is busy or full right now.
-        Call DisconnectWithMessage(UserIndex, "No se pudo encontrar ni crear una sesiÛn en este momento. Intente nuevamente m·s tarde.")
+        Call DisconnectWithMessage(UserIndex, "No se pudo encontrar ni crear una sesi√≥n en este momento. Intente nuevamente m√°s tarde.")
         Exit Function
     End If
     
@@ -330,7 +330,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal SessionId As I
      
     'Encuentra slot.
     If (CharSlot = 0) Then
-        Call DisconnectWithMessage(UserIndex, "No tienes espacio para m·s personajes.")
+        Call DisconnectWithMessage(UserIndex, "No tienes espacio para m√°s personajes.")
         Exit Function
     End If
     
@@ -421,19 +421,19 @@ On Error GoTo ErrHandler
     
     ' Valid account?
     If (AccountName = vbNullString) Then
-         sError = "Cuenta inv·lida."
+         sError = "Cuenta inv√°lida."
          Exit Function
     End If
     
     ' Valid slot?
     If (CharSlot = 0) Or (CharSlot > MAX_ACCOUNT_CHARS) Then
-        sError = "Personaje inv·lido!"
+        sError = "Personaje inv√°lido!"
         Exit Function
     End If
     
     ' Valid char?
     If LenB(charName) = 0 Then
-        sError = "Personaje inv·lido!"
+        sError = "Personaje inv√°lido!"
         Exit Function
     End If
     
@@ -451,7 +451,7 @@ On Error GoTo ErrHandler
     'nAccountID = GetAccountIDByUserID(CLng(nUserID))
     StoredAccAnswer = GetAccountAnswer(AccountId)
     If StoredAccAnswer <> AccountAnswer Then
-        sError = "El token ingresado es inv·lido."
+        sError = "El token ingresado es inv√°lido."
         Exit Function
     End If
     
@@ -465,7 +465,7 @@ On Error GoTo ErrHandler
     Dim CharIndex As Integer
     CharIndex = NameIndex(charName)
     If (CharIndex <> 0) Then
-       sError = "El personaje est· conectado, no puede ser eliminado."
+       sError = "El personaje est√° conectado, no puede ser eliminado."
        Exit Function
     End If
     
@@ -502,7 +502,7 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
 'Author: Zama
 'Creation Date: 23/01/2014
 'Last Modification: 07/11/2014 (D'Artagnan)
-'Checkea la creaciÛn de una nueva cuenta.
+'Checkea la creaci√≥n de una nueva cuenta.
 '07/11/2014: D'Artagnan - Check maximum fields length.
 '***************************************************
 On Error GoTo ErrHandler
@@ -512,7 +512,7 @@ On Error GoTo ErrHandler
     ' Valid name?
     sName = Trim$(sName)
     If (sName = vbNullString) Then
-        sError = "El nombre de la cuenta es inv·lido."
+        sError = "El nombre de la cuenta es inv√°lido."
         Exit Function
     End If
     
@@ -525,13 +525,13 @@ On Error GoTo ErrHandler
     ' Valid Password?
     sPassword = Trim$(sPassword)
     If (sPassword = vbNullString) Then
-        sError = "La contraseÒa es inv·lida."
+        sError = "La contrase√±a es inv√°lida."
         Exit Function
     End If
     
     ' Maximum password length.
     If Len(sPassword) > 32 Then
-        sError = "La contraseÒa es demasiado extensa."
+        sError = "La contrase√±a es demasiado extensa."
         Exit Function
     End If
     
@@ -563,7 +563,7 @@ On Error GoTo ErrHandler
     
     ' Maximum email length.
     If Len(sEmail) > 50 Then
-        sError = "La direcciÛn de correo es demasiado extensa."
+        sError = "La direcci√≥n de correo es demasiado extensa."
         Exit Function
     End If
     
@@ -574,7 +574,7 @@ On Error GoTo ErrHandler
     
     ' Valid name chars?
     If Not AsciiValidos(sName, False, True, False) Then
-        sError = "El nombre posee car·cteres inv·lidos."
+        sError = "El nombre posee car√°cteres inv√°lidos."
         Exit Function
     End If
     
@@ -613,13 +613,13 @@ On Error GoTo ErrHandler
     ' Valid name?
     AccountName = Trim$(AccountName)
     If (AccountName = vbNullString) Then
-        sError = "El nombre de la cuenta es inv·lido."
+        sError = "El nombre de la cuenta es inv√°lido."
         Exit Function
     End If
     
     ' Valid name chars?
     If Not AsciiValidos(AccountName, False, True) Then
-        sError = "El nombre posee car·cteres inv·lidos."
+        sError = "El nombre posee car√°cteres inv√°lidos."
         Exit Function
     End If
 
@@ -636,12 +636,12 @@ On Error GoTo ErrHandler
     
     ' Banned?
     If AccountData.Status = eAccountStatus.Banned Then
-        sError = "La cuenta est· baneada."
+        sError = "La cuenta est√° baneada."
         Exit Function
     End If
     
     If AccountData.Status = eAccountStatus.ActivationPending Then
-        sError = "Tu cuenta no se encuentra activada. Por favor, revisa tu correo electrÛnico."
+        sError = "Tu cuenta no se encuentra activada. Por favor, revisa tu correo electr√≥nico."
         Exit Function
     End If
 
@@ -677,7 +677,7 @@ Public Function IsAccountLogged(ByRef AccountName As String, ByVal AccountId As 
 'Author: ZaMa
 'Creation Date: 23/01/2014
 'Last Modification: 23/01/2014
-'Checkea si la cuenta est· logeada.
+'Checkea si la cuenta est√° logeada.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -757,7 +757,7 @@ Private Function GetAccountBanned(ByVal AccountName As String, ByVal AccountId A
 'Author: Zama
 'Creation Date: 23/01/2014
 'Last Modification: 23/01/2014
-'Checkea si la cuenta est· baneada.
+'Checkea si la cuenta est√° baneada.
 '***************************************************
 On Error GoTo ErrHandler
   

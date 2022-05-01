@@ -214,6 +214,10 @@ ErrHandler:
 End Sub
 
 
+Private Sub Form_Load()
+
+End Sub
+
 Private Sub List1_Click()
 Dim UserIndex As Integer
 On Error GoTo ErrHandler

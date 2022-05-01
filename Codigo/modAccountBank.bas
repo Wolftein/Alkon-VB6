@@ -15,7 +15,7 @@ Public Sub InitAccBank()
 ' Module    : modAccountBank
 ' Author    : Anagrama
 ' Date      : 21/08/2016
-' Purpose   : Inicia el sistema. Por ahora hace una negrada nada mas para darle un tamaño inicial al array dinamico.
+' Purpose   : Inicia el sistema. Por ahora hace una negrada nada mas para darle un tamaÃ±o inicial al array dinamico.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
@@ -267,27 +267,27 @@ Public Sub ChangeAccBankPass(ByVal UserIndex As Integer, ByVal Token As String, 
 ' Module    : modAccountBank
 ' Author    : Anagrama
 ' Date      : 21/08/2016
-' Purpose   : Cambia la contraseña de la boveda si tiene el token correcto.
+' Purpose   : Cambia la contraseÃ±a de la boveda si tiene el token correcto.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   
     If GetAccountAnswer(UserList(UserIndex).AccountId) <> Token Then
-        Call WriteConsoleMsg(UserIndex, "El Token es inválido.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El Token es invÃ¡lido.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
     If Not AsciiValidos(Pass, False, True) Then
-        Call WriteConsoleMsg(UserIndex, "La contraseña no puede contener caracteres inválidos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La contraseÃ±a no puede contener caracteres invÃ¡lidos.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
         
     If Len(Pass) > 16 Then
-        Call WriteConsoleMsg(UserIndex, "La contraseña no puede tener mas de 16 caracteres.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La contraseÃ±a no puede tener mas de 16 caracteres.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
     BovedaCuenta(UserList(UserIndex).flags.AccountBank).Password = Pass
-    Call WriteConsoleMsg(UserIndex, "La contraseña ha sido cambiada.", FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(UserIndex, "La contraseÃ±a ha sido cambiada.", FontTypeNames.FONTTYPE_INFO)
   
   Exit Sub
   
@@ -313,7 +313,7 @@ On Error GoTo ErrHandler
                 Call WriteAccBankInit(UserIndex)
                 UserList(UserIndex).flags.Comerciando = TRADING_BANK
             Else
-                Call WriteConsoleMsg(UserIndex, "La contraseña es incorrecta.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "La contraseÃ±a es incorrecta.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     Else
@@ -392,7 +392,7 @@ On Error GoTo ErrHandler
     
     If UserList(UserIndex).flags.DueloIndex > 0 Then
         If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop Then
-            Call WriteConsoleMsg(UserIndex, "No puedes depositar objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes depositar objetos mientras tienes una peticiÃ³n de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
     End If
@@ -411,7 +411,7 @@ On Error GoTo ErrHandler
             Call UserReciveAccBankObj(UserIndex, CInt(SlotIndex), Cantidad)
             
             If ObjData(ObjIndex).Log = 1 Then
-                Call LogDesarrollo(UserList(UserIndex).Name & " retiró " & Cantidad & " " & _
+                Call LogDesarrollo(UserList(UserIndex).Name & " retirÃ³ " & Cantidad & " " & _
                     ObjData(ObjIndex).Name & "[" & ObjIndex & "] de su boveda de cuenta.")
             End If
         End If
@@ -441,7 +441,7 @@ With UserList(UserIndex)
     obji = BovedaCuenta(UserList(UserIndex).flags.AccountBank).Object(ObjIndex).ObjIndex
     
     
-    '¿Ya tiene un objeto de este tipo?
+    'Â¿Ya tiene un objeto de este tipo?
     Slot = 1
     Do Until .Invent.Object(Slot).ObjIndex = obji And _
        .Invent.Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS
@@ -459,7 +459,7 @@ With UserList(UserIndex)
             Slot = Slot + 1
 
             If Slot > .CurrentInventorySlots Then
-                Call WriteConsoleMsg(UserIndex, "No podés tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No podÃ©s tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         Loop
@@ -475,7 +475,7 @@ With UserList(UserIndex)
         Call QuitarAccBankInvItem(UserIndex, CByte(ObjIndex), Cantidad)
         Call UpdateUserInv(False, UserIndex, Slot)
     Else
-        Call WriteConsoleMsg(UserIndex, "No podés tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No podÃ©s tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
     End If
 End With
 
@@ -539,7 +539,7 @@ On Error GoTo ErrHandler
             ObjIndex = .Invent.Object(SlotIndex).ObjIndex
             
             If ItemNewbie(ObjIndex) Then
-                Call WriteConsoleMsg(UserIndex, "Los items newbie no pueden ser depositados en la bóveda de cuenta.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Los items newbie no pueden ser depositados en la bÃ³veda de cuenta.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
@@ -547,7 +547,7 @@ On Error GoTo ErrHandler
             Call UserDejaAccBankObj(UserIndex, CInt(SlotIndex), Cantidad)
             
             If ObjData(ObjIndex).Log = 1 Then
-                Call LogDesarrollo(UserList(UserIndex).Name & " depositó " & Cantidad & " " & _
+                Call LogDesarrollo(UserList(UserIndex).Name & " depositÃ³ " & Cantidad & " " & _
                     ObjData(ObjIndex).Name & "[" & ObjIndex & "] en la boveda de cuenta")
             End If
         End If
@@ -575,7 +575,7 @@ On Error GoTo ErrHandler
     With BovedaCuenta(UserList(UserIndex).flags.AccountBank)
         obji = UserList(UserIndex).Invent.Object(ObjIndex).ObjIndex
         
-        '¿Ya tiene un objeto de este tipo?
+        'Â¿Ya tiene un objeto de este tipo?
         Slot = 1
         Do Until .Object(Slot).ObjIndex = obji And _
             .Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS

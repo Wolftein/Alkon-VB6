@@ -322,11 +322,11 @@ Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassi
 On Error GoTo ErrHandler
   
     If Enabled Then
-        Call WriteConsoleMsg(UserIndex, "La habilidad pasiva Berserk se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La habilidad pasiva Berserk se activÃ³ automÃ¡ticamente.", FontTypeNames.FONTTYPE_INFO)
         'TODO: Nightw - Change the FX to the corresponding glow effect.
         'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, FXIDs.FXMEDITARCHICO, INFINITE_LOOPS, True))
     Else
-        Call WriteConsoleMsg(UserIndex, "La habilidad pasiva Berserk se desactivó.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La habilidad pasiva Berserk se desactivÃ³.", FontTypeNames.FONTTYPE_INFO)
         'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, 0, INFINITE_LOOPS, True))
     End If
     
@@ -379,15 +379,15 @@ On Error GoTo ErrHandler
         
         Select Case Passive
             Case ePassiveSpells.Berserk
-                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Berserk!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡HÃ¡s ganado la habilidad pasiva Berserk!", FontTypeNames.FONTTYPE_INFO)
             Case ePassiveSpells.IndomitableWill
-                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Voluntad Inquebrantable!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡HÃ¡s ganado la habilidad pasiva Voluntad Inquebrantable!", FontTypeNames.FONTTYPE_INFO)
             Case ePassiveSpells.ParalysisImmunity
-                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Protección!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡HÃ¡s ganado la habilidad pasiva ProtecciÃ³n!", FontTypeNames.FONTTYPE_INFO)
             Case ePassiveSpells.Regeneration
-                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Regeneración!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡HÃ¡s ganado la habilidad pasiva RegeneraciÃ³n!", FontTypeNames.FONTTYPE_INFO)
             Case ePassiveSpells.VitalRestoration
-                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Restauración Vital!", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Â¡HÃ¡s ganado la habilidad pasiva RestauraciÃ³n Vital!", FontTypeNames.FONTTYPE_INFO)
         End Select
     End If
   

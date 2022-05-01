@@ -38,7 +38,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddAssignedSkills de modSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddAssignedSkills de modSkills.bas")
 End Sub
 
 Public Sub AddNaturalSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, ByVal value As Byte)
@@ -58,7 +58,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddNaturalSkills de modSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddNaturalSkills de modSkills.bas")
 End Sub
 
 Public Function GetAssignedSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill) As Byte
@@ -74,7 +74,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAssignedSkills de modSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAssignedSkills de modSkills.bas")
 End Function
 
 Public Function GetNaturalSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill) As Byte
@@ -90,7 +90,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetNaturalSkills de modSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetNaturalSkills de modSkills.bas")
 End Function
 
 Public Function GetSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill) As Byte
@@ -106,7 +106,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetSkills de modSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetSkills de modSkills.bas")
 End Function
 
 Public Function NaturalSkillsAvailable(ByVal nUserIndex As Integer, ByVal skill As eSkill) As Boolean
@@ -125,7 +125,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NaturalSkillsAvailable de modSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NaturalSkillsAvailable de modSkills.bas")
 End Function
 
 Public Sub ZeroSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, _
@@ -146,5 +146,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ZeroSkills de modSkills.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ZeroSkills de modSkills.bas")
 End Sub

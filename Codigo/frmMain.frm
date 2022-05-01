@@ -146,7 +146,7 @@ Begin VB.Form frmMain
    End
    Begin VB.CommandButton cmdConfiguracion 
       BackColor       =   &H00FFC0C0&
-      Caption         =   "ConfiguraciÛn General"
+      Caption         =   "Configuraci√≥n General"
       Height          =   375
       Left            =   120
       Style           =   1  'Graphical
@@ -168,7 +168,7 @@ Begin VB.Form frmMain
    End
    Begin VB.CommandButton cmdDump 
       BackColor       =   &H00FFC0C0&
-      Caption         =   "Crear Log CrÌtico de Usuarios"
+      Caption         =   "Crear Log Cr√≠tico de Usuarios"
       Height          =   375
       Left            =   120
       Style           =   1  'Graphical
@@ -328,7 +328,7 @@ Begin VB.Form frmMain
       AutoSize        =   -1  'True
       BackColor       =   &H00C0C0C0&
       BackStyle       =   0  'Transparent
-      Caption         =   "N˙mero de usuarios jugando:"
+      Caption         =   "N√∫mero de usuarios jugando:"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -375,7 +375,7 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 'Argentum Online 0.14.0
-'Copyright (C) 2002 M·rquez Pablo Ignacio
+'Copyright (C) 2002 M√°rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -397,10 +397,10 @@ Attribute VB_Exposed = False
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n˙mero 983 piso 7 dto A
+'Calle 3 n√∫mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'CÛdigo Postal 1900
-'Pablo Ignacio M·rquez
+'C√≥digo Postal 1900
+'Pablo Ignacio M√°rquez
 
 Option Explicit
 
@@ -518,7 +518,7 @@ MinsSendMotd = MinsSendMotd + 1
          End If
        
         If tmpHappyHour = 1 Then ' Desactiva
-           Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("°Ha concluido la Happy Hour!", FontTypeNames.FONTTYPE_DIOS))
+           Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("¬°Ha concluido la Happy Hour!", FontTypeNames.FONTTYPE_DIOS))
              HappyHourActivated = False
        
         Else ' Activa
@@ -529,7 +529,7 @@ MinsSendMotd = MinsSendMotd + 1
                     PrepareMessageConsoleMsg("Se ha modificado la Happy Hour, a partir de ahora las criaturas aumentan su experiencia en un " & Round((tmpHappyHour - 1) * 100, 2) & "%", FontTypeNames.FONTTYPE_DIOS))
             Else
                 Call SendData(SendTarget.ToAll, 0, _
-                    PrepareMessageConsoleMsg("°Ha comenzado la Happy Hour! °Las criaturas aumentan su experiencia en un " & Round((tmpHappyHour - 1) * 100, 2) & "%!", FontTypeNames.FONTTYPE_DIOS))
+                    PrepareMessageConsoleMsg("¬°Ha comenzado la Happy Hour! ¬°Las criaturas aumentan su experiencia en un " & Round((tmpHappyHour - 1) * 100, 2) & "%!", FontTypeNames.FONTTYPE_DIOS))
             End If
            
              HappyHourActivated = True
@@ -598,8 +598,8 @@ Private Sub chkServerHabilitado_Click()
 End Sub
 
 Private Sub cmdCerrarServer_Click()
-    If MsgBox("°°Atencion!! Si cierra el servidor puede provocar la perdida de datos. " & _
-        "øDesea hacerlo de todas maneras?", vbYesNo) = vbYes Then
+    If MsgBox("¬°¬°Atencion!! Si cierra el servidor puede provocar la perdida de datos. " & _
+        "¬øDesea hacerlo de todas maneras?", vbYesNo) = vbYes Then
 On Error GoTo ErrHandler
   
         Call General.StartShutDown(General.ShutDownFrom.User, False)
@@ -774,7 +774,7 @@ On Error GoTo hayerror
         With UserList(iUserIndex)
            'Conexion activa?
            If .ConnIDValida Then
-                'øUser valido?
+                '¬øUser valido?
                 
                 If .flags.UserLogged Then
                     
@@ -1019,7 +1019,7 @@ On Error GoTo ErrorHandler
             With Npclist(NpcIndex)
                 If .flags.NPCActive Then 'Nos aseguramos que sea INTELIGENTE!
                 
-                    ' Chequea si contiua teniendo dueÒo
+                    ' Chequea si contiua teniendo due√±o
                     If .Owner > 0 Then Call ValidarPermanenciaNpc(NpcIndex)
                 
                     If .flags.Paralizado = 1 Then
@@ -1072,7 +1072,7 @@ On Error GoTo ErrHandler
         If Not DuelData.Duelo(I).estado = eDuelState.Vacio Then
             If DuelData.Duelo(I).estado = eDuelState.Esperando_Inicio Then
                 If DuelData.Duelo(I).Counter > 0 Then
-                    Call SendData(SendTarget.ToDuelo, I, PrepareMessageConsoleMsg("El duelo iniciar· en: " & DuelData.Duelo(I).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
+                    Call SendData(SendTarget.ToDuelo, I, PrepareMessageConsoleMsg("El duelo iniciar√° en: " & DuelData.Duelo(I).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
                     DuelData.Duelo(I).Counter = DuelData.Duelo(I).Counter - 1
                     If DuelData.Duelo(I).Counter <= 0 Then
                         DuelData.Duelo(I).Counter = 0
@@ -1186,7 +1186,7 @@ On Error GoTo ErrHandler
                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
                     If .flags.Muerto = 0 Then
                         .Counters.PiqueteC = .Counters.PiqueteC + 1
-                        Call WriteConsoleMsg(I, "°°°Est·s obstruyendo la vÌa p˙blica, muÈvete o ser·s encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(I, "¬°¬°¬°Est√°s obstruyendo la v√≠a p√∫blica, mu√©vete o ser√°s encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
                         
                         If .Counters.PiqueteC > 23 Then
                             .Counters.PiqueteC = 0

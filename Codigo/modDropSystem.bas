@@ -42,5 +42,5 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadDropData del Módulo modDropSystem")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadDropData del MÃ³dulo modDropSystem")
 End Sub

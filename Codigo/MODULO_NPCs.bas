@@ -1,6 +1,6 @@
 Attribute VB_Name = "NPCs"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,25 +22,25 @@ Attribute VB_Name = "NPCs"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
 '                        Modulo NPC
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
 'Contiene todas las rutinas necesarias para cotrolar los
 'NPCs meno la rutina de AI que se encuentra en el modulo
 'AI_NPCs para su mejor comprension.
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
-'?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
+'?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿?Â¿
 
 Option Explicit
 
@@ -113,7 +113,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 'Llamado cuando la vida de un NPC llega a cero.
 'Last Modify Date: 27/12/2014
 '22/06/06: (Nacho) Chequeamos si es pretoriano
-'24/01/2007: Pablo (ToxicWaste): Agrego para actualización de tag si cambia de status.
+'24/01/2007: Pablo (ToxicWaste): Agrego para actualizaciÃ³n de tag si cambia de status.
 '22/05/2010: ZaMa - Los caos ya no suben nobleza ni plebe al atacar npcs.
 '23/05/2010: ZaMa - El usuario pierde la pertenencia del npc.
 '13/07/2010: ZaMa - Optimizaciones de logica en la seleccion de pretoriano, y el posible cambio de alencion del usuario.
@@ -197,7 +197,7 @@ On Error GoTo ErrHandler
             'El user que lo mato tiene mascotas?
             If .TammedPetsCount > 0 Then
                 For T = 1 To Classes(.clase).ClassMods.MaxTammedPets
-                      ' La mascota domada está invocada? y viva?
+                      ' La mascota domada estÃ¡ invocada? y viva?
                       If .TammedPets(T).NpcIndex > 0 And .TammedPets(T).RemainingLife Then
                           If Npclist(.TammedPets(T).NpcIndex).TargetNPC = NpcIndex Then
                                   Call FollowAmo(.TammedPets(T).NpcIndex)
@@ -209,7 +209,7 @@ On Error GoTo ErrHandler
             'El user que lo mato tiene mascotas?
             If .InvokedPetsCount > 0 Then
                 For T = 1 To Classes(.clase).ClassMods.MaxInvokedPets
-                      ' La mascota invocada está invocada? y viva?
+                      ' La mascota invocada estÃ¡ invocada? y viva?
                       If .InvokedPets(T).NpcIndex > 0 And .InvokedPets(T).RemainingLife Then
                           If Npclist(.InvokedPets(T).NpcIndex).TargetNPC = NpcIndex Then
                                   Call FollowAmo(.InvokedPets(T).NpcIndex)
@@ -234,7 +234,7 @@ On Error GoTo ErrHandler
             End If
             
             '[/KEVIN]
-            Call WriteConsoleMsg(UserIndex, "¡Has matado a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Â¡Has matado a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             If .Stats.NPCsMuertos < 9999999 Then _
                 .Stats.NPCsMuertos = .Stats.NPCsMuertos + 1
             
@@ -507,7 +507,7 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
-'22/05/2010: ZaMa - Ahora se resetea el dueño del npc también.
+'22/05/2010: ZaMa - Ahora se resetea el dueÃ±o del npc tambiÃ©n.
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -649,7 +649,7 @@ On Error GoTo ErrHandler
         
         ' Validate if the petIndex selected contains a tamed pet.
         If NpcNumber = 0 Then
-            Call WriteConsoleMsg(UserIndex, "El slot seleccionado no contiene una mascota válida.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+            Call WriteConsoleMsg(UserIndex, "El slot seleccionado no contiene una mascota vÃ¡lida.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
             Exit Sub
         End If
         
@@ -1070,7 +1070,7 @@ On Error GoTo errh
                         
                     ' Si es un admin invisible, no se avisa a los demas clientes
                     If Not (.flags.AdminInvisible = 1) Then
-                        'Los valores de visible o invisible están invertidos porque estos flags son del NpcIndex, por lo tanto si el npc entra, el casper sale y viceversa :P
+                        'Los valores de visible o invisible estÃ¡n invertidos porque estos flags son del NpcIndex, por lo tanto si el npc entra, el casper sale y viceversa :P
                         If isZonaOscura Then
                             If Not isZonaOscuraNewPos Then
                                 Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
@@ -1087,7 +1087,7 @@ On Error GoTo errh
                     'Forzamos al usuario a moverse
                     Call WriteForceCharMove(UserIndex, nHeading)
                     
-                    'Actualizamos las áreas de ser necesario
+                    'Actualizamos las Ã¡reas de ser necesario
                     Call ModAreas.UpdateEntity(UserIndex, ENTITY_TYPE_PLAYER, .Pos, False)
                 End With
             End If
@@ -1193,7 +1193,7 @@ On Error GoTo ErrHandler
         N = RandomNumber(1, 100)
         If N < 30 Then
             .flags.Envenenado = 1
-            Call WriteConsoleMsg(UserIndex, "¡¡La criatura te ha envenenado!!", FontTypeNames.FONTTYPE_FIGHT, _
+            Call WriteConsoleMsg(UserIndex, "Â¡Â¡La criatura te ha envenenado!!", FontTypeNames.FONTTYPE_FIGHT, _
                                  eMessageType.Combate)
         End If
     End With
@@ -1210,7 +1210,7 @@ Function SpawnNpc(ByVal NpcIndex As Integer, Pos As WorldPos, ByVal FX As Boolea
 'Autor: Unknown (orginal version)
 'Last Modification: 06/15/2008
 '23/01/2007 -> Pablo (ToxicWaste): Creates an NPC of the type Npcindex
-'06/15/2008 -> Optimizé el codigo. (NicoNZ)
+'06/15/2008 -> OptimizÃ© el codigo. (NicoNZ)
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -1598,7 +1598,7 @@ Public Sub ValidarPermanenciaNpc(ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
-'Chequea si el npc continua perteneciendo a algún usuario
+'Chequea si el npc continua perteneciendo a algÃºn usuario
 '***************************************************
 On Error GoTo ErrHandler
   
@@ -1664,7 +1664,7 @@ Public Sub DoNpcInvocacion(ByVal NpcIndex As Integer, ByRef NpcPos As WorldPos)
 ' Module    : AI
 ' Author    : Anagrama
 ' Date      : 16/07/2016
-' Purpose   : Invoca un npc al azar de su lista si no invocó el máximo y si lo tiene permitido.
+' Purpose   : Invoca un npc al azar de su lista si no invocÃ³ el mÃ¡ximo y si lo tiene permitido.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
   

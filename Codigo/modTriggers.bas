@@ -1,6 +1,6 @@
 Attribute VB_Name = "modTriggers"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "modTriggers"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 Option Explicit
 
 Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, _
@@ -470,7 +470,7 @@ On Error GoTo ErrHandler
                     .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Damage
                     If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
                     
-                    Accion = "disminuído"
+                    Accion = "disminuÃ­do"
                 End If
                 
                 Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de agilidad.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -500,7 +500,7 @@ On Error GoTo ErrHandler
                     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Damage
                     If .Stats.UserAtributos(eAtributos.Fuerza) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MinAtributos
                 
-                    Accion = "disminuído"
+                    Accion = "disminuÃ­do"
                 End If
                 
                 Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de fuerza.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -529,7 +529,7 @@ On Error GoTo ErrHandler
                     Accion = "quitado"
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de manÃ¡.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 Call WriteUpdateMana(UserIndex)
             End If
@@ -554,7 +554,7 @@ On Error GoTo ErrHandler
                 
                 Call WriteUpdateSta(UserIndex)
                 
-                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de manÃ¡.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             End If
             
         ElseIf Hechizos(SpellIndex).Tipo = TipoHechizo.uEstado Then
@@ -602,7 +602,7 @@ On Error GoTo ErrHandler
                     
                     If AnilloObjIndex > 0 Then
                         If ObjData(AnilloObjIndex).ImpideParalizar Then
-                            Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                            Call WriteConsoleMsg(UserIndex, " Â¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                             Rechaza = True
                         End If
                     End If

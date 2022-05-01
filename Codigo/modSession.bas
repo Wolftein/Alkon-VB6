@@ -184,7 +184,7 @@ On Error GoTo ErrHandler:
     Exit Function
     
 ErrHandler:
-    Call LogError("Error al chequear si el token es v·lido: " & sToken)
+    Call LogError("Error al chequear si el token es v√°lido: " & sToken)
 End Function
 
 
@@ -200,7 +200,7 @@ On Error GoTo ErrHandler:
     Exit Function
     
 ErrHandler:
-    Call LogError("Error al limpiar el slot de sesiÛn: " & SessionIndex)
+    Call LogError("Error al limpiar el slot de sesi√≥n: " & SessionIndex)
 End Function
 
 Public Sub SetAccountDataToSession(ByVal SessionIndex As Integer, ByVal accountId As Integer, ByRef AccountName As String)
@@ -251,7 +251,7 @@ On Error GoTo ErrHandler:
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error al limpiar el slot de sesiÛn: " & SessionIndex)
+    Call LogError("Error al limpiar el slot de sesi√≥n: " & SessionIndex)
 End Sub
 
 Public Sub RecreateToken(ByVal SessionIndex As Integer)

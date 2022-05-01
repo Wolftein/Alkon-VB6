@@ -1,6 +1,6 @@
 Attribute VB_Name = "modDesafio"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "modDesafio"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 '---------------------------------------------------------------------------------------
 ' Module    : modDesafio
@@ -88,7 +88,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Search_sand de modDesafio.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Search_sand de modDesafio.bas")
 End Function
 
 '***************************************************
@@ -121,12 +121,12 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Dead_challenge de modDesafio.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Dead_challenge de modDesafio.bas")
 End Sub
 '***************************************************
 'Autor: Mithrandir
 'Last Modification: 26/02/2014
-'26/02/2014: Mithrandir - Agregado el limpiado de las variables de negociación
+'26/02/2014: Mithrandir - Agregado el limpiado de las variables de negociaciÃ³n
 '***************************************************
 Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Integer, ByVal Arena As Byte)
     
@@ -153,7 +153,7 @@ On Error GoTo ErrHandler
                 UserList(I).Challenge.TeamSelect = 1
                 
                 'mensaje
-                Call WriteConsoleMsg(I, "[DESAFIOS] El clan está en desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
+                Call WriteConsoleMsg(I, "[DESAFIOS] El clan estÃ¡ en desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
                 Call WriteUpdateChallengeStat(I)
             End If
         Next I
@@ -178,7 +178,7 @@ On Error GoTo ErrHandler
                 UserList(I).Challenge.TeamSelect = 2
                 
                 'mensaje
-                Call WriteConsoleMsg(I, "[DESAFIOS] El clan aceptó un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
+                Call WriteConsoleMsg(I, "[DESAFIOS] El clan aceptÃ³ un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
                 Call WriteUpdateChallengeStat(I)
             End If
         Next I
@@ -192,7 +192,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Start_challenge de modDesafio.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Start_challenge de modDesafio.bas")
 End Sub
 
 '***************************************************
@@ -218,7 +218,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Cancel_challenge de modDesafio.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Cancel_challenge de modDesafio.bas")
 End Sub
 
 '***************************************************
@@ -269,5 +269,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Finish_challenge de modDesafio.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Finish_challenge de modDesafio.bas")
 End Sub

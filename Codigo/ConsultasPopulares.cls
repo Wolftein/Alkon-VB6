@@ -115,7 +115,7 @@ On Error GoTo errorh
 
     ' Opcion valida?
     If Not (OpcionValida(opcion)) Then
-        doVotar = "Esa no es una opciÛn v·lida para votar"
+        doVotar = "Esa no es una opci√≥n v√°lida para votar"
         Exit Function
     End If
     

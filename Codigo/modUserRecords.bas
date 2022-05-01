@@ -1,6 +1,6 @@
 Attribute VB_Name = "modUserRecords"
 'Argentum Online 0.13.0
-'Copyright (C) 2002 M·rquez Pablo Ignacio
+'Copyright (C) 2002 M√°rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,10 +22,10 @@ Attribute VB_Name = "modUserRecords"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 n˙mero 983 piso 7 dto A
+'Calle 3 n√∫mero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'CÛdigo Postal 1900
-'Pablo Ignacio M·rquez
+'C√≥digo Postal 1900
+'Pablo Ignacio M√°rquez
 
 Option Explicit
 
@@ -149,7 +149,7 @@ Public Sub AddObs(ByVal UserIndex As Integer, ByVal RecordIndex As Integer, ByVa
 '**************************************************************
 'Author: Amraphen
 'Last Modify Date: 29/11/2010
-'Agrega una observaciÛn.
+'Agrega una observaci√≥n.
 '**************************************************************
 On Error GoTo ErrHandler
   
@@ -236,7 +236,7 @@ On Error GoTo ErrHandler
     Dim lCounter As Long
     For lCounter = 1 To NumRecords
         If Records(lCounter).Usuario = UserName Then
-            Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("SEGUIMIENTO> " & UserName & " se conectÛ con ip: " & UserList(UserIndex).IP, FontTypeNames.FONTTYPE_FIGHT))
+            Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("SEGUIMIENTO> " & UserName & " se conect√≥ con ip: " & UserList(UserIndex).IP, FontTypeNames.FONTTYPE_FIGHT))
             Exit Sub
         End If
     Next lCounter

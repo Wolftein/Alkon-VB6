@@ -1,6 +1,6 @@
 Attribute VB_Name = "SecurityIp"
 'Argentum Online 0.14.0
-'Copyright (C) 2002 Márquez Pablo Ignacio
+'Copyright (C) 2002 MÃ¡rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
 'it under the terms of the Affero General Public License;
@@ -22,23 +22,23 @@ Attribute VB_Name = "SecurityIp"
 'You can contact me at:
 'morgolock@speedy.com.ar
 'www.geocities.com/gmorgolock
-'Calle 3 número 983 piso 7 dto A
+'Calle 3 nÃºmero 983 piso 7 dto A
 'La Plata - Pcia, Buenos Aires - Republica Argentina
-'Código Postal 1900
-'Pablo Ignacio Márquez
+'CÃ³digo Postal 1900
+'Pablo Ignacio MÃ¡rquez
 
 
 '**************************************************************
 ' General_IpSecurity.Bas - Maneja la seguridad de las IPs
 '
-' Escrito y diseñado por DuNga (ltourrilhes@gmail.com)
+' Escrito y diseÃ±ado por DuNga (ltourrilhes@gmail.com)
 '**************************************************************
 Option Explicit
 
 '*************************************************  *************
 ' General_IpSecurity.Bas - Maneja la seguridad de las IPs
 '
-' Escrito y diseñado por DuNga (ltourrilhes@gmail.com)
+' Escrito y diseÃ±ado por DuNga (ltourrilhes@gmail.com)
 '*************************************************  *************
 
 Private IpTables()      As Long 'USAMOS 2 LONGS: UNO DE LA IP, SEGUIDO DE UNO DE LA INFO
@@ -126,7 +126,7 @@ On Error GoTo ErrHandler
     tmpTime = GetTickCount()
     
     If IpTableIndex >= 0 Then
-        If IpTables(IpTableIndex + 1) + IntervaloEntreConexiones <= tmpTime Then    'No está saturando de connects?
+        If IpTables(IpTableIndex + 1) + IntervaloEntreConexiones <= tmpTime Then    'No estÃ¡ saturando de connects?
             IpTables(IpTableIndex + 1) = tmpTime
             IpSecurityAceptarNuevaConexion = True
             Debug.Print "CONEXION ACEPTADA"
@@ -200,15 +200,15 @@ Dim IpTableIndex As Long
     If IpTableIndex >= 0 Then
         
         If MaxConTables(IpTableIndex + 1) < LIMITECONEXIONESxIP Then
-            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'TODO: Nightw - ComentÃ© esto para ver quÃ© tal responde
             'LogIP ("Agregamos conexion a " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
-            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'TODO: Nightw - ComentÃ© esto para ver quÃ© tal responde
             'WOLFTEIN
     'Debug.Print "suma conexion a " & GetAscIP(ip) & " total " & MaxConTables(IpTableIndex + 1) + 1
             MaxConTables(IpTableIndex + 1) = MaxConTables(IpTableIndex + 1) + 1
             IPSecuritySuperaLimiteConexiones = False
         Else
-            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'TODO: Nightw - ComentÃ© esto para ver quÃ© tal responde
             'LogIP ("rechazamos conexion de " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
             'WOLFTEIN
     'Debug.Print "rechaza conexion a " & GetAscIP(ip)
@@ -221,7 +221,7 @@ Dim IpTableIndex As Long
             AddNewIpLimiteConexiones IP, IpTableIndex    'iptableindex es donde lo agrego
             MaxConTables(IpTableIndex + 1) = 1
         Else
-            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'TODO: Nightw - ComentÃ© esto para ver quÃ© tal responde
             'Call LogCriticEvent("SecurityIP.IPSecuritySuperaLimiteConexiones: Se supero la disponibilidad de slots.")
         End If
     End If
@@ -285,7 +285,7 @@ Dim Key As Long
             End If
         End If
     Else 'Key < 0
-        'TODO: Nightw - Comenté esto para ver qué tal responde
+        'TODO: Nightw - ComentÃ© esto para ver quÃ© tal responde
         'Call LogIP("restamos conexion a " & GetAscIP(ip) & " key=" & Key & ". NEGATIVO!!")
         'LogCriticEvent "SecurityIp.IpRestarconexion obtuvo un valor negativo en key"
     End If
@@ -328,7 +328,7 @@ Private Function FindTableIp(ByVal IP As Long, ByVal Tabla As e_SecurityIpTabla)
 '*************************************************  *************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
-'Modified by Juan Martín Sotuyo Dodero (Maraxus) to use Binary Insertion
+'Modified by Juan MartÃ­n Sotuyo Dodero (Maraxus) to use Binary Insertion
 '*************************************************  *************
 On Error GoTo ErrHandler
   
