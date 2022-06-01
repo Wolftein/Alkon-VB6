@@ -615,24 +615,24 @@ On Error GoTo ErrHandler
                 Dim DestX As Long, DestY As Long
                 DestX = (I Mod lastTileRow) * ownTilePixelWidth
                 DestY = (I \ lastTileRow) * ownTilePixelHeight
-                    
+                
                 'Render the item grh and the amount
                 If Not .CanUse Then
-                    Call DrawGrhIndex(.GrhIndex, DestX, DestY, -1#, 0, &HFFFF0000)
+                    Call DrawGrhIndex(.GrhIndex, DestX, DestY, GetDepth(1, DestX, DestY, 1), 0, &HFFFF0000)
                 Else
-                    Call DrawGrhIndex(.GrhIndex, DestX, DestY, -1#, 0, &HFFFFFFFF)
+                    Call DrawGrhIndex(.GrhIndex, DestX, DestY, GetDepth(1, DestX, DestY, 1), 0, &HFFFFFFFF)
                 End If
                 
-                If .Amount > 0 Then Call DrawText(DestX, DestY, -1#, CStr(.Amount), FuentesJuego.Inventarios.color, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
+                If .Amount > 0 Then Call DrawText(DestX + 1, DestY + 1, GetDepth(1, DestX, DestY, 2), CStr(.Amount), FuentesJuego.Inventarios.color, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
                     
                 ' If equipped we render "E"
                 If .Equipped Then
-                    Call DrawText(DestX + 26, DestY + 20, -1#, "E", &HFFFFFF00, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
+                    Call DrawText(DestX + ownTilePixelWidth - 10, DestY + ownTilePixelHeight - 12, GetDepth(1, DestX, DestY, 3), "E", &HFFFFFF00, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
                 End If
                     
                 ' Render a box around the selected item
                 If InvSelectedItem = (I + 1) And ImgContainer Then
-                    Call DrawGrhIndex(INV_SELECTOR_GREEN_GRH, DestX, DestY, -1#, 0)
+                    Call DrawGrhIndex(INV_SELECTOR_GREEN_GRH, DestX, DestY, GetDepth(1, DestX, DestY, 4), 0)
                 End If
             End If
         End With
