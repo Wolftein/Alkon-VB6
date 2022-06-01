@@ -1792,7 +1792,7 @@ Public Type User
     Guild As tUserGuild
    
     'FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion
-    EscucheClan As Integer
+    ListeningGuild As Integer
     AspiranteA As Integer
     
     PartyIndex As Integer   'index a la party q es miembro
@@ -3068,6 +3068,9 @@ Public Type GuildType
     
     OnlineMembers() As GuildMembersOnline
     OnlineMemberCount As Integer
+    
+    ListeningAdmins() As Integer
+    ListeningAdminsCount As Integer
 End Type
 
 Public GuildList() As GuildType

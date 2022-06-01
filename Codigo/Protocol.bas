@@ -1533,6 +1533,9 @@ With UserList(UserIndex)
             
         Case eGMCommands.ChangeMapInfoMismoBando
             Call HandleChangeMapInfoMismoBando(UserIndex)
+            
+        Case eGMCommands.ShowGuildMessages
+            Call HandleShowGuildMessages(UserIndex)
     End Select
 End With
 
@@ -20582,4 +20585,26 @@ Public Sub HandlePartyAcceptInvitation(ByVal UserIndex As Integer)
     
     Exit Sub
     
+End Sub
+
+Public Sub HandleShowGuildMessages(ByVal UserIndex As Integer)
+
+On Error GoTo ErrHandler
+    With UserList(UserIndex)
+
+        Dim guild As String
+
+        guild = Reader.ReadString8()
+
+        If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
+            Call modGuild_Functions.AdminListenToGuild(UserIndex, guild)
+        End If
+
+    End With
+
+    Exit Sub
+
+ErrHandler:
+
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildMessages de Protocol.bas")
 End Sub

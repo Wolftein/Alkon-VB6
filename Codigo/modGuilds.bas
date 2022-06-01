@@ -1013,7 +1013,6 @@ On Error GoTo ErrHandler
             UserIndex = GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex
             
             If (UserList(UserIndex).ConnIDValida) Then
-                'Call SendData(ToUser, UserIndex, sndData)
                 TCP.Send UserIndex, IsUrgent
             End If
         Next I
@@ -1021,19 +1020,28 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SendToGuildMembers de modGuild_Functions.bas")
 End Sub
 
 Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String, Optional ByVal IsUrgent As Boolean = False)
 On Error GoTo ErrHandler
 
-    ' TODO: Add a way for administrators to listen to messages sent by other guilds.
-    ' This should work in a way that when the admin requests listening on a given guild
-    ' a list of "listening" admins should be populated on the guild, and then send the
-    ' messages to them also.
+    Dim I As Integer
+    Dim UserIndex As Integer
+    
+    With GuildList(GuildIndex)
+        For I = 1 To .ListeningAdminsCount
+            UserIndex = .ListeningAdmins(I)
+            If (UserList(UserIndex).ConnIDValida) Then
+                TCP.Send UserIndex, IsUrgent
+            End If
+        Next I
+    End With
     
     Exit Sub
     
 ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SendToOnlineAdmins de modGuild_Functions.bas")
 End Sub
 Public Sub NotifyMemberJoin(ByVal UserIndex As Long)
     Dim I As Integer, GuildIndex As Integer
@@ -1649,4 +1657,124 @@ On Error GoTo ErrHandler
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EarnContributionPoints de modGuild_Functions.bas")
+End Sub
+
+
+Public Sub AdminListenToGuild(ByVal UserIndex As Integer, ByVal GuildName As String)
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 27/11/2009
+'Adds an admin to the given guild, letting him to listen to members chat.
+'***************************************************
+On Error GoTo ErrHandler
+
+
+    Dim GuildIndex As Integer
+
+    ' Valid Guild?
+    GuildIndex = GetGuildIndex(GuildName)
+    
+    If GuildIndex <= 0 Then
+        Call WriteConsoleMsg(UserIndex, "El clan no existe.", FontTypeNames.FONTTYPE_GUILD)
+        Exit Sub
+    End If
+    
+    
+    With UserList(UserIndex)
+        ' Admin is already listening the chats of a guild.
+        If .ListeningGuild <> 0 Then
+            Call WriteConsoleMsg(UserIndex, "Dejas de escuchar el clan " & GuildList(.ListeningGuild).Name, FontTypeNames.FONTTYPE_GUILD)
+            Call modGuild_Functions.RemoveListeningAdmin(.ListeningGuild, UserIndex)
+            .ListeningGuild = 0
+            Exit Sub
+        End If
+            
+        Call modGuild_Functions.AddListeningAdmin(GuildIndex, UserIndex)
+        .ListeningGuild = GuildIndex
+        Call WriteConsoleMsg(UserIndex, "Comienzas a escuchar el clan " & GuildList(.ListeningGuild).Name, FontTypeNames.FONTTYPE_GUILD)
+        
+           
+    End With
+    
+    Exit Sub
+
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddAdminToGuild de modGuilds.bas")
+End Sub
+
+
+Public Sub AddListeningAdmin(ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
+    
+    Dim UserExists As Boolean
+    Dim I As Integer
+    
+    With GuildList(GuildIndex)
+        For I = 1 To .ListeningAdminsCount
+            If .ListeningAdmins(I) = UserIndex Then
+                UserExists = True
+                Exit For
+            End If
+        Next I
+        
+        If UserExists Then Exit Sub
+        
+        ' Add user to the listening admins list
+        ReDim Preserve .ListeningAdmins(1 To .ListeningAdminsCount + 1)
+        .ListeningAdmins(.ListeningAdminsCount + 1) = UserIndex
+        .ListeningAdminsCount = .ListeningAdminsCount + 1
+            
+    End With
+        
+End Sub
+
+Public Sub RemoveListeningAdmin(ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
+    
+    If GuildList(GuildIndex).ListeningAdminsCount <= 0 Then Exit Sub
+    
+    Dim UserExists As Boolean
+    Dim I As Integer
+    Dim ListeningAdminIndex As Integer
+    
+    With GuildList(GuildIndex)
+        For I = 1 To .ListeningAdminsCount
+            If .ListeningAdmins(I) = UserIndex Then
+                UserExists = True
+                ListeningAdminIndex = I
+                Exit For
+            End If
+        Next I
+        
+        ' User doesnt exist, so we don't do anything
+        If Not UserExists Then Exit Sub
+        
+        ' If there's only one admin listening, then we need to clear the array
+        ' as VB6 doesnt have any smart way of having 0 elements in an array
+        If .ListeningAdminsCount = 1 Then
+            Erase .ListeningAdmins
+            .ListeningAdminsCount = 0
+            Exit Sub
+        End If
+        
+        Dim TmpListeningAdmins() As Integer
+        ReDim TmpListeningAdmins(1 To .ListeningAdminsCount - 1)
+        
+        Dim LowerBound As Integer
+        Dim UpperBound As Integer
+        LowerBound = LBound(.ListeningAdmins)
+        
+        For I = 1 To ListeningAdminIndex - 1
+            TmpListeningAdmins(I) = .ListeningAdmins(I)
+        Next I
+        
+        For I = ListeningAdminIndex + 1 To .ListeningAdminsCount
+            TmpListeningAdmins(I - 1) = .ListeningAdmins(I)
+        Next I
+        
+        .ListeningAdminsCount = .ListeningAdminsCount - 1
+        
+        .ListeningAdmins = TmpListeningAdmins
+                    
+    End With
+    
+    
 End Sub
