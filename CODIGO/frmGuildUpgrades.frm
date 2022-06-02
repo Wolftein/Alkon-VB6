@@ -16,13 +16,13 @@ Begin VB.Form frmGuildUpgrades
    StartUpPosition =   3  'Windows Default
    Begin ArgentumOCX.MyPicture picGUpgrades 
       CausesValidation=   0   'False
-      Height          =   1920
+      Height          =   1995
       Left            =   700
       TabIndex        =   0
       Top             =   780
-      Width           =   1920
-      _ExtentX        =   3387
-      _ExtentY        =   3387
+      Width           =   1995
+      _ExtentX        =   3519
+      _ExtentY        =   3519
    End
    Begin ArgentumOCX.MyPicture PicGUpgReq 
       CausesValidation=   0   'False
@@ -158,7 +158,7 @@ Private Sub Initialize()
         
         Set GUpgrades = New clsGraphicalInventory
         
-        Call GUpgrades.Initialize(frmGuildUpgrades.picGUpgrades, MAX_UPGRADES, , , , 10, , , , , True)
+        Call GUpgrades.Initialize(frmGuildUpgrades.picGUpgrades, MAX_UPGRADES, , , , 10, , , , , True, ItemSeparatorSizeInPixels:=1)
         
         Call LoadUpgrades
         

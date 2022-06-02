@@ -46,6 +46,8 @@ Private lastTileRow As Integer
 Private ShowValue As Boolean
 Private ValueFormated As Boolean
 
+Private ItemSeparatorSize As Byte
+
 Private ImgContainer As Boolean
 
 Public slotDragged As Integer
@@ -579,8 +581,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ClickItem de clsGrapchicalInventory.cls")
 End Function
 
-
-
 Private Sub InventoryWindow_Paint()
     Call DrawInventory
 End Sub
@@ -607,29 +607,37 @@ On Error GoTo ErrHandler
     Call wGL_Graphic_Renderer.Update_Projection(&H0, InventoryWindow.ScaleWidth, InventoryWindow.ScaleHeight)
     
     Call SetEffect(False)
-    
+               
     For I = 0 To UBound(Inventory) - 1
         With Inventory(I + 1)
             If .GrhIndex Then
 
-                Dim DestX As Long, DestY As Long
-                DestX = (I Mod lastTileRow) * ownTilePixelWidth
-                DestY = (I \ lastTileRow) * ownTilePixelHeight
+                Dim DestX As Long, DestY As Long, PositionInRow As Byte, PositionInColumn As Byte
+                PositionInRow = (I Mod lastTileRow)
+                PositionInColumn = (I \ lastTileRow)
                 
+                DestX = PositionInRow * ownTilePixelWidth
+                DestY = PositionInColumn * ownTilePixelHeight
+                
+                If ItemSeparatorSize > 0 Then
+                    DestX = DestX + PositionInRow + ItemSeparatorSize
+                    DestY = DestY + PositionInColumn + ItemSeparatorSize
+                End If
+                                
                 'Render the item grh and the amount
                 If Not .CanUse Then
                     Call DrawGrhIndex(.GrhIndex, DestX, DestY, GetDepth(1, DestX, DestY, 1), 0, &HFFFF0000)
                 Else
                     Call DrawGrhIndex(.GrhIndex, DestX, DestY, GetDepth(1, DestX, DestY, 1), 0, &HFFFFFFFF)
                 End If
-                
+               
                 If .Amount > 0 Then Call DrawText(DestX + 1, DestY + 1, GetDepth(1, DestX, DestY, 2), CStr(.Amount), FuentesJuego.Inventarios.color, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
-                    
+               
                 ' If equipped we render "E"
                 If .Equipped Then
                     Call DrawText(DestX + ownTilePixelWidth - 10, DestY + ownTilePixelHeight - 12, GetDepth(1, DestX, DestY, 3), "E", &HFFFFFF00, FONT_ALIGNMENT_TOP, FuentesJuego.Inventarios, True)
                 End If
-                    
+                
                 ' Render a box around the selected item
                 If InvSelectedItem = (I + 1) And ImgContainer Then
                     Call DrawGrhIndex(INV_SELECTOR_GREEN_GRH, DestX, DestY, GetDepth(1, DestX, DestY, 4), 0)
@@ -757,7 +765,9 @@ Friend Sub Initialize(ByRef InvPic As MyPicture, ByVal MaxObjs As Byte, _
                           Optional ByVal bShowText As Boolean = True, Optional FormatValue As Boolean = False, _
                           Optional ByVal dragAndDrop As Boolean = False, _
                           Optional ByVal moveType As eMoveType, _
-                          Optional ByRef dropInventoryL As clsGraphicalInventory)
+                          Optional ByRef dropInventoryL As clsGraphicalInventory, _
+                          Optional ByVal ItemSeparatorSizeInPixels As Byte = 0)
+                          
 On Error GoTo ErrHandler
 
 '***************************************************
@@ -779,6 +789,8 @@ On Error GoTo ErrHandler
     
     ImgContainer = bImgContainer
     ShowValue = bShowText
+    
+    ItemSeparatorSize = ItemSeparatorSizeInPixels
    
     dragAndDropOn = dragAndDrop
     If dragAndDrop Then
