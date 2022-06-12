@@ -495,6 +495,14 @@ Public Enum eOBJType
     otCualquiera = 1000
 End Enum
 
+Public Enum eDamageType
+    Weapon
+    Spell
+    BareHand
+    NpcDamage
+    NpcSpell
+End Enum
+
 'Texto
 Public Const FONTTYPE_TALK As String = "~255~255~255~0~0"
 Public Const FONTTYPE_FIGHT As String = "~255~0~0~1~0"
@@ -518,6 +526,20 @@ Public Const FONTTYPE_CENTINELA As String = "~0~255~0~1~0"
 ' ************************ TIPOS *******************************
 ' **************************************************************
 ' **************************************************************
+
+
+Public Type tEloCombatResult
+    AttackerPreviousPoints As Long
+    AttackerNewPoints As Long
+    AttackerPointsDifference As Long
+    
+    VictimPreviousPoints As Long
+    VictimNewPoints As Long
+    VictimPointsDifference As Long
+    
+    SkewDistanceUsed As Integer
+    
+End Type
 
 Public Type tObservacion
     Creador As String

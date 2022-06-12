@@ -28,7 +28,8 @@ End Enum
 Public Enum eProxyServerMessages
     ACCOUNT_CREATE = 1
     ACCOUNT_RECOVER = 2
-    ACCOUNT_PASSWORD_CHANGED
+    ACCOUNT_PASSWORD_CHANGED = 3
+    DEATH_EVENT_USER_KILLED_USER = 4
 End Enum
 
 Public Function HandleMQReceiverMessage(ByRef buffer As clsByteQueue) As Boolean
@@ -283,6 +284,60 @@ On Error GoTo ErrHandler:
 ErrHandler:
     Call LogError("Error en SendProxyServerData sending " & buffer.length & " bytes. Error: : " & Err.Number & ": " & Err.Description)
 End Sub
+
+Public Function SendDeathEventUserKilledUser(ByVal AttackerId As Long, ByRef AttackerName As String, ByRef AttackerPosition As String, _
+                                            ByVal AttackerLevel As Integer, ByVal AttackerEloOld As Long, ByVal AttackerEloNew As Long, _
+                                            ByVal VictimId As Long, ByRef VictimName As String, ByRef VictimPosition As String, _
+                                            ByVal VictimLevel As Integer, ByVal VictimEloOld As Long, ByVal VictimEloNew As Long, _
+                                            ByVal DamageType As Byte, ByVal DamageValue As Long, ByVal DamageWeaponIndex As Integer, _
+                                            ByVal AttackerGuildId As Long, ByRef AttackerGuildName As String, _
+                                            ByVal VictimGuildId As Long, ByRef VictimGuildName As String, _
+                                            ByVal AttackerGuildEloOld As Long, ByVal AttackerGuildEloNew As Long, _
+                                            ByVal VictimGuildEloOld As Long, ByVal VictimGuildEloNew As Long) As String
+    
+On Error GoTo ErrHandler:
+    
+    Call MQOutboundByteQueue.WriteByte(eProxyServerMessages.DEATH_EVENT_USER_KILLED_USER)
+    
+    Call MQOutboundByteQueue.WriteLong(AttackerId)
+    Call MQOutboundByteQueue.WriteASCIIString(AttackerName)
+    Call MQOutboundByteQueue.WriteASCIIString(AttackerPosition)
+    Call MQOutboundByteQueue.WriteByte(AttackerLevel)
+    Call MQOutboundByteQueue.WriteLong(AttackerEloOld)
+    Call MQOutboundByteQueue.WriteLong(AttackerEloNew)
+    
+    Call MQOutboundByteQueue.WriteLong(VictimId)
+    Call MQOutboundByteQueue.WriteASCIIString(VictimName)
+    Call MQOutboundByteQueue.WriteASCIIString(VictimPosition)
+    Call MQOutboundByteQueue.WriteByte(VictimLevel)
+    Call MQOutboundByteQueue.WriteLong(VictimEloOld)
+    Call MQOutboundByteQueue.WriteLong(VictimEloNew)
+    
+    Call MQOutboundByteQueue.WriteByte(DamageType)
+    Call MQOutboundByteQueue.WriteLong(DamageValue)
+    Call MQOutboundByteQueue.WriteInteger(DamageWeaponIndex)
+    
+    Call MQOutboundByteQueue.WriteLong(AttackerGuildId)
+    Call MQOutboundByteQueue.WriteASCIIString(AttackerGuildName)
+    
+    Call MQOutboundByteQueue.WriteLong(VictimGuildId)
+    Call MQOutboundByteQueue.WriteASCIIString(VictimGuildName)
+    
+    Call MQOutboundByteQueue.WriteLong(AttackerGuildEloOld)
+    Call MQOutboundByteQueue.WriteLong(AttackerGuildEloNew)
+    
+    Call MQOutboundByteQueue.WriteLong(VictimGuildEloOld)
+    Call MQOutboundByteQueue.WriteLong(VictimGuildEloNew)
+    
+    Call MQOutboundByteQueue.WriteASCIIString(Now())
+        
+    Call SendProxyServerData(MQOutboundByteQueue)
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogError("Error en SendDeathEventUserKilledUser. Error: : " & Err.Number & ": " & Err.Description)
+End Function
 
 Public Function IsProxyServerOnline() As Boolean
     On Error GoTo ErrHandler:

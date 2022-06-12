@@ -752,7 +752,7 @@ On Error GoTo ErrHandler
                 
                 If .flags.AtacablePor <> Npclist(NpcIndex).MaestroUser Then
                     Call Statistics.StoreFrag(Npclist(NpcIndex).MaestroUser, UserIndex)
-                    Call ContarMuerte(UserIndex, Npclist(NpcIndex).MaestroUser)
+                    Call ContarMuerte(UserIndex, Npclist(NpcIndex).MaestroUser, eDamageType.NpcDamage, Damage)
                 End If
                 
                 Call ActStats(UserIndex, Npclist(NpcIndex).MaestroUser)
@@ -1597,7 +1597,7 @@ On Error GoTo ErrHandler
             If UserList(VictimaIndex).flags.AtacablePor <> AtacanteIndex Then
                 'Store it!
                 Call Statistics.StoreFrag(AtacanteIndex, VictimaIndex)
-                Call ContarMuerte(VictimaIndex, AtacanteIndex)
+                Call ContarMuerte(VictimaIndex, AtacanteIndex, IIf(WeaponIndex > 0, eDamageType.Weapon, eDamageType.BareHand), Danio, WeaponIndex)
             End If
             
             ' Para que las mascotas no sigan intentando luchar y

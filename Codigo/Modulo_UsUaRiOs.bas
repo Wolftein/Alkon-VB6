@@ -1760,7 +1760,7 @@ ErrorHandler:
     Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripción: " & Err.Description)
 End Sub
 
-Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer)
+Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer, ByVal DamageType As eDamageType, ByVal DamageValue As Long, Optional ByVal DamageWeaponIndex As Integer = 0)
 '***************************************************
 'Author: Unknown
 'Last Modification: 26/02/15
@@ -1820,39 +1820,71 @@ On Error GoTo ErrHandler:
             PreviousAttackerPoints = .Stats.RankingPoints
             PreviousVictimPoints = UserList(VictimIndex).Stats.RankingPoints
             
-            Call CalculateEloPoints(.Stats.RankingPoints, UserList(VictimIndex).Stats.RankingPoints)
+            Dim CombatEloResult As tEloCombatResult
             
-            AttackerPointsWon = .Stats.RankingPoints - PreviousAttackerPoints
-            VictimPointsLost = (UserList(VictimIndex).Stats.RankingPoints - PreviousVictimPoints) * -1
+            CombatEloResult = CalculateEloPoints(.Stats.RankingPoints, UserList(VictimIndex).Stats.RankingPoints)
             
-            AttackerMessage = "Has ganado " & .Stats.RankingPoints - PreviousAttackerPoints & " puntos de jugador"
-            VictimMessage = "Has perdido " & (UserList(VictimIndex).Stats.RankingPoints - PreviousVictimPoints) * -1 & " puntos de jugador"
+            .Stats.RankingPoints = CombatEloResult.AttackerNewPoints
+            UserList(VictimIndex).Stats.RankingPoints = CombatEloResult.VictimNewPoints
+            
+            'AttackerPointsWon = .Stats.RankingPoints - PreviousAttackerPoints
+            'VictimPointsLost = (UserList(VictimIndex).Stats.RankingPoints - PreviousVictimPoints) * -1
+            
+            AttackerMessage = "Has ganado " & CombatEloResult.AttackerPointsDifference & " puntos de ranking"
+            VictimMessage = "Has perdido " & (CombatEloResult.VictimPointsDifference * -1) & " puntos de ranking"
+            
+            Dim GuildCombatEloResult As tEloCombatResult
+            Dim AttackerGuildName As String, VictimGuildName As String
+            
             
             If .Guild.IdGuild > 0 And UserList(VictimIndex).Guild.IdGuild > 0 And .Guild.IdGuild <> UserList(VictimIndex).Guild.IdGuild Then
                 ' RankingPoints calculation
                 PreviousAttackerPoints = GuildList(.Guild.GuildIndex).RankingPoints
                 PreviousVictimPoints = GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints
                 
-                Call CalculateEloPoints(GuildList(.Guild.GuildIndex).RankingPoints, GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints)
+                GuildCombatEloResult = CalculateEloPoints(GuildList(.Guild.GuildIndex).RankingPoints, GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints)
                 
-                AttackerGuildPointsWon = GuildList(.Guild.GuildIndex).RankingPoints - PreviousAttackerPoints
-                VictimGuildPointsLost = (GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints - PreviousVictimPoints) * -1
+                GuildList(.Guild.GuildIndex).RankingPoints = GuildCombatEloResult.AttackerNewPoints
+                GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints = GuildCombatEloResult.VictimNewPoints
                 
-                AttackerMessage = AttackerMessage & " y " & AttackerGuildPointsWon & " puntos de ranking de clan"
-                VictimMessage = VictimMessage & " y " & VictimGuildPointsLost & " puntos de ranking de clan"
+                'AttackerGuildPointsWon = GuildList(.Guild.GuildIndex).RankingPoints - PreviousAttackerPoints
+                'VictimGuildPointsLost = (GuildList(UserList(VictimIndex).Guild.GuildIndex).RankingPoints - PreviousVictimPoints) * -1
+                
+                AttackerMessage = AttackerMessage & " y " & GuildCombatEloResult.AttackerPointsDifference & " puntos de ranking de clan"
+                VictimMessage = VictimMessage & " y " & (GuildCombatEloResult.VictimPointsDifference * -1) & " puntos de ranking de clan"
+                
+                
+                AttackerGuildName = GuildList(.Guild.GuildIndex).Name
+                VictimGuildName = GuildList(UserList(VictimIndex).Guild.GuildIndex).Name
+                
             End If
             
             Call WriteConsoleMsg(AttackerIndex, "¡" & AttackerMessage & "!", FontTypeNames.FONTTYPE_FIGHT)
             Call WriteConsoleMsg(VictimIndex, "¡" & VictimMessage & "!", FontTypeNames.FONTTYPE_FIGHT)
+            
+            Dim AttackerPos As String, VictimPos As String
+            AttackerPos = .Pos.Map & "-" & .Pos.X & "-" & .Pos.Y
+            VictimPos = UserList(VictimIndex).Pos.Map & "-" & UserList(VictimIndex).Pos.X & "-" & UserList(VictimIndex).Pos.Y
+            
+            ' Send the event data to the online ranking
+            Call modMessageQueueProxy.SendDeathEventUserKilledUser(.ID, .Name, AttackerPos, .Stats.ELV, CombatEloResult.AttackerPreviousPoints, _
+                                                                    CombatEloResult.AttackerNewPoints, UserList(VictimIndex).ID, UserList(VictimIndex).Name, _
+                                                                    VictimPos, UserList(VictimIndex).Stats.ELV, CombatEloResult.VictimPreviousPoints, _
+                                                                    CombatEloResult.VictimNewPoints, DamageType, DamageValue, DamageWeaponIndex, _
+                                                                    .Guild.IdGuild, AttackerGuildName, UserList(VictimIndex).Guild.IdGuild, VictimGuildName, _
+                                                                    GuildCombatEloResult.AttackerPreviousPoints, GuildCombatEloResult.AttackerNewPoints, _
+                                                                    GuildCombatEloResult.VictimPreviousPoints, GuildCombatEloResult.VictimNewPoints)
+                                                                    
+            
         End If
         
         'update guild quest status
         If GuildHasQuest(UserList(AttackerIndex).Guild.GuildIndex) Then
             Call GuildQuestUpdateStatus(UserList(AttackerIndex).Guild.GuildIndex, AttackerIndex, eQuestRequirement.UserKill, VictimIndex)
         End If
-
-        ' TODO: Add the communication with the ProxyServer to send the Kill event
         
+        
+
     End With
     
     Exit Sub
@@ -1861,22 +1893,37 @@ ErrHandler:
     Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name)
 End Sub
 
-Public Sub CalculateEloPoints(ByRef AttackerPoints As Long, ByRef VictimPoints As Long)
+Public Function CalculateEloPoints(ByRef AttackerPoints As Long, ByRef VictimPoints As Long) As tEloCombatResult
     
-    Dim PreviousAttackerPoints As Double, PreviousVictimPoints As Double
+    'Dim PreviousAttackerPoints As Double, PreviousVictimPoints As Double
     Dim ExpectedAttackerOutcome As Double, ExpectedVictimOutcome As Double
+    Dim CombatResult As tEloCombatResult
+    
+    With CombatResult
+        .AttackerPreviousPoints = AttackerPoints
+        .VictimPreviousPoints = VictimPoints
         
-    PreviousAttackerPoints = AttackerPoints
-    PreviousVictimPoints = VictimPoints
+        .SkewDistanceUsed = ConstantesBalance.RankingSkewDistance
+        
+        'PreviousAttackerPoints = AttackerPoints
+        'PreviousVictimPoints = VictimPoints
+        
+        ExpectedAttackerOutcome = 10 ^ (.AttackerPreviousPoints / 400)
+        ExpectedVictimOutcome = 10 ^ (.VictimPreviousPoints / 400)
+        
+        'AttackerPoints = Round(.AttackerPreviousPoints + (ConstantesBalance.RankingSkewDistance * (1 - (ExpectedAttackerOutcome / (ExpectedAttackerOutcome + ExpectedVictimOutcome)))))
+        'VictimPoints = Round(.VictimPreviousPoints + (ConstantesBalance.RankingSkewDistance * (0 - (ExpectedVictimOutcome / (ExpectedAttackerOutcome + ExpectedVictimOutcome)))))
+        .AttackerNewPoints = Round(.AttackerPreviousPoints + (ConstantesBalance.RankingSkewDistance * (1 - (ExpectedAttackerOutcome / (ExpectedAttackerOutcome + ExpectedVictimOutcome)))))
+        .VictimNewPoints = Round(.VictimPreviousPoints + (ConstantesBalance.RankingSkewDistance * (0 - (ExpectedVictimOutcome / (ExpectedAttackerOutcome + ExpectedVictimOutcome)))))
+        
+        .AttackerPointsDifference = .AttackerNewPoints - .AttackerPreviousPoints
+        .VictimPointsDifference = .VictimNewPoints - .VictimPreviousPoints
+
+    End With
     
-    ExpectedAttackerOutcome = 10 ^ (PreviousAttackerPoints / 400)
-    ExpectedVictimOutcome = 10 ^ (PreviousVictimPoints / 400)
+    CalculateEloPoints = CombatResult
     
-    AttackerPoints = Round(PreviousAttackerPoints + (ConstantesBalance.RankingSkewDistance * (1 - (ExpectedAttackerOutcome / (ExpectedAttackerOutcome + ExpectedVictimOutcome)))))
-    VictimPoints = Round(PreviousVictimPoints + (ConstantesBalance.RankingSkewDistance * (0 - (ExpectedVictimOutcome / (ExpectedAttackerOutcome + ExpectedVictimOutcome)))))
-    
-    
-End Sub
+End Function
 
 Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
               ByRef PuedeAgua As Boolean, ByRef PuedeTierra As Boolean)

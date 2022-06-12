@@ -222,7 +222,7 @@ On Error GoTo ErrHandler
                                             'Store it!
                                             Call Statistics.StoreFrag(MasterIndex, UI)
                                             
-                                            Call ContarMuerte(UI, MasterIndex)
+                                            Call ContarMuerte(UI, MasterIndex, eDamageType.NpcSpell, Damage, Spell)
                                         End If
                                         
                                         Call ActStats(UI, MasterIndex)
@@ -455,7 +455,7 @@ On Error GoTo ErrHandler
                     If Npclist(NpcIndex).MaestroUser > 0 Then
                         If UserList(UserIndex).flags.AtacablePor <> Npclist(NpcIndex).MaestroUser Then
                             Call Statistics.StoreFrag(Npclist(NpcIndex).MaestroUser, UserIndex)
-                            Call ContarMuerte(UserIndex, Npclist(NpcIndex).MaestroUser)
+                            Call ContarMuerte(UserIndex, Npclist(NpcIndex).MaestroUser, eDamageType.NpcSpell, Damage, Spell)
                         End If
                         Call ActStats(UserIndex, Npclist(NpcIndex).MaestroUser)
                     End If
@@ -2525,7 +2525,7 @@ With UserList(TargetIndex)
                 'Store it!
                 Call Statistics.StoreFrag(UserIndex, TargetIndex)
                 ' TODO: NIGHTW, Fix the "Challenge mode"
-                Call ContarMuerte(TargetIndex, UserIndex)
+                Call ContarMuerte(TargetIndex, UserIndex, eDamageType.Spell, Damage, SpellIndex)
             End If
             
             .Stats.MinHp = 0

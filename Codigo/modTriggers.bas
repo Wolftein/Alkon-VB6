@@ -378,7 +378,7 @@ On Error GoTo ErrHandler
                     If .flags.AtacablePor <> OriginIndex Then
                         'Store it!
                         Call Statistics.StoreFrag(OriginIndex, UserIndex)
-                        Call ContarMuerte(UserIndex, OriginIndex)
+                        Call ContarMuerte(UserIndex, OriginIndex, eDamageType.Spell, Damage, SpellIndex)
                     End If
                     Call ActStats(UserIndex, OriginIndex)
                     Call UserDie(UserIndex)
