@@ -544,10 +544,8 @@ On Error GoTo ErrHandler
             If .flags.HelpMode Then
                 UserName = UserName & " " & TAG_CONSULT_MODE
             Else
-                If Not ToArea Or UserList(Observer).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
-                    If LenB(ClanTag) <> 0 Then _
-                        UserName = UserName & " <" & ClanTag & ">"
-                    End If
+                If LenB(ClanTag) <> 0 Then _
+                    UserName = UserName & " <" & ClanTag & ">"
                 End If
             End If
             
