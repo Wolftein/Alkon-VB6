@@ -188,6 +188,3 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command3_Click de frmConID.frm")
 End Sub
 
-Private Sub Form_Load()
-
-End Sub

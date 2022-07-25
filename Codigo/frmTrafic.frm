@@ -93,6 +93,3 @@ Private Sub Command1_Click()
 
 End Sub
 
-Private Sub Form_Load()
-
-End Sub

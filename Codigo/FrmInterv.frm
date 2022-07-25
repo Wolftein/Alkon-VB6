@@ -1121,10 +1121,6 @@ Private Sub cmdReloadIntervals_Click()
     Call LoadIntervals
 End Sub
 
-Private Sub Form_Load()
-
-End Sub
-
 Private Sub ok_Click()
     Me.Visible = False
 

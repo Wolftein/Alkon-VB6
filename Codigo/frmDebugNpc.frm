@@ -186,6 +186,3 @@ Private Sub Command2_Click()
 
 End Sub
 
-Private Sub Form_Load()
-
-End Sub
