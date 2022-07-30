@@ -355,9 +355,11 @@ On Error GoTo ErrHandler
                         ReduceMagicDamage = ReduceMagicDamage + RandomNumber(ObjData(.Invent.BarcoObjIndex).DefensaMagicaMin, ObjData(.Invent.BarcoObjIndex).DefensaMagicaMax)
                     End If
                     
-                    ReduceMagicDamage = Fix(ReduceMagicDamage * (1 - (Hechizos(SpellIndex).IgnoreMagicDefensePerc / 100)))
+                    ' Ignore a percentage of the magic reduction based on a value configured in the spell (mainly used by traps)
+                    ReduceMagicDamage = ReduceMagicDamage - Fix(Porcentaje(ReduceMagicDamage, Hechizos(SpellIndex).IgnoreMagicDefensePerc))
                     
-                    If ReduceMagicDamage > Damage Then ReduceMagicDamage = Damage 'maximum magic reduction equal to damage
+                    ' Maximum magic reduction should be equal to damage
+                    If ReduceMagicDamage > Damage Then ReduceMagicDamage = Damage
                     
                     Damage = Max(1, Damage - ReduceMagicDamage)
                 
