@@ -102,37 +102,28 @@ On Error GoTo ErrorHandler
             .Desc = Reader.GetValue(QuestHeader, "Desc")
             .ContributionEarned = CLng(Reader.GetValue(QuestHeader, "ContributionEarned"))
             .ContributionEarnedFirstTime = CLng(Reader.GetValue(QuestHeader, "ContributionEarnedFirstTime"))
-            .MinLevel = CByte(Reader.GetValue(QuestHeader, "MinLevel"))
-            .MaxLevel = CByte(Reader.GetValue(QuestHeader, "MaxLevel"))
+            .MinLevel = CByte(Val(Reader.GetValue(QuestHeader, "MinLevel")))
+            .MaxLevel = CByte(Val(Reader.GetValue(QuestHeader, "MaxLevel")))
             .Active = (Reader.GetValue(QuestHeader, "Active") = "1")
-            .RepetitionQuantity = CInt(Reader.GetValue(QuestHeader, "RepetitionQuantity"))
-            .Time = CInt(Reader.GetValue(QuestHeader, "Time"))
-            .Cooldown = CLng(Reader.GetValue(QuestHeader, "Cooldown"))
-            .MinMembers = CByte(Reader.GetValue(QuestHeader, "MinMembers"))
+            .RepetitionQuantity = CInt(Val(Reader.GetValue(QuestHeader, "RepetitionQuantity")))
+            .Time = CInt(Val(Reader.GetValue(QuestHeader, "Time")))
+            .Cooldown = CLng(Val(Reader.GetValue(QuestHeader, "Cooldown")))
+            .MinMembers = CByte(Val(Reader.GetValue(QuestHeader, "MinMembers")))
     
-            ReadValue = Reader.GetValue(QuestHeader, "Alignment")
-            If ReadValue = "" Then
-                .Alignment = 0
-            Else
-                .Alignment = CInt(ReadValue)
-            End If
+            .Alignment = CInt(Val(Reader.GetValue(QuestHeader, "Alignment")))
             
             .Rewards = modQuestSystem.ReadReward(Reader, QuestHeader)
 
-            .StageQuantity = CInt(Reader.GetValue(QuestHeader, "StageQuantity"))
+            .StageQuantity = CInt(Val(Reader.GetValue(QuestHeader, "StageQuantity")))
 
-            ReadValue = Reader.GetValue(QuestHeader, "CorrelativeQuestsQuantity")
-            If ReadValue = "" Then
-                .CorrelativesQuantity = 0
-            Else
-                .CorrelativesQuantity = CInt(ReadValue)
-            End If
+            .CorrelativesQuantity = CInt(Val(Reader.GetValue(QuestHeader, "CorrelativeQuestsQuantity")))
+
             
             If .CorrelativesQuantity > 0 Then
                 ReDim .Correlatives(1 To .CorrelativesQuantity)
 
                 For J = 1 To .CorrelativesQuantity
-                    .Correlatives(J).IdQuest = CInt(Reader.GetValue(QuestHeader, "CorrelativeQuest" & J))
+                    .Correlatives(J).IdQuest = CInt(Val(Reader.GetValue(QuestHeader, "CorrelativeQuest" & J)))
                 Next J
             End If
 
@@ -145,41 +136,41 @@ On Error GoTo ErrorHandler
 
                     With .Stages(J)
                         .StarterNpc.Desc = Reader.GetValue(StageHeader, "StarterNpcDesc")
-                        .StarterNpc.NpcIndex = CInt(Reader.GetValue(StageHeader, "StarterNpcIndex"))
+                        .StarterNpc.NpcIndex = CInt(Val(Reader.GetValue(StageHeader, "StarterNpcIndex")))
 
                         .EndNpc.Desc = Reader.GetValue(StageHeader, "EndNpcDesc")
-                        .EndNpc.NpcIndex = CInt(Reader.GetValue(StageHeader, "EndNpcIndex"))
+                        .EndNpc.NpcIndex = CInt(Val(Reader.GetValue(StageHeader, "EndNpcIndex")))
 
-                        ReadValue = Reader.GetValue(StageHeader, "ObjsCollectQuantity")
-                        If ReadValue <> "" Then
-                            .ObjsCollectQuantity = CInt(ReadValue)
-                            If .ObjsCollectQuantity > 0 Then
-                                ReDim .ObjsCollect(1 To .ObjsCollectQuantity)
-                                For k = 1 To .ObjsCollectQuantity
-                                    aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & k), "-")
-                                    .ObjsCollect(k).ObjIndex = CInt(aux(0))
-                                    .ObjsCollect(k).ObjQty = CLng(aux(1))
-                                    If UBound(aux) = 1 Then
-                                        .ObjsCollect(k).NpcIndex = 0
-                                    Else
-                                        .ObjsCollect(k).NpcIndex = CInt(aux(2))
-                                    End If
-                                Next k
-                            End If
+                        .ObjsCollectQuantity = CInt(Val(Reader.GetValue(StageHeader, "ObjsCollectQuantity")))
+                        
+                        If .ObjsCollectQuantity > 0 Then
+                            ReDim .ObjsCollect(1 To .ObjsCollectQuantity)
+                            For k = 1 To .ObjsCollectQuantity
+                                Aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & k), "-")
+                                
+                                .ObjsCollect(k).ObjIndex = CInt(Aux(0))
+                                .ObjsCollect(k).ObjQty = CLng(Aux(1))
+                                
+                                If UBound(Aux) = 1 Then
+                                    .ObjsCollect(k).NpcIndex = 0
+                                Else
+                                    .ObjsCollect(k).NpcIndex = CInt(Aux(2))
+                                End If
+                            Next k
                         End If
+                     
 
-                        ReadValue = Reader.GetValue(StageHeader, "NpcsKillsQuantity")
-                        If ReadValue <> "" Then
-                            .NpcsKillsQuantity = CInt(ReadValue)
-                            If .NpcsKillsQuantity > 0 Then
-                                ReDim .NpcKill(1 To .NpcsKillsQuantity)
-                                For k = 1 To .NpcsKillsQuantity
-                                    aux = Split(Reader.GetValue(StageHeader, "NpcKill" & k), "-")
-                                    .NpcKill(k).NpcIndex = CInt(aux(0))
-                                    .NpcKill(k).Quantity = CInt(aux(1))
-                                Next k
-                            End If
+                        .NpcsKillsQuantity = CInt(Val(Reader.GetValue(StageHeader, "NpcsKillsQuantity")))
+                  
+                        If .NpcsKillsQuantity > 0 Then
+                            ReDim .NpcKill(1 To .NpcsKillsQuantity)
+                            For k = 1 To .NpcsKillsQuantity
+                                Aux = Split(Reader.GetValue(StageHeader, "NpcKill" & k), "-")
+                                .NpcKill(k).NpcIndex = CInt(Aux(0))
+                                .NpcKill(k).Quantity = CInt(Aux(1))
+                            Next k
                         End If
+                      
                        
                         
                         .Frags.Neutral.Qty = 0
@@ -200,10 +191,7 @@ On Error GoTo ErrorHandler
                         
                         Call ReadFrag(Reader.GetValue(StageHeader, "CiudaFrags"), .Frags.Ciuda)
                         
-                        ReadValue = Reader.GetValue(StageHeader, "MinFragLevel")
-                        If ReadValue <> "" Then
-                            .Frags.MinLevel = CInt(ReadValue)
-                        End If
+                        .Frags.MinLevel = CInt(Val(Reader.GetValue(StageHeader, "MinFragLevel")))
                         
                         .Rewards = ReadReward(Reader, StageHeader)
                     End With
@@ -285,9 +273,9 @@ Public Function ReadReward(ByRef Reader As clsIniManager, ByVal Header As String
     Dim J As Integer
     Dim ObjDef() As String
     With ReadReward
-        .ObjsQty = CInt(Reader.GetValue(Header, "RewardObjs"))
-        .Gold = CInt(Reader.GetValue(Header, "RewardGold"))
-        .Exp = CInt(Reader.GetValue(Header, "RewardExp"))
+        .ObjsQty = CInt(Val(Reader.GetValue(Header, "RewardObjs")))
+        .Gold = CInt(Val(Reader.GetValue(Header, "RewardGold")))
+        .Exp = CInt(Val(Reader.GetValue(Header, "RewardExp")))
         If .ObjsQty > 0 Then
             ReDim .Objs(1 To .ObjsQty)
             For J = 1 To .ObjsQty
