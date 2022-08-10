@@ -210,7 +210,13 @@ End Sub
 
 Public Sub ReadFrag(ByVal ReadValue As String, ByRef QuestFrag As tQuestFragAlign)
     On Error GoTo ErrHandler
-
+    
+    If ReadValue = "" Then
+        QuestFrag.Qty = 0
+        QuestFrag.MinLevel = 0
+        Exit Sub
+    End If
+    
     Dim Aux() As String
     
     Aux = Split(ReadValue, "-")
