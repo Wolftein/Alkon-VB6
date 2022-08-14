@@ -168,15 +168,16 @@ Public Sub ShowData()
     Dim LastControlPosition As Long
     Dim ControlName As String
     
-    LastControlPosition = 700
+    LastControlPosition = 400
     
-    For I = 0 To Controls.Count - 1
+    For I = Controls.Count - 1 To 0 Step -1
         ControlName = Me.Controls(I).Name
         If InStr(1, ControlName, ControlNamePattern) = 1 Then
             Call Me.Controls.Remove(ControlName)
         End If
     Next I
-        
+   
+           
     If IsNullArray(UserGuild.Quests) = 0 Then
         Exit Sub
     End If
@@ -184,16 +185,17 @@ Public Sub ShowData()
     For I = 1 To UBound(UserGuild.Quests)
         LastControlPosition = LastControlPosition + ShowQuest(UserGuild.Quests(I), LastControlPosition)
     Next I
-    
-    
-    'FrameActualQuest.Visible = False
-    
+
     Call SetHiddenShapeVisibility(True)
     
     If PboContainer.Height > LastControlPosition Then
         VScroll.Visible = False
     End If
+    
     VScroll.LargeChange = PboContainer.Height / LastControlPosition * 100
+    VScroll.value = 0
+    VScroll.Top = 400
+    
     PboQuests.Height = LastControlPosition
     PboQuests.Left = 0
     PboQuests.Top = 0
