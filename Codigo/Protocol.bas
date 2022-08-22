@@ -20456,9 +20456,9 @@ Public Sub WriteGuildQuestUpdateStatus(ByVal UserIndex As Integer, ByVal Require
 On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ServerPacketID.GuildQuestUpdateStatus)
-    Call Writer.WriteInt8(Requirement)
-    Call Writer.WriteInt8(ExtraInfo)
-    Call Writer.WriteInt8(Quantity)
+    Call Writer.WriteInt(Requirement)
+    Call Writer.WriteInt(ExtraInfo)
+    Call Writer.WriteInt(Quantity)
    
     Call SendData(ToUser, UserIndex, vbNullString)
     Exit Sub
