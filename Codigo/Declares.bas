@@ -2612,6 +2612,9 @@ Public Type tConstantesBalance
     PlayerRankingStartingPoints As Integer
     GuildRankingStartingPoints As Integer
     RankingSkewDistance As Integer
+    
+    DuelProhibitedSpellsQty As Integer
+    DuelProhibitedSpells() As Integer
 End Type
 
 Public ConstantesBalance As tConstantesBalance

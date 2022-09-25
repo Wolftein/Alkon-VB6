@@ -901,6 +901,21 @@ On Error GoTo ErrHandler
         .GuildRankingStartingPoints = Val(GetVar(DatPath & "Balance.dat", "RANKING", "GuildRankingStartingPoints"))
         .RankingSkewDistance = Val(GetVar(DatPath & "Balance.dat", "RANKING", "RankingSkewDistance"))
         
+        ' Load the prohibited spells during duels.
+        If Len(GetVar(DatPath & "Balance.dat", "GENERAL", "DuelProhibitedSpells")) > 0 Then
+            Dim TmpStr() As String
+            TmpStr = Split(GetVar(DatPath & "Balance.dat", "GENERAL", "DuelProhibitedSpells"), ",")
+            
+            .DuelProhibitedSpellsQty = UBound(TmpStr) + 1
+            Dim J As Integer
+            ReDim .DuelProhibitedSpells(1 To .DuelProhibitedSpellsQty)
+            For J = 1 To UBound(TmpStr) + 1
+                .DuelProhibitedSpells(J) = CInt(TmpStr(J - 1))
+            Next J
+        Else
+            .DuelProhibitedSpellsQty = 0
+        End If
+
     End With
     
     'Modificadores de Raza

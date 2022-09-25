@@ -424,6 +424,13 @@ With UserList(UserIndex)
         Call WriteConsoleMsg(UserIndex, "No puedes encender una fogata en el agua.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
+    
+    If .flags.DueloIndex > 0 Then
+        If Not DuelData.Duelo(.flags.DueloIndex).Resucitar Or DuelData.Duelo(.flags.DueloIndex).TipoDuelo = vs1 Then
+            Call WriteConsoleMsg(UserIndex, "No puedes encender una fogata élfica durante un duelo en el que Resucitar no está permitido.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    End If
 
     SkillSupervivencia = GetSkills(UserIndex, eSkill.Supervivencia)
     
@@ -571,7 +578,7 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
     Exit Sub
   
 ErrHandler:
-    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaTrampa de Acciones.bas")
 
 End Sub
 
@@ -650,5 +657,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccionParaFogata de Acciones.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserRest de Acciones.bas")
 End Sub

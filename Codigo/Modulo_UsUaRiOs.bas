@@ -3597,6 +3597,11 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(nUserIndex, "Ya estás comerciando.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
+        
+        If .flags.DueloIndex > 0 Then
+            Call WriteConsoleMsg(nUserIndex, "No se puede comerciar durante un duelo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
     End With
     
     CommerceAllowed = True

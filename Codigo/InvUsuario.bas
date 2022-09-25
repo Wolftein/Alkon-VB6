@@ -1805,6 +1805,12 @@ On Error GoTo ErrHandler
                         
                     Case 6  ' Pocion Negra
                         If .flags.Privilegios And PlayerType.User Then
+                        
+                            If .flags.DueloIndex > 0 Then
+                                Call WriteConsoleMsg(UserIndex, "No puedes usar este objeto durante un duelo.", FontTypeNames.FONTTYPE_INFO)
+                                Exit Sub
+                            End If
+                        
                             Call QuitarUserInvItem(UserIndex, Slot, 1)
                             Call UserDie(UserIndex)
                             Call WriteConsoleMsg(UserIndex, "Sientes un gran mareo y pierdes el conocimiento.", FontTypeNames.FONTTYPE_FIGHT)

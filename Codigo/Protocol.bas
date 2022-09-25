@@ -1570,33 +1570,41 @@ With UserList(UserIndex)
     Dim Cancelled As Boolean
     Cancelled = False
     
+    ' Setting home.
     If .flags.TargetNpcTipo = eNPCType.Gobernador Then
         Call setHome(UserIndex, Npclist(.flags.TargetNPC).Ciudad, .flags.TargetNPC)
-    Else
-        If .flags.Muerto = 1 Then
-            'Si es un mapa común y no está en cana
-            If (MapInfo(.Pos.Map).Restringir = eRestrict.restrict_no) And (.Counters.Pena = 0) Then
-                If .flags.Traveling = 0 Then
-                    If Ciudades(.Hogar).Map <> .Pos.Map Then
-                        Call goHome(UserIndex)
-                        Exit Sub
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Ya te encuentras en tu hogar.", FontTypeNames.FONTTYPE_INFO)
-                    End If
-                Else
-                    Cancelled = True
-                End If
-            Else
-                Call WriteConsoleMsg(UserIndex, "No puedes usar este comando aquí.", FontTypeNames.FONTTYPE_FIGHT)
-            End If
-        Else
-            Call WriteConsoleMsg(UserIndex, "Debes estar muerto para utilizar este comando.", FontTypeNames.FONTTYPE_INFO)
-        End If
-            
+        Exit Sub
     End If
     
-    Call EndTravel(UserIndex, Cancelled)
+    If .flags.Muerto = 0 Then
+        Call WriteConsoleMsg(UserIndex, "Debes estar muerto para utilizar este comando.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
     
+    If .flags.DueloIndex > 0 Then
+        Call WriteConsoleMsg(UserIndex, "No puedes usar este comando durante un duelo.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+        
+    'Si es un mapa común y no está en cana
+    If (MapInfo(.Pos.Map).Restringir <> eRestrict.restrict_no) Or (.Counters.Pena > 0) Then
+        Call WriteConsoleMsg(UserIndex, "No puedes usar este comando aquí.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If .flags.Traveling = 1 Then
+        Call EndTravel(UserIndex, True)
+        Call WriteConsoleMsg(UserIndex, "Cancelaste tu viaje", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    If Ciudades(.Hogar).Map = .Pos.Map Then
+        Call WriteConsoleMsg(UserIndex, "Ya te encuentras en tu hogar.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+        
+    Call goHome(UserIndex)
+      
     End With
   
   Exit Sub
@@ -2893,6 +2901,11 @@ On Error GoTo ErrHandler
                 
                 If .flags.HelpMode Then
                     Call WriteConsoleMsg(UserIndex, "No puedes ocultarte si estás en consulta.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                If .flags.DueloIndex > 0 Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes ocultarte durante un duelo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
             
@@ -10497,7 +10510,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10567,7 +10580,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -12329,7 +12342,7 @@ On Error GoTo ErrHandler
                 Else
                     Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB_OLDBORRAR(UserId, .ID, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call AddPunishmentDB_OLDBORRAR(UserID, .ID, 45, Now, "Personaje reincorporado a la facción.", "")
                 Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -19587,7 +19600,7 @@ On Error GoTo ErrHandler
     End If
     
     If GuildList(UserList(UserIndex).Guild.GuildIndex).ContributionAvailable < GuildConfiguration.GuildUpgradesList(Upgrade).ContributionCost Then
-        Call WriteConsoleMsg(UserIndex, "No posees suficientes puntos de contribución para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        Call WriteConsoleMsg(UserIndex, "No posees suficientes puntos de contribución para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Exit Sub
     End If
     
@@ -19901,13 +19914,13 @@ Public Sub HandleGuildQuest(ByVal UserIndex As Integer)
                     QuestId = Reader.ReadInt
                     
                     If GuildList(GuildIndex).IdRightHand = 0 Then
-                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                         Exit Sub
                     End If
                     
                     'Can the user start the quest?
                     If Not GuildCanStartQuest(QuestId, GuildIndex) Then
-                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                         Exit Sub
                     End If
                     

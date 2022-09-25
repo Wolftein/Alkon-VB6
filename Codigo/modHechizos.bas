@@ -935,12 +935,41 @@ On Error GoTo ErrHandler
             Exit Function
         End If
         
+        ' Check if thespell can be used during a duel
+        If .flags.DueloIndex > 0 Then
+            If Not CanUseSpellInDuel(HechizoIndex) Then
+                Call WriteConsoleMsg(UserIndex, "No puedes usar este hechizo durante un duelo.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+        End If
+        
     End With
     
     PuedeLanzar = True
     
   
   Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeLanzar de modHechizos.bas")
+End Function
+
+
+Public Function CanUseSpellInDuel(ByVal SpellNumber As Integer)
+On Error GoTo ErrHandler:
+
+    Dim I As Integer
+    
+    For I = 1 To ConstantesBalance.DuelProhibitedSpellsQty
+        If ConstantesBalance.DuelProhibitedSpells(I) = SpellNumber Then
+            CanUseSpellInDuel = False
+            Exit Function
+        End If
+    Next I
+    
+    CanUseSpellInDuel = True
+    
+    Exit Function
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeLanzar de modHechizos.bas")
