@@ -1572,22 +1572,26 @@ With UserList(UserIndex)
     
     ' Setting home.
     If .flags.TargetNpcTipo = eNPCType.Gobernador Then
+        Call EndTravel(UserIndex, False)
         Call setHome(UserIndex, Npclist(.flags.TargetNPC).Ciudad, .flags.TargetNPC)
         Exit Sub
     End If
     
     If .flags.Muerto = 0 Then
+        Call EndTravel(UserIndex, False)
         Call WriteConsoleMsg(UserIndex, "Debes estar muerto para utilizar este comando.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
     
     If .flags.DueloIndex > 0 Then
+        Call EndTravel(UserIndex, False)
         Call WriteConsoleMsg(UserIndex, "No puedes usar este comando durante un duelo.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
         
     'Si es un mapa común y no está en cana
     If (MapInfo(.Pos.Map).Restringir <> eRestrict.restrict_no) Or (.Counters.Pena > 0) Then
+        Call EndTravel(UserIndex, False)
         Call WriteConsoleMsg(UserIndex, "No puedes usar este comando aquí.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -1599,10 +1603,11 @@ With UserList(UserIndex)
     End If
     
     If Ciudades(.Hogar).Map = .Pos.Map Then
+        Call EndTravel(UserIndex, False)
         Call WriteConsoleMsg(UserIndex, "Ya te encuentras en tu hogar.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
-        
+    
     Call goHome(UserIndex)
       
     End With
