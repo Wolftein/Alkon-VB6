@@ -990,6 +990,11 @@ Private Sub sckStateServer_Close()
     sckStateServer.Listen
 End Sub
 
+Private Sub sckStateServer_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+    sckStateServer.Close
+    sckStateServer.Listen
+End Sub
+
 Private Sub securityTimer_Timer()
 
 On Error GoTo ErrHandler
