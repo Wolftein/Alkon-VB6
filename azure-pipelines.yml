@@ -60,6 +60,7 @@ steps:
         $(Build.SourcesDirectory)\*.dll
         $(Build.SourcesDirectory)\*.ocx
         $(Build.SourcesDirectory)\LICENSE
+        $(Build.SourcesDirectory)\$(AOOutputExecutableFileName)
       TargetFolder: '$(Build.SourcesDirectory)\build'
       
   - task: CopyFiles@2
@@ -78,13 +79,12 @@ steps:
       rootFolderOrFile: '$(Build.SourcesDirectory)\build\'
       includeRootFolder: true
       archiveType: 'zip'
-      archiveFile: '$(Build.ArtifactStagingDirectory)/$(OutputArtifactName)'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/output/$(OutputArtifactName)'
       replaceExistingArchive: true
       
   - task: PublishBuildArtifacts@1
     condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
     inputs:
-      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)/output/'
       ArtifactName: '$(OutputArtifactName)'
       publishLocation: 'Container'
-
