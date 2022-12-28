@@ -84,6 +84,7 @@ Private Enum ServerPacketID
     PosUpdate               ' PU
     ChatOverHead            ' ||
     ConsoleMsg              ' || - Beware!! its the same as above, but it was properly splitted
+    ConsoleFormattedMessage
     GuildChat               ' |+
     ShowMessageBox          ' !!
     UserIndexInServer       ' IU
@@ -223,8 +224,6 @@ Private Enum ServerPacketID
     GuildQuestUpdateStatus
     
     WorkerStore
-    
-    StaticConsoleMsg
     
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -4170,7 +4169,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         If .flags.Paralizado Then
-            Call WriteStaticConsoleMessageWithoutParams(UserIndex, eMessageId.Cant_Quit_Paralized)
+            Call MessageManager.Prepare(userIndex, eMessageId.Cant_Quit_Paralized).Send
             Exit Sub
         End If
        
@@ -10505,7 +10504,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
-                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).id, .id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                 Call RefreshCharStatus(tUser, True)
             Else
@@ -10515,7 +10514,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10577,7 +10576,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas reales.", FontTypeNames.FONTTYPE_FIGHT)
                 Call RefreshCharStatus(tUser, True)
 
-                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).id, .id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
             Else
                 Dim UserId As Long
@@ -10585,7 +10584,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -12347,7 +12346,7 @@ On Error GoTo ErrHandler
                 Else
                     Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB_OLDBORRAR(UserID, .ID, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call AddPunishmentDB_OLDBORRAR(UserId, .id, 45, Now, "Personaje reincorporado a la facción.", "")
                 Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -19260,7 +19259,7 @@ On Error GoTo ErrHandler
                     For I = 1 To GuildLastMemberOnline(GuildIndex)
                         With GuildList(GuildIndex).OnlineMembers(I)
                             If UserList(.MemberUserIndex).ID = .IdUser Then
-                                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha salido del clan", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha salido del clan", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                             End If
                         End With
                     Next I
@@ -19919,13 +19918,13 @@ Public Sub HandleGuildQuest(ByVal UserIndex As Integer)
                     QuestId = Reader.ReadInt
                     
                     If GuildList(GuildIndex).IdRightHand = 0 Then
-                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
                         Exit Sub
                     End If
                     
                     'Can the user start the quest?
                     If Not GuildCanStartQuest(QuestId, GuildIndex) Then
-                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
                         Exit Sub
                     End If
                     
@@ -20318,19 +20317,31 @@ ErrHandler:
 End Sub
 
 
-Public Sub WriteStaticConsoleMessageWithoutParams(ByVal UserIndex As Integer, ByVal MessageId As eMessageId)
+Public Sub WriteConsoleFormattedMessage(ByVal UserIndex As Integer, ByVal MessageId As Integer, ByRef Parameters() As Variant, ByVal ParametersCount As Integer)
 On Error GoTo ErrHandler:
 
-    Call Writer.WriteInt8(ServerPacketID.StaticConsoleMsg)
-    Call Writer.WriteInt(1) ' Only one message
+    Dim I As Integer
+    
+    Call Writer.WriteInt8(ServerPacketID.ConsoleFormattedMessage)
     Call Writer.WriteInt(MessageId)
+    Call Writer.WriteInt(parametersCount)
+    
+    For I = 0 To parametersCount - 1
+        If VarType(parameters(I)) = vbString Then
+            Call Writer.WriteInt(eMessageParameterType.Text)
+            Call Writer.WriteString8(parameters(I))
+        Else
+            Call Writer.WriteInt(eMessageParameterType.Number)
+            Call Writer.WriteInt(parameters(I))
+        End If
+    Next I
     
     Call SendData(SendTarget.ToUser, UserIndex, vbNullString)
     
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteStaticConsoleMessageWithoutParams de Protocol.bas")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteConsoleFormattedMessage de Protocol.bas")
 End Sub
 
 Public Sub WriteGuildQuestsList(ByVal UserIndex As Integer)

@@ -8,3 +8,12 @@ Public Enum eMessageId
     Char_Hit = 3
     Cant_Quit_Paralized = 4
 End Enum
+
+
+Public Enum eMessageParameterType
+    Number = 0
+    text = 1
+End Enum
+
+
+Public MessageManager As New clsMessageManager
