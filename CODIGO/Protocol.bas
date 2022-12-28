@@ -123,6 +123,7 @@ Private Enum ServerPacketID
     PosUpdate               ' PU
     ChatOverHead            ' ||
     ConsoleMsg              ' || - Beware!! its the same as above, but it was properly splitted
+    ConsoleFormattedMessage
     GuildChat               ' |+
     ShowMessageBox          ' !!
     UserIndexInServer       ' IU
@@ -262,9 +263,6 @@ Private Enum ServerPacketID
     GuildQuestUpdateStatus
     
     WorkerStore
-    
-    'modMessages.bas
-    StaticConsoleMsg
     
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -751,6 +749,9 @@ On Error GoTo ErrHandler
         Case ServerPacketID.ConsoleMsg              ' || - Beware!! its the same as above, but it was properly splitted
             Call HandleConsoleMessage
             
+        Case ServerPacketID.ConsoleFormattedMessage
+            Call HandleConsoleFormattedMessage
+            
         Case ServerPacketID.GuildChat
             Call HandleGuildChat
         
@@ -1109,9 +1110,6 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.WorkerStore
             Call HandleWorkerStore
-            
-        Case ServerPacketID.StaticConsoleMsg
-            Call HandleStaticConsoleMsg
             
 #If EnableSecurity Then
         Case Else
@@ -2224,45 +2222,34 @@ Private Sub HandleConsoleMessage()
 
 End Sub
 
-Private Sub HandleStaticConsoleMsg()
-    Dim I           As Integer
-    Dim k           As Integer
-    Dim MessageQty  As Integer
-    Dim Id          As Integer
-    Dim Message     As String
-    Dim Param       As Variant
+Private Sub HandleConsoleFormattedMessage()
+    Dim I As Integer
+    Dim MessageId  As Integer
+    Dim ParametersCount As Integer
+    Dim ParameterType As eMessageParameterType
     
-    Dim ConsoleMsg  As String
+    Dim Result as FormattedMessage
     
-    MessageQty = Reader.ReadInt
-    For I = 1 To MessageQty
-        
-        Id = Reader.ReadInt
-        Message = Messages(Id).Message
-        
-        'Si tiene params, es un mensaje con contenido dinamico
-        If Messages(Id).ParamsQty > 0 Then
-            For k = 1 To Messages(Id).ParamsQty
-            
-                If Messages(Id).Params(k) = eMessageParam.Number Then
-                    Param = Reader.ReadInt
-                    Call SetParam(Message, k, Param)
-                
-                ElseIf Messages(Id).Params(k) = eMessageParam.text Then
-                    Param = Reader.ReadString8
-                    Call SetParam(Message, k, Param)
-                
-                End If
-            Next k
-        End If
-        
-        ConsoleMsg = ConsoleMsg + Message
-        If Not I = MessageQty Then ConsoleMsg = ConsoleMsg + vbNewLine
-
+    MessageId = Reader.ReadInt
+    ParametersCount = Reader.ReadInt
+    
+    Call MessageManager.Prepare(MessageId)
+    
+    For I = 1 To ParametersCount
+        ParameterType = Reader.ReadInt
+        Select Case ParameterType
+            Case eMessageParameterType.IsNumber
+                Call MessageManager.AddParameterAsNumber(Reader.ReadInt())
+            Case eMessageParameterType.IsText
+                Call MessageManager.AddParameterAsText(Reader.ReadString8())
+        End Select
     Next I
     
-    Call ShowConsoleMsg(ConsoleMsg, , , , True)
+    Result = MessageManager.Format()
     
+    With FontTypes(Result.FontType)
+        Call ShowConsoleMsg(Result.Message, .red, .green, .blue, .bold, .italic, Result.MessageType)
+    End With
 End Sub
 
 ''

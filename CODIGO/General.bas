@@ -1330,7 +1330,7 @@ On Error GoTo ErrHandler
     
     Call LoadIntMapInfo
     
-    Call LoadMessages
+    Call MessageManager.LoadFromIniFile(App.path & DAT_PATH & "Messages.dat")
     
     Call LoadGMCommand
     

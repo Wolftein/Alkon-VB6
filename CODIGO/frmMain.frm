@@ -1686,9 +1686,7 @@ On Error GoTo ErrHandler
         
         Case CustomKeys.BindedKey(eKeyType.mKeyExitGame)
             If UserParalizado Then 'Inmo
-                With FontTypes(FontTypeNames.FONTTYPE_WARNING)
-                    Call ShowConsoleMsg("No puedes salir estando paralizado.", .red, .green, .blue, .bold, .italic)
-                End With
+                Call modMessages.ShowConsoleMessage(modMessages.eMessageId.Cant_Quit_Paralized)
                 Exit Sub
             End If
         
