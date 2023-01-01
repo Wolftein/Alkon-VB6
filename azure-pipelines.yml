@@ -42,7 +42,7 @@ steps:
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
 
-  - script: 'dotnet $(System.ArtifactsDirectory)\tools\vb6wrapper.dll -p  "$(Build.SourcesDirectory)\$(AOServerProjectFile)" -o "$(Build.SourcesDirectory)\build\$(AOServerOutputExecutableFileName)"'
+  - script: 'dotnet $(System.ArtifactsDirectory)\tools\vb6wrapper.dll -p  "$(Build.SourcesDirectory)\$(AOServerProjectFile)" -o "$(Build.SourcesDirectory)\$(AOServerOutputExecutableFileName)"'
     displayName: 'Build Argentum Online Server'
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: false
@@ -56,6 +56,7 @@ steps:
         $(Build.SourcesDirectory)\*.dll
         $(Build.SourcesDirectory)\Server.ini.example
         $(Build.SourcesDirectory)\docker-compose.yml
+        $(Build.SourcesDirectory)\$(AOServerOutputExecutableFileName)
         $(Build.SourcesDirectory)\LICENSE
         $(Build.SourcesDirectory)\SQL\**
       TargetFolder: '$(Build.SourcesDirectory)\build'
