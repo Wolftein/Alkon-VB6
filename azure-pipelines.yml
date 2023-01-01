@@ -42,7 +42,7 @@ steps:
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: true
 
-  - script: 'dotnet $(System.ArtifactsDirectory)\tools\vb6wrapper.dll -p  "$(Build.SourcesDirectory)\$(AOServerProjectFile)" -o "$(Build.SourcesDirectory)\$(AOServerOutputExecutableFileName)"'
+  - script: 'dotnet $(System.ArtifactsDirectory)\tools\vb6wrapper.dll -p  "$(Build.SourcesDirectory)\$(AOServerProjectFile)" -o "$(Build.SourcesDirectory)\build\$(AOServerOutputExecutableFileName)"'
     displayName: 'Build Argentum Online Server'
     workingDirectory:  '$(Build.SourcesDirectory)'
     failOnStderr: false
