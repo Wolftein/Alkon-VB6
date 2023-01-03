@@ -59,6 +59,7 @@ steps:
         $(Build.SourcesDirectory)\$(AOServerOutputExecutableFileName)
         $(Build.SourcesDirectory)\LICENSE
         $(Build.SourcesDirectory)\SQL\**
+        $(Build.SourcesDirectory)\logo.jpg
       TargetFolder: '$(Build.SourcesDirectory)\build'
       
   - task: ArchiveFiles@2
