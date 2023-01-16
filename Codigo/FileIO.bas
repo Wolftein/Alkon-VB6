@@ -2239,69 +2239,72 @@ On Error GoTo ErrHandler
     IniPath = App.Path & "\"
     
     Dim Temporal As Long
+    Dim iniManager As New clsIniManager
+    
+    Call iniManager.Initialize(IniPath & "Server.ini")
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando info de inicio del server."
     
-    BootDelBackUp = Val(GetVar(IniPath & "Server.ini", "INIT", "IniciarDesdeBackUp"))
+    BootDelBackUp = Val(iniManager.GetValue("INIT", "IniciarDesdeBackUp"))
     
     'Misc
     #If EnableSecurity Then
-        Call Security.SetServerIp(GetVar(IniPath & "Server.ini", "INIT", "ServerIp"))
+        Call Security.SetServerIp(iniManager.GetValue("INIT", "ServerIp"))
     #End If
     
-    Puerto = Val(GetVar(IniPath & "Server.ini", "INIT", "StartPort"))
-    HideMe = Val(GetVar(IniPath & "Server.ini", "INIT", "Hide"))
-    AllowMultiLogins = Val(GetVar(IniPath & "Server.ini", "INIT", "AllowMultiLogins"))
-    IdleLimit = Val(GetVar(IniPath & "Server.ini", "INIT", "IdleLimit"))
+    Puerto = Val(iniManager.GetValue("INIT", "StartPort"))
+    HideMe = Val(iniManager.GetValue("INIT", "Hide"))
+    AllowMultiLogins = Val(iniManager.GetValue("INIT", "AllowMultiLogins"))
+    IdleLimit = Val(iniManager.GetValue("INIT", "IdleLimit"))
     'Lee la version correcta del cliente
-    ULTIMAVERSION = GetVar(IniPath & "Server.ini", "INIT", "Version")
+    ULTIMAVERSION = iniManager.GetValue("INIT", "Version")
     
-    PuedeCrearPersonajes = Val(GetVar(IniPath & "Server.ini", "INIT", "PuedeCrearPersonajes"))
-    ServerSoloGMs = Val(GetVar(IniPath & "Server.ini", "init", "ServerSoloGMs"))
-    HappyHour = Val(GetVar(IniPath & "Server.ini", "init", "HappyHour"))
+    PuedeCrearPersonajes = Val(iniManager.GetValue("INIT", "PuedeCrearPersonajes"))
+    ServerSoloGMs = Val(iniManager.GetValue("init", "ServerSoloGMs"))
+    HappyHour = Val(iniManager.GetValue("init", "HappyHour"))
     
     lNumHappyDays = 0
     Dim lDay As Long
-    For lDay = 1 To Val(GetVar(IniPath & "Server.ini", "init", "HappyDays"))
+    For lDay = 1 To Val(iniManager.GetValue("init", "HappyDays"))
         lNumHappyDays = lNumHappyDays + 1
-        HappyHourDays(lDay) = Val(GetVar(IniPath & "Server.ini", "init", "HappyDay" & lNumHappyDays))
+        HappyHourDays(lDay) = Val(iniManager.GetValue("init", "HappyDay" & lNumHappyDays))
     Next lDay
 
-    ArmaduraImperial1 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial1"))
-    ArmaduraImperial2 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial2"))
-    ArmaduraImperial3 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial3"))
-    TunicaMagoImperial = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoImperial"))
-    TunicaMagoImperialEnanos = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoImperialEnanos"))
-    ArmaduraCaos1 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos1"))
-    ArmaduraCaos2 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos2"))
-    ArmaduraCaos3 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos3"))
-    TunicaMagoCaos = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoCaos"))
-    TunicaMagoCaosEnanos = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoCaosEnanos"))
+    ArmaduraImperial1 = Val(iniManager.GetValue("INIT", "ArmaduraImperial1"))
+    ArmaduraImperial2 = Val(iniManager.GetValue("INIT", "ArmaduraImperial2"))
+    ArmaduraImperial3 = Val(iniManager.GetValue("INIT", "ArmaduraImperial3"))
+    TunicaMagoImperial = Val(iniManager.GetValue("INIT", "TunicaMagoImperial"))
+    TunicaMagoImperialEnanos = Val(iniManager.GetValue("INIT", "TunicaMagoImperialEnanos"))
+    ArmaduraCaos1 = Val(iniManager.GetValue("INIT", "ArmaduraCaos1"))
+    ArmaduraCaos2 = Val(iniManager.GetValue("INIT", "ArmaduraCaos2"))
+    ArmaduraCaos3 = Val(iniManager.GetValue("INIT", "ArmaduraCaos3"))
+    TunicaMagoCaos = Val(iniManager.GetValue("INIT", "TunicaMagoCaos"))
+    TunicaMagoCaosEnanos = Val(iniManager.GetValue("INIT", "TunicaMagoCaosEnanos"))
     
-    VestimentaImperialHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaImperialHumano"))
-    VestimentaImperialEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaImperialEnano"))
-    TunicaConspicuaHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaConspicuaHumano"))
-    TunicaConspicuaEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaConspicuaEnano"))
-    ArmaduraNobilisimaHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraNobilisimaHumano"))
-    ArmaduraNobilisimaEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraNobilisimaEnano"))
-    ArmaduraGranSacerdote = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraGranSacerdote"))
+    VestimentaImperialHumano = Val(iniManager.GetValue("INIT", "VestimentaImperialHumano"))
+    VestimentaImperialEnano = Val(iniManager.GetValue("INIT", "VestimentaImperialEnano"))
+    TunicaConspicuaHumano = Val(iniManager.GetValue("INIT", "TunicaConspicuaHumano"))
+    TunicaConspicuaEnano = Val(iniManager.GetValue("INIT", "TunicaConspicuaEnano"))
+    ArmaduraNobilisimaHumano = Val(iniManager.GetValue("INIT", "ArmaduraNobilisimaHumano"))
+    ArmaduraNobilisimaEnano = Val(iniManager.GetValue("INIT", "ArmaduraNobilisimaEnano"))
+    ArmaduraGranSacerdote = Val(iniManager.GetValue("INIT", "ArmaduraGranSacerdote"))
     
-    VestimentaLegionHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaLegionHumano"))
-    VestimentaLegionEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaLegionEnano"))
-    TunicaLobregaHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaLobregaHumano"))
-    TunicaLobregaEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaLobregaEnano"))
-    TunicaEgregiaHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaEgregiaHumano"))
-    TunicaEgregiaEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaEgregiaEnano"))
-    SacerdoteDemoniaco = Val(GetVar(IniPath & "Server.ini", "INIT", "SacerdoteDemoniaco"))
+    VestimentaLegionHumano = Val(iniManager.GetValue("INIT", "VestimentaLegionHumano"))
+    VestimentaLegionEnano = Val(iniManager.GetValue("INIT", "VestimentaLegionEnano"))
+    TunicaLobregaHumano = Val(iniManager.GetValue("INIT", "TunicaLobregaHumano"))
+    TunicaLobregaEnano = Val(iniManager.GetValue("INIT", "TunicaLobregaEnano"))
+    TunicaEgregiaHumano = Val(iniManager.GetValue("INIT", "TunicaEgregiaHumano"))
+    TunicaEgregiaEnano = Val(iniManager.GetValue("INIT", "TunicaEgregiaEnano"))
+    SacerdoteDemoniaco = Val(iniManager.GetValue("INIT", "SacerdoteDemoniaco"))
     
-    MAPA_PRETORIANO = Val(GetVar(IniPath & "Server.ini", "INIT", "MapaPretoriano"))
+    MAPA_PRETORIANO = Val(iniManager.GetValue("INIT", "MapaPretoriano"))
     
-    EnTesting = Val(GetVar(IniPath & "Server.ini", "INIT", "Testing"))
+    EnTesting = Val(iniManager.GetValue("INIT", "Testing"))
       
-    RECORDusuarios = Val(GetVar(IniPath & "Server.ini", "INIT", "RECORD"))
+    RECORDusuarios = Val(iniManager.GetValue("INIT", "RECORD"))
       
     'Max users
-    Temporal = Val(GetVar(IniPath & "Server.ini", "INIT", "MaxUsers"))
+    Temporal = Val(iniManager.GetValue("INIT", "MaxUsers"))
     If MaxUsers = 0 Then
         MaxUsers = Temporal
         ReDim UserList(1 To MaxUsers) As User
@@ -2309,24 +2312,24 @@ On Error GoTo ErrHandler
     
     With ServerConfiguration
     ' %%%%%%%%%%%%%%%% REMOTE SERVERS %%%%%%%%%%%%%%%%
-        .ExternalTools.StateServer.Enabled = Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerEnabled"))
-        .ExternalTools.StateServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerListenPort"))
-        .ExternalTools.StateServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerExeFullPath"))
+        .ExternalTools.StateServer.Enabled = Val(iniManager.GetValue("REMOTESERVERS", "StateServerEnabled"))
+        .ExternalTools.StateServer.ListenPort = CStr(iniManager.GetValue("REMOTESERVERS", "StateServerListenPort"))
+        .ExternalTools.StateServer.ExePath = CStr(iniManager.GetValue("REMOTESERVERS", "StateServerExeFullPath"))
         
-        .ExternalTools.ProxyServer.Enabled = Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "ProxyServerEnabled"))
-        .ExternalTools.ProxyServer.ListenPort = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "ProxyServerListenPort"))
-        .ExternalTools.ProxyServer.ExePath = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "ProxyServerExeFullPath"))
+        .ExternalTools.ProxyServer.Enabled = Val(iniManager.GetValue("REMOTESERVERS", "ProxyServerEnabled"))
+        .ExternalTools.ProxyServer.ListenPort = CStr(iniManager.GetValue("REMOTESERVERS", "ProxyServerListenPort"))
+        .ExternalTools.ProxyServer.ExePath = CStr(iniManager.GetValue("REMOTESERVERS", "ProxyServerExeFullPath"))
         
         ' %%%%%%%%%%%%%%%% SESSIONS %%%%%%%%%%%%%%%%
-        .Session.Lifetime = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "Lifetime"))
-        .Session.MaxQuantity = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "MaxQuantity"))
-        .Session.TokenSize = Val(GetVar(IniPath & "Server.ini", "ACCOUNTSESSIONS", "TokenSize"))
+        .Session.Lifetime = Val(iniManager.GetValue("ACCOUNTSESSIONS", "Lifetime"))
+        .Session.MaxQuantity = Val(iniManager.GetValue("ACCOUNTSESSIONS", "MaxQuantity"))
+        .Session.TokenSize = Val(iniManager.GetValue("ACCOUNTSESSIONS", "TokenSize"))
         
         ' %%%%%%%%%%%%%%%% RESOURCES PATHS %%%%%%%%%%%%%%%%
-        .ResourcesPaths.Dats = CStr(GetVar(IniPath & "Server.ini", "RECURSOS", "Dats"))
-        .ResourcesPaths.Maps = CStr(GetVar(IniPath & "Server.ini", "RECURSOS", "Maps"))
-        .ResourcesPaths.WorldBackup = CStr(GetVar(IniPath & "Server.ini", "RECURSOS", "WorldBackup"))
-        .ResourcesPaths.Logs = CStr(GetVar(IniPath & "Server.ini", "RECURSOS", "Logs"))
+        .ResourcesPaths.Dats = CStr(iniManager.GetValue("RECURSOS", "Dats"))
+        .ResourcesPaths.Maps = CStr(iniManager.GetValue("RECURSOS", "Maps"))
+        .ResourcesPaths.WorldBackup = CStr(iniManager.GetValue("RECURSOS", "WorldBackup"))
+        .ResourcesPaths.Logs = CStr(iniManager.GetValue("RECURSOS", "Logs"))
     End With
     
     
@@ -2380,8 +2383,9 @@ On Error GoTo ErrHandler
     ListaCiudades(eCiudad.cArghal) = "Arghal"
     ListaCiudades(eCiudad.cArkhein) = "Arkhein"
     
-    IdleOff = Val(GetVar(IniPath & "Server.ini", "INIT", "IdleOff"))
+    IdleOff = Val(iniManager.GetValue("INIT", "IdleOff"))
     
+	Set iniManager = Nothing
     Call MD5sCarga
     
     Set ConsultaPopular = New ConsultasPopulares
