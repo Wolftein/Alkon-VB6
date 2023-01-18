@@ -219,7 +219,7 @@ Private Enum ServerPacketID
     GuildMemberKicked
     GuildUpgradesAcquired
     GuildInfoChange
-    GuildQuestsList
+    GuildQuestsCompletedList
     GuildCurrentQuestInfo
     GuildQuestUpdateStatus
     
@@ -8918,9 +8918,7 @@ Private Sub HandleAdminGuildMembers(ByVal UserIndex As Integer)
         Exit Sub
     End If
     
-    GuildIndex = GetGuildIndex(GuildName)
-    
-    If GuildIndex <= 0 Or GuildIndex > UBound(GuildList) Then
+    If Not modGuild_Functions.TryGetGuildIndexByName(GuildName, GuildIndex) Then
         Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -8978,10 +8976,8 @@ Private Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
         Call WriteConsoleMsg(UserIndex, "El usuario no se encuentra en un clan.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
-    
-    GuildIndex = GetGuildIndexByGuildId(GuildId)
         
-    If GuildIndex <= 0 Or GuildIndex > UBound(GuildList) Then
+    If Not modGuild_Functions.TryGetGuildIndexByGuildId(GuildId, GuildIndex) Then
         Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -9001,7 +8997,7 @@ Private Sub HandleModGuildContribution(ByVal UserIndex As Integer)
     
     Dim GuildName As String
     Dim Quantity As String
-    Dim GuildIndex As Integer
+    Dim GuildIndex As Long
 
     GuildName = Reader.ReadString8()
     Quantity = Reader.ReadInt32()
@@ -9014,9 +9010,7 @@ Private Sub HandleModGuildContribution(ByVal UserIndex As Integer)
         Exit Sub
     End If
     
-    GuildIndex = GetGuildIndex(GuildName)
-    
-    If GuildIndex <= 0 Or GuildIndex > UBound(GuildList) Then
+    If Not modGuild_Functions.TryGetGuildIndexByName(GuildName, GuildIndex) Then
         Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -9082,9 +9076,7 @@ Private Sub HandleAdminGuildOnlineMembers(ByVal UserIndex As Integer)
         Exit Sub
     End If
     
-    GuildIndex = GetGuildIndex(GuildName)
-    
-    If GuildIndex <= 0 Or GuildIndex > UBound(GuildList) Then
+    If Not modGuild_Functions.TryGetGuildIndexByName(GuildName, GuildIndex) Then
         Call WriteConsoleMsg(UserIndex, "El clan seleccionado no existe.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -19097,7 +19089,7 @@ On Error GoTo ErrHandler
             Call WriteGuildBankList(UserIndexLeader)
             Call WriteGuildUpgradesList(UserIndexLeader)
             Call WriteGuildUpgradesAcquired(UserIndexLeader)
-            Call WriteGuildQuestsList(UserIndexLeader)
+            Call WriteGuildQuestsCompletedList(UserIndexLeader)
             
             Call WriteGuildCreated(UserIndexLeader)
             Call RefreshCharStatus(UserIndexLeader, False)
@@ -19157,7 +19149,7 @@ On Error GoTo ErrHandler
                     If GuildLastMemberOnline(GuildIndex) > 0 Then
                         For I = 1 To GuildLastMemberOnline(GuildIndex)
                             If GuildList(GuildIndex).OnlineMembers(I).IdUser = UserList(UserIndexMember).ID Then
-                                Call WriteConsoleMsg(UserIndexMember, UserList(UserIndex).Name & " ha rechazado la invitacion al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                                Call WriteConsoleMsg(UserIndexMember, UserList(UserIndex).Name & " ha rechazado la invitacion al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                             End If
                         Next I
                     End If
@@ -19185,7 +19177,7 @@ On Error GoTo ErrHandler
                 
                 UserKickedIndex = GetUserIndexFromUserId(UserIndexMember)
                 If UserKickedIndex > 0 Then
-                     Call WriteConsoleMsg(UserKickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                     Call WriteConsoleMsg(UserKickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                 End If
                 
                 If GuildLastMemberOnline(GuildIndex) > 0 Then
@@ -19918,13 +19910,13 @@ Public Sub HandleGuildQuest(ByVal UserIndex As Integer)
                     QuestId = Reader.ReadInt
                     
                     If GuildList(GuildIndex).IdRightHand = 0 Then
-                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                         Exit Sub
                     End If
                     
                     'Can the user start the quest?
                     If Not GuildCanStartQuest(QuestId, GuildIndex) Then
-                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                         Exit Sub
                     End If
                     
@@ -20344,147 +20336,175 @@ ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteConsoleFormattedMessage de Protocol.bas")
 End Sub
 
-Public Sub WriteGuildQuestsList(ByVal UserIndex As Integer)
+
+Public Sub WriteGuildQuestsCompletedList(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
     Dim I As Integer
+    Dim GuildIndex As Integer
     
-    Dim QuestQty As Integer
-    QuestQty = 0
-    For I = 1 To QuestLastIndex()
-         If GuildCanStartQuest(GuildQuestList(I).ID, UserList(UserIndex).Guild.GuildIndex) Then
-            QuestQty = QuestQty + 1
-         End If
-    Next I
+    GuildIndex = UserList(UserIndex).guild.GuildIndex
     
-    If QuestQty = 0 Then Exit Sub
-    
-    Call Writer.WriteInt8(ServerPacketID.GuildQuestsList)
-    Call Writer.WriteInt(QuestQty)
-    
-    For I = 1 To UBound(GuildQuestList)
-        If GuildCanStartQuest(GuildQuestList(I).ID, UserList(UserIndex).Guild.GuildIndex) Then
-             With GuildQuestList(GuildQuestList(I).ID)
-                Call Writer.WriteInt(GuildQuestList(I).ID)
-                Call Writer.WriteString16(.Title)
-                Call Writer.WriteString16(.desc)
-            End With
-        End If
-    Next I
+    With GuildList(GuildIndex)
+        Call Writer.WriteInt8(ServerPacketID.GuildQuestsCompletedList)
+        Call Writer.WriteInt(.QuestCompletedCount)
+        
+        For I = 1 To .QuestCompletedCount
+            Call Writer.WriteInt(.QuestCompleted(I).IdQuest)
+        Next I
+        
+    End With
     
     Call SendData(ToUser, UserIndex, vbNullString)
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestsList del Módulo Protocol")
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestsCompletedList del Módulo Protocol")
 End Sub
+
+Public Sub WriteGuildQuestUpdate_Finished(ByVal UserIndex As Integer, ByVal Failed As Boolean, ByVal QuestId As Integer, ByVal StageNumber As Integer)
+
+    Call Writer.WriteInt8(ServerPacketID.GuildQuestUpdateStatus)
+    Call Writer.WriteInt8(eQuestUpdateEvent.EventQuestFinished)
+    Call Writer.WriteInt(QuestId)
+    Call Writer.WriteInt(StageNumber)
+    Call Writer.WriteBool(Failed)
+    
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+End Sub
+
 
 Public Sub WriteGuildCurrentQuestInfo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
-
     Dim QuestId As Integer
     Dim CurrentStage As Integer
     Dim I As Integer
-    Dim J As Integer
+    
     Dim GuildIndex As Integer
     
     GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    If GuildIndex <= 0 Then Exit Sub
+    
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
-    CurrentStage = GuildList(GuildIndex).CurrentQuest.CurrentStage
-
+    
+    ' If there's no started quest, we don't send anything
+    If QuestId = 0 Then Exit Sub
+        
     Call Writer.WriteInt8(ServerPacketID.GuildCurrentQuestInfo)
+
+    With GuildList(GuildIndex).CurrentQuest
+        Call Writer.WriteInt(.IdQuest)
+        
+        Call Writer.WriteString16(CStr(.StartedDate))
+        'Call Writer.WriteInt(.Time)
+        
+        Call Writer.WriteInt(.CurrentStage)
+        
+        ' The NPC we need to talk with to advance/complete the quest.
+        Call Writer.WriteInt(modQuestSystem.GetGuildQuestTalkNpc(GuildIndex))
+        
+        ' NPC Kills requirements.
+        Call Writer.WriteInt(.CurrentNpcKillsQuantity)
+        For I = 1 To .CurrentNpcKillsQuantity
+            Call Writer.WriteInt(.CurrentNpcKills(I).Quantity)
+        Next I
+
+        ' Obj requirements.
+        Call Writer.WriteInt(.CurrentObjsCollectQuantity)
+        For I = 1 To .CurrentObjsCollectQuantity
+            Call Writer.WriteInt(.CurrentObjsCollect(I).ObjQty)
+        Next I
+        
+        ' Army frags requirements.
+        Call Writer.WriteInt(.CurrentFrags.Army.Qty)
+        
+        ' City frags requirements.
+        Call Writer.WriteInt(.CurrentFrags.Ciuda.Qty)
+        
+        ' Legion frags requirements.
+        Call Writer.WriteInt(.CurrentFrags.Legion.Qty)
+        
+        ' Crimi frags requirements.
+        Call Writer.WriteInt(.CurrentFrags.criminal.Qty)
+        
+        ' Neutral frags requirements.
+        Call Writer.WriteInt(.CurrentFrags.Neutral.Qty)
+        
+        Call Writer.WriteBool(.StageIsCompleted)
+        
+    End With
+    
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+    
+Exit Sub
+ErrHandler:
+End Sub
+
+Public Sub WriteGuildQuestUpdateReqStatus_ObjCollect(ByVal UserIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, ByVal ObjNumber As Integer, ByVal RequirementIndex As Integer, ByVal Amount As Integer)
+On Error GoTo ErrHandler
+
+    Call Writer.WriteInt8(ServerPacketID.GuildQuestUpdateStatus)
+    Call Writer.WriteInt8(eQuestRequirement.ObjCollect) ' Subpacket: Frags
     Call Writer.WriteInt(QuestId)
-    
-    If QuestId <> 0 Then
-        With GuildQuestList(QuestId)
-            Call Writer.WriteString16(.Title)
-            Call Writer.WriteString16(.desc)
-            Call Writer.WriteInt(CurrentStage)
-            Call Writer.WriteInt8(.StageQuantity)
-            
-            Call Writer.WriteInt(modQuestSystem.GetGuildQuestTalkNpc(GuildIndex))
-            
-            If CurrentStage <> 0 Then
-            
-                Call Writer.WriteInt(.Stages(CurrentStage).NpcsKillsQuantity)
-                If .Stages(CurrentStage).NpcsKillsQuantity > 0 Then
-                    For I = 1 To .Stages(CurrentStage).NpcsKillsQuantity
-                        Call Writer.WriteInt(.Stages(CurrentStage).NpcKill(I).NpcIndex)
-                        Call Writer.WriteString16(NpcData(.Stages(CurrentStage).NpcKill(I).NpcIndex).Name)
-                        
-                        Call Writer.WriteInt(.Stages(CurrentStage).NpcKill(I).Quantity)
-                        For J = 1 To GuildList(GuildIndex).CurrentQuest.CurrentNpcKillsQuantity
-                            If .Stages(CurrentStage).NpcKill(I).NpcIndex = GuildList(GuildIndex).CurrentQuest.CurrentNpcKills(J).NpcIndex Then
-                                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentNpcKills(J).Quantity)
-                            End If
-                        Next J
-                    Next I
-                End If
-                
-                Call Writer.WriteInt(.Stages(CurrentStage).ObjsCollectQuantity)
-                If .Stages(CurrentStage).ObjsCollectQuantity > 0 Then
-                    For I = 1 To .Stages(CurrentStage).ObjsCollectQuantity
-                        Call Writer.WriteInt(.Stages(CurrentStage).ObjsCollect(I).ObjIndex)
-                        Call Writer.WriteString16(ObjData(.Stages(CurrentStage).ObjsCollect(I).ObjIndex).Name)
-                        
-                        Call Writer.WriteInt(.Stages(CurrentStage).ObjsCollect(I).ObjQty)
-                        Call Writer.WriteInt(.Stages(CurrentStage).ObjsCollect(I).NpcIndex)
-                        For J = 1 To GuildList(GuildIndex).CurrentQuest.CurrentObjsCollectQuantity
-                            If .Stages(CurrentStage).ObjsCollect(I).ObjIndex = GuildList(GuildIndex).CurrentQuest.CurrentObjsCollect(J).ObjIndex Then
-                                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentObjsCollect(J).ObjQty)
-                            End If
-                        Next J
-                        
-                    Next I
-                End If
-                
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Army.Qty)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Army.Qty)
-                
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Ciuda.Qty)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Ciuda.Qty)
-                
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Legion.Qty)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Legion.Qty)
-                
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Criminal.Qty)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Criminal.Qty)
-                
-                Call Writer.WriteInt(.Stages(CurrentStage).Frags.Neutral.Qty)
-                Call Writer.WriteInt(GuildList(GuildIndex).CurrentQuest.CurrentFrags.Neutral.Qty)
-                
-                Call Writer.WriteBool(GuildList(GuildIndex).CurrentQuest.StageIsCompleted)
-                
-                Call Writer.WriteInt(.Rewards.Exp)
-                Call Writer.WriteInt(.Rewards.gold)
-                Call Writer.WriteInt(.Rewards.ObjsQty)
-                If .Rewards.ObjsQty > 0 Then
-                    For I = 1 To .Rewards.ObjsQty
-                        Call Writer.WriteInt(.Rewards.Objs(I).ObjIndex)
-                        Call Writer.WriteInt(.Rewards.Objs(I).ObjQty)
-                    Next I
-                End If
-                
-                Call Writer.WriteString16(CStr(GuildList(GuildIndex).CurrentQuest.StartedDate))
-                Call Writer.WriteInt(.Time)
-            End If
-            
-            
-        End With
-    End If
-    
+    Call Writer.WriteInt(StageNumber)
+    Call Writer.WriteInt(ObjNumber)
+    Call Writer.WriteInt(RequirementIndex)
+    Call Writer.WriteInt(Amount)
+   
     Call SendData(ToUser, UserIndex, vbNullString)
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildCurrentQuestInfo del Módulo Protocol")
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestUpdateReqStatus_NPCs del Módulo Protocol")
 End Sub
 
-
-Public Sub WriteGuildQuestUpdateStatus(ByVal UserIndex As Integer, ByVal Requirement As Integer, ByVal ExtraInfo As Integer, ByVal Quantity As Integer)
+Public Sub WriteGuildQuestUpdateReqStatus_NpcKill(ByVal UserIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, ByVal NpcNumber As Integer, ByVal RequirementIndex As Integer, ByVal Amount As Integer)
 On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ServerPacketID.GuildQuestUpdateStatus)
+    Call Writer.WriteInt8(eQuestRequirement.NpcKill) ' Subpacket: Frags
+    Call Writer.WriteInt(QuestId)
+    Call Writer.WriteInt(StageNumber)
+    Call Writer.WriteInt(NpcNumber)
+    Call Writer.WriteInt(RequirementIndex)
+    Call Writer.WriteInt(Amount)
+   
+    Call SendData(ToUser, UserIndex, vbNullString)
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestUpdateReqStatus_NPCs del Módulo Protocol")
+End Sub
+    
+
+Public Sub WriteGuildQuestUpdateReqStatus_UserKill(ByVal UserIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, ByVal NeutralFrags As Integer, ByVal ArmyFrags As Integer, ByVal LegionFrags As Integer, ByVal CityFrags As Integer, ByVal CrimiFrags As Integer)
+On Error GoTo ErrHandler
+
+    Call Writer.WriteInt8(ServerPacketID.GuildQuestUpdateStatus)
+    Call Writer.WriteInt8(eQuestRequirement.UserKill)
+    Call Writer.WriteInt(QuestId)
+    Call Writer.WriteInt(StageNumber)
+    Call Writer.WriteInt(NeutralFrags)
+    Call Writer.WriteInt(ArmyFrags)
+    Call Writer.WriteInt(LegionFrags)
+    Call Writer.WriteInt(CityFrags)
+    Call Writer.WriteInt(CrimiFrags)
+   
+    Call SendData(ToUser, UserIndex, vbNullString)
+    Exit Sub
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteGuildQuestUpdateReqStatus_Frags del Módulo Protocol")
+End Sub
+
+Public Sub WriteGuildQuestUpdateStatus(ByVal UserIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, ByVal Requirement As Integer, ByVal ExtraInfo As Integer, ByVal Quantity As Integer)
+On Error GoTo ErrHandler
+
+    Call Writer.WriteInt8(ServerPacketID.GuildQuestUpdateStatus)
+    Call Writer.WriteInt(QuestId)
+    Call Writer.WriteInt(StageNumber)
     Call Writer.WriteInt(Requirement)
     Call Writer.WriteInt(ExtraInfo)
     Call Writer.WriteInt(Quantity)

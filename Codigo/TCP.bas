@@ -1037,7 +1037,7 @@ With UserList(UserIndex)
         Call WriteGuildBankList(UserIndex)
         Call WriteGuildUpgradesList(UserIndex)
         Call WriteGuildUpgradesAcquired(UserIndex)
-        Call WriteGuildQuestsList(UserIndex)
+        Call WriteGuildQuestsCompletedList(UserIndex)
         Call WriteGuildCurrentQuestInfo(UserIndex)
         
         Call NotifyMemberConnection(UserIndex, True)

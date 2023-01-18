@@ -127,7 +127,6 @@ On Error GoTo ErrHandler
   
     Dim GuildIndex As Integer
     Dim Rs As Recordset
-    Dim MaxGuildQty As Integer
     
     Set Rs = GuildIdListDB()
     MaxGuildQty = SizeRS(Rs)
@@ -186,7 +185,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
     GuildIndexOf = 0
     
-    For I = 1 To UBound(GuildList)
+    For I = 1 To MaxGuildQty
         If (GuildList(I).IdGuild = GuildId) Then
             GuildIndexOf = I
             Exit Function
@@ -207,13 +206,11 @@ On Error GoTo ErrHandler
     
     GuildNameIsUsed = False
     
-    If GuildLastIndex() = 0 Then
-        GuildNameIsUsed = False
+    If MaxGuildQty = 0 Then
         Exit Function
     End If
     
-    
-    For I = 1 To UBound(GuildList)
+    For I = 1 To MaxGuildQty
         If (GuildList(I).Name = GuildName) Then
             GuildNameIsUsed = True
             Exit Function
@@ -224,6 +221,31 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildNameIsUsed de modGuild_Functions.bas")
+End Function
+Public Function TryGetGuildIndexByGuildId(ByVal GuildId As Long, ByRef ReturnIndex As Long) As Boolean
+
+On Error GoTo ErrHandler
+
+    Dim I As Integer
+    
+    TryGetGuildIndexByGuildId = False
+    
+    If GuildId = 0 Then
+        Exit Function
+    End If
+        
+    For I = 1 To MaxGuildQty
+        If GuildList(I).IdGuild = GuildId Then
+            ReturnIndex = I
+            TryGetGuildIndexByGuildId = True
+            Exit Function
+        End If
+    Next I
+   
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TryGetGuildIndexByGuildId de modGuild_Functions.bas")
 End Function
 
 Public Function GetGuildIndexByGuildId(ByVal GuildId As Long) As Long
@@ -237,7 +259,7 @@ On Error GoTo ErrHandler
         Exit Function
     End If
         
-    For I = 1 To UBound(GuildList)
+    For I = 1 To MaxGuildQty
         If GuildList(I).IdGuild = GuildId Then
             GetGuildIndexByGuildId = I
             Exit Function
@@ -250,6 +272,28 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetGuildIndex de modGuild_Functions.bas")
 End Function
 
+Public Function TryGetGuildIndexByName(ByVal GuildName As String, ByRef returnIndex As Long) As Boolean
+
+On Error GoTo ErrHandler
+
+    Dim I As Integer
+        
+    For I = 1 To MaxGuildQty
+        If (GuildList(I).Name = GuildName) Then
+            returnIndex = I
+            TryGetGuildIndexByName = True
+            
+            Exit Function
+        End If
+    Next I
+    
+    TryGetGuildIndexByName = False
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TryGetGuildIndexByName de modGuild_Functions.bas")
+End Function
+
 
 Public Function GetGuildIndex(ByVal GuildName As String) As Long
 
@@ -257,7 +301,7 @@ On Error GoTo ErrHandler
 
     Dim I As Integer
         
-    For I = 1 To UBound(GuildList)
+    For I = 1 To MaxGuildQty
         If (GuildList(I).Name = GuildName) Then
             GetGuildIndex = I
             Exit Function
@@ -397,7 +441,7 @@ On Error GoTo ErrHandler
   Exit Function
 
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildLastIndex de modGuild_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildLastMemberOnline de modGuild_Functions.bas")
 End Function
 
 Public Function IsMemberOnline(ByVal GuildIndex As Integer, ByVal UserId As Long) As Boolean
@@ -772,7 +816,7 @@ On Error GoTo ErrHandler
     Call WriteGuildBankList(TargetRequestIndex)
     Call WriteGuildUpgradesList(TargetRequestIndex)
     Call WriteGuildUpgradesAcquired(TargetRequestIndex)
-    Call WriteGuildQuestsList(TargetRequestIndex)
+    Call WriteGuildQuestsCompletedList(TargetRequestIndex)
     Call WriteGuildCurrentQuestInfo(TargetRequestIndex)
 
     Call AddOnlineMember(TargetRequestIndex)
@@ -1503,7 +1547,7 @@ Public Sub GuildBanOfflineChar(ByVal UserId As Integer)
     Dim I As Integer
     Dim J As Integer
     
-    For I = 1 To GuildLastIndex()
+    For I = 1 To MaxGuildQty
         With GuildList(I)
             For J = 1 To .MemberCount
                 If .Members(J).IdUser = UserId Then

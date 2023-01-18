@@ -84,41 +84,32 @@ On Error Resume Next
                 'Set the target NPC
                 .flags.TargetNPC = tempIndex
                 
+                GuildIndex = UserList(UserIndex).guild.GuildIndex
+                
                 'quest actions
-                 If GuildHasQuest(UserList(UserIndex).Guild.GuildIndex) Then
-                    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+                 If GuildHasQuest(GuildIndex) Then
+                    If GetQuestNpcEndIndex(GuildIndex) = Npclist(tempIndex).Numero Then
                     
-                    'check if stage was completed and must change stage after talk to this npc
-                    If CheckIfCanStartNextStage(GuildIndex) Then
-                        NewStageNumber = GuildList(GuildIndex).CurrentQuest.CurrentStage + 1
-
-                        If GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(NewStageNumber).StarterNpc.NpcIndex = Npclist(tempIndex).Numero Then
-                            Call WriteChatOverHead(UserIndex, GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).StarterNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
-                            Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, NewStageNumber)
-                            Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
-                            Exit Sub
+                        ObjIndex = QuestGetObjForNpc(UserIndex, Npclist(tempIndex).Numero)
+                        
+                        If ObjIndex <> 0 Then
+                            ObjSlot = GetObjPosition(UserIndex, ObjIndex)
+                            If ObjSlot <> 0 Then
+                                Call QuitarUserInvItem(UserIndex, ObjSlot, 1)
+                                Call GuildQuestUpdateStatus(GuildIndex, UserIndex, Npclist(tempIndex).Numero, eQuestRequirement.ObjCollect, ObjIndex, 1)
+                                Call WriteConsoleMsg(UserIndex, "Has entregado " & ObjData(ObjIndex).Name & " al NPC", FontTypeNames.FONTTYPE_INFO)
+                            Else
+                                Call WriteConsoleMsg(UserIndex, "No tienes la cantidad necesaria de " & ObjData(ObjIndex).Name & " al NPC", FontTypeNames.FONTTYPE_INFO)
+                                Exit Sub
+                            End If
                         End If
-                    End If
-
-                    'check if stage reward giving is pending
-                    If CheckIfRewardIsPending(GuildIndex) Then
-                        If GetQuestNpcEndIndex(GuildIndex) = Npclist(tempIndex).Numero Then
+                        
+                        If CheckIfCurrentStageIsCompleted(GuildIndex) Then
                             Call WriteChatOverHead(UserIndex, GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
                             Call FinishGuildQuestStage(GuildIndex, UserIndex)
-                            Exit Sub
                         End If
-                    End If
-                    
-                    'check if can give obj to npc
-                    ObjIndex = QuestGetObjForNpc(UserIndex, Npclist(tempIndex).Numero)
-                    If ObjIndex <> 0 Then
-                        ObjSlot = GetObjPosition(UserIndex, ObjIndex)
-                        If ObjSlot <> 0 Then
-                            Call QuitarUserInvItem(UserIndex, ObjSlot, 1)
-                            Call GuildQuestUpdateStatus(GuildIndex, UserIndex, eQuestRequirement.ObjCollect, ObjIndex, 1, Npclist(tempIndex).Numero)
-                            Call WriteConsoleMsg(UserIndex, "Has entregado " & ObjData(ObjIndex).Name & " al NPC", FontTypeNames.FONTTYPE_INFO)
-                            Exit Sub
-                        End If
+                        
+                        Exit Sub
                     End If
                 End If
                 
@@ -204,14 +195,6 @@ On Error Resume Next
                     Else
                         GuildIndex = UserList(UserIndex).Guild.GuildIndex
 
-                        'check if guild has finished a quest
-                        If CheckIfRewardIsPending(GuildIndex) Then
-                            If GetQuestNpcEndIndex(GuildIndex) = 0 Then
-                                Call WriteChatOverHead(UserIndex, GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)
-                                Call FinishGuildQuestStage(GuildIndex, UserIndex)
-                                Exit Sub
-                            End If
-                        End If
                         Call WriteShowGuildForm(UserIndex)
                     End If
                 End If

@@ -11,7 +11,7 @@ On Error GoTo ErrHandler
     
     Dim QuestOldState As tCurrentQuest
     
-    For I = 1 To GuildLastIndex()
+    For I = 1 To MaxGuildQty
         'for each guild
         If modQuestSystem.GuildHasQuest(I) Then
             With GuildList(I)
@@ -52,7 +52,8 @@ On Error GoTo ErrHandler
                 Next J
             
             End With
-        
+            
+            Call TryGuildQuestStageFinished(I)
         End If
     Next I
 
@@ -320,7 +321,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildHasQuest de modQuestSystem.bas")
 End Function
 
-Public Sub GuildQuestUpdateStatus(ByVal GuildIndex As Integer, ByVal UserIndex As Integer, Requirement As eQuestRequirement, ByVal RequirementIndex As Integer, Optional ByVal Quantity As Integer = 1, Optional ByVal TargetIndex As Integer)
+Public Sub GuildQuestUpdateStatus(ByVal GuildIndex As Integer, ByVal UserIndex As Integer, ByVal TargetIndex As Integer, Requirement As eQuestRequirement, ByVal RequirementIndex As Integer, Optional ByVal Quantity As Integer = 1)
 On Error GoTo ErrHandler
 
     If GuildIndex = 0 Then Exit Sub
@@ -337,28 +338,73 @@ On Error GoTo ErrHandler
     End If
     
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
+    
+    If GuildList(GuildIndex).CurrentQuest.StageIsCompleted Then
+        Exit Sub
+    End If
+    
     CurrentStage = GuildList(GuildIndex).CurrentQuest.CurrentStage
-
+    
     ShouldCheckStageStatus = False
     With GuildList(GuildIndex).CurrentQuest
 
         Select Case Requirement
             Case eQuestRequirement.NpcKill
+                Dim NpcNumber As Integer
+                
                 For I = 1 To .CurrentNpcKillsQuantity
-                    If .CurrentNpcKills(I).NpcIndex = RequirementIndex Then
+                    If .CurrentNpcKills(I).NpcIndex = RequirementIndex And GuildQuestList(QuestId).Stages(CurrentStage).NpcKill(I).Quantity > .CurrentNpcKills(I).Quantity Then
                         ShouldCheckStageStatus = True
+                        NpcNumber = .CurrentNpcKills(I).NpcIndex
                         .CurrentNpcKills(I).Quantity = .CurrentNpcKills(I).Quantity + Quantity
+                        
+                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.NpcKill, .CurrentNpcKills(I).Quantity, NpcNumber)
+                        Exit For
                     End If
                 Next I
+                             
+                If ShouldCheckStageStatus = True And I > 0 Then
+                    modQuestSystem.SaveQuestStatus
+                    Call NotifiyGuildMembersQuestUpdateStatus_NpcKill(GuildIndex, QuestId, CurrentStage, NpcNumber, I, .CurrentNpcKills(I).Quantity)
+                End If
+                
+            Case eQuestRequirement.ObjCollect
+                Dim ObjNumber As Integer
+                
+                If ObjData(RequirementIndex).ObjType <> otQuest Then
+                   ' Exit Sub
+                End If
+                
+                For I = 1 To .CurrentObjsCollectQuantity
+                    If .CurrentObjsCollect(I).ObjIndex = RequirementIndex And GuildQuestList(QuestId).Stages(CurrentStage).ObjsCollect(I).ObjQty > .CurrentObjsCollect(I).ObjQty Then
+                        If QuestGetNpcForObjCollect(.IdQuest, .CurrentStage, RequirementIndex) = TargetIndex Then
+                            ShouldCheckStageStatus = True
+                            .CurrentObjsCollect(I).ObjQty = .CurrentObjsCollect(I).ObjQty + Quantity
+                            ObjNumber = .CurrentObjsCollect(I).ObjIndex
+                            
+                            Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.ObjCollect, .CurrentObjsCollect(I).ObjQty, ObjNumber)
+                            Exit For
+                        End If
+                    End If
+                Next I
+                
+                If ShouldCheckStageStatus = True And I > 0 Then
+                    Call NotifiyGuildMembersQuestUpdateStatus_ObjCollect(GuildIndex, QuestId, CurrentStage, ObjNumber, I, .CurrentObjsCollect(I).ObjQty)
+                End If
+                
             Case eQuestRequirement.UserKill
-
-                If UserList(RequirementIndex).Guild.GuildIndex = GuildIndex Then
+            
+                ' We can't count this death
+                If UserList(TargetIndex).guild.GuildIndex = GuildIndex Then
                     Exit Sub
                 End If
                 
                 UserAlign = eQuestUserAlign.Neutral
                 If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                    .CurrentFrags.Neutral.Qty = .CurrentFrags.Neutral.Qty + Quantity
+                    .CurrentFrags.Neutral.Qty = MinimoInt(.CurrentFrags.Neutral.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Neutral.Qty)
+                    
+                    Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragNeutral, .CurrentFrags.Neutral.Qty)
+                    
                     ShouldCheckStageStatus = True
                 End If
                 
@@ -366,15 +412,22 @@ On Error GoTo ErrHandler
                 
                     UserAlign = eQuestUserAlign.Army
                     If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                        .CurrentFrags.Army.Qty = .CurrentFrags.Army.Qty + Quantity
+                        .CurrentFrags.Army.Qty = MinimoInt(.CurrentFrags.Army.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Army.Qty)
+                        
+                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragArmada, .CurrentFrags.Army.Qty)
+                        
                         ShouldCheckStageStatus = True
                     End If
+                    
                     
                 ElseIf UserList(RequirementIndex).Faccion.FuerzasCaos = 1 Then
                 
                     UserAlign = eQuestUserAlign.Legion
                     If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                        .CurrentFrags.Legion.Qty = .CurrentFrags.Legion.Qty + Quantity
+                        .CurrentFrags.Legion.Qty = MinimoInt(.CurrentFrags.Legion.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Legion.Qty)
+                        
+                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragLegion, .CurrentFrags.Legion.Qty)
+                        
                         ShouldCheckStageStatus = True
                     End If
                     
@@ -382,7 +435,10 @@ On Error GoTo ErrHandler
                 
                     UserAlign = eQuestUserAlign.Crimi
                     If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                        .CurrentFrags.Criminal.Qty = .CurrentFrags.Criminal.Qty + Quantity
+                        .CurrentFrags.Criminal.Qty = MinimoInt(.CurrentFrags.Criminal.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Criminal.Qty)
+                        
+                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragCriminal, .CurrentFrags.criminal.Qty)
+                        
                         ShouldCheckStageStatus = True
                     End If
                     
@@ -390,43 +446,28 @@ On Error GoTo ErrHandler
                 
                     UserAlign = eQuestUserAlign.Ciuda
                     If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                        .CurrentFrags.Ciuda.Qty = .CurrentFrags.Ciuda.Qty + Quantity
+                        .CurrentFrags.Ciuda.Qty = MinimoInt(.CurrentFrags.Ciuda.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Ciuda.Qty)
+                        
+                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragCiuda, .CurrentFrags.Ciuda.Qty)
+                        
                         ShouldCheckStageStatus = True
                     End If
                     
                 End If
                 
-                If Not ShouldCheckStageStatus Then
-                    Exit Sub
+                If ShouldCheckStageStatus = True Then
+                    Call NotifiyGuildMembersQuestUpdateStatus_UserKill(GuildIndex, QuestId, CurrentStage, .CurrentFrags.Neutral.Qty, .CurrentFrags.Army.Qty, .CurrentFrags.Legion.Qty, .CurrentFrags.Ciuda.Qty, .CurrentFrags.Criminal.Qty)
                 End If
-
-            Case eQuestRequirement.ObjCollect
-                If ObjData(RequirementIndex).ObjType <> otQuest Then
-                    Exit Sub
-                End If
-                
-                For I = 1 To .CurrentObjsCollectQuantity
-                    If .CurrentObjsCollect(I).ObjIndex = RequirementIndex Then
-                        If QuestGetNpcForObjCollect(.IdQuest, .CurrentStage, RequirementIndex) = TargetIndex Then
-                            ShouldCheckStageStatus = True
-                            .CurrentObjsCollect(I).ObjQty = .CurrentObjsCollect(I).ObjQty + Quantity
-                        End If
-                    End If
-                Next I
         End Select
 
     End With
-
-    If ShouldCheckStageStatus Then
-        If IsGuildQuestStageFinished(GuildIndex) Then
-            Call NotifyGuildQuestIsFinished(GuildIndex)
-        End If
-
-        If Requirement = eQuestRequirement.UserKill Then
-            Call NotifiyGuildMembersQuestUpdateStatus(GuildIndex, Requirement, UserAlign, Quantity)
-        Else
-            Call NotifiyGuildMembersQuestUpdateStatus(GuildIndex, Requirement, RequirementIndex, Quantity)
-        End If
+    
+    If Not ShouldCheckStageStatus Then
+        Exit Sub
+    End If
+    
+    If TryGuildQuestStageFinished(GuildIndex) Then
+        Call NotifyGuildQuestIsFinished(GuildIndex)
     End If
 
     Exit Sub
@@ -469,7 +510,8 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckFragLevel de modQuestSystem.bas")
 End Function
 
-Public Sub NotifiyGuildMembersQuestUpdateStatus(ByVal GuildIndex As Integer, ByVal Requirement As Integer, ByVal ExtraInfo As Integer, ByVal Quantity As Integer)
+
+Public Sub NotifiyGuildMembersQuestUpdateStatus_NpcKill(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal NpcNumber As Integer, ByVal RequirementIndex As Integer, ByVal Amount As Integer)
     On Error GoTo ErrHandler
     
     Dim I As Integer
@@ -477,7 +519,61 @@ Public Sub NotifiyGuildMembersQuestUpdateStatus(ByVal GuildIndex As Integer, ByV
     With GuildList(GuildIndex)
         If GuildLastMemberOnline(GuildIndex) > 0 Then
             For I = 1 To GuildLastMemberOnline(GuildIndex)
-                Call WriteGuildQuestUpdateStatus(.OnlineMembers(I).MemberUserIndex, Requirement, ExtraInfo, Quantity)
+                Call WriteGuildQuestUpdateReqStatus_NpcKill(.OnlineMembers(I).MemberUserIndex, QuestId, StageNumber, NpcNumber, RequirementIndex, Amount)
+            Next I
+        End If
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifiyGuildMembersQuestUpdateStatus de modQuestSystem.bas")
+End Sub
+
+Public Sub NotifiyGuildMembersQuestUpdateStatus_ObjCollect(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal ObjNumber As Integer, ByVal RequirementIndex As Integer, ByVal Amount As Integer)
+    On Error GoTo ErrHandler
+    
+    Dim I As Integer
+    
+    With GuildList(GuildIndex)
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                Call WriteGuildQuestUpdateReqStatus_ObjCollect(.OnlineMembers(I).MemberUserIndex, QuestId, StageNumber, ObjNumber, RequirementIndex, Amount)
+            Next I
+        End If
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifiyGuildMembersQuestUpdateStatus de modQuestSystem.bas")
+End Sub
+
+Public Sub NotifiyGuildMembersQuestUpdateStatus_UserKill(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal NeutralFrags As Integer, ByVal ArmyFrags As Integer, ByVal LegionFrags As Integer, ByVal CityFrags As Integer, ByVal CrimiFrags As Integer)
+    On Error GoTo ErrHandler
+    
+    Dim I As Integer
+    
+    With GuildList(GuildIndex)
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                Call WriteGuildQuestUpdateReqStatus_UserKill(.OnlineMembers(I).MemberUserIndex, QuestId, StageNumber, NeutralFrags, ArmyFrags, LegionFrags, CityFrags, CrimiFrags)
+            Next I
+        End If
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifiyGuildMembersQuestUpdateStatus de modQuestSystem.bas")
+End Sub
+
+Public Sub NotifiyGuildMembersQuestUpdateStatus(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal Requirement As Integer, ByVal ExtraInfo As Integer, ByVal Quantity As Integer)
+    On Error GoTo ErrHandler
+    
+    Dim I As Integer
+    
+    With GuildList(GuildIndex)
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For I = 1 To GuildLastMemberOnline(GuildIndex)
+                Call WriteGuildQuestUpdateStatus(.OnlineMembers(I).MemberUserIndex, QuestId, StageNumber, Requirement, ExtraInfo, Quantity)
             Next I
         End If
     End With
@@ -509,7 +605,7 @@ ErrHandler:
 End Function
 
 
-Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolean
+Public Function TryGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolean
     On Error GoTo ErrHandler
 
     Dim I As Integer, J As Integer
@@ -520,7 +616,7 @@ Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolea
             For J = 1 To GuildQuestList(.IdQuest).Stages(.CurrentStage).NpcsKillsQuantity
                 If .CurrentNpcKills(I).NpcIndex = GuildQuestList(.IdQuest).Stages(.CurrentStage).NpcKill(J).NpcIndex Then
                     If .CurrentNpcKills(I).Quantity < GuildQuestList(.IdQuest).Stages(.CurrentStage).NpcKill(J).Quantity Then
-                        IsGuildQuestStageFinished = False
+                        TryGuildQuestStageFinished = False
                         Exit Function
                     End If
                 End If
@@ -531,7 +627,7 @@ Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolea
             For J = 1 To GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollectQuantity
                 If .CurrentObjsCollect(I).ObjIndex = GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjIndex Then
                     If .CurrentObjsCollect(I).ObjQty < GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjQty Then
-                        IsGuildQuestStageFinished = False
+                        TryGuildQuestStageFinished = False
                         Exit Function
                     End If
                 End If
@@ -539,39 +635,33 @@ Public Function IsGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolea
         Next I
 
         If .CurrentFrags.Army.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Army.Qty Then
-            IsGuildQuestStageFinished = False
+            TryGuildQuestStageFinished = False
             Exit Function
         End If
 
         If .CurrentFrags.Ciuda.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Ciuda.Qty Then
-            IsGuildQuestStageFinished = False
+            TryGuildQuestStageFinished = False
             Exit Function
         End If
 
         If .CurrentFrags.Criminal.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Criminal.Qty Then
-            IsGuildQuestStageFinished = False
+            TryGuildQuestStageFinished = False
             Exit Function
         End If
 
         If .CurrentFrags.Legion.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Legion.Qty Then
-            IsGuildQuestStageFinished = False
+            TryGuildQuestStageFinished = False
             Exit Function
         End If
 
         If .CurrentFrags.Neutral.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Neutral.Qty Then
-            IsGuildQuestStageFinished = False
+            TryGuildQuestStageFinished = False
             Exit Function
         End If
 
         .StageIsCompleted = True
-
-        'Guild must talk to a NPC
-        If GuildQuestList(.IdQuest).Stages(.CurrentStage).EndNpc.NpcIndex <> 0 Then
-            IsGuildQuestStageFinished = False
-            Exit Function
-        End If
-
-        IsGuildQuestStageFinished = True
+        
+        TryGuildQuestStageFinished = True
 
     End With
 
@@ -581,22 +671,22 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsGuildQuestStageFinished de modQuestSystem.bas")
 End Function
 
-Public Function CheckIfRewardIsPending(ByVal GuildIndex As Integer) As Boolean
+Public Function CheckIfCurrentStageIsCompleted(ByVal GuildIndex As Integer) As Boolean
 On Error GoTo ErrHandler
 
     If GuildHasQuest(GuildIndex) Then
         If GuildList(GuildIndex).CurrentQuest.StageIsCompleted Then
-            CheckIfRewardIsPending = True
+            CheckIfCurrentStageIsCompleted = True
             Exit Function
         End If
     End If
 
-    CheckIfRewardIsPending = False
+    CheckIfCurrentStageIsCompleted = False
 
     Exit Function
 
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckIfRewardIsPending de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckIfCurrentStageIsCompleted de modQuestSystem.bas")
 End Function
 
 Public Function CheckIfCanStartNextStage(ByVal GuildIndex As Integer) As Boolean
@@ -627,9 +717,9 @@ On Error GoTo ErrHandler
     Dim I As Integer
     With GuildList(GuildIndex).CurrentQuest
         If .CurrentStage = GuildQuestList(.IdQuest).StageQuantity Then
-            Message = "Tu clan ha finalizado la misiÃƒÂ³n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
+            Message = "Tu clan ha finalizado la misión '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa"
         Else
-            Message = "Tu clan ha finalizado una etapa de la misiÃƒÂ³n '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
+            Message = "Tu clan ha finalizado una etapa de la misión '" & GuildQuestList(.IdQuest).Title & "'. Dirigete al Maestro de Clanes para reclamar tu recomensa y comenzar la siguiente."
         End If
 
         If GuildLastMemberOnline(GuildIndex) > 0 Then
@@ -637,6 +727,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
             Next I
         End If
+        
     End With
     
     Exit Sub
@@ -645,23 +736,20 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifyGuildQuestIsFinished de modQuestSystem.bas")
 End Sub
 
-Public Sub NotifyGuildQuestFail(ByVal GuildIndex As Integer)
+Public Sub NotifyGuildQuestFinished(ByVal GuildIndex As Integer, ByVal Failed As Boolean, ByVal QuestId As Integer, ByVal StageNumber As Integer)
 On Error GoTo ErrHandler
-
-    Dim Message As String
     Dim I As Integer
     
-    Message = "Tu clan ha fallado la misión."
-        
     If GuildLastMemberOnline(GuildIndex) > 0 Then
         For I = 1 To GuildLastMemberOnline(GuildIndex)
-            Call WriteConsoleMsg(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Message, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Call WriteGuildQuestUpdate_Finished(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Failed, QuestId, StageNumber)
         Next I
     End If
+    
     Exit Sub
     
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifyGuildQuestFail de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifyGuildQuestFinished de modQuestSystem.bas")
 End Sub
 
 Public Function IsLastStage(ByVal GuildIndex As Integer) As Boolean
@@ -726,8 +814,6 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
         Exit Function
     End If
 
-    Call RemoveQuestItemFromOnlineMembers(GuildIndex)
-    
     If IsLastStage(GuildIndex) Then
         Call modGuild_DB.FinishQuest_DB(GuildIndex)
 
@@ -747,24 +833,17 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
             Else
                  .QuestCompleted(.QuestCompletedCount).ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarned
             End If
-            
+        
+            Call NotifyGuildQuestFinished(GuildIndex, False, .CurrentQuest.IdQuest, .CurrentQuest.CurrentStage)
             .CurrentQuest.IdQuest = 0
             .CurrentQuest.StageIsCompleted = False
+
         End With
-
-        Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
     Else
-        QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
-
-        If GuildQuestList(QuestId).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage + 1).StarterNpc.NpcIndex = 0 Then
-            Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, GuildList(GuildIndex).CurrentQuest.CurrentStage + 1)
-            Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
-        Else
-            GuildList(GuildIndex).CurrentQuest.CanStartNextStage = True
-        End If
-
+        Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, GuildList(GuildIndex).CurrentQuest.CurrentStage + 1)
+        Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
     End If
-
+    
     FinishGuildQuestStage = True
 
     Exit Function
@@ -942,12 +1021,14 @@ Public Function GetQuestGuildCompletedIndexOf(ByVal GuildIndex As Integer, ByVal
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetQuestGuildCompletedIndexOf de modQuestSystem.bas")
 End Function
-
 Public Sub SaveQuestStatus()
     On Error GoTo ErrHandler
+    
+    If MaxGuildQty = 0 Then Exit Sub
+    
     Dim I As Integer
 
-    For I = 1 To UBound(GuildList)
+    For I = 1 To MaxGuildQty
         With GuildList(I)
             Call DeleteCurrentQuestStatus(.IdGuild)
             Call modGuild_DB.SaveCurrentQuestStatus(I)
@@ -1091,12 +1172,15 @@ On Error GoTo ErrHandler
     If GuildList(GuildIndex).CurrentQuest.IdQuest = 0 Then Exit Sub
     
     With GuildList(GuildIndex)
+    
+        Call NotifyGuildQuestFinished(GuildIndex, True, .CurrentQuest.IdQuest, .CurrentQuest.CurrentStage)
+        Call RemoveQuestItemFromOnlineMembers(GuildIndex)
+    
         .CurrentQuest.IdQuest = 0
         .CurrentQuest.CurrentStage = 0
         .CurrentQuest.StartedDate = vbDate
         
-        Call NotifyGuildQuestFail(GuildIndex)
-        Call RemoveQuestItemFromOnlineMembers(GuildIndex)
+
     End With
     
     Exit Sub
@@ -1210,3 +1294,18 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuestLastIndex de modQuestSystem.bas")
 End Function
+
+
+Public Sub PrepareTestData(ByVal UserIndex As Integer)
+    Dim GuildIndex As Integer
+    GuildIndex = UserList(UserIndex).guild.GuildIndex
+    
+    With GuildList(GuildIndex).CurrentQuest
+        .CurrentNpcKills(1).Quantity = 10
+        .CurrentObjsCollect(1).ObjQty = 9
+        
+        .CurrentFrags.Neutral.Qty = 5
+        .CurrentFrags.criminal.Qty = 1
+    
+    End With
+End Sub

@@ -45,17 +45,17 @@ On Error GoTo ErrHandler
         Exit Function
     End If
     
-    GuildIndex = GuildLastIndex() + 1
+    MaxGuildQty = MaxGuildQty + 1
     
-    ReDim Preserve GuildList(1 To GuildIndex) As GuildType
+    ReDim Preserve GuildList(1 To MaxGuildQty) As GuildType
     
-    Call LoadGuildFromRS(GuildIndex, Rs)
+    Call LoadGuildFromRS(MaxGuildQty, Rs)
 
     Rs.Close
     Set Rs = Nothing
     Set Cmd = Nothing
     
-    CreateGuildFromDB = GuildIndex
+    CreateGuildFromDB = MaxGuildQty
   
   Exit Function
   
@@ -564,22 +564,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildRolesPermissionFromRS de modDB_Guild.bas")
 End Sub
 
-Public Function GuildLastIndex() As Integer
-
-On Error GoTo ErrHandler
-
-    If ((Not GuildList) = -1) Then
-        GuildLastIndex = 0
-    Else
-        GuildLastIndex = UBound(GuildList)
-    End If
-
-  Exit Function
-
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildLastIndex de modGuild_Functions.bas")
-End Function
-
 Public Sub GuildMemberAddDB(ByVal GuildId As Integer, ByVal MemberRequestId As Long, ByVal TargetRequestId As Long, ByVal RolMemberId As Integer)
 On Error GoTo ErrHandler
     
@@ -1053,16 +1037,41 @@ Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FinishQuest_DB de modGuild_DB.bas")
 End Sub
+'TargetIndex should be a NpcIndex or ObjectIndex dependes on QuestRequierementType
+Public Sub UpdateCurrentQuestEstatus(ByVal GuildIndex As Long, ByVal QuestRequierementType As eQuestRequirementDb, ByVal Quantity As Integer, Optional ByVal TargetIndex As Integer)
+    Dim MainSql As String
+    Dim GuildId As Long
+    Dim RequirementIndex As String
+    
+    GuildId = GuildList(GuildIndex).IdGuild
+    
+    If QuestRequierementType = eQuestRequirementDb.NpcKill _
+        Or QuestRequierementType = eQuestRequirementDb.ObjCollect Then
+        RequirementIndex = TargetIndex
+    Else
+        RequirementIndex = "NULL"
+    End If
+    
+    MainSql = "" & _
+        "UPDATE GUILD_CURRENT_QUEST_STAGE " & _
+        "SET QUANTITY_COMPLETED=" & Quantity & " " & _
+        "WHERE ID_GUILD=" & GuildId & _
+        "AND REQUIREMENT_TYPE=" & QuestRequierementType & _
+        "AND REQUIREMENT_INDEX=" & RequirementIndex
+        
+    
 
+End Sub
 
 Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
     On Error GoTo ErrHandler
 
-    Dim Sql As String
+    Dim MainSql As String
+    Dim ValuesSql As String
     Dim I As Integer
     Dim GuildId As Long
 
-    Sql = "" & _
+    MainSql = "" & _
         "INSERT INTO GUILD_CURRENT_QUEST_STAGE (" & _
             "ID_GUILD, " & _
             "REQUIREMENT_TYPE, " & _
@@ -1075,55 +1084,76 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
 
     With GuildList(GuildIndex).CurrentQuest
         For I = 1 To .CurrentNpcKillsQuantity
-            Sql = Sql & "( " & _
-                    GuildId & ", " & _
-                    eQuestRequirementDb.NpcKill & "," & _
-                    .CurrentNpcKills(I).Quantity & "," & _
-                    .CurrentNpcKills(I).NpcIndex & "),"
+            If .CurrentNpcKills(I).Quantity > 0 Then
+                ValuesSql = ValuesSql & "( " & _
+                        GuildId & ", " & _
+                        eQuestRequirementDb.NpcKill & "," & _
+                        .CurrentNpcKills(I).Quantity & "," & _
+                        .CurrentNpcKills(I).NpcIndex & "),"
+            End If
         Next I
 
         For I = 1 To .CurrentObjsCollectQuantity
-            Sql = Sql & "( " & _
+            If .CurrentObjsCollect(I).ObjQty > 0 Then
+                ValuesSql = ValuesSql & "( " & _
                     GuildId & ", " & _
                     eQuestRequirementDb.ObjCollect & "," & _
                     .CurrentObjsCollect(I).ObjQty & "," & _
                     .CurrentObjsCollect(I).ObjIndex & "),"
+            End If
+
         Next I
 
 
-        Sql = Sql & "( " & _
-            GuildId & "," & _
-            eQuestRequirementDb.FragNeutral & "," & _
-            .CurrentFrags.Neutral.Qty & "," & _
-            "NULL),"
+        If .CurrentFrags.Neutral.Qty > 0 Then
+            ValuesSql = ValuesSql & "( " & _
+                GuildId & "," & _
+                eQuestRequirementDb.FragNeutral & "," & _
+                .CurrentFrags.Neutral.Qty & "," & _
+                "NULL),"
+        End If
 
+        If .CurrentFrags.Ciuda.Qty > 0 Then
+            ValuesSql = ValuesSql & "( " & _
+                GuildId & "," & _
+                eQuestRequirementDb.FragCiuda & "," & _
+                .CurrentFrags.Ciuda.Qty & "," & _
+                "NULL),"
+        End If
+        
+        If .CurrentFrags.Criminal.Qty > 0 Then
+            ValuesSql = ValuesSql & "( " & _
+                GuildId & "," & _
+                eQuestRequirementDb.FragCriminal & "," & _
+                .CurrentFrags.Criminal.Qty & "," & _
+                "NULL),"
+        End If
+        
+        
+        If .CurrentFrags.Army.Qty > 0 Then
+            ValuesSql = ValuesSql & "( " & _
+                GuildId & "," & _
+                eQuestRequirementDb.FragArmada & "," & _
+                .CurrentFrags.Army.Qty & "," & _
+                "NULL),"
+        End If
 
-        Sql = Sql & "( " & _
-            GuildId & "," & _
-            eQuestRequirementDb.FragCiuda & "," & _
-            .CurrentFrags.Ciuda.Qty & "," & _
-            "NULL),"
+        If .CurrentFrags.Legion.Qty > 0 Then
+            ValuesSql = ValuesSql & "( " & _
+                GuildId & "," & _
+                eQuestRequirementDb.FragLegion & "," & _
+                .CurrentFrags.Legion.Qty & "," & _
+                "NULL)"
+        End If
 
-        Sql = Sql & "( " & _
-            GuildId & "," & _
-            eQuestRequirementDb.FragCriminal & "," & _
-            .CurrentFrags.Criminal.Qty & "," & _
-            "NULL),"
-
-        Sql = Sql & "( " & _
-            GuildId & "," & _
-            eQuestRequirementDb.FragArmada & "," & _
-            .CurrentFrags.Army.Qty & "," & _
-            "NULL),"
-
-        Sql = Sql & "( " & _
-            GuildId & "," & _
-            eQuestRequirementDb.FragLegion & "," & _
-            .CurrentFrags.Legion.Qty & "," & _
-            "NULL)"
     End With
-
-    Call ExecuteSql(Sql)
+    
+    If Len(ValuesSql) > 0 Then
+        ' Remove the trailing "," character from the ValuesSql string if present
+        If mid$(ValuesSql, Len(ValuesSql), 1) = "," Then ValuesSql = mid$(ValuesSql, 1, Len(ValuesSql) - 1)
+        
+        Call ExecuteSql(MainSql & ValuesSql)
+    End If
 
     Exit Sub
 ErrHandler:

@@ -1132,6 +1132,13 @@ Public Enum eQuestRequirement
     UserKill
 End Enum
 
+Public Enum eQuestUpdateEvent
+    EventNpcKill = 1
+    EventObjectCollect
+    EventUserKill
+    EventQuestFinished
+End Enum
+
 Public Enum eQuestRequirementDb
     NpcKill = 1
     ObjCollect
@@ -3098,6 +3105,7 @@ Public Type GuildType
     ListeningAdminsCount As Integer
 End Type
 
+Public MaxGuildQty As Integer
 Public GuildList() As GuildType
 
 Public Const ID_ROLE_LEADER As Integer = 1
@@ -3137,6 +3145,7 @@ Public Enum eChangeGuildInfo
     MaxBoxesBankQtyChange
     MaxContributionChange
     EnableBank
+    CompletedQuestAdded
 End Enum
 
 Public Const MAX_LENGTH_NAME As Integer = 15

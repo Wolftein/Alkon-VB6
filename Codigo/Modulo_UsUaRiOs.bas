@@ -1796,7 +1796,7 @@ On Error GoTo ErrHandler:
                 .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
             End If
         End If
-
+        
         
         If .Stats.UsuariosMatados < ConstantesBalance.MaxUsersMatados Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
@@ -1878,7 +1878,7 @@ On Error GoTo ErrHandler:
         
         'update guild quest status
         If GuildHasQuest(UserList(AttackerIndex).Guild.GuildIndex) Then
-            Call GuildQuestUpdateStatus(UserList(AttackerIndex).Guild.GuildIndex, AttackerIndex, eQuestRequirement.UserKill, VictimIndex)
+            Call GuildQuestUpdateStatus(UserList(AttackerIndex).guild.GuildIndex, AttackerIndex, VictimIndex, eQuestRequirement.UserKill, 1, 1)
         End If
         
         

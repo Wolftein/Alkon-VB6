@@ -746,7 +746,7 @@ On Error GoTo ErrHandler
                     If MeterItemEnInventario(UserIndex, MiObj) Then
                     
                         If GuildHasQuest(UserList(UserIndex).Guild.GuildIndex) Then
-                            Call GuildQuestUpdateStatus(UserList(UserIndex).Guild.GuildIndex, UserIndex, eQuestRequirement.ObjCollect, MiObj.ObjIndex, MiObj.Amount, 0)
+                            Call GuildQuestUpdateStatus(UserList(UserIndex).guild.GuildIndex, UserIndex, 0, eQuestRequirement.ObjCollect, MiObj.ObjIndex, MiObj.Amount)
                         End If
                         
                         'Quitamos el objeto
