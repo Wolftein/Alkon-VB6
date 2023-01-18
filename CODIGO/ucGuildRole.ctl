@@ -100,7 +100,7 @@ Public Sub CreateMembersControls()
 
         KickButtonVisible = KickMemberPermission Or (Members(I).UserName = UserName)
         
-        If Members(I).RoleId = ID_ROLE_LEADER And UserGuild.IdRolOwn <> ID_ROLE_LEADER Then KickButtonVisible = False
+        If Members(I).RoleId = ID_ROLE_LEADER And PlayerData.Guild.IdRolOwn <> ID_ROLE_LEADER Then KickButtonVisible = False
 
         Call myCtl.LoadData(Members(I).UserName, Members(I).RoleId, Members(I).UserId, Members(I).IsOnline, KickButtonVisible)
         

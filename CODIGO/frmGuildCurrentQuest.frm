@@ -149,9 +149,11 @@ End Sub
 
 Public Sub ShowData()
 
-    LblQuestName.Caption = UserGuild.CurrentQuest.Title
+    If PlayerData.Guild.Quest.Id <= 0 Then Exit Sub
+
+    LblQuestName.Caption = GameMetadata.GuildQuests(PlayerData.Guild.Quest.Id).Title
     
-    LblQuestDescription.Caption = UserGuild.CurrentQuest.Description
+    LblQuestDescription.Caption = GameMetadata.GuildQuests(PlayerData.Guild.Quest.Id).Desc
     
     lblCurrentStageNumber.Caption = GetQuestStageNumberText()
     LblObjectives.Caption = GetQuestObjectivesText()
@@ -172,45 +174,44 @@ Private Sub ImgCancelQuest_Click()
     Call WriteGuildQuest(0)
 End Sub
 
-Public Function GetQuestObjectivesText() As String
+Public Function GetQuestObjectivesText(Optional ByVal ShowEndNpcText As Boolean = True) As String
     Dim I As Integer
     
-    With UserGuild.CurrentQuest.CurrentStage
-        
+    With GameMetadata.GuildQuests(PlayerData.Guild.Quest.Id).Stages(PlayerData.Guild.Quest.CurrentStage)
         If .NpcsKillsQuantity > 0 Then
             For I = 1 To .NpcsKillsQuantity
-                GetQuestObjectivesText = GetQuestObjectivesText & .NpcKill(I).CurrentQty & " / " & .NpcKill(I).QuestQty & " - Matar " & .NpcKill(I).QuestQty & " " & .NpcKill(I).Name & vbCrLf
+                GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) & " / " & .NpcKill(I).Quantity & " - Matar " & .NpcKill(I).Quantity & " " & clsNpcs.GetValue("NPC" & .NpcKill(I).NpcIndex, "Name") & vbCrLf
             Next I
         End If
         
         If .ObjsCollectQuantity > 0 Then
             For I = 1 To .ObjsCollectQuantity
-                GetQuestObjectivesText = GetQuestObjectivesText & .ObjsCollect(I).CurrentQty & " / " & .ObjsCollect(I).QuestQty & " - Obtener " & .ObjsCollect(I).QuestQty & " " & .ObjsCollect(I).Name & vbCrLf
+                GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected(I) & " / " & .ObjsCollect(I).ObjQty & " - Obtener " & .ObjsCollect(I).ObjQty & " " & .ObjsCollect(I).ObjIndex & vbCrLf
             Next I
         End If
         
-        If .QuestFrags.Ciuda > 0 Then
-            GetQuestObjectivesText = GetQuestObjectivesText & .CurrentFrags.Ciuda & " / " & .QuestFrags.Ciuda & " - Matar " & .QuestFrags.Ciuda & " ciudadanos" & vbCrLf
+        If .Frags.Ciuda.Qty > 0 Then
+            GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty & " / " & .Frags.Ciuda.Qty & " - Matar " & .Frags.Ciuda.Qty & " ciudadanos" & vbCrLf
         End If
         
-        If .QuestFrags.Criminal > 0 Then
-            GetQuestObjectivesText = GetQuestObjectivesText & .CurrentFrags.Criminal & " / " & .QuestFrags.Criminal & " - Matar " & .QuestFrags.Criminal & " criminales" & vbCrLf
+        If .Frags.criminal.Qty > 0 Then
+            GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty & " / " & .Frags.criminal.Qty & " - Matar " & .Frags.criminal.Qty & " criminales" & vbCrLf
         End If
         
-        If .QuestFrags.Neutral > 0 Then
-            GetQuestObjectivesText = GetQuestObjectivesText & .CurrentFrags.Neutral & " / " & .QuestFrags.Neutral & " - Matar " & .QuestFrags.Neutral & " neutrales" & vbCrLf
+        If .Frags.Neutral.Qty > 0 Then
+            GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.FragsNeutralQty & " / " & .Frags.Neutral.Qty & " - Matar " & .Frags.Neutral.Qty & " neutrales" & vbCrLf
         End If
         
-        If .QuestFrags.Army > 0 Then
-            GetQuestObjectivesText = GetQuestObjectivesText & .CurrentFrags.Army & " / " & .QuestFrags.Army & " - Matar " & .QuestFrags.Army & " miembros de la Armada Real" & vbCrLf
+        If .Frags.Army.Qty > 0 Then
+            GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.FragsArmyQty & " / " & .Frags.Army.Qty & " - Matar " & .Frags.Army.Qty & " miembros de la Armada Real" & vbCrLf
         End If
                 
-        If .QuestFrags.Legion > 0 Then
-            GetQuestObjectivesText = GetQuestObjectivesText & .CurrentFrags.Legion & " / " & .QuestFrags.Legion & " - Matar " & .QuestFrags.Legion & " miembros de la Legion del Mal" & vbCrLf
+        If .Frags.Legion.Qty > 0 Then
+            GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.FragsLegionQty & " / " & .Frags.Legion.Qty & " - Matar " & .Frags.Legion.Qty & " miembros de la Legion del Mal" & vbCrLf
         End If
         
-        If .TalkNpc > 0 Then
-            GetQuestObjectivesText = GetQuestObjectivesText & "Hablar con " & .TalkNpc & vbCrLf
+        If .EndNpc.NpcIndex > 0 And ShowEndNpcText Then
+            GetQuestObjectivesText = GetQuestObjectivesText & "Hablar con " & clsNpcs.GetValue("NPC" & .EndNpc.NpcIndex, "Name") & vbCrLf
         End If
     
     
@@ -229,7 +230,7 @@ Public Function CalculateRemainingTime()
         Exit Function
     End If
     
-    CalculatedEndDate = DateAdd("n", UserGuild.CurrentQuest.Time, UserGuild.CurrentQuest.StartedDate)
+    CalculatedEndDate = DateAdd("n", PlayerData.Guild.CurrentQuest.Time, PlayerData.Guild.Quest.StartedDateTime)
     SecondsRemaining = DateDiff("s", Now, CalculatedEndDate)
     
     ' Just in case something happened with the quest stop notification, if the remaining time is < than
@@ -250,27 +251,27 @@ End Function
 
 Public Function GetQuestStageNumberText() As String
 
-    GetQuestStageNumberText = UserGuild.CurrentQuest.CurrentStage.StageNumber & " / " & UserGuild.CurrentQuest.StagesQty
+    GetQuestStageNumberText = PlayerData.Guild.Quest.CurrentStage & " / " & GameMetadata.GuildQuests(PlayerData.Guild.Quest.Id).StageQuantity
     
 End Function
 
 Public Function GetQuestRewardsText() As String
 
-    With UserGuild.CurrentQuest.CurrentStage.Rewards
-        If .Exp > 0 Then
-            GetQuestRewardsText = GetQuestRewardsText & .Exp & " de Experiencia" & vbCrLf
+    With GameMetadata.GuildQuests(PlayerData.Guild.Quest.Id).Stages(PlayerData.Guild.Quest.CurrentStage)
+        If .Rewards.Exp > 0 Then
+            GetQuestRewardsText = GetQuestRewardsText & .Rewards.Exp & " de Experiencia" & vbCrLf
         End If
         
-        If .Gold > 0 Then
-            GetQuestRewardsText = GetQuestRewardsText & .Gold & " de Oro" & vbCrLf
+        If .Rewards.gold > 0 Then
+            GetQuestRewardsText = GetQuestRewardsText & .Rewards.gold & " de Oro" & vbCrLf
         End If
         
-        If .ObjQty > 0 Then
+        If .Rewards.ObjsQty > 0 Then
         
             Dim I As Integer
             
-            For I = 1 To .ObjQty
-                GetQuestRewardsText = GetQuestRewardsText & .Objs(I).QuestQty & " " & clsObjs.GetValue("OBJ" & .Objs(I).ObjIndex, "Name") & vbCrLf
+            For I = 1 To .Rewards.ObjsQty
+                GetQuestRewardsText = GetQuestRewardsText & .Rewards.Objs(I).ObjQty & " " & clsObjs.GetValue("OBJ" & .Rewards.Objs(I).ObjIndex, "Name") & vbCrLf
             Next I
             
         End If
@@ -278,9 +279,6 @@ Public Function GetQuestRewardsText() As String
     End With
 
 End Function
-
-
-
 
 Private Sub LoadControls()
     
@@ -299,7 +297,7 @@ Private Sub LoadControls()
                                     'GrhPath & "BotonCancelar.jpg", _
                                     'GrhPath & "BotonCancelar.jpg", Me)
     
-    Call cButtonCancelMission.EnableButton(UserGuild.IdRolOwn = ID_ROLE_LEADER)
+    Call cButtonCancelMission.EnableButton(PlayerData.Guild.IdRolOwn = ID_ROLE_LEADER)
 
 
 End Sub

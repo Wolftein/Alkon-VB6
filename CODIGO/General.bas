@@ -164,7 +164,6 @@ End Function
 Sub CargarAnimArmas()
 On Error GoTo ErrHandler
   
-On Error Resume Next
 
     Dim loopc As Long
     Dim arch As String
@@ -190,7 +189,6 @@ End Sub
 Sub CargarDialogos()
 On Error GoTo ErrHandler
   
-On Error Resume Next
 '***************************************************
 'Author: Juan Dalmasso (CHOTS)
 'Last Modify Date: 11/06/2011
@@ -223,7 +221,6 @@ End Sub
 Sub CargarColores()
 On Error GoTo ErrHandler
   
-On Error Resume Next
     Dim archivoC As String
     
     archivoC = App.path & "\init\colores.dat"
@@ -265,8 +262,6 @@ End Sub
 
 Sub CargarAnimEscudos()
 On Error GoTo ErrHandler
-  
-On Error Resume Next
 
     Dim loopc As Long
     Dim arch As String
@@ -306,9 +301,6 @@ Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal text As String, _
 '******************************************
 On Error GoTo ErrHandler
   
-
-On Error Resume Next
-
     With RichTextBox
     
         If .Name <> frmMain.RecTxt(0).Name Then
@@ -499,7 +491,6 @@ End Function
 Sub UnloadAllForms()
 On Error GoTo ErrHandler
   
-On Error Resume Next
 
 #If EnableSecurity Then
     Call UnprotectForm
@@ -997,7 +988,6 @@ End Sub
 Public Sub InitServersList()
 On Error GoTo ErrHandler
   
-On Error Resume Next
     Dim I As Integer
     Dim Cont As Integer
     
@@ -1685,7 +1675,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializarNombres de General.bas")
 End Sub
 
-Private Sub InicializarDats()
+Public Sub InicializarDats()
 '**************************************************************
 'Author: ZaMa
 'Last Modify Date: 03/05/2012
@@ -1710,7 +1700,9 @@ On Error GoTo ErrHandler
     If FileExist(sPath, vbArchive) Then
         clsNpcs.Initialize sPath
     End If
-      
+    
+    Call modQuests.LoadGuildQuests
+    
   Exit Sub
   
 ErrHandler:
@@ -2301,7 +2293,6 @@ End Sub
 Sub LoadMasteries()
 On Error GoTo ErrHandler
   
-On Error Resume Next
 
     Dim I As Long
     Dim path As String

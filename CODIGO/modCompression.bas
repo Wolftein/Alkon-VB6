@@ -905,8 +905,6 @@ Public Function GetNext_Bitmap(ByRef ResourcePath As String, ByRef ReadFiles As 
 'Reads the next InfoHeader
 '*****************************************************************
 On Error GoTo ErrHandler
-  
-On Error Resume Next
 
     Dim ResourceFile As Integer
     Dim FileHead As FILEHEADER

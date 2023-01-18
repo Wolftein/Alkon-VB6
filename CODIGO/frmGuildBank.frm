@@ -189,7 +189,10 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub Form_Load()
-    frmGuildBank.LblBankGold.Caption = UserGuild.BankGold
+
+    If PlayerData.Guild.IdGuild <= 0 Then Exit Sub
+
+    frmGuildBank.LblBankGold.Caption = PlayerData.Guild.BankGold
     frmGuildBank.LblUserGold.Caption = UserGLD
     
     Call LoadControls
@@ -198,12 +201,16 @@ End Sub
 
 
 Private Sub Form_Unload(Cancel As Integer)
-
-    Call GMemberInv.Release
-    Call GBankInv.Release
     
-    Set GMemberInv = Nothing
-    Set GBankInv = Nothing
+    If Not GMemberInv Is Nothing Then
+        Call GMemberInv.Release
+        Set GMemberInv = Nothing
+    End If
+    
+    If Not GBankInv Is Nothing Then
+        Call GBankInv.Release
+        Set GBankInv = Nothing
+    End If
     
 End Sub
 
@@ -333,7 +340,7 @@ On Error GoTo ErrHandler
         Set GBankInv = New clsGraphicalInventory
         
         Call GMemberInv.Initialize(frmGuildBank.picGMemberInv, MAX_INVENTORY_SLOTS, , , , 10, , , , , True)
-        Call GBankInv.Initialize(frmGuildBank.picGBankInv, UserGuild.MaxSlotBank, , , , 10, , , , , True)
+        Call GBankInv.Initialize(frmGuildBank.picGBankInv, PlayerData.Guild.MaxSlotBank, , , , 10, , , , , True)
     '
         Set GMemberInv.dropInventory = GBankInv
         Set GBankInv.dropInventory = GMemberInv
@@ -375,8 +382,8 @@ Public Sub FillGuildBankInv()
 
     ' Fill GuildBank inventory
     For I = 1 To GetQtyGuildBankObjects
-        If UserGuild.Bank(I).IdObject <> 0 Then
-            With UserGuild.Bank(I)
+        If PlayerData.Guild.Bank(I).IdObject <> 0 Then
+            With PlayerData.Guild.Bank(I)
                 Call GBankInv.SetItem(I, .IdObject, .Amount, 0, _
                     clsObjs.GetValue("OBJ" & .IdObject, "GrhIndex"), _
                     clsObjs.GetValue("OBJ" & .IdObject, "OBJType"), _

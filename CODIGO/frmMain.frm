@@ -178,7 +178,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -220,7 +219,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -250,7 +248,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -280,7 +277,6 @@ Begin VB.Form frmMain
       _Version        =   393217
       BackColor       =   0
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
@@ -1970,7 +1966,7 @@ On Error GoTo ErrHandler
         Call Guilds.GuildTempInviClear
         Exit Sub
     End If
-    If UserGuild.IdGuild = 0 Then
+    If PlayerData.Guild.IdGuild = 0 Then
         Call ShowConsoleMsg("No pertences a ningún clan.", 100, 100, 100, False, False)
         Exit Sub
     End If
@@ -2178,18 +2174,18 @@ Private Sub picSM_Paint(Index As Integer)
     Call wGL_Graphic.Use_Device(Devices(Index))
     Call wGL_Graphic.Clear(CLEAR_COLOR Or CLEAR_DEPTH Or CLEAR_STENCIL, &H0, 1#, 0)
     Call wGL_Graphic_Renderer.Update_Projection(&H0, picSM(Index).ScaleWidth, picSM(Index).ScaleHeight)
-    
+
     Call SetEffect(False)
     
     Call DrawGrhIndex(Images(Index), 0, 0, 0, 0)
                 
     Call wGL_Graphic_Renderer.Flush
-
+    
 End Sub
 
 Private Sub RecTxt_Change(Index As Integer)
 
-On Error Resume Next  'el .SetFocus causaba errores al salir y volver a entrar
+'el .SetFocus causaba errores al salir y volver a entrar
 On Error GoTo ErrHandler
   
 

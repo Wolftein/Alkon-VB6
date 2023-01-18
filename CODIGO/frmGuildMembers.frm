@@ -103,17 +103,17 @@ Public Sub InviteButtonEnable()
     Exit Sub
 End Sub
 Public Sub InitializeUCs()
-    If ((Not UserGuild.Members) = -1) Then
+    If ((Not PlayerData.Guild.Members) = -1) Then
         Exit Sub
     End If
     
     LastControlPosition = 0
     
-    ReDim CreatedControls(1 To UBound(UserGuild.Roles))
+    ReDim CreatedControls(1 To UBound(PlayerData.Guild.Roles))
     
-    For I = 1 To UBound(UserGuild.Roles)
-        CreatedControls(I) = ControlNamePattern & UserGuild.Roles(I).RoleId
-        LastControlPosition = LastControlPosition + ShowRole(UserGuild.Roles(I), LastControlPosition) + 80
+    For I = 1 To UBound(PlayerData.Guild.Roles)
+        CreatedControls(I) = ControlNamePattern & PlayerData.Guild.Roles(I).RoleId
+        LastControlPosition = LastControlPosition + ShowRole(PlayerData.Guild.Roles(I), LastControlPosition) + 80
     Next I
     
     If frmGuildMembers.PboContainer.Height > LastControlPosition Then
@@ -157,8 +157,8 @@ Private Function ShowRole(ByRef Role As tGuildRole, ByVal Position As Long) As L
         SetParent .hwnd, PboMembers.hwnd
         .Move 0, Position, .Width, .Height
 
-        For I = 1 To UBound(UserGuild.Members)
-            If UserGuild.Members(I).RoleId = Role.RoleId Then
+        For I = 1 To UBound(PlayerData.Guild.Members)
+            If PlayerData.Guild.Members(I).RoleId = Role.RoleId Then
                 RolesMembersCount = RolesMembersCount + 1
             End If
         Next I
@@ -166,8 +166,8 @@ Private Function ShowRole(ByRef Role As tGuildRole, ByVal Position As Long) As L
         Call MemberListCtl.SetRole(Role.RoleName, RolesMembersCount)
         
         If RolesMembersCount > 0 Then
-            For I = 1 To UBound(UserGuild.Members)
-                With UserGuild.Members(I)
+            For I = 1 To UBound(PlayerData.Guild.Members)
+                With PlayerData.Guild.Members(I)
                     If .RoleId = Role.RoleId Then
                         MemberIndex = MemberIndex + 1
                         Call MemberListCtl.AddMember(MemberIndex, .UserId, .UserName, .IsOnline, .RoleId)
@@ -271,5 +271,5 @@ ErrHandler:
 End Sub
 
 Public Sub UpdateMemberQty()
-    lblGuildMemberQty = UserGuild.MemberCount & "/" & UserGuild.MaxMemberQty
+    lblGuildMemberQty = PlayerData.Guild.MemberCount & "/" & PlayerData.Guild.MaxMemberQty
 End Sub

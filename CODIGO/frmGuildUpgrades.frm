@@ -203,7 +203,7 @@ Private Sub ImgInfo_Click()
     If GUpgrades.SelectedItem = 0 Then Exit Sub
     
     For I = 1 To GetQtyGuildUpgrades()
-        If GUpgrades.Valor(GUpgrades.SelectedItem) = UserGuild.Upgrades(I).IdUpgrade Then
+        If GUpgrades.Valor(GUpgrades.SelectedItem) = PlayerData.Guild.Upgrades(I).IdUpgrade Then
             MsgBox "Ya posee esta mejora."
             Exit Sub
         End If
@@ -253,7 +253,7 @@ Public Sub LoadUpgrades()
             For J = 1 To GuildUpgradesGroup(I).UpgradeQty 'upgrade
                 Obtained = False
                 For k = 1 To GetQtyGuildUpgrades() 'upgrade Obtained
-                    If UserGuild.Upgrades(k).IdUpgrade = GuildUpgradesGroup(I).Upgrades(J) Then
+                    If PlayerData.Guild.Upgrades(k).IdUpgrade = GuildUpgradesGroup(I).Upgrades(J) Then
                         Obtained = True
                     End If
                 Next k
@@ -308,7 +308,7 @@ Private Sub Load_ReqUpgrade(ByVal UpgradeIndex As Integer)
         For I = 1 To QtyUpgradeReq
             Obtained = False
             For J = 1 To UpgradesQty
-                If UserGuild.Upgrades(J).IdUpgrade = GuildUpgrades(UpgradeIndex).UpgradeRequired(I) Then
+                If PlayerData.Guild.Upgrades(J).IdUpgrade = GuildUpgrades(UpgradeIndex).UpgradeRequired(I) Then
                     Obtained = True
                 End If
             Next J

@@ -15,7 +15,7 @@ Begin VB.UserControl ucQuest
       Caption         =   "1"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   13.5
+         Size            =   9.75
          Charset         =   0
          Weight          =   400
          Underline       =   0   'False
@@ -23,11 +23,11 @@ Begin VB.UserControl ucQuest
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   500
-      Left            =   60
+      Height          =   495
+      Left            =   50
       TabIndex        =   1
-      Top             =   60
-      Width           =   400
+      Top             =   120
+      Width           =   405
    End
    Begin VB.Label LblName 
       Appearance      =   0  'Flat
@@ -36,7 +36,7 @@ Begin VB.UserControl ucQuest
       Caption         =   "Label1"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   13.5
+         Size            =   9.75
          Charset         =   0
          Weight          =   400
          Underline       =   0   'False
@@ -45,9 +45,9 @@ Begin VB.UserControl ucQuest
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   375
-      Left            =   550
+      Left            =   555
       TabIndex        =   0
-      Top             =   60
+      Top             =   120
       Width           =   3480
    End
 End
@@ -82,20 +82,19 @@ Private Sub Edit()
     Dim Quest As tQuest
     Dim I As Integer
     
-    With UserGuild
-        For I = 1 To UBound(.Quests)
-            If .Quests(I).Id = QuestId Then
-                Quest = .Quests(I)
-            End If
-        Next I
-    End With
+    'For I = 1 To GameMetadata.GuildQuestsQty
+    '    If GameMetadata.GuildQuests(I).Id = QuestId Then
+    '        Quest = GameMetadata.GuildQuests(I)
+    '        Exit For
+    '    End If
+    'Next I
     
     Call frmGuildQuests.SetHiddenShapeVisibility(False)
     
     With Quest
-        frmGuildQuests.LblActualQuestDescription.Caption = Quest.Description
-        frmGuildQuests.LblActualQuestName.Caption = Quest.Title
-        frmGuildQuests.SelectedQuestId = Quest.Id
+        frmGuildQuests.LblActualQuestDescription.Caption = GameMetadata.GuildQuests(QuestId).Desc
+        frmGuildQuests.LblActualQuestName.Caption = GameMetadata.GuildQuests(QuestId).Title
+        frmGuildQuests.SelectedQuestId = QuestId
     End With
     
 End Sub

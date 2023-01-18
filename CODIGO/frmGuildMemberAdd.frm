@@ -48,7 +48,7 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Private Sub CmdSendInvitation_Click()
     If TxtNamePlayer.text <> "" Then
-        Call WriteGuildMember(UserGuild.IdGuild, UserIndex, eMemberAction.SendInvitation, TxtNamePlayer.text)
+        Call WriteGuildMember(PlayerData.Guild.IdGuild, UserIndex, eMemberAction.SendInvitation, TxtNamePlayer.text)
     End If
     Exit Sub
 End Sub

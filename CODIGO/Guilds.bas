@@ -30,65 +30,6 @@ Public Type tGuildUserMember
     IsRightHand As Boolean
 End Type
 
-Public Type tQuestObj
-    ObjIndex As Integer
-    Name As String
-    QuestQty As Long
-    CurrentQty As Long
-    NpcIndex As Integer
-End Type
-
-Public Type tQuestNpc
-    NpcIndex As Integer
-    Name As String
-    QuestQty As Integer
-    CurrentQty As Integer
-    Desc As String
-End Type
-
-Public Type tQuestFrags
-    Army As Integer
-    Ciuda As Integer
-    Legion As Integer
-    Criminal As Integer
-    Neutral As Integer
-End Type
-
-Public Type tQuestReward
-    Gold As Long
-    Exp As Long
-    ObjQty As Integer
-    Objs() As tQuestObj
-End Type
-
-Public Type tQuestStage
-    StageIsCompleted As Boolean
-    ObjsCollectQuantity As Integer
-    ObjsCollect() As tQuestObj
-    
-    NpcsKillsQuantity As Integer
-    NpcKill() As tQuestNpc
-
-    Rewards As tQuestReward
-    QuestFrags As tQuestFrags
-    CurrentFrags As tQuestFrags
-    
-    StageNumber As Integer
-    TalkNpc As Integer
-    
-End Type
-
-Public Type tQuest
-    Id          As Integer
-    Title       As String
-    Number      As Integer
-    Description As String
-    StagesQty As Byte
-    CurrentStage As tQuestStage
-    StartedDate As Date
-    Time As Integer
-End Type
-
 Public Type tGuildRolePermission
     PermissionId    As Integer
     Key             As String
@@ -115,12 +56,20 @@ Public Enum eQuestUserAlign
     Crimi
     Army
     Legion
+    Neutral
 End Enum
 
 Public Enum eQuestRequirement
     NpcKill = 1
     ObjCollect
     UserKill
+End Enum
+
+Public Enum eQuestUpdateEvent
+    EventNpcKill = 1
+    EventObjectCollect
+    EventUserKill
+    EventQuestFinished
 End Enum
 
 Public Enum eGuildAlignment
@@ -168,6 +117,7 @@ Public Enum eChangeGuildInfo
     MaxBoxesBankQtyChange
     MaxContributionChange
     EnableBank
+    CompletedQuestAdded
 End Enum
 
 Public Type tGuildInfo
@@ -196,7 +146,9 @@ Public Type tGuildInfo
     
     Members()               As tGuildUserMember
     Roles()                 As tGuildRole
-    Quests()                As tQuest
+    
+    Quest As tGuildQuestsStatus
+    
     Bank()                  As tGuildBank
     Upgrades()              As GuildUpgradeType
 End Type
@@ -255,10 +207,10 @@ Public Sub KickGuildMember(ByVal MemberName As String)
         Messege = "¿Esta seguro que desea expulsar a " & MemberName & " del clan?"
     End If
     
-    For I = 1 To UserGuild.MemberCount
-        If UserGuild.Members(I).UserName = MemberName Then
-            KickedId = UserGuild.Members(I).UserId
-            IsRightHand = UserGuild.Members(I).RoleId = ID_ROLE_RIGHTHAND
+    For I = 1 To PlayerData.Guild.MemberCount
+        If PlayerData.Guild.Members(I).UserName = MemberName Then
+            KickedId = PlayerData.Guild.Members(I).UserId
+            IsRightHand = PlayerData.Guild.Members(I).RoleId = ID_ROLE_RIGHTHAND
         End If
     Next I
     
@@ -267,7 +219,7 @@ Public Sub KickGuildMember(ByVal MemberName As String)
     Resp = MsgBox(Messege, vbYesNo, Title)
 
     If Resp = vbYes Then
-        Call WriteGuildMember(UserGuild.IdGuild, KickedId, ActionToSend)
+        Call WriteGuildMember(PlayerData.Guild.IdGuild, KickedId, ActionToSend)
     End If
     
     Exit Sub
@@ -277,11 +229,13 @@ Public Function HasPermission(ByVal CheckKey As String) As Boolean
 
     Dim I As Integer, J As Integer
     
+    If PlayerData.Guild.IdGuild <= 0 Then Exit Function
+    
     HasPermission = False
-    For I = 1 To UBound(UserGuild.Roles)
-        If (UserGuild.Roles(I).RoleId = UserGuild.IdRolOwn) Then
-            For J = 1 To UserGuild.Roles(I).PermissionsQty
-                    If UserGuild.Roles(I).Permissions(J).Key = CheckKey Then
+    For I = 1 To UBound(PlayerData.Guild.Roles)
+        If (PlayerData.Guild.Roles(I).RoleId = PlayerData.Guild.IdRolOwn) Then
+            For J = 1 To PlayerData.Guild.Roles(I).PermissionsQty
+                    If PlayerData.Guild.Roles(I).Permissions(J).Key = CheckKey Then
                         HasPermission = True
                         Exit For
                     End If
@@ -315,7 +269,7 @@ Public Sub UpdateFormInfo()
     End If
     
     If frmGuildQuests.Visible Then
-        If UserGuild.CurrentQuest.Id <> 0 Then
+        If PlayerData.Guild.Quest.Id <> 0 Then
             Call frmGuildMain.LoadForm(frmGuildQuestActive, "Mision actual")
             Call frmGuildQuestActive.ShowData
             
@@ -323,7 +277,7 @@ Public Sub UpdateFormInfo()
     End If
     
       If frmGuildQuestActive.Visible Then
-        If UserGuild.CurrentQuest.Id = 0 Then
+        If PlayerData.Guild.Quest.Id = 0 Then
             Call frmGuildMain.LoadForm(frmGuildQuests, "Misiones")
             Call frmGuildQuests.ShowData
         End If
@@ -338,10 +292,10 @@ End Sub
 Public Function GetQtyGuildBankObjects() As Integer
 On Error GoTo ErrHandler
 
-    If ((Not UserGuild.Bank) = -1) Then
+    If ((Not PlayerData.Guild.Bank) = -1) Then
         GetQtyGuildBankObjects = 0
     Else
-        GetQtyGuildBankObjects = UBound(UserGuild.Bank)
+        GetQtyGuildBankObjects = UBound(PlayerData.Guild.Bank)
     End If
 
   Exit Function
@@ -353,23 +307,41 @@ End Function
 
 Public Sub ResetGuildInfo()
 On Error GoTo ErrHandler
-    With UserGuild
-        .Name = ""
-        .IdLeader = 0
-        .IdRightHand = 0
-        .MemberCount = 0
+    With PlayerData.Guild
+        .Alignment = 0
+                
+        .BankAvalaible = False
+        .BankGold = 0
         .ContributionAvailable = 0
         .ContributionEarned = 0
         .CreationTime = 0
         .Description = ""
         .IdGuild = 0
-        .Status = 0
-        .BankGold = 0
+        .IdLeader = 0
+        .IdRightHand = 0
         .IdRolOwn = 0
         .IsFullFormOpen = False
+        .MaxBoxesBank = 0
+        .MaxContributionAvailable = 0
+        .MaxMemberQty = 0
+        .MaxRoles = 0
+        .MaxSlotBank = 0
+        .MemberCount = 0
+        .Name = ""
+        .Quest.CompletedQuantiy = 0
+        .Quest.CurrentStage = 0
+        .Quest.Id = 0
+        '.Quest.StartedDateTime = ""
+        .Status = 0
+        
         .BankAvalaible = False
         Erase .Bank
         Erase .Upgrades
+        Erase .Members
+        Erase .Roles
+        Erase .Quest.Completed
+        Erase .Quest.CurrentStageProgress.NpcKilled
+        Erase .Quest.CurrentStageProgress.ObjsCollected
     End With
     
     Exit Sub
@@ -431,10 +403,10 @@ End Function
 Public Function GetQtyGuildUpgrades() As Integer
 On Error GoTo ErrHandler
 
-    If ((Not UserGuild.Upgrades) = -1) Then
+    If ((Not PlayerData.Guild.Upgrades) = -1) Then
         GetQtyGuildUpgrades = 0
     Else
-        GetQtyGuildUpgrades = UBound(UserGuild.Upgrades)
+        GetQtyGuildUpgrades = UBound(PlayerData.Guild.Upgrades)
     End If
 
   Exit Function

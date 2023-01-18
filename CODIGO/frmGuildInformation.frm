@@ -130,18 +130,18 @@ End Sub
 Private Sub FillControlInfo()
 
     lblGuildLeader.Caption = GetGuildLeaderName()
-    lblMemberCount.Caption = UserGuild.MemberCount & "/" & UserGuild.MaxMemberQty
-    lblContribution.Caption = UserGuild.ContributionAvailable & "/" & UserGuild.MaxContributionAvailable
-    LblAlignament.Caption = GetNameOfAlignment(UserGuild.Alignment)
+    lblMemberCount.Caption = PlayerData.Guild.MemberCount & "/" & PlayerData.Guild.MaxMemberQty
+    lblContribution.Caption = PlayerData.Guild.ContributionAvailable & "/" & PlayerData.Guild.MaxContributionAvailable
+    LblAlignament.Caption = GetNameOfAlignment(PlayerData.Guild.Alignment)
 End Sub
 
 Private Function GetGuildLeaderName() As String
     
     Dim I As Integer
     
-    For I = 1 To UserGuild.MemberCount
-        If UserGuild.Members(I).RoleId = 1 Then
-            GetGuildLeaderName = UserGuild.Members(I).UserName
+    For I = 1 To PlayerData.Guild.MemberCount
+        If PlayerData.Guild.Members(I).RoleId = 1 Then
+            GetGuildLeaderName = PlayerData.Guild.Members(I).UserName
             Exit Function
         End If
     

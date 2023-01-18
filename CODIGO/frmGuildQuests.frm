@@ -164,27 +164,16 @@ Public LastButtonPressed As clsGraphicalButton
 Public LastControlPosition As Integer
 
 Public Sub ShowData()
-    Dim I As Integer
-    Dim LastControlPosition As Long
-    Dim ControlName As String
     
-    LastControlPosition = 400
+    LastControlPosition = 200
     
-    For I = Controls.Count - 1 To 0 Step -1
-        ControlName = Me.Controls(I).Name
-        If InStr(1, ControlName, ControlNamePattern) = 1 Then
-            Call Me.Controls.Remove(ControlName)
-        End If
-    Next I
+    Call CleanQuestElementControls
    
-           
-    If IsNullArray(UserGuild.Quests) = 0 Then
+    If GameMetadata.GuildQuestsQty <= 0 Then
         Exit Sub
     End If
     
-    For I = 1 To UBound(UserGuild.Quests)
-        LastControlPosition = LastControlPosition + ShowQuest(UserGuild.Quests(I), LastControlPosition)
-    Next I
+    Call ShowAvailableQuests(LastControlPosition)
 
     Call SetHiddenShapeVisibility(True)
     
@@ -207,6 +196,17 @@ Private Sub Form_Load()
     Call ShowData
 End Sub
 
+Public Sub CleanQuestElementControls()
+    Dim I As Integer
+    Dim ControlName As String
+    
+    For I = Controls.Count - 1 To 0 Step -1
+        ControlName = Me.Controls(I).Name
+        If InStr(1, ControlName, ControlNamePattern) = 1 Then
+            Call Me.Controls.Remove(ControlName)
+        End If
+    Next I
+End Sub
 
 Public Sub LoadControls()
 
@@ -225,7 +225,7 @@ Public Sub LoadControls()
                                     'GrhPath & "BotonIniciar.jpg", _
                                     'GrhPath & "BotonIniciar.jpg", Me)
                                    
-    Call cButtonStartQuest.EnableButton(UserGuild.IdRolOwn = ID_ROLE_LEADER)
+    Call cButtonStartQuest.EnableButton(PlayerData.Guild.IdRolOwn = ID_ROLE_LEADER)
     
 End Sub
 
@@ -238,28 +238,83 @@ Public Sub SetHiddenShapeVisibility(ByVal Visible As Boolean)
     
 End Sub
 
+Private Function ShowAvailableQuests(ByRef LastControlPosition As Integer) As Integer
+    Dim I As Integer
+   
+    Dim QuestNotCompletedOrRepeatabale As Boolean
+    Dim CorrelativesCompleted As Boolean
+    
+    For I = 1 To GameMetadata.GuildQuestsQty
+
+        With GameMetadata.GuildQuests(I)
+        
+            QuestNotCompletedOrRepeatabale = Not IsQuestCompleted(.Id) Or (IsQuestCompleted(.Id) And .RepetitionQuantity > 0)
+            CorrelativesCompleted = HasCorrelativesCompleted(.Id)
+            
+            If QuestNotCompletedOrRepeatabale And CorrelativesCompleted Then
+                LastControlPosition = LastControlPosition + ShowQuest(GameMetadata.GuildQuests(I), LastControlPosition)
+            End If
+        End With
+
+    Next I
+    
+End Function
+
+Private Function HasCorrelativesCompleted(ByVal QuestId As Integer) As Boolean
+    Dim I As Integer
+    Dim J As Integer
+    Dim RequiredQuestsCompletedQty As Integer
+    
+    
+    For I = 1 To GameMetadata.GuildQuests(QuestId).CorrelativesQuantity
+        For J = 1 To PlayerData.Guild.Quest.CompletedQuantiy
+            If GameMetadata.GuildQuests(QuestId).Correlatives(I).IdQuest = PlayerData.Guild.Quest.Completed(J) Then
+                RequiredQuestsCompletedQty = RequiredQuestsCompletedQty + 1
+            End If
+        Next J
+    Next I
+    
+    HasCorrelativesCompleted = RequiredQuestsCompletedQty = GameMetadata.GuildQuests(QuestId).CorrelativesQuantity
+    
+End Function
+
+Private Function IsQuestCompleted(ByVal QuestId As Integer) As Boolean
+    Dim I As Integer
+    
+    IsQuestCompleted = False
+    
+    For I = 1 To PlayerData.Guild.Quest.CompletedQuantiy
+        If PlayerData.Guild.Quest.Completed(I) = QuestId Then
+            IsQuestCompleted = True
+            Exit Function
+        End If
+    Next I
+    
+End Function
+
+
 Private Function ShowQuest(ByRef Quest As tQuest, ByVal Position As Long) As Long
     Dim MemberListCtl As Control
-    
-    
+
+
     Set MemberListCtl = Controls.Add("ARGENTUM.ucQuest", ControlNamePattern & Quest.Id)
-    
+
     With MemberListCtl
-    
-        ' Fix this. If the UserControl full name is bigger than 39 chars, this won't work
+
+       ' Fix this. If the UserControl full name is bigger than 39 chars, this won't work
         ' because of a runtime error 1741: https://windows10dll.nirsoft.net/msvbvm60_dll.html
         .Top = IIf(LastControlPosition = 1, 0, LastControlPosition + .Height - 15)
         .Left = 0
         .Visible = True
-        
+
         SetParent .hwnd, PboQuests.hwnd
-        .Move 300, Position, .Width, .Height
-        
+       .Move 200, Position, .Width, .Height
+
         Call MemberListCtl.SetQuest(Quest.Id, Quest.Title)
     End With
-    
+
     ShowQuest = MemberListCtl.Height
-    
+
     DoEvents
 End Function
 

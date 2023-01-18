@@ -139,7 +139,7 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub Form_Load()
-    lblGuildName.Caption = UserGuild.Name
+    lblGuildName.Caption = PlayerData.Guild.Name
     GuildBankIsDirty = False
     
     Call LoadControls
@@ -243,7 +243,7 @@ Private Sub LoadControls()
                                     'GrhPath & "BotonGuildMainClose_Click.jpg", Me)
                                                                   
     ' Disabling some options by default as they're not going to be available for now.
-    If UserGuild.BankAvalaible Then
+    If PlayerData.Guild.BankAvalaible Then
         ImgBlockBank.Visible = False
     Else
         ImgBlockBank.Visible = True
@@ -322,7 +322,7 @@ End Sub
 Private Sub ImgQuests_Click()
     If Not cButtonMissions.IsEnabled Then Exit Sub
     
-    If UserGuild.CurrentQuest.Id = 0 Then
+    If PlayerData.Guild.Quest.Id = 0 Then
         Call LoadForm(frmGuildQuests, "Misiones")
         Call frmGuildQuests.ShowData
     Else
@@ -353,7 +353,7 @@ Public Sub ShowPartial()
     Me.Show , frmMain
     Call LoadForm(frmGuildInformation, "Información del clan")
     Call DisableOptions
-    UserGuild.IsFullFormOpen = False
+    PlayerData.Guild.IsFullFormOpen = False
     Call cButtonBank.EnableButton(False)
 End Sub
 
@@ -361,8 +361,8 @@ Public Sub ShowFull()
     Me.Show , frmMain
     Call LoadForm(frmGuildInformation, "Información del clan")
     Call DisableOptions
-    UserGuild.IsFullFormOpen = True
-    If UserGuild.BankAvalaible Then
+    PlayerData.Guild.IsFullFormOpen = True
+    If PlayerData.Guild.BankAvalaible Then
         Call cButtonBank.EnableButton(True)
     Else
         Call cButtonBank.EnableButton(False)
@@ -374,11 +374,11 @@ Public Sub DisableOptions()
         Guilds.HasPermission(GP_BANK_DEPOSIT_ITEM) Or _
         Guilds.HasPermission(GP_BANK_WITHDRAW_GOLD) Or _
         Guilds.HasPermission(GP_BANK_WITHDRAW_ITEM)) And _
-        UserGuild.IsFullFormOpen Then
+        PlayerData.Guild.IsFullFormOpen Then
         Call cButtonBank.EnableButton(True)
     Else
         Call cButtonBank.EnableButton(False)
-        UserGuild.IsFullFormOpen = False
+        PlayerData.Guild.IsFullFormOpen = False
     End If
 End Sub
 Private Sub CloseWindow()

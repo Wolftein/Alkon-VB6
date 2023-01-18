@@ -111,12 +111,14 @@ Private MemberListCtl As Control
 
 
 Private Sub Form_Load()
-       
+    
+    If PlayerData.Guild.IdGuild <= 0 Then Exit Sub
+    
     Call LoadControls
     
     Call AddRoleButtonEnable
     
-    lblGuildRolesQty.Caption = UBound(UserGuild.Roles) & "/" & UserGuild.MaxRoles
+    lblGuildRolesQty.Caption = UBound(PlayerData.Guild.Roles) & "/" & PlayerData.Guild.MaxRoles
     
     Call DrawRoles
     Me.Width = 8000
@@ -218,10 +220,10 @@ Public Sub DrawRoles()
     LastControlPosition = 20
     
     
-    ReDim CreatedControls(1 To UBound(UserGuild.Roles)) As String
+    ReDim CreatedControls(1 To UBound(PlayerData.Guild.Roles)) As String
     
-    For I = 1 To UBound(UserGuild.Roles)
-        ControlSize = ShowRole(UserGuild.Roles(I), LastControlPosition, I)
+    For I = 1 To UBound(PlayerData.Guild.Roles)
+        ControlSize = ShowRole(PlayerData.Guild.Roles(I), LastControlPosition, I)
         LastControlPosition = LastControlPosition + ControlSize
     Next
     
@@ -256,7 +258,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmGuildRoleList.frm")
 End Sub
 Public Sub UpdateRoleList()
-    lblGuildRolesQty.Caption = UBound(UserGuild.Roles) & "/" & UserGuild.MaxRoles
+    lblGuildRolesQty.Caption = UBound(PlayerData.Guild.Roles) & "/" & PlayerData.Guild.MaxRoles
     Exit Sub
 End Sub
 Public Sub AddRoleButtonEnable()

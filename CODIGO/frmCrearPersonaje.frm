@@ -1343,7 +1343,7 @@ ErrHandler:
 End Sub
 
 Private Sub lstProfesion_Click()
-On Error Resume Next
+
 '    Image1.Picture = LoadPicture(App.path & "\graficos\" & lstProfesion.Text & ".jpg")
 '
 On Error GoTo ErrHandler

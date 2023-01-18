@@ -760,7 +760,7 @@ Public Nombres As eNombresView
 Public UserHechizos(1 To MAXHECHI) As Integer
 
 Public NPCInventory() As NpCinV
-Public UserGuild As tGuildInfo
+
 Public UserMeditar As Boolean
 Public UserName As String
 Public uName As String 'nick con caracteres especiales
@@ -1115,6 +1115,9 @@ Public Type tPlayerData
     
     MasteryGroupsQty As Integer
     MasteryGroups() As tMasteryGroup
+    
+    Guild As tGuildInfo
+    
 End Type
 
 
@@ -1140,10 +1143,10 @@ Public Type tGameMetadata
     Masteries() As tMetadataMastery
     
     ClassMasteries() As tMetadataClassMasteries
+    
+    GuildQuestsQty As Integer
+    GuildQuests() As tQuest
 End Type
-
-
-
 
 Public EstadoLogin As E_MODO
    

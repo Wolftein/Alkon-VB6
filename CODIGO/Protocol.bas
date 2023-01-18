@@ -258,7 +258,7 @@ Private Enum ServerPacketID
     GuildMemberKicked
     GuildUpgradesAcquired
     GuildInfoChange
-    GuildQuestsList
+    GuildQuestsCompletedList
     GuildCurrentQuestInfo
     GuildQuestUpdateStatus
     
@@ -663,7 +663,7 @@ On Error GoTo ErrHandler
 
     Dim PacketID  As Byte
     PacketID = Reader.ReadInt8
-
+    
     Select Case PacketID
         Case ServerPacketID.Connected               ' CONNECTED
             Call HandleConnected
@@ -1099,8 +1099,8 @@ On Error GoTo ErrHandler
         Case ServerPacketID.WorkerStore
             Call HandleWorkerStore
         
-        Case ServerPacketID.GuildQuestsList
-            Call HandleGuildQuestsList
+        Case ServerPacketID.GuildQuestsCompletedList
+            Call HandleGuildQuestsCompletedList
             
         Case ServerPacketID.GuildCurrentQuestInfo
             Call HandleGuildCurrentQuestInfo
@@ -1908,7 +1908,7 @@ Private Sub HandleUpdateGold()
     End If
     
     frmMain.GldLbl.Caption = UserGLD
-    If UserGuild.IdGuild > 0 Then
+    If PlayerData.Guild.IdGuild > 0 Then
         frmGuildBank.LblUserGold.Caption = UserGLD
     End If
 
@@ -2998,7 +2998,7 @@ Private Sub HandleUpdateUserStats()
     
     frmMain.GldLbl.Caption = UserGLD
     
-    If UserGuild.IdGuild > 0 Then
+    If PlayerData.Guild.IdGuild > 0 Then
         frmGuildBank.LblUserGold = UserGLD
     End If
     
@@ -12980,7 +12980,7 @@ Private Sub HandleGuildInfo()
     MaxContribution = Reader.ReadInt32
     BankUpg = Reader.ReadBool
     
-    With UserGuild
+    With PlayerData.Guild
         .Name = Name
         .IdGuild = IdGuild
         .Alignment = Alignment
@@ -12999,7 +12999,6 @@ Private Sub HandleGuildInfo()
         .MaxSlotBank = MaxSlotBankQty
         .MaxBoxesBank = MaxBoxesQty
         .MaxContributionAvailable = MaxContribution
-        .CurrentQuest.Id = IdCurrentQuest
         .BankAvalaible = BankUpg
     End With
        
@@ -13015,10 +13014,10 @@ Private Sub HandleGuildRolesList()
     
     CountRoles = Reader.ReadInt16()
     
-    ReDim UserGuild.Roles(1 To CountRoles) As tGuildRole
-
+    ReDim PlayerData.Guild.Roles(1 To CountRoles) As tGuildRole
+    
     For I = 1 To CountRoles
-        With UserGuild.Roles(I)
+        With PlayerData.Guild.Roles(I)
             .RoleId = Reader.ReadInt32()
             .RoleName = Reader.ReadString16()
             .IsDeleteable = Reader.ReadBool()
@@ -13045,12 +13044,12 @@ Private Sub HandleGuildMembersList()
     
     CountMembers = Reader.ReadInt8()
    
-    ReDim UserGuild.Members(1 To CountMembers) As tGuildUserMember
+    ReDim PlayerData.Guild.Members(1 To CountMembers) As tGuildUserMember
 
-    UserGuild.MemberCount = CountMembers
+    PlayerData.Guild.MemberCount = CountMembers
     
     For I = 1 To CountMembers
-        With UserGuild.Members(I)
+        With PlayerData.Guild.Members(I)
             .UserId = Reader.ReadInt32()
             .RoleId = Reader.ReadInt32()
             .UserName = Reader.ReadString16()
@@ -13078,9 +13077,9 @@ Private Sub HandleGuildUpgradesAcquired()
         CountUpgrade = 1 + ActualQtyUpgrade
     End If
     
-    ReDim Preserve UserGuild.Upgrades(1 To CountUpgrade) As GuildUpgradeType
+    ReDim Preserve PlayerData.Guild.Upgrades(1 To CountUpgrade) As GuildUpgradeType
 
-    With UserGuild
+    With PlayerData.Guild
         For I = 1 + ActualQtyUpgrade To CountUpgrade
                 .Upgrades(I).IdUpgrade = Reader.ReadInt32()
                 .Upgrades(I).IsEnabled = Reader.ReadBool()
@@ -13115,26 +13114,26 @@ Private Sub HandleGuildMemberStatusChange()
 
     Select Case TypeChanged
         Case 1 ' online / offline member
-            For I = 1 To UBound(UserGuild.Members)
-                If (UserGuild.Members(I).UserId = IdUser) Then
-                    UserGuild.Members(I).IsOnline = CBool(ValueChanged)
+            For I = 1 To UBound(PlayerData.Guild.Members)
+                If (PlayerData.Guild.Members(I).UserId = IdUser) Then
+                    PlayerData.Guild.Members(I).IsOnline = CBool(ValueChanged)
                     If frmGuildMembers.Visible Then
-                        Call frmGuildMembers.MemberListUpdate(UserGuild.Members(I).UserId, UserGuild.Members(I).IsOnline)
+                        Call frmGuildMembers.MemberListUpdate(PlayerData.Guild.Members(I).UserId, PlayerData.Guild.Members(I).IsOnline)
                     End If
                 End If
             Next I
         Case 2 ' role changed
-            UserGuild.IdRolOwn = ValueChanged
-            For I = 1 To UBound(UserGuild.Members)
-                If UserGuild.Members(I).UserId = IdUser Then
-                    UserGuild.Members(I).RoleId = ValueChanged
+            PlayerData.Guild.IdRolOwn = ValueChanged
+            For I = 1 To UBound(PlayerData.Guild.Members)
+                If PlayerData.Guild.Members(I).UserId = IdUser Then
+                    PlayerData.Guild.Members(I).RoleId = ValueChanged
                 End If
             Next I
             Call frmGuildRolesList.AddRoleButtonEnable
             Call frmGuildMembers.InviteButtonEnable
             Call UpdateFormInfo
         Case 3 ' GoldBank changed
-            UserGuild.BankGold = ValueChangedLong
+            PlayerData.Guild.BankGold = ValueChangedLong
 
             If frmGuildBank.Visible Then
                 frmGuildBank.LblBankGold.Caption = ValueChangedLong
@@ -13143,7 +13142,7 @@ Private Sub HandleGuildMemberStatusChange()
 End Sub
 
 Private Sub HandleGuildMemberKicked()
-    UserGuild.IdGuild = 0
+    PlayerData.Guild.IdGuild = 0
     If frmGuildMain.Visible Then
         Call frmGuildMain.CloseForm
     End If
@@ -13153,168 +13152,146 @@ End Sub
 
 Private Sub HandleGuildQuestUpdateStatus()
 
-    Dim Req As Integer
+    Dim SubpacketId As Integer
     Dim ExtraInfo As Integer
-    Dim Quantity As Integer
     Dim I As Integer
+    Dim QuestId As Integer
+    Dim StageNumber As Integer
+    Dim RequirementIndex As Integer
+    Dim Quantity As Integer
     
     'cw
-    Req = Reader.ReadInt
-    ExtraInfo = Reader.ReadInt
-    Quantity = Reader.ReadInt
+    SubpacketId = Reader.ReadInt8
+    QuestId = Reader.ReadInt
+    StageNumber = Reader.ReadInt
     
-    With UserGuild.CurrentQuest.CurrentStage
-        Select Case Req
-            Case eQuestRequirement.NpcKill
-                For I = 1 To .NpcsKillsQuantity
-                    If .NpcKill(I).NpcIndex = ExtraInfo Then
-                        .NpcKill(I).CurrentQty = .NpcKill(I).CurrentQty + Quantity
-                    End If
-                Next I
-            Case eQuestRequirement.ObjCollect
-          
-                For I = 1 To .ObjsCollectQuantity
-                    If .ObjsCollect(I).ObjIndex = ExtraInfo Then
-                        .ObjsCollect(I).CurrentQty = .ObjsCollect(I).CurrentQty + Quantity
-                    End If
-                Next I
-            Case eQuestRequirement.UserKill
-                .CurrentFrags.Neutral = .CurrentFrags.Neutral + Quantity
+    If QuestId <> PlayerData.Guild.Quest.Id Then Exit Sub
+    If StageNumber <> PlayerData.Guild.Quest.CurrentStage Then Exit Sub
+        
+    With PlayerData.Guild.Quest.CurrentStageProgress
+        Select Case SubpacketId
+            Case eQuestUpdateEvent.EventNpcKill
+            
+                Dim NpcNumber As Integer
+                NpcNumber = Reader.ReadInt
+                RequirementIndex = Reader.ReadInt
+                Quantity = Reader.ReadInt
                 
-                Select Case ExtraInfo
-                    Case eQuestUserAlign.Army
-                        .CurrentFrags.Army = .CurrentFrags.Army + Quantity
-                    Case eQuestUserAlign.Legion
-                        .CurrentFrags.Legion = .CurrentFrags.Legion + Quantity
-                    Case eQuestUserAlign.Ciuda
-                        .CurrentFrags.Ciuda = .CurrentFrags.Ciuda + Quantity
-                    Case eQuestUserAlign.Crimi
-                        .CurrentFrags.Criminal = .CurrentFrags.Criminal + Quantity
-                End Select
+                If RequirementIndex > GameMetadata.GuildQuests(QuestId).Stages(StageNumber).NpcsKillsQuantity Then Exit Sub
+                If NpcNumber <> GameMetadata.GuildQuests(QuestId).Stages(StageNumber).NpcKill(RequirementIndex).NpcIndex Then Exit Sub
+                
+                PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(RequirementIndex) = Quantity
+                                
+            Case eQuestUpdateEvent.EventObjectCollect
+                Dim ObjNumber As Integer
+
+                ObjNumber = Reader.ReadInt
+                RequirementIndex = Reader.ReadInt
+                Quantity = Reader.ReadInt
+                
+                If RequirementIndex > GameMetadata.GuildQuests(QuestId).Stages(StageNumber).ObjsCollectQuantity Then Exit Sub
+                If ObjNumber <> GameMetadata.GuildQuests(QuestId).Stages(StageNumber).ObjsCollect(RequirementIndex).ObjIndex Then Exit Sub
+                
+                PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected(RequirementIndex) = Quantity
+            Case eQuestUpdateEvent.EventUserKill
+                       
+                .FragsNeutralQty = Reader.ReadInt
+                .FragsArmyQty = Reader.ReadInt
+                .FragsLegionQty = Reader.ReadInt
+                .FragsCityQty = Reader.ReadInt
+                .FragsCrimiQty = Reader.ReadInt
+                
+            Case eQuestUpdateEvent.EventQuestFinished
+                Dim Failed As Boolean
+                Dim Message As String
+                Failed = Reader.ReadBool
+
+                If Failed Then
+                    Message = "Tu clan ha fallado la misión"
+                Else
+                    Message = "Tu clan ha completadom la misión."
+                    Call AddNewCompletedQuest(QuestId)
+                End If
+                
+                With FontTypes(FONTTYPE_GUILD)
+                    Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Agrupaciones), Message, .red, .green, .blue, .bold, .italic)
+                End With
+                
+                modQuests.CleanCurrentQuestData
+                
+
         End Select
     End With
     
+    Call modQuests.RecalculateScreenText
     Call UpdateFormInfo
      
 
 End Sub
 
 
-Private Sub HandleGuildQuestsList()
+Private Sub HandleGuildQuestsCompletedList()
     Dim I As Integer
     Dim QuestsQty As Integer
-    
-    QuestsQty = Reader.ReadInt
-    
-    With UserGuild
-        ReDim .Quests(1 To QuestsQty)
-        For I = 1 To QuestsQty
-            .Quests(I).Id = Reader.ReadInt
-            .Quests(I).Title = Reader.ReadString16
-            .Quests(I).Description = Reader.ReadString16
-        Next I
+        
+    With PlayerData.Guild.Quest
+        .CompletedQuantiy = Reader.ReadInt
+        
+        If .CompletedQuantiy > 0 Then
+            ReDim .Completed(1 To .CompletedQuantiy)
+            
+            For I = 1 To .CompletedQuantiy
+                .Completed(I) = Reader.ReadInt
+            Next I
+        Else
+            Erase .Completed
+        End If
     End With
         
 End Sub
 
 Private Sub HandleGuildCurrentQuestInfo()
-    
+     
     Dim Quantity As Integer
     Dim I As Integer
+    Dim TalkToNpc As Integer
     
-    With UserGuild.CurrentQuest
+    With PlayerData.Guild.Quest
         .Id = Reader.ReadInt
-        If .Id <> 0 Then
-            .Title = Reader.ReadString16
-            .Description = Reader.ReadString16
-            
-            .CurrentStage.StageNumber = Reader.ReadInt
-            .StagesQty = Reader.ReadInt8
-            
-            .CurrentStage.TalkNpc = Reader.ReadInt
-            
-            If .CurrentStage.StageNumber <> 0 Then
-                Quantity = Reader.ReadInt
-                .CurrentStage.NpcsKillsQuantity = Quantity
-                
-                If Quantity > 0 Then
-                    
-                    ReDim .CurrentStage.NpcKill(1 To Quantity)
-                    
-                    For I = 1 To Quantity
-                        .CurrentStage.NpcKill(I).NpcIndex = Reader.ReadInt
-                        .CurrentStage.NpcKill(I).Name = Reader.ReadString16
-                        .CurrentStage.NpcKill(I).QuestQty = Reader.ReadInt
-                        .CurrentStage.NpcKill(I).CurrentQty = Reader.ReadInt
-                    Next I
-                End If
-                
-                Quantity = Reader.ReadInt
-                .CurrentStage.ObjsCollectQuantity = Quantity
-                
-                If Quantity > 0 Then
-                    ReDim .CurrentStage.ObjsCollect(1 To Quantity)
-                    For I = 1 To Quantity
-                        .CurrentStage.ObjsCollect(I).ObjIndex = Reader.ReadInt
-                        .CurrentStage.ObjsCollect(I).Name = Reader.ReadString16
-                        .CurrentStage.ObjsCollect(I).QuestQty = Reader.ReadInt
-                        .CurrentStage.ObjsCollect(I).NpcIndex = Reader.ReadInt
-                        .CurrentStage.ObjsCollect(I).CurrentQty = Reader.ReadInt
-                    Next I
-                End If
-                
-                .CurrentStage.QuestFrags.Army = Reader.ReadInt
-                .CurrentStage.CurrentFrags.Army = Reader.ReadInt
-                
-                .CurrentStage.QuestFrags.Ciuda = Reader.ReadInt
-                .CurrentStage.CurrentFrags.Ciuda = Reader.ReadInt
-                
-                .CurrentStage.QuestFrags.Legion = Reader.ReadInt
-                .CurrentStage.CurrentFrags.Legion = Reader.ReadInt
-                
-                .CurrentStage.QuestFrags.Criminal = Reader.ReadInt
-                .CurrentStage.CurrentFrags.Criminal = Reader.ReadInt
-                
-                .CurrentStage.QuestFrags.Neutral = Reader.ReadInt
-                .CurrentStage.CurrentFrags.Neutral = Reader.ReadInt
-               
-                .CurrentStage.StageIsCompleted = Reader.ReadBool
-                
-                .CurrentStage.Rewards.Exp = Reader.ReadInt
-                .CurrentStage.Rewards.Gold = Reader.ReadInt
-                
-                .CurrentStage.Rewards.ObjQty = Reader.ReadInt
-                
-                If .CurrentStage.Rewards.ObjQty > 0 Then
-                    ReDim .CurrentStage.Rewards.Objs(1 To .CurrentStage.Rewards.ObjQty)
-                    For I = 1 To .CurrentStage.Rewards.ObjQty
-                        .CurrentStage.Rewards.Objs(I).ObjIndex = Reader.ReadInt
-                        .CurrentStage.Rewards.Objs(I).QuestQty = Reader.ReadInt
-                    Next I
-                End If
-                
-                .StartedDate = CDate(Reader.ReadString16)
-                .Time = Reader.ReadInt
-                
-            Else
-                Call CleanCurrentQuestData
-                Call UpgradeQuestReq(.Id)
-            End If
-        Else
-            Call CleanCurrentQuestData
+        .StartedDateTime = Reader.ReadString16
+        .CurrentStage = Reader.ReadInt
+        
+        .CurrentStageProgress.EndStageNpc = Reader.ReadInt
+        
+        .CurrentStageProgress.NpcKilledQty = Reader.ReadInt
+        If .CurrentStageProgress.NpcKilledQty > 0 Then
+            ReDim .CurrentStageProgress.NpcKilled(1 To .CurrentStageProgress.NpcKilledQty)
+            For I = 1 To .CurrentStageProgress.NpcKilledQty
+                .CurrentStageProgress.NpcKilled(I) = Reader.ReadInt
+            Next I
         End If
+        
+        .CurrentStageProgress.ObjsCollectedQty = Reader.ReadInt
+        If .CurrentStageProgress.ObjsCollectedQty > 0 Then
+            ReDim .CurrentStageProgress.ObjsCollected(1 To .CurrentStageProgress.ObjsCollectedQty)
+            For I = 1 To .CurrentStageProgress.ObjsCollectedQty
+                .CurrentStageProgress.ObjsCollected(I) = Reader.ReadInt
+            Next I
+        End If
+        
+        .CurrentStageProgress.FragsArmyQty = Reader.ReadInt
+        .CurrentStageProgress.FragsCityQty = Reader.ReadInt
+        .CurrentStageProgress.FragsLegionQty = Reader.ReadInt
+        .CurrentStageProgress.FragsCrimiQty = Reader.ReadInt
+        .CurrentStageProgress.FragsNeutralQty = Reader.ReadInt
+        
+        .CurrentStageProgress.RequirementsCompleted = Reader.ReadBool
+ 
+ 
+        Call modQuests.RecalculateScreenText
+        Call UpdateFormInfo
     End With
-    
-    Call UpdateFormInfo
-    Exit Sub
-    
-End Sub
 
-Public Sub CleanCurrentQuestData()
-    Erase UserGuild.CurrentQuest.CurrentStage.NpcKill
-    Erase UserGuild.CurrentQuest.CurrentStage.ObjsCollect
-    UserGuild.CurrentQuest.CurrentStage.NpcsKillsQuantity = 0
-    UserGuild.CurrentQuest.CurrentStage.ObjsCollectQuantity = 0
 End Sub
 
 Private Sub HandleGuildSendInvitation()
@@ -13337,10 +13314,10 @@ Private Sub HandleGuildBankList()
     
     CountBankItems = Reader.ReadInt16()
    
-    ReDim UserGuild.Bank(1 To CountBankItems) As tGuildBank
+    ReDim PlayerData.Guild.Bank(1 To CountBankItems) As tGuildBank
 
     For I = 1 To CountBankItems
-        With UserGuild.Bank(I)
+        With PlayerData.Guild.Bank(I)
             .IdObject = Reader.ReadInt32()
             .Box = Reader.ReadInt16()
             .Slot = Reader.ReadInt16()
@@ -13370,12 +13347,12 @@ Private Sub HandleGuildBankChangeSlot()
     CanUse = Reader.ReadBool()
     
     If Slot = 0 Then
-        Erase UserGuild.Bank
+        Erase PlayerData.Guild.Bank
     Else
         Dim sMain As String
         sMain = "OBJ" & CStr(ObjIndex)
         
-        With UserGuild.Bank(Slot)
+        With PlayerData.Guild.Bank(Slot)
             .IdObject = ObjIndex
             NameObj = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
@@ -13710,50 +13687,53 @@ Private Sub HandleGuildInfoChange()
     Select Case TypeChanged
 
         Case eChangeGuildInfo.MaxMembersQtyChange 'maximum amount of the member
-            UserGuild.MaxMemberQty = ValueChanged
+            PlayerData.Guild.MaxMemberQty = ValueChanged
             
             If frmGuildInformation.Visible Then
-               frmGuildInformation.lblMemberCount.Caption = UserGuild.MemberCount & "/" & UserGuild.MaxMemberQty
+               frmGuildInformation.lblMemberCount.Caption = PlayerData.Guild.MemberCount & "/" & PlayerData.Guild.MaxMemberQty
             End If
             
             If frmGuildMembers.Visible Then
-               frmGuildMembers.lblGuildMemberQty.Caption = UserGuild.MemberCount & "/" & UserGuild.MaxMemberQty
+               frmGuildMembers.lblGuildMemberQty.Caption = PlayerData.Guild.MemberCount & "/" & PlayerData.Guild.MaxMemberQty
             End If
         Case eChangeGuildInfo.MaxRolesQtyChange 'maximum amount of the roles
-            UserGuild.MaxRoles = ValueChanged
+            PlayerData.Guild.MaxRoles = ValueChanged
             
             If frmGuildRolesList.Visible Then
-               frmGuildRolesList.lblGuildRolesQty.Caption = UBound(UserGuild.Roles) & "/" & UserGuild.MaxRoles
+               frmGuildRolesList.lblGuildRolesQty.Caption = UBound(PlayerData.Guild.Roles) & "/" & PlayerData.Guild.MaxRoles
             End If
         Case eChangeGuildInfo.MaxSlotsBankQtyChange 'maximum amount of the bank's slots
-            UserGuild.MaxSlotBank = ValueChanged
+            PlayerData.Guild.MaxSlotBank = ValueChanged
             
-            ReDim Preserve UserGuild.Bank(1 To UserGuild.MaxSlotBank) As tGuildBank
+            ReDim Preserve PlayerData.Guild.Bank(1 To PlayerData.Guild.MaxSlotBank) As tGuildBank
             Call frmGuildBank.Reload
             
             If frmGuildBank.Visible Then
             '   frmGuildBank.Lbl .Caption = ValueChanged
             End If
         Case eChangeGuildInfo.MaxBoxesBankQtyChange 'maximum amount of the bank's boxes
-            UserGuild.MaxBoxesBank = ValueChanged
+            PlayerData.Guild.MaxBoxesBank = ValueChanged
             
             If frmGuildBank.Visible Then
             '   frmGuildBank.Lbl .Caption = ValueChanged
             End If
         Case eChangeGuildInfo.MaxContributionChange 'maximum amount of contribution point
-            UserGuild.MaxContributionAvailable = ValueChangedLong
+            PlayerData.Guild.MaxContributionAvailable = ValueChangedLong
             
             If frmGuildInformation.Visible Then
-               frmGuildInformation.lblContribution.Caption = UserGuild.ContributionAvailable & "/" & UserGuild.MaxContributionAvailable
+               frmGuildInformation.lblContribution.Caption = PlayerData.Guild.ContributionAvailable & "/" & PlayerData.Guild.MaxContributionAvailable
             End If
         Case eChangeGuildInfo.EnableBank
-            UserGuild.BankAvalaible = ValueChanged
+            PlayerData.Guild.BankAvalaible = ValueChanged
             
             If frmGuildMain.Visible Then
                 frmGuildMain.ImgBlockBank.Visible = False
             End If
+        Case eChangeGuildInfo.CompletedQuestAdded
+            
+            Call modQuests.AddNewCompletedQuest(ValueChanged)
     End Select
-    
+        
     Exit Sub
     
 End Sub

@@ -588,7 +588,6 @@ ErrHandler:
 End Sub
 
 Sub ConvertCPtoTP(ByVal viewPortX As Integer, ByVal viewPortY As Integer, ByRef tX As Byte, ByRef tY As Byte)
-On Error Resume Next
 
     tX = (UserPos.X - HalfWindowTileWidth) + viewPortX \ TilePixelWidth
     tY = (UserPos.Y - HalfWindowTileHeight) + viewPortY \ TilePixelHeight
@@ -719,7 +718,6 @@ Sub EraseChar(ByVal CharIndex As Integer)
 '*****************************************************************
 On Error GoTo ErrHandler
   
-On Error Resume Next
     charlist(CharIndex).active = 0
     
     'Update lastchar
@@ -909,7 +907,6 @@ End Sub
 Sub MoveCharbyPos(ByVal CharIndex As Integer, ByVal nX As Integer, ByVal nY As Integer)
 On Error GoTo ErrHandler
   
-On Error Resume Next
     Dim X As Integer
     Dim Y As Integer
     Dim addX As Integer
@@ -1489,8 +1486,6 @@ Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setTilePi
     ScrollPixelsPerFrameX = pixelsToScrollPerFrameX
     ScrollPixelsPerFrameY = pixelsToScrollPerFrameY
 
-On Error Resume Next
-
     Dim Mode As Long
     Mode = IIf(GameConfig.Graphics.bUseCompatibleMode, MODE_COMPATIBLE, 0)
     
@@ -1552,7 +1547,6 @@ Public Sub DeinitTileEngine()
 '***************************************************
 On Error GoTo ErrHandler
   
-On Error Resume Next
 
   Exit Sub
   
@@ -1642,6 +1636,11 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
                 DrawText frmMain.picMain.ScaleWidth, FuentesJuego.Info.Tamanio * 2, 0#, "PING: " & currentPingTime, &HFFFFFFFF, FONT_ALIGNMENT_RIGHT, _
                             FuentesJuego.Info
             End If
+                            
+            ' Draw quest related requirements on screen
+            If PlayerData.Guild.Quest.Id > 0 Then
+                Call DrawQuestStageRequirements
+            End If
 
             Call wGL_Graphic_Renderer.Flush
         
@@ -1659,6 +1658,23 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
     End If
 
 End Function
+
+Public Sub DrawQuestStageRequirements()
+    Dim CurrentHeight As Integer
+    Dim PositionStep As Integer
+    Dim I As Integer
+    
+    PositionStep = FuentesJuego.Info.Tamanio
+    CurrentHeight = 0
+    
+    With PlayerData.Guild.Quest.CurrentStageProgress
+        For I = 1 To .PreCalculatedScreenTextLineQty
+            DrawText 5, CurrentHeight + PositionStep, 0#, .PreCalculatedScreenText(I).Text, .PreCalculatedScreenText(I).Color, FONT_ALIGNMENT_LEFT, FuentesJuego.Info, True
+            CurrentHeight = CurrentHeight + PositionStep
+        Next I
+    End With
+    
+End Sub
 
 Public Sub DrawText(ByVal X As Long, ByVal Y As Long, ByVal Z As Single, ByRef Word As String, ByVal color As Long, ByVal Alignment As wGL_Graphic_Font_Alignment, ByRef Font As tFuente, Optional ByVal Outline As Boolean = 0)
     If (Outline) Then
@@ -2032,7 +2048,7 @@ On Error GoTo ErrHandler
                 .glowFxIndex = 0
         End If
         
-        If modQuests.IsQuestNpc(.NpcNumber) Then
+        If modQuests_Guild.IsQuestNpc(.NpcNumber) And PlayerData.Guild.Quest.CurrentStageProgress.RequirementsCompleted Then
             OverheadIcon = QUEST_OVERHEADICON
         Else
             OverheadIcon = .OverheadIcon

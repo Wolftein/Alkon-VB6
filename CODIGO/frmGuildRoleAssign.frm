@@ -41,21 +41,21 @@ Public Sub LoadRoles(ByVal RoleId As Integer, ByVal TargetUser As Long)
     Call CboRoles.Clear
     OldRoleId = RoleId
     TargetUserId = TargetUser
-    For I = 1 To UBound(UserGuild.Roles)
-        If UserGuild.Roles(I).RoleId = RoleId Then
+    For I = 1 To UBound(PlayerData.Guild.Roles)
+        If PlayerData.Guild.Roles(I).RoleId = RoleId Then
             'siempre muestro el rol actual como opcion
-            Call CboRoles.AddItem(UserGuild.Roles(I).RoleName)
+            Call CboRoles.AddItem(PlayerData.Guild.Roles(I).RoleName)
         Else
-            If UserGuild.Roles(I).RoleId <> ID_ROLE_LEADER Then
-                If UserGuild.Roles(I).RoleId <> ID_ROLE_RIGHTHAND Or UserGuild.IdRightHand = 0 Then
-                    Call CboRoles.AddItem(UserGuild.Roles(I).RoleName)
+            If PlayerData.Guild.Roles(I).RoleId <> ID_ROLE_LEADER Then
+                If PlayerData.Guild.Roles(I).RoleId <> ID_ROLE_RIGHTHAND Or PlayerData.Guild.IdRightHand = 0 Then
+                    Call CboRoles.AddItem(PlayerData.Guild.Roles(I).RoleName)
                 End If
             End If
         End If
        
         
-        If UserGuild.Roles(I).RoleId = RoleId Then
-            CboRoles.text = UserGuild.Roles(I).RoleName
+        If PlayerData.Guild.Roles(I).RoleId = RoleId Then
+            CboRoles.text = PlayerData.Guild.Roles(I).RoleName
         End If
     Next I
     
@@ -82,9 +82,9 @@ Private Sub ImgSave_Click()
     
     Dim I As Integer
     
-    For I = 1 To UBound(UserGuild.Roles)
-        If UserGuild.Roles(I).RoleName = CboRoles.text Then
-            NewRoleId = UserGuild.Roles(I).RoleId
+    For I = 1 To UBound(PlayerData.Guild.Roles)
+        If PlayerData.Guild.Roles(I).RoleName = CboRoles.text Then
+            NewRoleId = PlayerData.Guild.Roles(I).RoleId
             Exit For
         End If
     Next I
