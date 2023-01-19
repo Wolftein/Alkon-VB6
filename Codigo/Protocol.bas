@@ -3352,7 +3352,7 @@ On Error GoTo ErrHandler
                         Call FundirMineral(UserIndex)
                     End If
                 'Nightw: Fundición desactivada hasta nuevo aviso
-                'ElseIf ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
+                'ElseIf ObjData(.flags.TargetObjInvIndex).ObjType = eOBJType.otWeapon Then
                 '    If CanMelt(UserIndex, False) Then
                 '        Call FundirArmas(UserIndex)
                 '    End If
@@ -5615,7 +5615,7 @@ On Error GoTo ErrHandler
             If Description <> "" And Not AsciiValidos(Description, True) Then
                 Call WriteConsoleMsg(UserIndex, "La descripción tiene caracteres inválidos.", FontTypeNames.FONTTYPE_INFO)
             Else
-                .desc = Trim$(Description)
+                .Desc = Trim$(Description)
                 Call WriteConsoleMsg(UserIndex, "La descripción ha cambiado.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
@@ -9406,14 +9406,14 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         Dim tUser As Integer
-        Dim desc As String
+        Dim Desc As String
         
         desc = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Or (.flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
             tUser = .flags.TargetUser
             If tUser > 0 Then
-                UserList(tUser).DescRM = desc
+                UserList(tUser).DescRM = Desc
             Else
                 Call WriteConsoleMsg(UserIndex, "Haz click sobre un personaje antes.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -15993,7 +15993,7 @@ Public Sub WriteRecordDetails(ByVal UserIndex As Integer, ByVal RecordIndex As I
 '***************************************************
 Dim I As Long
 Dim tIndex As Integer
-Dim tmpStr As String
+Dim TmpStr As String
 Dim TempDate As Date
 
     
@@ -16011,33 +16011,33 @@ Dim TempDate As Date
         'Escribo la IP según el estado del personaje
         If tIndex > 0 Then
             'La IP Actual
-            tmpStr = UserList(tIndex).IP
+            TmpStr = UserList(tIndex).IP
         Else 'String nulo
-            tmpStr = vbNullString
+            TmpStr = vbNullString
         End If
-        Call Writer.WriteString8(tmpStr)
+        Call Writer.WriteString8(TmpStr)
         
         'Escribo tiempo online según el estado del personaje
         If tIndex > 0 Then
             'Tiempo logueado.
             TempDate = Now - UserList(tIndex).LogOnTime
-            tmpStr = Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate)
+            TmpStr = Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate)
         Else
             'Envío string nulo.
-            tmpStr = vbNullString
+            TmpStr = vbNullString
         End If
-        Call Writer.WriteString8(tmpStr)
+        Call Writer.WriteString8(TmpStr)
 
         'Escribo observaciones:
-        tmpStr = vbNullString
+        TmpStr = vbNullString
         If Records(RecordIndex).NumObs Then
             For I = 1 To Records(RecordIndex).NumObs
-                tmpStr = tmpStr & Records(RecordIndex).Obs(I).Creador & "> " & Records(RecordIndex).Obs(I).Detalles & vbCrLf
+                TmpStr = TmpStr & Records(RecordIndex).Obs(I).Creador & "> " & Records(RecordIndex).Obs(I).Detalles & vbCrLf
             Next I
             
-            tmpStr = Left$(tmpStr, Len(tmpStr) - 1)
+            TmpStr = Left$(TmpStr, Len(TmpStr) - 1)
         End If
-        Call Writer.WriteString8(tmpStr)
+        Call Writer.WriteString8(TmpStr)
        
     Call SendData(ToUser, UserIndex, vbNullString)
     
@@ -20641,12 +20641,12 @@ Public Sub HandleShowGuildMessages(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
 
-        Dim guild As String
+        Dim Guild As String
 
-        guild = Reader.ReadString8()
+        Guild = Reader.ReadString8()
 
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
-            Call modGuild_Functions.AdminListenToGuild(UserIndex, guild)
+            Call modGuild_Functions.AdminListenToGuild(UserIndex, Guild)
         End If
 
     End With

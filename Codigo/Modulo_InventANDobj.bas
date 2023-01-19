@@ -170,7 +170,7 @@ On Error Resume Next
                             End If
                         Else
                             ' Only drop items if the level mod don't apply, or if it apply and the item is a crafting material
-                            If Not shouldLevelExpMod Or (shouldLevelExpMod And ObjData(ObjIndex).OBJType = otCraftingMaterial) Then
+                            If Not shouldLevelExpMod Or (shouldLevelExpMod And ObjData(ObjIndex).ObjType = otCraftingMaterial) Then
                                 MiObj.Amount = DropData(.Drop(I).DropIndex).Item(a).Amount
                                 MiObj.ObjIndex = ObjIndex
                                 

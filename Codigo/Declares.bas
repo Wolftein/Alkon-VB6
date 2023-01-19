@@ -199,7 +199,7 @@ End Enum
 
 Public Type tCabecera 'Cabecera de los con
     Desc As String * 255
-    crc As Long
+    Crc As Long
     MagicWord As Long
 End Type
 

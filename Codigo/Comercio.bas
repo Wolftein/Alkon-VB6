@@ -108,7 +108,7 @@ On Error GoTo ErrHandler
         End If
         
         'Agregado para que no se vuelvan a vender las llaves si se recargan los .dat.
-        If ObjData(Objeto.ObjIndex).OBJType = otLlaves Then
+        If ObjData(Objeto.ObjIndex).ObjType = otLlaves Then
             Call WriteVar(DatPath & "NPCs.dat", "NPC" & Npclist(NpcIndex).Numero, "obj" & Slot, Objeto.ObjIndex & "-0")
             Call logVentaCasa(UserList(UserIndex).Name & " compró " & ObjData(Objeto.ObjIndex).Name)
         End If
@@ -128,7 +128,7 @@ On Error GoTo ErrHandler
                ObjData(Objeto.ObjIndex).NoComerciable = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes vender este tipo de objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
-        ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).OBJType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = ConstantesItems.Oro Then
+        ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).ObjType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = ConstantesItems.Oro Then
             If ObjData(Objeto.ObjIndex).Real = 0 And ObjData(Objeto.ObjIndex).Caos = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Lo siento, no estoy interesado en este tipo de objetos.", FontTypeNames.FONTTYPE_INFO)
                 'Call WriteTradeOK(UserIndex)

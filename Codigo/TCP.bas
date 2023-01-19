@@ -507,19 +507,19 @@ With UserList(UserIndex)
         .Invent.Object(I).Equipped = Classes(.clase).StartingItems(I).Equipped
         
         ' Equip the first weapon from the list.
-        If ObjData(.Invent.Object(I).ObjIndex).OBJType = otWeapon And .Invent.Object(I).Equipped And .Invent.WeaponEqpObjIndex = 0 Then
+        If ObjData(.Invent.Object(I).ObjIndex).ObjType = otWeapon And .Invent.Object(I).Equipped And .Invent.WeaponEqpObjIndex = 0 Then
             .Invent.WeaponEqpObjIndex = .Invent.Object(I).ObjIndex
             .Invent.WeaponEqpSlot = I
             .Char.WeaponAnim = GetWeaponAnim(UserIndex, .Invent.WeaponEqpObjIndex)
         End If
         
-        If ObjData(.Invent.Object(I).ObjIndex).OBJType = otArmadura And .Invent.Object(I).Equipped And .Invent.ArmourEqpObjIndex = 0 Then
+        If ObjData(.Invent.Object(I).ObjIndex).ObjType = otArmadura And .Invent.Object(I).Equipped And .Invent.ArmourEqpObjIndex = 0 Then
             .Invent.ArmourEqpObjIndex = .Invent.Object(I).ObjIndex
             .Invent.ArmourEqpSlot = I
             .Char.body = GetBodyForUser(UserIndex, .Invent.ArmourEqpObjIndex)
         End If
         
-        If ObjData(.Invent.Object(I).ObjIndex).OBJType = otFlechas And .Invent.Object(I).Equipped And .Invent.MunicionEqpObjIndex = 0 Then
+        If ObjData(.Invent.Object(I).ObjIndex).ObjType = otFlechas And .Invent.Object(I).Equipped And .Invent.MunicionEqpObjIndex = 0 Then
             .Invent.MunicionEqpObjIndex = .Invent.Object(I).ObjIndex
             .Invent.MunicionEqpSlot = I
         End If
@@ -1948,11 +1948,11 @@ Public Function GetLongIp(IPAddress As String) As Long
     GetLongIp = UnsignedLongToSigned(lngTemp)
 End Function
 
-Public Function UnsignedLongToSigned(ByVal value As Double) As Long
-    If value <= 2147483647 Then
-        UnsignedLongToSigned = value
+Public Function UnsignedLongToSigned(ByVal Value As Double) As Long
+    If Value <= 2147483647 Then
+        UnsignedLongToSigned = Value
     Else
-        UnsignedLongToSigned = value - 4294967296#
+        UnsignedLongToSigned = Value - 4294967296#
     End If
 End Function
 

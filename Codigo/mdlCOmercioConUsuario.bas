@@ -249,7 +249,7 @@ On Error GoTo ErrHandler
                 Call QuitarObjetos(TradingObj.ObjIndex, TradingObj.Amount, UserIndex)
                 
                 'Es un Objeto que tenemos que loguear? Pablo (ToxicWaste) 07/09/07
-                If (ObjData(TradingObj.ObjIndex).Log = 1 Or (ObjData(TradingObj.ObjIndex).OBJType = eOBJType.otLlaves)) Then
+                If (ObjData(TradingObj.ObjIndex).Log = 1 Or (ObjData(TradingObj.ObjIndex).ObjType = eOBJType.otLlaves)) Then
                     Call LogDesarrollo(.Name & " le pasó en comercio seguro a " & UserList(OtroUserIndex).Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
             
                 'Es mucha cantidad?
@@ -297,7 +297,7 @@ On Error GoTo ErrHandler
                 Call QuitarObjetos(TradingObj.ObjIndex, TradingObj.Amount, OtroUserIndex)
                 
                 'Es un Objeto que tenemos que loguear? Pablo (ToxicWaste) 07/09/07
-                If ObjData(TradingObj.ObjIndex).Log = 1 Or (ObjData(TradingObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
+                If ObjData(TradingObj.ObjIndex).Log = 1 Or (ObjData(TradingObj.ObjIndex).ObjType = eOBJType.otLlaves) Then
                     Call LogDesarrollo(.Name & " le pasó en comercio seguro a " & UserList(UserIndex).Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
                 
             

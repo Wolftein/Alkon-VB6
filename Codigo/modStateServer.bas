@@ -244,7 +244,7 @@ Public Sub ResourceRespawn(ByVal Map As Integer, ByVal tX As Byte, ByVal tY As B
 On Error GoTo ErrHandler:
 
     'Check the resource type to respawn
-    If ObjData(ObjIndex).OBJType = otResource Then
+    If ObjData(ObjIndex).ObjType = otResource Then
 
         Dim TreeToReplace As Integer
         Dim X As Byte
@@ -308,9 +308,9 @@ On Error GoTo ErrHandler:
             'Send the Create Object to the client with the data of the new tree
             If .ObjInfo.ObjIndex > 0 Then
                 If .Trigger <> eTrigger.zonaOscura Then
-                    Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).OBJType, 0, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize, ObjData(ObjIndex).CanBeTransparent))
+                    Call SendToItemArea(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).ObjType, 0, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize, ObjData(ObjIndex).CanBeTransparent))
                 Else
-                    Call SendToItemAreaButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).OBJType, 0, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize, ObjData(ObjIndex).CanBeTransparent))
+                    Call SendToItemAreaButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, X, Y, ObjData(ObjIndex).ObjType, 0, ObjData(ObjIndex).Luminous, ObjData(ObjIndex).LightOffsetX, ObjData(ObjIndex).LightOffsetY, ObjData(ObjIndex).LightSize, ObjData(ObjIndex).CanBeTransparent))
                 End If
             End If
                     

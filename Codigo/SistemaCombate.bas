@@ -2575,7 +2575,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "No tienes municiones equipadas.", FontTypeNames.FONTTYPE_INFO)
                 
             ' Son flechas?
-            ElseIf ObjData(MunicionIndex).OBJType <> eOBJType.otFlechas Then
+            ElseIf ObjData(MunicionIndex).ObjType <> eOBJType.otFlechas Then
                 DummyInt = 1
                 Call WriteConsoleMsg(UserIndex, "No tienes municiones.", FontTypeNames.FONTTYPE_INFO)
                 

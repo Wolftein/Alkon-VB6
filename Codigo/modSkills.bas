@@ -21,7 +21,7 @@ Attribute VB_Name = "modSkills"
 
 Option Explicit
 
-Public Sub AddAssignedSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, ByVal value As Byte)
+Public Sub AddAssignedSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, ByVal Value As Byte)
 '******************************************
 'Author: D'Artagnan
 'Date: 14/04/2015
@@ -41,7 +41,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddAssignedSkills de modSkills.bas")
 End Sub
 
-Public Sub AddNaturalSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, ByVal value As Byte)
+Public Sub AddNaturalSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, ByVal Value As Byte)
 '******************************************
 'Author: D'Artagnan
 'Date: 14/04/2015

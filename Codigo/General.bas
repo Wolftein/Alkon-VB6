@@ -187,7 +187,7 @@ Public Function IsPortal(ByVal Map As Integer, ByVal X As Integer, ByVal Y As In
     ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
     
     If ObjIndex <> 0 Then
-        IsPortal = ObjData(ObjIndex).OBJType = eOBJType.otTeleport
+        IsPortal = ObjData(ObjIndex).ObjType = eOBJType.otTeleport
     End If
     
 End Function
@@ -1092,7 +1092,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MostrarNumUsers de General.bas")
 End Sub
 
-Public Sub LogCriticEvent(desc As String)
+Public Sub LogCriticEvent(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1101,7 +1101,7 @@ Public Sub LogCriticEvent(desc As String)
 
 On Error GoTo ErrHandler
 
-    Call SaveCriticEventDB(desc)
+    Call SaveCriticEventDB(Desc)
 
     Exit Sub
 
@@ -1109,7 +1109,7 @@ ErrHandler:
 
 End Sub
 
-Public Sub LogEjercitoReal(desc As String)
+Public Sub LogEjercitoReal(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1121,7 +1121,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open ServerConfiguration.ResourcesPaths.Logs & "EjercitoReal.log" For Append Shared As #nfile
-    Print #nfile, desc
+    Print #nfile, Desc
     Close #nfile
     
     Exit Sub
@@ -1130,7 +1130,7 @@ ErrHandler:
 
 End Sub
 
-Public Sub LogEjercitoCaos(desc As String)
+Public Sub LogEjercitoCaos(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1142,7 +1142,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open ServerConfiguration.ResourcesPaths.Logs & "EjercitoCaos.log" For Append Shared As #nfile
-    Print #nfile, desc
+    Print #nfile, Desc
     Close #nfile
 
 Exit Sub
@@ -1151,15 +1151,15 @@ ErrHandler:
 
 End Sub
 
-Public Sub LogError(desc As String)
+Public Sub LogError(Desc As String)
 
-    desc = "AO: S - " & desc
-    Call OutputDebugString(desc)
-    'Call SaveErrorDB(desc)
+    Desc = "AO: S - " & Desc
+    Call OutputDebugString(Desc)
+    'Call SaveErrorDB(Desc)
 
 End Sub
 
-Public Sub LogErrorDB(desc As String, Sql As String)
+Public Sub LogErrorDB(Desc As String, Sql As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: -
@@ -1171,7 +1171,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open ServerConfiguration.ResourcesPaths.Logs & "erroresDB.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc & "; Sql: " & Sql
+    Print #nfile, Date & " " & Time & " " & Desc & "; Sql: " & Sql
     Close #nfile
 
     Exit Sub
@@ -2069,7 +2069,7 @@ On Error GoTo ErrHandler
         Dim CampfireObj As Integer
         CampfireObj = MapData(.RestObjectCoords.Map, .RestObjectCoords.X, .RestObjectCoords.Y).ObjInfo.ObjIndex
         
-        If ObjData(CampfireObj).OBJType = otFogata Then
+        If ObjData(CampfireObj).ObjType = otFogata Then
             .Counters.RestingSTACounter = SetIntervalEnd(StaminaIntervaloDescansar)
 
             Call DoStaminaRecovery(UserIndex, EnviarStats, ObjData(CampfireObj).MaxStaRecoveryPerc)
@@ -2756,15 +2756,15 @@ End Function
 Public Function checkCanUseItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer) As Boolean
     
     With ObjData(ObjIndex)
-        If Not .OBJType = otAnillo And .OBJType = otArmadura And .OBJType = otBarcos And .OBJType = otCASCO _
-                                        And .OBJType = otESCUDO And .OBJType = otFlechas And .OBJType = otWeapon Then
+        If Not .ObjType = otAnillo And .ObjType = otArmadura And .ObjType = otBarcos And .ObjType = otCASCO _
+                                        And .ObjType = otESCUDO And .ObjType = otFlechas And .ObjType = otWeapon Then
             checkCanUseItem = True
             Exit Function
         End If
         
         If Not ClasePuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
         If Not SexoPuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
-        If .OBJType = otArmadura Then: If Not CheckRazaUsaRopa(UserIndex, ObjIndex) Then Exit Function
+        If .ObjType = otArmadura Then: If Not CheckRazaUsaRopa(UserIndex, ObjIndex) Then Exit Function
         If Not FaccionPuedeUsarItem(UserIndex, ObjIndex) Then Exit Function
     End With
     

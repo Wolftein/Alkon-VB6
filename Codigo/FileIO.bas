@@ -419,9 +419,9 @@ On Error GoTo ErrHandler
     
     ReDim Hechizos(1 To NumeroHechizos) As tHechizo
     
-    frmCargando.cargar.Min = 0
-    frmCargando.cargar.Max = NumeroHechizos
-    frmCargando.cargar.value = 0
+    frmCargando.Cargar.Min = 0
+    frmCargando.Cargar.Max = NumeroHechizos
+    frmCargando.Cargar.Value = 0
     
     'Llena la lista
     For Hechizo = 1 To NumeroHechizos
@@ -536,7 +536,7 @@ On Error GoTo ErrHandler
             .TargetTerrain = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "TargetTerrain")))
 
             
-            frmCargando.cargar.value = frmCargando.cargar.value + 1
+            frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
             
             .MagicCastPowerRequired = Val(Leer.GetValue("Hechizo" & Hechizo, "MagicCastPowerRequired"))
             
@@ -664,7 +664,7 @@ On Error Resume Next
     'map Header
     Call MapWriter.WriteInt16(MapInfo(Map).MapVersion)
     Call MapWriter.Write(StrConv(MiCabecera.Desc, vbFromUnicode), Len(MiCabecera.Desc))
-    Call MapWriter.WriteInt32(MiCabecera.crc)
+    Call MapWriter.WriteInt32(MiCabecera.Crc)
     Call MapWriter.WriteInt32(MiCabecera.MagicWord)
     Call MapWriter.WriteReal64(0#)
     
@@ -700,7 +700,7 @@ On Error Resume Next
                 ByFlags = 0
                 
                 If .ObjInfo.ObjIndex > 0 Then
-                   If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otFogata Then
+                   If ObjData(.ObjInfo.ObjIndex).ObjType = eOBJType.otFogata Then
                         Call EraseObj(MAX_INVENTORY_OBJS, Map, X, Y)
                     End If
                 End If
@@ -1007,9 +1007,9 @@ On Error GoTo ErrHandler
     
     NumResources = Val(Leer.GetValue("INIT", "NumResources"))
     
-    frmCargando.cargar.Min = 0
-    frmCargando.cargar.Max = NumResources
-    frmCargando.cargar.value = 0
+    frmCargando.Cargar.Min = 0
+    frmCargando.Cargar.Max = NumResources
+    frmCargando.Cargar.Value = 0
     
     ReDim Preserve Resources(1 To NumResources) As tResource
     
@@ -1029,7 +1029,7 @@ On Error GoTo ErrHandler
             If .MaxAvailableQuantity <= 0 Then .UnlimitedResource = True
         End With
         
-        frmCargando.cargar.value = frmCargando.cargar.value + 1
+        frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
     Next Index
     
     Set Leer = Nothing
@@ -1060,9 +1060,9 @@ On Error GoTo ErrHandler
     
     NumProfessions = Val(Leer.GetValue("INIT", "NumProfessions"))
     
-    frmCargando.cargar.Min = 0
-    frmCargando.cargar.Max = NumProfessions
-    frmCargando.cargar.value = 0
+    frmCargando.Cargar.Min = 0
+    frmCargando.Cargar.Max = NumProfessions
+    frmCargando.Cargar.Value = 0
     
     
     ReDim Preserve Professions(1 To NumProfessions) As tProfession
@@ -1082,7 +1082,7 @@ On Error GoTo ErrHandler
             .EnabledInSafeZone = Val(Leer.GetValue("Profession" & Index, "EnabledInSafeZone"))
         End With
         
-        frmCargando.cargar.value = frmCargando.cargar.value + 1
+        frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
     Next Index
     
     
@@ -1140,9 +1140,9 @@ On Error GoTo ErrHandler
     'obtiene el numero de obj
     NumObjDatas = Val(Leer.GetValue("INIT", "NumObjs"))
     
-    frmCargando.cargar.Min = 0
-    frmCargando.cargar.Max = NumObjDatas
-    frmCargando.cargar.value = 0
+    frmCargando.Cargar.Min = 0
+    frmCargando.Cargar.Max = NumObjDatas
+    frmCargando.Cargar.Value = 0
     
     
     ReDim Preserve ObjData(1 To NumObjDatas) As ObjData
@@ -1164,7 +1164,7 @@ On Error GoTo ErrHandler
                 .GrhIndex = .GrhIndex
             End If
             
-            .OBJType = Val(Leer.GetValue("OBJ" & Object, "ObjType"))
+            .ObjType = Val(Leer.GetValue("OBJ" & Object, "ObjType"))
 
             .Newbie = Val(Leer.GetValue("OBJ" & Object, "Newbie"))
             .Agarrable = Val(Leer.GetValue("OBJ" & Object, "Agarrable"))
@@ -1180,7 +1180,7 @@ On Error GoTo ErrHandler
                 .LightSize = CInt(Val(Leer.GetValue("OBJ" & Object, "LightSize")))
             End If
             
-            Select Case .OBJType
+            Select Case .ObjType
                 Case eOBJType.otArmadura
                     .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
                     .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
@@ -1352,7 +1352,7 @@ On Error GoTo ErrHandler
                     .TrapActivableLevelDeactivate = CInt(Val(Leer.GetValue("OBJ" & Object, "TrapActivableLevelDeactivate")))
                     .TrapActivable = CByte(Val(Leer.GetValue("OBJ" & Object, "TrapActivable")))
                     
-                    If .OBJType = eOBJType.otTrigger Then
+                    If .ObjType = eOBJType.otTrigger Then
                         ' Can't pick up
                         .Agarrable = 1
                     End If
@@ -1546,7 +1546,7 @@ On Error GoTo ErrHandler
             If .SizeWidth = 0 Then .SizeWidth = ModAreas.DEFAULT_ENTITY_WIDTH
             If .SizeHeight = 0 Then .SizeHeight = ModAreas.DEFAULT_ENTITY_HEIGHT
             
-            frmCargando.cargar.value = frmCargando.cargar.value + 1
+            frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
         End With
     Next Object
     
@@ -1724,9 +1724,9 @@ Sub CargarBackUp()
         NumMaps = Val(GetVar(DatPath & "Map.dat", "INIT", "NumMaps"))
         Call ModAreas.Initialise(NumMaps)
         
-        frmCargando.cargar.Min = 0
-        frmCargando.cargar.Max = NumMaps
-        frmCargando.cargar.value = 0
+        frmCargando.Cargar.Min = 0
+        frmCargando.Cargar.Max = NumMaps
+        frmCargando.Cargar.Value = 0
         
         MapPath = ServerConfiguration.ResourcesPaths.Maps
         
@@ -1746,7 +1746,7 @@ Sub CargarBackUp()
             
             Call CargarMapa(Map, tFileName)
             
-            frmCargando.cargar.value = frmCargando.cargar.value + 1
+            frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
             DoEvents
         Next Map
     
@@ -1754,7 +1754,7 @@ Sub CargarBackUp()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.Source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
  
 End Sub
 
@@ -1775,9 +1775,9 @@ Sub LoadMapData()
         NumMaps = Val(GetVar(DatPath & "Map.dat", "INIT", "NumMaps"))
         Call ModAreas.Initialise(NumMaps)
         
-        frmCargando.cargar.Min = 0
-        frmCargando.cargar.Max = NumMaps
-        frmCargando.cargar.value = 0
+        frmCargando.Cargar.Min = 0
+        frmCargando.Cargar.Max = NumMaps
+        frmCargando.Cargar.Value = 0
         
         MapPath = ServerConfiguration.ResourcesPaths.Maps
         
@@ -1790,7 +1790,7 @@ Sub LoadMapData()
             tFileName = MapPath & "Mapa" & Map
             Call CargarMapa(Map, tFileName)
             
-            frmCargando.cargar.value = frmCargando.cargar.value + 1
+            frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
             DoEvents
         Next Map
     
@@ -1798,7 +1798,7 @@ Sub LoadMapData()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.Source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
 
 End Sub
 
@@ -1858,7 +1858,7 @@ On Error GoTo errh
     Call MapReader.Read(Header(0), 255)
 
     MiCabecera.Desc = StrConv(Header, vbUnicode)
-    MiCabecera.crc = MapReader.ReadInt32()
+    MiCabecera.Crc = MapReader.ReadInt32()
     MiCabecera.MagicWord = MapReader.ReadInt32()
 
     Call MapReader.Skip(8) ' Double
@@ -1925,7 +1925,7 @@ On Error GoTo errh
                     .ObjInfo.Amount = InfReader.ReadInt16
                     .ObjInfo.CurrentGrhIndex = ObjData(.ObjInfo.ObjIndex).GrhIndex
                     
-                    If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otResource Then
+                    If ObjData(.ObjInfo.ObjIndex).ObjType = eOBJType.otResource Then
                         Call AddResourceToGroup(Map, X, Y, .ObjInfo.ObjIndex)
         
                         'Max resource qty
@@ -2239,72 +2239,72 @@ On Error GoTo ErrHandler
     IniPath = App.Path & "\"
     
     Dim Temporal As Long
-    Dim iniManager As New clsIniManager
+    Dim IniManager As New clsIniManager
     
-    Call iniManager.Initialize(IniPath & "Server.ini")
+    Call IniManager.Initialize(IniPath & "Server.ini")
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando info de inicio del server."
     
-    BootDelBackUp = Val(iniManager.GetValue("INIT", "IniciarDesdeBackUp"))
+    BootDelBackUp = Val(IniManager.GetValue("INIT", "IniciarDesdeBackUp"))
     
     'Misc
     #If EnableSecurity Then
-        Call Security.SetServerIp(iniManager.GetValue("INIT", "ServerIp"))
+        Call Security.SetServerIp(IniManager.GetValue("INIT", "ServerIp"))
     #End If
     
-    Puerto = Val(iniManager.GetValue("INIT", "StartPort"))
-    HideMe = Val(iniManager.GetValue("INIT", "Hide"))
-    AllowMultiLogins = Val(iniManager.GetValue("INIT", "AllowMultiLogins"))
-    IdleLimit = Val(iniManager.GetValue("INIT", "IdleLimit"))
+    Puerto = Val(IniManager.GetValue("INIT", "StartPort"))
+    HideMe = Val(IniManager.GetValue("INIT", "Hide"))
+    AllowMultiLogins = Val(IniManager.GetValue("INIT", "AllowMultiLogins"))
+    IdleLimit = Val(IniManager.GetValue("INIT", "IdleLimit"))
     'Lee la version correcta del cliente
-    ULTIMAVERSION = iniManager.GetValue("INIT", "Version")
+    ULTIMAVERSION = IniManager.GetValue("INIT", "Version")
     
-    PuedeCrearPersonajes = Val(iniManager.GetValue("INIT", "PuedeCrearPersonajes"))
-    ServerSoloGMs = Val(iniManager.GetValue("init", "ServerSoloGMs"))
-    HappyHour = Val(iniManager.GetValue("init", "HappyHour"))
+    PuedeCrearPersonajes = Val(IniManager.GetValue("INIT", "PuedeCrearPersonajes"))
+    ServerSoloGMs = Val(IniManager.GetValue("init", "ServerSoloGMs"))
+    HappyHour = Val(IniManager.GetValue("init", "HappyHour"))
     
     lNumHappyDays = 0
     Dim lDay As Long
-    For lDay = 1 To Val(iniManager.GetValue("init", "HappyDays"))
+    For lDay = 1 To Val(IniManager.GetValue("init", "HappyDays"))
         lNumHappyDays = lNumHappyDays + 1
-        HappyHourDays(lDay) = Val(iniManager.GetValue("init", "HappyDay" & lNumHappyDays))
+        HappyHourDays(lDay) = Val(IniManager.GetValue("init", "HappyDay" & lNumHappyDays))
     Next lDay
 
-    ArmaduraImperial1 = Val(iniManager.GetValue("INIT", "ArmaduraImperial1"))
-    ArmaduraImperial2 = Val(iniManager.GetValue("INIT", "ArmaduraImperial2"))
-    ArmaduraImperial3 = Val(iniManager.GetValue("INIT", "ArmaduraImperial3"))
-    TunicaMagoImperial = Val(iniManager.GetValue("INIT", "TunicaMagoImperial"))
-    TunicaMagoImperialEnanos = Val(iniManager.GetValue("INIT", "TunicaMagoImperialEnanos"))
-    ArmaduraCaos1 = Val(iniManager.GetValue("INIT", "ArmaduraCaos1"))
-    ArmaduraCaos2 = Val(iniManager.GetValue("INIT", "ArmaduraCaos2"))
-    ArmaduraCaos3 = Val(iniManager.GetValue("INIT", "ArmaduraCaos3"))
-    TunicaMagoCaos = Val(iniManager.GetValue("INIT", "TunicaMagoCaos"))
-    TunicaMagoCaosEnanos = Val(iniManager.GetValue("INIT", "TunicaMagoCaosEnanos"))
+    ArmaduraImperial1 = Val(IniManager.GetValue("INIT", "ArmaduraImperial1"))
+    ArmaduraImperial2 = Val(IniManager.GetValue("INIT", "ArmaduraImperial2"))
+    ArmaduraImperial3 = Val(IniManager.GetValue("INIT", "ArmaduraImperial3"))
+    TunicaMagoImperial = Val(IniManager.GetValue("INIT", "TunicaMagoImperial"))
+    TunicaMagoImperialEnanos = Val(IniManager.GetValue("INIT", "TunicaMagoImperialEnanos"))
+    ArmaduraCaos1 = Val(IniManager.GetValue("INIT", "ArmaduraCaos1"))
+    ArmaduraCaos2 = Val(IniManager.GetValue("INIT", "ArmaduraCaos2"))
+    ArmaduraCaos3 = Val(IniManager.GetValue("INIT", "ArmaduraCaos3"))
+    TunicaMagoCaos = Val(IniManager.GetValue("INIT", "TunicaMagoCaos"))
+    TunicaMagoCaosEnanos = Val(IniManager.GetValue("INIT", "TunicaMagoCaosEnanos"))
     
-    VestimentaImperialHumano = Val(iniManager.GetValue("INIT", "VestimentaImperialHumano"))
-    VestimentaImperialEnano = Val(iniManager.GetValue("INIT", "VestimentaImperialEnano"))
-    TunicaConspicuaHumano = Val(iniManager.GetValue("INIT", "TunicaConspicuaHumano"))
-    TunicaConspicuaEnano = Val(iniManager.GetValue("INIT", "TunicaConspicuaEnano"))
-    ArmaduraNobilisimaHumano = Val(iniManager.GetValue("INIT", "ArmaduraNobilisimaHumano"))
-    ArmaduraNobilisimaEnano = Val(iniManager.GetValue("INIT", "ArmaduraNobilisimaEnano"))
-    ArmaduraGranSacerdote = Val(iniManager.GetValue("INIT", "ArmaduraGranSacerdote"))
+    VestimentaImperialHumano = Val(IniManager.GetValue("INIT", "VestimentaImperialHumano"))
+    VestimentaImperialEnano = Val(IniManager.GetValue("INIT", "VestimentaImperialEnano"))
+    TunicaConspicuaHumano = Val(IniManager.GetValue("INIT", "TunicaConspicuaHumano"))
+    TunicaConspicuaEnano = Val(IniManager.GetValue("INIT", "TunicaConspicuaEnano"))
+    ArmaduraNobilisimaHumano = Val(IniManager.GetValue("INIT", "ArmaduraNobilisimaHumano"))
+    ArmaduraNobilisimaEnano = Val(IniManager.GetValue("INIT", "ArmaduraNobilisimaEnano"))
+    ArmaduraGranSacerdote = Val(IniManager.GetValue("INIT", "ArmaduraGranSacerdote"))
     
-    VestimentaLegionHumano = Val(iniManager.GetValue("INIT", "VestimentaLegionHumano"))
-    VestimentaLegionEnano = Val(iniManager.GetValue("INIT", "VestimentaLegionEnano"))
-    TunicaLobregaHumano = Val(iniManager.GetValue("INIT", "TunicaLobregaHumano"))
-    TunicaLobregaEnano = Val(iniManager.GetValue("INIT", "TunicaLobregaEnano"))
-    TunicaEgregiaHumano = Val(iniManager.GetValue("INIT", "TunicaEgregiaHumano"))
-    TunicaEgregiaEnano = Val(iniManager.GetValue("INIT", "TunicaEgregiaEnano"))
-    SacerdoteDemoniaco = Val(iniManager.GetValue("INIT", "SacerdoteDemoniaco"))
+    VestimentaLegionHumano = Val(IniManager.GetValue("INIT", "VestimentaLegionHumano"))
+    VestimentaLegionEnano = Val(IniManager.GetValue("INIT", "VestimentaLegionEnano"))
+    TunicaLobregaHumano = Val(IniManager.GetValue("INIT", "TunicaLobregaHumano"))
+    TunicaLobregaEnano = Val(IniManager.GetValue("INIT", "TunicaLobregaEnano"))
+    TunicaEgregiaHumano = Val(IniManager.GetValue("INIT", "TunicaEgregiaHumano"))
+    TunicaEgregiaEnano = Val(IniManager.GetValue("INIT", "TunicaEgregiaEnano"))
+    SacerdoteDemoniaco = Val(IniManager.GetValue("INIT", "SacerdoteDemoniaco"))
     
-    MAPA_PRETORIANO = Val(iniManager.GetValue("INIT", "MapaPretoriano"))
+    MAPA_PRETORIANO = Val(IniManager.GetValue("INIT", "MapaPretoriano"))
     
-    EnTesting = Val(iniManager.GetValue("INIT", "Testing"))
+    EnTesting = Val(IniManager.GetValue("INIT", "Testing"))
       
-    RECORDusuarios = Val(iniManager.GetValue("INIT", "RECORD"))
+    RECORDusuarios = Val(IniManager.GetValue("INIT", "RECORD"))
       
     'Max users
-    Temporal = Val(iniManager.GetValue("INIT", "MaxUsers"))
+    Temporal = Val(IniManager.GetValue("INIT", "MaxUsers"))
     If MaxUsers = 0 Then
         MaxUsers = Temporal
         ReDim UserList(1 To MaxUsers) As User
@@ -2312,24 +2312,24 @@ On Error GoTo ErrHandler
     
     With ServerConfiguration
     ' %%%%%%%%%%%%%%%% REMOTE SERVERS %%%%%%%%%%%%%%%%
-        .ExternalTools.StateServer.Enabled = Val(iniManager.GetValue("REMOTESERVERS", "StateServerEnabled"))
-        .ExternalTools.StateServer.ListenPort = CStr(iniManager.GetValue("REMOTESERVERS", "StateServerListenPort"))
-        .ExternalTools.StateServer.ExePath = CStr(iniManager.GetValue("REMOTESERVERS", "StateServerExeFullPath"))
+        .ExternalTools.StateServer.Enabled = Val(IniManager.GetValue("REMOTESERVERS", "StateServerEnabled"))
+        .ExternalTools.StateServer.ListenPort = CStr(IniManager.GetValue("REMOTESERVERS", "StateServerListenPort"))
+        .ExternalTools.StateServer.ExePath = CStr(IniManager.GetValue("REMOTESERVERS", "StateServerExeFullPath"))
         
-        .ExternalTools.ProxyServer.Enabled = Val(iniManager.GetValue("REMOTESERVERS", "ProxyServerEnabled"))
-        .ExternalTools.ProxyServer.ListenPort = CStr(iniManager.GetValue("REMOTESERVERS", "ProxyServerListenPort"))
-        .ExternalTools.ProxyServer.ExePath = CStr(iniManager.GetValue("REMOTESERVERS", "ProxyServerExeFullPath"))
+        .ExternalTools.ProxyServer.Enabled = Val(IniManager.GetValue("REMOTESERVERS", "ProxyServerEnabled"))
+        .ExternalTools.ProxyServer.ListenPort = CStr(IniManager.GetValue("REMOTESERVERS", "ProxyServerListenPort"))
+        .ExternalTools.ProxyServer.ExePath = CStr(IniManager.GetValue("REMOTESERVERS", "ProxyServerExeFullPath"))
         
         ' %%%%%%%%%%%%%%%% SESSIONS %%%%%%%%%%%%%%%%
-        .Session.Lifetime = Val(iniManager.GetValue("ACCOUNTSESSIONS", "Lifetime"))
-        .Session.MaxQuantity = Val(iniManager.GetValue("ACCOUNTSESSIONS", "MaxQuantity"))
-        .Session.TokenSize = Val(iniManager.GetValue("ACCOUNTSESSIONS", "TokenSize"))
+        .Session.Lifetime = Val(IniManager.GetValue("ACCOUNTSESSIONS", "Lifetime"))
+        .Session.MaxQuantity = Val(IniManager.GetValue("ACCOUNTSESSIONS", "MaxQuantity"))
+        .Session.TokenSize = Val(IniManager.GetValue("ACCOUNTSESSIONS", "TokenSize"))
         
         ' %%%%%%%%%%%%%%%% RESOURCES PATHS %%%%%%%%%%%%%%%%
-        .ResourcesPaths.Dats = CStr(iniManager.GetValue("RECURSOS", "Dats"))
-        .ResourcesPaths.Maps = CStr(iniManager.GetValue("RECURSOS", "Maps"))
-        .ResourcesPaths.WorldBackup = CStr(iniManager.GetValue("RECURSOS", "WorldBackup"))
-        .ResourcesPaths.Logs = CStr(iniManager.GetValue("RECURSOS", "Logs"))
+        .ResourcesPaths.Dats = CStr(IniManager.GetValue("RECURSOS", "Dats"))
+        .ResourcesPaths.Maps = CStr(IniManager.GetValue("RECURSOS", "Maps"))
+        .ResourcesPaths.WorldBackup = CStr(IniManager.GetValue("RECURSOS", "WorldBackup"))
+        .ResourcesPaths.Logs = CStr(IniManager.GetValue("RECURSOS", "Logs"))
     End With
     
     
@@ -2383,9 +2383,9 @@ On Error GoTo ErrHandler
     ListaCiudades(eCiudad.cArghal) = "Arghal"
     ListaCiudades(eCiudad.cArkhein) = "Arkhein"
     
-    IdleOff = Val(iniManager.GetValue("INIT", "IdleOff"))
+    IdleOff = Val(IniManager.GetValue("INIT", "IdleOff"))
     
-	Set iniManager = Nothing
+        Set IniManager = Nothing
     Call MD5sCarga
     
     Set ConsultaPopular = New ConsultasPopulares
@@ -2420,7 +2420,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitResourcesPaths de FileIO.bas")
 End Sub
 
-Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, ByVal value As String)
+Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, ByVal Value As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -2429,7 +2429,7 @@ Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, By
 On Error GoTo ErrHandler
   
 
-writeprivateprofilestring Main, Var, value, File
+writeprivateprofilestring Main, Var, Value, File
     
   
   Exit Sub
@@ -2438,7 +2438,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteVar de FileIO.bas")
 End Sub
 
-Function criminal(ByVal UserIndex As Integer) As Boolean
+Function Criminal(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -2457,14 +2457,14 @@ On Error GoTo ErrHandler
             .NobleRep + _
             .PlebeRep
         L = L / 6
-        criminal = (L < 0)
+        Criminal = (L < 0)
     End With
 
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function criminal de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Criminal de FileIO.bas")
 End Function
 
 Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
@@ -2641,8 +2641,8 @@ Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Mo
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim UserId As Long
-    UserId = GetUserID(BannedName)
+    Dim UserID As Long
+    UserID = GetUserID(BannedName)
   
   Exit Sub
   
@@ -2968,9 +2968,9 @@ On Error GoTo ErrHandler
     
     ClassesQty = Val(Leer.GetValue("INIT", "Classes"))
     
-    frmCargando.cargar.Min = 0
-    frmCargando.cargar.Max = ClassesQty
-    frmCargando.cargar.value = 0
+    frmCargando.Cargar.Min = 0
+    frmCargando.Cargar.Max = ClassesQty
+    frmCargando.Cargar.Value = 0
     
     
     ReDim Preserve Classes(1 To ClassesQty) As eTypeClassConfiguration
@@ -3099,7 +3099,7 @@ On Error GoTo ErrHandler
             
         End With
         
-        frmCargando.cargar.value = frmCargando.cargar.value + 1
+        frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
     Next Index
     
     
@@ -3155,9 +3155,9 @@ Public Sub LoadMasteries()
         Exit Sub
     End If
     
-    frmCargando.cargar.Min = 0
-    frmCargando.cargar.Max = MasteriesQty
-    frmCargando.cargar.value = 0
+    frmCargando.Cargar.Min = 0
+    frmCargando.Cargar.Max = MasteriesQty
+    frmCargando.Cargar.Value = 0
         
     ReDim Preserve Masteries(1 To MasteriesQty)
         
@@ -3165,7 +3165,7 @@ Public Sub LoadMasteries()
     For Index = 1 To MasteriesQty
     
         With Masteries(Index)
-            .ID = Index
+            .Id = Index
             .Name = Leer.GetValue("MASTERY" & Index, "Name")
             .Description = Leer.GetValue("MASTERY" & Index, "Description")
             .Enabled = Val(Leer.GetValue("MASTERY" & Index, "Enabled"))
@@ -3264,7 +3264,7 @@ Public Sub LoadMasteries()
              ' -==== / Finished masteries ====-
         End With
 
-        frmCargando.cargar.value = frmCargando.cargar.value + 1
+        frmCargando.Cargar.Value = frmCargando.Cargar.Value + 1
     Next Index
     
     

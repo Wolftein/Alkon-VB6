@@ -70,7 +70,7 @@ Option Base 0
 
 Private Type ChildNode
     Key As String
-    value As String
+    Value As String
 End Type
 
 ''
@@ -84,13 +84,13 @@ End Type
 
 Private Type MainNode
     Name As String
-    values() As ChildNode
-    numValues As Integer
+    Values() As ChildNode
+    NumValues As Integer
 End Type
 
 ''
 'Containts all Main sections of the loaded INI file
-Private fileData() As MainNode
+Private FileData() As MainNode
 
 ''
 'Stores the total number of main sections in the loaded INI file
@@ -357,7 +357,7 @@ End Function
 ' @param    key The key of the value we are looking for.
 ' @returns  The value asociated with the given key under the requeted main section of the INI file or a null string if it's not found.
 
-Public Sub ChangeValue(ByVal Main As String, ByVal Key As String, ByVal value As String)
+Public Sub ChangeValue(ByVal Main As String, ByVal Key As String, ByVal Value As String)
 '**************************************************************
 'Author: ZaMa
 'Last Modify Date: 27/05/2009
@@ -545,7 +545,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddNode de clsIniManager.cls")
 End Function
 
-Private Function AddKey(ByRef Main As String, ByRef Key As String, Optional ByRef value As String = vbNullString) As Long
+Private Function AddKey(ByRef Main As String, ByRef Key As String, Optional ByRef Value As String = vbNullString) As Long
 '**************************************************************
 'Author: Torres Patricio (Pato)
 'Last Modify Date: 10/10/2010

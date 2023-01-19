@@ -2162,21 +2162,21 @@ On Error GoTo ErrHandler
             
             If Ban = 1 Then
                 Dim bannedBy As String
-                Dim desc As String
+                Dim Desc As String
                 Dim Reason As String
                 ' if Rs.fields.item("rsField").value & "" = "" then
                 If Not (.Fields("BANNED_BY").value & "" = "") Then
                     bannedBy = CStr(.Fields("BANNED_BY"))
                 End If
                 If Not (.Fields("PUNISHMENT_DESC").value & "" = "") Then
-                    desc = CStr(.Fields("PUNISHMENT_DESC"))
+                    Desc = CStr(.Fields("PUNISHMENT_DESC"))
                 End If
                 If Not (.Fields("PUNISHMENT_REASON").value & "" = "") Then
                     Reason = CStr(.Fields("PUNISHMENT_REASON"))
                 End If
                 
                 Call WriteConsoleMsg(UserIndex, "Ban por: " & bannedBy & _
-                    " - Motivo: " & desc & " (" & Reason & ")", FontTypeNames.FONTTYPE_INFO)
+                    " - Motivo: " & Desc & " (" & Reason & ")", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
@@ -2918,7 +2918,7 @@ Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef Punish
 Err:
 End Sub
 
-Public Function FormatDateDB(ByVal value As Date) As String
+Public Function FormatDateDB(ByVal Value As Date) As String
 '***************************************************
 'Author: D'Artagnan
 'Last Modification: 05/02/2015

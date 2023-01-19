@@ -87,7 +87,7 @@ Dim queueLength As Long
 ' @param source The data to be copied.
 ' @param length Number of bytes to be copied.
 
-Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef destination As Any, ByRef source As Any, ByVal length As Long)
+Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef destination As Any, ByRef Source As Any, ByVal Length As Long)
 
 ''
 ' Initializes the queue with the default queueCapacity
@@ -138,7 +138,7 @@ End Sub
 ' @remarks  This method will resize the ByteQueue's buffer to match
 '           the source. All previous data on this object will be lost.
 
-Public Sub CopyBuffer(ByRef source As clsByteQueue)
+Public Sub CopyBuffer(ByRef Source As clsByteQueue)
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -146,27 +146,27 @@ Public Sub CopyBuffer(ByRef source As clsByteQueue)
 '***************************************************
 On Error GoTo ErrHandler
   
-    If source.length = 0 Then
+    If Source.Length = 0 Then
         'Clear the list and exit
-        Call RemoveData(length)
+        Call RemoveData(Length)
         Exit Sub
     End If
     
     ' Set capacity and resize array - make sure all data is lost
-    queueCapacity = source.Capacity
+    queueCapacity = Source.Capacity
     
     ReDim data(queueCapacity - 1) As Byte
     
     ' Read buffer
     Dim Buf() As Byte
-    ReDim Buf(source.length - 1) As Byte
+    ReDim Buf(Source.Length - 1) As Byte
     
-    Call source.PeekBlock(Buf, source.length)
+    Call Source.PeekBlock(Buf, Source.Length)
     
     queueLength = 0
     
     ' Write buffer
-    Call WriteBlock(Buf, source.length)
+    Call WriteBlock(Buf, Source.Length)
   
   Exit Sub
   
@@ -182,7 +182,7 @@ End Sub
 ' @return   The smaller of val1 and val2
 ' @remarks  This method is faster than Iif() and cleaner, therefore it's used instead of it
 
-Private Function Min(ByVal val1 As Long, ByVal val2 As Long) As Long
+Private Function Min(ByVal Val1 As Long, ByVal Val2 As Long) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -190,10 +190,10 @@ Private Function Min(ByVal val1 As Long, ByVal val2 As Long) As Long
 '***************************************************
 On Error GoTo ErrHandler
   
-    If val1 < val2 Then
-        Min = val1
+    If Val1 < Val2 Then
+        Min = Val1
     Else
-        Min = val2
+        Min = Val2
     End If
   
   Exit Function
@@ -214,24 +214,24 @@ End Function
 ' @see ReadData
 ' @see NOT_ENOUGH_DATA
 
-Private Function WriteData(ByRef Buf() As Byte, ByVal dataLength As Long) As Long
+Private Function WriteData(ByRef Buf() As Byte, ByVal DataLength As Long) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
 'If the queueCapacity allows it copyes a byte buffer to the queue, if not it throws NOT_ENOUGH_DATA
 '***************************************************
     'Check if there is enough free space
-    If queueCapacity - queueLength - dataLength < 0 Then
+    If queueCapacity - queueLength - DataLength < 0 Then
         Call Err.Raise(NOT_ENOUGH_SPACE)
         Exit Function
     End If
     
     'Copy data from buffer
-    Call CopyMemory(data(queueLength), Buf(0), dataLength)
+    Call CopyMemory(data(queueLength), Buf(0), DataLength)
     
     'Update length of data
-    queueLength = queueLength + dataLength
-    WriteData = dataLength
+    queueLength = queueLength + DataLength
+    WriteData = DataLength
 
 End Function
 
@@ -249,21 +249,21 @@ End Function
 ' @see RemoveData
 ' @see NOT_ENOUGH_DATA
 
-Private Function ReadData(ByRef Buf() As Byte, ByVal dataLength As Long) As Long
+Private Function ReadData(ByRef Buf() As Byte, ByVal DataLength As Long) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
 'If enough memory is available, it copies the requested number of bytes to the buffer
 '***************************************************
     'Check if we can read the number of bytes requested
-    If dataLength > queueLength Then
+    If DataLength > queueLength Then
         Call Err.Raise(NOT_ENOUGH_DATA)
         Exit Function
     End If
     
     'Copy data to buffer
-    Call CopyMemory(Buf(0), data(0), dataLength)
-    ReadData = dataLength
+    Call CopyMemory(Buf(0), data(0), DataLength)
+    ReadData = DataLength
 
 End Function
 
@@ -276,7 +276,7 @@ End Function
 ' @see WriteData
 ' @see ReadData
 
-Private Function RemoveData(ByVal dataLength As Long) As Long
+Private Function RemoveData(ByVal DataLength As Long) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -285,7 +285,7 @@ Private Function RemoveData(ByVal dataLength As Long) As Long
     'Figure out how many bytes we can remove
 On Error GoTo ErrHandler
   
-    RemoveData = Min(dataLength, queueLength)
+    RemoveData = Min(DataLength, queueLength)
     
     'Remove data - prevent rt9 when cleaning a full queue
     If RemoveData <> queueCapacity Then _
@@ -303,12 +303,12 @@ End Function
 ''
 ' Writes a single byte at the end of the queue
 '
-' @param value The value to be written
+' @param Value The Value to be written
 ' @return   The number of bytes written
 ' @see PeekByte
 ' @see ReadByte
 
-Public Function WriteByte(ByVal value As Byte) As Long
+Public Function WriteByte(ByVal Value As Byte) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -318,7 +318,7 @@ On Error GoTo ErrHandler
   
     Dim Buf(0) As Byte
     
-    Buf(0) = value
+    Buf(0) = Value
     
     WriteByte = WriteData(Buf, 1)
   
@@ -331,12 +331,12 @@ End Function
 ''
 ' Writes an integer at the end of the queue
 '
-' @param value The value to be written
+' @param Value The Value to be written
 ' @return   The number of bytes written
 ' @see PeekInteger
 ' @see ReadInteger
 
-Public Function WriteInteger(ByVal value As Integer) As Long
+Public Function WriteInteger(ByVal Value As Integer) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -347,7 +347,7 @@ On Error GoTo ErrHandler
     Dim Buf(1) As Byte
     
     'Copy data to temp buffer
-    Call CopyMemory(Buf(0), value, 2)
+    Call CopyMemory(Buf(0), Value, 2)
     
     WriteInteger = WriteData(Buf, 2)
   
@@ -360,12 +360,12 @@ End Function
 ''
 ' Writes a long at the end of the queue
 '
-' @param value The value to be written
+' @param Value The Value to be written
 ' @return   The number of bytes written
 ' @see PeekLong
 ' @see ReadLong
 
-Public Function WriteLong(ByVal value As Long) As Long
+Public Function WriteLong(ByVal Value As Long) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -376,7 +376,7 @@ On Error GoTo ErrHandler
     Dim Buf(3) As Byte
     
     'Copy data to temp buffer
-    Call CopyMemory(Buf(0), value, 4)
+    Call CopyMemory(Buf(0), Value, 4)
     
     WriteLong = WriteData(Buf, 4)
   
@@ -389,12 +389,12 @@ End Function
 ''
 ' Writes a single at the end of the queue
 '
-' @param value The value to be written
+' @param Value The Value to be written
 ' @return   The number of bytes written
 ' @see PeekSingle
 ' @see ReadSingle
 
-Public Function WriteSingle(ByVal value As Single) As Long
+Public Function WriteSingle(ByVal Value As Single) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 10/28/07
@@ -405,7 +405,7 @@ On Error GoTo ErrHandler
     Dim Buf(3) As Byte
     
     'Copy data to temp buffer
-    Call CopyMemory(Buf(0), value, 4)
+    Call CopyMemory(Buf(0), Value, 4)
     
     WriteSingle = WriteData(Buf, 4)
   
@@ -418,12 +418,12 @@ End Function
 ''
 ' Writes a double at the end of the queue
 '
-' @param value The value to be written
+' @param Value The Value to be written
 ' @return   The number of bytes written
 ' @see PeekDouble
 ' @see ReadDouble
 
-Public Function WriteDouble(ByVal value As Double) As Long
+Public Function WriteDouble(ByVal Value As Double) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 10/28/07
@@ -434,7 +434,7 @@ On Error GoTo ErrHandler
     Dim Buf(7) As Byte
     
     'Copy data to temp buffer
-    Call CopyMemory(Buf(0), value, 8)
+    Call CopyMemory(Buf(0), Value, 8)
     
     WriteDouble = WriteData(Buf, 8)
   
@@ -445,14 +445,14 @@ ErrHandler:
 End Function
 
 ''
-' Writes a boolean value at the end of the queue
+' Writes a boolean Value at the end of the queue
 '
-' @param value The value to be written
+' @param Value The Value to be written
 ' @return   The number of bytes written
 ' @see PeekBoolean
 ' @see ReadBoolean
 
-Public Function WriteBoolean(ByVal value As Boolean) As Long
+Public Function WriteBoolean(ByVal Value As Boolean) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -462,7 +462,7 @@ On Error GoTo ErrHandler
   
     Dim Buf(0) As Byte
     
-    If value Then Buf(0) = 1
+    If Value Then Buf(0) = 1
     
     WriteBoolean = WriteData(Buf, 1)
   
@@ -475,12 +475,12 @@ End Function
 ''
 ' Writes a fixed length ASCII string at the end of the queue
 '
-' @param value The string to be written
+' @param Value The string to be written
 ' @return   The number of bytes written
 ' @see PeekASCIIStringFixed
 ' @see ReadASCIIStringFixed
 
-Public Function WriteASCIIStringFixed(ByVal value As String) As Long
+Public Function WriteASCIIStringFixed(ByVal Value As String) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -489,12 +489,12 @@ Public Function WriteASCIIStringFixed(ByVal value As String) As Long
 On Error GoTo ErrHandler
   
     Dim Buf() As Byte
-    ReDim Buf(Len(value) - 1) As Byte
+    ReDim Buf(Len(Value) - 1) As Byte
     
     'Copy data to temp buffer
-    Call CopyMemory(Buf(0), ByVal StrPtr(StrConv(value, vbFromUnicode)), Len(value))
+    Call CopyMemory(Buf(0), ByVal StrPtr(StrConv(Value, vbFromUnicode)), Len(Value))
     
-    WriteASCIIStringFixed = WriteData(Buf, Len(value))
+    WriteASCIIStringFixed = WriteData(Buf, Len(Value))
   
   Exit Function
   
@@ -510,7 +510,7 @@ End Function
 ' @see PeekUnicodeStringFixed
 ' @see ReadUnicodeStringFixed
 
-Public Function WriteUnicodeStringFixed(ByVal value As String) As Long
+Public Function WriteUnicodeStringFixed(ByVal Value As String) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -519,12 +519,12 @@ Public Function WriteUnicodeStringFixed(ByVal value As String) As Long
 On Error GoTo ErrHandler
   
     Dim Buf() As Byte
-    ReDim Buf(LenB(value)) As Byte
+    ReDim Buf(LenB(Value)) As Byte
     
     'Copy data to temp buffer
-    Call CopyMemory(Buf(0), ByVal StrPtr(value), LenB(value))
+    Call CopyMemory(Buf(0), ByVal StrPtr(Value), LenB(Value))
     
-    WriteUnicodeStringFixed = WriteData(Buf, LenB(value))
+    WriteUnicodeStringFixed = WriteData(Buf, LenB(Value))
   
   Exit Function
   
@@ -540,7 +540,7 @@ End Function
 ' @see PeekASCIIString
 ' @see ReadASCIIString
 
-Public Function WriteASCIIString(ByVal value As String) As Long
+Public Function WriteASCIIString(ByVal Value As String) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -549,17 +549,17 @@ Public Function WriteASCIIString(ByVal value As String) As Long
 On Error GoTo ErrHandler
   
     Dim Buf() As Byte
-    ReDim Buf(Len(value) + 1) As Byte
+    ReDim Buf(Len(Value) + 1) As Byte
     
     'Copy length to temp buffer
-    Call CopyMemory(Buf(0), CInt(Len(value)), 2)
+    Call CopyMemory(Buf(0), CInt(Len(Value)), 2)
     
-    If Len(value) > 0 Then
+    If Len(Value) > 0 Then
         'Copy data to temp buffer
-        Call CopyMemory(Buf(2), ByVal StrPtr(StrConv(value, vbFromUnicode)), Len(value))
+        Call CopyMemory(Buf(2), ByVal StrPtr(StrConv(Value, vbFromUnicode)), Len(Value))
     End If
     
-    WriteASCIIString = WriteData(Buf, Len(value) + 2)
+    WriteASCIIString = WriteData(Buf, Len(Value) + 2)
   
   Exit Function
   
@@ -575,7 +575,7 @@ End Function
 ' @see PeekUnicodeString
 ' @see ReadUnicodeString
 
-Public Function WriteUnicodeString(ByVal value As String) As Long
+Public Function WriteUnicodeString(ByVal Value As String) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -584,17 +584,17 @@ Public Function WriteUnicodeString(ByVal value As String) As Long
 On Error GoTo ErrHandler
   
     Dim Buf() As Byte
-    ReDim Buf(LenB(value) + 1) As Byte
+    ReDim Buf(LenB(Value) + 1) As Byte
     
     'Copy length to temp buffer
-    Call CopyMemory(Buf(0), CInt(Len(value)), 2)
+    Call CopyMemory(Buf(0), CInt(Len(Value)), 2)
     
-    If Len(value) > 0 Then
+    If Len(Value) > 0 Then
         'Copy data to temp buffer
-        Call CopyMemory(Buf(2), ByVal StrPtr(value), LenB(value))
+        Call CopyMemory(Buf(2), ByVal StrPtr(Value), LenB(Value))
     End If
     
-    WriteUnicodeString = WriteData(Buf, LenB(value) + 2)
+    WriteUnicodeString = WriteData(Buf, LenB(Value) + 2)
   
   Exit Function
   
@@ -612,7 +612,7 @@ End Function
 ' @see PeekBlock
 ' @see ReadBlock
 
-Public Function WriteBlock(ByRef value() As Byte, Optional ByVal length As Long = -1) As Long
+Public Function WriteBlock(ByRef Value() As Byte, Optional ByVal Length As Long = -1) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -621,9 +621,9 @@ Public Function WriteBlock(ByRef value() As Byte, Optional ByVal length As Long 
     'Prevent from copying memory outside the array
 On Error GoTo ErrHandler
   
-    If length > UBound(value()) + 1 Or length < 0 Then length = UBound(value()) + 1
+    If Length > UBound(Value()) + 1 Or Length < 0 Then Length = UBound(Value()) + 1
     
-    WriteBlock = WriteData(value, length)
+    WriteBlock = WriteData(Value, Length)
   
   Exit Function
   
@@ -826,21 +826,21 @@ End Function
 ' @see PeekASCIIStringFixed
 ' @see WriteUnicodeStringFixed
 
-Public Function ReadASCIIStringFixed(ByVal length As Long) As String
+Public Function ReadASCIIStringFixed(ByVal Length As Long) As String
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
 'Reads a fixed length ASCII string from the queue and removes it
 '***************************************************
 
-    If length <= 0 Then Exit Function
+    If Length <= 0 Then Exit Function
     
-    If queueLength >= length Then
+    If queueLength >= Length Then
         Dim Buf() As Byte
-        ReDim Buf(length - 1) As Byte
+        ReDim Buf(Length - 1) As Byte
         
         'Read the data and remove it
-        Call RemoveData(ReadData(Buf, length))
+        Call RemoveData(ReadData(Buf, Length))
         
         ReadASCIIStringFixed = StrConv(Buf, vbUnicode)
     Else
@@ -860,21 +860,21 @@ End Function
 ' @see PeekUnicodeStringFixed
 ' @see WriteUnicodeStringFixed
 
-Public Function ReadUnicodeStringFixed(ByVal length As Long) As String
+Public Function ReadUnicodeStringFixed(ByVal Length As Long) As String
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
 'Reads a fixed length UNICODE string from the queue and removes it
 '***************************************************
 
-    If length <= 0 Then Exit Function
+    If Length <= 0 Then Exit Function
     
-    If queueLength >= length * 2 Then
+    If queueLength >= Length * 2 Then
         Dim Buf() As Byte
-        ReDim Buf(length * 2 - 1) As Byte
+        ReDim Buf(Length * 2 - 1) As Byte
         
         'Read the data and remove it
-        Call RemoveData(ReadData(Buf, length * 2))
+        Call RemoveData(ReadData(Buf, Length * 2))
         
         ReadUnicodeStringFixed = Buf
     Else
@@ -901,26 +901,26 @@ Public Function ReadASCIIString() As String
 '***************************************************
 
     Dim Buf(1) As Byte
-    Dim length As Integer
+    Dim Length As Integer
     
     'Make sure we can read a valid length
     If queueLength > 1 Then
         'Read the length
         Call ReadData(Buf, 2)
-        Call CopyMemory(length, Buf(0), 2)
+        Call CopyMemory(Length, Buf(0), 2)
         
         'Make sure there are enough bytes
-        If queueLength >= length + 2 Then
+        If queueLength >= Length + 2 Then
             'Remove the length
             Call RemoveData(2)
             
-            If length > 0 Then
+            If Length > 0 Then
                 Dim buf2() As Byte
-                ReDim buf2(length - 1) As Byte
+                ReDim buf2(Length - 1) As Byte
                 
                 
                 'Read the data and remove it
-                Call RemoveData(ReadData(buf2, length))
+                Call RemoveData(ReadData(buf2, Length))
                 
                 ReadASCIIString = StrConv(buf2, vbUnicode)
             End If
@@ -951,24 +951,24 @@ Public Function ReadUnicodeString() As String
 '***************************************************
 
     Dim Buf(1) As Byte
-    Dim length As Integer
+    Dim Length As Integer
     
     'Make sure we can read a valid length
     If queueLength > 1 Then
         'Read the length
         Call ReadData(Buf, 2)
-        Call CopyMemory(length, Buf(0), 2)
+        Call CopyMemory(Length, Buf(0), 2)
         
         'Make sure there are enough bytes
-        If queueLength >= length * 2 + 2 Then
+        If queueLength >= Length * 2 + 2 Then
             'Remove the length
             Call RemoveData(2)
             
             Dim buf2() As Byte
-            ReDim buf2(length * 2 - 1) As Byte
+            ReDim buf2(Length * 2 - 1) As Byte
             
             'Read the data and remove it
-            Call RemoveData(ReadData(buf2, length * 2))
+            Call RemoveData(ReadData(buf2, Length * 2))
             
             ReadUnicodeString = buf2
         Else
@@ -992,7 +992,7 @@ End Function
 ' @see PeekBlock
 ' @see WriteBlock
 
-Public Function ReadBlock(ByRef block() As Byte, ByVal dataLength As Long) As Long
+Public Function ReadBlock(ByRef block() As Byte, ByVal DataLength As Long) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -1000,8 +1000,8 @@ Public Function ReadBlock(ByRef block() As Byte, ByVal dataLength As Long) As Lo
 '***************************************************
     'Read the data and remove it
   
-    If dataLength > 0 Then _
-        ReadBlock = RemoveData(ReadData(block(), dataLength))
+    If DataLength > 0 Then _
+        ReadBlock = RemoveData(ReadData(block(), DataLength))
   
   Exit Function
 
@@ -1195,21 +1195,21 @@ End Function
 ' @see ReadASCIIStringFixed
 ' @see WriteASCIIStringFixed
 
-Public Function PeekASCIIStringFixed(ByVal length As Long) As String
+Public Function PeekASCIIStringFixed(ByVal Length As Long) As String
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
 'Reads a fixed length ASCII string from the queue but doesn't removes it
 '***************************************************
 
-    If length <= 0 Then Exit Function
+    If Length <= 0 Then Exit Function
     
-    If queueLength >= length Then
+    If queueLength >= Length Then
         Dim Buf() As Byte
-        ReDim Buf(length - 1) As Byte
+        ReDim Buf(Length - 1) As Byte
         
         'Read the data and remove it
-        Call ReadData(Buf, length)
+        Call ReadData(Buf, Length)
         
         PeekASCIIStringFixed = StrConv(Buf, vbUnicode)
     Else
@@ -1228,21 +1228,21 @@ End Function
 ' @see ReadUnicodeStringFixed
 ' @see WriteUnicodeStringFixed
 
-Public Function PeekUnicodeStringFixed(ByVal length As Long) As String
+Public Function PeekUnicodeStringFixed(ByVal Length As Long) As String
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
 'Reads a fixed length UNICODE string from the queue but doesn't removes it
 '***************************************************
 
-    If length <= 0 Then Exit Function
+    If Length <= 0 Then Exit Function
     
-    If queueLength >= length * 2 Then
+    If queueLength >= Length * 2 Then
         Dim Buf() As Byte
-        ReDim Buf(length * 2 - 1) As Byte
+        ReDim Buf(Length * 2 - 1) As Byte
         
         'Read the data and remove it
-        Call ReadData(Buf, length * 2)
+        Call ReadData(Buf, Length * 2)
         
         PeekUnicodeStringFixed = Buf
     Else
@@ -1268,27 +1268,27 @@ Public Function PeekASCIIString() As String
 '***************************************************
 
     Dim Buf(1) As Byte
-    Dim length As Integer
+    Dim Length As Integer
     
     'Make sure we can read a valid length
     If queueLength > 1 Then
         'Read the length
         Call ReadData(Buf, 2)
-        Call CopyMemory(length, Buf(0), 2)
+        Call CopyMemory(Length, Buf(0), 2)
         
         'Make sure there are enough bytes
-        If queueLength >= length + 2 Then
+        If queueLength >= Length + 2 Then
             Dim buf2() As Byte
-            ReDim buf2(length + 1) As Byte
+            ReDim buf2(Length + 1) As Byte
             
             'Read the data (we have to read the length again)
-            Call ReadData(buf2, length + 2)
+            Call ReadData(buf2, Length + 2)
             
-            If length > 0 Then
+            If Length > 0 Then
                 'Get rid of the length
                 Dim buf3() As Byte
-                ReDim buf3(length - 1) As Byte
-                Call CopyMemory(buf3(0), buf2(2), length)
+                ReDim buf3(Length - 1) As Byte
+                Call CopyMemory(buf3(0), buf2(2), Length)
                 
                 PeekASCIIString = StrConv(buf3, vbUnicode)
             End If
@@ -1318,26 +1318,26 @@ Public Function PeekUnicodeString() As String
 '***************************************************
 
     Dim Buf(1) As Byte
-    Dim length As Integer
+    Dim Length As Integer
     
     'Make sure we can read a valid length
     If queueLength > 1 Then
         'Read the length
         Call ReadData(Buf, 2)
-        Call CopyMemory(length, Buf(0), 2)
+        Call CopyMemory(Length, Buf(0), 2)
         
         'Make sure there are enough bytes
-        If queueLength >= length * 2 + 2 Then
+        If queueLength >= Length * 2 + 2 Then
             Dim buf2() As Byte
-            ReDim buf2(length * 2 + 1) As Byte
+            ReDim buf2(Length * 2 + 1) As Byte
             
             'Read the data (we need to read the length again)
-            Call ReadData(buf2, length * 2 + 2)
+            Call ReadData(buf2, Length * 2 + 2)
             
             'Get rid of the length bytes
             Dim buf3() As Byte
-            ReDim buf3(length * 2 - 1) As Byte
-            Call CopyMemory(buf3(0), buf2(2), length * 2)
+            ReDim buf3(Length * 2 - 1) As Byte
+            Call CopyMemory(buf3(0), buf2(2), Length * 2)
             
             PeekUnicodeString = buf3
         Else
@@ -1359,7 +1359,7 @@ End Function
 ' @see ReadBlock
 ' @see WriteBlock
 
-Public Function PeekBlock(ByRef block() As Byte, ByVal dataLength As Long) As Long
+Public Function PeekBlock(ByRef block() As Byte, ByVal DataLength As Long) As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -1368,8 +1368,8 @@ Public Function PeekBlock(ByRef block() As Byte, ByVal dataLength As Long) As Lo
     'Read the data
 On Error GoTo ErrHandler
   
-    If dataLength > 0 Then _
-        PeekBlock = ReadData(block(), dataLength)
+    If DataLength > 0 Then _
+        PeekBlock = ReadData(block(), DataLength)
   
   Exit Function
   
@@ -1398,7 +1398,7 @@ End Property
 ' @remarks If the new capacity is smaller than the current Length, all exceeding data is lost.
 ' @see Length
 
-Public Property Let Capacity(ByVal value As Long)
+Public Property Let Capacity(ByVal Value As Long)
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
@@ -1406,10 +1406,10 @@ Public Property Let Capacity(ByVal value As Long)
 'All data in the queue exceeding the new capacity is lost
 '***************************************************
     'Upate capacity
-    queueCapacity = value
+    queueCapacity = Value
     
     'All extra data is lost
-    If length > value Then queueLength = value
+    If Length > Value Then queueLength = Value
     
     'Resize the queue
     ReDim Preserve data(queueCapacity - 1) As Byte
@@ -1420,13 +1420,13 @@ End Property
 '
 ' @return   The length of the total data in the queue.
 
-Public Property Get length() As Long
+Public Property Get Length() As Long
 '***************************************************
 'Autor: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 04/27/06
 'Retrieves the current number of bytes in the queue
 '***************************************************
-    length = queueLength
+    Length = queueLength
 End Property
 
 ''

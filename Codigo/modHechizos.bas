@@ -3218,7 +3218,7 @@ Private Sub SubstractStamina(ByVal UserIndex As Integer, ByVal QtyToSubstract As
     End With
 End Sub
 
-Private Function CalculateAreaEfficacy(ByVal value As Long, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Long
+Private Function CalculateAreaEfficacy(ByVal Value As Long, ByVal SpellIndex As Integer, ByVal TargetDistance As Byte) As Long
      If TargetDistance > 0 Then
             CalculateAreaEfficacy = Porcentaje(value, Hechizos(SpellIndex).AreaEfficacy(TargetDistance))
             Exit Function

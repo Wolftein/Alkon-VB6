@@ -206,7 +206,7 @@ On Error Resume Next
                 
                 .flags.TargetObj = tempIndex
                 
-                Select Case ObjData(tempIndex).OBJType
+                Select Case ObjData(tempIndex).ObjType
                     Case eOBJType.otPuertas 'Es una puerta
                         Call AccionParaPuerta(Map, X, Y, UserIndex)
                     Case eOBJType.otCarteles 'Es un cartel
@@ -235,7 +235,7 @@ On Error Resume Next
                 tempIndex = MapData(Map, X + 1, Y).ObjInfo.ObjIndex
                 .flags.TargetObj = tempIndex
                 
-                Select Case ObjData(tempIndex).OBJType
+                Select Case ObjData(tempIndex).ObjType
                     
                     Case eOBJType.otPuertas 'Es una puerta
                         Call AccionParaPuerta(Map, X + 1, Y, UserIndex)
@@ -246,7 +246,7 @@ On Error Resume Next
                 tempIndex = MapData(Map, X + 1, Y + 1).ObjInfo.ObjIndex
                 .flags.TargetObj = tempIndex
         
-                Select Case ObjData(tempIndex).OBJType
+                Select Case ObjData(tempIndex).ObjType
                     Case eOBJType.otPuertas 'Es una puerta
                         Call AccionParaPuerta(Map, X + 1, Y + 1, UserIndex)
                 End Select
@@ -255,7 +255,7 @@ On Error Resume Next
                 tempIndex = MapData(Map, X, Y + 1).ObjInfo.ObjIndex
                 .flags.TargetObj = tempIndex
                 
-                Select Case ObjData(tempIndex).OBJType
+                Select Case ObjData(tempIndex).ObjType
                     Case eOBJType.otPuertas 'Es una puerta
                         Call AccionParaPuerta(Map, X, Y + 1, UserIndex)
                 End Select
@@ -334,7 +334,7 @@ On Error GoTo ErrHandler
     MapData(Map, X - 1, Y).Blocked = ObjData(ObjIndex).Cerrada
         
     'Agregar / Remover block
-    Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).OBJType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
+    Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(ObjIndex).GrhIndex, ObjData(ObjIndex).ObjType, GetCreateObjectMetadata(ObjIndex, Map, X, Y)))
     Call SendToItemArea(Map, X, Y, PrepareMessagePlayWave(ConstantesSonidos.Puerta, X, Y))
 
     UserList(UserIndex).flags.TargetObj = MapData(Map, X, Y).ObjInfo.ObjIndex
@@ -356,7 +356,7 @@ On Error GoTo ErrHandler
 
 On Error Resume Next
 
-If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).OBJType = 8 Then
+If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).ObjType = 8 Then
   
   If Len(ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).texto) > 0 Then
     Call WriteShowSignal(UserIndex, MapData(Map, X, Y).ObjInfo.ObjIndex)
@@ -526,7 +526,7 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
         ' If the object is not defined then do nothing
         If .TrapActivatedObject <= 0 Then Exit Sub
    
-        If .OBJType = eOBJType.otTrampa Then
+        If .ObjType = eOBJType.otTrampa Then
            
             If .TrapActivable Then
                 If (UserList(UserIndex).Stats.ELV < .TrapActivableLevelActivate) Then
@@ -545,7 +545,7 @@ Sub AccionParaTrampa(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
             MapData(Map, X, Y).ObjInfo.ActivatedByUser = UserList(UserIndex).ID
 
             ' Updates object
-            Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(.TrapActivatedObject).GrhIndex, ObjData(.TrapActivatedObject).OBJType, GetCreateObjectMetadata(.TrapActivatedObject, Map, X, Y)))
+            Call SendToItemArea(Map, X, Y, PrepareMessageObjectUpdate(X, Y, ObjData(.TrapActivatedObject).GrhIndex, ObjData(.TrapActivatedObject).ObjType, GetCreateObjectMetadata(.TrapActivatedObject, Map, X, Y)))
 
             If .TrapActivable Then
                 Call AddTrapToList(UserIndex, Map, X, Y)

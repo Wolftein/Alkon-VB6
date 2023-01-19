@@ -473,7 +473,7 @@ On Error GoTo ErrHandler
         
         ' AGREGAR FX
         
-        Select Case ObjData(CraftingRecipes(RecipeIndex).ObjIndex).OBJType
+        Select Case ObjData(CraftingRecipes(RecipeIndex).ObjIndex).ObjType
         
             Case eOBJType.otWeapon
                 Call WriteConsoleMsg(UserIndex, "¡Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)

@@ -38,7 +38,7 @@ Public Sub LoadRecords()
 On Error GoTo ErrHandler
   
 Dim Reader As clsIniManager
-Dim tmpStr As String
+Dim TmpStr As String
 Dim I As Long
 Dim J As Long
 
@@ -64,11 +64,11 @@ Dim J As Long
             If .NumObs Then ReDim .Obs(1 To .NumObs)
             
             For J = 1 To .NumObs
-                tmpStr = Reader.GetValue("RECORD" & I, "Obs" & J)
+                TmpStr = Reader.GetValue("RECORD" & I, "Obs" & J)
                 
-                .Obs(J).Creador = ReadField(1, tmpStr, 45)
-                .Obs(J).Fecha = ReadField(2, tmpStr, 45)
-                .Obs(J).Detalles = ReadField(3, tmpStr, 45)
+                .Obs(J).Creador = ReadField(1, TmpStr, 45)
+                .Obs(J).Fecha = ReadField(2, TmpStr, 45)
+                .Obs(J).Detalles = ReadField(3, TmpStr, 45)
             Next J
         End With
     Next I
@@ -88,7 +88,7 @@ Public Sub SaveRecords()
 On Error GoTo ErrHandler
   
 Dim Writer As clsIniManager
-Dim tmpStr As String
+Dim TmpStr As String
 Dim I As Long
 Dim J As Long
 
@@ -106,8 +106,8 @@ Dim J As Long
             Call Writer.ChangeValue("RECORD" & I, "NumObs", .NumObs)
             
             For J = 1 To .NumObs
-                tmpStr = .Obs(J).Creador & "-" & .Obs(J).Fecha & "-" & .Obs(J).Detalles
-                Call Writer.ChangeValue("RECORD" & I, "Obs" & J, tmpStr)
+                TmpStr = .Obs(J).Creador & "-" & .Obs(J).Fecha & "-" & .Obs(J).Detalles
+                Call Writer.ChangeValue("RECORD" & I, "Obs" & J, TmpStr)
             Next J
         End With
     Next I

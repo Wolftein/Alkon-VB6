@@ -62,7 +62,7 @@ On Error GoTo ErrHandler
     If ObjIndex < 1 Or ObjIndex > NumObjDatas Then Exit Sub
     
     ' Check if the object type is a trigger or a trap ('cause both can be activated as traps).
-    If ObjData(ObjIndex).OBJType <> eOBJType.otTrigger And ObjData(ObjIndex).OBJType <> eOBJType.otTrampa Then Exit Sub
+    If ObjData(ObjIndex).ObjType <> eOBJType.otTrigger And ObjData(ObjIndex).ObjType <> eOBJType.otTrampa Then Exit Sub
     
     With ObjData(ObjIndex).Trigger
         ' Affects npc?

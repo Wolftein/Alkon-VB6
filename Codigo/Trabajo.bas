@@ -332,7 +332,7 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If .flags.TargetObjInvIndex > 0 Then
-           If ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otMinerales And _
+           If ObjData(.flags.TargetObjInvIndex).ObjType = eOBJType.otMinerales And _
                 ObjData(.flags.TargetObjInvIndex).MinSkill <= GetSkills(UserIndex, eSkill.Mineria) / ModFundicion(.clase) Then
                 Call DoLingotes(UserIndex)
            Else
@@ -359,7 +359,7 @@ Public Sub FundirArmas(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .flags.TargetObjInvIndex > 0 Then
-            If ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
+            If ObjData(.flags.TargetObjInvIndex).ObjType = eOBJType.otWeapon Then
                 If ObjData(.flags.TargetObjInvIndex).SkHerreria <= GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(.clase) Then
                     Call DoFundir(UserIndex)
                 Else
@@ -717,7 +717,7 @@ On Error GoTo ErrHandler
             End If
         Wend
         
-        If (Not TieneMinerales) Or (ObjData(obji).OBJType <> eOBJType.otMinerales) Then
+        If (Not TieneMinerales) Or (ObjData(obji).ObjType <> eOBJType.otMinerales) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes minerales para hacer un lingote.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -1540,9 +1540,9 @@ On Error GoTo ErrHandler
     
     With ObjData(OI)
         ObjEsRobable = _
-            .OBJType <> eOBJType.otLlaves And _
+            .ObjType <> eOBJType.otLlaves And _
             UserList(VictimaIndex).Invent.Object(Slot).Equipped = 0 And _
-            .OBJType <> eOBJType.otBarcos And _
+            .ObjType <> eOBJType.otBarcos And _
             Not ItemNewbie(OI) And _
             .Intransferible = 0 And _
             .NoRobable = 0 And _
@@ -2556,7 +2556,7 @@ On Error GoTo ErrHandler
             Exit Function
         End If
         
-        If ObjData(ObjIndex).OBJType <> eOBJType.otFragua Then
+        If ObjData(ObjIndex).ObjType <> eOBJType.otFragua Then
             Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -2578,7 +2578,7 @@ On Error GoTo ErrHandler
         
         ''chequeamos que no se zarpe duplicando oro
         If ValidarMinerales Then
-            If (ObjData(ObjSlotIndex).OBJType = eOBJType.otMinerales) Then
+            If (ObjData(ObjSlotIndex).ObjType = eOBJType.otMinerales) Then
                 If .Invent.Object(TargetObjInvSlot).ObjIndex <> .flags.TargetObjInvIndex Then
                     If .Invent.Object(TargetObjInvSlot).ObjIndex = 0 Or .Invent.Object(TargetObjInvSlot).Amount = 0 Then
                         Call WriteConsoleMsg(UserIndex, "No tienes más minerales.", FontTypeNames.FONTTYPE_INFO)
@@ -2628,7 +2628,7 @@ On Error GoTo ErrHandler
             Exit Function
         End If
         
-        If ObjData(.flags.TargetObj).OBJType <> eOBJType.otYunque Then
+        If ObjData(.flags.TargetObj).ObjType <> eOBJType.otYunque Then
             Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -2767,9 +2767,9 @@ Public Sub ExhaustResource(ByVal UserIndex As Integer, ByRef Pos As WorldPos)
         'Refresh
         If .ObjIndex > 0 Then
             If MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                Call SendToItemArea(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).OBJType, 0, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
+                Call SendToItemArea(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).ObjType, 0, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
             Else
-                Call SendToItemAreaButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).OBJType, 0, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
+                Call SendToItemAreaButCounselors(Pos.Map, Pos.X, Pos.Y, PrepareMessageObjectCreate(ObjData(.ObjIndex).DepletedGrhIndex, Pos.X, Pos.Y, ObjData(.ObjIndex).ObjType, 0, ObjData(.ObjIndex).Luminous, ObjData(.ObjIndex).LightOffsetX, ObjData(.ObjIndex).LightOffsetY, ObjData(.ObjIndex).LightSize, ObjData(.ObjIndex).CanBeTransparent))
             End If
         End If
     End With

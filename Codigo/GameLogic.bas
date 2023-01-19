@@ -115,7 +115,7 @@ On Error GoTo ErrHandler
     If InMapBounds(Map, X, Y) Then
         With MapData(Map, X, Y)
             If .ObjInfo.ObjIndex > 0 Then
-                FxFlag = ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otTeleport
+                FxFlag = ObjData(.ObjInfo.ObjIndex).ObjType = eOBJType.otTeleport
                 TelepRadio = ObjData(.ObjInfo.ObjIndex).Radio
             End If
             
@@ -1171,7 +1171,7 @@ On Error GoTo ErrHandler
         
         ' if it's a pet, check if is going to walk on a tp
         If IsPet And .ObjInfo.ObjIndex <> 0 Then
-            If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otTeleport Then
+            If ObjData(.ObjInfo.ObjIndex).ObjType = eOBJType.otTeleport Then
                 LegalPosNPC = False
                 Exit Function
             End If
@@ -1288,14 +1288,14 @@ With UserList(UserIndex)
                 FoundSomething = 1
             ElseIf MapData(Map, X + 1, Y).ObjInfo.ObjIndex > 0 Then
                 'Informa el nombre
-                If ObjData(MapData(Map, X + 1, Y).ObjInfo.ObjIndex).OBJType = eOBJType.otPuertas Then
+                If ObjData(MapData(Map, X + 1, Y).ObjInfo.ObjIndex).ObjType = eOBJType.otPuertas Then
                     .TargetObjMap = Map
                     .TargetObjX = X + 1
                     .TargetObjY = Y
                     FoundSomething = 1
                 End If
             ElseIf MapData(Map, X + 1, Y + 1).ObjInfo.ObjIndex > 0 Then
-                If ObjData(MapData(Map, X + 1, Y + 1).ObjInfo.ObjIndex).OBJType = eOBJType.otPuertas Then
+                If ObjData(MapData(Map, X + 1, Y + 1).ObjInfo.ObjIndex).ObjType = eOBJType.otPuertas Then
                     'Informa el nombre
                     .TargetObjMap = Map
                     .TargetObjX = X + 1
@@ -1303,7 +1303,7 @@ With UserList(UserIndex)
                     FoundSomething = 1
                 End If
             ElseIf MapData(Map, X, Y + 1).ObjInfo.ObjIndex > 0 Then
-                If ObjData(MapData(Map, X, Y + 1).ObjInfo.ObjIndex).OBJType = eOBJType.otPuertas Then
+                If ObjData(MapData(Map, X, Y + 1).ObjInfo.ObjIndex).ObjType = eOBJType.otPuertas Then
                     'Informa el nombre
                     .TargetObjMap = Map
                     .TargetObjX = X
@@ -1318,11 +1318,11 @@ With UserList(UserIndex)
                 Dim AdditionalData As String
                 Dim IgnoreMessage As Boolean
                 
-                If ObjData(.TargetObj).OBJType = eOBJType.otTrigger Or ObjData(.TargetObj).OBJType = eOBJType.otTrampa Then
+                If ObjData(.TargetObj).ObjType = eOBJType.otTrigger Or ObjData(.TargetObj).ObjType = eOBJType.otTrampa Then
                     IgnoreMessage = (ObjData(.TargetObj).Trigger.CanDetect = 0)
                 End If
                 
-                If ObjData(.TargetObj).OBJType = otResource And MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.PendingQty = 0 Then
+                If ObjData(.TargetObj).ObjType = otResource And MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.PendingQty = 0 Then
                     AdditionalData = " - Agotado"
                 End If
                 
@@ -1866,12 +1866,12 @@ On Error GoTo ErrHandler
   
 
     With ObjData(Index)
-        ItemNoEsDeMapa = .OBJType <> eOBJType.otPuertas And _
-                    .OBJType <> eOBJType.otForos And _
-                    .OBJType <> eOBJType.otCarteles And _
-                    .OBJType <> eOBJType.otArboles And _
-                    .OBJType <> eOBJType.otYacimiento And _
-                    Not (.OBJType = eOBJType.otTeleport And bIsExit)
+        ItemNoEsDeMapa = .ObjType <> eOBJType.otPuertas And _
+                    .ObjType <> eOBJType.otForos And _
+                    .ObjType <> eOBJType.otCarteles And _
+                    .ObjType <> eOBJType.otArboles And _
+                    .ObjType <> eOBJType.otYacimiento And _
+                    Not (.ObjType = eOBJType.otTeleport And bIsExit)
     
     End With
 
@@ -1892,14 +1892,14 @@ On Error GoTo ErrHandler
   
 
     With ObjData(Index)
-        MostrarCantidad = .OBJType <> eOBJType.otPuertas And _
-                    .OBJType <> eOBJType.otForos And _
-                    .OBJType <> eOBJType.otCarteles And _
-                    .OBJType <> eOBJType.otArboles And _
-                    .OBJType <> eOBJType.otYacimiento And _
-                    .OBJType <> eOBJType.otTeleport And _
-                    .OBJType <> eOBJType.otTrigger And _
-                    .OBJType <> eOBJType.otResource
+        MostrarCantidad = .ObjType <> eOBJType.otPuertas And _
+                    .ObjType <> eOBJType.otForos And _
+                    .ObjType <> eOBJType.otCarteles And _
+                    .ObjType <> eOBJType.otArboles And _
+                    .ObjType <> eOBJType.otYacimiento And _
+                    .ObjType <> eOBJType.otTeleport And _
+                    .ObjType <> eOBJType.otTrigger And _
+                    .ObjType <> eOBJType.otResource
                     
     End With
 

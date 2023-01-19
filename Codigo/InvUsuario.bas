@@ -47,8 +47,8 @@ On Error GoTo ErrHandler
     For I = 1 To UserList(UserIndex).CurrentInventorySlots
         ObjIndex = UserList(UserIndex).Invent.Object(I).ObjIndex
         If ObjIndex > 0 Then
-            If (ObjData(ObjIndex).OBJType <> eOBJType.otLlaves And _
-                ObjData(ObjIndex).OBJType <> eOBJType.otBarcos And _
+            If (ObjData(ObjIndex).ObjType <> eOBJType.otLlaves And _
+                ObjData(ObjIndex).ObjType <> eOBJType.otBarcos And _
                 Not ItemNewbie(ObjIndex)) Then
                   TieneObjetosRobables = True
                   Exit Function
@@ -459,7 +459,7 @@ On Error GoTo ErrHandler
                  End If
              End If
              
-             If ObjData(DropObj.ObjIndex).OBJType = otQuest Then
+             If ObjData(DropObj.ObjIndex).ObjType = otQuest Then
                 Call WriteConsoleMsg(UserIndex, "No puedes tirar este objeto.", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
              End If
@@ -488,7 +488,7 @@ On Error GoTo ErrHandler
                     DropObj.Amount = MAX_INVENTORY_OBJS - MapObj.Amount
                 End If
 
-                If ObjData(DropObj.ObjIndex).OBJType = eOBJType.otBarcos Then
+                If ObjData(DropObj.ObjIndex).ObjType = eOBJType.otBarcos Then
                     If .flags.Navegando = 1 And Slot = .Invent.BarcoSlot And (.Invent.Object(Slot).Amount - DropObj.Amount) < 1 Then
                         Call WriteConsoleMsg(UserIndex, "No puedes tirar tu barca mientras navegas.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
@@ -504,7 +504,7 @@ On Error GoTo ErrHandler
                 
                 'Log de Objetos que se tiran al piso. Pablo (ToxicWaste) 07/09/07
                 'Es un Objeto que tenemos que loguear?
-                If ObjData(DropObj.ObjIndex).Log = 1 Or (ObjData(DropObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
+                If ObjData(DropObj.ObjIndex).Log = 1 Or (ObjData(DropObj.ObjIndex).ObjType = eOBJType.otLlaves) Then
                     Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
                 ElseIf DropObj.Amount > MIN_AMOUNT_LOG Then  'Es mucha cantidad? > Subí a 5000 el minimo porque si no se llenaba el log de cosas al pedo. (NicoNZ)
                     'Si no es de los prohibidos de loguear, lo logueamos.
@@ -718,7 +718,7 @@ On Error GoTo ErrHandler
                 MiObj.ObjIndex = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
                 
                 ' Oro directo a la billetera!
-                If Obj.OBJType = otGuita Then
+                If Obj.ObjType = otGuita Then
                     If .Stats.GLD >= ConstantesBalance.MaxOro Then ' If the user reached the gold limit, we do not let him lift
                         Call WriteConsoleMsg(UserIndex, "Has alcanzado el limite de oro.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
@@ -755,7 +755,7 @@ On Error GoTo ErrHandler
         
                         'Log de Objetos que se agarran del piso. Pablo (ToxicWaste) 07/09/07
                         'Es un Objeto que tenemos que loguear?
-                        If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
+                        If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).ObjType = eOBJType.otLlaves) Then
                             ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
                             Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                         ElseIf MiObj.Amount > MIN_AMOUNT_LOG Then 'Es mucha cantidad?
@@ -810,7 +810,7 @@ On Error GoTo ErrHandler
             Obj = ObjData(.Object(Slot).ObjIndex)
         End With
         
-        Select Case Obj.OBJType
+        Select Case Obj.ObjType
             Case eOBJType.otWeapon, eOBJType.otTool
                 With .Invent
                     .Object(Slot).Equipped = 0
@@ -1085,7 +1085,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
                 
-        Select Case Obj.OBJType
+        Select Case Obj.ObjType
             Case eOBJType.otWeapon, eOBJType.otTool
                If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
                   FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
@@ -1525,7 +1525,7 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        If Obj.OBJType = eOBJType.otWeapon Then
+        If Obj.ObjType = eOBJType.otWeapon Then
             If Obj.proyectil = 1 Then
                 
                 'valido para evitar el flood pero no bloqueo. El bloqueo se hace en WLC con proyectiles.
@@ -1542,7 +1542,7 @@ On Error GoTo ErrHandler
         .flags.TargetObjInvIndex = ObjIndex
         .flags.TargetObjInvSlot = Slot
         
-        Select Case Obj.OBJType
+        Select Case Obj.ObjType
             Case eOBJType.otUseOnce
                 If .flags.Muerto = 1 Then
                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
@@ -1599,7 +1599,7 @@ On Error GoTo ErrHandler
                     End If
                     Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Proyectiles)  'Call WriteWorkRequestTarget(UserIndex, Proyectiles)
                 Else
-                    If Obj.OBJType = eOBJType.otTool Then
+                    If Obj.ObjType = eOBJType.otTool Then
                         If .Invent.WeaponEqpObjIndex = ObjIndex Then
                             Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, Professions(Obj.ProfessionType).SkillNumber)
                         Else
@@ -1849,7 +1849,7 @@ On Error GoTo ErrHandler
                 If .flags.TargetObj = 0 Then Exit Sub
                 TargObj = ObjData(.flags.TargetObj)
                 '¿El objeto clickeado es una puerta?
-                If TargObj.OBJType = eOBJType.otPuertas Then
+                If TargObj.ObjType = eOBJType.otPuertas Then
                     '¿Esta cerrada?
                     If TargObj.Cerrada = 1 Then
                           '¿Cerrada con llave?
@@ -2175,9 +2175,9 @@ On Error GoTo ErrHandler
     With ObjData(Index)
         ItemSeCae = (.Real <> 1 Or .NoSeCae = 0) And _
                     (.Caos <> 1 Or .NoSeCae = 0) And _
-                    .OBJType <> eOBJType.otLlaves And _
-                    .OBJType <> eOBJType.otBarcos And _
-                    .OBJType <> otQuest And _
+                    .ObjType <> eOBJType.otLlaves And _
+                    .ObjType <> eOBJType.otBarcos And _
+                    .ObjType <> otQuest And _
                     .NoSeCae = 0 And _
                     .Intransferible = 0
     End With
