@@ -61,6 +61,7 @@ steps:
         $(Build.SourcesDirectory)\*.ocx
         $(Build.SourcesDirectory)\LICENSE
         $(Build.SourcesDirectory)\$(AOOutputExecutableFileName)
+        $(Build.SourcesDirectory)\$(AOOutputExecutableFileName).manifest
       TargetFolder: '$(Build.SourcesDirectory)\build'
       
   - task: CopyFiles@2
