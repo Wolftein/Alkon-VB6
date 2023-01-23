@@ -121,6 +121,9 @@ On Error GoTo ErrHandler
             .IdDefaultRole = CLng(Rs.Fields("ID_ROLE_NEW_MEMBERS"))
             .RankingPoints = CInt(Rs.Fields("RANKING_POINTS"))
             
+            'CURRENT_QUEST_SECONDS_LEFT
+            .CurrentQuest.SecondsLeft = CLng(Rs.Fields("CURRENT_QUEST_SECONDS_LEFT"))
+
             'members
             Set Rs = Rs.NextRecordset()
             Call LoadGuildMembersFromRS(GuildIndex, Rs)
@@ -453,14 +456,16 @@ On Error GoTo ErrHandler
 
     'initialize quest stage data
     Call ChangeGuildQuestStage(GuildIndex, GuildList(GuildIndex).CurrentQuest.IdQuest, GuildList(GuildIndex).CurrentQuest.CurrentStage, False)
-
+    
+    GuildList(GuildIndex).CurrentQuest.ServerStartedDate = Now()
+    
     Size = SizeRS(Rs)
     If Size = 0 Then Exit Sub
 
     I = 1
     While Not Rs.EOF
         With GuildList(GuildIndex).CurrentQuest
-
+            
             RequirementType = CInt(Rs.Fields("REQUIREMENT_TYPE"))
             Quantity = CInt(Rs.Fields("QUANTITY_COMPLETED"))
             RequirementIndex = CInt(IIf(IsNull(Rs.Fields("REQUIREMENT_INDEX")), 0, Rs.Fields("REQUIREMENT_INDEX")))
@@ -917,7 +922,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadGuildUpgradeDB de modDB_Guild.bas")
 End Function
 
-Public Sub AcceptQuest(ByVal GuildId As Long, ByVal QuestId As Long, ByVal StageNumber As Integer, ByVal QuestStartDate As Date)
+Public Sub AcceptQuest(ByVal GuildId As Long, ByVal QuestId As Long, ByVal StageNumber As Integer, ByVal QuestStartDate As Date, ByVal SecondsLeft As Long)
     On Error GoTo ErrHandler
 
     Dim Cmd As ADODB.Command
@@ -931,6 +936,7 @@ Public Sub AcceptQuest(ByVal GuildId As Long, ByVal QuestId As Long, ByVal Stage
     Cmd.Parameters.Append Cmd.CreateParameter("QuestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, QuestId)
     Cmd.Parameters.Append Cmd.CreateParameter("StageId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, StageNumber)
     Cmd.Parameters.Append Cmd.CreateParameter("StartDate", DataTypeEnum.adVarChar, ParameterDirectionEnum.adParamInput, 50, FormatDateDB(QuestStartDate))
+    Cmd.Parameters.Append Cmd.CreateParameter("SecondsLeft", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, SecondsLeft)
     
     Call ExecuteSqlCommand(Cmd)
     
@@ -1004,6 +1010,7 @@ Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
     Dim Contribution As Long
     Dim GuildId As Long
     Dim Sql As String
+    Dim TotalSeconds As Long
     Dim Cmd As ADODB.Command
 
     Set Cmd = New ADODB.Command
@@ -1011,7 +1018,10 @@ Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
     Members = GuildList(GuildIndex).MemberCount
     GuildId = GuildList(GuildIndex).IdGuild
-
+    
+    TotalSeconds = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Duration - _
+        (GuildList(GuildIndex).CurrentQuest.SecondsLeft - DateDiff("s", GuildList(GuildIndex).CurrentQuest.ServerStartedDate, Now()))
+    
     Contribution = 0
     
     If GuildList(GuildIndex).CurrentQuest.IsFirstTime Then
@@ -1027,6 +1037,7 @@ Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
     Cmd.Parameters.Append Cmd.CreateParameter("QuestId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, QuestId)
     Cmd.Parameters.Append Cmd.CreateParameter("Members", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, Members)
     Cmd.Parameters.Append Cmd.CreateParameter("Contribution", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, Contribution)
+    Cmd.Parameters.Append Cmd.CreateParameter("TotalSeconds", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, TotalSeconds)
 
     Call ExecuteSqlCommand(Cmd)
 
@@ -1067,6 +1078,7 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
     On Error GoTo ErrHandler
 
     Dim MainSql As String
+    Dim InfoSql As String
     Dim ValuesSql As String
     Dim I As Integer
     Dim GuildId As Long
@@ -1079,10 +1091,18 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
             "REQUIREMENT_INDEX " & _
             ") " & _
             "VALUES "
-
+    InfoSql = "UPDATE GUILD_INFO SET CURRENT_QUEST_SECONDS_LEFT = "
+    
     GuildId = GuildList(GuildIndex).IdGuild
 
     With GuildList(GuildIndex).CurrentQuest
+        
+        .SecondsLeft = .SecondsLeft - DateDiff("s", .ServerStartedDate, Now())
+        .ServerStartedDate = Now()
+        
+        InfoSql = InfoSql & .SecondsLeft & _
+        " WHERE ID_GUILD = " & GuildId
+    
         For I = 1 To .CurrentNpcKillsQuantity
             If .CurrentNpcKills(I).Quantity > 0 Then
                 ValuesSql = ValuesSql & "( " & _
@@ -1147,6 +1167,8 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
         End If
 
     End With
+        
+    Call ExecuteSql(InfoSql)
     
     If Len(ValuesSql) > 0 Then
         ' Remove the trailing "," character from the ValuesSql string if present

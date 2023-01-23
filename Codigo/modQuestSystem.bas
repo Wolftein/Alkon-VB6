@@ -107,7 +107,7 @@ On Error GoTo ErrorHandler
             .MaxLevel = CByte(Val(Reader.GetValue(QuestHeader, "MaxLevel")))
             .Active = (Reader.GetValue(QuestHeader, "Active") = "1")
             .RepetitionQuantity = CInt(Val(Reader.GetValue(QuestHeader, "RepetitionQuantity")))
-            .Time = CInt(Val(Reader.GetValue(QuestHeader, "Time")))
+            .Duration = CInt(Val(Reader.GetValue(QuestHeader, "Time")))
             .Cooldown = CLng(Val(Reader.GetValue(QuestHeader, "Cooldown")))
             .MinMembers = CByte(Val(Reader.GetValue(QuestHeader, "MinMembers")))
     
@@ -815,9 +815,8 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
     End If
 
     If IsLastStage(GuildIndex) Then
+        'FinishQuest_DB also call sp_DeleteGuildCurrentQuest in the procedure
         Call modGuild_DB.FinishQuest_DB(GuildIndex)
-
-        Call modGuild_DB.DeleteCurrentQuest(GuildList(GuildIndex).IdGuild)
 
         With GuildList(GuildIndex)
             .QuestCompletedCount = .QuestCompletedCount + 1
@@ -1118,7 +1117,7 @@ Public Function IsQuestOverdue(ByVal GuildIndex As Integer) As Boolean
  
     Dim AuxDate As Date
     Dim QuestId As Integer
-    
+    Dim TotalSeconds As Long
     If Not GuildHasQuest(GuildIndex) Then
         IsQuestOverdue = False
         Exit Function
@@ -1126,8 +1125,9 @@ Public Function IsQuestOverdue(ByVal GuildIndex As Integer) As Boolean
     
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
     
-    AuxDate = DateAdd("n", GuildQuestList(QuestId).Time, GuildList(GuildIndex).CurrentQuest.StartedDate)
-    If DateDiff("n", Now, AuxDate) <= 0 Then
+    TotalSeconds = GuildList(GuildIndex).CurrentQuest.SecondsLeft - DateDiff("s", GuildList(GuildIndex).CurrentQuest.ServerStartedDate, Now())
+    
+    If TotalSeconds <= 0 Then
         IsQuestOverdue = True
         Exit Function
     End If

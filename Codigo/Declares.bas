@@ -1104,7 +1104,7 @@ Public Type tQuest
     MaxLevel As Byte
     
     RepetitionQuantity As Integer
-    Time As Integer
+    Duration As Long
     Cooldown As Long
     MinMembers As Byte
 
@@ -3057,6 +3057,9 @@ Public Type tCurrentQuest
     IsFirstTime As Boolean
     CanStartNextStage As Boolean
     StartedDate As Date
+    SecondsLeft As Long
+    
+    ServerStartedDate As Date
     
     CurrentFrags As tQuestFrags
     CurrentNpcKillsQuantity As Integer

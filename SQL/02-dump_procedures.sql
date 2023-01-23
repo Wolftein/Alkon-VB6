@@ -654,6 +654,7 @@ SELECT
 	GUILD_INFO.BANK_GOLD,
 	GUILD_INFO.ID_ROLE_NEW_MEMBERS,
 	GUILD_INFO.CURRENT_QUEST_STAGE,
+	GUILD_INFO.CURRENT_QUEST_SECONDS_LEFT,
 	RANKING_POINTS
 FROM GUILD_INFO
 WHERE ID_GUILD = GuildID;
@@ -890,7 +891,7 @@ DELIMITER $$
 DELIMITER ;
 
 DELIMITER $$
-	CREATE OR REPLACE PROCEDURE `sp_AcceptGuildQuest`(IN GuildId int, IN QuestId int, IN StageId int, IN StartDate DATETIME)
+	CREATE OR REPLACE PROCEDURE `sp_AcceptGuildQuest`(IN GuildId int, IN QuestId int, IN StageId int, IN StartDate DATETIME, IN SecondsLeft int)
 	BEGIN
 
 		DELETE FROM GUILD_CURRENT_QUEST_STAGE WHERE ID_GUILD = GuildId;
@@ -898,7 +899,8 @@ DELIMITER $$
 		UPDATE GUILD_INFO   
 		SET QUEST_STARTED_DATE = StartDate,
 			ID_CURRENT_QUEST = QuestId,
-			CURRENT_QUEST_STAGE = StageId
+			CURRENT_QUEST_STAGE = StageId,
+			CURRENT_QUEST_SECONDS_LEFT = SecondsLeft
 		WHERE ID_GUILD = GuildId;
 
 END$$
@@ -920,21 +922,32 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
-	CREATE OR REPLACE PROCEDURE `sp_FinishGuildCurrentQuest`(IN GuildId int, IN QuestId int, IN Members INT, IN Contribution int )
+	CREATE OR REPLACE PROCEDURE `sp_FinishGuildCurrentQuest`(IN GuildId int, IN QuestId int, IN Members INT, IN Contribution int,IN TotalSeconds int)
 	BEGIN
-
-    INSERT INTO GUILD_QUEST_COMPLETED (
+	
+	DECLARE StartedDate DATETIME;	
+	
+	SELECT StartedDate = QUEST_STARTED_DATE
+		FROM GUILD_INFO
+		WHERE ID_GUILD = GuildId;
+	
+	INSERT INTO GUILD_QUEST_COMPLETED (
 		ID_GUILD, 
-        ID_QUEST, 
-        COMPLETED_DATE, 
-        MEMBERS_CONTRIBUTED, 
-        CONTRIBUTION_GAINED ) 
+		ID_QUEST, 
+		STARTED_DATE,
+		COMPLETED_DATE, 
+		MEMBERS_CONTRIBUTED, 
+		CONTRIBUTION_GAINED,
+		TOTAL_SECONDS
+		) 
 	VALUES ( 
-                GuildId,
-                QuestId,
-                NOW(),
-                Members,
-                Contribution
+		GuildId,
+		QuestId,
+		StartedDate,
+		NOW(),
+		Members,
+		Contribution,
+		TotalSeconds
 			);
 
 	CALL sp_DeleteGuildCurrentQuest(GuildId);

@@ -19924,7 +19924,11 @@ Public Sub HandleGuildQuest(ByVal UserIndex As Integer)
                     .StartedDate = Now()
                     
                     Call ChangeGuildQuestStage(GuildIndex, QuestId, 1, False)
-                    Call modGuild_DB.AcceptQuest(UserList(UserIndex).Guild.IdGuild, .IdQuest, .CurrentStage, .StartedDate)
+                    
+                    .SecondsLeft = GuildQuestList(QuestId).Duration
+                    .ServerStartedDate = Now()
+                    
+                    Call modGuild_DB.AcceptQuest(UserList(UserIndex).Guild.IdGuild, .IdQuest, .CurrentStage, .StartedDate, .SecondsLeft)
                     Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
                     
                 Else
@@ -20380,7 +20384,7 @@ On Error GoTo ErrHandler
     Dim QuestId As Integer
     Dim CurrentStage As Integer
     Dim I As Integer
-    
+    Dim TotalSeconds As Long
     Dim GuildIndex As Integer
     
     GuildIndex = UserList(UserIndex).Guild.GuildIndex
@@ -20397,8 +20401,9 @@ On Error GoTo ErrHandler
     With GuildList(GuildIndex).CurrentQuest
         Call Writer.WriteInt(.IdQuest)
         
-        Call Writer.WriteString16(CStr(.StartedDate))
-        'Call Writer.WriteInt(.Time)
+        TotalSeconds = .SecondsLeft - DateDiff("s", .ServerStartedDate, Now())
+        
+        Call Writer.WriteInt(TotalSeconds)
         
         Call Writer.WriteInt(.CurrentStage)
         
