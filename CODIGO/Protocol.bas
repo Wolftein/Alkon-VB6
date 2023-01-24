@@ -13255,10 +13255,11 @@ Private Sub HandleGuildCurrentQuestInfo()
     Dim Quantity As Integer
     Dim I As Integer
     Dim TalkToNpc As Integer
-    
+        
     With PlayerData.Guild.Quest
         .Id = Reader.ReadInt
-        .StartedDateTime = Reader.ReadString16
+        
+        .StartedDateTime = DateAdd("s", Reader.ReadInt, Now())
         .CurrentStage = Reader.ReadInt
         
         .CurrentStageProgress.EndStageNpc = Reader.ReadInt
@@ -13287,7 +13288,8 @@ Private Sub HandleGuildCurrentQuestInfo()
         
         .CurrentStageProgress.RequirementsCompleted = Reader.ReadBool
  
- 
+        PlayerData.Guild.CurrentQuest.Time = GameMetadata.GuildQuests(.Id).Time
+        
         Call modQuests.RecalculateScreenText
         Call UpdateFormInfo
     End With

@@ -221,7 +221,6 @@ End Function
 Public Function CalculateRemainingTime()
   
     Dim SecondsRemaining As Long
-    Dim CalculatedEndDate As Date
     
     ' If form is not visible/active, then we stop the timer as we don't need to calculate anything
     If frmGuildQuestActive.Visible = False Then
@@ -230,8 +229,7 @@ Public Function CalculateRemainingTime()
         Exit Function
     End If
     
-    CalculatedEndDate = DateAdd("n", PlayerData.Guild.CurrentQuest.Time, PlayerData.Guild.Quest.StartedDateTime)
-    SecondsRemaining = DateDiff("s", Now, CalculatedEndDate)
+    SecondsRemaining = DateDiff("s", Now, PlayerData.Guild.Quest.StartedDateTime)
     
     ' Just in case something happened with the quest stop notification, if the remaining time is < than
     ' 0 seconds then we stop the timer and exit.
