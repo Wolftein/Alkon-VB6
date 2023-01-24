@@ -1029,8 +1029,11 @@ Public Sub SaveQuestStatus()
 
     For I = 1 To MaxGuildQty
         With GuildList(I)
-            Call DeleteCurrentQuestStatus(.IdGuild)
-            Call modGuild_DB.SaveCurrentQuestStatus(I)
+            If .CurrentQuest.IdQuest <> 0 Then
+                Call DeleteCurrentQuestStatus(.IdGuild)
+                Call modGuild_DB.SaveCurrentQuestStatus(I)
+            End If
+            
         End With
     Next I
 
