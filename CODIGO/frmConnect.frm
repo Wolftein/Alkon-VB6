@@ -313,7 +313,7 @@ If KeyCode = vbKeyI And Shift = vbCtrlMask Then
     
     'Server IP
     PortTxt.text = "7666"
-    IPTxt.text = "192.168.0.2"
+    IPTxt.text = "127.0.0.1"
     IPTxt.Visible = True
     'Label5.Visible = True
     
