@@ -6710,7 +6710,7 @@ On Error GoTo ErrHandler
                             
                     If InMapBounds(Map, X, Y) Then
                         Call FindLegalPos(tUser, Map, X, Y)
-                        Call WarpUserChar(tUser, Map, X, Y, True, True)
+                        Call WarpUserChar(tUser, Map, X, Y, True, True, True)
                         Call WriteConsoleMsg(UserIndex, UserList(tUser).Name & " transportado.", FontTypeNames.FONTTYPE_INFO)
                         Call LogGM(.Name, "Transportó a " & UserList(tUser).Name & " hacia " & "Mapa" & Map & " X:" & X & " Y:" & Y)
                     End If
@@ -8580,7 +8580,7 @@ On Error GoTo ErrHandler
                         X = .Pos.X
                         Y = .Pos.Y + 1
                         Call FindLegalPos(tUser, .Pos.Map, X, Y)
-                        Call WarpUserChar(tUser, .Pos.Map, X, Y, True, True)
+                        Call WarpUserChar(tUser, .Pos.Map, X, Y, True, True, True)
                         Call LogGM(.Name, "/SUM " & names(I) & " Map:" & .Pos.Map & " X:" & .Pos.X & " Y:" & .Pos.Y)
                     Else
                         Call WriteConsoleMsg(UserIndex, "Imposible invocar a " & names(I) & ". No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)

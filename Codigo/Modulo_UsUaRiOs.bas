@@ -2153,6 +2153,11 @@ On Error GoTo ErrHandler
             If (.flags.AdminInvisible) Then
                 Call WriteSetInvisible(UserIndex, .Char.CharIndex, True, True)
             End If
+                        
+            If Forced = True And Teletransported = True And .flags.DueloIndex > 0 Then
+                Call modDuelos.CerrarDuelo(.flags.DueloIndex)
+            End If
+            
         Else
             MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
             MapData(.Pos.Map, X, Y).UserIndex = UserIndex
