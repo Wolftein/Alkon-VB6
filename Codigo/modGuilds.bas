@@ -139,6 +139,9 @@ On Error GoTo ErrHandler
     While Not Rs.EOF
         With GuildList(GuildIndex)
             Call LoadGuildDB(GuildIndex, CInt(Rs.Fields("ID_GUILD")))
+            If GuildList(GuildIndex).CurrentQuest.IdQuest > 0 Then
+                Call modQuestSystem.SetQuestTimeOnStateServer(GuildIndex)
+            End If
         End With
         GuildIndex = GuildIndex + 1
         Rs.MoveNext

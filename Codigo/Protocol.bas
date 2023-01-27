@@ -19900,42 +19900,15 @@ Public Sub HandleGuildQuest(ByVal UserIndex As Integer)
         Dim GuildIndex As Integer
         Dim I As Integer
       
+        QuestId = Reader.ReadInt
         GuildIndex = UserList(UserIndex).Guild.GuildIndex
         
         With GuildList(GuildIndex).CurrentQuest
-            
             If UserList(UserIndex).Guild.RoleId = ID_ROLE_LEADER Then
                 If GuildList(GuildIndex).CurrentQuest.IdQuest = 0 Then
-                    ' Accept quest
-                    QuestId = Reader.ReadInt
-                    
-                    If GuildList(GuildIndex).IdRightHand = 0 Then
-                        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
-                        Exit Sub
-                    End If
-                    
-                    'Can the user start the quest?
-                    If Not GuildCanStartQuest(QuestId, GuildIndex) Then
-                        Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
-                        Exit Sub
-                    End If
-                    
-                    .IsFirstTime = (GetQuestGuildCompletedIndexOf(GuildIndex, QuestId) = 0)
-                    .StartedDate = Now()
-                    
-                    Call ChangeGuildQuestStage(GuildIndex, QuestId, 1, False)
-                    
-                    .SecondsLeft = GuildQuestList(QuestId).Duration
-                    .ServerStartedDate = Now()
-                    
-                    Call modGuild_DB.AcceptQuest(UserList(UserIndex).Guild.IdGuild, .IdQuest, .CurrentStage, .StartedDate, .SecondsLeft)
-                    Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
-                    
+                    Call modQuestSystem.StartQuest(UserIndex, QuestId)
                 Else
-                    'Stop the quest
-                    Call modGuild_DB.DeleteCurrentQuest(UserList(UserIndex).Guild.IdGuild)
-                
-                    Call modQuestSystem.CancelCurrentGuildQuest(UserIndex)
+                    Call modQuestSystem.CancelCurrentGuildQuest(GuildIndex, True)
                 End If
             End If
         End With

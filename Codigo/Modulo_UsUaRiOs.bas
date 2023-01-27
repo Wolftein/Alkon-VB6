@@ -1620,11 +1620,6 @@ On Error GoTo ErrorHandler
         If TriggerZonaPelea(UserIndex, UserIndex) <> eTrigger6.TRIGGER6_PERMITE Then
             ' << Si es newbie no pierde el inventario >>
             
-            'if user had quest item then quest fail
-            If modQuestSystem.RemoveQuestItemFromInv(UserIndex) Then
-                Call CancelCurrentGuildQuest(UserIndex)
-            End If
-            
             If Not EsNewbie(UserIndex) Then
                 Call TirarTodo(UserIndex)
             Else

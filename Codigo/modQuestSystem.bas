@@ -331,12 +331,7 @@ On Error GoTo ErrHandler
     Dim QuestId As Integer
     Dim ShouldCheckStageStatus As Boolean
     Dim UserAlign As Integer
-    
-    If IsQuestOverdue(GuildIndex) Then
-        Call CancelCurrentGuildQuest(UserIndex)
-        Exit Sub
-    End If
-    
+
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
     
     If GuildList(GuildIndex).CurrentQuest.StageIsCompleted Then
@@ -1169,21 +1164,85 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RemoveQuestItemFromInv de modQuestSystem.bas")
 End Function
 
+Public Sub SetQuestTimeOnStateServer(ByVal GuildIndex As Integer)
+On Error GoTo ErrHandler
+    Dim QuestSecondsLeft As Long
+    With GuildList(GuildIndex)
+        QuestSecondsLeft = .CurrentQuest.SecondsLeft - DateDiff("s", .CurrentQuest.ServerStartedDate, Now())
+        Call modStateServer.SendAddGuildQuest(GuildIndex, QuestSecondsLeft)
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SendQuestTime de modQuestSystem.bas")
+End Sub
+Public Sub SendQuestsTimes()
+    On Error GoTo ErrHandler
+    
+    If MaxGuildQty = 0 Then Exit Sub
+
+    Dim I As Integer
+
+    For I = 1 To MaxGuildQty
+        With GuildList(I)
+            If .CurrentQuest.IdQuest <> 0 Then
+                Call SetQuestTimeOnStateServer(I)
+            End If
+        End With
+    Next I
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendQuestsTimes de modQuestSystem.bas")
+End Sub
+
+Public Sub StartQuest(ByVal UserIndex As Integer, ByVal QuestId As Integer)
+On Error GoTo ErrHandler
+    Dim GuildIndex As Integer
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    With GuildList(GuildIndex)
+    
+        If .IdRightHand = 0 Then
+            Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder iniciar una misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Exit Sub
+        End If
+        If Not GuildCanStartQuest(QuestId, GuildIndex) Then
+            Call WriteConsoleMsg(UserIndex, "No cumples los requisitos necesarios para comenzar esta misión.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Exit Sub
+        End If
+        
+        .CurrentQuest.IsFirstTime = (GetQuestGuildCompletedIndexOf(GuildIndex, QuestId) = 0)
+        .CurrentQuest.StartedDate = Now()
+                    
+        Call ChangeGuildQuestStage(GuildIndex, QuestId, 1, False)
+                
+        .CurrentQuest.SecondsLeft = GuildQuestList(QuestId).Duration
+        .CurrentQuest.ServerStartedDate = Now()
+                
+        Call modGuild_DB.AcceptQuest(GuildIndex, .CurrentQuest.IdQuest, .CurrentQuest.CurrentStage, .CurrentQuest.StartedDate, .CurrentQuest.SecondsLeft)
+        Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
+        Call SetQuestTimeOnStateServer(GuildIndex)
+            
+    End With
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub StartQuest de modQuestSystem.bas")
+
+End Sub
+
+
 Public Sub CleanCurrentQuestInfo(ByVal GuildIndex As Integer)
 On Error GoTo ErrHandler
 
     If GuildList(GuildIndex).CurrentQuest.IdQuest = 0 Then Exit Sub
     
     With GuildList(GuildIndex)
-    
-        Call NotifyGuildQuestFinished(GuildIndex, True, .CurrentQuest.IdQuest, .CurrentQuest.CurrentStage)
-        Call RemoveQuestItemFromOnlineMembers(GuildIndex)
-    
         .CurrentQuest.IdQuest = 0
         .CurrentQuest.CurrentStage = 0
         .CurrentQuest.StartedDate = vbDate
-        
-
+        .CurrentQuest.SecondsLeft = 0
     End With
     
     Exit Sub
@@ -1191,22 +1250,23 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanCurrentQuestInfo de modQuestSystem.bas")
 
 End Sub
-Public Sub CancelCurrentGuildQuest(ByVal UserIndex As Integer, Optional ByVal NotifyIndex As Boolean = True)
+
+Public Sub CancelCurrentGuildQuest(ByVal GuildIndex As Integer, ByVal CancelFromUser As Boolean)
 On Error GoTo ErrHandler
     
-    Dim GuildIndex As Integer
     Dim I As Integer
-    
-    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     If GuildIndex > 0 Then
         If GuildList(GuildIndex).CurrentQuest.IdQuest <> 0 Then
             With GuildList(GuildIndex)
+                Call modGuild_DB.DeleteCurrentQuest(GuildIndex)
+                Call NotifyGuildQuestFinished(GuildIndex, True, .CurrentQuest.IdQuest, .CurrentQuest.CurrentStage)
+                
                 Call CleanCurrentQuestInfo(GuildIndex)
-                If NotifyIndex Then
-                    Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
-                Else
-                    Call UpdateCurrentQuestInfoToOnlineMembersButIndex(GuildIndex, UserIndex)
+                Call UpdateCurrentQuestInfoToOnlineMembers(GuildIndex)
+
+                If CancelFromUser Then
+                    Call modStateServer.SendRemoveGuildQuest(GuildIndex)
                 End If
             End With
         End If
@@ -1231,21 +1291,6 @@ On Error GoTo ErrHandler
     Exit Sub
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveQuestItemFromOnlineMembers de modQuestSystem.bas")
-End Sub
-
-
-Public Sub CheckCurrentQuestOnDisconnect(ByVal UserIndex As Integer)
-On Error GoTo ErrHandler
-    
-    If GuildHasQuest(UserList(UserIndex).Guild.GuildIndex) Then
-        If RemoveQuestItemFromInv(UserIndex) Then
-            Call CancelCurrentGuildQuest(UserIndex)
-        End If
-    End If
-    
-    Exit Sub
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckCurrentQuestOnDisconnect de modQuestSystem.bas")
 End Sub
 
 Public Function GetGuildQuestTalkNpc(ByVal GuildIndex As Integer) As Integer

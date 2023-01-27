@@ -1275,7 +1275,8 @@ On Error GoTo ErrHandler
     
     Call sckStateServer.Close
     Call sckStateServer.Accept(requestID)
-  
+    
+    Call modStateServer.OnConnected
   Exit Sub
   
 ErrHandler:

@@ -1796,8 +1796,6 @@ With UserList(UserIndex)
     ' Send a message to the state server to persist all the DoT effects
     Call modStateServer.SendDamageOverTimePersist(UserList(UserIndex).ID)
     
-    Call modQuestSystem.CheckCurrentQuestOnDisconnect(UserIndex)
-    
     Call DisableAllTrapsForUser(UserIndex)
     aN = .flags.AtacadoPorNpc
     If aN > 0 Then

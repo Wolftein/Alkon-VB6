@@ -11,12 +11,15 @@ Public Enum eStateServerRequestCodes
     DOT_LOAD
     DOT_PERSIST
     RESOURCE
+    GUILD_QUEST_ADD_TIMEOUT
+    GUILD_QUEST_REMOVE_TIMEOUT
 End Enum
 
 Public Enum eStateServerResponseCodes
     REMOVE_CAMPFIRE = 0
     DOT_TICK = 1
     RESOURCE_RESPAWN = 5
+    GUILD_QUEST_TIMEOUT = 6
 End Enum
 
 Public Function HandleStateServerMessage(ByRef buffer As clsByteQueue) As Boolean
@@ -43,6 +46,11 @@ On Error GoTo ErrHandler
             Call buffer.ReadByte
 
             Call ResourceRespawn(buffer.ReadInteger(), buffer.ReadByte(), buffer.ReadByte(), buffer.ReadInteger())
+
+        Case eStateServerResponseCodes.GUILD_QUEST_TIMEOUT 'Resource respawn
+            Call buffer.ReadByte
+            
+            Call modQuestSystem.CancelCurrentGuildQuest(buffer.ReadLong(), False)
     End Select
     
     HandleStateServerMessage = buffer.length <> 0
@@ -52,7 +60,9 @@ On Error GoTo ErrHandler
 ErrHandler:
     Call LogError("Error en HandleStateServerMessage. " & Err.Number & " - " & Err.Description)
 End Function
-
+Public Sub OnConnected()
+    modQuestSystem.SendQuestsTimes
+End Sub
 Public Sub SendStateServerData(ByRef buffer As clsByteQueue)
 On Error GoTo ErrHandler:
 
@@ -144,6 +154,24 @@ Public Sub SendDamageOverTimeLoad(ByVal UserId As Long)
 End Sub
 
 
+Public Function SendAddGuildQuest(ByVal GuildIndex As Long, ByVal DurationInSeconds As Long)
+    
+    Call OutboundByteQueue.WriteByte(eStateServerRequestCodes.GUILD_QUEST_ADD_TIMEOUT)
+    Call OutboundByteQueue.WriteLong(GuildIndex)
+    Call OutboundByteQueue.WriteLong(DurationInSeconds)
+    
+    Call SendStateServerData(OutboundByteQueue)
+   
+End Function
+
+Public Function SendRemoveGuildQuest(ByVal GuildIndex As Long)
+    
+    Call OutboundByteQueue.WriteByte(eStateServerRequestCodes.GUILD_QUEST_REMOVE_TIMEOUT)
+    Call OutboundByteQueue.WriteLong(GuildIndex)
+    
+    Call SendStateServerData(OutboundByteQueue)
+   
+End Function
 
 Public Function SendAddCampfire(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal duration As Long)
 On Error GoTo ErrHandler:
