@@ -12817,9 +12817,8 @@ On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ClientPacketID.GuildQuest)
     
-    If QuestId <> 0 Then
-        Call Writer.WriteInt(QuestId)
-    End If
+    Call Writer.WriteInt(QuestId)
+    
     Call modNetwork.Send(False)
     
     Exit Sub
