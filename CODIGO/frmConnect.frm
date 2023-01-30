@@ -459,7 +459,6 @@ On Error GoTo ErrHandler
             End If
         End If
     End If
-    CurServer = 0
     IPdelServidor = IPTxt
     PuertoDelServidor = PortTxt
   
