@@ -7534,7 +7534,12 @@ On Error GoTo ErrHandler
                                 UserList(tUser).Stats.AssignedSkills(LoopC) = AssignedSkillPoints
                                 
                                 Call CheckEluSkill(tUser, LoopC, True)
+                                
                                 Call WriteConsoleMsg(UserIndex, "Skill " & SkillsNames(LoopC) & " editado a " & CStr(GetSkills(tUser, LoopC)) & "!", FontTypeNames.FONTTYPE_INFO)
+                                
+                                If LoopC = eSkill.Supervivencia Then
+                                    Call CheckPassivesEligibility(UserIndex, eSkill.Supervivencia)
+                                End If
                             End If
                         End If
                         
