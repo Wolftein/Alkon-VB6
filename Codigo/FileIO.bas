@@ -2269,6 +2269,10 @@ On Error GoTo ErrHandler
         lNumHappyDays = lNumHappyDays + 1
         HappyHourDays(lDay) = Val(IniManager.GetValue("init", "HappyDay" & lNumHappyDays))
     Next lDay
+    
+    
+    ServerConfiguration.UseExternalAccountValidation = Val(IniManager.GetValue("INIT", "UseExternalAccountValidation"))
+    
 
     ArmaduraImperial1 = Val(IniManager.GetValue("INIT", "ArmaduraImperial1"))
     ArmaduraImperial2 = Val(IniManager.GetValue("INIT", "ArmaduraImperial2"))

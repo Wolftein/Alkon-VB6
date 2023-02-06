@@ -17275,13 +17275,16 @@ On Error GoTo ErrHandler
         End If
         
         If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
-            ' Send data and show the account form
-            #If USE_MQ Then
+        
+            ' An external account validation process is a bit more complex, requiring the user to interact with an email
+            ' If we're using this complex validation process, the account will remain inactive, and we should send the user back to the
+            ' account login screen.
+            If ServerConfiguration.UseExternalAccountValidation Then
                 Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrónico fue enviado a su casilla de correo. Por favor, complete el proceso de verificación antes de ingresar al juego.", True)
                 Call WriteCloseForm(UserIndex, "frmAccountCreate")
-            #Else
+            Else
                 Call modAccount.connect(UserIndex, AccountName, Password, vbNullString, True, .ClientTempCode)
-            #End If
+            End If
         End If
          
     End With
@@ -17368,12 +17371,12 @@ On Error GoTo ErrHandler
     Dim AccountName As String
     Dim Email As String
     Dim UserToken As String
+    Dim TmpString As String
+    
     AccountName = Reader.ReadString8()
-#If USE_MQ Then
-    Email = Reader.ReadString8()
-#Else
-    UserToken = UCase$(Reader.ReadString8())
-#End If
+    
+    TmpString = Reader.ReadString8
+        
     sVersion = CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8()) & "." & CStr(Reader.ReadInt8())
     UserList(UserIndex).ClientTempCode = Reader.ReadString8()
 
@@ -17382,50 +17385,56 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
-        ' Account exists?
+    ' If we're using the external account validation, then we don't need to continue the process, as this code should
+    ' have never been reached in the first place.
+    If ServerConfiguration.UseExternalAccountValidation Then
+        Exit Sub
+    End If
+    
+    ' Account exists?
     Dim sSecretQuestion As String
     Dim sSecretAnswer As String
     Dim AccountId As Long
     Dim accountEmail As String
     
+    If ServerConfiguration.UseExternalAccountValidation Then
+        Email = TmpString
+    Else
+        UserToken = UCase$(TmpString)
+    End If
 
     AccountId = GetAccountID(AccountName, , accountEmail, sSecretQuestion, sSecretAnswer)
-    If AccountId <> 0 Then
-        UserList(UserIndex).AccountId = AccountId
-    
-        'Call WriteAccountQuestion(UserIndex, sSecretQuestion)
-        UserList(UserIndex).AccountName = AccountName
+    If AccountId = 0 Then
+        Call DisconnectWithMessage(UserIndex, "Alguno de los datos es incorrecto.")
+        Exit Sub
+    End If
         
-    ' Invalid
-    Else
+    ' valid secret code? We are using the "ANSWER" field to store the token.
+    If UCase$(UserToken) <> UCase$(sSecretAnswer) Then
         Call DisconnectWithMessage(UserIndex, "Alguno de los datos es incorrecto.")
         Exit Sub
     End If
     
-#If Not USE_MQ Then
-    ' valid answer?. We are using the "ANSWER" field to store the token.
-    If UCase$(UserToken) = UCase$(sSecretAnswer) Then
-       
-        Dim NewPass As Integer
-        NewPass = RandomNumber(1555, 6666)
-        
-        ' Update Password
-        Call UpdateAccountPassword(UserList(UserIndex).AccountId, CStr(NewPass), False)
-
-        Call WriteCloseForm(UserIndex, "frmAccountRecover")
-        Call DisconnectWithMessage(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
-
-       
-        'Ya procesamos los datos, cierra el sub.
-        Exit Sub
-     
-    Else
-        ' Invalid
-        Call DisconnectWithMessage(UserIndex, "Alguno de los datos es incorrecto.")
-
-        Exit Sub
-    End If
-#End If
+    'TODO: Nightw: Is this needed? This might cause issues with connections generated after this packet is processed
+    ' keeping this accountid.
+    UserList(UserIndex).AccountId = AccountId
+    UserList(UserIndex).AccountName = AccountName
+    
+    Dim NewPass As Integer
+    NewPass = RandomNumber(1555, 6666)
+    
+    ' Update Password
+    Call UpdateAccountPassword(UserList(UserIndex).AccountId, CStr(NewPass), False)
+    
+    Call WriteCloseForm(UserIndex, "frmAccountRecover")
+    Call DisconnectWithMessage(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
+    
+    
+    'Ya procesamos los datos, cierra el sub.
+    Exit Sub
+   
+    
+ 
  
     Exit Sub
     

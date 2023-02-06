@@ -62,14 +62,6 @@ On Error GoTo ErrHandler
     ' Valid info?
     Dim sError As String
     
-#If USE_MQ Then
-    ' Validate if the ProxySender is connected
-    If frmMain.sckProxySender.State <> sckConnected Then
-        Call DisconnectWithMessage(UserIndex, "No se puede crear una cuenta en este momento, intentelo nuevamente más tarde.")
-        Exit Function
-    End If
-#End If
-        
     If Not AccountInfo_Validate(sName, sPassword, sPregunta, sRespuesta, sEmail, sError) Then
         Call DisconnectWithMessage(UserIndex, sError)
         Exit Function
@@ -78,31 +70,34 @@ On Error GoTo ErrHandler
     Dim AccountId As Long
     Dim defaultActivationStatus As eAccountStatus
     
-    ' Set the default activation status: if we're not using the Proxy Server, then set to Active. Otherwhise use ActivationPending
-#If USE_MQ Then
-    defaultActivationStatus = eAccountStatus.ActivationPending
-#Else
-    defaultActivationStatus = eAccountStatus.Activated
-#End If
+        ' Set the default activation status: if we're not using the Proxy Server, then set to Active. Otherwhise use ActivationPending
+    If ServerConfiguration.UseExternalAccountValidation Then
     
-    If SaveAccountInfoDB(AccountId, sName, sEmail, sPassword, sPregunta, sRespuesta, defaultActivationStatus) Then
+        ' Validate if the ProxySender is connected, as this service is required for the external account validation process.
+        If frmMain.sckProxySender.State <> sckConnected Then
+            Call DisconnectWithMessage(UserIndex, "No se puede crear una cuenta en este momento, intentelo nuevamente más tarde.")
+            Exit Function
+        End If
     
-#If USE_MQ Then
-    ' Send the confirmation email to start
-    Call modMessageQueueProxy.SendAccountCreateMessage(sEmail, sName, AccountId, sPassword, UserList(UserIndex).IP)
-#Else
-    ' Get an active session and set the accountid and sessionid.
-    ' Sessions should only be created if the user is accessing the Account Screen after login in.
-    UserList(UserIndex).AccountId = AccountId
-    'UserList(UserIndex).nSessionId = SessionAppend(vbNullString, accountId, sName, "", "", "")
-#End If
-
+        defaultActivationStatus = eAccountStatus.ActivationPending
     Else
+        defaultActivationStatus = eAccountStatus.Activated
+    End If
+
+    CreateAccount = SaveAccountInfoDB(AccountId, sName, sEmail, sPassword, sPregunta, sRespuesta, defaultActivationStatus)
+    
+    If Not CreateAccount Then
         Call DisconnectWithMessage(UserIndex, "No se pudo crear la cuenta. Intente nuevamente más tarde.")
         Exit Function
     End If
-
     
+    If ServerConfiguration.UseExternalAccountValidation Then
+        ' Send the confirmation email to start the activation/validation process using the external tools
+        Call modMessageQueueProxy.SendAccountCreateMessage(sEmail, sName, AccountId, sPassword, UserList(UserIndex).IP)
+    Else
+        UserList(UserIndex).AccountId = AccountId
+    End If
+
     CreateAccount = True
   
   Exit Function

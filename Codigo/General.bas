@@ -429,15 +429,12 @@ On Error Resume Next
     Call Security.StartSecurity
 #End If
 
-#If USE_MQ = 1 Then
-    ' Start listening to the MQ
+
+    ' Start the listening sockets for external tools
     Call frmMain.ListenMQ
     Call frmMain.ListenProxySender
-    'Call frmMain.ConnectToWebOutboundSocket
-#End If
-
+    
     Call frmMain.ListenForRemoteTools
-
     
     ' End loading..
     Unload frmCargando

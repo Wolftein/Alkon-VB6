@@ -2881,6 +2881,10 @@ Public Type ServerConfigurationType
     ExternalTools As ExternalToolsConfiguration
     Session As AccountSessionConfigType
     ResourcesPaths As ResourcesPathsConfigType
+    
+    UseExternalAccountValidation As Boolean
+    
+    
 End Type
 
 Public ServerConfiguration As ServerConfigurationType
