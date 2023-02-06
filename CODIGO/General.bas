@@ -1936,7 +1936,8 @@ On Error GoTo ErrHandler
         For Each frm In Forms
             If frm.Name <> frmMain.Name And frm.Name <> frmConnect.Name And _
                 frm.Name <> frmCrearPersonaje.Name And frm.Name <> frmAccount.Name And _
-                frm.Name <> frmAccountChangePassword.Name And frm.Name <> frmMessageBox.Name Then
+                frm.Name <> frmAccountChangePassword.Name And frm.Name <> frmMessageBox.Name And _
+                frm.Name <> frmAccountCreate.Name Then
             
                 Unload frm
             End If
