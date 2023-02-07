@@ -1,6 +1,10 @@
 Attribute VB_Name = "modQuestSystem"
 Option Explicit
-
+Private Enum eTimeValueReaderAs
+    Hours
+    Minutes
+    Seconds
+End Enum
 Public Sub ReloadCurrentQuests()
 On Error GoTo ErrHandler
 
@@ -67,6 +71,50 @@ Public Sub LoadGuildQuests()
     Call modQuestSystem.LoadQuests("GuildQuests.dat", GuildQuestList)
 End Sub
 
+Private Function ReadAsTimeStamp(ByRef TimeValue As String, ByVal TimeValueReaderAs As eTimeValueReaderAs) As Long
+    Dim Segments() As String
+    Dim SegmentIndex As Integer
+    Dim Multiply As Long
+    Dim TempValue As Long
+    If LenB(TimeValue) = 0 Then
+        Err.Raise -1, , "Argument TimeValue is empty on function ReadAsTimeStamp on module: modQuestSystem"
+    End If
+    
+    Segments = Split(TimeValue, ":")
+    
+    If UBound(Segments) = 0 Then
+        ReadAsTimeStamp = Val(TimeValue)
+        Exit Function
+    End If
+    
+    ReadAsTimeStamp = 0
+    For SegmentIndex = 0 To UBound(Segments)
+        TempValue = Val(Segments(SegmentIndex))
+        
+        Select Case SegmentIndex
+            Case 0
+                Multiply = 3600
+            Case 1
+                Multiply = 60
+            Case 2
+                Multiply = 1
+            Case Else
+                Multiply = 0
+        End Select
+        
+        ReadAsTimeStamp = ReadAsTimeStamp + _
+            (TempValue * Multiply)
+    Next
+
+    Select Case TimeValueReaderAs
+        Case eTimeValueReaderAs.Hours
+            ReadAsTimeStamp = ReadAsTimeStamp / 3600
+        Case eTimeValueReaderAs.Minutes
+            ReadAsTimeStamp = ReadAsTimeStamp / 60
+    End Select
+
+End Function
+
 Public Sub LoadQuests(ByVal FileName As String, ByRef QuestArray() As tQuest)
 '***************************************************
 On Error GoTo ErrorHandler
@@ -107,8 +155,8 @@ On Error GoTo ErrorHandler
             .MaxLevel = CByte(Val(Reader.GetValue(QuestHeader, "MaxLevel")))
             .Active = (Reader.GetValue(QuestHeader, "Active") = "1")
             .RepetitionQuantity = CInt(Val(Reader.GetValue(QuestHeader, "RepetitionQuantity")))
-            .Duration = CInt(Val(Reader.GetValue(QuestHeader, "Time")))
-            .Cooldown = CLng(Val(Reader.GetValue(QuestHeader, "Cooldown")))
+            .Duration = ReadAsTimeStamp(Reader.GetValue(QuestHeader, "Time"), Seconds)
+            .Cooldown = ReadAsTimeStamp(Reader.GetValue(QuestHeader, "Cooldown"), Seconds)
             .MinMembers = CByte(Val(Reader.GetValue(QuestHeader, "MinMembers")))
     
             .Alignment = CInt(Val(Reader.GetValue(QuestHeader, "Alignment")))
@@ -353,13 +401,11 @@ On Error GoTo ErrHandler
                         NpcNumber = .CurrentNpcKills(I).NpcIndex
                         .CurrentNpcKills(I).Quantity = .CurrentNpcKills(I).Quantity + Quantity
                         
-                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.NpcKill, .CurrentNpcKills(I).Quantity, NpcNumber)
                         Exit For
                     End If
                 Next I
                              
                 If ShouldCheckStageStatus = True And I > 0 Then
-                    modQuestSystem.SaveQuestStatus
                     Call NotifiyGuildMembersQuestUpdateStatus_NpcKill(GuildIndex, QuestId, CurrentStage, NpcNumber, I, .CurrentNpcKills(I).Quantity)
                 End If
                 
@@ -398,8 +444,6 @@ On Error GoTo ErrHandler
                 If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
                     .CurrentFrags.Neutral.Qty = MinimoInt(.CurrentFrags.Neutral.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Neutral.Qty)
                     
-                    Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragNeutral, .CurrentFrags.Neutral.Qty)
-                    
                     ShouldCheckStageStatus = True
                 End If
                 
@@ -409,8 +453,7 @@ On Error GoTo ErrHandler
                     If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
                         .CurrentFrags.Army.Qty = MinimoInt(.CurrentFrags.Army.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Army.Qty)
                         
-                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragArmada, .CurrentFrags.Army.Qty)
-                        
+
                         ShouldCheckStageStatus = True
                     End If
                     
@@ -421,7 +464,6 @@ On Error GoTo ErrHandler
                     If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
                         .CurrentFrags.Legion.Qty = MinimoInt(.CurrentFrags.Legion.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Legion.Qty)
                         
-                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragLegion, .CurrentFrags.Legion.Qty)
                         
                         ShouldCheckStageStatus = True
                     End If
@@ -432,8 +474,6 @@ On Error GoTo ErrHandler
                     If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
                         .CurrentFrags.Criminal.Qty = MinimoInt(.CurrentFrags.Criminal.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Criminal.Qty)
                         
-                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragCriminal, .CurrentFrags.criminal.Qty)
-                        
                         ShouldCheckStageStatus = True
                     End If
                     
@@ -442,8 +482,6 @@ On Error GoTo ErrHandler
                     UserAlign = eQuestUserAlign.Ciuda
                     If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
                         .CurrentFrags.Ciuda.Qty = MinimoInt(.CurrentFrags.Ciuda.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Ciuda.Qty)
-                        
-                        Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.FragCiuda, .CurrentFrags.Ciuda.Qty)
                         
                         ShouldCheckStageStatus = True
                     End If
@@ -1084,8 +1122,8 @@ Public Function GuildCanStartQuest(ByVal QuestId As Integer, ByVal GuildIndex As
         If .QuestCompletedCount > 0 Then
             For I = 1 To .QuestCompletedCount
                 If .QuestCompleted(I).IdQuest = QuestId Then
-                    AuxDate = DateAdd("n", GuildQuestList(QuestId).Cooldown, GuildList(GuildIndex).QuestCompleted(I).CompletedDate)
-                    If DateDiff("n", Now, AuxDate) > 0 Then
+                    AuxDate = DateAdd("s", GuildQuestList(QuestId).Cooldown, GuildList(GuildIndex).QuestCompleted(I).CompletedDate)
+                    If DateDiff("s", Now, AuxDate) > 0 Then
                         GuildCanStartQuest = False
                         Exit Function
                     End If

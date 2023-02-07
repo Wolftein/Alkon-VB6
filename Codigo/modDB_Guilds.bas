@@ -1080,6 +1080,7 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
     Dim MainSql As String
     Dim InfoSql As String
     Dim ValuesSql As String
+    Dim TimeLeft As Long
     Dim I As Integer
     Dim GuildId As Long
 
@@ -1097,10 +1098,13 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
 
     With GuildList(GuildIndex).CurrentQuest
         
-        .SecondsLeft = .SecondsLeft - DateDiff("s", .ServerStartedDate, Now())
-        .ServerStartedDate = Now()
+        TimeLeft = .SecondsLeft - DateDiff("s", .ServerStartedDate, Now())
         
-        InfoSql = InfoSql & .SecondsLeft & _
+        If TimeLeft < 0 Then
+            TimeLeft = 0
+        End If
+        
+        InfoSql = InfoSql & TimeLeft & _
         " WHERE ID_GUILD = " & GuildId
     
         For I = 1 To .CurrentNpcKillsQuantity
