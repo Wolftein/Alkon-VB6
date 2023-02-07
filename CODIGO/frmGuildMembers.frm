@@ -122,7 +122,14 @@ Public Sub InitializeUCs()
         frmGuildMembers.VScroll.Visible = True
     End If
     
-    VScroll.LargeChange = frmGuildMain.PboContainer.Height / LastControlPosition * 100
+    Dim TempValue As Integer
+    TempValue = frmGuildMain.PboContainer.Height / LastControlPosition * 100
+    
+    If TempValue <= 0 Then
+        TempValue = 80
+    End If
+    
+    VScroll.LargeChange = TempValue
     PboMembers.Height = LastControlPosition
     PboMembers.Left = 0
     PboMembers.Top = 0
