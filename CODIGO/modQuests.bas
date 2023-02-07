@@ -1,5 +1,12 @@
 Attribute VB_Name = "modQuests"
 Option Explicit
+
+Private Enum eTimeValueReaderAs
+    Hours
+    Minutes
+    Seconds
+End Enum
+
 Public Const QUEST_OVERHEADICON As Integer = 25152
 
 '''''''
@@ -123,7 +130,7 @@ Public Type tQuest
     MaxLevel As Byte
     
     RepetitionQuantity As Integer
-    Time As Integer
+    Duration As Integer
     Cooldown As Long
     MinMembers As Byte
 
@@ -140,6 +147,49 @@ Public Sub LoadGuildQuests()
     Call LoadQuests("GuildQuests.dat", GameMetadata.GuildQuests, GameMetadata.GuildQuestsQty)
 End Sub
 
+Private Function ReadAsTimeStamp(ByRef TimeValue As String, ByVal TimeValueReaderAs As eTimeValueReaderAs) As Long
+    Dim Segments() As String
+    Dim SegmentIndex As Integer
+    Dim Multiply As Long
+    Dim TempValue As Long
+    If LenB(TimeValue) = 0 Then
+        Err.Raise -1, , "Argument TimeValue is empty on function ReadAsTimeStamp on module: modQuestSystem"
+    End If
+    
+    Segments = Split(TimeValue, ":")
+    
+    If UBound(Segments) = 0 Then
+        ReadAsTimeStamp = Val(TimeValue)
+        Exit Function
+    End If
+    
+    ReadAsTimeStamp = 0
+    For SegmentIndex = 0 To UBound(Segments)
+        TempValue = Val(Segments(SegmentIndex))
+        
+        Select Case SegmentIndex
+            Case 0
+                Multiply = 3600
+            Case 1
+                Multiply = 60
+            Case 2
+                Multiply = 1
+            Case Else
+                Multiply = 0
+        End Select
+        
+        ReadAsTimeStamp = ReadAsTimeStamp + _
+            (TempValue * Multiply)
+    Next
+
+    Select Case TimeValueReaderAs
+        Case eTimeValueReaderAs.Hours
+            ReadAsTimeStamp = ReadAsTimeStamp / 3600
+        Case eTimeValueReaderAs.Minutes
+            ReadAsTimeStamp = ReadAsTimeStamp / 60
+    End Select
+
+End Function
 
 Public Sub LoadQuests(ByVal fileName As String, ByRef QuestArray() As tQuest, ByRef QuestCount As Integer)
 '***************************************************
@@ -181,8 +231,10 @@ On Error GoTo ErrorHandler
             .MaxLevel = CByte(Val(Reader.GetValue(QuestHeader, "MaxLevel")))
             .Active = (Reader.GetValue(QuestHeader, "Active") = "1")
             .RepetitionQuantity = CInt(Val(Reader.GetValue(QuestHeader, "RepetitionQuantity")))
-            .Time = CInt(Val(Reader.GetValue(QuestHeader, "Time")))
-            .Cooldown = CLng(Val(Reader.GetValue(QuestHeader, "Cooldown")))
+            
+            .Duration = ReadAsTimeStamp(Reader.GetValue(QuestHeader, "Time"), Seconds)
+            .Cooldown = ReadAsTimeStamp(Reader.GetValue(QuestHeader, "Cooldown"), Seconds)
+            
             .MinMembers = CByte(Val(Reader.GetValue(QuestHeader, "MinMembers")))
     
             .Alignment = CInt(Val(Reader.GetValue(QuestHeader, "Alignment")))

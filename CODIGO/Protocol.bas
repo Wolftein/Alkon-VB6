@@ -13287,7 +13287,7 @@ Private Sub HandleGuildCurrentQuestInfo()
         
         .CurrentStageProgress.RequirementsCompleted = Reader.ReadBool
  
-        PlayerData.Guild.CurrentQuest.Time = GameMetadata.GuildQuests(.Id).Time
+        PlayerData.Guild.CurrentQuest.Duration = GameMetadata.GuildQuests(.Id).Duration
         
         Call modQuests.RecalculateScreenText
         Call UpdateFormInfo
