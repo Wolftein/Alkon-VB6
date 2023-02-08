@@ -1341,9 +1341,6 @@ With UserList(UserIndex)
         Case eGMCommands.ServerOpenToUsersToggle '/HABILITAR
             Call HandleServerOpenToUsersToggle(UserIndex)
         
-        Case eGMCommands.TurnOffServer           '/APAGAR
-            Call HandleTurnOffServer(UserIndex)
-        
         Case eGMCommands.TurnCriminal            '/CONDEN
             Call HandleTurnCriminal(UserIndex)
         
@@ -12233,38 +12230,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleServerOpenToUsersToggle de Protocol.bas")
-End Sub
-
-''
-' Handle the "TurnOffServer" message
-'
-' @param userIndex The index of the user sending the message
-
-Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 12/24/06
-'Turns off the server
-'***************************************************
-On Error GoTo ErrHandler
-
-    With UserList(UserIndex)
-
-        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
-        
-        Call LogGM(.Name, "/APAGAR")
-        Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("¡¡¡" & .Name & " VA A APAGAR EL SERVIDOR!!!", FontTypeNames.FONTTYPE_FIGHT))
-        
-        'Log
-        Call General.LogMain("Server apagado por " & .Name)
-        
-        Call General.StartShutDown(ShutDownFrom.User, True)
-    End With
-  
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTurnOffServer de Protocol.bas")
 End Sub
 
 ''
