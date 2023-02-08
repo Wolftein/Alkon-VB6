@@ -1400,9 +1400,6 @@ On Error GoTo ErrHandler
             Case "/HABILITAR"
                 Call WriteServerOpenToUsersToggle
             
-            Case "/APAGAR"
-                Call WriteTurnOffServer
-                
             Case "/CONDEN"
                 If notNullArguments Then
                     Call WriteTurnCriminal(ArgumentosRaw)

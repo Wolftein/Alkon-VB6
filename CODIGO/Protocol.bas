@@ -10127,30 +10127,6 @@ ErrHandler:
 End Sub
 
 ''
-' Writes the "TurnOffServer" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteTurnOffServer()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "TurnOffServer" message to the outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-  
-    Call Writer.WriteInt8(ClientPacketID.GMCommands)
-    Call Writer.WriteInt8(eGMCommands.TurnOffServer)
-      
-    Call modNetwork.Send(False)
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTurnOffServer de Protocol.bas")
-End Sub
-
-''
 ' Writes the "TurnCriminal" message to the outgoing data buffer.
 '
 ' @param    username The name of the user to turn into criminal.
