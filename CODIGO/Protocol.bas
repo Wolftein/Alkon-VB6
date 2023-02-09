@@ -13700,6 +13700,19 @@ Private Sub HandleGuildInfoChange()
             If frmGuildInformation.Visible Then
                frmGuildInformation.lblContribution.Caption = PlayerData.Guild.ContributionAvailable & "/" & PlayerData.Guild.MaxContributionAvailable
             End If
+        Case eChangeGuildInfo.ContributionAvailableChange
+            PlayerData.Guild.ContributionAvailable = ValueChangedLong
+            
+            If frmGuildInformation.Visible Then
+               frmGuildInformation.lblContribution.Caption = PlayerData.Guild.ContributionAvailable & "/" & PlayerData.Guild.MaxContributionAvailable
+            End If
+        Case eChangeGuildInfo.BankGoldChange
+            PlayerData.Guild.BankGold = ValueChangedLong
+            
+            If frmGuildBank.Visible Then
+               frmGuildBank.LblBankGold.Caption = PlayerData.Guild.BankGold
+            End If
+            
         Case eChangeGuildInfo.EnableBank
             PlayerData.Guild.BankAvalaible = ValueChanged
             

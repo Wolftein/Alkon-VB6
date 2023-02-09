@@ -116,7 +116,9 @@ Public Enum eChangeGuildInfo
     MaxSlotsBankQtyChange
     MaxBoxesBankQtyChange
     MaxContributionChange
+    ContributionAvailableChange
     EnableBank
+    BankGoldChange
     CompletedQuestAdded
 End Enum
 
