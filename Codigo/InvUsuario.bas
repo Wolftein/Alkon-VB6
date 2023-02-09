@@ -2151,11 +2151,6 @@ On Error GoTo ErrHandler
         
         Call TirarTodosLosItems(UserIndex)
         
-        Dim Cantidad As Long
-        Cantidad = .Stats.GLD - CLng(.Stats.ELV) * 10000
-        
-        If Cantidad > 0 Then _
-            Call TirarOro(Cantidad, UserIndex)
     End With
 
     Exit Sub
