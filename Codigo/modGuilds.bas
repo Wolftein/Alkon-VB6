@@ -22,6 +22,8 @@ Attribute VB_Name = "modGuild_Functions"
 
 Option Explicit
 
+Public Const NOPERMISSIONOFGUILD As String = "No posees permiso para esta accion"
+
 Sub LoadGuildConfiguration()
 
 On Error GoTo ErrHandler
@@ -1130,9 +1132,52 @@ Public Function GetLimitOfGuildMember(ByVal GuildIndex As Integer) As Integer
     Exit Function
 
 End Function
+Public Sub BuyGuildUpgrade(ByVal UserIndex As Integer, ByVal UpgradeId As Integer)
+    
+    Dim RoleId As Integer
+    
+    RoleId = UserList(UserIndex).Guild.RoleId
+    
+    If RoleId <> ID_ROLE_LEADER And RoleId <> ID_ROLE_RIGHTHAND Then
+         Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FontTypeNames.FONTTYPE_INFO, info)
+         Exit Sub
+    End If
+    
+    With GuildList(UserList(UserIndex).Guild.GuildIndex)
+    
+        If .IdRightHand = 0 Then
+            Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder comprar una mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Exit Sub
+        End If
+        
+        If .ContributionAvailable < GuildConfiguration.GuildUpgradesList(UpgradeId).ContributionCost Then
+            Call WriteConsoleMsg(UserIndex, "No posees suficientes puntos de contribución para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Exit Sub
+        End If
+        
+        If .BankGold < GuildConfiguration.GuildUpgradesList(UpgradeId).GoldCost Then
+            Call WriteConsoleMsg(UserIndex, "No posees suficientes Oro para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Exit Sub
+        End If
+        
+        If Not GuildUpgradeRequirement(UserIndex, UpgradeId) Then
+            Call WriteConsoleMsg(UserIndex, "No Cumples los requerimientos de esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Exit Sub
+        End If
+        
+        .ContributionAvailable = .ContributionAvailable - GuildConfiguration.GuildUpgradesList(UpgradeId).ContributionCost
+        .BankGold = .BankGold - GuildConfiguration.GuildUpgradesList(UpgradeId).GoldCost
+    End With
+    
+    Call AcquireGuildUpgrade(UserIndex, UpgradeId)
+    
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BuyGuildUpgrade de modGuild_Functions.bas")
+End Sub
 
-
-Public Sub AcquireGuildUpgrade(ByVal UserIndex As Integer, ByVal UpgradeId As Integer)
+Private Sub AcquireGuildUpgrade(ByVal UserIndex As Integer, ByVal UpgradeId As Integer)
 On Error GoTo ErrHandler:
     Dim Rs As Recordset
     Dim CountUpgrade As Integer, GuildIndex As Integer, MaxSlot As Integer
@@ -1175,7 +1220,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AcquireGuildUpgrade de modGuild_function.bas")
 End Sub
 
-Public Sub NotifyUpgradeBought(ByVal UserIndex As Long, ByVal UpgradeId As Integer)
+Private Sub NotifyUpgradeBought(ByVal UserIndex As Long, ByVal UpgradeId As Integer)
     Dim I As Integer, J As Integer, GuildIndex As Integer
     Dim TypeOfUpgrade As eChangeGuildInfo
     Dim ValueToSend As Integer, QtyNotification As Byte
@@ -1200,6 +1245,15 @@ Public Sub NotifyUpgradeBought(ByVal UserIndex As Long, ByVal UpgradeId As Integ
                 If QtyNotification = 0 Then
                     Call WriteGuildInfoChange(.MemberUserIndex, eChangeGuildInfo.EnableBank, GuildList(GuildIndex).UpgradeEffect.IsGuildBank, 0)
                 End If
+                
+                ValueToSendLong = GuildList(GuildIndex).ContributionAvailable
+                
+                Call WriteGuildInfoChange(.MemberUserIndex, eChangeGuildInfo.ContributionAvailableChange, ValueToSend, ValueToSendLong)
+                
+                ValueToSendLong = GuildList(GuildIndex).BankGold
+                
+                Call WriteGuildInfoChange(.MemberUserIndex, eChangeGuildInfo.BankGoldChange, ValueToSend, ValueToSendLong)
+                
                 Call WriteConsoleMsg(.MemberUserIndex, "Se ha adquirido la mejora de clan " & GuildConfiguration.GuildUpgradesList(UpgradeId).Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
             End With
         Next I

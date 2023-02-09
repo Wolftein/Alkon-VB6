@@ -37,7 +37,6 @@ Option Explicit
 'When we have a list of strings, we use this to separate them and prevent
 'having too many string lengths in the queue. Yes, each string is NULL-terminated :P
 Private Const SEPARATOR As String * 1 = vbNullChar
-Private Const NOPERMISSIONOFGUILD As String = "No posees permiso para esta accion"
 
 Public Enum eMessageType
     info = 0
@@ -9049,9 +9048,10 @@ Private Sub HandleModGuildContribution(ByVal UserIndex As Integer)
         
         .ContributionEarned = .ContributionEarned + QuantityTemp
         
+        Call modGuild_DB.UpdateGuildStats(GuildIndex)
+        Call WriteGuildInfoChange(UserIndex, eChangeGuildInfo.ContributionAvailableChange, 0, .ContributionAvailable)
         Call LogGM(UserList(UserIndex).Name, "MODCLANCONTRI Modificó la contribución del clan " & GuildName & " en " & Quantity & " puntos. Antes: " & PreviousPoints & ", Despues: " & .ContributionAvailable)
         Call WriteConsoleMsg(UserIndex, "Modificaste los puntos de contribución del clan " & GuildName & " en " & Quantity & " puntos. El clan ahora tiene " & .ContributionAvailable, FontTypeNames.FONTTYPE_INFO)
-    
         
     End With
     
@@ -10570,7 +10570,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas reales.", FontTypeNames.FONTTYPE_FIGHT)
                 Call RefreshCharStatus(tUser, True)
 
-                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).id, .id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).Id, .Id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
             Else
                 Dim UserId As Long
@@ -10578,7 +10578,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserId, .id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -12308,7 +12308,7 @@ On Error GoTo ErrHandler
                 Else
                     Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB_OLDBORRAR(UserId, .id, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje reincorporado a la facción.", "")
                 Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -19557,43 +19557,14 @@ End Sub
 Private Sub HandleGuildUpgrade(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
-    Dim Upgrade As Byte
+    Dim UpgradeId As Byte
     Dim RoleId As Integer
     
     RoleId = UserList(UserIndex).Guild.RoleId
     
-    Upgrade = Reader.ReadInt8()
+    UpgradeId = Reader.ReadInt8()
 
-    If RoleId <> ID_ROLE_LEADER And RoleId <> ID_ROLE_RIGHTHAND Then
-         Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
-         Exit Sub
-    End If
-    
-    If GuildList(UserList(UserIndex).Guild.GuildIndex).IdRightHand = 0 Then
-        Call WriteConsoleMsg(UserIndex, "El Clan debe tener una Mano derecha asignada para poder comprar una mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-        Exit Sub
-    End If
-    
-    If GuildList(UserList(UserIndex).Guild.GuildIndex).ContributionAvailable < GuildConfiguration.GuildUpgradesList(Upgrade).ContributionCost Then
-        Call WriteConsoleMsg(UserIndex, "No posees suficientes puntos de contribución para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
-        Exit Sub
-    End If
-    
-    If GuildList(UserList(UserIndex).Guild.GuildIndex).BankGold < GuildConfiguration.GuildUpgradesList(Upgrade).GoldCost Then
-        Call WriteConsoleMsg(UserIndex, "No posees suficientes Oro para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-        Exit Sub
-    End If
-    
-    If Not GuildUpgradeRequirement(UserIndex, Upgrade) Then
-        Call WriteConsoleMsg(UserIndex, "No Cumples los requerimientos de esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
-        Exit Sub
-    End If
-    
-    With UserList(UserIndex)
-        
-        Call AcquireGuildUpgrade(UserIndex, Upgrade)
-        
-    End With
+    Call modGuild_Functions.BuyGuildUpgrade(UserIndex, UpgradeId)
     
     Exit Sub
   

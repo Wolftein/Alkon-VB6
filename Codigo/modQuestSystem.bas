@@ -775,7 +775,13 @@ On Error GoTo ErrHandler
     
     If GuildLastMemberOnline(GuildIndex) > 0 Then
         For I = 1 To GuildLastMemberOnline(GuildIndex)
-            Call WriteGuildQuestUpdate_Finished(GuildList(GuildIndex).OnlineMembers(I).MemberUserIndex, Failed, QuestId, StageNumber)
+            With GuildList(GuildIndex).OnlineMembers(I)
+            
+                Call WriteGuildQuestUpdate_Finished(.MemberUserIndex, Failed, QuestId, StageNumber)
+                Call WriteGuildInfoChange(.MemberUserIndex, eChangeGuildInfo.ContributionAvailableChange, 0, GuildList(GuildIndex).ContributionAvailable)
+                
+            End With
+            
         Next I
     End If
     
@@ -834,6 +840,7 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
     On Error GoTo ErrHandler
 
     Dim I As Integer
+    Dim ContributionGained As Long
     Dim QuestId As Integer
     
     If IsLastStage(GuildIndex) And GuildList(GuildIndex).IdRightHand = 0 Then
@@ -850,7 +857,8 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
     If IsLastStage(GuildIndex) Then
         'FinishQuest_DB also call sp_DeleteGuildCurrentQuest in the procedure
         Call modGuild_DB.FinishQuest_DB(GuildIndex)
-
+        Call modGuild_DB.UpdateGuildStats(GuildIndex)
+        
         With GuildList(GuildIndex)
             .QuestCompletedCount = .QuestCompletedCount + 1
             ReDim Preserve .QuestCompleted(1 To .QuestCompletedCount)
@@ -861,12 +869,18 @@ Public Function FinishGuildQuestStage(ByVal GuildIndex As Integer, ByVal UserInd
             .QuestCompleted(.QuestCompletedCount).ContributionGained = 0
 
             If .CurrentQuest.IsFirstTime Then
-                .QuestCompleted(.QuestCompletedCount).ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarnedFirstTime
+                ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarnedFirstTime
             Else
-                 .QuestCompleted(.QuestCompletedCount).ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarned
+                ContributionGained = GuildQuestList(.CurrentQuest.IdQuest).ContributionEarned
             End If
-        
+            
+             .QuestCompleted(.QuestCompletedCount).ContributionGained = ContributionGained
+             
+            .ContributionAvailable = .ContributionAvailable + ContributionGained
+            .ContributionEarned = .ContributionEarned + ContributionGained
+            
             Call NotifyGuildQuestFinished(GuildIndex, False, .CurrentQuest.IdQuest, .CurrentQuest.CurrentStage)
+            
             .CurrentQuest.IdQuest = 0
             .CurrentQuest.StageIsCompleted = False
 

@@ -1002,6 +1002,24 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateCurrentQuestStage de modGuild_DB.bas")
 End Sub
 
+Public Sub UpdateGuildStats(ByVal GuildIndex As Integer)
+ On Error GoTo ErrHandler
+    Dim Sql As String
+    With GuildList(GuildIndex)
+        
+         Sql = "" & _
+            "UPDATE GUILD_INFO " & _
+            "  SET CONTRIBUTION_EARNED = " & .ContributionEarned & _
+            " ,CONTRIBUTION_AVAILABLE = " & .ContributionAvailable & _
+            " ,BANK_GOLD = " & .BankGold & _
+            " WHERE ID_GUILD = " & .IdGuild
+
+    Call ExecuteSql(Sql)
+        
+    End With
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateGuildStats de modGuild_DB.bas")
+End Sub
 Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
  On Error GoTo ErrHandler
 
