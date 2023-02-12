@@ -517,7 +517,7 @@ On Error Resume Next
     
     Dim LogPath As String
     
-    LogPath = ServerConfiguration.ResourcesPaths.Logs
+    LogPath = ServerConfiguration.LogsPaths.GeneralPath
     FrmStat.Show
     
     If FileExist(LogPath & "errores.log", vbNormal) Then Kill LogPath & "errores.log"

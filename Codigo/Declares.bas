@@ -2872,14 +2872,22 @@ End Type
 Public Type ResourcesPathsConfigType
     Dats As String
     Maps As String
-    Logs As String
     WorldBackup As String
+End Type
+
+Public Type LogsPathsConfigType
+    GeneralPath As String
+    GameMastersPath As String
+    DevelopmentPath As String
+    GuildsPath As String
 End Type
 
 Public Type ServerConfigurationType
     ExternalTools As ExternalToolsConfiguration
     Session As AccountSessionConfigType
     ResourcesPaths As ResourcesPathsConfigType
+    LogsPaths As LogsPathsConfigType
+    LogToDebuggerWindow As Boolean
     
     UseExternalAccountValidation As Boolean
     

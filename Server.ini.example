@@ -152,6 +152,14 @@ ProxyServerListenPort=45070
 ProxyServerExeFullPath=
 
 
+[LOGGING]
+LogDevelopmentPath=C:\AOLogs\Development\
+LogGameMastersPath=C:\AOLogs\GameMasters\
+LogGeneralPath=C:\AOLogs\
+LogGuildsPath=C:\AOLogs\Guilds\
+LogToDebuggerWindow=1
+
+
 [DATABASE]
 Driver=MySQL ODBC 8.0 Unicode Driver
 Server=127.0.0.1

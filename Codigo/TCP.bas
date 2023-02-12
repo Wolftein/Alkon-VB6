@@ -1213,7 +1213,7 @@ With UserList(UserIndex)
     #End If
 
     N = FreeFile
-    Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output As N
+    Open ServerConfiguration.LogsPaths.GeneralPath & "numusers.log" For Output As N
     Print #N, NumUsers
     Close #N
     

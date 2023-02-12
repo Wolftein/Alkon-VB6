@@ -615,7 +615,7 @@ Public Sub DoBackUp()
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open ServerConfiguration.ResourcesPaths.Logs & "BackUps.log" For Append Shared As #nfile
+    Open ServerConfiguration.LogsPaths.GeneralPath & "BackUps.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time
     Close #nfile
   
@@ -2333,7 +2333,17 @@ On Error GoTo ErrHandler
         .ResourcesPaths.Dats = CStr(IniManager.GetValue("RECURSOS", "Dats"))
         .ResourcesPaths.Maps = CStr(IniManager.GetValue("RECURSOS", "Maps"))
         .ResourcesPaths.WorldBackup = CStr(IniManager.GetValue("RECURSOS", "WorldBackup"))
-        .ResourcesPaths.Logs = CStr(IniManager.GetValue("RECURSOS", "Logs"))
+        
+        ' %%%%%%%%%%%%%%%% LOGGING %%%%%%%%%%%%%%%%
+        .LogToDebuggerWindow = CBool(Val(IniManager.GetValue("LOGGING", "LogToDebuggerWindow")))
+        
+        .LogsPaths.GeneralPath = CStr(IniManager.GetValue("LOGGING", "LogGeneralPath"))
+        .LogsPaths.DevelopmentPath = CStr(IniManager.GetValue("LOGGING", "LogDevelopmentPath"))
+        .LogsPaths.GameMastersPath = CStr(IniManager.GetValue("LOGGING", "LogGameMastersPath"))
+        .LogsPaths.GuildsPath = CStr(IniManager.GetValue("LOGGING", "LogGuildsPath"))
+                       
+        Call CreateLogsPaths
+        
     End With
     
     
@@ -2412,6 +2422,27 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadSini de FileIO.bas")
 End Sub
 
+
+Sub CreateLogsPaths()
+
+    With ServerConfiguration
+        If Not .LogsPaths.GeneralPath = "" And Not FileExist(.LogsPaths.GeneralPath, vbDirectory) Then
+            Call MkDir(.LogsPaths.GeneralPath)
+        End If
+    
+        If Not .LogsPaths.DevelopmentPath = "" And Not FileExist(.LogsPaths.DevelopmentPath, vbDirectory) Then
+            Call MkDir(.LogsPaths.DevelopmentPath)
+        End If
+        
+        If Not .LogsPaths.GameMastersPath = "" And Not FileExist(.LogsPaths.GameMastersPath, vbDirectory) Then
+            Call MkDir(.LogsPaths.GameMastersPath)
+        End If
+        
+        If Not .LogsPaths.GuildsPath = "" And Not FileExist(.LogsPaths.GuildsPath, vbDirectory) Then
+            Call MkDir(.LogsPaths.GuildsPath)
+        End If
+    End With
+End Sub
 
 Sub InitResourcesPaths()
 On Error GoTo ErrHandler
@@ -3123,10 +3154,6 @@ Public Function AreResourcesPathsSet() As Boolean
             Exit Function
         End If
          If Not FileExist(.Maps, vbDirectory) Or Trim(.Maps) = "" Then
-            AreResourcesPathsSet = False
-            Exit Function
-        End If
-        If Not FileExist(.Logs, vbDirectory) Or Trim(.Logs) = "" Then
             AreResourcesPathsSet = False
             Exit Function
         End If

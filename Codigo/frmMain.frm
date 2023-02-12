@@ -581,7 +581,7 @@ Call modSession.RemoveExpiredSessions
 '<<<<<-------- Log the number of users online ------>>>
 Dim N As Integer
 N = FreeFile()
-Open ServerConfiguration.ResourcesPaths.Logs & "numusers.log" For Output Shared As N
+Open ServerConfiguration.LogsPaths.GeneralPath & "numusers.log" For Output Shared As N
 Print #N, NumUsers
 Close #N
 '<<<<<-------- Log the number of users online ------>>>
@@ -923,7 +923,7 @@ Private Sub KillLog_Timer()
 On Error Resume Next
 On Error GoTo ErrHandler
   Dim LogPath As String
-  LogPath = ServerConfiguration.ResourcesPaths.Logs
+  LogPath = ServerConfiguration.LogsPaths.GeneralPath
 If FileExist(LogPath & "connect.log", vbNormal) Then Kill LogPath & "connect.log"
 If FileExist(LogPath & "haciendo.log", vbNormal) Then Kill LogPath & "haciendo.log"
 If FileExist(LogPath & "stats.log", vbNormal) Then Kill LogPath & "stats.log"

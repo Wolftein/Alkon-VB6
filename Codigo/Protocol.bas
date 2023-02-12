@@ -5568,7 +5568,7 @@ On Error GoTo ErrHandler
         bugReport = Reader.ReadString8()
         
         N = FreeFile
-        Open ServerConfiguration.ResourcesPaths.Logs & "BUGs.log" For Append Shared As N
+        Open ServerConfiguration.LogsPaths.GeneralPath & "BUGs.log" For Append Shared As N
         Print #N, "Usuario:" & .Name & "  Fecha:" & Date & "    Hora:" & Time
         Print #N, "BUG:"
         Print #N, bugReport
