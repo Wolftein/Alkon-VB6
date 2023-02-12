@@ -1293,8 +1293,8 @@ On Error GoTo ErrHandler
     With GuildList(GuildIndex)
         .CurrentQuest.IdQuest = 0
         .CurrentQuest.CurrentStage = 0
-        .CurrentQuest.StartedDate = vbDate
         .CurrentQuest.SecondsLeft = 0
+        .CurrentQuest.StartedDate = vbDate
     End With
     
     Exit Sub
