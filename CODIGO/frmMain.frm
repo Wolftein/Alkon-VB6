@@ -1963,7 +1963,6 @@ On Error GoTo ErrHandler
 
     If Not Guilds.InvitationEmpty Then
         Call Guilds.GuildPendingInvitation
-        Call Guilds.GuildTempInviClear
         Exit Sub
     End If
     If PlayerData.Guild.IdGuild = 0 Then

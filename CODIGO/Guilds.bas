@@ -1,4 +1,5 @@
 Attribute VB_Name = "Guilds"
+Option Explicit
 Public Declare Function SetParent Lib "user32" (ByVal hWndChild As Long, ByVal hWndNewParent As Long) As Long
 
 Public Const GP_EDIT_GUILD_DESC As String = "EDIT_GUILD_DESC"
@@ -174,20 +175,21 @@ Public Enum eChangeMember
 End Enum
 
 Public Enum eMemberAction
-    AcceptInvitation = 1
-    KickMember
+    KickMember = 1
     SendInvitation
     LeaveGuild
 End Enum
 
 Public Type tGuildTempInvitacion
-    UserNameRequest     As String
-    UserIndexRequest    As Integer
-    GuildName           As String
-    GuildId         As Long
+    InvitedByUserName     As String
+    GuildIndex    As Integer
+    GuildName    As String
+    InvitationIndex           As Integer
+    ExpirationDate As Date
 End Type
 
-Private TempInvitation As tGuildTempInvitacion
+Private GuildCurrentInvitation As tGuildTempInvitacion
+Private GuildInvitationMessageBoxHandler As New clsGuildMsgBoxHandler
 
 Public Sub KickGuildMember(ByVal MemberName As String)
     Dim Resp As Byte
@@ -365,41 +367,36 @@ Public Function GetNameOfAlignment(ByVal Align As eGuildAlignment)
     Exit Function
 End Function
 
-Public Sub GuildTempInviSave(ByVal UserNameRequest As String, ByVal UserIndexRequest As Integer, _
-                                ByVal GuildName As String, ByVal GuildId As Long)
-    With TempInvitation
-        .UserNameRequest = UserNameRequest
-        .UserIndexRequest = UserIndexRequest
+Public Sub GuildInvitation(ByRef InvitedByUserName As String, ByVal GuildIndex As Integer, ByRef GuildName As String, _
+                                ByVal InvitationIndex As Integer, ByVal InvitationLifeTimeInMinutes As Integer)
+    With GuildCurrentInvitation
+        .InvitedByUserName = InvitedByUserName
+        .GuildIndex = GuildIndex
         .GuildName = GuildName
-        .GuildId = GuildId
+        .InvitationIndex = InvitationIndex
+        .ExpirationDate = DateAdd("n", InvitationLifeTimeInMinutes, Now)
     End With
+    
+    Call modMessages.ShowConsoleMessage(eMessageId.Guild_User_Invitated, InvitedByUserName, GuildName)
 End Sub
 
 Public Sub GuildPendingInvitation()
-    
-    'TODO : sacar este msjbox  y agregar notificacion
-    Reply = MsgBox(TempInvitation.UserNameRequest & " te ha enviado una invitación para unirte al clan " & TempInvitation.GuildName, vbYesNo, "Invitacion de Clan")
-    
-    If Reply = vbYes Then
-        Call WriteGuildMember(TempInvitation.GuildId, TempInvitation.UserIndexRequest, eMemberAction.AcceptInvitation, , True)
-    Else
-        Call WriteGuildMember(TempInvitation.GuildId, TempInvitation.UserIndexRequest, eMemberAction.AcceptInvitation, , False)
-    End If
+    Call frmMessageBoxYesNo.ShowMessage(GuildCurrentInvitation.InvitedByUserName & " te ha enviado una invitación para unirte al clan " & GuildCurrentInvitation.GuildName & " ¿Deseas aceptarla?", GuildInvitationMessageBoxHandler)
 End Sub
 
-Public Sub GuildTempInviClear()
-    TempInvitation.GuildId = 0
-    TempInvitation.GuildName = ""
-    TempInvitation.UserIndexRequest = 0
-    TempInvitation.UserNameRequest = ""
+Public Sub GuildCleanInvitation()
+    With GuildCurrentInvitation
+        .InvitedByUserName = ""
+        .GuildName = ""
+        .GuildIndex = -1
+        .InvitationIndex = -1
+        .ExpirationDate = vbDate
+    End With
 End Sub
 
 
 Public Function InvitationEmpty() As Boolean
-
-    
-    InvitationEmpty = (TempInvitation.GuildId = 0) And (TempInvitation.UserIndexRequest = 0) And _
-                            (TempInvitation.GuildName = "") And (TempInvitation.UserNameRequest = "")
+    InvitationEmpty = GuildCurrentInvitation.InvitationIndex = -1
 End Function
 
 Public Function GetQtyGuildUpgrades() As Integer
@@ -451,4 +448,12 @@ ErrHandler:
 
 End Function
 
+Public Sub GuildAcceptInvitation()
+    Call WriteGuildInvitationResponse(GuildCurrentInvitation.GuildIndex, GuildCurrentInvitation.InvitationIndex, True)
+    Call GuildCleanInvitation
+End Sub
 
+Public Sub GuildRejectInvitation()
+    Call WriteGuildInvitationResponse(GuildCurrentInvitation.GuildIndex, GuildCurrentInvitation.InvitationIndex, False)
+    Call GuildCleanInvitation
+End Sub

@@ -261,7 +261,7 @@ Private Enum ServerPacketID
     GuildQuestsCompletedList
     GuildCurrentQuestInfo
     GuildQuestUpdateStatus
-    
+
     WorkerStore
     
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
@@ -423,7 +423,7 @@ Private Enum ClientPacketID
     GuildUpgrade
     GuildBankEnd
     GuildQuest
-    
+    GuildUserInvitationResponse
     ' Crafting Store
     WorkerStore
     
@@ -12804,6 +12804,21 @@ ErrHandler:
 End Sub
 
 
+Public Sub WriteGuildInvitationResponse(ByVal GuildId As Long, ByVal InvitationIndex As Long, ByVal Accepted As Boolean)
+On Error GoTo ErrHandler
+    
+    Call Writer.WriteInt8(ClientPacketID.GuildUserInvitationResponse)
+    Call Writer.WriteInt(GuildId)
+    Call Writer.WriteInt(InvitationIndex)
+    Call Writer.WriteBool(Accepted)
+
+    Call modNetwork.Send(False)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildInvitationResponse de Protocol.bas")
+End Sub
 
 Public Sub WriteGuildMember(ByVal GuildId As Long, ByVal UserIndexMember As Long, ByVal Action As Integer, Optional ByVal NamePlayer As String, Optional ByVal Accepted As Boolean)
 On Error GoTo ErrHandler
@@ -12815,7 +12830,7 @@ On Error GoTo ErrHandler
     Call Writer.WriteInt8(Action)
     Call Writer.WriteInt(UserIndexMember)
     Call Writer.WriteInt16(GuildId)
-    If Action = 3 Then
+    If Action = eMemberAction.SendInvitation Then
         Call Writer.WriteString16(NamePlayer)
     End If
     Call Writer.WriteBool(Accepted)
@@ -13272,16 +13287,20 @@ Private Sub HandleGuildCurrentQuestInfo()
 End Sub
 
 Private Sub HandleGuildSendInvitation()
-    Dim UserNameRequest As String, GuildName As String
-    Dim UserIndexRequest As Integer, Reply As Integer
-    Dim GuildId As Long, ValueChangedLong As Long
 
-    UserNameRequest = Reader.ReadString16()
-    UserIndexRequest = Reader.ReadInt8()
+    Dim InvitedByUserName As String
+    Dim GuildIndex As Integer
+    Dim GuildName As String
+    Dim InvitationIndex As Integer
+    Dim InvitationLifeTimeInMinutes As Integer
+
+    InvitedByUserName = Reader.ReadString16()
+    GuildIndex = Reader.ReadInt()
     GuildName = Reader.ReadString16()
-    GuildId = Reader.ReadInt16()
-    
-    Call Guilds.GuildTempInviSave(UserNameRequest, UserIndexRequest, GuildName, GuildId)
+    InvitationIndex = Reader.ReadInt()
+    InvitationLifeTimeInMinutes = Reader.ReadInt()
+
+    Call Guilds.GuildInvitation(InvitedByUserName, GuildIndex, GuildName, InvitationIndex, InvitationLifeTimeInMinutes)
     
 End Sub
 

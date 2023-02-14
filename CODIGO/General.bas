@@ -1112,14 +1112,13 @@ Sub Main()
 #Else
     Call Protocol.InitProtocol
 #End If
-
     If Not frmResolution.checked Then
         frmResolution.Show
     Else
         Call Resolution.SetResolution(GameConfig.Graphics.bUseFullScreen)
         Call StartGame
     End If
-  
+
   Exit Sub
   
 ErrHandler:
@@ -1966,7 +1965,7 @@ On Error GoTo ErrHandler
     frmMain.IsPlaying = PlayLoop.plNone
     
     Call ResetGuildInfo
-    Call GuildTempInviClear
+    Call GuildCleanInvitation
     
     ' Reset flags
     pausa = False
