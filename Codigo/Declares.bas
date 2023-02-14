@@ -1844,6 +1844,8 @@ Public Type User
     DbConnectionEventId As Long
     
     Masteries As tUserMasteryBoost
+    
+    InvitationGuildIndex As Integer
 End Type
 
 
@@ -3009,6 +3011,7 @@ Public Type GuildConfigurationType
     
     GuildUpgradeGroup() As GuildUpgradeGroupConfig
     GuildUpgradesList() As GuildConfUpgradeType
+    InvitationLifeTimeInMinutes As Integer
 End Type
 
 Public GuildConfiguration As GuildConfigurationType
@@ -3080,6 +3083,15 @@ Public Type tCurrentQuest
     CurrentObjsCollect() As tQuestObj
 End Type
 
+Public Type GuildInvitation
+    InvitedByUserIndex As Long
+    InvitedByUserId As Long
+
+    TargetUserIndex As Long
+    TargetUserId As Long
+    InvitationDate As Date
+End Type
+
 Public Type GuildType
     'guild info
     IdGuild As Long
@@ -3117,6 +3129,8 @@ Public Type GuildType
     
     ListeningAdmins() As Integer
     ListeningAdminsCount As Integer
+    
+    Invitations() As GuildInvitation
 End Type
 
 Public MaxGuildQty As Integer

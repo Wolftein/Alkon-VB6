@@ -221,7 +221,7 @@ Private Enum ServerPacketID
     GuildQuestsCompletedList
     GuildCurrentQuestInfo
     GuildQuestUpdateStatus
-    
+
     WorkerStore
     
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
@@ -380,6 +380,7 @@ Private Enum ClientPacketID
     GuildUpgrade
     GuildBankEnd
     GuildQuest
+    GuildUserInvitationResponse
     
     WorkerStore
     
@@ -450,8 +451,7 @@ Public Enum eExchangeAction
 End Enum
 
 Public Enum eMemberAction
-    AcceptInvitation = 1
-    KickMember
+    KickMember = 1
     SendInvitation
     LeaveGuild
 End Enum
@@ -948,7 +948,8 @@ On Error Resume Next
             
         Case ClientPacketID.GuildQuest
             Call HandleGuildQuest(UserIndex)
-            
+        Case ClientPacketID.GuildUserInvitationResponse
+            Call HandleGuildUserInvitationResponse(UserIndex)
         Case ClientPacketID.WorkerStore
             Call HandleWorkerStore(UserIndex)
             
@@ -19083,6 +19084,23 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildCreate de Protocol.bas")
 End Sub
 
+Private Sub HandleGuildUserInvitationResponse(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+    Dim InvitationIndex As Integer
+    Dim IsAccepted As Integer
+    Dim GuildIndex As Integer
+
+    GuildIndex = Reader.ReadInt()
+    InvitationIndex = Reader.ReadInt()
+    IsAccepted = Reader.ReadBool()
+    
+    Call modGuild_Functions.UserInvitationResponse(UserIndex, GuildIndex, InvitationIndex, IsAccepted)
+    
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildUserInvitationResponse de Protocol.bas")
+End Sub
+
 Private Sub HandleGuildMember(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
@@ -19104,7 +19122,7 @@ On Error GoTo ErrHandler
     MemberAction = Reader.ReadInt8()
     UserIndexMember = Reader.ReadInt()
     GuildId = Reader.ReadInt16()
-    If MemberAction = 3 Then
+    If MemberAction = eMemberAction.SendInvitation Then
         UserName = Reader.ReadString16()
     End If
     Accepted = Reader.ReadBool()
@@ -19112,27 +19130,6 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         
         Select Case MemberAction
-            
-            Case eMemberAction.AcceptInvitation
-                
-                GuildIndex = GuildIndexOf(GuildId)
-                
-                If Accepted Then
-                    
-                    If GuildList(GuildIndex).MemberCount >= GetLimitOfGuildMember(GuildIndex) Then
-                        Call WriteConsoleMsg(UserIndex, "El clan ha llegado al limite de miembros", FONTTYPE_INFO, info)
-                        Exit Sub
-                    End If
-                    Call GuildMemberAdd(GuildIndex, UserIndexMember, UserIndex, GuildList(GuildIndex).IdDefaultRole)
-                Else
-                    If GuildLastMemberOnline(GuildIndex) > 0 Then
-                        For I = 1 To GuildLastMemberOnline(GuildIndex)
-                            If GuildList(GuildIndex).OnlineMembers(I).IdUser = UserList(UserIndexMember).ID Then
-                                Call WriteConsoleMsg(UserIndexMember, UserList(UserIndex).Name & " ha rechazado la invitacion al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
-                            End If
-                        Next I
-                    End If
-                End If
                 
             Case eMemberAction.KickMember
                 
@@ -19168,46 +19165,7 @@ On Error GoTo ErrHandler
                 End If
                         
             Case eMemberAction.SendInvitation
-                
-                If Not HasPermission(UserIndex, EGuildPermission.MEMBER_ACCEPT) Then
-                    Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                
-                If GuildList(UserList(UserIndex).Guild.GuildIndex).MemberCount >= GetLimitOfGuildMember(UserList(UserIndex).Guild.GuildIndex) Then
-                    Call WriteConsoleMsg(UserIndex, "El clan ha llegado al limite de miembros", FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                
-                GuildIndex = GuildIndexOf(GuildId)
-                UserIndexInvited = NameIndex(UserName)
-                
-                If UserIndexInvited = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "El usuario no se encuentra online.", FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                
-                If UserList(UserIndexInvited).Guild.IdGuild > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "El usuario ya se encuentra en un Clan.", FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                        
-                If UserList(UserIndexInvited).Faccion.ArmadaReal = 1 Then
-                    MemberAlignment = eGuildAlignment.Real
-                ElseIf UserList(UserIndexInvited).Faccion.FuerzasCaos = 1 Then
-                    MemberAlignment = eGuildAlignment.Evil
-                Else
-                    MemberAlignment = eGuildAlignment.Neutral
-                End If
-                
-                If MemberAlignment <> GuildList(GuildIndex).Alignment Then
-                    Call WriteConsoleMsg(UserIndex, "El usuario que intenta invitar se encuentra en una faccion distinta a la del clan.", FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                        
-                Call WriteGuildInvitation(UserIndex, GuildIndex, UserIndexInvited)
-                Call WriteConsoleMsg(UserIndexInvited, "El usuario " & UserList(UserIndex).Name & " te invitó al clan " & GuildList(GuildIndex).Name & ". Presiona el boton Clanes para aceptar esta invitación.", FONTTYPE_INFO, info)
-                                    
+                Call modGuild_Functions.InviteUser(UserIndex, UserName)
             Case eMemberAction.LeaveGuild
                 
                 GuildIndex = .Guild.GuildIndex
@@ -19871,16 +19829,19 @@ End Sub
 
 
 
-Public Sub WriteGuildInvitation(ByVal UserIndexRequest As Integer, ByVal GuildIndex As Integer, ByVal UserIndex As Integer)
+Public Sub WriteGuildInvitation(ByVal GuildIndex As Long, ByVal InvitedByUserIndex As Long, ByVal TargetUserIndex As Long,ByVal InvitationIndex as Integer, ByVal InvitationLifeTimeInMinutes As Long)
 On Error GoTo ErrHandler
     
     Call Writer.WriteInt8(ServerPacketID.GuildSendInvitation)
-    Call Writer.WriteString16(UserList(UserIndexRequest).Name)
-    Call Writer.WriteInt8(UserIndexRequest)
-    Call Writer.WriteString16(GuildList(GuildIndex).Name)
-    Call Writer.WriteInt16(GuildList(GuildIndex).IdGuild)
+    Call Writer.WriteString16(UserList(InvitedByUserIndex).Name)
     
-    Call SendData(ToUser, UserIndex, vbNullString)
+    Call Writer.WriteInt(GuildIndex)
+    Call Writer.WriteString16(GuildList(GuildIndex).Name)
+    
+    Call Writer.WriteInt(InvitationIndex)
+    Call Writer.WriteInt(InvitationLifeTimeInMinutes)
+
+    Call SendData(ToUser, TargetUserIndex, vbNullString)
     
     Exit Sub
 ErrHandler:

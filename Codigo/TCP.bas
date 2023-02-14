@@ -1883,6 +1883,9 @@ With UserList(UserIndex)
     If Ayuda.Existe(.Name) Then Call Ayuda.Quitar(.Name)
     
     Call RemoveOnlineMember(UserIndex)
+    If .InvitationGuildIndex > 0 Then
+        Call modGuild_Functions.ClearInvitationByUserId(.InvitationGuildIndex, .Id)
+    End If
     Call NotifyMemberConnection(UserIndex, False)
     
     .Guild.GuildMemberIndex = 0

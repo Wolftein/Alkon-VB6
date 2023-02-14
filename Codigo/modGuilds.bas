@@ -23,7 +23,8 @@ Attribute VB_Name = "modGuild_Functions"
 Option Explicit
 
 Public Const NOPERMISSIONOFGUILD As String = "No posees permiso para esta accion"
-
+Private Const INVITATION_MAX_COUNT = 200
+Private Const INVITATION_DEFAULT_LIFE_TIME_IN_MINUTES = 10
 Sub LoadGuildConfiguration()
 
 On Error GoTo ErrHandler
@@ -48,8 +49,15 @@ On Error GoTo ErrHandler
         .CreationRigthHandRequiredLevel = Val(GetVar(DatPath & "Guild.dat", "CREATION", "RigthHandRequiredLevel"))
         .CreationRequiredGold = Val(GetVar(DatPath & "Guild.dat", "CREATION", "RequiredGold"))
         
-        .UpgradesQty = Val(GetVar(DatPath & "GuildUpgrades.dat", "INIT", "Upgrades"))
+        .InvitationLifeTimeInMinutes = Val(GetVar(DatPath & "Guild.dat", "INIT", "InvitationLifeTimeInMinutes"))
         
+        If .InvitationLifeTimeInMinutes <= 0 Then
+            .InvitationLifeTimeInMinutes = INVITATION_DEFAULT_LIFE_TIME_IN_MINUTES
+        End If
+        
+        .UpgradesQty = Val(GetVar(DatPath & "GuildUpgrades.dat", "INIT", "Upgrades"))
+
+
         If .UpgradesQty > 0 Then
          
             ReDim Preserve GuildConfiguration.GuildUpgradesList(1 To .UpgradesQty) As GuildConfUpgradeType
@@ -141,6 +149,9 @@ On Error GoTo ErrHandler
     While Not Rs.EOF
         With GuildList(GuildIndex)
             Call LoadGuildDB(GuildIndex, CInt(Rs.Fields("ID_GUILD")))
+            
+            ReDim .Invitations(INVITATION_MAX_COUNT)
+
             If GuildList(GuildIndex).CurrentQuest.IdQuest > 0 Then
                 If GuildList(GuildIndex).CurrentQuest.SecondsLeft = 0 Then
                     Call modQuestSystem.CancelCurrentGuildQuest(GuildIndex, False)
@@ -395,7 +406,6 @@ On Error GoTo ErrHandler
     
     If UserList(UserIndex).Guild.IdGuild > 0 Then
         GuildIndex = UserList(UserIndex).Guild.GuildIndex
-       
         With GuildList(GuildIndex)
             If .OnlineMemberCount > 1 Then
         
@@ -427,7 +437,7 @@ On Error GoTo ErrHandler
            
         End With
             
-
+        Call ClearInvitationByUserId(GuildIndex, UserList(UserIndex).Id)
     End If
     
     Exit Sub
@@ -1882,4 +1892,189 @@ Public Sub RemoveListeningAdmin(ByVal GuildIndex As Integer, ByVal UserIndex As 
     End With
     
     
+End Sub
+
+Public Sub UserInvitationResponse(ByVal TargetUserIndex As Long, ByVal GuildIndex As Integer, ByVal InvitationIndex As Integer, ByVal IsAccepted As Boolean)
+On Error GoTo ErrHandler
+    If Not ValidateInvitation(GuildIndex, InvitationIndex, TargetUserIndex, UserList(TargetUserIndex).Id) Then
+        Call WriteConsoleMsg(TargetUserIndex, "Invitacion caducada", FontTypeNames.FONTTYPE_INFO, info)
+        Exit Sub
+    End If
+    With GuildList(GuildIndex)
+
+        If IsAccepted Then
+            If .MemberCount >= GetLimitOfGuildMember(GuildIndex) Then
+                Call WriteConsoleMsg(TargetUserIndex, "El clan ha llegado al limite de miembros", FontTypeNames.FONTTYPE_INFO, info)
+            Else
+                Call GuildMemberAdd(GuildIndex, .Invitations(InvitationIndex).InvitedByUserIndex, TargetUserIndex, .IdDefaultRole)
+            End If
+        Else
+            Call WriteConsoleMsg(.Invitations(InvitationIndex).InvitedByUserIndex, UserList(TargetUserIndex).Name & " ha rechazado la invitacion al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+        End If
+
+        Call ClearInvitation(GuildIndex, InvitationIndex)
+    
+    End With
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserInvitationResponse de modGuilds.bas")
+
+End Sub
+
+Public Sub InviteUser(ByVal InvitedByUserIndex as Long, ByRef TargetUserName as String)
+On Error GoTo ErrHandler
+    Dim GuildIndex as Long
+    Dim TargetUserIndex as Long
+    Dim MemberAlignment As eGuildAlignment
+    Dim InvitationIndex as Integer
+
+    If Not HasPermission(InvitedByUserIndex, EGuildPermission.MEMBER_ACCEPT) Then
+        Call WriteConsoleMsg(InvitedByUserIndex, NOPERMISSIONOFGUILD, FontTypeNames.FONTTYPE_INFO, info)
+        Exit Sub
+    End If
+
+    GuildIndex = UserList(InvitedByUserIndex).Guild.GuildIndex
+
+    If GuildList(GuildIndex).MemberCount >= GetLimitOfGuildMember(GuildIndex) Then
+        Call WriteConsoleMsg(InvitedByUserIndex, "El clan ha llegado al limite de miembros", FontTypeNames.FONTTYPE_INFO, info)
+        Exit Sub
+    End If
+
+    TargetUserIndex = NameIndex(TargetUserName)
+
+    If TargetUserIndex = 0 Then
+        Call WriteConsoleMsg(InvitedByUserIndex, "El usuario no se encuentra online.", FontTypeNames.FONTTYPE_INFO, info)
+        Exit Sub
+    End If
+
+    If UserList(TargetUserIndex).Guild.IdGuild > 0 Then
+        Call WriteConsoleMsg(InvitedByUserIndex, "El usuario ya se encuentra en un Clan.", FontTypeNames.FONTTYPE_INFO, info)
+        Exit Sub
+    End If
+            
+    If UserList(TargetUserIndex).Faccion.ArmadaReal = 1 Then
+        MemberAlignment = eGuildAlignment.Real
+    ElseIf UserList(TargetUserIndex).Faccion.FuerzasCaos = 1 Then
+        MemberAlignment = eGuildAlignment.Evil
+    Else
+        MemberAlignment = eGuildAlignment.Neutral
+    End If
+
+    If MemberAlignment <> GuildList(GuildIndex).Alignment Then
+        Call WriteConsoleMsg(InvitedByUserIndex, "El usuario que intenta invitar se encuentra en una faccion distinta a la del clan.", FontTypeNames.FONTTYPE_INFO, info)
+        Exit Sub
+    End If
+
+    If Not TryAddInvitation(GuildIndex, InvitedByUserIndex, TargetUserIndex, InvitationIndex) Then
+         Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_User_Already_Invitated)
+         Call MessageManager.AddParameterAsText(UserList(TargetUserIndex).Name)
+         Call MessageManager.Send
+        Exit Sub
+    End If
+    
+    Call WriteGuildInvitation(GuildIndex, InvitedByUserIndex, TargetUserIndex, InvitationIndex, GuildConfiguration.InvitationLifeTimeInMinutes)
+
+    Exit Sub
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InviteUser de modGuilds.bas")
+End Sub
+
+Private Function TryAddInvitation(ByVal GuildIndex As Long, ByVal InvitedByUserIndex As Long, ByVal TargetUserIndex As Long, ByRef InvitationResultIndex) As Boolean
+    Dim InvitationIndex as Integer
+    Dim TargetUserId As Long
+    Dim NextFree As Long
+    Dim InvitationLifeTime As Long
+
+    TargetUserId = UserList(TargetUserIndex).Id
+    NextFree = -1
+    
+    TryAddInvitation = False
+
+    With GuildList(GuildIndex)
+        For InvitationIndex = 0 To INVITATION_MAX_COUNT - 1
+            If .Invitations(InvitationIndex).InvitedByUserIndex > 0 Then
+                If InvitationDateIsExpired(.Invitations(InvitationIndex).InvitationDate) Then
+                    Call ClearInvitation(GuildIndex, InvitationIndex)
+                    if NextFree = -1 Then
+                        NextFree = InvitationIndex
+                    end if
+                End If
+
+                If .Invitations(InvitationIndex).TargetUserId = TargetUserId then
+                    exit Function
+                end If
+            Else
+                if NextFree = -1 Then
+                    NextFree = InvitationIndex
+                end if
+            End If
+        Next InvitationIndex
+
+        if NextFree = -1 Then
+             Call LogError("Error Can't add more invitations en Function TryAddInvitation de modGuilds.bas")
+             exit Function
+        end if
+
+        .Invitations(NextFree).InvitedByUserIndex = InvitedByUserIndex
+        .Invitations(NextFree).InvitedByUserId = UserList(InvitedByUserIndex).Id
+        .Invitations(NextFree).TargetUserIndex = TargetUserIndex
+        .Invitations(NextFree).TargetUserId = TargetUserId
+        .Invitations(NextFree).InvitationDate = Now()
+        
+        UserList(TargetUserIndex).InvitationGuildIndex = GuildIndex
+        
+        InvitationResultIndex = NextFree
+
+        TryAddInvitation = true
+    End With
+End Function
+
+Private Sub ClearInvitation(ByVal GuildIndex As Integer, ByVal InvitationIndex As Integer)
+    With GuildList(GuildIndex).Invitations(InvitationIndex)
+        If .InvitedByUserIndex > 0 Then
+            UserList(.TargetUserIndex).InvitationGuildIndex = 0
+        End If
+        .InvitedByUserIndex = 0
+        .InvitedByUserId = 0
+        .TargetUserIndex = 0
+        .TargetUserId = 0
+        .InvitationDate = vbDate
+    End With
+End Sub
+
+Private Function InvitationDateIsExpired(ByRef InvitationDate As Date) As Boolean
+    Dim InvitationLifeTime As Long
+    InvitationLifeTime = DateDiff("n", InvitationDate, Now())
+    InvitationDateIsExpired = InvitationLifeTime >= GuildConfiguration.InvitationLifeTimeInMinutes
+End Function
+
+Public Function ValidateInvitation(ByVal GuildIndex As Long, ByVal InvitationIndex As Integer, ByVal TargetUserIndex As Long, ByVal TargetUserId As Long) As Boolean
+    ValidateInvitation = False
+
+    With GuildList(GuildIndex)
+        If .Invitations(InvitationIndex).InvitedByUserIndex > 0 Then
+            If Not InvitationDateIsExpired(.Invitations(InvitationIndex).InvitationDate) Then
+                If .Invitations(InvitationIndex).TargetUserIndex = TargetUserIndex And _
+                    .Invitations(InvitationIndex).TargetUserId = TargetUserId And _
+                    UserList(.Invitations(InvitationIndex).InvitedByUserIndex).Id = .Invitations(InvitationIndex).InvitedByUserId _
+                    Then
+                        ValidateInvitation = True
+                End If
+            End If
+        End If
+    End With
+End Function
+
+Public Sub ClearInvitationByUserId(ByVal GuildIndex As Long, ByVal UserId As Long)
+    Dim InvitationIndex as Integer
+    
+    With GuildList(GuildIndex)
+        For InvitationIndex = 0 To INVITATION_MAX_COUNT - 1
+            If .Invitations(InvitationIndex).InvitedByUserId = UserId Or _
+                .Invitations(InvitationIndex).TargetUserId = UserId Then
+                    Call ClearInvitation(GuildIndex, InvitationIndex)
+            End If
+        Next
+    End With
 End Sub

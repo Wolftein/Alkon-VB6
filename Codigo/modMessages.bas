@@ -7,6 +7,7 @@ Public Enum eMessageId
     Char_Killed_By_User = 2
     Char_Hit = 3
     Cant_Quit_Paralized = 4
+    Guild_User_Already_Invitated = 5
 End Enum
 
 
