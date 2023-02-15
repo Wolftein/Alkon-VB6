@@ -2366,4 +2366,8 @@ Public Function PartyInvitationEmpty() As Boolean
     PartyInvitationEmpty = (PartyTempInvitation.UserIndexRequest = 0) And (PartyTempInvitation.UserNameRequest = "")
 End Function
 
-
+Public Function SecondsToTimeString(ByVal Seconds As Long) As String
+    SecondsToTimeString = Format$((Seconds \ 3600), "00") & ":" & _
+          Format$((Seconds Mod 3600) \ 60, "00") & ":" & _
+          Format$((Seconds Mod 60), "00")
+End Function

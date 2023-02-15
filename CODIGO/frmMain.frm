@@ -2318,6 +2318,8 @@ Private Sub Second_Timer()
         Call WritePing
         HeartBeatTime = 0
     End If
+	
+	Call modQuests.RecalculateScreenText
 End Sub
 
 '[END]'

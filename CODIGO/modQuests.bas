@@ -372,12 +372,22 @@ Public Function ReadReward(ByRef Reader As clsIniManager, ByVal Header As String
         End If
     End With
 End Function
-
+Public Function GetQuestRemainingTime() As String
+    Dim SecondsRemaining As Long
+    SecondsRemaining = DateDiff("s", Now, PlayerData.Guild.Quest.StartedDateTime)
+    If SecondsRemaining <= 0 Then
+        GetQuestRemainingTime = "00:00:00"
+        Exit Function
+    End If
+    
+    GetQuestRemainingTime = Mod_General.SecondsToTimeString(SecondsRemaining)
+End Function
 Public Sub RecalculateScreenText()
     Dim I As Integer
     Dim FontColor As Long
     Dim ObjectiveCompleted As Boolean
     Dim FontCompleted As Long
+    Dim FontTimeColor As Long
     Dim FontPending As Long
     Dim LineCount As Long
     
@@ -385,6 +395,7 @@ Public Sub RecalculateScreenText()
 
     FontCompleted = &HFF1EFF30
     FontPending = &HFFFF0000
+    FontTimeColor = &HFFFFFFFF
         
     If PlayerData.Guild.Quest.Id <= 0 Then Exit Sub
     If PlayerData.Guild.Quest.CurrentStage <= 0 Then Exit Sub
@@ -455,9 +466,8 @@ Public Sub RecalculateScreenText()
             Call AddLineToQuestObjectiveText("Hablar con " & .EndNpc.NpcIndex, FontPending)
         End If
         
+        Call AddLineToQuestObjectiveText("Tiempo: " & modQuests.GetQuestRemainingTime(), FontTimeColor)
         
-        
-
     End With
     
 End Sub
