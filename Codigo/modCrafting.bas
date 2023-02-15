@@ -36,7 +36,7 @@ Public Enum eCraftingSubStation
     ArmasH = 0
     ArmadurasH
     ObjC
-    LASTINDEX
+    LastIndex
 End Enum
 
 Public CraftingRecipes() As tCraftingRecipes
@@ -266,7 +266,7 @@ Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal Station As Byte
 On Error GoTo ErrHandler
     Dim WeaponIndex As Integer
     
-    If Station < 0 Or Station > eCraftingSubStation.LASTINDEX Then Exit Function
+    If Station < 0 Or Station > eCraftingSubStation.LastIndex Then Exit Function
         
     Select Case Station
         Case eCraftingSubStation.ArmasH
@@ -508,7 +508,7 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.TrabajoCarpintero, .Pos.X, .Pos.Y, .Char.CharIndex))
         End If
         
-        If Not criminal(UserIndex) Or .flags.Seguro = False Then
+        If Not Criminal(UserIndex) Or .flags.Seguro = False Then
             .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
             If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
                 .Reputacion.PlebeRep = ConstantesBalance.MaxRep
@@ -652,7 +652,7 @@ On Error GoTo ErrHandler:
         .CraftingStore.MoneyEarned = 0
         .CraftingStore.CraftedObjectsQty = 0
         
-        .OverheadIcon = 0
+        .OverHeadIcon = 0
         
 
         
@@ -753,7 +753,7 @@ On Error GoTo ErrHandler:
         Call WriteConsoleMsg(UserIndex, "Tu tienda de construcción se encuentra abierta.", FontTypeNames.FONTTYPE_INFO)
         
         ' Write things related to the character icon
-        .OverheadIcon = Constantes.CraftingStoreOverheadIcon
+        .OverHeadIcon = Constantes.CraftingStoreOverheadIcon
         
         ' Send the change
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)

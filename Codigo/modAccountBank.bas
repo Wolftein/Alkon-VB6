@@ -2,7 +2,7 @@ Attribute VB_Name = "modAccountBank"
 Option Explicit
 
 Public Type tAccBank
-    ID As Long
+    Id As Long
     Password As String
     Oro As Long
     Object(1 To MAX_BANCOINVENTORY_SLOTS) As UserOBJ
@@ -27,7 +27,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitAccBank de modAccountBank.bas")
 End Sub
 
-Public Function GetAccBankIndex(ByVal ID As Long) As Integer
+Public Function GetAccBankIndex(ByVal Id As Long) As Integer
 '---------------------------------------------------------------------------------------
 ' Module    : modAccountBank
 ' Author    : Anagrama
@@ -38,10 +38,10 @@ On Error GoTo ErrHandler
   
     Dim I As Integer
     
-    If ID = 0 Then Exit Function
+    If Id = 0 Then Exit Function
     
     For I = 1 To UBound(BovedaCuenta)
-        If BovedaCuenta(I).ID = ID Then
+        If BovedaCuenta(I).Id = Id Then
             GetAccBankIndex = I
             Exit Function
         End If
@@ -97,7 +97,7 @@ On Error GoTo ErrHandler
     
     If Not CanCloseAccBank(BovAccIndex) Then Exit Sub
 
-    BovedaCuenta(BovAccIndex).ID = 0
+    BovedaCuenta(BovAccIndex).Id = 0
     BovedaCuenta(BovAccIndex).Oro = 0
     BovedaCuenta(BovAccIndex).Password = vbNullString
     
@@ -131,7 +131,7 @@ On Error GoTo ErrHandler:
     
     If BovAccIndex = 0 Then Exit Sub
     
-    AccountId = BovedaCuenta(BovAccIndex).ID
+    AccountId = BovedaCuenta(BovAccIndex).Id
 
     With BovedaCuenta(BovAccIndex)
         If Not NewChar Then
@@ -195,7 +195,7 @@ On Error GoTo ErrHandler
     
     If BovAccIndex = 0 Then Exit Sub
     
-    BovedaCuenta(BovAccIndex).ID = AccountId
+    BovedaCuenta(BovAccIndex).Id = AccountId
     
     ' Get bank password and gold from the ACCOUNT_INFO table
     query = "SELECT BANK_PASSWORD, BANK_GOLD " & _
@@ -247,7 +247,7 @@ On Error GoTo ErrHandler
     If AccountId = 0 Then Exit Function
     
     For I = 1 To UBound(BovedaCuenta)
-        If BovedaCuenta(I).ID = 0 Then
+        If BovedaCuenta(I).Id = 0 Then
             NextOpenAccBank = I
             Exit Function
         End If

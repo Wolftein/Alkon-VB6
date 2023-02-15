@@ -12,7 +12,7 @@ Public Type tMasterySpellValuePercentPair
 End Type
 
 Public Type tMasteryBoost
-    ID As Integer
+    Id As Integer
     Name As String
     Description As String
     Enabled As Boolean
@@ -64,7 +64,7 @@ Public Type tMasteryBoost
 End Type
 
 Public Type tUserMastery
-    ID As Integer
+    Id As Integer
     DateAdded As Date
 End Type
 
@@ -204,7 +204,7 @@ On Error GoTo ErrHandler:
     With UserList(UserIndex)
         For J = 1 To .Masteries.GroupsQty
             For I = 1 To UserList(UserIndex).Masteries.Groups(J).MasteriesQty
-                If UserList(UserIndex).Masteries.Groups(J).Masteries(I).ID = MasteryID Then
+                If UserList(UserIndex).Masteries.Groups(J).Masteries(I).Id = MasteryID Then
                     HasMasteryAssigned = True
                     Exit Function
                 End If
@@ -229,7 +229,7 @@ On Error GoTo ErrHandler:
     Dim MasteryInserted As Boolean
     
     ' Insert the mastery in the database.
-    Call AddMasteryDB(UserList(UserIndex).ID, MasteryGroup, MasteryID, Masteries(MasteryID).PointsRequired)
+    Call AddMasteryDB(UserList(UserIndex).Id, MasteryGroup, MasteryID, Masteries(MasteryID).PointsRequired)
        
     With UserList(UserIndex).Masteries
     
@@ -239,7 +239,7 @@ On Error GoTo ErrHandler:
         'Add the mastery to the player and recalculate everything
         .Groups(MasteryGroup).MasteriesQty = NewMasteryIndex
         ReDim Preserve .Groups(MasteryGroup).Masteries(1 To NewMasteryIndex)
-        .Groups(MasteryGroup).Masteries(NewMasteryIndex).ID = MasteryID
+        .Groups(MasteryGroup).Masteries(NewMasteryIndex).Id = MasteryID
         
         ' Add the effects from this mastery
         Call modMasteries.AssignMasteryPropertiesToUser(UserIndex, MasteryID)

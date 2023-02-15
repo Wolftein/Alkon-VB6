@@ -1214,7 +1214,7 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, eSkill.Pesca, False)
     End If
     
-    If Not criminal(UserIndex) Or .flags.Seguro = False Then
+    If Not Criminal(UserIndex) Or .flags.Seguro = False Then
         .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
         If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
@@ -1319,7 +1319,7 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        If Not criminal(UserIndex) Or .flags.Seguro = False Then
+        If Not Criminal(UserIndex) Or .flags.Seguro = False Then
             .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
             If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then .Reputacion.PlebeRep = ConstantesBalance.MaxRep
         End If
@@ -1365,14 +1365,14 @@ On Error GoTo ErrHandler
     
     With UserList(LadrOnIndex)
     
-        If Not criminal(LadrOnIndex) And .flags.Seguro Then
-            If Not criminal(VictimaIndex) Then
+        If Not Criminal(LadrOnIndex) And .flags.Seguro Then
+            If Not Criminal(VictimaIndex) Then
                 Call WriteConsoleMsg(LadrOnIndex, "Debes quitarte el seguro para robarle a un ciudadano.", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
             End If
         Else
             If .Faccion.ArmadaReal = 1 Then
-                If Not criminal(VictimaIndex) Then
+                If Not Criminal(VictimaIndex) Then
                     Call WriteConsoleMsg(LadrOnIndex, "Los miembros del ejército real no tienen permitido robarle a ciudadanos.", FontTypeNames.FONTTYPE_FIGHT)
                     Exit Sub
                 End If
@@ -1494,14 +1494,14 @@ On Error GoTo ErrHandler
             
             Call SubirSkill(LadrOnIndex, eSkill.Robar, True)
         
-            If Not criminal(LadrOnIndex) Then
-                If Not criminal(VictimaIndex) Then
+            If Not Criminal(LadrOnIndex) Then
+                If Not Criminal(VictimaIndex) Then
                     Call VolverCriminal(LadrOnIndex)
                 End If
             End If
             
             ' Se pudo haber convertido si robo a un ciuda
-            If criminal(LadrOnIndex) Then
+            If Criminal(LadrOnIndex) Then
                 .Reputacion.LadronesRep = .Reputacion.LadronesRep + ConstantesReputacion.Ladron
                 If .Reputacion.LadronesRep > ConstantesBalance.MaxRep Then _
                     .Reputacion.LadronesRep = ConstantesBalance.MaxRep
@@ -1875,7 +1875,7 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, SkillNumber, False, Professions(ProfessionIndex).SkillExpFailure)
     End If
     
-    If Not criminal(UserIndex) Or .flags.Seguro = False Then
+    If Not Criminal(UserIndex) Or .flags.Seguro = False Then
         .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
         If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
@@ -1950,7 +1950,7 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, eSkill.Mineria, False)
     End If
     
-    If Not criminal(UserIndex) Or .flags.Seguro = False Then
+    If Not Criminal(UserIndex) Or .flags.Seguro = False Then
         .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Proleta
         If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
             .Reputacion.PlebeRep = ConstantesBalance.MaxRep
@@ -1996,7 +1996,7 @@ On Error GoTo ErrHandler
             iInterval = 1000
         End If
         
-        If getInterval(TActual, .Counters.tInicioMeditar) < iInterval Then
+        If GetInterval(TActual, .Counters.tInicioMeditar) < iInterval Then
             Exit Sub
         End If
         
@@ -2467,7 +2467,7 @@ On Error GoTo ErrHandler
             Case eMenuAction.ieTameNpc
                 
                 Dim NpcIndex As Integer
-                NpcIndex = .flags.TargetNPC
+                NpcIndex = .flags.TargetNpc
                 If NpcIndex > 0 Then
                     If CanTameNpc(UserIndex, NpcIndex) Then
                         Call DoTameNpc(UserIndex, NpcIndex)

@@ -1363,7 +1363,7 @@ End Type
 
 ' Passive skill type
 Public Type PassiveSkill
-    ID As Integer
+    Id As Integer
     Name As String
     Enabled As Boolean
 End Type
@@ -1655,7 +1655,7 @@ Public Type tPet
 End Type
 
 Public Type tAccountData
-    ID As Long
+    Id As Long
     Name As String
     Email As String
     Password As String
@@ -1668,7 +1668,7 @@ Public Type tAccountData
 End Type
 
 Public Type tUserPunishment
-    ID As Long
+    Id As Long
     Punisher As String
     Reason As String
     EndDate As Date
@@ -1729,7 +1729,7 @@ End Type
 Public Type User
     Name As String
     secName As String
-    ID As Long
+    Id As Long
     
     CraftingStore As tCraftingStore
     
@@ -1965,7 +1965,7 @@ End Type
 
 
 Public Type Char_Acc_Data
-    ID               As Long
+    Id               As Long
     Nick_Name        As String
     Character        As Char
     Nivel            As Byte
@@ -1995,7 +1995,7 @@ Public Type npc
 
     Comercia As Integer
     Target As Long
-    TargetNPC As Long
+    TargetNpc As Long
     TipoItems As Integer
 
     Veneno As Byte
@@ -2286,7 +2286,7 @@ Public Declare Function GetRealTickCount Lib "kernel32" Alias "GetTickCount" () 
 Public Declare Function writeprivateprofilestring Lib "kernel32" Alias "WritePrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpString As String, ByVal lpfilename As String) As Long
 Public Declare Function GetPrivateProfileString Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpfilename As String) As Long
 
-Public Declare Sub ZeroMemory Lib "kernel32.dll" Alias "RtlZeroMemory" (ByRef destination As Any, ByVal length As Long)
+Public Declare Sub ZeroMemory Lib "kernel32.dll" Alias "RtlZeroMemory" (ByRef Destination As Any, ByVal Length As Long)
 
 Public Enum e_ObjetosCriticos
     Manzana = 1
@@ -2532,7 +2532,7 @@ End Type
 
 
 Public Type tPunishmentType
-    ID As Integer
+    Id As Integer
     Name As String
     BaseType As Byte
     Rules() As tPunishmentRule
@@ -2974,7 +2974,7 @@ Public Type GuildUpgradeGroupConfig
 End Type
 
 Public Type GuildQuestReq
-    ID As Integer
+    Id As Integer
     Title As String
     Obtained As Boolean
 End Type

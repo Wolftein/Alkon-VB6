@@ -436,7 +436,7 @@ On Error GoTo ErrHandler
             Case eQuestRequirement.UserKill
             
                 ' We can't count this death
-                If UserList(TargetIndex).guild.GuildIndex = GuildIndex Then
+                If UserList(TargetIndex).Guild.GuildIndex = GuildIndex Then
                     Exit Sub
                 End If
                 
@@ -1398,14 +1398,14 @@ End Function
 
 Public Sub PrepareTestData(ByVal UserIndex As Integer)
     Dim GuildIndex As Integer
-    GuildIndex = UserList(UserIndex).guild.GuildIndex
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     With GuildList(GuildIndex).CurrentQuest
         .CurrentNpcKills(1).Quantity = 10
         .CurrentObjsCollect(1).ObjQty = 9
         
         .CurrentFrags.Neutral.Qty = 5
-        .CurrentFrags.criminal.Qty = 1
+        .CurrentFrags.Criminal.Qty = 1
     
     End With
 End Sub

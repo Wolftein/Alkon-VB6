@@ -402,18 +402,18 @@ Sub DropObjCloseUser(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Num A
     ByVal X As Integer, ByVal Y As Integer, Optional ByVal isDrop As Boolean = False)
 On Error GoTo ErrHandler
   
-    Dim diff As Integer
+    Dim Diff As Integer
     
-    diff = Abs(UserList(UserIndex).Pos.X - X)
+    Diff = Abs(UserList(UserIndex).Pos.X - X)
     
-    If diff > 1 Then
+    If Diff > 1 Then
         Call DropObj(UserIndex, Slot, Num, UserList(UserIndex).Pos.Map, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, isDrop)
         Exit Sub
     End If
     
-    diff = Abs(UserList(UserIndex).Pos.Y - Y)
+    Diff = Abs(UserList(UserIndex).Pos.Y - Y)
     
-    If diff > 1 Then
+    If Diff > 1 Then
         Call DropObj(UserIndex, Slot, Num, UserList(UserIndex).Pos.Map, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, isDrop)
         Exit Sub
     End If
@@ -746,7 +746,7 @@ On Error GoTo ErrHandler
                     If MeterItemEnInventario(UserIndex, MiObj) Then
                     
                         If GuildHasQuest(UserList(UserIndex).Guild.GuildIndex) Then
-                            Call GuildQuestUpdateStatus(UserList(UserIndex).guild.GuildIndex, UserIndex, 0, eQuestRequirement.ObjCollect, MiObj.ObjIndex, MiObj.Amount)
+                            Call GuildQuestUpdateStatus(UserList(UserIndex).Guild.GuildIndex, UserIndex, 0, eQuestRequirement.ObjCollect, MiObj.ObjIndex, MiObj.Amount)
                         End If
                         
                         'Quitamos el objeto
@@ -998,7 +998,7 @@ Dim ArmourIndex As Integer
 Dim FaltaPrimeraJerarquia As Boolean
 
     If ObjData(ObjIndex).Real Then
-        If Not criminal(UserIndex) And esArmada(UserIndex) Then
+        If Not Criminal(UserIndex) And esArmada(UserIndex) Then
             If ObjData(ObjIndex).Real = 2 Then
                 ArmourIndex = UserList(UserIndex).Invent.ArmourEqpObjIndex
                 
@@ -1015,7 +1015,7 @@ Dim FaltaPrimeraJerarquia As Boolean
             FaccionPuedeUsarItem = False
         End If
     ElseIf ObjData(ObjIndex).Caos Then
-        If criminal(UserIndex) And esCaos(UserIndex) Then
+        If Criminal(UserIndex) And esCaos(UserIndex) Then
             If ObjData(ObjIndex).Caos = 2 Then
                 ArmourIndex = UserList(UserIndex).Invent.ArmourEqpObjIndex
                 

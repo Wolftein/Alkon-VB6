@@ -965,7 +965,7 @@ On Error Resume Next
 
     If Err.Number <> 0 Then
         'An error ocurred, log it and kick player.
-        Call LogError("Error: " & Err.Number & " [" & Err.Description & "] " & " Source: " & Err.source & _
+        Call LogError("Error: " & Err.Number & " [" & Err.Description & "] " & " Source: " & Err.Source & _
                         vbTab & " HelpFile: " & Err.HelpFile & vbTab & " HelpContext: " & Err.HelpContext & _
                         vbTab & " LastDllError: " & Err.LastDllError & vbTab & _
                         " - UserIndex: " & UserIndex & "(" & UserList(UserIndex).Name & ") (LastPacket: " & UserList(UserIndex).LastCompletedPacket & ") - producido al manejar el paquete: " & CStr(PacketID))
@@ -1569,7 +1569,7 @@ With UserList(UserIndex)
     ' Setting home.
     If .flags.TargetNpcTipo = eNPCType.Gobernador Then
         Call EndTravel(UserIndex, False)
-        Call setHome(UserIndex, Npclist(.flags.TargetNPC).Ciudad, .flags.TargetNPC)
+        Call setHome(UserIndex, Npclist(.flags.TargetNpc).Ciudad, .flags.TargetNpc)
         Exit Sub
     End If
     
@@ -3332,7 +3332,7 @@ On Error GoTo ErrHandler
                 
                 'Target whatever is that tile
                 Call LookatTile(UserIndex, .Pos.Map, X, Y)
-                tN = .flags.TargetNPC
+                tN = .flags.TargetNpc
                 
                 If tN > 0 Then
                     If CanTameNpc(UserIndex, tN) Then
@@ -3406,7 +3406,7 @@ On Error GoTo ErrHandler
                 'Send information
                 Call WriteConsoleMsg(UserIndex, "%%%%%%%%%%%% INFO DEL HECHIZO %%%%%%%%%%%%" & vbCrLf _
                                                & "Nombre:" & .Nombre & vbCrLf _
-                                               & "Descripción:" & .desc & vbCrLf _
+                                               & "Descripción:" & .Desc & vbCrLf _
                                                & "Skill requerido: " & .MinSkill & " de magia." & vbCrLf _
                                                & "Nivel mínimo: " & .MinLevel & "." & vbCrLf _
                                                & "Maná necesario: " & .ManaRequerido & vbCrLf _
@@ -3611,18 +3611,18 @@ On Error GoTo ErrHandler
         
         PetIndex = Reader.ReadInt8()
         
-        If .flags.TargetNPC = 0 Then Exit Sub
+        If .flags.TargetNpc = 0 Then Exit Sub
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Entrenador Then Exit Sub
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Entrenador Then Exit Sub
         
-        If Npclist(.flags.TargetNPC).Mascotas < MaxMascotasEntrenador Then
-            If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
+        If Npclist(.flags.TargetNpc).Mascotas < MaxMascotasEntrenador Then
+            If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNpc).NroCriaturas + 1 Then
                 'Create the creature
-                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)
+                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNpc).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNpc).Pos, True, False)
                 
                 If SpawnedNpc > 0 Then
-                    Npclist(SpawnedNpc).MaestroNpc = .flags.TargetNPC
-                    Npclist(.flags.TargetNPC).Mascotas = Npclist(.flags.TargetNPC).Mascotas + 1
+                    Npclist(SpawnedNpc).MaestroNpc = .flags.TargetNpc
+                    Npclist(.flags.TargetNpc).Mascotas = Npclist(.flags.TargetNpc).Mascotas + 1
                 End If
             End If
         Else
@@ -3665,10 +3665,10 @@ On Error GoTo ErrHandler
         End If
         
         '¿El target es un NPC valido?
-        If .flags.TargetNPC < 1 Then Exit Sub
+        If .flags.TargetNpc < 1 Then Exit Sub
             
         '¿El NPC puede comerciar?
-        If Npclist(.flags.TargetNPC).Comercia = 0 Then
+        If Npclist(.flags.TargetNpc).Comercia = 0 Then
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
             Exit Sub
         End If
@@ -3680,7 +3680,7 @@ On Error GoTo ErrHandler
         End If
         
         'User compra el item
-        Call Comercio(eModoComercio.Compra, UserIndex, .flags.TargetNPC, Slot, Amount)
+        Call Comercio(eModoComercio.Compra, UserIndex, .flags.TargetNpc, Slot, Amount)
     End With
   
   Exit Sub
@@ -3718,10 +3718,10 @@ On Error GoTo ErrHandler
         End If
         
         '¿El target es un NPC valido?
-        If .flags.TargetNPC < 1 Then Exit Sub
+        If .flags.TargetNpc < 1 Then Exit Sub
         
         '¿Es el banquero?
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Banquero Then
             Exit Sub
         End If
         
@@ -3764,10 +3764,10 @@ On Error GoTo ErrHandler
         End If
         
         '¿El target es un NPC valido?
-        If .flags.TargetNPC < 1 Then Exit Sub
+        If .flags.TargetNpc < 1 Then Exit Sub
         
         '¿El NPC puede comerciar?
-        If Npclist(.flags.TargetNPC).Comercia = 0 Then
+        If Npclist(.flags.TargetNpc).Comercia = 0 Then
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
             Exit Sub
         End If
@@ -3778,7 +3778,7 @@ On Error GoTo ErrHandler
         End If
         
         'User compra el item del slot
-        Call Comercio(eModoComercio.Venta, UserIndex, .flags.TargetNPC, Slot, Amount)
+        Call Comercio(eModoComercio.Venta, UserIndex, .flags.TargetNpc, Slot, Amount)
     End With
   
   Exit Sub
@@ -3816,10 +3816,10 @@ On Error GoTo ErrHandler
         End If
         
         '¿El target es un NPC valido?
-        If .flags.TargetNPC < 1 Then Exit Sub
+        If .flags.TargetNpc < 1 Then Exit Sub
         
         '¿El NPC puede comerciar?
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Banquero Then
             Exit Sub
         End If
         
@@ -4166,7 +4166,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         If .flags.Paralizado Then
-            Call MessageManager.Prepare(userIndex, eMessageId.Cant_Quit_Paralized).Send
+            Call MessageManager.Prepare(UserIndex, eMessageId.Cant_Quit_Paralized).Send
             Exit Sub
         End If
        
@@ -4204,19 +4204,19 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
+        If Distancia(Npclist(.flags.TargetNpc).Pos, .Pos) > 3 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        Select Case Npclist(.flags.TargetNPC).NPCtype
+        Select Case Npclist(.flags.TargetNpc).NPCtype
             Case eNPCType.Banquero
-                Call WriteChatOverHead(UserIndex, "Tienes " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tienes " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             
             Case eNPCType.Timbero
                 If Not .flags.Privilegios And PlayerType.User Then
@@ -4262,13 +4262,13 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         Dim NpcIndex As Integer
-        NpcIndex = .flags.TargetNPC
+        NpcIndex = .flags.TargetNpc
         
         'Make sure it's close enough
         If Distancia(Npclist(NpcIndex).Pos, .Pos) > 10 Then
@@ -4313,13 +4313,13 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         Dim NpcIndex As Integer
-        NpcIndex = .flags.TargetNPC
+        NpcIndex = .flags.TargetNpc
         
         'Make sure it's close enough
         If Distancia(Npclist(NpcIndex).Pos, .Pos) > 10 Then
@@ -4388,13 +4388,13 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        If UserList(UserIndex).flags.TargetNPC = 0 Then
+        If UserList(UserIndex).flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Debes clickear un NPC antes de usar este comando.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
 
         Dim invokedPet As Integer
-        invokedPet = GetInvokedPetIndexByNpcIndex(UserIndex, UserList(UserIndex).flags.TargetNPC)
+        invokedPet = GetInvokedPetIndexByNpcIndex(UserIndex, UserList(UserIndex).flags.TargetNpc)
                    
         ' if its an invoked pet.
         If invokedPet >= 1 And invokedPet <= Classes(.clase).ClassMods.MaxInvokedPets Then
@@ -4411,7 +4411,7 @@ On Error GoTo ErrHandler
         End If
                 
         Dim tammedPet As Integer
-        tammedPet = GetTammedPetIndexByNpcIndex(UserIndex, .flags.TargetNPC)
+        tammedPet = GetTammedPetIndexByNpcIndex(UserIndex, .flags.TargetNpc)
                 
         ' if its a tammed pet
         If tammedPet >= 1 And tammedPet <= Classes(.clase).ClassMods.MaxTammedPets Then
@@ -4454,21 +4454,21 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Make sure it's close enough
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(.flags.TargetNpc).Pos, .Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Make sure it's the trainer
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Entrenador Then Exit Sub
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Entrenador Then Exit Sub
         
-        Call WriteTrainerCreatureList(UserIndex, .flags.TargetNPC)
+        Call WriteTrainerCreatureList(UserIndex, .flags.TargetNpc)
     End With
   
   Exit Sub
@@ -4599,18 +4599,18 @@ Private Sub HandleResucitate(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'Se asegura que el target es un npc
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
         'Validate NPC and make sure player is dead
-        If (Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Revividor _
-            And (Npclist(.flags.TargetNPC).NPCtype <> eNPCType.ResucitadorNewbie Or Not EsNewbie(UserIndex))) _
+        If (Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Revividor _
+            And (Npclist(.flags.TargetNpc).NPCtype <> eNPCType.ResucitadorNewbie Or Not EsNewbie(UserIndex))) _
             Or .flags.Muerto = 0 Then Exit Sub
         
         'Make sure it's close enough
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
+        If Distancia(.Pos, Npclist(.flags.TargetNpc).Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "El sacerdote no puede resucitarte debido a que estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -4741,16 +4741,16 @@ On Error GoTo ErrHandler
   
     With UserList(UserIndex)
         'Se asegura que el target es un npc
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If (Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Revividor _
-            And Npclist(.flags.TargetNPC).NPCtype <> eNPCType.ResucitadorNewbie) _
+        If (Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Revividor _
+            And Npclist(.flags.TargetNpc).NPCtype <> eNPCType.ResucitadorNewbie) _
             Or .flags.Muerto <> 0 Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
+        If Distancia(.Pos, Npclist(.flags.TargetNpc).Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "El sacerdote no puede curarte debido a que estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -4831,17 +4831,17 @@ On Error GoTo ErrHandler
         If Not CommerceAllowed(UserIndex) Then Exit Sub
         
         'Validate target NPC
-        If .flags.TargetNPC > 0 Then
+        If .flags.TargetNpc > 0 Then
             'Does the NPC want to trade??
-            If Npclist(.flags.TargetNPC).Comercia = 0 Then
-                If LenB(Npclist(.flags.TargetNPC).desc) <> 0 Then
+            If Npclist(.flags.TargetNpc).Comercia = 0 Then
+                If LenB(Npclist(.flags.TargetNpc).Desc) <> 0 Then
                     Call WriteChatOverHead(UserIndex, "No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                 End If
                 
                 Exit Sub
             End If
             
-            If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
+            If Distancia(Npclist(.flags.TargetNpc).Pos, .Pos) > 3 Then
                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -4937,14 +4937,14 @@ On Error GoTo ErrHandler
         If Not CommerceAllowed(UserIndex) Then Exit Sub
         
         'Validate target NPC
-        If .flags.TargetNPC > 0 Then
-            If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
+        If .flags.TargetNpc > 0 Then
+            If Distancia(Npclist(.flags.TargetNpc).Pos, .Pos) > 3 Then
                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             'If it's the banker....
-            If Npclist(.flags.TargetNPC).NPCtype = eNPCType.Banquero Then
+            If Npclist(.flags.TargetNpc).NPCtype = eNPCType.Banquero Then
                 Call IniciarDeposito(UserIndex)
             End If
         Else
@@ -4974,20 +4974,20 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Noble _
             Or .flags.Muerto <> 0 Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
+        If Distancia(.Pos, Npclist(.flags.TargetNpc).Pos) > 4 Then
             Call WriteConsoleMsg(UserIndex, "Debes acercarte más.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).flags.Faccion = 0 Then
+        If Npclist(.flags.TargetNpc).flags.Faccion = 0 Then
             Call EnlistarArmadaReal(UserIndex)
         Else
             Call EnlistarCaos(UserIndex)
@@ -5020,15 +5020,15 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Noble _
                 Or .flags.Muerto <> 0 Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
+        If Distancia(.Pos, Npclist(.flags.TargetNpc).Pos) > 4 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5036,7 +5036,7 @@ On Error GoTo ErrHandler
         
         NextRecom = .Faccion.NextRecompensa
         
-        If Npclist(.flags.TargetNPC).flags.Faccion = 0 Then
+        If Npclist(.flags.TargetNpc).flags.Faccion = 0 Then
             If .Faccion.ArmadaReal = 0 Then
                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                 Exit Sub
@@ -5048,7 +5048,7 @@ On Error GoTo ErrHandler
             If Diferencia > 0 Then
                 Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, mata " & Diferencia & " criminales más y te daré una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             Else
-                Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, y ya has matado los suficientes como para merecerte una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, y ya has matado los suficientes como para merecerte una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             End If
         Else
             If .Faccion.FuerzasCaos = 0 Then
@@ -5089,20 +5089,20 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Noble _
             Or .flags.Muerto <> 0 Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
+        If Distancia(.Pos, Npclist(.flags.TargetNpc).Pos) > 4 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).flags.Faccion = 0 Then
+        If Npclist(.flags.TargetNpc).flags.Faccion = 0 Then
              If .Faccion.ArmadaReal = 0 Then
                  Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                  Exit Sub
@@ -5244,7 +5244,7 @@ On Error GoTo ErrHandler
         End If
         
         ' Pk or Caos?
-        If criminal(UserIndex) Then
+        If Criminal(UserIndex) Then
             ' Caos can only share with other caos
             If esCaos(UserIndex) Then
                 If Not esCaos(TargetUserIndex) Then
@@ -5260,7 +5260,7 @@ On Error GoTo ErrHandler
         ' Ciuda or Army?
         Else
             ' Can't share
-            If criminal(TargetUserIndex) Then
+            If Criminal(TargetUserIndex) Then
                 Call WriteConsoleMsg(UserIndex, "No puedes compartir npcs con criminales!!", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -5709,19 +5709,19 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
         
         'Validate target NPC
-        ElseIf .flags.TargetNPC = 0 Then
+        ElseIf .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
         
         ' Validate Distance
-        ElseIf Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+        ElseIf Distancia(Npclist(.flags.TargetNpc).Pos, .Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
         
         ' Validate NpcType
-        ElseIf Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Timbero Then
+        ElseIf Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Timbero Then
             
             
             Dim TargetNpcType As eNPCType
-            TargetNpcType = Npclist(.flags.TargetNPC).NPCtype
+            TargetNpcType = Npclist(.flags.TargetNpc).NPCtype
             
             ' Normal npcs don't speak
             If TargetNpcType <> eNPCType.Comun And TargetNpcType <> eNPCType.DRAGON And TargetNpcType <> eNPCType.Pretoriano Then
@@ -5738,7 +5738,7 @@ On Error GoTo ErrHandler
         
         ' Validate user gold
         ElseIf .Stats.GLD < Amount Then
-            Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         
         Else
             If RandomNumber(1, 100) <= 47 Then
@@ -5749,7 +5749,7 @@ On Error GoTo ErrHandler
                 Call WriteVar(DatPath & "apuestas.dat", "Main", "Perdidas", CStr(Apuestas.Perdidas))
             Else
                 .Stats.GLD = .Stats.GLD - Amount
-                Call WriteChatOverHead(UserIndex, "Lo siento, has perdido " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Lo siento, has perdido " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
                 
                 Apuestas.Ganancias = Apuestas.Ganancias + Amount
                 Call WriteVar(DatPath & "apuestas.dat", "Main", "Ganancias", CStr(Apuestas.Ganancias))
@@ -5824,14 +5824,14 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
              Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
              Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Banquero Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
+        If Distancia(.Pos, Npclist(.flags.TargetNpc).Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5841,7 +5841,7 @@ On Error GoTo ErrHandler
              .Stats.GLD = .Stats.GLD + Amount
              Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         Else
-            Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         End If
         
         Call WriteUpdateGold(UserIndex)
@@ -5881,7 +5881,7 @@ On Error GoTo ErrHandler
         End If
         
         ' Chequea si habla con el rey o el demonio. Puede salir sin hacerlo, pero si lo hace le reponden los npcs
-        NpcIndex = .flags.TargetNPC
+        NpcIndex = .flags.TargetNpc
         If NpcIndex <> 0 Then
             ' Es rey o domonio?
             If Npclist(NpcIndex).NPCtype = eNPCType.Noble Then
@@ -5934,12 +5934,12 @@ On Error GoTo ErrHandler
         
             ' Si le hablaba al rey o demonio, le repsonden ellos
             'Corregido, solo si son en efecto el rey o el demonio, no cualquier NPC (C4b3z0n)
-            If (TalkToDemon And criminal(UserIndex)) Or (TalkToKing And Not criminal(UserIndex)) Then 'Si se pueden unir a la facción (status), son invitados
+            If (TalkToDemon And Criminal(UserIndex)) Or (TalkToKing And Not Criminal(UserIndex)) Then 'Si se pueden unir a la facción (status), son invitados
                 Call WriteChatOverHead(UserIndex, "No perteneces a nuestra facción. Si deseas unirte, di /ENLISTAR", _
                                        Npclist(NpcIndex).Char.CharIndex, vbWhite)
-            ElseIf (TalkToDemon And Not criminal(UserIndex)) Then
+            ElseIf (TalkToDemon And Not Criminal(UserIndex)) Then
                 Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí bufón!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
-            ElseIf (TalkToKing And criminal(UserIndex)) Then
+            ElseIf (TalkToKing And Criminal(UserIndex)) Then
                 Call WriteChatOverHead(UserIndex, "¡¡¡Sal de aquí maldito criminal!!!", Npclist(NpcIndex).Char.CharIndex, vbWhite)
             Else
                 Call WriteConsoleMsg(UserIndex, "¡No perteneces a ninguna facción!", FontTypeNames.FONTTYPE_FIGHT)
@@ -5983,17 +5983,17 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(.flags.TargetNpc).Pos, .Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Banquero Then Exit Sub
         
         If Amount > 0 And Amount <= .Stats.GLD Then
             .Stats.Banco = .Stats.Banco + Amount
@@ -7106,7 +7106,7 @@ On Error GoTo ErrHandler
             
 
             Dim PunishmentResponse As tPunishmentDbResponse
-            PunishmentResponse = AddPunishmentDB(UserId, .ID, PunishmentTypeId, Reason, AdminNotes)
+            PunishmentResponse = AddPunishmentDB(UserId, .Id, PunishmentTypeId, Reason, AdminNotes)
            
             ' If a jail was added then we apply the punishment
             If PunishmentResponse.PunishmentBaseType = 1 Then
@@ -7120,7 +7120,7 @@ On Error GoTo ErrHandler
             ' accordingly
             If PunishmentResponse.ForcedPunismentBaseType = 2 Then
                 UserList(tUser).flags.Ban = 1
-                UserList(tUser).Punishment.ID = PunishmentResponse.LastInsertedPunishmentId
+                UserList(tUser).Punishment.Id = PunishmentResponse.LastInsertedPunishmentId
                 
                 Call CloseSocket(tUser, True)
                 
@@ -7166,7 +7166,7 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        tNPC = .flags.TargetNPC
+        tNPC = .flags.TargetNpc
         
         If tNPC > 0 Then
             Call WriteConsoleMsg(UserIndex, "RMatas (con posible respawn) a: " & Npclist(tNPC).Name, FontTypeNames.FONTTYPE_INFO)
@@ -7175,7 +7175,7 @@ On Error GoTo ErrHandler
             Call QuitarNPC(tNPC)
             Call ReSpawnNpc(auxNPC)
             
-            .flags.TargetNPC = 0
+            .flags.TargetNpc = 0
         Else
             Call WriteConsoleMsg(UserIndex, "Antes debes hacer click sobre el NPC.", FontTypeNames.FONTTYPE_INFO)
         End If
@@ -7239,7 +7239,7 @@ On Error GoTo ErrHandler
             
             If UserId <> 0 Then
             
-                Call AddPunishmentDB(UserId, .ID, PunishmentTypeId, Reason, AdminNotes)
+                Call AddPunishmentDB(UserId, .Id, PunishmentTypeId, Reason, AdminNotes)
 
                 Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
                 Call LogGM(.Name, " advirtio a " & UserName)
@@ -8491,7 +8491,7 @@ On Error GoTo ErrHandler
             Else
 
                 If bUserBanned Then
-                    Call UnbanCharacterDB(UserID, UserList(UserIndex).ID, PunishmentStaticIds.UnBanChar, "UNBAN manual")
+                    Call UnbanCharacterDB(UserId, UserList(UserIndex).Id, PunishmentStaticIds.UnBanChar, "UNBAN manual")
                     
                     Call LogGM(.Name, "/UNBAN a " & UserName)
                     Call WriteConsoleMsg(UserIndex, UserName & " unbanned.", FontTypeNames.FONTTYPE_INFO)
@@ -8526,11 +8526,11 @@ On Error GoTo ErrHandler
 
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then Exit Sub
         
-        If .flags.TargetNPC > 0 Then
-            Call DoFollow(.flags.TargetNPC, .Name)
-            Npclist(.flags.TargetNPC).flags.Inmovilizado = 0
-            Npclist(.flags.TargetNPC).flags.Paralizado = 0
-            Npclist(.flags.TargetNPC).Contadores.Paralisis = 0
+        If .flags.TargetNpc > 0 Then
+            Call DoFollow(.flags.TargetNpc, .Name)
+            Npclist(.flags.TargetNpc).flags.Inmovilizado = 0
+            Npclist(.flags.TargetNpc).flags.Paralizado = 0
+            Npclist(.flags.TargetNpc).Contadores.Paralisis = 0
         End If
     End With
   
@@ -8674,10 +8674,10 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
-        If .flags.TargetNPC = 0 Then Exit Sub
+        If .flags.TargetNpc = 0 Then Exit Sub
         
-        Call ResetNpcInv(.flags.TargetNPC)
-        Call LogGM(.Name, "/RESETINV " & Npclist(.flags.TargetNPC).Name)
+        Call ResetNpcInv(.flags.TargetNpc)
+        Call LogGM(.Name, "/RESETINV " & Npclist(.flags.TargetNpc).Name)
     End With
   
   Exit Sub
@@ -9411,7 +9411,7 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim Desc As String
         
-        desc = Reader.ReadString8()
+        Desc = Reader.ReadString8()
 
         If (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Or (.flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
             tUser = .flags.TargetUser
@@ -9669,8 +9669,8 @@ On Error GoTo ErrHandler
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
             'Asegurarse haya un NPC seleccionado
-            If .flags.TargetNPC > 0 Then
-                Call SendData(SendTarget.ToNPCArea, .flags.TargetNPC, PrepareMessageChatOverHead(Message, Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            If .flags.TargetNpc > 0 Then
+                Call SendData(SendTarget.ToNPCArea, .flags.TargetNpc, PrepareMessageChatOverHead(Message, Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
             Else
                 Call WriteConsoleMsg(UserIndex, "Debes seleccionar el NPC por el que quieres hablar antes de usar este comando.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -10499,7 +10499,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
-                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).id, .id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                Call AddPunishmentDB_OLDBORRAR(UserList(tUser).Id, .Id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                 Call RefreshCharStatus(tUser, True)
             Else
@@ -10509,7 +10509,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserId, .id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10579,7 +10579,7 @@ On Error GoTo ErrHandler
                 
                 If UserId <> 0 Then
                     Call ExpellUserFromFactionDB(UserId, "ARMY", .Name, "200")
-                    Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
+                    Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -10767,14 +10767,14 @@ On Error GoTo ErrHandler
 
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
-        If .flags.TargetNPC = 0 Then Exit Sub
+        If .flags.TargetNpc = 0 Then Exit Sub
         
-        If Npclist(.flags.TargetNPC).flags.Boss > 0 Then
-            Call RestartBossSpawn(Npclist(.flags.TargetNPC).flags.Boss)
+        If Npclist(.flags.TargetNpc).flags.Boss > 0 Then
+            Call RestartBossSpawn(Npclist(.flags.TargetNpc).flags.Boss)
         End If
         
-        Call QuitarNPC(.flags.TargetNPC)
-        Call LogGM(.Name, "/MATA " & Npclist(.flags.TargetNPC).Name)
+        Call QuitarNPC(.flags.TargetNpc)
+        Call LogGM(.Name, "/MATA " & Npclist(.flags.TargetNpc).Name)
     End With
   
   Exit Sub
@@ -12219,11 +12219,11 @@ On Error GoTo ErrHandler
         If ServerSoloGMs > 0 Then
             Call WriteConsoleMsg(UserIndex, "Servidor habilitado para todos.", FontTypeNames.FONTTYPE_INFO)
             ServerSoloGMs = 0
-            frmMain.chkServerHabilitado.value = vbUnchecked
+            frmMain.chkServerHabilitado.Value = vbUnchecked
         Else
             Call WriteConsoleMsg(UserIndex, "Servidor restringido a administradores.", FontTypeNames.FONTTYPE_INFO)
             ServerSoloGMs = 1
-            frmMain.chkServerHabilitado.value = vbChecked
+            frmMain.chkServerHabilitado.Value = vbChecked
         End If
     End With
   
@@ -12298,7 +12298,7 @@ On Error GoTo ErrHandler
             Dim UserId As Long
             
             If tUser > 0 Then
-                UserId = UserList(tUser).ID
+                UserId = UserList(tUser).Id
             Else
                 UserId = GetUserID(UserName)
             End If
@@ -12309,7 +12309,7 @@ On Error GoTo ErrHandler
                 Else
                     Call ResetUserFactionDB(UserId)
                 End If
-                Call AddPunishmentDB_OLDBORRAR(UserID, .Id, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call AddPunishmentDB_OLDBORRAR(UserId, .Id, 45, Now, "Personaje reincorporado a la facción.", "")
                 Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -14532,7 +14532,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As String, ByVal race As eRaza, ByVal Class As eClass, _
-    ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal Bank As Long, ByVal reputation As Long, _
+    ByVal gender As eGenero, ByVal level As Byte, ByVal Gold As Long, ByVal Bank As Long, ByVal reputation As Long, _
     ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal currentPetitions As String, ByVal RoyalArmy As Boolean, _
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
     ByVal RankingPoints As Long)
@@ -14552,7 +14552,7 @@ Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As Stri
         Call Writer.WriteInt8(gender)
         
         Call Writer.WriteInt8(level)
-        Call Writer.WriteInt32(gold)
+        Call Writer.WriteInt32(Gold)
         Call Writer.WriteInt32(Bank)
         Call Writer.WriteInt32(reputation)
         
@@ -15700,11 +15700,11 @@ On Error GoTo ErrHandler
         Dim NewDialog As String
         NewDialog = Reader.ReadString8
 
-        If .flags.TargetNPC > 0 Then
+        If .flags.TargetNpc > 0 Then
             ' Dsgm/Dsrm/Rm
             If Not ((.flags.Privilegios And PlayerType.Dios) = 0 And (.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.RoleMaster)) <> (PlayerType.SemiDios Or PlayerType.RoleMaster)) Then
                 'Replace the NPC's dialog.
-                Npclist(.flags.TargetNPC).desc = NewDialog
+                Npclist(.flags.TargetNpc).Desc = NewDialog
             End If
         End If
     End With
@@ -15737,7 +15737,7 @@ On Error GoTo ErrHandler
 
         
         Dim NpcIndex As Integer
-        NpcIndex = .flags.TargetNPC
+        NpcIndex = .flags.TargetNpc
         
         If NpcIndex = 0 Then Exit Sub
         
@@ -15784,7 +15784,7 @@ On Error GoTo ErrHandler
            (.flags.Privilegios And (PlayerType.Consejero Or PlayerType.RoleMaster)) <> (PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
         
         Dim NpcIndex As Integer
-        NpcIndex = .flags.TargetNPC
+        NpcIndex = .flags.TargetNpc
         
         If NpcIndex = 0 Then Exit Sub
         
@@ -17467,11 +17467,11 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
-        Call UpdateAccountPassword(AccountData.ID, sNewPassword, True)
+        Call UpdateAccountPassword(AccountData.Id, sNewPassword, True)
 
             ' TODO: Send password update signal
             If modMessageQueueProxy.IsProxyServerOnline() Then
-            Call modMessageQueueProxy.SendAccountPasswordChangedMessage(AccountData.ID, AccountData.Name, AccountData.Email, sNewPassword, .IP)
+            Call modMessageQueueProxy.SendAccountPasswordChangedMessage(AccountData.Id, AccountData.Name, AccountData.Email, sNewPassword, .IP)
         End If
 
         Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
@@ -17834,7 +17834,7 @@ Public Sub WritePunishmentTypeList(ByVal UserIndex As Integer, ByVal UserName As
         Call Writer.WriteInt16(UBound(list))
         
         For I = 0 To UBound(list) - 1
-            Call Writer.WriteInt16(list(I).ID)
+            Call Writer.WriteInt16(list(I).Id)
             Call Writer.WriteString8(list(I).Name)
         Next I
     End If
@@ -18176,10 +18176,10 @@ On Error GoTo ErrHandler
         End If
         
         '¿El target es un NPC valido?
-        If .flags.TargetNPC < 1 Then Exit Sub
+        If .flags.TargetNpc < 1 Then Exit Sub
         
         '¿Es el banquero?
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Banquero Then
             Exit Sub
         End If
         
@@ -18217,10 +18217,10 @@ On Error GoTo ErrHandler
         End If
         
         '¿El target es un NPC valido?
-        If .flags.TargetNPC < 1 Then Exit Sub
+        If .flags.TargetNpc < 1 Then Exit Sub
         
         '¿El NPC puede comerciar?
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Banquero Then
             Exit Sub
         End If
         
@@ -18256,14 +18256,14 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
              Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
              Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Banquero Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
+        If Distancia(.Pos, Npclist(.flags.TargetNpc).Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -18275,7 +18275,7 @@ On Error GoTo ErrHandler
              .Stats.GLD = .Stats.GLD + Amount
              Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         Else
-            Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         End If
         
         Call WriteUpdateGold(UserIndex)
@@ -18310,17 +18310,17 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If .flags.TargetNPC = 0 Then
+        If .flags.TargetNpc = 0 Then
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(.flags.TargetNpc).Pos, .Pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.Banquero Then Exit Sub
         
         If .flags.AccountBank = 0 Then Exit Sub
         
@@ -18375,15 +18375,15 @@ On Error GoTo ErrHandler
         End If
         
         'Validate target NPC
-        If UserList(UserIndex).flags.TargetNPC > 0 Then
-            If Npclist(UserList(UserIndex).flags.TargetNPC).NPCtype = eNPCType.Banquero Then
-                If Distancia(Npclist(UserList(UserIndex).flags.TargetNPC).Pos, UserList(UserIndex).Pos) > 3 Then
+        If UserList(UserIndex).flags.TargetNpc > 0 Then
+            If Npclist(UserList(UserIndex).flags.TargetNpc).NPCtype = eNPCType.Banquero Then
+                If Distancia(Npclist(UserList(UserIndex).flags.TargetNpc).Pos, UserList(UserIndex).Pos) > 3 Then
                     Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 Call IniciarDepositoAcc(UserIndex, Pass)
             Else
-                Call WriteConsoleMsg(UserIndex, "Este " & IIf(Npclist(UserList(UserIndex).flags.TargetNPC).Comercia, "comerciante", "NPC") & " no es un banco.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Este " & IIf(Npclist(UserList(UserIndex).flags.TargetNpc).Comercia, "comerciante", "NPC") & " no es un banco.", FontTypeNames.FONTTYPE_INFO)
             End If
         Else
             Call WriteConsoleMsg(UserIndex, "Primero haz click izquierdo sobre el personaje.", FontTypeNames.FONTTYPE_INFO)
@@ -19035,7 +19035,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
                               
-        If .Pos.Map <> Npclist(.flags.TargetNPC).Pos.Map Or Not InRangoVision(UserIndexLeader, Npclist(.flags.TargetNPC).Pos.X, Npclist(.flags.TargetNPC).Pos.Y) Then
+        If .Pos.Map <> Npclist(.flags.TargetNpc).Pos.Map Or Not InRangoVision(UserIndexLeader, Npclist(.flags.TargetNpc).Pos.X, Npclist(.flags.TargetNpc).Pos.Y) Then
             Call WriteConsoleMsg(UserIndexLeader, "No se encuentra en el rango de vision del maestro de Clanes.", FONTTYPE_INFO, info)
             Exit Sub
         End If
@@ -19050,7 +19050,7 @@ On Error GoTo ErrHandler
         
         
         
-        CreatedGuildIndex = CreateGuildFromDB(GuildName, .ID, Alignment, ConstantesBalance.GuildRankingStartingPoints)
+        CreatedGuildIndex = CreateGuildFromDB(GuildName, .Id, Alignment, ConstantesBalance.GuildRankingStartingPoints)
         
         If CreatedGuildIndex <> -1 Then
             .Guild.IdGuild = GuildList(CreatedGuildIndex).IdGuild
@@ -19141,7 +19141,7 @@ On Error GoTo ErrHandler
                 GuildIndex = GuildIndexOf(GuildId)
                 
                 For I = 1 To GuildList(GuildIndex).MemberCount
-                   If GuildList(GuildIndex).Members(I).IdUser = UserList(UserIndexMember).ID Then
+                   If GuildList(GuildIndex).Members(I).IdUser = UserList(UserIndexMember).Id Then
                        If GuildList(GuildIndex).Members(I).IdRole = ID_ROLE_LEADER Then
                            'leader cannot be kicked
                            Exit Sub
@@ -19153,7 +19153,7 @@ On Error GoTo ErrHandler
                 
                 UserKickedIndex = GetUserIndexFromUserId(UserIndexMember)
                 If UserKickedIndex > 0 Then
-                     Call WriteConsoleMsg(UserKickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                     Call WriteConsoleMsg(UserKickedIndex, "Has sido expulsado del clan ", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
                 End If
                 
                 If GuildLastMemberOnline(GuildIndex) > 0 Then
@@ -19176,7 +19176,7 @@ On Error GoTo ErrHandler
                 End If
                
                 ' Expell the old member
-                Call GuildRemoveMember(GuildIndex, .ID, KickedName)
+                Call GuildRemoveMember(GuildIndex, .Id, KickedName)
                 
                 Call RemoveOnlineMember(UserIndex)
                 Call ResetGuildInfo(UserIndex)
@@ -19187,8 +19187,8 @@ On Error GoTo ErrHandler
                 If GuildLastMemberOnline(GuildIndex) > 0 Then
                     For I = 1 To GuildLastMemberOnline(GuildIndex)
                         With GuildList(GuildIndex).OnlineMembers(I)
-                            If UserList(.MemberUserIndex).ID = .IdUser Then
-                                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha salido del clan", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                            If UserList(.MemberUserIndex).Id = .IdUser Then
+                                Call WriteConsoleMsg(.MemberUserIndex, KickedName & " ha salido del clan", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
                             End If
                         End With
                     Next I
@@ -19226,12 +19226,12 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
             GuildIndex = .Guild.GuildIndex
-            If (.flags.TargetNPC) = 0 Then Exit Sub
+            If (.flags.TargetNpc) = 0 Then Exit Sub
             
-             If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.GuildMaster Then
+             If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.GuildMaster Then
                 Exit Sub
             End If
-            If Not InRangoVision(UserIndex, Npclist(.flags.TargetNPC).Pos.X, Npclist(.flags.TargetNPC).Pos.Y) Then
+            If Not InRangoVision(UserIndex, Npclist(.flags.TargetNpc).Pos.X, Npclist(.flags.TargetNpc).Pos.Y) Then
                 Exit Sub
             End If
             
@@ -19276,7 +19276,7 @@ On Error GoTo ErrHandler
                     If GuildLastMemberOnline(GuildIndex) > 0 Then
                         For I = 1 To GuildLastMemberOnline(GuildIndex)
                             With GuildList(GuildIndex).OnlineMembers(I)
-                                If UserList(.MemberUserIndex).ID = .IdUser Then
+                                If UserList(.MemberUserIndex).Id = .IdUser Then
                                     Call WriteGuildMemberStatusChange(.MemberUserIndex, .IdUser, eChangeMember.GoldGBChange, , GuildList(GuildIndex).BankGold)
                                 End If
                             End With
@@ -19373,7 +19373,7 @@ On Error GoTo ErrHandler
                     GuildList(GuildIndex).IdRightHand = 0
                 End If
                 
-                Call modGuild_DB.AssignRoleFromDB(.ID, .Guild.IdGuild, TargetUserId, RoleId)
+                Call modGuild_DB.AssignRoleFromDB(.Id, .Guild.IdGuild, TargetUserId, RoleId)
                 
                 With GuildList(GuildIndex)
                     If RoleId = ID_ROLE_RIGHTHAND Then
@@ -19829,7 +19829,7 @@ End Sub
 
 
 
-Public Sub WriteGuildInvitation(ByVal GuildIndex As Long, ByVal InvitedByUserIndex As Long, ByVal TargetUserIndex As Long,ByVal InvitationIndex as Integer, ByVal InvitationLifeTimeInMinutes As Long)
+Public Sub WriteGuildInvitation(ByVal GuildIndex As Long, ByVal InvitedByUserIndex As Long, ByVal TargetUserIndex As Long, ByVal InvitationIndex As Integer, ByVal InvitationLifeTimeInMinutes As Long)
 On Error GoTo ErrHandler
     
     Call Writer.WriteInt8(ServerPacketID.GuildSendInvitation)
@@ -19852,7 +19852,7 @@ End Sub
 Public Sub WriteGuildUpgradesList(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     Dim GuildIndex As Integer
-    Dim I As Integer, J As Integer, K As Integer
+    Dim I As Integer, J As Integer, k As Integer
     Dim QtyUpgrade As Integer, QtyGroup As Integer
     Dim MemberName As String
     Dim UpgReqQty As Integer, QstReqQty As Integer
@@ -19891,10 +19891,10 @@ On Error GoTo ErrHandler
             QstReqQty = GetQuestQtyReq(I)
             Call Writer.WriteInt16(QstReqQty)
                 For J = 1 To QstReqQty
-                    Call Writer.WriteInt16(.GuildUpgradesList(I).QuestRequired(J).ID)
+                    Call Writer.WriteInt16(.GuildUpgradesList(I).QuestRequired(J).Id)
                     Obtained = False
-                    For K = 1 To GuildList(GuildIndex).QuestCompletedCount
-                        If GuildList(GuildIndex).QuestCompleted(K).IdQuest = .GuildUpgradesList(I).QuestRequired(J).ID Then
+                    For k = 1 To GuildList(GuildIndex).QuestCompletedCount
+                        If GuildList(GuildIndex).QuestCompleted(k).IdQuest = .GuildUpgradesList(I).QuestRequired(J).Id Then
                             Obtained = True
                         End If
                     Next k
@@ -19984,10 +19984,10 @@ Public Sub HandleWorkerStore_Create(ByVal UserIndex As Integer)
         Dim foundX As Long, foundY As Long
         
         ' Find players close to the user
-        Dim Query() As Collision.UUID
+        Dim query() As Collision.UUID
         Dim TargetIndex As Integer
   
-        For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, Query, ENTITY_TYPE_PLAYER)
+        For I = 0 To ModAreas.QueryObservers(UserIndex, ENTITY_TYPE_PLAYER, query, ENTITY_TYPE_PLAYER)
             TargetIndex = query(I).Name
             If UserList(TargetIndex).CraftingStore.IsOpen And _
                 Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, UserList(TargetIndex).Pos.X, UserList(TargetIndex).Pos.Y) <= 2 Then
@@ -20204,15 +20204,15 @@ On Error GoTo ErrHandler:
     
     Call Writer.WriteInt8(ServerPacketID.ConsoleFormattedMessage)
     Call Writer.WriteInt(MessageId)
-    Call Writer.WriteInt(parametersCount)
+    Call Writer.WriteInt(ParametersCount)
     
-    For I = 0 To parametersCount - 1
-        If VarType(parameters(I)) = vbString Then
+    For I = 0 To ParametersCount - 1
+        If VarType(Parameters(I)) = vbString Then
             Call Writer.WriteInt(eMessageParameterType.Text)
-            Call Writer.WriteString8(parameters(I))
+            Call Writer.WriteString8(Parameters(I))
         Else
             Call Writer.WriteInt(eMessageParameterType.Number)
-            Call Writer.WriteInt(parameters(I))
+            Call Writer.WriteInt(Parameters(I))
         End If
     Next I
     
@@ -20231,7 +20231,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
     Dim GuildIndex As Integer
     
-    GuildIndex = UserList(UserIndex).guild.GuildIndex
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     With GuildList(GuildIndex)
         Call Writer.WriteInt8(ServerPacketID.GuildQuestsCompletedList)
@@ -20316,7 +20316,7 @@ On Error GoTo ErrHandler
         Call Writer.WriteInt(.CurrentFrags.Legion.Qty)
         
         ' Crimi frags requirements.
-        Call Writer.WriteInt(.CurrentFrags.criminal.Qty)
+        Call Writer.WriteInt(.CurrentFrags.Criminal.Qty)
         
         ' Neutral frags requirements.
         Call Writer.WriteInt(.CurrentFrags.Neutral.Qty)
