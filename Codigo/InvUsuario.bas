@@ -1412,41 +1412,32 @@ End Sub
 
 Public Function GetBodyForUser(ByVal UserIndex As Integer, ByVal ObjIndex As Integer)
     On Error GoTo ErrHandler
-    If ObjData(ObjIndex).NumRopajeGenerico = 0 Then
-        With UserList(UserIndex)
-            Select Case .Genero
-                Case eGenero.Hombre
-                    Select Case .raza
-                        Case eRaza.Humano
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreAlto
-                        Case eRaza.Drow
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreDrow
-                        Case eRaza.Elfo
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreAlto
-                        Case eRaza.Gnomo
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreBajo
-                        Case eRaza.Enano
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeHombreBajo
-                    End Select
-                Case eGenero.Mujer
-                    Select Case .raza
-                        Case eRaza.Humano
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerAlto
-                        Case eRaza.Drow
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerDrow
-                        Case eRaza.Elfo
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerAlto
-                        Case eRaza.Gnomo
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerBajo
-                        Case eRaza.Enano
-                            GetBodyForUser = ObjData(ObjIndex).NumRopajeMujerBajo
-                End Select
-            End Select
-        End With
-    Else
-        GetBodyForUser = ObjData(ObjIndex).NumRopajeGenerico
-    End If
     
+    With UserList(UserIndex)
+
+        Select Case .raza
+            Case eRaza.Humano, eRaza.Elfo
+                GetBodyForUser = IIf(.Genero = Hombre, ObjData(ObjIndex).NumRopajeHombreAlto, ObjData(ObjIndex).NumRopajeMujerAlto)
+            Case eRaza.Drow
+                GetBodyForUser = IIf(.Genero = Hombre, ObjData(ObjIndex).NumRopajeHombreDrow, ObjData(ObjIndex).NumRopajeMujerDrow)
+            Case eRaza.Gnomo, eRaza.Enano
+                GetBodyForUser = IIf(.Genero = Hombre, ObjData(ObjIndex).NumRopajeHombreBajo, ObjData(ObjIndex).NumRopajeMujerBajo)
+        End Select
+           
+        If GetBodyForUser = 0 Then
+            ' if there's no specific body defined, use the generic representation of the item
+            ' if no generic representation is present, keep the current char body.
+            If ObjData(ObjIndex).NumRopajeGenerico > 0 Then
+            GetBodyForUser = ObjData(ObjIndex).NumRopajeGenerico
+            Else
+                GetBodyForUser = .Char.body
+        End If
+
+            Exit Function
+        End If
+        
+    End With
+        
     Exit Function
 ErrHandler:
     Call LogError("Error GetBodyForUser ItemIndex:" & ObjIndex & " and UserIndex: " & UserIndex)
