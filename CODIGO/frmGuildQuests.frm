@@ -243,6 +243,7 @@ Private Function ShowAvailableQuests(ByRef LastControlPosition As Integer) As In
    
     Dim QuestNotCompletedOrRepeatabale As Boolean
     Dim CorrelativesCompleted As Boolean
+    Dim IsAlignmentCorrect As Boolean
     
     For I = 1 To GameMetadata.GuildQuestsQty
 
@@ -251,7 +252,13 @@ Private Function ShowAvailableQuests(ByRef LastControlPosition As Integer) As In
             QuestNotCompletedOrRepeatabale = Not IsQuestCompleted(.Id) Or (IsQuestCompleted(.Id) And .RepetitionQuantity > 0)
             CorrelativesCompleted = HasCorrelativesCompleted(.Id)
             
-            If QuestNotCompletedOrRepeatabale And CorrelativesCompleted Then
+            If .Alignment > 0 Then
+                IsAlignmentCorrect = (PlayerData.Guild.Alignment = .Alignment)
+            Else
+                IsAlignmentCorrect = True
+            End If
+            
+            If QuestNotCompletedOrRepeatabale And CorrelativesCompleted And IsAlignmentCorrect Then
                 LastControlPosition = LastControlPosition + ShowQuest(GameMetadata.GuildQuests(I), LastControlPosition)
             End If
         End With
