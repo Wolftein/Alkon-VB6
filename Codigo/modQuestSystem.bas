@@ -1145,13 +1145,11 @@ Public Function GuildCanStartQuest(ByVal QuestId As Integer, ByVal GuildIndex As
             Next I
         End If
         
-        
-        If .Alignment > 0 Then
-            If .Alignment <> GuildList(GuildIndex).Alignment Then
+        If GuildQuestList(QuestId).Alignment > 0 Then
+            If .Alignment <> GuildQuestList(QuestId).Alignment Then
                 GuildCanStartQuest = False
                 Exit Function
             End If
-        
         End If
 
     End With
