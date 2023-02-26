@@ -378,7 +378,6 @@ On Error GoTo ErrHandler
     Dim CurrentStage As Integer
     Dim QuestId As Integer
     Dim ShouldCheckStageStatus As Boolean
-    Dim UserAlign As Integer
 
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
     
@@ -435,57 +434,68 @@ On Error GoTo ErrHandler
                 
             Case eQuestRequirement.UserKill
             
+                Dim TargetIsCriminal As Boolean
+                Dim TargetLevel As Byte
+
                 ' We can't count this death
                 If UserList(TargetIndex).Guild.GuildIndex = GuildIndex Then
                     Exit Sub
                 End If
-                
-                UserAlign = eQuestUserAlign.Neutral
-                If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                    .CurrentFrags.Neutral.Qty = MinimoInt(.CurrentFrags.Neutral.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Neutral.Qty)
-                    
-                    ShouldCheckStageStatus = True
-                End If
-                
-                If UserList(RequirementIndex).Faccion.ArmadaReal = 1 Then
-                
-                    UserAlign = eQuestUserAlign.Army
-                    If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                        .CurrentFrags.Army.Qty = MinimoInt(.CurrentFrags.Army.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Army.Qty)
-                        
 
-                        ShouldCheckStageStatus = True
+                TargetIsCriminal = Criminal(TargetIndex)
+                TargetLevel = UserList(TargetIndex).Stats.ELV
+
+                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.Neutral.Qty > 0 Then
+                    If CheckFragLevel(eQuestUserAlign.Neutral, QuestId, CurrentStage, TargetLevel) Then
+                        If .CurrentFrags.Neutral.Qty < GuildQuestList(QuestId).Stages(CurrentStage).Frags.Neutral.Qty Then
+                            .CurrentFrags.Neutral.Qty = .CurrentFrags.Neutral.Qty + 1
+                            ShouldCheckStageStatus = True
+                        End If
                     End If
-                    
-                    
-                ElseIf UserList(RequirementIndex).Faccion.FuerzasCaos = 1 Then
-                
-                    UserAlign = eQuestUserAlign.Legion
-                    If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                        .CurrentFrags.Legion.Qty = MinimoInt(.CurrentFrags.Legion.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Legion.Qty)
-                        
-                        
-                        ShouldCheckStageStatus = True
+                End If
+
+                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.Ciuda.Qty > 0 Then
+                    If Not TargetIsCriminal Then
+                        If CheckFragLevel(eQuestUserAlign.Ciuda, QuestId, CurrentStage, TargetLevel) Then
+                            If .CurrentFrags.Ciuda.Qty < GuildQuestList(QuestId).Stages(CurrentStage).Frags.Ciuda.Qty Then
+                                .CurrentFrags.Ciuda.Qty = .CurrentFrags.Ciuda.Qty + 1
+                                ShouldCheckStageStatus = True
+                            End If
+                        End If
                     End If
-                    
-                ElseIf Criminal(RequirementIndex) Then
-                
-                    UserAlign = eQuestUserAlign.Crimi
-                    If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                        .CurrentFrags.Criminal.Qty = MinimoInt(.CurrentFrags.Criminal.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Criminal.Qty)
-                        
-                        ShouldCheckStageStatus = True
+                End If
+
+                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.Criminal.Qty > 0 Then
+                    If TargetIsCriminal Then
+                        If CheckFragLevel(eQuestUserAlign.Crimi, QuestId, CurrentStage, TargetLevel) Then
+                            If .CurrentFrags.Criminal.Qty < GuildQuestList(QuestId).Stages(CurrentStage).Frags.Criminal.Qty Then
+                                .CurrentFrags.Criminal.Qty = .CurrentFrags.Criminal.Qty + 1
+                                ShouldCheckStageStatus = True
+                            End If
+                        End If
                     End If
-                    
-                Else
-                
-                    UserAlign = eQuestUserAlign.Ciuda
-                    If CheckFragLevel(UserAlign, QuestId, CurrentStage, UserList(RequirementIndex).Stats.ELV) Then
-                        .CurrentFrags.Ciuda.Qty = MinimoInt(.CurrentFrags.Ciuda.Qty + Quantity, GuildQuestList(QuestId).Stages(CurrentStage).Frags.Ciuda.Qty)
-                        
-                        ShouldCheckStageStatus = True
+                End If
+
+                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.Army.Qty > 0 Then
+                    If UserList(TargetIndex).Faccion.ArmadaReal = 1 Then
+                        If CheckFragLevel(eQuestUserAlign.Army, QuestId, CurrentStage, TargetLevel) Then
+                            If .CurrentFrags.Army.Qty < GuildQuestList(QuestId).Stages(CurrentStage).Frags.Army.Qty Then
+                                .CurrentFrags.Army.Qty = .CurrentFrags.Army.Qty + 1
+                                ShouldCheckStageStatus = True
+                            End If
+                        End If
                     End If
-                    
+                End If
+
+                If GuildQuestList(QuestId).Stages(CurrentStage).Frags.Legion.Qty > 0 Then
+                    If UserList(TargetIndex).Faccion.FuerzasCaos = 1 Then
+                        If CheckFragLevel(eQuestUserAlign.Legion, QuestId, CurrentStage, TargetLevel) Then
+                            If .CurrentFrags.Legion.Qty < GuildQuestList(QuestId).Stages(CurrentStage).Frags.Legion.Qty Then
+                                .CurrentFrags.Legion.Qty = .CurrentFrags.Legion.Qty + 1
+                                ShouldCheckStageStatus = True
+                            End If
+                        End If
+                    End If
                 End If
                 
                 If ShouldCheckStageStatus = True Then
