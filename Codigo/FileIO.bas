@@ -861,7 +861,7 @@ Sub LoadBalance()
 '***************************************************
 On Error GoTo ErrHandler
   
-
+    Dim TmpStr() As String
     Dim I As Long
     
     'Valores Generales
@@ -877,6 +877,19 @@ On Error GoTo ErrHandler
         .MaxHp = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxHP"))
         .MaxSta = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxSta"))
         .MaxMan = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxMan"))
+        
+        
+        If Len(GetVar(DatPath & "Balance.dat", "GENERAL", "SelfWorkerMaps")) > 0 Then
+            TmpStr = Split(GetVar(DatPath & "Balance.dat", "GENERAL", "SelfWorkerMaps"), ",")
+            
+            .SelfWorkerMapsQty = UBound(TmpStr) + 1
+            ReDim .SelfWorkerMaps(1 To .SelfWorkerMapsQty)
+            For I = 1 To UBound(TmpStr) + 1
+                .SelfWorkerMaps(I) = CInt(TmpStr(I - 1))
+            Next I
+        Else
+            .SelfWorkerMapsQty = 0
+        End If
         
         .EluSkillInicial = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "EluSkillInicial"))
         .ExpAciertoSkill = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ExpAciertoSkill"))
@@ -903,15 +916,14 @@ On Error GoTo ErrHandler
         
         ' Load the prohibited spells during duels.
         If Len(GetVar(DatPath & "Balance.dat", "GENERAL", "DuelProhibitedSpells")) > 0 Then
-            Dim TmpStr() As String
             TmpStr = Split(GetVar(DatPath & "Balance.dat", "GENERAL", "DuelProhibitedSpells"), ",")
             
             .DuelProhibitedSpellsQty = UBound(TmpStr) + 1
-            Dim J As Integer
+            
             ReDim .DuelProhibitedSpells(1 To .DuelProhibitedSpellsQty)
-            For J = 1 To UBound(TmpStr) + 1
-                .DuelProhibitedSpells(J) = CInt(TmpStr(J - 1))
-            Next J
+            For I = 1 To UBound(TmpStr) + 1
+                .DuelProhibitedSpells(I) = CInt(TmpStr(I - 1))
+            Next I
         Else
             .DuelProhibitedSpellsQty = 0
         End If
@@ -2003,7 +2015,18 @@ On Error GoTo errh
         .Zona = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Zona"))
         .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & Map, "Restringir"))
         .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
+        
+            
+        ' Can the user open a crafting store/self-worker store in this map?
+        .CraftingStoreAllowed = False
+        For I = 1 To ConstantesBalance.SelfWorkerMapsQty
+            If Map = ConstantesBalance.SelfWorkerMaps(I) Then
+                .CraftingStoreAllowed = True
+                Exit For
+            End If
+        Next I
     End With
+
     
     ' If there are any Extractable Resource in the map, the we generate the empty slots needed for respawn
     Call GenerateEmptyResources(Map)

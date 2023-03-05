@@ -156,6 +156,7 @@ Private Enum ServerPacketID
     UpdateStrenghtAndDexterity
     UpdateStrenght
     UpdateDexterity
+    UpdateCharacterInfo
     AddSlots
     MultiMessage
     StopWorking
@@ -12706,8 +12707,7 @@ Public Sub WriteLoggedMessage(ByVal UserIndex As Integer)
 
     With UserList(UserIndex)
         Call Writer.WriteInt8(ServerPacketID.logged)
-    
-        Call Writer.WriteInt8(.clase)
+            
     End With
     
     Call SendData(ToUser, UserIndex, vbNullString)
@@ -13163,6 +13163,26 @@ Public Sub WriteUpdateStrenghtAndDexterity(ByVal UserIndex As Integer)
     
 End Sub
 
+
+' Writes the "WriteUpdateCharacterInfo" message to the given user's outgoing data buffer.
+'
+' @param    UserIndex User to which the message is intended.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+Public Sub WriteUpdateCharacterInfo(ByVal UserIndex As Integer)
+
+    With UserList(UserIndex)
+
+        Call Writer.WriteInt8(ServerPacketID.UpdateCharacterInfo)
+        Call Writer.WriteInt(.clase)
+        Call Writer.WriteInt(.raza)
+        Call Writer.WriteInt(.Genero)
+
+    End With
+    
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+End Sub
+
 ' Writes the "UpdateStrenghtAndDexterity" message to the given user's outgoing data buffer.
 '
 ' @param    UserIndex User to which the message is intended.
@@ -13230,6 +13250,7 @@ Public Sub WriteChangeMap(ByVal UserIndex As Integer, ByVal Map As Integer, ByVa
     Call Writer.WriteInt16(Map)
     Call Writer.WriteInt16(version)
     Call Writer.WriteInt8(MapInfo(Map).Reverb) ' New reverb property
+    Call Writer.WriteBool(MapInfo(Map).CraftingStoreAllowed)
     
     Call SendData(ToUser, UserIndex, vbNullString)
     

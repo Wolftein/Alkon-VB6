@@ -1060,8 +1060,10 @@ With UserList(UserIndex)
         .flags.Navegando = 1
     End If
     
+    Call WriteUpdateCharacterInfo(UserIndex)
     'Info
     Call WriteUserIndexInServer(UserIndex) 'Enviamos el User index
+
     Call WriteChangeMap(UserIndex, .Pos.Map, MapInfo(.Pos.Map).MapVersion) 'Carga el mapa
     Call WritePlayMusic(UserIndex, .Pos.Map)
     

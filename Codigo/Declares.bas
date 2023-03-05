@@ -2141,6 +2141,7 @@ Type MapInfo
     OcultarSinEfecto As Byte
     InvocarSinEfecto As Byte
     InmovilizarSinEfecto As Byte
+    CraftingStoreAllowed As Boolean
     
     RoboNpcsPermitido As Byte
     
@@ -2606,6 +2607,9 @@ Public Type tConstantesBalance
     MaxHp As Integer
     MaxSta As Integer
     MaxMan As Integer
+    SelfWorkerMaps() As Integer
+    SelfWorkerMapsQty As Integer
+    
     EluSkillInicial As Integer
     ExpAciertoSkill As Byte
     ExpFalloSkill As Byte
