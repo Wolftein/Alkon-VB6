@@ -5,6 +5,12 @@ Option Explicit
  
 'Máximos pjs por cuenta.
 Public Const ACCPJS          As Byte = 8
+
+Public Type tAccountConnectingMetadata
+    UserRace As Byte
+    UserClass As Byte
+    UserGender As Byte
+End Type
  
 Public Type Acc_Chars
        Body                  As Integer
@@ -40,6 +46,8 @@ Public Type tAccData
 End Type
  
 Public Acc_Data              As tAccData
+Public AccountConnecting     As tAccountConnectingMetadata
+
 Public EMPTY_CHAR_DATA As tAccChars
 
 Public mDevice(0 To 7)       As Integer ' WGL :(

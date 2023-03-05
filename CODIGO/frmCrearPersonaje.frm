@@ -951,9 +951,8 @@ On Error GoTo ErrHandler
     
     Cargando = False
     
-    'UserClase = 0
-    UserSexo = 0
-    UserRaza = 0
+    PlayerData.Gender = 0
+    PlayerData.Race = 0
     UserHogar = 0
     UserEmail = ""
     UserHead = 0
@@ -1091,17 +1090,17 @@ End Sub
 Function CheckData() As Boolean
 On Error GoTo ErrHandler
 
-    If UserRaza = 0 Then
+    If AccountConnecting.UserRace = 0 Then
         MsgBox "Seleccione la raza del personaje."
         Exit Function
     End If
         
-    If UserClase = 0 Then
+    If AccountConnecting.UserClass = 0 Then
         MsgBox "Seleccione la clase del personaje."
         Exit Function
     End If
     
-    If UserSexo = 0 Then
+    If AccountConnecting.UserGender = 0 Then
         MsgBox "Seleccione el género del personaje."
         Exit Function
     End If
@@ -1184,9 +1183,9 @@ On Error GoTo ErrHandler
         MsgBox "Nombre invalido, se han removido los espacios al final del nombre."
     End If
     
-    UserRaza = lstRaza.ListIndex + 1
-    UserSexo = lstGenero.ListIndex + 1
-    UserClase = lstProfesion.ListIndex + 1
+    AccountConnecting.UserRace = lstRaza.ListIndex + 1
+    AccountConnecting.UserGender = lstGenero.ListIndex + 1
+    AccountConnecting.UserClass = lstProfesion.ListIndex + 1
 
     UserHogar = lstHogar.ListIndex + 1
     
@@ -1315,7 +1314,7 @@ ErrHandler:
 End Sub
 
 Private Sub lstGenero_Click()
-    UserSexo = lstGenero.ListIndex + 1
+    AccountConnecting.UserGender = lstGenero.ListIndex + 1
 On Error GoTo ErrHandler
   
     Call DarCuerpoYCabeza
@@ -1348,10 +1347,10 @@ Private Sub lstProfesion_Click()
 '
 On Error GoTo ErrHandler
   
-    UserClase = lstProfesion.ListIndex + 1
+    AccountConnecting.UserClass = lstProfesion.ListIndex + 1
     
     Call UpdateStats
-    Call UpdateEspecialidad(UserClase)
+    Call UpdateEspecialidad(AccountConnecting.UserClass)
   
   Exit Sub
   
@@ -1371,7 +1370,7 @@ ErrHandler:
 End Sub
 
 Private Sub lstRaza_Click()
-    UserRaza = lstRaza.ListIndex + 1
+    AccountConnecting.UserRace = lstRaza.ListIndex + 1
 On Error GoTo ErrHandler
   
     Call DarCuerpoYCabeza
@@ -1475,9 +1474,9 @@ On Error GoTo ErrHandler
     Dim PicIndex As Integer
     Dim LineIndex As Integer
     
-    Select Case UserSexo
+    Select Case AccountConnecting.UserGender
         Case eGenero.Hombre
-            Select Case UserRaza
+            Select Case AccountConnecting.UserRace
                 Case eRaza.Humano
                     UserHead = HUMANO_H_PRIMER_CABEZA
                     UserBody = HUMANO_H_CUERPO_DESNUDO
@@ -1504,7 +1503,7 @@ On Error GoTo ErrHandler
             End Select
             
         Case eGenero.Mujer
-            Select Case UserRaza
+            Select Case AccountConnecting.UserRace
                 Case eRaza.Humano
                     UserHead = HUMANO_M_PRIMER_CABEZA
                     UserBody = HUMANO_M_CUERPO_DESNUDO
@@ -1563,9 +1562,9 @@ Private Function CheckCabeza(ByVal Head As Integer) As Integer
 On Error GoTo ErrHandler
   
 
-Select Case UserSexo
+Select Case AccountConnecting.UserGender
     Case eGenero.Hombre
-        Select Case UserRaza
+        Select Case AccountConnecting.UserRace
             Case eRaza.Humano
                 If Head > HUMANO_H_ULTIMA_CABEZA Then
                     CheckCabeza = HUMANO_H_PRIMER_CABEZA + (Head - HUMANO_H_ULTIMA_CABEZA) - 1
@@ -1612,12 +1611,12 @@ Select Case UserSexo
                 End If
                 
             Case Else
-                UserRaza = lstRaza.ListIndex + 1
+                AccountConnecting.UserRace = lstRaza.ListIndex + 1
                 CheckCabeza = CheckCabeza(Head)
         End Select
         
     Case eGenero.Mujer
-        Select Case UserRaza
+        Select Case AccountConnecting.UserRace
             Case eRaza.Humano
                 If Head > HUMANO_M_ULTIMA_CABEZA Then
                     CheckCabeza = HUMANO_M_PRIMER_CABEZA + (Head - HUMANO_M_ULTIMA_CABEZA) - 1
@@ -1664,11 +1663,11 @@ Select Case UserSexo
                 End If
                 
             Case Else
-                UserRaza = lstRaza.ListIndex + 1
+                AccountConnecting.UserRace = lstRaza.ListIndex + 1
                 CheckCabeza = CheckCabeza(Head)
         End Select
     Case Else
-        UserSexo = lstGenero.ListIndex + 1
+        AccountConnecting.UserGender = lstGenero.ListIndex + 1
         CheckCabeza = CheckCabeza(Head)
 End Select
   
@@ -1790,33 +1789,33 @@ On Error GoTo ErrHandler
   
     Dim NumStars As Double
     
-    If UserClase = 0 Then Exit Sub
+    If AccountConnecting.UserClass = 0 Then Exit Sub
     
     ' Estrellas de evasion
-    NumStars = (2.454 + 0.073 * Val(lblAtributoFinal(eAtributos.Agilidad).Caption)) * ModClase(UserClase).Evasion
+    NumStars = (2.454 + 0.073 * Val(lblAtributoFinal(eAtributos.Agilidad).Caption)) * ModClase(AccountConnecting.UserClass).Evasion
     Call SetStars(imgEvasionStar, NumStars * 2)
     
     ' Estrellas de magia
-    NumStars = ModClase(UserClase).Magia * Val(lblAtributoFinal(eAtributos.Inteligencia).Caption) * 0.085
+    NumStars = ModClase(AccountConnecting.UserClass).Magia * Val(lblAtributoFinal(eAtributos.Inteligencia).Caption) * 0.085
     Call SetStars(imgMagiaStar, NumStars * 2)
     
     ' Estrellas de vida
-    NumStars = 0.24 + (Val(lblAtributoFinal(eAtributos.Constitucion).Caption) * 0.5 - ModClase(UserClase).Vida) * 0.475
+    NumStars = 0.24 + (Val(lblAtributoFinal(eAtributos.Constitucion).Caption) * 0.5 - ModClase(AccountConnecting.UserClass).Vida) * 0.475
     Call SetStars(imgVidaStar, NumStars * 2)
     
     ' Estrellas de escudo
-    NumStars = 4 * ModClase(UserClase).Escudo
+    NumStars = 4 * ModClase(AccountConnecting.UserClass).Escudo
     Call SetStars(imgEscudosStar, NumStars * 2)
     
     ' Estrellas de armas
-    NumStars = (0.509 + 0.01185 * Val(lblAtributoFinal(eAtributos.Fuerza).Caption)) * ModClase(UserClase).Hit * _
-                ModClase(UserClase).DañoArmas + 0.119 * ModClase(UserClase).AtaqueArmas * _
+    NumStars = (0.509 + 0.01185 * Val(lblAtributoFinal(eAtributos.Fuerza).Caption)) * ModClase(AccountConnecting.UserClass).Hit * _
+                ModClase(AccountConnecting.UserClass).DañoArmas + 0.119 * ModClase(AccountConnecting.UserClass).AtaqueArmas * _
                 Val(lblAtributoFinal(eAtributos.Agilidad).Caption)
     Call SetStars(imgArmasStar, NumStars * 2)
     
     ' Estrellas de arcos
     NumStars = (0.4915 + 0.01265 * Val(lblAtributoFinal(eAtributos.Fuerza).Caption)) * _
-                ModClase(UserClase).DañoProyectiles * ModClase(UserClase).Hit + 0.119 * ModClase(UserClase).AtaqueProyectiles * _
+                ModClase(AccountConnecting.UserClass).DañoProyectiles * ModClase(AccountConnecting.UserClass).Hit + 0.119 * ModClase(AccountConnecting.UserClass).AtaqueProyectiles * _
                 Val(lblAtributoFinal(eAtributos.Agilidad).Caption)
     Call SetStars(imgArcoStar, NumStars * 2)
   

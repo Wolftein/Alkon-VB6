@@ -183,7 +183,7 @@ On Error GoTo ErrHandler
     
     For X = 1 To MapWidth
         For Y = 1 To MapHeight
-            If GraphicMap(X, Y) = UserMap Then
+            If GraphicMap(X, Y) = PlayerData.CurrentMap.Number Then
                 If X > 5 Then
                     If X < MapWidth - 5 Then
                         MapOffsetX = X - 5
@@ -248,7 +248,7 @@ On Error GoTo ErrHandler
 
                 Call DrawGrhIndex(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh, (X - 1) * ownTilePixelWidth, (Y - 1) * ownTilePixelHeight, -1, 0)
 
-                If GraphicMap(X + MapOffsetX, Y + MapOffsetY) = UserMap Then
+                If GraphicMap(X + MapOffsetX, Y + MapOffsetY) = PlayerData.CurrentMap.Number Then
                     Call DrawGrhIndex(4, (X - 1) * ownTilePixelWidth + 16, (Y - 1) * ownTilePixelHeight + 16, 0, 0)
                 End If
                 If VerNumeros Then

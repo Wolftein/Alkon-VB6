@@ -722,7 +722,7 @@ On Error GoTo ErrHandler
                         Call RandomMove
                     End If
                     
-                    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+                    frmMain.Coord.Caption = PlayerData.CurrentMap.Number & " X: " & UserPos.X & " Y: " & UserPos.Y
                 
             End If
 
@@ -1232,7 +1232,7 @@ On Error GoTo ErrHandler
     ' Initialize FONTTYPES
     Call Protocol.InitFonts
 
-    UserMap = 1
+    PlayerData.CurrentMap.Number = 1
     
     ' Mouse Pointer (Loaded before opening any form with buttons in it)
     If FileExist(DirExtras & "Hand.ico", vbArchive) Then _
@@ -2025,9 +2025,9 @@ On Error GoTo ErrHandler
     Next I
 
     ' Reset stats
-    UserClase = 0
-    UserSexo = 0
-    UserRaza = 0
+    PlayerData.Class = 0
+    PlayerData.Gender = 0
+    PlayerData.Race = 0
     UserHogar = 0
     UserEmail = ""
     UserEstado = 0

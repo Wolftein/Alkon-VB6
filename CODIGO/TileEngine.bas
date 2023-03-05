@@ -1420,7 +1420,7 @@ On Error GoTo ErrHandler
   
     If Not Audio.EffectActivated Then Exit Function
     
-    If bLluvia(UserMap) = 1 Then
+    If bLluvia(PlayerData.CurrentMap.Number) = 1 Then
         If bRain Then
             If bTecho Then
                 If frmMain.IsPlaying <> PlayLoop.plLluviain Then
@@ -1622,7 +1622,7 @@ Function ShowNextFrame(ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
             Call DialogosClanes.Draw(FuentesJuego.Guild)
             Call DibujarCartel
                         
-            If (bRain And bLluvia(UserMap)) Then
+            If (bRain And bLluvia(PlayerData.CurrentMap.Number)) Then
                 Call DrawRain
             End If
                         

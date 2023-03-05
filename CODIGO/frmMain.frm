@@ -28,13 +28,18 @@ Begin VB.Form frmMain
    ScaleWidth      =   798
    StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
-   Begin VB.CommandButton cmdCreateWorkerStore 
-      Caption         =   "Create"
-      Height          =   255
-      Left            =   8400
+   Begin VB.PictureBox picStoreButton 
+      Appearance      =   0  'Flat
+      BackColor       =   &H008080FF&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H80000008&
+      Height          =   495
+      Left            =   4080
+      ScaleHeight     =   495
+      ScaleWidth      =   975
       TabIndex        =   37
-      Top             =   480
-      Width           =   855
+      Top             =   8400
+      Width           =   975
    End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
@@ -1053,6 +1058,9 @@ Public LastButtonPressed As clsGraphicalButton
 
 Public picSkillStar As Picture
 
+Private picOpenStore As Picture
+Private picCloseStore As Picture
+
 Private bLastBrightBlink As Boolean
 
 Private WithEvents dragInventory As clsGraphicalInventory
@@ -1067,11 +1075,6 @@ Dim CtrlMaskOn As Boolean
 
 Private Devices(0 To 4) As Integer ' WGL
 Private Images(0 To 4) As Integer
-
-Private Sub cmdCreateWorkerStore_Click()
-
-    Call WriteWorkerStore_WorkerStoreGetRecipes
-End Sub
 
 Private Sub dragInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                    ByVal moveType As eMoveType)
@@ -1096,9 +1099,11 @@ On Error GoTo ErrHandler
     End If
 
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaPrincipal.JPG")
-    
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
     
+    Set picOpenStore = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTiendaVerde.jpg")
+    Set picCloseStore = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTiendaRojo.jpg")
+
     Call LoadButtons
     Call LoadTabs
        
@@ -2182,6 +2187,12 @@ Private Sub picSM_Paint(Index As Integer)
     
 End Sub
 
+Private Sub picStoreButton_Click()
+    If PlayerData.Class <> eClass.Worker Or Not PlayerData.CurrentMap.CraftingStoreAllowed Then Exit Sub
+    
+    Call WriteWorkerStore_WorkerStoreGetRecipes
+End Sub
+
 Private Sub RecTxt_Change(Index As Integer)
 
 'el .SetFocus causaba errores al salir y volver a entrar
@@ -2619,7 +2630,7 @@ End If
         ElseIf (MouseShift And 1) = 1 Then
             If Not CustomKeys.KeyAssigned(KeyCodeConstants.vbKeyShift) Then
                 If MouseBoton = vbLeftButton Then
-                    Call WriteWarpChar("YO", UserMap, tX, tY)
+                    Call WriteWarpChar("YO", PlayerData.CurrentMap.Number, tX, tY)
                 End If
             End If
         End If
@@ -2776,7 +2787,7 @@ Private Sub Label7_Click()
     ' D'Artagnan: Only magic classes can open spells panel
 On Error GoTo ErrHandler
   
-    If UserClase = eClass.Warrior Or UserClase = eClass.Thief Or UserClase = eClass.Worker Or UserClase = eClass.Hunter Then Exit Sub
+    If PlayerData.Class = eClass.Warrior Or PlayerData.Class = eClass.Thief Or PlayerData.Class = eClass.Worker Or PlayerData.Class = eClass.Hunter Then Exit Sub
     
     Call Audio.PlayInterface(SND_CLICK)
 
@@ -3097,3 +3108,27 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateHPBar de frmMain.frm")
 End Sub
+
+
+Public Sub ShowStoreButton(ByVal ShowButton As Boolean)
+    
+    picStoreButton.AutoSize = True
+    
+    
+    If PlayerData.Class <> eClass.Worker Then
+        picStoreButton.Visible = False
+        Exit Sub
+    End If
+    
+    picStoreButton.Picture = IIf(PlayerData.OnDemandCraftingStoreOpen, picCloseStore, picOpenStore)
+    
+    picStoreButton.Visible = ShowButton
+    picStoreButton.Left = frmMain.picMain.Left + (frmMain.picMain.Width / 2) - (picStoreButton.Width / 2)
+    picStoreButton.Top = frmMain.picMain.Top + frmMain.picMain.Height - picStoreButton.Height + 20
+    picStoreButton.MouseIcon = picMouseIcon
+    picStoreButton.MousePointer = vbCustom
+    
+End Sub
+
+
+

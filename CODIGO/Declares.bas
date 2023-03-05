@@ -824,9 +824,7 @@ Public PetListQty As Integer
 '<-------------------------PET SYSTEM-------------------------->
 
 
-Public UserClase As eClass
-Public UserSexo As eGenero
-Public UserRaza As eRaza
+
 Public UserEmail As String
 
 Public Const NUMCIUDADES As Byte = 5
@@ -1107,8 +1105,15 @@ Public Type tMasteryGroup
     Masteries() As Integer
 End Type
 
+Public Type tCurrentPlayerMap
+    Number As Integer
+    version As Integer
+    CraftingStoreAllowed As Boolean
+End Type
+
 ' Type to hold all the player's current data.
 Public Type tPlayerData
+    OnDemandCraftingStoreOpen As Boolean
     ClassMasteryGroupsQty As Integer
     ClassMasteryGroups() As tMasteryGroup
     
@@ -1116,6 +1121,13 @@ Public Type tPlayerData
     MasteryGroups() As tMasteryGroup
     
     Guild As tGuildInfo
+    
+    CurrentMap As tCurrentPlayerMap
+    
+    
+    Class As eClass
+    Gender As eGenero
+    Race As eRaza
     
 End Type
 

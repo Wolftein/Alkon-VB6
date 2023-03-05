@@ -196,6 +196,7 @@ Private Enum ServerPacketID
     UpdateStrenghtAndDexterity
     UpdateStrenght
     UpdateDexterity
+    UpdateCharacterInfo
     AddSlots
     MultiMessage
     StopWorking
@@ -962,6 +963,9 @@ On Error GoTo ErrHandler
         Case ServerPacketID.UpdateDexterity
             Call HandleUpdateDexterity
             
+        Case ServerPacketID.UpdateCharacterInfo
+            Call HandleUpdateCharacterInfo
+            
         Case ServerPacketID.AddSlots
             Call HandleAddSlots
 
@@ -1374,10 +1378,6 @@ Private Sub HandleLogged()
 'Last Modification: 20/06/2014 (D'Artagnan)
 '20/06/2014: D'Artagnan - Clean account session token.
 '***************************************************
-
-
-    ' Variable initialization
-    UserClase = Reader.ReadInt8
     EngineRun = True
     Nombres = GameConfig.Extras.NameStyle
     bRain = False
@@ -2001,6 +2001,36 @@ Private Sub HandleUpdateStrenght()
 
 End Sub
 
+' Handles the HandleUpdateCharacterInfo message.
+
+Private Sub HandleUpdateCharacterInfo()
+'***************************************************
+'Author: Budi
+'Last Modification: 11/26/09
+'***************************************************
+    Dim Class As Byte, Race As Byte, Gender As Byte
+    
+    
+    
+    Class = Reader.ReadInt
+    Race = Reader.ReadInt
+    Gender = Reader.ReadInt
+    
+    If Class <> PlayerData.Class Then
+        PlayerData.Class = Class
+        Call frmMain.ShowStoreButton(PlayerData.CurrentMap.CraftingStoreAllowed)
+    End If
+    
+    If Race <> PlayerData.Race Then
+        PlayerData.Race = Race
+    End If
+    
+    If Gender <> PlayerData.Gender Then
+        PlayerData.Gender = Gender
+    End If
+ 
+End Sub
+
 ' Handles the UpdateStrenghtAndDexterity message.
 
 Private Sub HandleUpdateDexterity()
@@ -2032,43 +2062,52 @@ Private Sub HandleChangeMap()
 '***************************************************
 
     Dim Reverb As wGL_Audio_Reverb
+    Dim CanOpenCraftStore As Boolean
     
-    UserMap = Reader.ReadInt16()
+    PlayerData.CurrentMap.Number = Reader.ReadInt16()
     Call Reader.ReadInt16 'TODO: Once on-the-fly editor is implemented check for map version before loading....
     Reverb = Reader.ReadInt8()
+    PlayerData.CurrentMap.CraftingStoreAllowed = Reader.ReadBool
+    
+    UserMap = PlayerData.CurrentMap.Number
+    
     
 #If EnableSecurity Then
     Call InitMI
 #End If
     
-    If FileExist(DirMapas & "Mapa" & UserMap & ".map", vbNormal) Then
-        Call SwitchMap(UserMap)
-        
-        If UserCharIndex > 0 Then
-            g_Last_OffsetX = charlist(UserCharIndex).MoveOffsetX
-            g_Last_OffsetY = charlist(UserCharIndex).MoveOffsetY
-        End If
-        
-        Call Audio.SetReverb(Reverb)
-        
-        ' Is it raining?
-        If bRain Then
-            ' Is it an underground map? If yes, can't rain there!
-            If bLluvia(UserMap) = 0 Then
-                Call Audio.StopAmbient(RainBufferIndex)
- 
-                frmMain.IsPlaying = PlayLoop.plNone
-                'Call Mod_Weather.ResetWeather
-            Else
-                'Call Mod_Weather.SetWeather(RAIN)
-            End If
-        End If
-    Else
+    If Not FileExist(DirMapas & "Mapa" & PlayerData.CurrentMap.Number & ".map", vbNormal) Then
         'no encontramos el mapa en el hd
         MsgBox "Error en los mapas, algún archivo ha sido modificado o esta dañado."
         
         Call CloseClient
+        Exit Sub
     End If
+    
+    
+    Call SwitchMap(PlayerData.CurrentMap.Number)
+    
+    If UserCharIndex > 0 Then
+        g_Last_OffsetX = charlist(UserCharIndex).MoveOffsetX
+        g_Last_OffsetY = charlist(UserCharIndex).MoveOffsetY
+    End If
+    
+    Call Audio.SetReverb(Reverb)
+    
+    ' Is it raining?
+    If bRain Then
+        ' Is it an underground map? If yes, can't rain there!
+        If bLluvia(PlayerData.CurrentMap.Number) = 0 Then
+            Call Audio.StopAmbient(RainBufferIndex)
+
+            frmMain.IsPlaying = PlayLoop.plNone
+            'Call Mod_Weather.ResetWeather
+        Else
+            'Call Mod_Weather.SetWeather(RAIN)
+        End If
+    End If
+    
+    Call frmMain.ShowStoreButton(PlayerData.CurrentMap.CraftingStoreAllowed)
     
 End Sub
 
@@ -2110,7 +2149,7 @@ Private Sub HandlePosUpdate()
             MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
                 
     'Update pos label
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+    frmMain.Coord.Caption = PlayerData.CurrentMap.Number & " X: " & UserPos.X & " Y: " & UserPos.Y
 
 End Sub
 
@@ -2411,7 +2450,7 @@ Private Sub HandleUserCharIndexInServer()
             MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
             MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
 
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+    frmMain.Coord.Caption = PlayerData.CurrentMap.Number & " X: " & UserPos.X & " Y: " & UserPos.Y
 End Sub
 
 ''
@@ -2925,7 +2964,7 @@ Private Sub HandleRainToggle()
             MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
             MapData(UserPos.X, UserPos.Y).Trigger = 4)
     If bRain Then
-        If bLluvia(UserMap) Then
+        If bLluvia(PlayerData.CurrentMap.Number) Then
             'Stop playing the rain sound
             Call Audio.StopAmbient(RainBufferIndex)
 
@@ -5182,7 +5221,7 @@ End Sub
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteLoginNewChar()
+Public Sub WriteLoginNewChar(ByVal Class As Byte, ByVal Gender As Byte, ByVal Race As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -5204,9 +5243,9 @@ On Error GoTo ErrHandler
 #If EnableSecurity Then
         Call Writer.WriteString8(MD5HushYo)
 #End If
-    Call Writer.WriteInt8(UserRaza)
-        Call Writer.WriteInt8(UserSexo)
-        Call Writer.WriteInt8(UserClase)
+    Call Writer.WriteInt8(Race)
+        Call Writer.WriteInt8(Gender)
+        Call Writer.WriteInt8(Class)
         Call Writer.WriteInt16(UserHead)
         
         Call Writer.WriteString8(UserEmail)
@@ -12152,18 +12191,14 @@ End Sub
  
 Public Sub WriteAccountCreateChar()
 On Error GoTo ErrHandler
-  
- 
 '
 ' @ Crea un personaje .
- 
-
         Call Writer.WriteInt8(ClientPacketID.AccountCreateChar)
        
         Call Writer.WriteString8(Trim(UserName))
-        Call Writer.WriteInt8(UserRaza)
-        Call Writer.WriteInt8(UserSexo)
-        Call Writer.WriteInt8(UserClase)
+        Call Writer.WriteInt8(AccountConnecting.UserRace)
+        Call Writer.WriteInt8(AccountConnecting.UserGender)
+        Call Writer.WriteInt8(AccountConnecting.UserClass)
         Call Writer.WriteInt16(UserHead)
         Call Writer.WriteInt8(UserHogar)
         Call Writer.WriteInt8(App.Major)

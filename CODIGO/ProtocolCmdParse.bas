@@ -623,7 +623,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     'Por default, toma el mapa en el que esta
-                    Call WriteCreaturesInMap(UserMap)
+                    Call WriteCreaturesInMap(PlayerData.CurrentMap.Number)
                 End If
                 
             Case "/TELEPLOC"
@@ -643,7 +643,7 @@ On Error GoTo ErrHandler
                         Call WriteWarpChar("YO", ArgumentosAll(0), ArgumentosAll(1), ArgumentosAll(2))
                     ElseIf ValidNumber(ArgumentosAll(1), eNumber_Types.ent_Byte) And ValidNumber(ArgumentosAll(2), eNumber_Types.ent_Byte) Then
                         'Por defecto, si no se indica el mapa, se teletransporta al mismo donde esta el usuario
-                        Call WriteWarpChar(ArgumentosAll(0), UserMap, ArgumentosAll(1), ArgumentosAll(2))
+                        Call WriteWarpChar(ArgumentosAll(0), PlayerData.CurrentMap.Number, ArgumentosAll(1), ArgumentosAll(2))
                     Else
                         'No uso ningun formato por defecto
                         Call ShowConsoleMsg("Valor incorrecto. Utilice /telep NICKNAME MAPA X Y.")
@@ -651,7 +651,7 @@ On Error GoTo ErrHandler
                 ElseIf CantidadArgumentos = 2 Then
                     If ValidNumber(ArgumentosAll(0), eNumber_Types.ent_Byte) And ValidNumber(ArgumentosAll(1), eNumber_Types.ent_Byte) Then
                         ' Por defecto, se considera que se quiere unicamente cambiar las coordenadas del usuario, en el mismo mapa
-                        Call WriteWarpChar("YO", UserMap, ArgumentosAll(0), ArgumentosAll(1))
+                        Call WriteWarpChar("YO", PlayerData.CurrentMap.Number, ArgumentosAll(0), ArgumentosAll(1))
                     Else
                         'No uso ningun formato por defecto
                         Call ShowConsoleMsg("Valor incorrecto. Utilice /telep NICKNAME MAPA X Y.")
@@ -804,9 +804,9 @@ On Error GoTo ErrHandler
                         If CantidadArgumentos = 3 Then
                             Call WriteEditChar(ArgumentosAll(0), tmpInt, ArgumentosAll(2), "")
                             ' D'Artagnan: Update user class
-                            If tmpInt = eEditOptions.eo_Class And UCase$(ArgumentosAll(0)) = UCase$(UserName) Then
-                                UserClase = UpdateUserClass(ArgumentosAll(2))
-                            End If
+                            'If tmpInt = eEditOptions.eo_Class And UCase$(ArgumentosAll(0)) = UCase$(UserName) Then
+                                'UserClase = UpdateUserClass(ArgumentosAll(2))
+                            'End If
                         Else
                             Call WriteEditChar(ArgumentosAll(0), tmpInt, ArgumentosAll(2), ArgumentosAll(3))
                         End If
@@ -886,7 +886,7 @@ On Error GoTo ErrHandler
                         Call ShowConsoleMsg("Mapa incorrecto.")
                     End If
                 Else
-                    Call WriteOnlineMap(UserMap)
+                    Call WriteOnlineMap(PlayerData.CurrentMap.Number)
                 End If
                 
             Case "/PERDON"

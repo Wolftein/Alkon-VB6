@@ -2069,7 +2069,7 @@ Private Sub cmdONLINEMAP_Click()
     '/ONLINEMAP
 On Error GoTo ErrHandler
   
-    Call WriteOnlineMap(UserMap)
+    Call WriteOnlineMap(PlayerData.CurrentMap.Number)
   
   Exit Sub
   
