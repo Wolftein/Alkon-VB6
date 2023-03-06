@@ -365,13 +365,14 @@ On Error GoTo ErrHandler
                 
                     .Stats.MinHp = .Stats.MinHp - Damage
                     
+                    If .Stats.MinHp < 0 Then .Stats.MinHp = 0
+                    
                     Accion = "quitado"
                 End If
                 
-                'Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Damage & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call WriteConsoleMsg(UserIndex, UserList(OriginIndex).Name + " te ha " & Accion & " " & Damage & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call WriteConsoleMsg(OriginIndex, "Has " & Accion & " " & Damage & IIf(ReduceMagicDamage > 0, " (" & ReduceMagicDamage & " resistido) ", "") & " puntos de vida a " + .Name, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                 
+                                
                 Call WriteUpdateHP(UserIndex)
                 
                 ' Die?
