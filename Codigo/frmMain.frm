@@ -786,9 +786,11 @@ On Error GoTo hayerror
                     
                     If .flags.Muerto = 0 Then
                         
+                        If .flags.Putrefaccion Then Call EfectoPutrefaccion(iUserIndex)
+                        
                         If (.flags.Privilegios And PlayerType.User) Then
                             If .flags.Desnudo Then Call EfectoFrio(iUserIndex)
-                            If .flags.Putrefaccion Then Call EfectoPutrefaccion(iUserIndex)
+                            
                             If .flags.Envenenado Then Call EfectoVeneno(iUserIndex)
                             If .flags.Ceguera Or .flags.Estupidez Then Call EfectoCegueEstu(iUserIndex)
                             If .flags.Petrificado Then Call EfectoPetrificado(iUserIndex)

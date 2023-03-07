@@ -398,7 +398,7 @@ On Error GoTo ErrHandler
                 .flags.Putrefaccion = Spell
                 .flags.Paralizado = 1
                 .Counters.Putrefaccion = SetIntervalEnd(IntervaloParalizado)
-                .Counters.Putrefaccion = SetIntervalEnd(IntervaloPutrefaccionDmg)
+                .Counters.PutrefaccionDmg = SetIntervalEnd(IntervaloPutrefaccionDmg)
             End If
         End If
 

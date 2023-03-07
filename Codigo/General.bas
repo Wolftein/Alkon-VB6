@@ -1858,7 +1858,10 @@ On Error GoTo ErrHandler
             .Counters.PutrefaccionDmg = SetIntervalEnd(IntervaloPutrefaccionDmg)
 
             Damage = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
+            
+            If .flags.Privilegios And PlayerType.User Then
             .Stats.MinHp = .Stats.MinHp - Damage
+            End If
             
             Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & Damage & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
                                   eMessageType.Combate)
