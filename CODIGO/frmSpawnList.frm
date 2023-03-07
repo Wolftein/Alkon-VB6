@@ -30,23 +30,23 @@ Begin VB.Form frmSpawnList
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   2175
-      Left            =   420
+      Height          =   1980
+      Left            =   480
       TabIndex        =   0
-      Top             =   495
+      Top             =   525
       Width           =   2355
    End
    Begin VB.Image imgSalir 
-      Height          =   375
+      Height          =   525
       Left            =   360
-      Top             =   2910
-      Width           =   855
+      Top             =   2640
+      Width           =   1230
    End
    Begin VB.Image imgInvocar 
-      Height          =   375
-      Left            =   1500
-      Top             =   2910
-      Width           =   1335
+      Height          =   525
+      Left            =   1680
+      Top             =   2640
+      Width           =   1230
    End
 End
 Attribute VB_Name = "frmSpawnList"
@@ -127,12 +127,12 @@ On Error GoTo ErrHandler
     
     
     Call cBotonInvocar.Initialize(imgInvocar, ImgPath & "BotonInvocar.jpg", _
-                                    ImgPath & "BotonInvocarRollover.jpg", _
-                                    ImgPath & "BotonInvocarClick.jpg", Me)
+                                    ImgPath & "BotonInvocar.jpg", _
+                                    ImgPath & "BotonInvocar.jpg", Me)
 
-    Call cBotonSalir.Initialize(imgSalir, ImgPath & "BotonSalirInvocar.jpg", _
-                                    ImgPath & "BotonSalirRolloverInvocar.jpg", _
-                                    ImgPath & "BotonSalirClickInvocar.jpg", Me)
+    Call cBotonSalir.Initialize(imgSalir, ImgPath & "BotonCerrar.jpg", _
+                                    ImgPath & "BotonCerrar.jpg", _
+                                    ImgPath & "BotonCerrar.jpg", Me)
   
   Exit Sub
   
