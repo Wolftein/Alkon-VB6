@@ -1013,6 +1013,8 @@ Public Sub UpdateGuildStats(ByVal GuildIndex As Integer)
 
     Call ExecuteSql(Sql)
         
+    Exit Sub
+        
     End With
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateGuildStats de modGuild_DB.bas")
