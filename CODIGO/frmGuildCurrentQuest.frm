@@ -12,6 +12,14 @@ Begin VB.Form frmGuildQuestActive
    ScaleWidth      =   8040
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
+   Begin VB.CommandButton cmdSendAll 
+      Caption         =   "SendObjectsAll"
+      Height          =   375
+      Left            =   4800
+      TabIndex        =   6
+      Top             =   2400
+      Width           =   1695
+   End
    Begin VB.Timer tmrRemainingTime 
       Interval        =   1000
       Left            =   240
@@ -129,12 +137,27 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+'@Folder("Guild.Forms")
 Option Explicit
 
 Public cButtonCancelMission As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
-
+Private Sub cmdSendAll_Click()
+    Dim Slot As Integer
+    Dim ObjectIndex As Integer
+    Dim ItemIndex As Integer
+    For Slot = 1 To Inventario.MaxObjs
+        ObjectIndex = Inventario.ObjIndex(Slot)
+        If ObjectIndex > 0 Then
+            For ItemIndex = 0 To PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.ItemsCount - 1
+                If PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(ItemIndex).ObjIndex = ObjectIndex Then
+                    Call Protocol.WriteGuildQuestAddObject(Slot, Inventario.Amount(Slot))
+                End If
+            Next ItemIndex
+        End If
+    Next Slot
+End Sub
 
 Private Sub Form_Load()
 
@@ -185,8 +208,9 @@ Public Function GetQuestObjectivesText(Optional ByVal ShowEndNpcText As Boolean 
         End If
         
         If .ObjsCollectQuantity > 0 Then
-            For I = 1 To .ObjsCollectQuantity
-                GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected(I) & " / " & .ObjsCollect(I).ObjQty & " - Obtener " & .ObjsCollect(I).ObjQty & " " & .ObjsCollect(I).ObjIndex & vbCrLf
+            For I = 0 To PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.ItemsCount - 1
+                GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity & " / " & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity _
+                    & " - Obtener " & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity & " " & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex & vbCrLf
             Next I
         End If
         

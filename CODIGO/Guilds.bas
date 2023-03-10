@@ -1,4 +1,6 @@
 Attribute VB_Name = "Guilds"
+'@Folder("Guild")
+
 Option Explicit
 Public Declare Function SetParent Lib "user32" (ByVal hWndChild As Long, ByVal hWndNewParent As Long) As Long
 
@@ -344,8 +346,7 @@ On Error GoTo ErrHandler
         Erase .Members
         Erase .Roles
         Erase .Quest.Completed
-        Erase .Quest.CurrentStageProgress.NpcKilled
-        Erase .Quest.CurrentStageProgress.ObjsCollected
+        Call modQuests.CleanCurrentQuestData
     End With
     
     Exit Sub

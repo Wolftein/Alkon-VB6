@@ -119,6 +119,7 @@ Module=modQuests_Guild; CODIGO\modQuests_Guild.bas
 Form=CODIGO\frmMessageBoxYesNo.frm
 Class=clsMessageBoxHandler; CODIGO\clsMessageBoxHandler.cls
 Class=clsGuildMsgBoxHandler; CODIGO\clsGuildMsgBoxHandler.cls
+Module=modRequiredObjectList; CODIGO\modRequiredObjectList.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

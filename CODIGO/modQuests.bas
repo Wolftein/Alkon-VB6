@@ -1,4 +1,5 @@
 Attribute VB_Name = "modQuests"
+'@Folder("Quest")
 Option Explicit
 
 Private Enum eTimeValueReaderAs
@@ -52,7 +53,7 @@ Public Type tQuestStage
     EndNpc As tQuestNpc
 
     ObjsCollectQuantity As Integer
-    ObjsCollect() As tQuestObj
+    ObjsCollect() As RequiredObjectListItem
     
     NpcsKillsQuantity As Integer
     NpcKill() As tQuestNpc
@@ -68,8 +69,7 @@ Public Type tQuestStageProgressObjectiveText
 End Type
 
 Public Type tQuestStageProgress
-    ObjsCollectedQty As Integer
-    ObjsCollected() As Integer
+    ObjsCollected As RequiredObjectList
     
     NpcKilledQty As Integer
     NpcKilled() As Integer
@@ -141,7 +141,6 @@ Public Type tQuest
     CorrelativesQuantity As Integer
     Correlatives() As tCorrelativeQuest
 End Type
-
 
 Public Sub LoadGuildQuests()
     Call LoadQuests("GuildQuests.dat", GameMetadata.GuildQuests, GameMetadata.GuildQuestsQty)
@@ -270,18 +269,13 @@ On Error GoTo ErrorHandler
                         .ObjsCollectQuantity = CInt(Val(Reader.GetValue(StageHeader, "ObjsCollectQuantity")))
                         
                         If .ObjsCollectQuantity > 0 Then
-                            ReDim .ObjsCollect(1 To .ObjsCollectQuantity)
-                            For k = 1 To .ObjsCollectQuantity
-                                aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & k), "-")
+                            ReDim .ObjsCollect(.ObjsCollectQuantity)
+                            For k = 0 To .ObjsCollectQuantity - 1
+                                aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & (k + 1)), "-")
                                 
                                 .ObjsCollect(k).ObjIndex = CInt(aux(0))
-                                .ObjsCollect(k).ObjQty = CLng(aux(1))
-                                
-                                If UBound(aux) = 1 Then
-                                    .ObjsCollect(k).NpcIndex = 0
-                                Else
-                                    .ObjsCollect(k).NpcIndex = CInt(aux(2))
-                                End If
+                                .ObjsCollect(k).RequiredQuantity = CLng(aux(1))
+
                             Next k
                         End If
                      
@@ -404,10 +398,10 @@ Public Sub RecalculateScreenText()
     PlayerData.Guild.Quest.CurrentStageProgress.PreCalculatedScreenTextLineQty = 0
     
     Dim CurrentRequirementCompleted As Boolean
+    CurrentRequirementCompleted = True
     
     With GameMetadata.GuildQuests(PlayerData.Guild.Quest.Id).Stages(PlayerData.Guild.Quest.CurrentStage)
         If .NpcsKillsQuantity > 0 Then
-            CurrentRequirementCompleted = True
             For I = 1 To PlayerData.Guild.Quest.CurrentStageProgress.NpcKilledQty
                 FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) < .NpcKill(I).Quantity, FontPending, FontCompleted)
                 Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) & "/" & .NpcKill(I).Quantity & " - Test NPC " & I, FontColor)
@@ -417,12 +411,14 @@ Public Sub RecalculateScreenText()
         End If
         
         If .ObjsCollectQuantity > 0 Then
-            For I = 1 To PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollectedQty
-                FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected(I) < .ObjsCollect(I).ObjQty, FontPending, FontCompleted)
-                Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected(I) & "/" & .ObjsCollect(I).ObjQty & " - Test Object " & I, FontColor)
-                
-                If PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected(I) < .ObjsCollect(I).ObjQty Then CurrentRequirementCompleted = False
+            'Exceptional for
+            For I = 0 To PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.ItemsCount - 1
+                FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity < PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity, FontPending, FontCompleted)
+                Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity & "/" & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity & " - Test Object " & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex, FontColor)
             Next I
+            If Not modRequiredObjectList.RequiredObjectListIsComplete(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected) Then
+                CurrentRequirementCompleted = False
+            End If
         End If
         
         If .Frags.Army.Qty > 0 Then
@@ -514,10 +510,12 @@ Public Sub CleanCurrentQuestData()
         .CurrentStage = 0
             
         Erase .CurrentStageProgress.NpcKilled
-        Erase .CurrentStageProgress.ObjsCollected
+        
+        Erase .CurrentStageProgress.ObjsCollected.Items
+        .CurrentStageProgress.ObjsCollected.ItemsCount = 0
+        .CurrentStageProgress.ObjsCollected.IsComplete = False
         
         .CurrentStageProgress.NpcKilledQty = 0
-        .CurrentStageProgress.ObjsCollectedQty = 0
         
         .CurrentStageProgress.FragsArmyQty = 0
         .CurrentStageProgress.FragsCityQty = 0

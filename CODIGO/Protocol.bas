@@ -31,7 +31,7 @@ Attribute VB_Name = "Protocol"
 ' @author   Juan Martín Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
 ' @version  1.0.0
 ' @date     20060517
-
+'@Folder("Protocol")
 Option Explicit
 
 ''
@@ -424,6 +424,7 @@ Private Enum ClientPacketID
     GuildUpgrade
     GuildBankEnd
     GuildQuest
+    GuildQuestAddObject
     GuildUserInvitationResponse
     ' Crafting Store
     WorkerStore
@@ -12838,6 +12839,22 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildQuest de Protocol.bas")
 End Sub
 
+Public Sub WriteGuildQuestAddObject(ByVal InventorySlot As Integer, ByVal Quantity As Long)
+'***************************************************
+On Error GoTo ErrHandler
+
+    Call Writer.WriteInt8(ClientPacketID.GuildQuestAddObject)
+    
+    Call Writer.WriteInt(InventorySlot)
+    Call Writer.WriteInt(Quantity)
+    
+    Call modNetwork.Send(False)
+    
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildQuestAddObject de Protocol.bas")
+End Sub
 
 Public Sub WriteGuildInvitationResponse(ByVal GuildId As Long, ByVal InvitationIndex As Long, ByVal Accepted As Boolean)
 On Error GoTo ErrHandler
@@ -13183,7 +13200,7 @@ Private Sub HandleGuildQuestUpdateStatus()
     Dim QuestId As Integer
     Dim StageNumber As Integer
     Dim RequirementIndex As Integer
-    Dim Quantity As Integer
+    Dim Quantity As Long
     
     'cw
     SubpacketId = Reader.ReadInt8
@@ -13208,16 +13225,14 @@ Private Sub HandleGuildQuestUpdateStatus()
                 PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(RequirementIndex) = Quantity
                                 
             Case eQuestUpdateEvent.EventObjectCollect
-                Dim ObjNumber As Integer
-
-                ObjNumber = Reader.ReadInt
-                RequirementIndex = Reader.ReadInt
+                Dim ObjectIndex As Integer
+                Dim Rest As Long
+                
+                ObjectIndex = Reader.ReadInt
                 Quantity = Reader.ReadInt
                 
-                If RequirementIndex > GameMetadata.GuildQuests(QuestId).Stages(StageNumber).ObjsCollectQuantity Then Exit Sub
-                If ObjNumber <> GameMetadata.GuildQuests(QuestId).Stages(StageNumber).ObjsCollect(RequirementIndex).ObjIndex Then Exit Sub
+                Call modRequiredObjectList.RequiredObjectListTryAdd(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected, ObjectIndex, Quantity, Rest)
                 
-                PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected(RequirementIndex) = Quantity
             Case eQuestUpdateEvent.EventUserKill
                        
                 .FragsNeutralQty = Reader.ReadInt
@@ -13277,7 +13292,7 @@ End Sub
 
 Private Sub HandleGuildCurrentQuestInfo()
      
-    Dim Quantity As Integer
+    Dim Quantity As Long
     Dim I As Integer
     Dim TalkToNpc As Integer
         
@@ -13297,11 +13312,23 @@ Private Sub HandleGuildCurrentQuestInfo()
             Next I
         End If
         
-        .CurrentStageProgress.ObjsCollectedQty = Reader.ReadInt
-        If .CurrentStageProgress.ObjsCollectedQty > 0 Then
-            ReDim .CurrentStageProgress.ObjsCollected(1 To .CurrentStageProgress.ObjsCollectedQty)
-            For I = 1 To .CurrentStageProgress.ObjsCollectedQty
-                .CurrentStageProgress.ObjsCollected(I) = Reader.ReadInt
+        If GameMetadata.GuildQuests(.Id).Stages(.CurrentStage).ObjsCollectQuantity > 0 Then
+            .CurrentStageProgress.ObjsCollected = modRequiredObjectList.RequiredObjectListCreate(GameMetadata.GuildQuests(.Id).Stages(.CurrentStage).ObjsCollect, GameMetadata.GuildQuests(.Id).Stages(.CurrentStage).ObjsCollectQuantity)
+        Else
+            .CurrentStageProgress.ObjsCollected = modRequiredObjectList.RequiredObjectListCreateCompleted()
+        End If
+        
+        Dim ObjectsQuantity As Integer
+        ObjectsQuantity = Reader.ReadInt
+        
+        If ObjectsQuantity > 0 Then
+            Dim ObjectIndex As Integer
+            Dim Rest As Long
+            
+            For i = 1 To ObjectsQuantity
+                ObjectIndex = Reader.ReadInt
+                Quantity = Reader.ReadInt
+                Call modRequiredObjectList.RequiredObjectListTryAdd(.CurrentStageProgress.ObjsCollected, ObjectIndex, Quantity, Rest)
             Next I
         End If
         
