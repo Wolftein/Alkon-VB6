@@ -381,7 +381,6 @@ On Error Resume Next
     
     frmCargando.Label1(2).Caption = "Cargando Guilds desde la DB"
     Call LoadGuilds
-    Call ReloadCurrentQuests
     
     ' Mapas
     If BootDelBackUp Then

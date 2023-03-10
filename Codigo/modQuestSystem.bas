@@ -1,4 +1,5 @@
 Attribute VB_Name = "modQuestSystem"
+'@Folder("Quest")
 Option Explicit
 Private Enum eTimeValueReaderAs
     Hours
@@ -12,7 +13,7 @@ On Error GoTo ErrHandler
     Dim J As Integer
     Dim k As Integer
     Dim L As Integer
-    
+    Dim Rest As Long
     Dim QuestOldState As tCurrentQuest
     
     For I = 1 To MaxGuildQty
@@ -35,7 +36,6 @@ On Error GoTo ErrHandler
                         .CurrentQuest.CurrentFrags.Legion = QuestOldState.CurrentFrags.Legion
                         .CurrentQuest.CurrentFrags.Neutral = QuestOldState.CurrentFrags.Neutral
                         
-                        
                         For k = 1 To .CurrentQuest.CurrentNpcKillsQuantity
                             For L = 1 To QuestOldState.CurrentNpcKillsQuantity
                                 If .CurrentQuest.CurrentNpcKills(k).NpcIndex = QuestOldState.CurrentNpcKills(L).NpcIndex Then
@@ -44,14 +44,12 @@ On Error GoTo ErrHandler
                             Next L
                         Next k
                         
-                        For k = 1 To .CurrentQuest.CurrentObjsCollectQuantity
-                            For L = 1 To QuestOldState.CurrentObjsCollectQuantity
-                                If .CurrentQuest.CurrentObjsCollect(k).ObjIndex = QuestOldState.CurrentObjsCollect(L).ObjIndex Then
-                                    .CurrentQuest.CurrentObjsCollect(k).ObjQty = QuestOldState.CurrentObjsCollect(L).ObjQty
-                                End If
-                            Next L
+                        'Excepcion aca, la lista de objetos solo deberia iterarse en el modulo modRequiredObjecList
+                        For k = 0 To QuestOldState.CurrentObjectList.ItemsCount - 1
+                            Call modRequiredObjectList.RequiredObjectListTryAdd(.CurrentQuest.CurrentObjectList _
+                                , QuestOldState.CurrentObjectList.Items(k).ObjIndex, _
+                                QuestOldState.CurrentObjectList.Items(k).Quantity, Rest)
                         Next k
-                        
                     End If
                 Next J
             
@@ -65,8 +63,6 @@ Exit Sub
 ErrHandler:
      Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReloadCurrentQuests de modQuestSystem.bas")
 End Sub
-
-
 Public Sub LoadGuildQuests()
     Call modQuestSystem.LoadQuests("GuildQuests.dat", GuildQuestList)
 End Sub
@@ -193,18 +189,12 @@ On Error GoTo ErrorHandler
                         .ObjsCollectQuantity = CInt(Val(Reader.GetValue(StageHeader, "ObjsCollectQuantity")))
                         
                         If .ObjsCollectQuantity > 0 Then
-                            ReDim .ObjsCollect(1 To .ObjsCollectQuantity)
-                            For k = 1 To .ObjsCollectQuantity
-                                Aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & k), "-")
+                            ReDim .ObjsCollect(.ObjsCollectQuantity)
+                            For k = 0 To .ObjsCollectQuantity - 1
+                                aux = Split(Reader.GetValue(StageHeader, "ObjCollect" & (k + 1)), "-")
                                 
                                 .ObjsCollect(k).ObjIndex = CInt(Aux(0))
-                                .ObjsCollect(k).ObjQty = CLng(Aux(1))
-                                
-                                If UBound(Aux) = 1 Then
-                                    .ObjsCollect(k).NpcIndex = 0
-                                Else
-                                    .ObjsCollect(k).NpcIndex = CInt(Aux(2))
-                                End If
+                                .ObjsCollect(k).RequiredQuantity = CLng(aux(1))
                             Next k
                         End If
                      
@@ -281,49 +271,6 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReadFrag de modQuestSystem.bas")
 End Sub
 
-
-Public Function QuestGetObjForNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Integer
-    On Error GoTo ErrHandler
-
-    Dim I As Integer
-    Dim J As Integer
-    Dim QuestId As Integer
-    Dim Stage As Integer
-    Dim GuildIndex
-    
-    
-    GuildIndex = UserList(UserIndex).Guild.GuildIndex
-    
-    With GuildList(GuildIndex).CurrentQuest
-        QuestId = .IdQuest
-        Stage = .CurrentStage
-    End With
-    
-    
-    With GuildQuestList(QuestId).Stages(Stage)
-        For I = 1 To .ObjsCollectQuantity
-            If .ObjsCollect(I).NpcIndex = NpcIndex Then
-                For J = 1 To GuildList(GuildIndex).CurrentQuest.CurrentObjsCollectQuantity
-                    If GuildList(GuildIndex).CurrentQuest.CurrentObjsCollect(J).ObjIndex = .ObjsCollect(I).ObjIndex Then
-                        
-                        If GuildList(GuildIndex).CurrentQuest.CurrentObjsCollect(J).ObjQty < .ObjsCollect(I).ObjQty Then
-                            QuestGetObjForNpc = .ObjsCollect(I).ObjIndex
-                            Exit Function
-                        End If
-                        
-                    End If
-                Next J
-                
-            End If
-        Next I
-    End With
-    
-    QuestGetObjForNpc = 0
-    Exit Function
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuestGetObjForNpc de modQuestSystem.bas")
-End Function
-
 Public Function ReadReward(ByRef Reader As clsIniManager, ByVal Header As String) As tQuestRewards
     Dim J As Integer
     Dim ObjDef() As String
@@ -341,7 +288,6 @@ Public Function ReadReward(ByRef Reader As clsIniManager, ByVal Header As String
         End If
     End With
 End Function
-
 
 Public Function GuildHasQuest(ByVal GuildIndex As Integer) As Boolean
     On Error GoTo ErrHandler
@@ -407,31 +353,7 @@ On Error GoTo ErrHandler
                 If ShouldCheckStageStatus = True And I > 0 Then
                     Call NotifiyGuildMembersQuestUpdateStatus_NpcKill(GuildIndex, QuestId, CurrentStage, NpcNumber, I, .CurrentNpcKills(I).Quantity)
                 End If
-                
-            Case eQuestRequirement.ObjCollect
-                Dim ObjNumber As Integer
-                
-                If ObjData(RequirementIndex).ObjType <> otQuest Then
-                   ' Exit Sub
-                End If
-                
-                For I = 1 To .CurrentObjsCollectQuantity
-                    If .CurrentObjsCollect(I).ObjIndex = RequirementIndex And GuildQuestList(QuestId).Stages(CurrentStage).ObjsCollect(I).ObjQty > .CurrentObjsCollect(I).ObjQty Then
-                        If QuestGetNpcForObjCollect(.IdQuest, .CurrentStage, RequirementIndex) = TargetIndex Then
-                            ShouldCheckStageStatus = True
-                            .CurrentObjsCollect(I).ObjQty = .CurrentObjsCollect(I).ObjQty + Quantity
-                            ObjNumber = .CurrentObjsCollect(I).ObjIndex
-                            
-                            Call modGuild_DB.UpdateCurrentQuestEstatus(GuildIndex, eQuestRequirementDb.ObjCollect, .CurrentObjsCollect(I).ObjQty, ObjNumber)
-                            Exit For
-                        End If
-                    End If
-                Next I
-                
-                If ShouldCheckStageStatus = True And I > 0 Then
-                    Call NotifiyGuildMembersQuestUpdateStatus_ObjCollect(GuildIndex, QuestId, CurrentStage, ObjNumber, I, .CurrentObjsCollect(I).ObjQty)
-                End If
-                
+
             Case eQuestRequirement.UserKill
             
                 Dim TargetIsCriminal As Boolean
@@ -552,7 +474,54 @@ Public Function CheckFragLevel(ByVal QuestAlign As eQuestUserAlign, ByVal QuestI
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckFragLevel de modQuestSystem.bas")
 End Function
-
+Public Sub GuildQuestAddObject(ByVal UserIndex As Integer, ByVal InventorySlot As Byte, ByVal Quantity As Long)
+    On Error GoTo ErrHandler
+    Dim GuildIndex As Integer
+    GuildIndex = UserList(UserIndex).Guild.GuildIndex
+    
+    If Not modQuestSystem.GuildHasQuest(GuildIndex) Then
+        Exit Sub
+    End If
+    
+    Dim InventoryObject As UserOBJ
+    
+    InventoryObject = InvUsuario.GetUserInvItem(UserIndex, InventorySlot)
+    
+    If InventoryObject.ObjIndex <= 0 Then
+        Exit Sub
+    End If
+    
+    If InventoryObject.Amount < Quantity Then
+        Exit Sub
+    End If
+    
+    Dim Rest As Long
+    Dim ItemsToRemove As Long
+    
+    With GuildList(GuildIndex).CurrentQuest
+        'the selected item is not required
+        If Not modRequiredObjectList.RequiredObjectListTryAdd(.CurrentObjectList, InventoryObject.ObjIndex, Quantity, Rest) Then
+            Exit Sub
+        End If
+        
+        If Rest > 0 Then
+            ItemsToRemove = Quantity - Rest
+        Else
+            ItemsToRemove = Quantity
+        End If
+        
+        Call InvUsuario.QuitarUserInvItem(UserIndex, InventorySlot, ItemsToRemove)
+        Call NotifiyGuildMembersQuestUpdateStatus_ObjCollect(GuildIndex, .IdQuest, .CurrentStage, InventoryObject.ObjIndex, ItemsToRemove)
+    End With
+    
+    If TryGuildQuestStageFinished(GuildIndex) Then
+        Call NotifyGuildQuestIsFinished(GuildIndex)
+    End If
+    
+    Exit Sub
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildQuestAddObject de modQuestSystem.bas")
+End Sub
 
 Public Sub NotifiyGuildMembersQuestUpdateStatus_NpcKill(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal NpcNumber As Integer, ByVal RequirementIndex As Integer, ByVal Amount As Integer)
     On Error GoTo ErrHandler
@@ -572,7 +541,7 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifiyGuildMembersQuestUpdateStatus de modQuestSystem.bas")
 End Sub
 
-Public Sub NotifiyGuildMembersQuestUpdateStatus_ObjCollect(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal ObjNumber As Integer, ByVal RequirementIndex As Integer, ByVal Amount As Integer)
+Public Sub NotifiyGuildMembersQuestUpdateStatus_ObjCollect(ByVal GuildIndex As Integer, ByVal QuestId As Integer, StageNumber As Integer, ByVal ObjectIndex As Integer, ByVal Quantity As Integer)
     On Error GoTo ErrHandler
     
     Dim I As Integer
@@ -580,7 +549,7 @@ Public Sub NotifiyGuildMembersQuestUpdateStatus_ObjCollect(ByVal GuildIndex As I
     With GuildList(GuildIndex)
         If GuildLastMemberOnline(GuildIndex) > 0 Then
             For I = 1 To GuildLastMemberOnline(GuildIndex)
-                Call WriteGuildQuestUpdateReqStatus_ObjCollect(.OnlineMembers(I).MemberUserIndex, QuestId, StageNumber, ObjNumber, RequirementIndex, Amount)
+                Call WriteGuildQuestUpdateReqStatus_ObjCollect(.OnlineMembers(I).MemberUserIndex, QuestId, StageNumber, ObjectIndex, Quantity)
             Next I
         End If
     End With
@@ -626,28 +595,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NotifiyGuildMembersQuestUpdateStatus de modQuestSystem.bas")
 End Sub
 
-Public Function QuestGetNpcForObjCollect(ByVal QuestId As Integer, ByVal Stage As Integer, ByVal ObjIndex As Integer) As Integer
-    On Error GoTo ErrHandler
-    
-    Dim I As Integer
-    
-    With GuildQuestList(QuestId).Stages(Stage)
-        For I = 1 To .ObjsCollectQuantity
-            If .ObjsCollect(I).ObjIndex = ObjIndex Then
-                QuestGetNpcForObjCollect = .ObjsCollect(I).NpcIndex
-                Exit Function
-            End If
-            
-        Next I
-    End With
-    
-    QuestGetNpcForObjCollect = 0
-    Exit Function
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuestGetNpcForObjCollect de modQuestSystem.bas")
-End Function
-
-
 Public Function TryGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boolean
     On Error GoTo ErrHandler
 
@@ -665,17 +612,13 @@ Public Function TryGuildQuestStageFinished(ByVal GuildIndex As Integer) As Boole
                 End If
             Next J
         Next I
-
-        For I = 1 To .CurrentObjsCollectQuantity
-            For J = 1 To GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollectQuantity
-                If .CurrentObjsCollect(I).ObjIndex = GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjIndex Then
-                    If .CurrentObjsCollect(I).ObjQty < GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollect(J).ObjQty Then
-                        TryGuildQuestStageFinished = False
-                        Exit Function
-                    End If
-                End If
-            Next J
-        Next I
+        
+        If GuildQuestList(.IdQuest).Stages(.CurrentStage).ObjsCollectQuantity > 0 Then
+            If Not modRequiredObjectList.RequiredObjectListIsComplete(.CurrentObjectList) Then
+                    TryGuildQuestStageFinished = False
+                Exit Function
+            End If
+        End If
 
         If .CurrentFrags.Army.Qty < GuildQuestList(.IdQuest).Stages(.CurrentStage).Frags.Army.Qty Then
             TryGuildQuestStageFinished = False
@@ -1032,19 +975,12 @@ Public Sub ChangeGuildQuestStage(ByVal GuildIndex As Integer, ByVal QuestId As I
             Next I
         End If
         
-        If GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity <> 0 Then
-            ReDim .CurrentObjsCollect(1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity)
-
-            .CurrentObjsCollectQuantity = GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
-    
-            For I = 1 To GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity
-                .CurrentObjsCollect(I).ObjIndex = GuildQuestList(QuestId).Stages(StageNumber).ObjsCollect(I).ObjIndex
-                .CurrentObjsCollect(I).ObjQty = 0
-            Next I
+        If GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity > 0 Then
+            .CurrentObjectList = modRequiredObjectList.RequiredObjectListCreate(GuildQuestList(QuestId).Stages(StageNumber).ObjsCollect, GuildQuestList(QuestId).Stages(StageNumber).ObjsCollectQuantity)
+        Else
+            .CurrentObjectList = modRequiredObjectList.RequiredObjectListCreateCompleted()
         End If
         
-
-
         If UpdateDb Then
             Call modGuild_DB.UpdateCurrentQuestStage(GuildList(GuildIndex).IdGuild, StageNumber)
             Call modGuild_DB.DeleteCurrentQuestStatus(GuildList(GuildIndex).IdGuild)
@@ -1402,18 +1338,3 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function QuestLastIndex de modQuestSystem.bas")
 End Function
-
-
-Public Sub PrepareTestData(ByVal UserIndex As Integer)
-    Dim GuildIndex As Integer
-    GuildIndex = UserList(UserIndex).Guild.GuildIndex
-    
-    With GuildList(GuildIndex).CurrentQuest
-        .CurrentNpcKills(1).Quantity = 10
-        .CurrentObjsCollect(1).ObjQty = 9
-        
-        .CurrentFrags.Neutral.Qty = 5
-        .CurrentFrags.Criminal.Qty = 1
-    
-    End With
-End Sub

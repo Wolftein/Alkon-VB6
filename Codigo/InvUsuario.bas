@@ -307,7 +307,20 @@ Exit Sub
 ErrHandler:
     Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
+Public Function GetUserInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte) As UserOBJ
 
+On Error GoTo ErrHandler
+
+    If Slot < 1 Or Slot > UserList(UserIndex).CurrentInventorySlots Then Exit Function
+    
+    GetUserInvItem = UserList(UserIndex).Invent.Object(Slot)
+
+Exit Function
+
+ErrHandler:
+    Call LogError("Error en GetUserInvItem. Error " & Err.Number & " : " & Err.Description)
+    
+End Function
 Sub QuitarUserInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Cantidad As Integer)
 '***************************************************
 'Author: Unknown
@@ -744,10 +757,6 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     If MeterItemEnInventario(UserIndex, MiObj) Then
-                    
-                        If GuildHasQuest(UserList(UserIndex).Guild.GuildIndex) Then
-                            Call GuildQuestUpdateStatus(UserList(UserIndex).Guild.GuildIndex, UserIndex, 0, eQuestRequirement.ObjCollect, MiObj.ObjIndex, MiObj.Amount)
-                        End If
                         
                         'Quitamos el objeto
                         Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)

@@ -92,6 +92,7 @@ Module=PraetoriansCoopNPC; Codigo\praetorians.bas
 Module=modIntervals; Codigo\modIntervals.bas
 Module=modMessages; Codigo\modMessages.bas
 Class=clsMessageManager; Codigo\clsMessageManager.cls
+Module=modRequiredObjectList; Codigo\modRequiredObjectList.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

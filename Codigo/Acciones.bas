@@ -89,20 +89,6 @@ On Error Resume Next
                 'quest actions
                  If GuildHasQuest(GuildIndex) Then
                     If GetQuestNpcEndIndex(GuildIndex) = Npclist(tempIndex).Numero Then
-                    
-                        ObjIndex = QuestGetObjForNpc(UserIndex, Npclist(tempIndex).Numero)
-                        
-                        If ObjIndex <> 0 Then
-                            ObjSlot = GetObjPosition(UserIndex, ObjIndex)
-                            If ObjSlot <> 0 Then
-                                Call QuitarUserInvItem(UserIndex, ObjSlot, 1)
-                                Call GuildQuestUpdateStatus(GuildIndex, UserIndex, Npclist(tempIndex).Numero, eQuestRequirement.ObjCollect, ObjIndex, 1)
-                                Call WriteConsoleMsg(UserIndex, "Has entregado " & ObjData(ObjIndex).Name & " al NPC", FontTypeNames.FONTTYPE_INFO)
-                            Else
-                                Call WriteConsoleMsg(UserIndex, "No tienes la cantidad necesaria de " & ObjData(ObjIndex).Name & " al NPC", FontTypeNames.FONTTYPE_INFO)
-                                Exit Sub
-                            End If
-                        End If
                         
                         If CheckIfCurrentStageIsCompleted(GuildIndex) Then
                             Call WriteChatOverHead(UserIndex, GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Stages(GuildList(GuildIndex).CurrentQuest.CurrentStage).EndNpc.desc, Npclist(tempIndex).Char.CharIndex, vbWhite)

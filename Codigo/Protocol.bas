@@ -30,7 +30,7 @@ Attribute VB_Name = "Protocol"
 ' @author Juan Martín Sotuyo Dodero (Maraxus) juansotuyo@gmail.com
 ' @version 1.0.0
 ' @date 20060517
-
+'@Folder("Protocol")
 Option Explicit
 
 ''
@@ -381,6 +381,7 @@ Private Enum ClientPacketID
     GuildUpgrade
     GuildBankEnd
     GuildQuest
+    GuildQuestAddObject
     GuildUserInvitationResponse
     
     WorkerStore
@@ -949,6 +950,10 @@ On Error Resume Next
             
         Case ClientPacketID.GuildQuest
             Call HandleGuildQuest(UserIndex)
+        
+        Case ClientPacketID.GuildQuestAddObject
+            Call HandleGuildQuestAddObject(UserIndex)
+            
         Case ClientPacketID.GuildUserInvitationResponse
             Call HandleGuildUserInvitationResponse(UserIndex)
         Case ClientPacketID.WorkerStore
@@ -19848,7 +19853,21 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildQuest de Protocol.bas")
 End Sub
 
+Public Sub HandleGuildQuestAddObject(ByVal UserIndex As Integer)
+    On Error GoTo ErrHandler
+      
+        Dim InventorySlot As Integer
+        Dim Quantity As Integer
+        InventorySlot = Reader.ReadInt
+        Quantity = Reader.ReadInt
 
+        Call modQuestSystem.GuildQuestAddObject(UserIndex, InventorySlot, Quantity)
+        
+    Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildQuestAddObject de Protocol.bas")
+End Sub
 
 Public Sub WriteGuildInvitation(ByVal GuildIndex As Long, ByVal InvitedByUserIndex As Long, ByVal TargetUserIndex As Long, ByVal InvitationIndex As Integer, ByVal InvitationLifeTimeInMinutes As Long)
 On Error GoTo ErrHandler
@@ -20288,7 +20307,7 @@ Public Sub WriteGuildCurrentQuestInfo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     Dim QuestId As Integer
     Dim CurrentStage As Integer
-    Dim I As Integer
+    Dim I As Long
     Dim TotalSeconds As Long
     Dim GuildIndex As Integer
     
@@ -20322,11 +20341,14 @@ On Error GoTo ErrHandler
         Next I
 
         ' Obj requirements.
-        Call Writer.WriteInt(.CurrentObjsCollectQuantity)
-        For I = 1 To .CurrentObjsCollectQuantity
-            Call Writer.WriteInt(.CurrentObjsCollect(I).ObjQty)
-        Next I
+        'Excepcion aca, la lista de objetos solo deberia iterarse en el modulo modRequiredObjecList
+        Call Writer.WriteInt(.CurrentObjectList.ItemsCount)
         
+        For I = 0 To .CurrentObjectList.ItemsCount - 1
+            Call Writer.WriteInt(.CurrentObjectList.Items(I).ObjIndex)
+            Call Writer.WriteInt(.CurrentObjectList.Items(I).Quantity)
+        Next I
+            
         ' Army frags requirements.
         Call Writer.WriteInt(.CurrentFrags.Army.Qty)
         
@@ -20353,16 +20375,15 @@ Exit Sub
 ErrHandler:
 End Sub
 
-Public Sub WriteGuildQuestUpdateReqStatus_ObjCollect(ByVal UserIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, ByVal ObjNumber As Integer, ByVal RequirementIndex As Integer, ByVal Amount As Integer)
+Public Sub WriteGuildQuestUpdateReqStatus_ObjCollect(ByVal UserIndex As Integer, ByVal QuestId As Integer, ByVal StageNumber As Integer, ByVal ObjectIndex As Integer, ByVal Quantity As Integer)
 On Error GoTo ErrHandler
 
     Call Writer.WriteInt8(ServerPacketID.GuildQuestUpdateStatus)
     Call Writer.WriteInt8(eQuestRequirement.ObjCollect) ' Subpacket: Frags
     Call Writer.WriteInt(QuestId)
     Call Writer.WriteInt(StageNumber)
-    Call Writer.WriteInt(ObjNumber)
-    Call Writer.WriteInt(RequirementIndex)
-    Call Writer.WriteInt(Amount)
+    Call Writer.WriteInt(ObjectIndex)
+    Call Writer.WriteInt(Quantity)
    
     Call SendData(ToUser, UserIndex, vbNullString)
     Exit Sub

@@ -14,7 +14,7 @@ Attribute VB_Name = "modGuild_DB"
 'Argentum Online is based on Baronsoft's VB6 Online RPG
 'You can contact the original creator of ORE at aaron@baronsoft.com
 'for more information about ORE please visit http://www.baronsoft.com/
-
+'@Folder("Guild")
 Option Explicit
 
 Public Function CreateGuildFromDB(ByVal GuildName As String, ByVal LeaderId As Long, ByVal Alignment As Double, ByVal RankingPoints As Integer) As Integer
@@ -479,11 +479,8 @@ On Error GoTo ErrHandler
                     Next J
 
                 Case eQuestRequirementDb.ObjCollect
-                     For J = 1 To .CurrentObjsCollectQuantity
-                        If RequirementIndex = .CurrentObjsCollect(J).ObjIndex Then
-                            .CurrentObjsCollect(J).ObjQty = .CurrentObjsCollect(J).ObjQty + Quantity
-                        End If
-                    Next J
+                    Dim Rest As Long
+                    Call modRequiredObjectList.RequiredObjectListTryAdd(.CurrentObjectList, RequirementIndex, Quantity, Rest)
 
                 Case eQuestRequirementDb.FragNeutral
                     .CurrentFrags.Neutral.Qty = Quantity
@@ -1134,18 +1131,18 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
                         .CurrentNpcKills(I).NpcIndex & "),"
             End If
         Next I
-
-        For I = 1 To .CurrentObjsCollectQuantity
-            If .CurrentObjsCollect(I).ObjQty > 0 Then
+        
+        If .CurrentObjectList.ItemsCount > 0 Then
+            For I = 0 To .CurrentObjectList.ItemsCount - 1
+                If .CurrentObjectList.Items(I).Quantity > 0 Then
                 ValuesSql = ValuesSql & "( " & _
                     GuildId & ", " & _
                     eQuestRequirementDb.ObjCollect & "," & _
-                    .CurrentObjsCollect(I).ObjQty & "," & _
-                    .CurrentObjsCollect(I).ObjIndex & "),"
-            End If
-
-        Next I
-
+                    .CurrentObjectList.Items(I).Quantity & "," & _
+                    .CurrentObjectList.Items(I).ObjIndex & "),"
+                End If
+            Next I
+        End If
 
         If .CurrentFrags.Neutral.Qty > 0 Then
             ValuesSql = ValuesSql & "( " & _

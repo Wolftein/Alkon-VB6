@@ -19,7 +19,7 @@ Attribute VB_Name = "modGuild_Functions"
 'You should have received a copy of the Affero General Public License
 'along with this program; if not, you can find it at http://www.affero.org/oagpl.html
 '**************************************************************************
-
+'@Folder("Guild")
 Option Explicit
 
 Public Const NOPERMISSIONOFGUILD As String = "No posees permiso para esta accion"

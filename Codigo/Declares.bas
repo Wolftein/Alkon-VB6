@@ -1039,7 +1039,6 @@ End Type
 Public Type tQuestObj
     ObjIndex As Integer
     ObjQty As Long
-    NpcIndex As Integer
 End Type
 
 Public Type tQuestRewards
@@ -1075,7 +1074,7 @@ Public Type tQuestStage
     EndNpc As tQuestNpc
 
     ObjsCollectQuantity As Integer
-    ObjsCollect() As tQuestObj
+    ObjsCollect() As modRequiredObjectList.RequiredObjectListItem
     
     NpcsKillsQuantity As Integer
     NpcKill() As tQuestNpc
@@ -3081,10 +3080,10 @@ Public Type tCurrentQuest
     
     CurrentFrags As tQuestFrags
     CurrentNpcKillsQuantity As Integer
-    CurrentObjsCollectQuantity As Integer
     
     CurrentNpcKills() As tQuestNpc
-    CurrentObjsCollect() As tQuestObj
+    CurrentObjectList As RequiredObjectList
+    
 End Type
 
 Public Type GuildInvitation
