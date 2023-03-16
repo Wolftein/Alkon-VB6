@@ -3355,8 +3355,14 @@ End Sub
 
 Public Function GetSpellRequiredMana(ByVal SpellIndex As Integer, ByVal UserIndex As Integer) As Integer
     
-    GetSpellRequiredMana = Hechizos(SpellIndex).ManaRequerido - Porcentaje(Hechizos(SpellIndex).ManaRequerido, modMasteries.GetMasteryManaReductionPercentForSpell(UserIndex, SpellIndex))
-        
+    If Hechizos(SpellIndex).ManaRequiredIsPercentage Then
+        GetSpellRequiredMana = Porcentaje(UserList(UserIndex).Stats.MaxMan, Hechizos(SpellIndex).ManaRequerido)
+    Else
+        GetSpellRequiredMana = Hechizos(SpellIndex).ManaRequerido
+    End If
+       
+    GetSpellRequiredMana = GetSpellRequiredMana - Porcentaje(GetSpellRequiredMana, modMasteries.GetMasteryManaReductionPercentForSpell(UserIndex, SpellIndex))
+       
 End Function
 
 Public Sub ManaConversionEffect(ByVal UserIndex As Integer, ByVal DamageReceived As Integer)

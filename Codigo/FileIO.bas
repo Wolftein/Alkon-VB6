@@ -408,6 +408,7 @@ On Error GoTo ErrHandler
     Dim Hechizo As Integer
     Dim I As Byte
     Dim TmpAreaEfficacy As String
+    Dim TmpStr As String
     
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
@@ -524,7 +525,12 @@ On Error GoTo ErrHandler
         '    .ItemIndex = val(Leer.GetValue("Hechizo" & Hechizo, "ItemIndex"))
             
             .MinSkill = Val(Leer.GetValue("Hechizo" & Hechizo, "MinSkill"))
-            .ManaRequerido = Val(Leer.GetValue("Hechizo" & Hechizo, "ManaRequerido"))
+            
+            TmpStr = Leer.GetValue("Hechizo" & Hechizo, "ManaRequerido")
+                .ManaRequerido = Val(TmpStr)
+            .ManaRequiredIsPercentage = (InStr(1, TmpStr, "%") = Len(TmpStr))
+
+            
             .RequireFullMana = Val(Leer.GetValue("Hechizo" & Hechizo, "RequiereManaCompleta"))
             
             'Barrin 30/9/03
@@ -560,6 +566,7 @@ On Error GoTo ErrHandler
 
 ErrHandler:
     MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
+    End
  
 End Sub
 
