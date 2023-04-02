@@ -491,8 +491,11 @@ Public Sub GuildQuestAddObject(ByVal UserIndex As Integer, ByVal InventorySlot A
         Exit Sub
     End If
     
+    If Quantity < 1 Then Exit Sub
+    
+    
     If InventoryObject.Amount < Quantity Then
-        Exit Sub
+        Quantity = InventoryObject.Amount
     End If
     
     Dim Rest As Long
