@@ -1028,16 +1028,18 @@ Public Sub FinishQuest_DB(ByVal GuildIndex As Integer)
     Dim GuildId As Long
     Dim Sql As String
     Dim TotalSeconds As Long
+    Dim TimeLeft As Long
     Dim Cmd As ADODB.Command
-
+    
     Set Cmd = New ADODB.Command
 
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
     Members = GuildList(GuildIndex).MemberCount
     GuildId = GuildList(GuildIndex).IdGuild
     
-    TotalSeconds = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).Duration - _
-        (GuildList(GuildIndex).CurrentQuest.SecondsLeft - DateDiff("s", GuildList(GuildIndex).CurrentQuest.ServerStartedDate, Now()))
+    TimeLeft = modQuestSystem.GetQuestStageRemainingTime(GuildIndex)
+    
+    TotalSeconds = GuildQuestList(GuildList(GuildIndex).CurrentQuest.IdQuest).duration - TimeLeft
     
     Contribution = 0
     
@@ -1115,11 +1117,7 @@ Public Sub SaveCurrentQuestStatus(ByVal GuildIndex As Long)
 
     With GuildList(GuildIndex).CurrentQuest
         
-        TimeLeft = .SecondsLeft - DateDiff("s", .ServerStartedDate, Now())
-        
-        If TimeLeft < 0 Then
-            TimeLeft = 0
-        End If
+        TimeLeft = modQuestSystem.GetQuestStageRemainingTime(GuildIndex)
         
         InfoSql = InfoSql & TimeLeft & _
         " WHERE ID_GUILD = " & GuildId

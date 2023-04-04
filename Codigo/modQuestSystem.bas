@@ -331,6 +331,11 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
+    If modQuestSystem.IsQuestOverdue(GuildIndex) Then
+        Call modQuestSystem.CancelCurrentGuildQuest(GuildIndex, False)
+        Exit Sub
+    End If
+
     CurrentStage = GuildList(GuildIndex).CurrentQuest.CurrentStage
     
     ShouldCheckStageStatus = False
@@ -483,6 +488,11 @@ Public Sub GuildQuestAddObject(ByVal UserIndex As Integer, ByVal InventorySlot A
         Exit Sub
     End If
     
+    If modQuestSystem.IsQuestOverdue(GuildIndex) Then
+        Call modQuestSystem.CancelCurrentGuildQuest(GuildIndex, False)
+        Exit Sub
+    End If
+    
     Dim InventoryObject As UserOBJ
     
     InventoryObject = InvUsuario.GetUserInvItem(UserIndex, InventorySlot)
@@ -492,7 +502,6 @@ Public Sub GuildQuestAddObject(ByVal UserIndex As Integer, ByVal InventorySlot A
     End If
     
     If Quantity < 1 Then Exit Sub
-    
     
     If InventoryObject.Amount < Quantity Then
         Quantity = InventoryObject.Amount
@@ -1108,21 +1117,37 @@ Public Function GuildCanStartQuest(ByVal QuestId As Integer, ByVal GuildIndex As
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GuildCanStartQuest de modQuestSystem.bas")
 End Function
-
-Public Function IsQuestOverdue(ByVal GuildIndex As Integer) As Boolean
- On Error GoTo ErrHandler
- 
-    Dim AuxDate As Date
+Public Function GetQuestStageRemainingTime(ByVal GuildIndex As Integer) As Long
     Dim QuestId As Integer
     Dim TotalSeconds As Long
+    
     If Not GuildHasQuest(GuildIndex) Then
-        IsQuestOverdue = False
+        GetQuestStageRemainingTime = 0
         Exit Function
     End If
     
     QuestId = GuildList(GuildIndex).CurrentQuest.IdQuest
     
     TotalSeconds = GuildList(GuildIndex).CurrentQuest.SecondsLeft - DateDiff("s", GuildList(GuildIndex).CurrentQuest.ServerStartedDate, Now())
+    
+    If TotalSeconds < 0 Then
+        TotalSeconds = 0
+    End If
+    
+    GetQuestStageRemainingTime = TotalSeconds
+    
+End Function
+Public Function IsQuestOverdue(ByVal GuildIndex As Integer) As Boolean
+ On Error GoTo ErrHandler
+ 
+    Dim TotalSeconds As Long
+    
+    If Not GuildHasQuest(GuildIndex) Then
+        IsQuestOverdue = False
+        Exit Function
+    End If
+    
+    TotalSeconds = GetQuestStageRemainingTime(GuildIndex)
     
     If TotalSeconds <= 0 Then
         IsQuestOverdue = True
@@ -1166,14 +1191,14 @@ End Function
 Public Sub SetQuestTimeOnStateServer(ByVal GuildIndex As Integer)
 On Error GoTo ErrHandler
     Dim QuestSecondsLeft As Long
-    With GuildList(GuildIndex)
-        QuestSecondsLeft = .CurrentQuest.SecondsLeft - DateDiff("s", .CurrentQuest.ServerStartedDate, Now())
-        Call modStateServer.SendAddGuildQuest(GuildIndex, QuestSecondsLeft)
-    End With
+    
+    QuestSecondsLeft = GetQuestStageRemainingTime(GuildIndex)
+    
+    Call modStateServer.SendAddGuildQuest(GuildIndex, QuestSecondsLeft)
     
     Exit Sub
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SendQuestTime de modQuestSystem.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SetQuestTimeOnStateServer de modQuestSystem.bas")
 End Sub
 Public Sub SendQuestsTimes()
     On Error GoTo ErrHandler

@@ -20325,7 +20325,7 @@ On Error GoTo ErrHandler
     With GuildList(GuildIndex).CurrentQuest
         Call Writer.WriteInt(.IdQuest)
         
-        TotalSeconds = .SecondsLeft - DateDiff("s", .ServerStartedDate, Now())
+        TotalSeconds = modQuestSystem.GetQuestStageRemainingTime(GuildIndex)
         
         Call Writer.WriteInt(TotalSeconds)
         
