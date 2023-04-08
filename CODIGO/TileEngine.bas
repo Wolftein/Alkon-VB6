@@ -30,7 +30,7 @@ Attribute VB_Name = "Mod_TileEngine"
 'La Plata - Pcia, Buenos Aires - Republica Argentina
 'Código Postal 1900
 'Pablo Ignacio Márquez
-
+'@Folder("TileEngine")
 Option Explicit
 
 Public Const ENGINE_SPEED As Single = 0.018
@@ -2392,7 +2392,6 @@ Public Function GetDepth(ByVal Layer As Single, Optional ByVal X As Single = 1, 
 End Function
 
 Public Function LoadBytes(ByVal fileName As String) As Byte()
-
     Open App.path + "\" + fileName For Binary Access Read Lock Read As #1
 
         ReDim LoadBytes(LOF(1) - 1)
@@ -2402,7 +2401,16 @@ Public Function LoadBytes(ByVal fileName As String) As Byte()
     Close #1
     
 End Function
+Public Function LoadBytesAbsolutePath(ByVal FilePath As String) As Byte()
+    Open FilePath For Binary Access Read Lock Read As #1
 
+        ReDim LoadBytesAbsolutePath(LOF(1) - 1)
+    
+        Get #1, , LoadBytesAbsolutePath
+
+    Close #1
+    
+End Function
 Public Function ARGB(ByVal red As Long, ByVal green As Long, ByVal blue As Long, ByVal Alpha As Long) As Long
     If Alpha > 127 Then
        ARGB = ((Alpha - 128) * &H1000000 Or &H80000000) Or blue Or (green * &H100&) Or (red * &H10000)
@@ -2428,4 +2436,21 @@ Public Sub SetEffect(ByVal Grayscale As Boolean)
     End If
     
     Call wGL_Graphic.Use_Uniform(&H4, False, g_Uniform, 1)
+End Sub
+
+Public Function CreateMaterialWithTextureFromFile(ByRef FilePath As String) As Integer
+
+    CreateMaterialWithTextureFromFile = wGL_Graphic_Renderer.Create_Material
+    
+    Call wGL_Graphic_Renderer.Update_Material_Texture(CreateMaterialWithTextureFromFile, &H0, wGL_Graphic.Create_Texture_From_Image(LoadBytesAbsolutePath(FilePath)))
+
+End Function
+
+Public Sub DrawMaterial(ByRef destination As wGL_Rectangle, ByRef Source As wGL_Rectangle, ByVal Depth As Single, ByVal Angle As Single, ByVal Color As Long, ByVal Material As Integer, Optional ByVal Alpha As Boolean = False)
+    If (Alpha) Then
+        Call wGL_Graphic_Renderer.Draw(destination, Source, Depth, Angle, Color, Material, g_Technique_2)
+    Else
+        Call wGL_Graphic_Renderer.Draw(destination, Source, Depth, Angle, Color, Material, g_Technique_1)
+    End If
+    
 End Sub

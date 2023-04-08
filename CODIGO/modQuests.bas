@@ -376,7 +376,21 @@ Public Function GetQuestRemainingTime() As String
     
     GetQuestRemainingTime = Mod_General.SecondsToTimeString(SecondsRemaining)
 End Function
-Public Sub RecalculateScreenText()
+Public Function IsQuestObject(ByVal ObjIndex As Integer)
+    IsQuestObject = False
+    If PlayerData.Guild.Quest.Id <= 0 Then Exit Function
+    If PlayerData.Guild.Quest.CurrentStage <= 0 Then Exit Function
+    
+    Dim I As Integer
+    
+    For I = 0 To PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.ItemsCount - 1
+        If PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex = ObjIndex Then
+            IsQuestObject = True
+            Exit Function
+        End If
+    Next I
+End Function
+Public Sub RefreshObjectives()
     Dim I As Integer
     Dim FontColor As Long
     Dim ObjectiveCompleted As Boolean
@@ -400,11 +414,24 @@ Public Sub RecalculateScreenText()
     Dim CurrentRequirementCompleted As Boolean
     CurrentRequirementCompleted = True
     
+    Dim UpdateFormGuildQuestObjective As Boolean
+    
+    UpdateFormGuildQuestObjective = frmGuildQuestActive.Visible
+    
+    If UpdateFormGuildQuestObjective Then
+        Call frmGuildQuestActive.QuestObjectives.Clear
+    End If
+    
+    
     With GameMetadata.GuildQuests(PlayerData.Guild.Quest.Id).Stages(PlayerData.Guild.Quest.CurrentStage)
         If .NpcsKillsQuantity > 0 Then
             For I = 1 To PlayerData.Guild.Quest.CurrentStageProgress.NpcKilledQty
                 FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) < .NpcKill(I).Quantity, FontPending, FontCompleted)
                 Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) & "/" & .NpcKill(I).Quantity & " - Test NPC " & I, FontColor)
+                
+                If UpdateFormGuildQuestObjective Then
+                    Call frmGuildQuestActive.QuestObjectives.SetNpcKill(.NpcKill(I).NpcIndex, PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I), .NpcKill(I).Quantity, clsNpcs.GetValue("NPC" & .NpcKill(I).NpcIndex, "MiniatureFileName"))
+                End If
                 
                 If PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) < .NpcKill(I).Quantity Then CurrentRequirementCompleted = False
             Next I
@@ -415,6 +442,10 @@ Public Sub RecalculateScreenText()
             For I = 0 To PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.ItemsCount - 1
                 FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity < PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity, FontPending, FontCompleted)
                 Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity & "/" & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity & " - Test Object " & PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex, FontColor)
+                
+                If UpdateFormGuildQuestObjective Then
+                    Call frmGuildQuestActive.QuestObjectives.SetItem(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).ObjIndex, PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).Quantity, PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected.Items(I).RequiredQuantity)
+                End If
             Next I
             If Not modRequiredObjectList.RequiredObjectListIsComplete(PlayerData.Guild.Quest.CurrentStageProgress.ObjsCollected) Then
                 CurrentRequirementCompleted = False
@@ -424,7 +455,9 @@ Public Sub RecalculateScreenText()
         If .Frags.Army.Qty > 0 Then
             FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.FragsArmyQty < .Frags.Army.Qty, FontPending, FontCompleted)
             Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.FragsArmyQty & "/" & .Frags.Army.Qty & " - Armada Real", FontColor)
-            
+            If UpdateFormGuildQuestObjective Then
+                Call frmGuildQuestActive.QuestObjectives.SetUserKill(eUserKillType.Army, PlayerData.Guild.Quest.CurrentStageProgress.FragsArmyQty, .Frags.Army.Qty)
+            End If
             If .Frags.Army.Qty < PlayerData.Guild.Quest.CurrentStageProgress.FragsArmyQty Then CurrentRequirementCompleted = False
         End If
         
@@ -432,6 +465,10 @@ Public Sub RecalculateScreenText()
             FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty < .Frags.Ciuda.Qty, FontPending, FontCompleted)
             Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty & "/" & .Frags.Ciuda.Qty & " - Ciudadanos", FontColor)
             
+            If UpdateFormGuildQuestObjective Then
+                Call frmGuildQuestActive.QuestObjectives.SetUserKill(eUserKillType.Citizen, PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty, .Frags.Ciuda.Qty)
+             End If
+             
             If .Frags.Ciuda.Qty < PlayerData.Guild.Quest.CurrentStageProgress.FragsCityQty Then CurrentRequirementCompleted = False
         End If
         
@@ -439,12 +476,19 @@ Public Sub RecalculateScreenText()
             FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty < .Frags.criminal.Qty, FontPending, FontCompleted)
             Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty & "/" & .Frags.criminal.Qty & " - Criminales", FontColor)
             
+            If UpdateFormGuildQuestObjective Then
+                Call frmGuildQuestActive.QuestObjectives.SetUserKill(eUserKillType.criminal, PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty, .Frags.criminal.Qty)
+            End If
             If .Frags.criminal.Qty < PlayerData.Guild.Quest.CurrentStageProgress.FragsCrimiQty Then CurrentRequirementCompleted = False
         End If
         
         If .Frags.Legion.Qty > 0 Then
             FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.FragsLegionQty < .Frags.Legion.Qty, FontPending, FontCompleted)
             Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.FragsLegionQty & "/" & .Frags.Legion.Qty & " - Legionarios", FontColor)
+            
+            If UpdateFormGuildQuestObjective Then
+                Call frmGuildQuestActive.QuestObjectives.SetUserKill(eUserKillType.Legion, PlayerData.Guild.Quest.CurrentStageProgress.FragsLegionQty, .Frags.Legion.Qty)
+            End If
             
             If .Frags.Legion.Qty < PlayerData.Guild.Quest.CurrentStageProgress.FragsLegionQty Then CurrentRequirementCompleted = False
         End If
@@ -453,6 +497,9 @@ Public Sub RecalculateScreenText()
             FontColor = IIf(PlayerData.Guild.Quest.CurrentStageProgress.FragsNeutralQty < .Frags.Neutral.Qty, FontPending, FontCompleted)
             Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.FragsNeutralQty & "/" & .Frags.Neutral.Qty & " - Neutrales", FontColor)
             
+            If UpdateFormGuildQuestObjective Then
+                Call frmGuildQuestActive.QuestObjectives.SetUserKill(eUserKillType.Neutral, PlayerData.Guild.Quest.CurrentStageProgress.FragsNeutralQty, .Frags.Neutral.Qty)
+            End If
             If .Frags.Neutral.Qty < PlayerData.Guild.Quest.CurrentStageProgress.FragsNeutralQty Then CurrentRequirementCompleted = False
         End If
         
@@ -460,6 +507,11 @@ Public Sub RecalculateScreenText()
           
         If .EndNpc.NpcIndex > 0 And CurrentRequirementCompleted Then
             Call AddLineToQuestObjectiveText("Hablar con " & .EndNpc.NpcIndex, FontPending)
+            
+            If UpdateFormGuildQuestObjective Then
+                Call frmGuildQuestActive.QuestObjectives.SetTalk(.EndNpc.NpcIndex, False)
+            End If
+            
         End If
         
         Call AddLineToQuestObjectiveText("Tiempo: " & modQuests.GetQuestRemainingTime(), FontTimeColor)

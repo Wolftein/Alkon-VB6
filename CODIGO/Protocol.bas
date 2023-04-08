@@ -3282,6 +3282,8 @@ Private Sub HandleChangeInventorySlot()
             Set tempInventory = InvComUsu
         ElseIf Not (AccBank(1) Is Nothing) Then
             Set tempInventory = AccBank(1)
+        ElseIf Not (frmGuildQuestActive.UserInventory Is Nothing) Then
+            Set tempInventory = frmGuildQuestActive.UserInventory
         ElseIf Not (frmGuildBank.GMemberInv Is Nothing) Then
             Set tempInventory = frmGuildBank.GMemberInv
         End If
@@ -13263,12 +13265,10 @@ Private Sub HandleGuildQuestUpdateStatus()
         End Select
     End With
     
-    Call modQuests.RecalculateScreenText
+    Call modQuests.RefreshObjectives
     Call UpdateFormInfo
-     
 
 End Sub
-
 
 Private Sub HandleGuildQuestsCompletedList()
     Dim I As Integer
@@ -13342,7 +13342,7 @@ Private Sub HandleGuildCurrentQuestInfo()
  
         PlayerData.Guild.CurrentQuest.Duration = GameMetadata.GuildQuests(.Id).Duration
         
-        Call modQuests.RecalculateScreenText
+        Call modQuests.RefreshObjectives
         Call UpdateFormInfo
     End With
 

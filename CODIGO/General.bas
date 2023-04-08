@@ -63,6 +63,17 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirInterfaces de General.bas")
 End Function
 
+Public Function DirNpcMiniatures() As String
+On Error GoTo ErrHandler
+  
+    DirNpcMiniatures = DirGraficos & "\Minis\"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirInterfaces de General.bas")
+End Function
+
 Public Function DirSound() As String
 On Error GoTo ErrHandler
   

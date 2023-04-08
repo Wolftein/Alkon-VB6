@@ -239,17 +239,17 @@ Public Sub LoadControls()
                                     GrhPath & "BotonGuildBankDepositar_Disabled.jpg") ', _
                                     'GrhPath & "BotonGuildBankDepositar_Click.jpg", Me)
                                     
-    Call cButtonTakeGold.Initialize(ImgGoldTake, GrhPath & "BotonGuildBankRetirarOro.jpg", _
-                                    GrhPath & "BotonGuildBankRetirarOro.jpg", _
-                                    GrhPath & "BotonGuildBankRetirarOro.jpg", Me, _
-                                    GrhPath & "BotonGuildBankRetirarOro_Disabled.jpg") ', _
-                                    'GrhPath & "BotonGuildBankRetirarOro_Click.jpg", Me)
+    Call cButtonTakeGold.Initialize(ImgGoldTake, GrhPath & "BotonFlechaDerecha.jpg", _
+                                    GrhPath & "BotonFlechaDerecha.jpg", _
+                                    GrhPath & "BotonFlechaDerecha.jpg", Me, _
+                                    GrhPath & "BotonFlechaDerecha_Disabled.jpg") ', _
+                                    'GrhPath & "BotonFlechaDerecha_Click.jpg", Me)
                                     
-    Call cButtonDepositGold.Initialize(ImgGoldDeposit, GrhPath & "BotonGuildBankDepositarOro.jpg", _
-                                    GrhPath & "BotonGuildBankDepositarOro.jpg", _
-                                    GrhPath & "BotonGuildBankDepositarOro.jpg", Me, _
-                                    GrhPath & "BotonGuildBankDepositarOro_Disabled.jpg") ', _
-                                    'GrhPath & "BotonGuildBankDepositarOro_Click.jpg", Me)
+    Call cButtonDepositGold.Initialize(ImgGoldDeposit, GrhPath & "BotonFlechaIzquierda.jpg", _
+                                    GrhPath & "BotonFlechaIzquierda.jpg", _
+                                    GrhPath & "BotonFlechaIzquierda.jpg", Me, _
+                                    GrhPath & "BotonFlechaIzquierda_Disabled.jpg") ', _
+                                    'GrhPath & "BotonFlechaIzquierda_Click.jpg", Me)
     
     
     
@@ -358,12 +358,7 @@ End Sub
 
 
 Private Sub ValKeyPress(KeyAscii As Integer)
-    If (KeyAscii <> 8) Then
-        If (KeyAscii < 48 Or KeyAscii > 57) Then
-            KeyAscii = 0
-        End If
-    End If
-    
+    Call modHelperFunctions.IsNumericInputKeyPressValid(KeyAscii, True)
     Exit Sub
 End Sub
 

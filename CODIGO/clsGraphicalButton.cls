@@ -62,6 +62,9 @@ Public Sub Initialize(ByRef imgButton As Image, ByVal imgNormalPath As String, _
 '***************************************************
 On Error GoTo ErrHandler
   
+  
+    Call CleanForTermination
+    
     Set ButtonHolder = imgButton
     Set FormActual = Formulario
     
@@ -271,3 +274,18 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsEnabled de clsGraphicalButton.cls")
 End Function
 
+Private Sub CleanForTermination()
+    Set FormActual = Nothing
+
+    Set ButtonHolder = Nothing
+    
+    Set RollOverButtonImage = Nothing  'img holder
+    Set NormalButtonImage = Nothing  'img holder
+    Set ClickButtonImage = Nothing   'img holder
+    Set DisabledButtonImage = Nothing   'img holder
+    Set ExtraButtonImage = Nothing  'img holder
+End Sub
+
+Private Sub Class_Terminate()
+    Call CleanForTermination
+End Sub

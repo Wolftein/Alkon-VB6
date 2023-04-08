@@ -359,7 +359,7 @@ On Error GoTo ErrHandler
     
     IPTxt.text = IPdelServidor
     PortTxt.text = PuertoDelServidor
-     
+
   Exit Sub
   
 ErrHandler:
