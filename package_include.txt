@@ -20,6 +20,8 @@ INIT\Armas.dat
 INIT\Graficos.ind
 INIT\Personajes.ind
 
+Graficos\Minis\*.*
+
 Mapas\*.map
 
 MP3\*.*
