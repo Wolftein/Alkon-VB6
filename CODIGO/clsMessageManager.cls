@@ -204,7 +204,7 @@ Public Function AddParameterAsText(ByRef ParameterValue As String) As clsMessage
 End Function
 
 Friend Function Format() As FormattedMessage
-    If CurrentMessageId > MaxMessages Or CurrentMessageId <= 0 Or MessageFormatInfos(CurrentMessageId).Message = vbNullString Then
+    If Not IsMessageIdValid(CurrentMessageId) Then
         Format.Message = "MESSAGE_NOT_FOUND " & CurrentMessageId
         
         Format.FontType = FontTypeNames.FONTTYPE_INFO
@@ -216,7 +216,18 @@ Friend Function Format() As FormattedMessage
         Format.MessageType = MessageFormatInfos(CurrentMessageId).MessageType
     End If
 End Function
-
+Private Function IsMessageIdValid(ByVal MessageId As Integer) As Boolean
+    If MessageId > MaxMessages Or MessageId <= 0 Then
+        IsMessageIdValid = False
+        Exit Function
+    End If
+    If MessageFormatInfos(MessageId).Message = vbNullString Then
+        IsMessageIdValid = False
+        Exit Function
+    End If
+    
+    IsMessageIdValid = True
+End Function
 Private Function ApplyFormat(ByRef MFI As MessageFormatInfo, ByRef Parameters() As MessageParameterInfo, ByVal ParametersCount As Integer) As String
     Dim Output As String
     

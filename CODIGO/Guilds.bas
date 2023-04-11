@@ -378,7 +378,7 @@ Public Sub GuildInvitation(ByRef InvitedByUserName As String, ByVal GuildIndex A
         .ExpirationDate = DateAdd("n", InvitationLifeTimeInMinutes, Now)
     End With
     
-    Call modMessages.ShowConsoleMessage(eMessageId.Guild_User_Invitated, InvitedByUserName, GuildName)
+    Call modMessages.ShowConsoleMessage(eMessageId.Guild_Invitation_User_Invitated, InvitedByUserName, GuildName)
 End Sub
 
 Public Sub GuildPendingInvitation()

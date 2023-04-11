@@ -126,6 +126,7 @@ Private Enum ServerPacketID
     ConsoleFormattedMessage
     GuildChat               ' |+
     ShowMessageBox          ' !!
+    ShowFormattedMessageBox
     UserIndexInServer       ' IU
     UserCharIndexInServer   ' IP
     CharacterCreate         ' CC
@@ -759,6 +760,9 @@ On Error GoTo ErrHandler
         
         Case ServerPacketID.ShowMessageBox          ' !!
             Call HandleShowMessageBox
+
+        Case ServerPacketID.ShowFormattedMessageBox
+            Call HandleShowFormattedMessageBox
         
         Case ServerPacketID.UserIndexInServer       ' IU
             Call HandleUserIndexInServer
@@ -2291,6 +2295,36 @@ Private Sub HandleConsoleFormattedMessage()
         Call ShowConsoleMsg(Result.Message, .red, .green, .blue, .bold, .italic, Result.MessageType)
     End With
 End Sub
+
+Private Sub HandleShowFormattedMessageBox()
+    Dim I As Integer
+    Dim MessageId  As Integer
+    Dim ParametersCount As Integer
+    Dim ParameterType As eMessageParameterType
+    
+    Dim Result As FormattedMessage
+    
+    MessageId = Reader.ReadInt
+    ParametersCount = Reader.ReadInt
+    
+    Call MessageManager.Prepare(MessageId)
+    
+    For I = 1 To ParametersCount
+        ParameterType = Reader.ReadInt
+        Select Case ParameterType
+            Case eMessageParameterType.IsNumber
+                Call MessageManager.AddParameterAsNumber(Reader.ReadInt())
+            Case eMessageParameterType.IsText
+                Call MessageManager.AddParameterAsText(Reader.ReadString8())
+        End Select
+    Next I
+    
+    Result = MessageManager.Format()
+    
+    Call frmMessageBox.ShowMessage(Result.Message)
+    
+End Sub
+
 
 ''
 ' Handles the GuildChat message.
