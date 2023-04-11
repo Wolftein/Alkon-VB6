@@ -43,12 +43,24 @@ Public Function AddParameterAsText(ByRef Value As String) As clsMessageManager
     Set AddParameterAsText = Me
 End Function
 
-Public Sub Send()
+Public Sub SendToConsole()
     If CurrentMessageId = 0 Then
         Exit Sub
     End If
     
     Call Protocol.WriteConsoleFormattedMessage(CurrentUserIndex, CurrentMessageId, CurrentParameters, CurrentParametersCount)
+    
+    CurrentMessageId = 0
+    CurrentParametersCount = 0
+    CurrentUserIndex = 0
+End Sub
+
+Public Sub SendToMessageBox()
+    If CurrentMessageId = 0 Then
+        Exit Sub
+    End If
+    
+    Call Protocol.WriteShowFormattedMessageBox(CurrentUserIndex, CurrentMessageId, CurrentParameters, CurrentParametersCount)
     
     CurrentMessageId = 0
     CurrentParametersCount = 0

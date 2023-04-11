@@ -1930,26 +1930,31 @@ On Error GoTo ErrHandler
     Dim InvitationIndex as Integer
 
     If Not HasPermission(InvitedByUserIndex, EGuildPermission.MEMBER_ACCEPT) Then
-        Call WriteConsoleMsg(InvitedByUserIndex, NOPERMISSIONOFGUILD, FontTypeNames.FONTTYPE_INFO, info)
+        Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_No_Permission)
+        Call MessageManager.SendToMessageBox
         Exit Sub
     End If
 
     GuildIndex = UserList(InvitedByUserIndex).Guild.GuildIndex
 
     If GuildList(GuildIndex).MemberCount >= GetLimitOfGuildMember(GuildIndex) Then
-        Call WriteConsoleMsg(InvitedByUserIndex, "El clan ha llegado al limite de miembros", FontTypeNames.FONTTYPE_INFO, info)
+        Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_Invitation_Limit_Reached)
+        Call MessageManager.SendToMessageBox
         Exit Sub
     End If
 
     TargetUserIndex = NameIndex(TargetUserName)
 
     If TargetUserIndex = 0 Then
-        Call WriteConsoleMsg(InvitedByUserIndex, "El usuario no se encuentra online.", FontTypeNames.FONTTYPE_INFO, info)
+        Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_Invitation_User_Offline)
+        Call MessageManager.SendToMessageBox
         Exit Sub
     End If
 
     If UserList(TargetUserIndex).Guild.IdGuild > 0 Then
-        Call WriteConsoleMsg(InvitedByUserIndex, "El usuario ya se encuentra en un Clan.", FontTypeNames.FONTTYPE_INFO, info)
+        Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_Invitation_User_Already_Has_Guild)
+        Call MessageManager.AddParameterAsText(UserList(TargetUserIndex).Name)
+        Call MessageManager.SendToMessageBox
         Exit Sub
     End If
             
@@ -1962,16 +1967,22 @@ On Error GoTo ErrHandler
     End If
 
     If MemberAlignment <> GuildList(GuildIndex).Alignment Then
-        Call WriteConsoleMsg(InvitedByUserIndex, "El usuario que intenta invitar se encuentra en una faccion distinta a la del clan.", FontTypeNames.FONTTYPE_INFO, info)
+        Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_Invitation_User_In_Other_Faction)
+        Call MessageManager.AddParameterAsText(UserList(TargetUserIndex).Name)
+        Call MessageManager.SendToMessageBox
         Exit Sub
     End If
 
     If Not TryAddInvitation(GuildIndex, InvitedByUserIndex, TargetUserIndex, InvitationIndex) Then
-         Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_User_Already_Invitated)
-         Call MessageManager.AddParameterAsText(UserList(TargetUserIndex).Name)
-         Call MessageManager.Send
+        Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_Invitation_User_Already_Invitated)
+        Call MessageManager.AddParameterAsText(UserList(TargetUserIndex).Name)
+        Call MessageManager.SendToMessageBox
         Exit Sub
     End If
+    
+    Call MessageManager.Prepare(InvitedByUserIndex, eMessageId.Guild_Invitation_Sent)
+    Call MessageManager.AddParameterAsText(UserList(TargetUserIndex).Name)
+    Call MessageManager.SendToMessageBox
     
     Call WriteGuildInvitation(GuildIndex, InvitedByUserIndex, TargetUserIndex, InvitationIndex, GuildConfiguration.InvitationLifeTimeInMinutes)
 

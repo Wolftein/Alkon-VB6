@@ -86,6 +86,7 @@ Private Enum ServerPacketID
     ConsoleFormattedMessage
     GuildChat               ' |+
     ShowMessageBox          ' !!
+    ShowFormattedMessageBox
     UserIndexInServer       ' IU
     UserCharIndexInServer   ' IP
     CharacterCreate         ' CC
@@ -4172,7 +4173,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         If .flags.Paralizado Then
-            Call MessageManager.Prepare(UserIndex, eMessageId.Cant_Quit_Paralized).Send
+            Call MessageManager.Prepare(UserIndex, eMessageId.Cant_Quit_Paralized).SendToConsole
             Exit Sub
         End If
        
@@ -20264,6 +20265,33 @@ ErrHandler:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteConsoleFormattedMessage de Protocol.bas")
 End Sub
 
+
+Public Sub WriteShowFormattedMessageBox(ByVal UserIndex As Integer, ByVal MessageId As Integer, ByRef Parameters() As Variant, ByVal ParametersCount As Integer)
+On Error GoTo ErrHandler:
+
+    Dim I As Integer
+    
+    Call Writer.WriteInt8(ServerPacketID.ShowFormattedMessageBox)
+    Call Writer.WriteInt(MessageId)
+    Call Writer.WriteInt(ParametersCount)
+    
+    For I = 0 To ParametersCount - 1
+        If VarType(Parameters(I)) = vbString Then
+            Call Writer.WriteInt(eMessageParameterType.Text)
+            Call Writer.WriteString8(Parameters(I))
+        Else
+            Call Writer.WriteInt(eMessageParameterType.Number)
+            Call Writer.WriteInt(Parameters(I))
+        End If
+    Next I
+    
+    Call SendData(SendTarget.ToUser, UserIndex, vbNullString)
+    
+    Exit Sub
+
+ErrHandler:
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteShowFormattedMessageBox de Protocol.bas")
+End Sub
 
 Public Sub WriteGuildQuestsCompletedList(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
