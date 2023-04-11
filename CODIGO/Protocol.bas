@@ -13256,7 +13256,7 @@ Private Sub HandleGuildQuestUpdateStatus()
                 End If
                 
                 With FontTypes(FONTTYPE_GUILD)
-                    Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Agrupaciones), Message, .red, .green, .blue, .bold, .italic)
+                    Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Agrupaciones), Message, .red, .green, .blue, .bold, .italic, True, eMessageType.Guild)
                 End With
                 
                 modQuests.CleanCurrentQuestData
