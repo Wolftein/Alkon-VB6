@@ -15,3 +15,11 @@ Public Function IsNumericInputKeyPressValid(ByRef KeyAscii As Integer, Optional 
     IsNumericInputKeyPressValid = True
     Exit Function
 End Function
+
+
+Public Function SecondsToTimeString(ByVal Seconds As Long) As String
+    SecondsToTimeString = Format$((Seconds \ 3600), "00") & ":" & _
+          Format$((Seconds Mod 3600) \ 60, "00") & ":" & _
+          Format$((Seconds Mod 60), "00")
+End Function
+

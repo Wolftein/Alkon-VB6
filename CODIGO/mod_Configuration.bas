@@ -240,5 +240,3 @@ ErrHandler:
         Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGameConfig de mod_Configuration.bas")
         
     End Sub
-
-

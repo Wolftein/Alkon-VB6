@@ -1028,10 +1028,6 @@ Public Foros(0 To 2) As tForo
 ' Forum info handler
 Public clsForos As clsForum
 
-' Dats
-Public clsObjs As clsIniManager
-Public clsNpcs As clsIniManager
-
 Public Traveling As Boolean
 
 Public Const OFFSET_HEAD As Integer = -34
@@ -1149,6 +1145,26 @@ Public Type tMetadataClassMasteries
     ClassMasteriesIds() As Integer
 End Type
 
+Public Type tNPC
+    Name As String
+    MiniatureFileName As String
+End Type
+
+Public Type tObjData
+    Name As String
+    GrhIndex As Integer
+    OBJType As eObjType
+    
+    Real As Integer
+    Caos As Integer
+
+    MaxHit As Integer
+    MinHit As Integer
+    MaxDef As Integer
+    MinDef As Integer
+    Valor As Long
+End Type
+
 Public Type tGameMetadata
     MasteriesQty As Integer
     Masteries() As tMetadataMastery
@@ -1157,6 +1173,12 @@ Public Type tGameMetadata
     
     GuildQuestsQty As Integer
     GuildQuests() As tQuest
+    
+    Npcs() As tNPC
+    NpcsQty As Integer
+    
+    Objs() As tObjData
+    ObjsQty As Integer
 End Type
 
 Public EstadoLogin As E_MODO
@@ -1179,3 +1201,5 @@ Public GameMetadata As tGameMetadata
 Public PlayerData As tPlayerData
 
 Public Const MAX_LENGTH_NAME As Integer = 15
+
+

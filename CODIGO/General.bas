@@ -41,9 +41,20 @@ Public bLluvia() As Byte ' Array para determinar si
 
 Private lFrameTimer As Long
 
+Public Function DirDats() As String
+On Error GoTo ErrHandler
+
+    DirDats = App.path & "\DAT\"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirDats de General.bas")
+End Function
+
 Public Function DirGraficos() As String
 On Error GoTo ErrHandler
-  
+
     DirGraficos = App.path & "\" & GFX_PATH & "\"
   
   Exit Function
@@ -128,7 +139,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirLogs de General.bas")
 End Function
-
 
 Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long) As Long
     'Initialize randomizer
@@ -1280,7 +1290,9 @@ On Error GoTo ErrHandler
     '#######
     ' DATS
     Call SetInitialConfigStatusIcon(frmCargando.imgDats, False, "Dats")
-    Call InicializarDats
+    Call modQuests.LoadGuildQuests
+    Call LoadNpcs
+    Call LoadObjects
     Call SetInitialConfigStatusIcon(frmCargando.imgDats, True, "Dats")
     
     '##############
@@ -1683,40 +1695,6 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializarNombres de General.bas")
-End Sub
-
-Public Sub InicializarDats()
-'**************************************************************
-'Author: ZaMa
-'Last Modify Date: 03/05/2012
-'Inicializa los dats de objetos, npcs y quests.
-'**************************************************************
-On Error GoTo ErrHandler
-  
-    Dim sPath As String
-    
-    ' Obj.dat
-    Set clsObjs = New clsIniManager
-    sPath = App.path & DAT_PATH & "OBJ.DAT"
-    
-    If FileExist(sPath, vbArchive) Then
-        clsObjs.Initialize sPath
-    End If
-    
-    ' Npcs.dat
-    Set clsNpcs = New clsIniManager
-    sPath = App.path & DAT_PATH & "NPCS.DAT"
-    
-    If FileExist(sPath, vbArchive) Then
-        clsNpcs.Initialize sPath
-    End If
-    
-    Call modQuests.LoadGuildQuests
-    
-  Exit Sub
-  
-ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializarDats de General.bas")
 End Sub
 
 
@@ -2208,8 +2186,8 @@ On Error GoTo ErrHandler
     Dim sKey As String
     
     sKey = "OBJ" & CStr(nObjectIndex)
-    IsSecondaryArmour = clsObjs.GetValue(sKey, "Real") = "2" Or _
-                        clsObjs.GetValue(sKey, "Caos") = "2"
+    IsSecondaryArmour = GameMetadata.Objs(nObjectIndex).Real = 2 Or _
+                        GameMetadata.Objs(nObjectIndex).Caos = 2
   
   Exit Function
   
@@ -2377,8 +2355,97 @@ Public Function PartyInvitationEmpty() As Boolean
     PartyInvitationEmpty = (PartyTempInvitation.UserIndexRequest = 0) And (PartyTempInvitation.UserNameRequest = "")
 End Function
 
-Public Function SecondsToTimeString(ByVal Seconds As Long) As String
-    SecondsToTimeString = Format$((Seconds \ 3600), "00") & ":" & _
-          Format$((Seconds Mod 3600) \ 60, "00") & ":" & _
-          Format$((Seconds Mod 60), "00")
-End Function
+Public Sub LoadObjects()
+On Error GoTo ErrHandler
+ 
+    Dim I As Long
+    Dim path As String
+    Dim IniReader As clsIniManager
+    
+    path = DirDats() & "OBJ.DAT"
+    
+    If Not FileExist(path, vbArchive) Then
+        Call MsgBox("El archivo Obj.dat no existe")
+        End
+    End If
+    
+    Set IniReader = New clsIniManager
+    Call IniReader.Initialize(path)
+    
+    GameMetadata.ObjsQty = IniReader.GetValueInt("INIT", "NumOBJs")
+    
+    If GameMetadata.ObjsQty <= 0 Then
+        Call MsgBox("No hay objetos configurados en el archivo Obj.dat")
+        End
+    End If
+    
+    ReDim GameMetadata.Objs(1 To GameMetadata.ObjsQty) As tObjData
+    
+    For I = 1 To GameMetadata.ObjsQty
+        With GameMetadata.Objs(I)
+        
+            .Name = IniReader.GetValue("OBJ" & I, "Name")
+            .Real = Val(IniReader.GetValue("OBJ" & I, "Real"))
+            .Caos = Val(IniReader.GetValue("OBJ" & I, "Caos"))
+            .GrhIndex = Val(IniReader.GetValue("OBJ" & I, "GrhIndex"))
+            .OBJType = Val(IniReader.GetValue("OBJ" & I, "ObjType"))
+            .MinHit = Val(IniReader.GetValue("OBJ" & I, "MinHit"))
+            .MaxHit = Val(IniReader.GetValue("OBJ" & I, "MaxHit"))
+            .MinDef = Val(IniReader.GetValue("OBJ" & I, "MinDef"))
+            .MaxDef = Val(IniReader.GetValue("OBJ" & I, "MaxDef"))
+            .Valor = Val(IniReader.GetValue("OBJ" & I, "Valor"))
+            
+        End With
+    Next I
+    
+    
+    Set IniReader = Nothing
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadObjects de General.bas")
+End Sub
+
+Public Sub LoadNpcs()
+On Error GoTo ErrHandler
+ 
+    Dim I As Long
+    Dim path As String
+    Dim IniReader As clsIniManager
+    
+    path = DirDats() & "NPCs.DAT"
+    
+    If Not FileExist(path, vbArchive) Then
+        Call MsgBox("El archivo NPCs.dat no existe")
+        End
+    End If
+    
+    Set IniReader = New clsIniManager
+    Call IniReader.Initialize(path)
+    
+    GameMetadata.NpcsQty = IniReader.GetValueInt("INIT", "NumNPCs")
+    
+    If GameMetadata.NpcsQty <= 0 Then
+        Call MsgBox("No hay NPCs configurados en el archivo NPCs.dat")
+        End
+    End If
+    
+    ReDim GameMetadata.Npcs(1 To GameMetadata.NpcsQty) As tNPC
+    
+    For I = 1 To GameMetadata.NpcsQty
+        With GameMetadata.Npcs(I)
+        
+            .Name = IniReader.GetValue("NPC" & I, "Name")
+            .MiniatureFileName = IniReader.GetValue("NPC" & I, "MiniatureFileName")
+
+        End With
+    Next I
+    
+    Set IniReader = Nothing
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadNpcs de General.bas")
+End Sub

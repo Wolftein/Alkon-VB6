@@ -306,7 +306,7 @@ Public Function GetQuestObjectivesText(Optional ByVal ShowEndNpcText As Boolean 
     With GameMetadata.GuildQuests(PlayerData.Guild.Quest.Id).Stages(PlayerData.Guild.Quest.CurrentStage)
         If .NpcsKillsQuantity > 0 Then
             For I = 1 To .NpcsKillsQuantity
-                GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) & " / " & .NpcKill(I).Quantity & " - Matar " & .NpcKill(I).Quantity & " " & clsNpcs.GetValue("NPC" & .NpcKill(I).NpcIndex, "Name") & vbCrLf
+                GetQuestObjectivesText = GetQuestObjectivesText & PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) & " / " & .NpcKill(I).Quantity & " - Matar " & .NpcKill(I).Quantity & " " & GameMetadata.Npcs(.NpcKill(I).NpcIndex).Name & vbCrLf
             Next I
         End If
         
@@ -338,7 +338,7 @@ Public Function GetQuestObjectivesText(Optional ByVal ShowEndNpcText As Boolean 
         End If
         
         If .EndNpc.NpcIndex > 0 And ShowEndNpcText Then
-            GetQuestObjectivesText = GetQuestObjectivesText & "Hablar con " & clsNpcs.GetValue("NPC" & .EndNpc.NpcIndex, "Name") & vbCrLf
+            GetQuestObjectivesText = GetQuestObjectivesText & "Hablar con " & GameMetadata.Npcs(.EndNpc.NpcIndex).Name & vbCrLf
         End If
     
     
@@ -393,7 +393,7 @@ Public Function GetQuestRewardsText() As String
             Dim I As Integer
             
             For I = 1 To .Rewards.ObjsQty
-                GetQuestRewardsText = GetQuestRewardsText & .Rewards.Objs(I).ObjQty & " " & clsObjs.GetValue("OBJ" & .Rewards.Objs(I).ObjIndex, "Name") & vbCrLf
+                GetQuestRewardsText = GetQuestRewardsText & .Rewards.Objs(I).ObjQty & " " & GameMetadata.Objs(.Rewards.Objs(I).ObjIndex).Name & vbCrLf
             Next I
             
         End If
@@ -584,9 +584,9 @@ Private Sub DrawRewardsInventory()
             For I = 1 To .Rewards.ObjsQty
                 Call RewardsInventory.SetItem(I, .Rewards.Objs(I).ObjIndex, _
                                        .Rewards.Objs(I).ObjQty, False, _
-                                       clsObjs.GetValue("OBJ" & .Rewards.Objs(I).ObjIndex, "GrhIndex"), 0, _
+                                       GameMetadata.Objs(.Rewards.Objs(I).ObjIndex).GrhIndex, 0, _
                                        0, 0, 0, 0, 0, _
-                                       clsObjs.GetValue("OBJ" & .Rewards.Objs(I).ObjIndex, "Name"), 0, True)
+                                       GameMetadata.Objs(.Rewards.Objs(I).ObjIndex).Name, 0, True)
                 SlotToUse = SlotToUse + 1
             Next I
         End If
@@ -596,7 +596,7 @@ Private Sub DrawRewardsInventory()
             SlotToUse = SlotToUse + 1
             Call RewardsInventory.SetItem(SlotToUse, 0, _
                                                .Rewards.gold, False, _
-                                               clsObjs.GetValue("OBJ" & 1, "GrhIndex"), 1, _
+                                               GameMetadata.Objs(1).GrhIndex, 1, _
                                                0, 0, 0, 0, 0, _
                                                "Monedas de Oro", 0, True)
         End If
@@ -606,7 +606,7 @@ Private Sub DrawRewardsInventory()
             SlotToUse = SlotToUse + 1
             Call RewardsInventory.SetItem(SlotToUse, 0, _
                                            .Rewards.Exp, False, _
-                                           clsObjs.GetValue("OBJ" & 1, "GrhIndex"), 0, _
+                                           GameMetadata.Objs(1).GrhIndex, 0, _
                                            0, 0, 0, 0, 0, _
                                            "Puntos de Experiencia", 0, True)
         End If
@@ -616,7 +616,7 @@ Private Sub DrawRewardsInventory()
             SlotToUse = SlotToUse + 1
             Call RewardsInventory.SetItem(SlotToUse, 0, _
                                        .ContributionEarnedFirstTime, False, _
-                                       clsObjs.GetValue("OBJ" & 1, "GrhIndex"), 0, _
+                                       GameMetadata.Objs(1).GrhIndex, 0, _
                                        0, 0, 0, 0, 0, _
                                        "Puntos de Contribución", 0, True)
                                        

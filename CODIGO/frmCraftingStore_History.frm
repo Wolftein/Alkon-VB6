@@ -161,7 +161,7 @@ Public Sub AddCraftedItemLog(ByVal ItemNumber As String, ByVal ItemQuantity As I
     lblSales.Caption = SalesQuantity
     lblGold.Caption = GoldAquired
     
-    txtLog.text = txtLog.text & clsObjs.GetValue("OBJ" & ItemNumber, "Name") & " por " & ConstructionPrice & " de oro a " & BuyerName & vbCrLf
+    txtLog.text = txtLog.text & GameMetadata.Objs(ItemNumber).Name & " por " & ConstructionPrice & " de oro a " & BuyerName & vbCrLf
     txtLog.Locked = True
     
 End Sub

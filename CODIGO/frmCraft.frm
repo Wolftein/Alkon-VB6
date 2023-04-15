@@ -822,43 +822,43 @@ On Error GoTo ErrHandler
     
     If 1 <= NumItems Then
         ' Agrego el item
-        picMaterial1.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "Name")
-        Call InvCraftMaterial(1).SetItem(1, 0, CraftList(SelItem).CraftItem(1).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(1).ObjIndex, "Name"), 0)
+        picMaterial1.ToolTipText = GameMetadata.Objs(CraftList(SelItem).CraftItem(1).ObjIndex).Name
+        Call InvCraftMaterial(1).SetItem(1, 0, CraftList(SelItem).CraftItem(1).Amount, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(1).ObjIndex).GrhIndex, 0, 0, 0, 0, 0, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(1).ObjIndex).Name, 0)
     End If
     If 2 <= NumItems Then
         ' Agrego el item
-        picMaterial2.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "Name")
-        Call InvCraftMaterial(2).SetItem(1, 0, CraftList(SelItem).CraftItem(2).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(2).ObjIndex, "Name"), 0)
+        picMaterial2.ToolTipText = GameMetadata.Objs(CraftList(SelItem).CraftItem(2).ObjIndex).Name
+        Call InvCraftMaterial(2).SetItem(1, 0, CraftList(SelItem).CraftItem(2).Amount, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(2).ObjIndex).GrhIndex, 0, 0, 0, 0, 0, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(2).ObjIndex).Name, 0)
     End If
     If 3 <= NumItems Then
         ' Agrego el item
-        picMaterial3.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "Name")
-        Call InvCraftMaterial(3).SetItem(1, 0, CraftList(SelItem).CraftItem(3).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(3).ObjIndex, "Name"), 0)
+        picMaterial3.ToolTipText = GameMetadata.Objs(CraftList(SelItem).CraftItem(3).ObjIndex).Name
+        Call InvCraftMaterial(3).SetItem(1, 0, CraftList(SelItem).CraftItem(3).Amount, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(3).ObjIndex).GrhIndex, 0, 0, 0, 0, 0, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(3).ObjIndex).Name, 0)
     End If
     If 4 <= NumItems Then
         ' Agrego el item
-        picMaterial4.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "Name")
-        Call InvCraftMaterial(4).SetItem(1, 0, CraftList(SelItem).CraftItem(4).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(4).ObjIndex, "Name"), 0)
+        picMaterial4.ToolTipText = GameMetadata.Objs(CraftList(SelItem).CraftItem(4).ObjIndex).Name
+        Call InvCraftMaterial(4).SetItem(1, 0, CraftList(SelItem).CraftItem(4).Amount, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(4).ObjIndex).GrhIndex, 0, 0, 0, 0, 0, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(4).ObjIndex).Name, 0)
     End If
     If 5 <= NumItems Then
         ' Agrego el item
-        picMaterial5.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "Name")
-        Call InvCraftMaterial(5).SetItem(1, 0, CraftList(SelItem).CraftItem(5).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(5).ObjIndex, "Name"), 0)
+        picMaterial5.ToolTipText = GameMetadata.Objs(CraftList(SelItem).CraftItem(5).ObjIndex).Name
+        Call InvCraftMaterial(5).SetItem(1, 0, CraftList(SelItem).CraftItem(5).Amount, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(5).ObjIndex).GrhIndex, 0, 0, 0, 0, 0, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(5).ObjIndex).Name, 0)
     End If
     If 6 <= NumItems Then
         ' Agrego el item
-        picMaterial6.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "Name")
-        Call InvCraftMaterial(6).SetItem(1, 0, CraftList(SelItem).CraftItem(6).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(6).ObjIndex, "Name"), 0)
+        picMaterial6.ToolTipText = GameMetadata.Objs(CraftList(SelItem).CraftItem(6).ObjIndex).Name
+        Call InvCraftMaterial(6).SetItem(1, 0, CraftList(SelItem).CraftItem(6).Amount, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(6).ObjIndex).GrhIndex, 0, 0, 0, 0, 0, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(6).ObjIndex).Name, 0)
     End If
     If 7 <= NumItems Then
         ' Agrego el item
-        picMaterial7.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "Name")
-        Call InvCraftMaterial(7).SetItem(1, 0, CraftList(SelItem).CraftItem(7).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(7).ObjIndex, "Name"), 0)
+        picMaterial7.ToolTipText = GameMetadata.Objs(CraftList(SelItem).CraftItem(7).ObjIndex).Name
+        Call InvCraftMaterial(7).SetItem(1, 0, CraftList(SelItem).CraftItem(7).Amount, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(7).ObjIndex).GrhIndex, 0, 0, 0, 0, 0, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(7).ObjIndex).Name, 0)
     End If
     If 8 <= NumItems Then
         ' Agrego el item
-        picMaterial8.ToolTipText = clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "Name")
-        Call InvCraftMaterial(8).SetItem(1, 0, CraftList(SelItem).CraftItem(8).Amount, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "GrhIndex"), 0, 0, 0, 0, 0, 0, clsObjs.GetValue("OBJ" & CraftList(SelItem).CraftItem(8).ObjIndex, "Name"), 0)
+        picMaterial8.ToolTipText = GameMetadata.Objs(CraftList(SelItem).CraftItem(8).ObjIndex).Name
+        Call InvCraftMaterial(8).SetItem(1, 0, CraftList(SelItem).CraftItem(8).Amount, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(8).ObjIndex).GrhIndex, 0, 0, 0, 0, 0, 0, GameMetadata.Objs(CraftList(SelItem).CraftItem(8).ObjIndex).Name, 0)
     End If
   Exit Sub
   

@@ -185,7 +185,7 @@ Public Sub SetTalk(ByVal NpcIndex As Long, ByVal AlreadyDone As Boolean)
         .GrhIndex = 697
         .Quantity = Quantity
         .RequiredQuantity = RequiredQuantity
-        .Description = clsNpcs.GetValueString("NPC" & NpcIndex, "Name")
+        .Description = GameMetadata.Npcs(NpcIndex).Name
     End With
     
     ItemListCount = ItemListCount + 1
@@ -214,7 +214,7 @@ Public Sub SetNpcKill(ByVal NpcIndex As Long, ByVal Quantity As Long, ByVal Requ
         .GrhIndex = 697
         .Quantity = Quantity
         .RequiredQuantity = RequiredQuantity
-        .Description = "Matar " & clsNpcs.GetValueString("NPC" & NpcIndex, "Name")
+        .Description = "Matar " & GameMetadata.Npcs(NpcIndex).Name
         .NpcMiniatureFilePath = GetMiniFilePathOrNotFound(MiniaturesPath, NpcMiniatureFileName)
     End With
     
@@ -240,10 +240,10 @@ Public Sub SetItem(ByVal ObjectIndex As Long, ByVal Quantity As Long, ByVal Requ
     With ItemList(Index)
         .RequirementType = eQuestRequirementType.CollectObject
         .ItemIndex = ObjectIndex
-        .GrhIndex = clsObjs.GetValueInt("OBJ" & ObjectIndex, "GrhIndex")
+        .GrhIndex = GameMetadata.Objs(ObjectIndex).GrhIndex
         .Quantity = Quantity
         .RequiredQuantity = RequiredQuantity
-        .Description = clsObjs.GetValueString("OBJ" & ObjectIndex, "Name")
+        .Description = GameMetadata.Objs(ObjectIndex).Name
     End With
     
     ItemListCount = ItemListCount + 1

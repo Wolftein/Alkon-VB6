@@ -3233,25 +3233,23 @@ Private Sub HandleChangeInventorySlot()
     ' Actualiza
     Else
         If ObjIndex > 0 Then
-            Dim sMain As String
-            sMain = "OBJ" & CStr(ObjIndex)
             
-            With clsObjs
-                Name = .GetValue(sMain, "Name")
-                GrhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
-                OBJType = CInt(Val(.GetValue(sMain, "OBJType")))
-                MaxHit = CInt(Val(.GetValue(sMain, "MaxHit")))
-                MinHit = CInt(Val(.GetValue(sMain, "MinHit")))
-                MaxDef = CInt(Val(.GetValue(sMain, "MaxDef")))
-                MinDef = CInt(Val(.GetValue(sMain, "MinDef")))
+            With GameMetadata.Objs(ObjIndex)
+                Name = .Name
+                GrhIndex = .GrhIndex
+                OBJType = .OBJType
+                MaxHit = .MaxHit
+                MinHit = .MinHit
+                MaxDef = .MaxDef
+                MinDef = .MinDef
                 
                 If OBJType = eObjType.otArmadura And IsSecondaryArmour(ObjIndex) And _
                    UserArmourEqpSlot > 0 Then
-                    Dim sKey As String
+                    Dim ArmourObjIndex As Integer
                     
-                    sKey = "OBJ" & CStr(Inventario.ObjIndex(UserArmourEqpSlot))
-                    nPrimaryArmourMinDef = .GetValue(sKey, "MinDef")
-                    nPrimaryArmourMaxDef = .GetValue(sKey, "MaxDef")
+                    ArmourObjIndex = Inventario.ObjIndex(UserArmourEqpSlot)
+                    nPrimaryArmourMinDef = GameMetadata.Objs(ArmourObjIndex).MinDef
+                    nPrimaryArmourMaxDef = GameMetadata.Objs(ArmourObjIndex).MaxDef
                 End If
             End With
         End If
@@ -3426,15 +3424,15 @@ Private Sub HandleChangeBankSlot()
         
         With UserBancoInventory(Slot)
             .ObjIndex = ObjIndex
-            .Name = clsObjs.GetValue(sMain, "Name")
+            .Name = GameMetadata.Objs(ObjIndex).Name
             .Amount = Amount
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
-            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
-            .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
-            .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
-            .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
-            .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
-            .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
+            .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
+            .OBJType = GameMetadata.Objs(ObjIndex).OBJType
+            .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
+            .MinHit = GameMetadata.Objs(ObjIndex).MinHit
+            .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
+            .MinDef = GameMetadata.Objs(ObjIndex).MinDef
+            .Valor = GameMetadata.Objs(ObjIndex).Valor
             .CanUse = CanUse
             
             If Comerciando Then
@@ -3518,8 +3516,8 @@ Private Sub HandleBlacksmithWeapons()
         With ArmasHerrero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
-            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            .GrhIndex = GameMetadata.Objs(.ObjIndex).GrhIndex
+            .Name = GameMetadata.Objs(.ObjIndex).Name
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
@@ -3555,8 +3553,8 @@ Private Sub HandleBlacksmithArmors()
         With ArmadurasHerrero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
-            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            .GrhIndex = GameMetadata.Objs(.ObjIndex).GrhIndex
+            .Name = GameMetadata.Objs(.ObjIndex).Name
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
@@ -3594,8 +3592,8 @@ Dim IsInitialized As Boolean
         With ObjCarpintero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
-            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            .GrhIndex = GameMetadata.Objs(.ObjIndex).GrhIndex
+            .Name = GameMetadata.Objs(.ObjIndex).Name
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
@@ -3718,15 +3716,15 @@ Private Sub HandleChangeNPCInventorySlot()
         
         With NPCInventory(Slot)
             .ObjIndex = ObjIndex
-            .Name = clsObjs.GetValue(sMain, "Name")
+            .Name = GameMetadata.Objs(ObjIndex).Name
             .Amount = Amount
             .Valor = Price
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
-            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
-            .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
-            .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
-            .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
-            .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
+            .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
+            .OBJType = GameMetadata.Objs(ObjIndex).OBJType
+            .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
+            .MinHit = GameMetadata.Objs(ObjIndex).MinHit
+            .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
+            .MinDef = GameMetadata.Objs(ObjIndex).MinDef
             .CanUse = CanUse
             
             If Comerciando Then
@@ -4178,20 +4176,17 @@ Private Sub HandleChangeUserTradeSlot()
     Else
         Set tempInventory = InvOfferComUsu(1)
     End If
-    
-    Dim sMain As String
-    sMain = "OBJ" & CStr(ObjIndex)
-    
-    With clsObjs
+
+    With GameMetadata.Objs(ObjIndex)
         Call tempInventory.SetItem(OfferSlot, ObjIndex, Amount, 0, _
-            CInt(Val(.GetValue(sMain, "GrhIndex"))), _
-            CInt(Val(.GetValue(sMain, "OBJType"))), _
-            CInt(Val(.GetValue(sMain, "MaxHit"))), _
-            CInt(Val(.GetValue(sMain, "MinHit"))), _
-            CInt(Val(.GetValue(sMain, "MaxDef"))), _
-            CInt(Val(.GetValue(sMain, "MinDef"))), _
+            .GrhIndex, _
+            .OBJType, _
+            .MaxHit, _
+            .MinHit, _
+            .MaxDef, _
+            .MinDef, _
             0, _
-            .GetValue(sMain, "Name"), 0, CanUse)
+            .Name, 0, CanUse)
     End With
     
     Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
@@ -4923,15 +4918,15 @@ Private Sub HandleAccBankChangeSlot()
         
         With AccBankInventory(Slot)
             .ObjIndex = ObjIndex
-            .Name = clsObjs.GetValue(sMain, "Name")
+            .Name = GameMetadata.Objs(ObjIndex).Name
             .Amount = Amount
-            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
-            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
-            .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
-            .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
-            .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
-            .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
-            .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
+            .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
+            .OBJType = GameMetadata.Objs(ObjIndex).OBJType
+            .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
+            .MinHit = GameMetadata.Objs(ObjIndex).MinHit
+            .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
+            .MinDef = GameMetadata.Objs(ObjIndex).MinDef
+            .Valor = GameMetadata.Objs(ObjIndex).Valor
             .CanUse = CanUse
             
             If Comerciando Then
@@ -5096,8 +5091,8 @@ Private Sub HandleBlacksmithUpgrades()
         With UpgradeHerrero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
-            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            .GrhIndex = GameMetadata.Objs(.ObjIndex).GrhIndex
+            .Name = GameMetadata.Objs(.ObjIndex).Name
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
@@ -5131,8 +5126,8 @@ Private Sub HandleCarpenterUpgrades()
         With UpgradeCarpintero(I)
             .StationRecipeIndex = Reader.ReadInt16()
             .ObjIndex = Reader.ReadInt16()
-            .GrhIndex = clsObjs.GetValue("OBJ" & .ObjIndex, "GrhIndex")
-            .Name = clsObjs.GetValue("OBJ" & .ObjIndex, "Name")
+            .GrhIndex = GameMetadata.Objs(.ObjIndex).GrhIndex
+            .Name = GameMetadata.Objs(.ObjIndex).Name
             MatCount = Reader.ReadInt16()
             ReDim .CraftItem(1 To MatCount)
             For k = 1 To MatCount
@@ -13441,15 +13436,12 @@ Private Sub HandleGuildBankChangeSlot()
     If Slot = 0 Then
         Erase PlayerData.Guild.Bank
     Else
-        Dim sMain As String
-        sMain = "OBJ" & CStr(ObjIndex)
-        
         With PlayerData.Guild.Bank(Slot)
             .IdObject = ObjIndex
-            NameObj = clsObjs.GetValue(sMain, "Name")
+            NameObj = GameMetadata.Objs(ObjIndex).Name
             .Amount = Amount
-            GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
-            OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
+            GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
+            OBJType = GameMetadata.Objs(ObjIndex).OBJType
             .CanUse = CanUse
             
             If Not (frmGuildBank.GBankInv Is Nothing) Then

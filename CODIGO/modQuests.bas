@@ -374,7 +374,7 @@ Public Function GetQuestRemainingTime() As String
         Exit Function
     End If
     
-    GetQuestRemainingTime = Mod_General.SecondsToTimeString(SecondsRemaining)
+    GetQuestRemainingTime = modHelperFunctions.SecondsToTimeString(SecondsRemaining)
 End Function
 Public Function IsQuestObject(ByVal ObjIndex As Integer)
     IsQuestObject = False
@@ -430,7 +430,7 @@ Public Sub RefreshObjectives()
                 Call AddLineToQuestObjectiveText(PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) & "/" & .NpcKill(I).Quantity & " - Test NPC " & I, FontColor)
                 
                 If UpdateFormGuildQuestObjective Then
-                    Call frmGuildQuestActive.QuestObjectives.SetNpcKill(.NpcKill(I).NpcIndex, PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I), .NpcKill(I).Quantity, clsNpcs.GetValue("NPC" & .NpcKill(I).NpcIndex, "MiniatureFileName"))
+                     Call frmGuildQuestActive.QuestObjectives.SetNpcKill(.NpcKill(I).NpcIndex, PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I), .NpcKill(I).Quantity, GameMetadata.Npcs(.NpcKill(I).NpcIndex).MiniatureFileName)
                 End If
                 
                 If PlayerData.Guild.Quest.CurrentStageProgress.NpcKilled(I) < .NpcKill(I).Quantity Then CurrentRequirementCompleted = False

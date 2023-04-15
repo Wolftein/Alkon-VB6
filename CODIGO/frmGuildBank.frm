@@ -380,10 +380,10 @@ Public Sub FillGuildBankInv()
         If PlayerData.Guild.Bank(I).IdObject <> 0 Then
             With PlayerData.Guild.Bank(I)
                 Call GBankInv.SetItem(I, .IdObject, .Amount, 0, _
-                    clsObjs.GetValue("OBJ" & .IdObject, "GrhIndex"), _
-                    clsObjs.GetValue("OBJ" & .IdObject, "OBJType"), _
+                    GameMetadata.Objs(.IdObject).GrhIndex, _
+                    GameMetadata.Objs(.IdObject).OBJType, _
                     0, 0, 0, 0, 0, _
-                    clsObjs.GetValue("OBJ" & .IdObject, "Name"), _
+                    GameMetadata.Objs(.IdObject).Name, _
                     0, _
                     .CanUse)
             End With

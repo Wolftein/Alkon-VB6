@@ -393,9 +393,9 @@ End Sub
 Public Sub AddItemToInventory(ByVal ItemNumber As Integer, ByVal ConstructionPrice As Integer, ByVal Position As Integer)
     If ItemNumber <> 0 Then
         Call InvCraftableItems.SetItem(Position, ItemNumber, _
-                        1, False, clsObjs.GetValue("OBJ" & ItemNumber, "GrhIndex"), _
+                        1, False, GameMetadata.Objs(ItemNumber).GrhIndex, _
                         0, 0, 0, 0, 0, _
-                        ConstructionPrice, clsObjs.GetValue("OBJ" & ItemNumber, "Name"), 0, True)
+                        ConstructionPrice, GameMetadata.Objs(ItemNumber).Name, 0, True)
     End If
 End Sub
 
@@ -455,9 +455,9 @@ On Error GoTo ErrHandler
             If ItemNumber <> 0 Then
 
                 Call InvCraftableItems.SetItem(I, ItemNumber, _
-                    1, False, clsObjs.GetValue("OBJ" & ItemNumber, "GrhIndex"), _
+                    1, False, GameMetadata.Objs(ItemNumber).GrhIndex, _
                     0, 0, 0, 0, 0, _
-                    .Items(I).ConstructionPrice, clsObjs.GetValue("OBJ" & ItemNumber, "Name"), 0, True)
+                    .Items(I).ConstructionPrice, GameMetadata.Objs(ItemNumber).Name, 0, True)
                     
             End If
         Next I
@@ -642,7 +642,7 @@ Private Sub picCraftableItems_Click()
     
     SelectedObjNumber = ObjList.Items(InvCraftableItems.SelectedItem).ItemNumber
     
-    lblItemName.Caption = clsObjs.GetValue("OBJ" & SelectedObjNumber, "Name")
+    lblItemName.Caption = GameMetadata.Objs(SelectedObjNumber).Name
     
     ' Set the current selection so we don't have to inspect which bag of items to get the data from.
     SelectedItemNumber = ObjList.Items(InvCraftableItems.SelectedItem).ItemNumber
@@ -655,9 +655,9 @@ Private Sub picCraftableItems_Click()
             If .ItemNumber <> 0 Then
     
                 Call InvMaterialsRequired.SetItem(I, .ItemNumber, _
-                    .Quantity, False, clsObjs.GetValue("OBJ" & .ItemNumber, "GrhIndex"), _
+                    .Quantity, False, GameMetadata.Objs(.ItemNumber).GrhIndex, _
                     0, 0, 0, 0, 0, _
-                    0, clsObjs.GetValue("OBJ" & .ItemNumber, "Name"), 0, True)
+                    0, GameMetadata.Objs(.ItemNumber).Name, 0, True)
    
             End If
             
@@ -787,9 +787,9 @@ Public Sub AddRecipeToCraftingList(ByVal RecipeNumber As Integer, ByVal ItemNumb
         
         If WorkerStoreItemsToSell.Items(I).ItemNumber > 0 Then
              Call InvItemsToCraft.SetItem(I, ItemNumber, _
-                    1, False, clsObjs.GetValue("OBJ" & ItemNumber, "GrhIndex"), _
+                    1, False, GameMetadata.Objs(ItemNumber).GrhIndex, _
                     0, 0, 0, 0, 0, _
-                    WorkerStoreItemsToSell.Items(I).ConstructionPrice, clsObjs.GetValue("OBJ" & ItemNumber, "Name"), 0, True)
+                    WorkerStoreItemsToSell.Items(I).ConstructionPrice, GameMetadata.Objs(ItemNumber).Name, 0, True)
             
         End If
     Next I
