@@ -119,6 +119,9 @@ Public Const SND_NAVEGANDO As String = "50.wav"
 
 ' Head index of the casper. Used to know if a char is killed
 
+' Interval for the default connection actions (account connect, char connect, char creation, etc)
+Public Const INT_ACTION As Integer = 1000
+
 Public MacroStation As Byte
 Public MacroBltIndex As Integer
 

@@ -1168,7 +1168,10 @@ Public Sub StartGame()
     prgRun = True
     pausa = False
     
-
+    ' Start the interval manager for the connection actions
+    Call MainTimer.SetInterval(TimersIndex.Action, INT_ACTION)
+    Call MainTimer.Start(TimersIndex.Action)
+    
     'Set the dialog's font
     'Dialogos.font = frmMain.font
     'DialogosClanes.font = frmMain.font
@@ -1236,11 +1239,7 @@ On Error GoTo ErrHandler
     
     Call LoadCustomMousePointerPictures
     Call modCustomCursors.SetFormCursorDefault(frmCargando)
-    
-    'DoEvents
-    
-
-
+   
     frmConnect.version = "v" & App.Major & "." & App.Minor & " Build: " & App.Revision
     
     '###########
@@ -1395,7 +1394,6 @@ Public Sub LoadTimerIntervals()
 '***************************************************
 On Error GoTo ErrHandler
 
-    Call MainTimer.SetInterval(TimersIndex.Action, PlayerData.Intervals.Actions)
     Call MainTimer.SetInterval(TimersIndex.Attack, PlayerData.Intervals.PlayerAttack)
     Call MainTimer.SetInterval(TimersIndex.Work, PlayerData.Intervals.Work)
     Call MainTimer.SetInterval(TimersIndex.UseItemWithU, PlayerData.Intervals.UseItemWithKey)
@@ -1410,7 +1408,6 @@ On Error GoTo ErrHandler
     frmMain.macrotrabajo.Enabled = False
     
    'Init timers
-    Call MainTimer.Start(TimersIndex.Action)
     Call MainTimer.Start(TimersIndex.Attack)
     Call MainTimer.Start(TimersIndex.Work)
     Call MainTimer.Start(TimersIndex.UseItemWithU)
