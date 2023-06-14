@@ -73,6 +73,15 @@ steps:
         $(Build.SourcesDirectory)\Shader\*
       TargetFolder: '$(Build.SourcesDirectory)\build\Shader'
 
+  - task: CopyFiles@2
+    displayName: 'Copying EXTRA files (cursors and others)'
+    condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
+    inputs:
+      SourceFolder: '$(Build.SourcesDirectory)\EXTRAS'
+      Contents: |
+        $(Build.SourcesDirectory)\EXTRAS\*
+      TargetFolder: '$(Build.SourcesDirectory)\build\EXTRAS'
+
   - task: ArchiveFiles@2
     displayName: 'Compressing artifacts'
     condition: and(in(variables['build.sourceBranch'], 'refs/heads/master', 'refs/heads/development'), succeeded())
