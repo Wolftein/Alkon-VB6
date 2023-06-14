@@ -47,39 +47,7 @@ Public Apuestas As tAPuestas
 Public tInicioServer As Long
 Public EstadisticasWeb As clsEstadisticasIPC
 
-'INTERVALOS
-Public SanaIntervaloSinDescansar As Long
-Public StaminaIntervaloSinDescansar As Long
-Public SanaIntervaloDescansar As Long
-Public StaminaIntervaloDescansar As Long
-Public IntervaloSed As Long
-Public IntervaloHambre As Long
-Public IntervaloVeneno As Long
-Public IntervaloPutrefaccionDmg As Long
-Public IntervaloParalizado As Long
-Public IntervaloParalizadoReducido As Long
-Public IntervaloNPCParalizado As Long
-Public IntervaloInvisible As Long
-Public IntervaloMimetismo As Long
-Public IntervaloFrio As Long
-Public IntervaloLava As Long
-Public IntervaloInvocacion As Long
-Public IntervaloOculto As Long
-Public IntervaloUserPuedeAtacar As Long
-Public IntervaloGolpeUsar As Long
-Public IntervaloMagiaGolpe As Long
-Public IntervaloGolpeMagia As Long
-Public IntervaloUserPuedeCastear As Long
-Public IntervaloUserPuedeTrabajar As Long
-Public IntervaloIdleKick As Long
-Public IntervaloCerrarConexion As Long
-Public IntervaloUserPuedeUsar As Long
-Public IntervaloFlechasCazadores As Long
-Public IntervaloPuedeSerAtacado As Long
-Public IntervaloAtacable As Long
-Public IntervaloOwnedNpc As Long
-Public IntervaloOcultar As Long
-Public IntervaloInmunidad As Long
+
 
 'BALANCE
 

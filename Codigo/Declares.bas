@@ -671,6 +671,8 @@ Public Type tHechizo
     
     DamageOverTime As tDamagerOverTimeData
     IgnoreMagicDefensePerc As Byte
+    
+    SpellCastInterval As Double
 End Type
 
 Public Type LevelSkill
@@ -1368,6 +1370,11 @@ Public Type PassiveSkill
     Enabled As Boolean
 End Type
 
+Public Type tUserSpell
+    SpellNumber As Integer
+    LastUsedAt As Long
+End Type
+
 'Estadisticas de los usuarios
 Public Type UserStats
     GLD As Long 'Dinero
@@ -1399,7 +1406,9 @@ Public Type UserStats
     
     UserAtributos(1 To NUMATRIBUTOS) As Byte
     UserAtributosBackUP(1 To NUMATRIBUTOS) As Byte
-    UserHechizos(1 To MAXUSERHECHIZOS) As Integer
+    
+    UserHechizos(1 To MAXUSERHECHIZOS) As tUserSpell
+    
     UsuariosMatados As Long
     CriminalesMatados As Long
     NPCsMuertos As Long
@@ -1445,7 +1454,8 @@ Public Type UserFlags
     Oculto As Byte
     Desnudo As Byte
     Descansar As Boolean
-    Hechizo As Integer
+    CastedSpellNumber As Integer
+    CastedSpellIndex As Integer
     TomoPocion As Boolean
     TipoPocion As Byte
     Putrefaccion As Integer
@@ -1467,7 +1477,7 @@ Public Type UserFlags
     SeguroResu As Boolean
     
     DuracionEfecto As Long
-    TargetNpc As Integer ' Npc señalado por el usuario
+    TargetNPC As Integer ' Npc señalado por el usuario
     TargetNpcTipo As eNPCType ' Tipo del npc señalado
     OwnedNpc As Integer ' Npc que le pertenece (no puede ser atacado)
     NpcInv As Integer
@@ -2314,6 +2324,7 @@ Public Enum eMessages
     UserHittedByUser
     UserHittedUser
     WorkRequestTarget
+    SpellCastRequestTarget
     HaveKilledUser
     UserKill
     EarnExp
@@ -2888,15 +2899,57 @@ Public Type LogsPathsConfigType
     GuildsPath As String
 End Type
 
+Public Type tServerIntervals
+    SanaIntervaloSinDescansar As Long
+    StaminaIntervaloSinDescansar As Long
+    SanaIntervaloDescansar As Long
+    StaminaIntervaloDescansar As Long
+    IntervaloSed As Long
+    IntervaloHambre As Long
+    IntervaloVeneno As Long
+    IntervaloPutrefaccionDmg As Long
+    IntervaloParalizado As Long
+    IntervaloParalizadoReducido As Long
+    IntervaloNPCParalizado As Long
+    IntervaloInvisible As Long
+    IntervaloMimetismo As Long
+    IntervaloFrio As Long
+    IntervaloLava As Long
+    IntervaloInvocacion As Long
+    IntervaloOculto As Long
+    IntervaloUserPuedeAtacar As Long
+    IntervaloGolpeUsar As Long
+    IntervaloMagiaGolpe As Long
+    IntervaloGolpeMagia As Long
+    IntervaloUserPuedeCastear As Long
+    IntervaloUserPuedeTrabajar As Long
+    IntervaloIdleKick As Long
+    IntervaloCerrarConexion As Long
+    IntervaloUserPuedeUsar As Long
+    IntervaloUserPuedeUsarU As Long
+    IntervaloFlechasCazadores As Long
+    IntervaloPuedeSerAtacado As Long
+    IntervaloAtacable As Long
+    IntervaloOwnedNpc As Long
+    IntervaloOcultar As Long
+    IntervaloInmunidad As Long
+    
+    IntervalRequestPosition As Long
+    IntervalMeditate As Long
+    IntervalAction As Long
+    IntervalWorkMacro As Long
+    IntervalSpellMacro As Long
+End Type
+
 Public Type ServerConfigurationType
     ExternalTools As ExternalToolsConfiguration
     Session As AccountSessionConfigType
     ResourcesPaths As ResourcesPathsConfigType
     LogsPaths As LogsPathsConfigType
     LogToDebuggerWindow As Boolean
-    
     UseExternalAccountValidation As Boolean
     
+    Intervals As tServerIntervals
     
 End Type
 

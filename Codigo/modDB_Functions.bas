@@ -229,7 +229,7 @@ On Error GoTo ErrHandler:
         Sql = "INSERT INTO USER_SPELLS VALUES"
         
         For Slot = 1 To MAXUSERHECHIZOS
-            If .UserHechizos(Slot) <> 0 Then
+            If .UserHechizos(Slot).SpellNumber <> 0 Then
             
                 If ProcessedCount > 0 Then
                     Sql = Sql & ","
@@ -239,7 +239,7 @@ On Error GoTo ErrHandler:
                     "('" & _
                         CStr(ID) & "','" & _
                         CStr(Slot) & "','" & _
-                        CStr(.UserHechizos(Slot)) & "' " & _
+                        CStr(.UserHechizos(Slot).SpellNumber) & "' " & _
                     ")"
                 
                 ProcessedCount = ProcessedCount + 1

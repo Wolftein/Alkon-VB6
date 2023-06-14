@@ -555,8 +555,9 @@ On Error GoTo ErrHandler
             .DamageOverTime.WaitForFirstTick = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "DotWaitForFirstTick")))
             
             .IgnoreMagicDefensePerc = CByte(Val(Leer.GetValue("Hechizo" & Hechizo, "IgnoreMagicDefensePerc")))
-            
+                        
             .LifeLeechPerc = CByte(Val(Leer.GetValue("Hechizo" & Hechizo, "LifeLeechPerc")))
+            .SpellCastInterval = Val(Leer.GetValue("Hechizo" & Hechizo, "SpellCastInterval"))
         End With
     Next Hechizo
     
@@ -1592,66 +1593,66 @@ On Error GoTo ErrHandler
     Call Leer.Initialize(DatPath & "Intervals.dat")
     
     'Intervalos
-    SanaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloSinDescansar"))
-    FrmInterv.txtSanaIntervaloSinDescansar.Text = SanaIntervaloSinDescansar
+    ServerConfiguration.Intervals.SanaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloSinDescansar"))
+    FrmInterv.txtSanaIntervaloSinDescansar.Text = ServerConfiguration.Intervals.SanaIntervaloSinDescansar
     
-    StaminaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloSinDescansar"))
-    FrmInterv.txtStaminaIntervaloSinDescansar.Text = StaminaIntervaloSinDescansar
+    ServerConfiguration.Intervals.StaminaIntervaloSinDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloSinDescansar"))
+    FrmInterv.txtStaminaIntervaloSinDescansar.Text = ServerConfiguration.Intervals.StaminaIntervaloSinDescansar
     
-    SanaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloDescansar"))
-    FrmInterv.txtSanaIntervaloDescansar.Text = SanaIntervaloDescansar
+    ServerConfiguration.Intervals.SanaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "SanaIntervaloDescansar"))
+    FrmInterv.txtSanaIntervaloDescansar.Text = ServerConfiguration.Intervals.SanaIntervaloDescansar
     
-    StaminaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloDescansar"))
-    FrmInterv.txtStaminaIntervaloDescansar.Text = StaminaIntervaloDescansar
+    ServerConfiguration.Intervals.StaminaIntervaloDescansar = Val(Leer.GetValue("INTERVALS", "StaminaIntervaloDescansar"))
+    FrmInterv.txtStaminaIntervaloDescansar.Text = ServerConfiguration.Intervals.StaminaIntervaloDescansar
     
-    IntervaloSed = Val(Leer.GetValue("INTERVALS", "IntervaloSed"))
-    FrmInterv.txtIntervaloSed.Text = IntervaloSed
+    ServerConfiguration.Intervals.IntervaloSed = Val(Leer.GetValue("INTERVALS", "IntervaloSed"))
+    FrmInterv.txtIntervaloSed.Text = ServerConfiguration.Intervals.IntervaloSed
     
-    IntervaloHambre = Val(Leer.GetValue("INTERVALS", "IntervaloHambre"))
-    FrmInterv.txtIntervaloHambre.Text = IntervaloHambre
+    ServerConfiguration.Intervals.IntervaloHambre = Val(Leer.GetValue("INTERVALS", "IntervaloHambre"))
+    FrmInterv.txtIntervaloHambre.Text = ServerConfiguration.Intervals.IntervaloHambre
     
-    IntervaloVeneno = Val(Leer.GetValue("INTERVALS", "IntervaloVeneno"))
-    FrmInterv.txtIntervaloVeneno.Text = IntervaloVeneno
+    ServerConfiguration.Intervals.IntervaloVeneno = Val(Leer.GetValue("INTERVALS", "IntervaloVeneno"))
+    FrmInterv.txtIntervaloVeneno.Text = ServerConfiguration.Intervals.IntervaloVeneno
     
-    IntervaloPutrefaccionDmg = Val(Val(Leer.GetValue("INTERVALS", "IntervaloPutrefaccionDmg")))
+    ServerConfiguration.Intervals.IntervaloPutrefaccionDmg = Val(Val(Leer.GetValue("INTERVALS", "IntervaloPutrefaccionDmg")))
     
-    IntervaloParalizado = Val(Val(Leer.GetValue("INTERVALS", "IntervaloParalizado")))
-    FrmInterv.txtIntervaloParalizado.Text = IntervaloParalizado
+    ServerConfiguration.Intervals.IntervaloParalizado = Val(Val(Leer.GetValue("INTERVALS", "IntervaloParalizado")))
+    FrmInterv.txtIntervaloParalizado.Text = ServerConfiguration.Intervals.IntervaloParalizado
     
-    IntervaloParalizadoReducido = Val(Val(Leer.GetValue("INTERVALS", "IntervaloParalizadoReducido")))
+    ServerConfiguration.Intervals.IntervaloParalizadoReducido = Val(Val(Leer.GetValue("INTERVALS", "IntervaloParalizadoReducido")))
     
-    IntervaloNPCParalizado = Val(Val(Leer.GetValue("INTERVALS", "IntervaloNPCParalizado")))
+    ServerConfiguration.Intervals.IntervaloNPCParalizado = Val(Val(Leer.GetValue("INTERVALS", "IntervaloNPCParalizado")))
     
-    IntervaloInvisible = Val(Leer.GetValue("INTERVALS", "IntervaloInvisible"))
-    FrmInterv.txtIntervaloInvisible.Text = IntervaloInvisible
+    ServerConfiguration.Intervals.IntervaloInvisible = Val(Leer.GetValue("INTERVALS", "IntervaloInvisible"))
+    FrmInterv.txtIntervaloInvisible.Text = ServerConfiguration.Intervals.IntervaloInvisible
     
-    IntervaloMimetismo = Val(Leer.GetValue("INTERVALS", "IntervaloMimetismo"))
+    ServerConfiguration.Intervals.IntervaloMimetismo = Val(Leer.GetValue("INTERVALS", "IntervaloMimetismo"))
     
-    IntervaloFrio = Val(Leer.GetValue("INTERVALS", "IntervaloFrio"))
-    FrmInterv.txtIntervaloFrio.Text = IntervaloFrio
+    ServerConfiguration.Intervals.IntervaloFrio = Val(Leer.GetValue("INTERVALS", "IntervaloFrio"))
+    FrmInterv.txtIntervaloFrio.Text = ServerConfiguration.Intervals.IntervaloFrio
     
-    IntervaloLava = Val(Leer.GetValue("INTERVALS", "IntervaloLava"))
+    ServerConfiguration.Intervals.IntervaloLava = Val(Leer.GetValue("INTERVALS", "IntervaloLava"))
     
-    IntervaloInvocacion = Val(Leer.GetValue("INTERVALS", "IntervaloInvocacion"))
-    FrmInterv.txtInvocacion.Text = IntervaloInvocacion
+    ServerConfiguration.Intervals.IntervaloInvocacion = Val(Leer.GetValue("INTERVALS", "IntervaloInvocacion"))
+    FrmInterv.txtInvocacion.Text = ServerConfiguration.Intervals.IntervaloInvocacion
     
-    IntervaloIdleKick = modIntervals.FromMinutes((Leer.GetValue("INTERVALS", "IntervaloIdleKick")))
-    FrmInterv.txtIntervaloIdleKick.Text = IntervaloIdleKick
+    ServerConfiguration.Intervals.IntervaloIdleKick = modIntervals.FromMinutes((Leer.GetValue("INTERVALS", "IntervaloIdleKick")))
+    FrmInterv.txtIntervaloIdleKick.Text = ServerConfiguration.Intervals.IntervaloIdleKick
     
-    IntervaloOcultar = Val(Leer.GetValue("INTERVALS", "IntervaloOcultar"))
-    FrmInterv.txtIntervaloOcultar.Text = IntervaloOcultar
+    ServerConfiguration.Intervals.IntervaloOcultar = Val(Leer.GetValue("INTERVALS", "IntervaloOcultar"))
+    FrmInterv.txtIntervaloOcultar.Text = ServerConfiguration.Intervals.IntervaloOcultar
     
-    IntervaloInmunidad = Val(Leer.GetValue("INTERVALS", "IntervaloInmunidad"))
-    FrmInterv.txtIntervaloInmunidad.Text = IntervaloInmunidad
+    ServerConfiguration.Intervals.IntervaloInmunidad = Val(Leer.GetValue("INTERVALS", "IntervaloInmunidad"))
+    FrmInterv.txtIntervaloInmunidad.Text = ServerConfiguration.Intervals.IntervaloInmunidad
     
     '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
     
-    IntervaloPuedeSerAtacado = Val(Leer.GetValue("INTERVALS", "IntervaloPuedeSerAtacado"))
-    IntervaloAtacable = Val(Leer.GetValue("INTERVALS", "IntervaloAtacable"))
-    IntervaloOwnedNpc = Val(Leer.GetValue("INTERVALS", "IntervaloOwnedNpc"))
+    ServerConfiguration.Intervals.IntervaloPuedeSerAtacado = Val(Leer.GetValue("INTERVALS", "IntervaloPuedeSerAtacado"))
+    ServerConfiguration.Intervals.IntervaloAtacable = Val(Leer.GetValue("INTERVALS", "IntervaloAtacable"))
+    ServerConfiguration.Intervals.IntervaloOwnedNpc = Val(Leer.GetValue("INTERVALS", "IntervaloOwnedNpc"))
     
-    IntervaloUserPuedeCastear = Val(Leer.GetValue("INTERVALS", "IntervaloLanzaHechizo"))
-    FrmInterv.txtIntervaloLanzaHechizo.Text = IntervaloUserPuedeCastear
+    ServerConfiguration.Intervals.IntervaloUserPuedeCastear = Val(Leer.GetValue("INTERVALS", "IntervaloLanzaHechizo"))
+    FrmInterv.txtIntervaloLanzaHechizo.Text = ServerConfiguration.Intervals.IntervaloUserPuedeCastear
     
     frmMain.TIMER_AI.Interval = Val(Leer.GetValue("INTERVALS", "IntervaloNpcAI"))
     FrmInterv.txtAI.Text = frmMain.TIMER_AI.Interval
@@ -1659,16 +1660,16 @@ On Error GoTo ErrHandler
     frmMain.npcataca.Interval = Val(Leer.GetValue("INTERVALS", "IntervaloNpcPuedeAtacar"))
     FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.Interval
     
-    IntervaloUserPuedeTrabajar = Val(Leer.GetValue("INTERVALS", "IntervaloTrabajo"))
-    FrmInterv.txtTrabajo.Text = IntervaloUserPuedeTrabajar
+    ServerConfiguration.Intervals.IntervaloUserPuedeTrabajar = Val(Leer.GetValue("INTERVALS", "IntervaloTrabajo"))
+    FrmInterv.txtTrabajo.Text = ServerConfiguration.Intervals.IntervaloUserPuedeTrabajar
     
-    IntervaloUserPuedeAtacar = Val(Leer.GetValue("INTERVALS", "IntervaloUserPuedeAtacar"))
-    FrmInterv.txtPuedeAtacar.Text = IntervaloUserPuedeAtacar
+    ServerConfiguration.Intervals.IntervaloUserPuedeAtacar = Val(Leer.GetValue("INTERVALS", "IntervaloUserPuedeAtacar"))
+    FrmInterv.txtPuedeAtacar.Text = ServerConfiguration.Intervals.IntervaloUserPuedeAtacar
     
     'TODO : Agregar estos intervalos al form!!!
-    IntervaloMagiaGolpe = Val(Leer.GetValue("INTERVALS", "IntervaloMagiaGolpe"))
-    IntervaloGolpeMagia = Val(Leer.GetValue("INTERVALS", "IntervaloGolpeMagia"))
-    IntervaloGolpeUsar = Val(Leer.GetValue("INTERVALS", "IntervaloGolpeUsar"))
+    ServerConfiguration.Intervals.IntervaloMagiaGolpe = Val(Leer.GetValue("INTERVALS", "IntervaloMagiaGolpe"))
+    ServerConfiguration.Intervals.IntervaloGolpeMagia = Val(Leer.GetValue("INTERVALS", "IntervaloGolpeMagia"))
+    ServerConfiguration.Intervals.IntervaloGolpeUsar = Val(Leer.GetValue("INTERVALS", "IntervaloGolpeUsar"))
     
     frmMain.tLluvia.Interval = Val(Leer.GetValue("INTERVALS", "IntervaloPerdidaStaminaLluvia"))
     FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.Interval
@@ -1681,11 +1682,19 @@ On Error GoTo ErrHandler
 
     MinutosGuardarUsuarios = (Val(Leer.GetValue("INTERVALS", "IntervaloGuardarUsuarios")))
     
-    IntervaloCerrarConexion = Val(Leer.GetValue("INTERVALS", "IntervaloCerrarConexion"))
-    IntervaloUserPuedeUsar = Val(Leer.GetValue("INTERVALS", "IntervaloUserPuedeUsar"))
-    IntervaloFlechasCazadores = Val(Leer.GetValue("INTERVALS", "IntervaloFlechasCazadores"))
+    ServerConfiguration.Intervals.IntervaloCerrarConexion = Val(Leer.GetValue("INTERVALS", "IntervaloCerrarConexion"))
+    ServerConfiguration.Intervals.IntervaloUserPuedeUsar = Val(Leer.GetValue("INTERVALS", "IntervaloUserPuedeUsar"))
+    ServerConfiguration.Intervals.IntervaloUserPuedeUsarU = Val(Leer.GetValue("INTERVALS", "IntervaloUserPuedeUsarU"))
     
-    IntervaloOculto = Val(Leer.GetValue("INTERVALS", "IntervaloOculto"))
+    ServerConfiguration.Intervals.IntervaloFlechasCazadores = Val(Leer.GetValue("INTERVALS", "IntervaloFlechasCazadores"))
+    
+    ServerConfiguration.Intervals.IntervaloOculto = Val(Leer.GetValue("INTERVALS", "IntervaloOculto"))
+    
+    ServerConfiguration.Intervals.IntervalRequestPosition = Val(Leer.GetValue("INTERVALS", "IntervalRequestPosition"))
+    ServerConfiguration.Intervals.IntervalMeditate = Val(Leer.GetValue("INTERVALS", "IntervalMeditate"))
+    ServerConfiguration.Intervals.IntervalAction = Val(Leer.GetValue("INTERVALS", "IntervalAction"))
+    ServerConfiguration.Intervals.IntervalWorkMacro = Val(Leer.GetValue("INTERVALS", "IntervalWorkMacro"))
+    ServerConfiguration.Intervals.IntervalSpellMacro = Val(Leer.GetValue("INTERVALS", "IntervalSpellMacro"))
     
     '&&&&&&&&&&&&&&&&&&&&& FIN TIMERS &&&&&&&&&&&&&&&&&&&&&&&
     

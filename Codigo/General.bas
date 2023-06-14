@@ -1479,7 +1479,7 @@ On Error GoTo ErrHandler
                 Call WriteUpdateSta(UserIndex)
             End If
             
-            .Counters.Frio = SetIntervalEnd(IntervaloFrio)
+            .Counters.Frio = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloFrio)
 
         End If
     End With
@@ -1510,7 +1510,7 @@ On Error GoTo ErrHandler
 
             End If
             
-            .Counters.Lava = SetIntervalEnd(IntervaloLava)
+            .Counters.Lava = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloLava)
 
         End If
     End With
@@ -1762,11 +1762,11 @@ On Error GoTo ErrHandler
                         Call RemoveParalisis(UserIndex)
                         Exit Sub
                     
-                    ElseIf GetIntervalRemainingTime(.Counters.Paralisis) > IntervaloParalizadoReducido Then
+                    ElseIf GetIntervalRemainingTime(.Counters.Paralisis) > ServerConfiguration.Intervals.IntervaloParalizadoReducido Then
                         ' Out of vision range? => Reduce paralisis counter
                         If Not InVisionRangeAndMap(UserIndex, UserList(CasterIndex).Pos) Then
                             ' 1500 ms
-                            .Counters.Paralisis = SetIntervalEnd(IntervaloParalizadoReducido)
+                            .Counters.Paralisis = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloParalizadoReducido)
                             Exit Sub
                         End If
                     End If
@@ -1778,11 +1778,11 @@ On Error GoTo ErrHandler
                     ' Paralized by npc?
                     If CasterIndex <> 0 Then
                     
-                        If GetIntervalRemainingTime(.Counters.Paralisis) > IntervaloParalizadoReducido Then
+                        If GetIntervalRemainingTime(.Counters.Paralisis) > ServerConfiguration.Intervals.IntervaloParalizadoReducido Then
                             ' Out of vision range? => Reduce paralisis counter
                             If Not InVisionRangeAndMap(UserIndex, Npclist(CasterIndex).Pos) Then
                                 ' 1500 ms
-                                .Counters.Paralisis = SetIntervalEnd(IntervaloParalizadoReducido)
+                                .Counters.Paralisis = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloParalizadoReducido)
                                 Exit Sub
                             End If
                         End If
@@ -1854,7 +1854,7 @@ On Error GoTo ErrHandler
             .flags.Paralizado = 0
             Call WriteParalizeOK(UserIndex)
         ElseIf IsIntervalReached(.Counters.PutrefaccionDmg) Then
-            .Counters.PutrefaccionDmg = SetIntervalEnd(IntervaloPutrefaccionDmg)
+            .Counters.PutrefaccionDmg = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloPutrefaccionDmg)
 
             Damage = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
             
@@ -1884,7 +1884,7 @@ On Error GoTo ErrHandler
         If Not IsIntervalReached(.Counters.Veneno) Then Exit Sub
         
         Call WriteConsoleMsg(UserIndex, "Estás envenenado, si no te curas morirás.", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
-        .Counters.Veneno = SetIntervalEnd(IntervaloVeneno)
+        .Counters.Veneno = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloVeneno)
         .Stats.MinHp = .Stats.MinHp - RandomNumber(1, 5)
 
         If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
@@ -1961,11 +1961,11 @@ Public Sub DoSed(ByVal UserIndex As Integer, fenviarAyS As Boolean)
 On Error GoTo ErrHandler
   
     With UserList(UserIndex)
-        If IntervaloSed = 0 Then Exit Sub
+        If ServerConfiguration.Intervals.IntervaloSed = 0 Then Exit Sub
         If Not .Stats.MinAGU > 0 Then Exit Sub
         If Not IsIntervalReached(.Counters.AGUACounter) Then Exit Sub
         
-        .Counters.AGUACounter = SetIntervalEnd(IntervaloSed)
+        .Counters.AGUACounter = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloSed)
         .Stats.MinAGU = .Stats.MinAGU - 10
         
         If .Stats.MinAGU <= 0 Then
@@ -1986,11 +1986,11 @@ Public Sub DoHambre(ByVal UserIndex As Integer, ByRef fenviarAyS As Boolean)
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        If IntervaloHambre = 0 Then Exit Sub
+        If ServerConfiguration.Intervals.IntervaloHambre = 0 Then Exit Sub
         If Not .Stats.MinHam > 0 Then Exit Sub
         If Not IsIntervalReached(.Counters.COMCounter) Then Exit Sub
 
-        .Counters.COMCounter = SetIntervalEnd(IntervaloHambre)
+        .Counters.COMCounter = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloHambre)
         .Stats.MinHam = .Stats.MinHam - 10
         
         If .Stats.MinHam <= 0 Then
@@ -2049,7 +2049,7 @@ On Error GoTo ErrHandler
         If Not IsValidStaminaRecovery(UserIndex) Then Exit Sub
         If Not IsIntervalReached(.Counters.STACounter) Then Exit Sub
         
-        .Counters.STACounter = SetIntervalEnd(StaminaIntervaloSinDescansar)
+        .Counters.STACounter = SetIntervalEnd(ServerConfiguration.Intervals.StaminaIntervaloSinDescansar)
         Call DoStaminaRecovery(UserIndex, EnviarStats)
     End With
 
@@ -2069,7 +2069,7 @@ On Error GoTo ErrHandler
         CampfireObj = MapData(.RestObjectCoords.Map, .RestObjectCoords.X, .RestObjectCoords.Y).ObjInfo.ObjIndex
         
         If ObjData(CampfireObj).ObjType = otFogata Then
-            .Counters.RestingSTACounter = SetIntervalEnd(StaminaIntervaloDescansar)
+            .Counters.RestingSTACounter = SetIntervalEnd(ServerConfiguration.Intervals.StaminaIntervaloDescansar)
 
             Call DoStaminaRecovery(UserIndex, EnviarStats, ObjData(CampfireObj).MaxStaRecoveryPerc)
         End If
@@ -2120,7 +2120,7 @@ On Error GoTo ErrHandler
         If Not IsValidHeal(UserIndex) Then Exit Sub
         If Not IsIntervalReached(.Counters.HPCounter) Then Exit Sub
         
-        .Counters.HPCounter = SetIntervalEnd(SanaIntervaloSinDescansar)
+        .Counters.HPCounter = SetIntervalEnd(ServerConfiguration.Intervals.SanaIntervaloSinDescansar)
         Call DoHeal(UserIndex, EnviarStats)
     End With
 
@@ -2136,7 +2136,7 @@ On Error GoTo ErrHandler
         If Not IsValidHeal(UserIndex) Then Exit Sub
         If Not IsIntervalReached(.Counters.RestingHPCounter) Then Exit Sub
         
-        .Counters.RestingHPCounter = SetIntervalEnd(SanaIntervaloDescansar)
+        .Counters.RestingHPCounter = SetIntervalEnd(ServerConfiguration.Intervals.SanaIntervaloDescansar)
         Call DoHeal(UserIndex, EnviarStats)
     End With
 
@@ -2159,7 +2159,7 @@ On Error GoTo ErrHandler
         If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then Exit Sub
         
         If Not IsIntervalReached(.Counters.RegenerationCounter) Then Exit Sub
-        .Counters.RegenerationCounter = SetIntervalEnd(SanaIntervaloDescansar)
+        .Counters.RegenerationCounter = SetIntervalEnd(ServerConfiguration.Intervals.SanaIntervaloDescansar)
         
         Dim Rnd As Integer
 

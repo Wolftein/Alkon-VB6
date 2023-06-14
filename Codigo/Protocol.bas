@@ -101,7 +101,7 @@ Private Enum ServerPacketID
     ObjectUpdate            ' BU
     BlockPosition           ' BQ
     PlayMusic                ' TM
-    PlayWave                ' TW
+    PlayEffect                ' TW
     PauseToggle             ' BKW
     RainToggle              ' LLU
     CreateFX                ' CFX
@@ -225,6 +225,8 @@ Private Enum ServerPacketID
     GuildQuestUpdateStatus
 
     WorkerStore
+    
+    SetIntervals
     
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
@@ -527,7 +529,7 @@ On Error Resume Next
     
     If Not PacketID = ClientPacketID.Ping Then
         'Reset idle counter if id is valid.
-        UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(IntervaloIdleKick)
+        UserList(UserIndex).Counters.IdleCount = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloIdleKick)
         
         ' Pierde la proteccion contra ataques
         UserList(UserIndex).flags.NoPuedeSerAtacado = False
@@ -1034,6 +1036,10 @@ Public Sub WriteMultiMessage(ByVal UserIndex As Integer, ByVal MessageIndex As I
                 
             Case eMessages.WorkRequestTarget
                 Call Writer.WriteInt8(Arg1) 'skill
+                
+            Case eMessages.SpellCastRequestTarget
+                Call Writer.WriteInt(Arg1) 'Spell Index
+                Call Writer.WriteInt(Arg2) 'Spell Number
             
             Case eMessages.HaveKilledUser '"Has matado a " & UserList(VictimIndex).name & "!" "UserList(VictimIndex).name" & " era nivel " & VictimELV & "."
                 Call Writer.WriteInt16(UserList(Arg1).Char.CharIndex) 'VictimIndex
@@ -2746,9 +2752,9 @@ On Error GoTo ErrHandler
   
     With UserList(UserIndex)
 
-        Dim Spell As Byte
+        Dim SpellIndex As Byte
         
-        Spell = Reader.ReadInt8()
+        SpellIndex = Reader.ReadInt8()
         
         If .flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
@@ -2758,15 +2764,24 @@ On Error GoTo ErrHandler
         'Now you can be atacked
         .flags.NoPuedeSerAtacado = False
         
-        If Spell < 1 Then
-            .flags.Hechizo = 0
+        If SpellIndex < 1 Then
+            .flags.CastedSpellNumber = 0
+            .flags.CastedSpellIndex = 0
             Exit Sub
-        ElseIf Spell > MAXUSERHECHIZOS Then
-            .flags.Hechizo = 0
+        ElseIf SpellIndex > MAXUSERHECHIZOS Then
+            .flags.CastedSpellNumber = 0
+            .flags.CastedSpellIndex = 0
             Exit Sub
         End If
+                    
+        .flags.CastedSpellNumber = .Stats.UserHechizos(SpellIndex).SpellNumber
+        .flags.CastedSpellIndex = SpellIndex
         
-        .flags.Hechizo = .Stats.UserHechizos(Spell)
+        ' Let the user know it can launch the selected spell
+        'If exiting, cancel
+        Call CancelExit(UserIndex)
+        
+        Call WriteMultiMessage(UserIndex, eMessages.SpellCastRequestTarget, SpellIndex, .flags.CastedSpellNumber)
     End With
   
   Exit Sub
@@ -2896,7 +2911,7 @@ On Error GoTo ErrHandler
         
         Select Case skill
         
-            Case Robar, Magia, Domar
+            Case Robar, Domar
                 Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, skill)
                 
             Case Ocultarse
@@ -2944,7 +2959,7 @@ On Error GoTo ErrHandler
                 ' Check if the timer is initialized
                 If .Counters.TimerHide Then
                     ' Interval checking
-                    If Not checkInterval(.Counters.TimerHide, dwCurrentTicks, IntervaloOcultar) Then _
+                    If Not checkInterval(.Counters.TimerHide, dwCurrentTicks, ServerConfiguration.Intervals.IntervaloOcultar) Then _
                         Exit Sub
                 End If
                
@@ -3182,7 +3197,7 @@ On Error GoTo ErrHandler
                     'Check attack interval
                     If Not IntervaloPermiteAtacar(UserIndex, False) Then Exit Sub
                     'Check Magic interval
-                    If Not IntervaloPermiteLanzarSpell(UserIndex, False) Then Exit Sub
+                    If Not IntervaloPermiteLanzarSpell(UserIndex, 0, False) Then Exit Sub
                     'Check bow's interval
                     If Not IntervaloPermiteUsarArcos(UserIndex) Then Exit Sub
                 
@@ -3214,16 +3229,18 @@ On Error GoTo ErrHandler
                     'Check Spell-Hit interval
                     If Not IntervaloPermiteGolpeMagia(UserIndex) Then
                         'Check Magic interval
-                        If Not IntervaloPermiteLanzarSpell(UserIndex) Then
+                        If Not IntervaloPermiteLanzarSpell(UserIndex, .flags.CastedSpellIndex) Then
                             Exit Sub
                         End If
                     End If
                     
                 End If
 
-                If .flags.Hechizo > 0 Then
-                    Call LanzarHechizo(.flags.Hechizo, UserIndex) ', X, Y)
-                    .flags.Hechizo = 0
+
+                If .flags.CastedSpellNumber > 0 Then
+                    Call LanzarHechizo(.flags.CastedSpellNumber, UserIndex) ', X, Y)
+                    .flags.CastedSpellNumber = 0
+                    .flags.CastedSpellIndex = 0
                 Else
                     Call WriteConsoleMsg(UserIndex, "¡Primero selecciona el hechizo que quieres lanzar!", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -3407,7 +3424,7 @@ On Error GoTo ErrHandler
         End If
         
         'Validate spell in the slot
-        Spell = .Stats.UserHechizos(spellSlot)
+        Spell = .Stats.UserHechizos(SpellSlot).SpellNumber
         If Spell > 0 And Spell < NumeroHechizos + 1 Then
             With Hechizos(Spell)
                 'Send information
@@ -3633,7 +3650,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         Else
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
         End If
     End With
   
@@ -3676,7 +3693,7 @@ On Error GoTo ErrHandler
             
         '¿El NPC puede comerciar?
         If Npclist(.flags.TargetNpc).Comercia = 0 Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
             Exit Sub
         End If
         
@@ -3775,7 +3792,7 @@ On Error GoTo ErrHandler
         
         '¿El NPC puede comerciar?
         If Npclist(.flags.TargetNpc).Comercia = 0 Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No tengo ningún interés en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
             Exit Sub
         End If
         
@@ -4842,7 +4859,7 @@ On Error GoTo ErrHandler
             'Does the NPC want to trade??
             If Npclist(.flags.TargetNpc).Comercia = 0 Then
                 If LenB(Npclist(.flags.TargetNpc).Desc) <> 0 Then
-                    Call WriteChatOverHead(UserIndex, "No tengo ningún interés en comerciar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                    Call WriteChatOverHead(UserIndex, "No tengo ningún interés en comerciar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 End If
                 
                 Exit Sub
@@ -5045,7 +5062,7 @@ On Error GoTo ErrHandler
         
         If Npclist(.flags.TargetNpc).flags.Faccion = 0 Then
             If .Faccion.ArmadaReal = 0 Then
-                Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 Exit Sub
             End If
             
@@ -5053,13 +5070,13 @@ On Error GoTo ErrHandler
             Diferencia = NextRecom - Matados
             
             If Diferencia > 0 Then
-                Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, mata " & Diferencia & " criminales más y te daré una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, mata " & Diferencia & " criminales más y te daré una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             Else
                 Call WriteChatOverHead(UserIndex, "Tu deber es combatir criminales, y ya has matado los suficientes como para merecerte una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
             End If
         Else
             If .Faccion.FuerzasCaos = 0 Then
-                Call WriteChatOverHead(UserIndex, "¡¡No perteneces a la legión oscura!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¡¡No perteneces a la legión oscura!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 Exit Sub
             End If
             
@@ -5067,9 +5084,9 @@ On Error GoTo ErrHandler
             Diferencia = NextRecom - Matados
             
             If Diferencia > 0 Then
-                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, mata " & Diferencia & " ciudadanos más y te daré una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, mata " & Diferencia & " ciudadanos más y te daré una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             Else
-                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, y creo que estás en condiciones de merecer una recompensa.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "Tu deber es sembrar el caos y la desesperanza, y creo que estás en condiciones de merecer una recompensa.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             End If
         End If
     End With
@@ -5111,13 +5128,13 @@ On Error GoTo ErrHandler
         
         If Npclist(.flags.TargetNpc).flags.Faccion = 0 Then
              If .Faccion.ArmadaReal = 0 Then
-                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a las tropas reales!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                  Exit Sub
              End If
              Call RecompensaArmadaReal(UserIndex)
         Else
              If .Faccion.FuerzasCaos = 0 Then
-                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a la legión oscura!!", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                 Call WriteChatOverHead(UserIndex, "¡¡No perteneces a la legión oscura!!", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                  Exit Sub
              End If
              Call RecompensaCaos(UserIndex)
@@ -5732,16 +5749,16 @@ On Error GoTo ErrHandler
             
             ' Normal npcs don't speak
             If TargetNpcType <> eNPCType.Comun And TargetNpcType <> eNPCType.DRAGON And TargetNpcType <> eNPCType.Pretoriano Then
-                Call WriteChatOverHead(UserIndex, "No tengo ningún interés en apostar.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "No tengo ningún interés en apostar.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             End If
             
         ' Validate amount
         ElseIf Amount < 1 Then
-            Call WriteChatOverHead(UserIndex, "El mínimo de apuesta es 1 moneda.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "El mínimo de apuesta es 1 moneda.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         
         ' Validate amount
         ElseIf Amount > 5000 Then
-            Call WriteChatOverHead(UserIndex, "El máximo de apuesta es 5000 monedas.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "El máximo de apuesta es 5000 monedas.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         
         ' Validate user gold
         ElseIf .Stats.GLD < Amount Then
@@ -5750,7 +5767,7 @@ On Error GoTo ErrHandler
         Else
             If RandomNumber(1, 100) <= 47 Then
                 .Stats.GLD = .Stats.GLD + Amount
-                Call WriteChatOverHead(UserIndex, "¡Felicidades! Has ganado " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+                Call WriteChatOverHead(UserIndex, "¡Felicidades! Has ganado " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 
                 Apuestas.Perdidas = Apuestas.Perdidas + Amount
                 Call WriteVar(DatPath & "apuestas.dat", "Main", "Perdidas", CStr(Apuestas.Perdidas))
@@ -5846,7 +5863,7 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= .Stats.Banco Then
              .Stats.Banco = .Stats.Banco - Amount
              .Stats.GLD = .Stats.GLD + Amount
-             Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+             Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         Else
             Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         End If
@@ -6005,12 +6022,12 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= .Stats.GLD Then
             .Stats.Banco = .Stats.Banco + Amount
             .Stats.GLD = .Stats.GLD - Amount
-            Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             
             Call WriteUpdateGold(UserIndex)
             Call WriteUpdateBankGold(UserIndex)
         Else
-            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         End If
     End With
   
@@ -13821,21 +13838,28 @@ Public Sub WriteChangeSpellSlot(ByVal UserIndex As Integer, ByVal Slot As Intege
 'Last Modification: 05/17/06
 'Writes the "ChangeSpellSlot" message to the given user's outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex)
         Call Writer.WriteInt8(ServerPacketID.ChangeSpellSlot)
-        Call Writer.WriteInt8(Slot)
-        Call Writer.WriteInt16(.Stats.UserHechizos(Slot))
+        Call Writer.WriteInt(Slot)
+        Call Writer.WriteInt(.Stats.UserHechizos(Slot).SpellNumber)
         
-        If .Stats.UserHechizos(Slot) > 0 Then
-            Call Writer.WriteString8(Hechizos(.Stats.UserHechizos(Slot)).Nombre)
+        If .Stats.UserHechizos(Slot).SpellNumber > 0 Then
+            Call Writer.WriteString8(Hechizos(.Stats.UserHechizos(Slot).SpellNumber).Nombre)
+            Call Writer.WriteInt(Hechizos(.Stats.UserHechizos(Slot).SpellNumber).SpellCastInterval)
         Else
             Call Writer.WriteString8("(None)")
+            Call Writer.WriteInt(0)
         End If
+        
+        
     End With
     
     Call SendData(ToUser, UserIndex, vbNullString)
-    
+    Exit Sub
+ErrHandler:
+    Debug.Print Err.Description
 End Sub
 
 ''
@@ -15175,7 +15199,7 @@ Public Function PrepareMessagePlayWave(ByVal wave As Integer, ByVal X As Byte, B
 '***************************************************
 On Error GoTo ErrHandler
   
-        Call Writer.WriteInt8(ServerPacketID.PlayWave)
+        Call Writer.WriteInt8(ServerPacketID.PlayEffect)
         Call Writer.WriteInt16(wave)
         Call Writer.WriteInt8(X)
         Call Writer.WriteInt8(Y)
@@ -18300,7 +18324,7 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= BovedaCuenta(.flags.AccountBank).Oro Then
              BovedaCuenta(.flags.AccountBank).Oro = BovedaCuenta(.flags.AccountBank).Oro - Amount
              .Stats.GLD = .Stats.GLD + Amount
-             Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+             Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         Else
             Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
         End If
@@ -18354,12 +18378,12 @@ On Error GoTo ErrHandler
         If Amount > 0 And Amount <= .Stats.GLD Then
             BovedaCuenta(.flags.AccountBank).Oro = BovedaCuenta(.flags.AccountBank).Oro + Amount
             .Stats.GLD = .Stats.GLD - Amount
-            Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             
             Call WriteUpdateGold(UserIndex)
             Call WriteUpdateAccBankGold(UserIndex)
         Else
-            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNpc).Char.CharIndex, vbWhite)
+            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         End If
     End With
   
@@ -20615,4 +20639,29 @@ On Error GoTo ErrHandler
 ErrHandler:
 
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildMessages de Protocol.bas")
+End Sub
+
+Public Sub WriteSetIntervals(ByVal UserIndex As Integer)
+    
+    Call Writer.WriteInt8(ServerPacketID.SetIntervals)
+    
+    Call Writer.WriteInt(2788)                                                      'INT_MACRO_HECHIS
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervalWorkMacro)                      'INT_MACRO_TRABAJO
+    
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervalAction)               'INT_ACTION
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervaloUserPuedeAtacar)    'INT_ATTACK
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervaloFlechasCazadores)   'INT_ARROWS
+    
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervaloUserPuedeCastear)   'INT_CAST_SPELL
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervaloMagiaGolpe)         'INT_CAST_ATTACK
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervaloGolpeMagia)         'INT_CAST_ATTACK
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervaloUserPuedeTrabajar)  'INT_WORK
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervaloUserPuedeUsarU)     'INT_USEITEMU
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervaloUserPuedeUsar)      'INT_USEITEMDCK
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervalRequestPosition)     'INT_SENTRPU
+    Call Writer.WriteInt(ServerConfiguration.Intervals.IntervalMeditate)            'INT_MEDITATE
+    
+       
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
 End Sub

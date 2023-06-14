@@ -368,7 +368,7 @@ On Error GoTo ErrHandler
                 
                 .flags.Petrificado = 1
                 .flags.Paralizado = 1
-                .Counters.Petrificado = SetIntervalEnd(IntervaloParalizado / 5)
+                .Counters.Petrificado = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloParalizado / 5)
             End If
         End If
         
@@ -397,8 +397,8 @@ On Error GoTo ErrHandler
                 
                 .flags.Putrefaccion = Spell
                 .flags.Paralizado = 1
-                .Counters.Putrefaccion = SetIntervalEnd(IntervaloParalizado)
-                .Counters.PutrefaccionDmg = SetIntervalEnd(IntervaloPutrefaccionDmg)
+                .Counters.Putrefaccion = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloParalizado)
+                .Counters.PutrefaccionDmg = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloPutrefaccionDmg)
             End If
         End If
 
@@ -505,7 +505,7 @@ On Error GoTo ErrHandler
                 End If
                   
                 .flags.Paralizado = 1
-                .Counters.Paralisis = SetIntervalEnd(IntervaloParalizado)
+                .Counters.Paralisis = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloParalizado)
                   
                 Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha paralizado.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras) ' G Toyz: Llamada reposicionada.
@@ -539,7 +539,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado turbación.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 .flags.Estupidez = 1
-                .Counters.Ceguera = SetIntervalEnd(IntervaloInvisible)
+                .Counters.Ceguera = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloInvisible)
                           
                 Call WriteDumb(UserIndex)
                 
@@ -561,7 +561,7 @@ On Error GoTo ErrHandler
                 End If
                   
                 .flags.Ceguera = 1
-                .Counters.Ceguera = SetIntervalEnd(IntervaloInvisible)
+                .Counters.Ceguera = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloInvisible)
                           
                 Call WriteBlind(UserIndex)
                 
@@ -582,7 +582,7 @@ On Error GoTo ErrHandler
             Else
                 'sino, solo lo "iniciamos" en la sacada de invisibilidad.
                 Call WriteConsoleMsg(UserIndex, "Comienzas a hacerte visible.", FontTypeNames.FONTTYPE_VENENO, eMessageType.Combate)
-                .Counters.Invisibilidad = IntervaloInvisible - 1
+                .Counters.Invisibilidad = ServerConfiguration.Intervals.IntervaloInvisible - 1
             End If
         
         End If
@@ -699,12 +699,12 @@ On Error GoTo ErrHandler
         If Hechizos(SpellIndex).Paraliza = 1 Then
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
-            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
+            .Contadores.Paralisis = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloNPCParalizado)
             
         ElseIf Hechizos(SpellIndex).Inmoviliza = 1 Then
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
+            .Contadores.Paralisis = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloNPCParalizado)
             
         ElseIf Hechizos(SpellIndex).RemoverParalisis = 1 Then
             If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
@@ -734,7 +734,7 @@ On Error GoTo ErrHandler
     
     Dim J As Integer
     For J = 1 To MAXUSERHECHIZOS
-        If UserList(UserIndex).Stats.UserHechizos(J) = I Then
+        If UserList(UserIndex).Stats.UserHechizos(J).SpellNumber = I Then
             TieneHechizo = True
             Exit Function
         End If
@@ -804,13 +804,14 @@ On Error GoTo ErrHandler
         If Not TieneHechizo(nSpellIndex, nUserIndex) Then
             'Buscamos un slot vacio
             For J = 1 To MAXUSERHECHIZOS
-                If .Stats.UserHechizos(J) = 0 Then Exit For
+                If .Stats.UserHechizos(J).SpellNumber = 0 Then Exit For
             Next J
                 
-            If .Stats.UserHechizos(J) <> 0 Then
+            If .Stats.UserHechizos(J).SpellNumber <> 0 Then
                 Call WriteConsoleMsg(nUserIndex, "No tienes espacio para más hechizos.", FontTypeNames.FONTTYPE_INFO)
             Else
-                .Stats.UserHechizos(J) = nSpellIndex
+                .Stats.UserHechizos(J).SpellNumber = nSpellIndex
+                .Stats.UserHechizos(J).LastUsedAt = 0
                 Call UpdateUserHechizos(False, nUserIndex, CByte(J))
                 AddSpellByIndex = True
             End If
@@ -1125,7 +1126,7 @@ With UserList(UserIndex)
                     
                     With Npclist(NpcIndex)
                         .MaestroUser = UserIndex
-                        .Contadores.TiempoExistencia = SetIntervalEnd(IntervaloInvocacion)
+                        .Contadores.TiempoExistencia = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloInvocacion)
                         .GiveGLD = 0
                         .MenuIndex = eMenues.ieMascota
                     End With
@@ -1418,15 +1419,15 @@ Public Function GetAttackVector(ByVal UserIndex As Integer, ByVal SpellIndex As 
     GetAttackVector = AttackVector
 End Function
 
-Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer)
+Sub LanzarHechizo(ByVal SpellNumber As Integer, ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
 
     Dim Spell As tHechizo
     
     With UserList(UserIndex)
-        If PuedeLanzar(UserIndex, SpellIndex) Then
+        If PuedeLanzar(UserIndex, SpellNumber) Then
             
-            Spell = Hechizos(SpellIndex)
+            Spell = Hechizos(SpellNumber)
             
              'Substract energy anyways because no valid target was found
             Call SubstractStamina(UserIndex, Spell.StaRequerido, False)
@@ -1434,7 +1435,7 @@ On Error GoTo ErrHandler
             Dim AttackVector() As tSpellPosition
             Dim TargetPos As MapBlock
             Dim TargetDistance As Byte
-            AttackVector = GetAttackVector(UserIndex, SpellIndex)
+            AttackVector = GetAttackVector(UserIndex, SpellNumber)
             
             Dim I As Integer
             Dim CanHitToTarget As Boolean
@@ -1445,22 +1446,22 @@ On Error GoTo ErrHandler
                 TargetDistance = AttackVector(I).DistanceFromTarget
                 
                 If TargetPos.UserIndex > 0 And Spell.TargetUser Then
-                    If CastSpellToUser(UserIndex, TargetPos.UserIndex, SpellIndex, TargetDistance) Then
+                    If CastSpellToUser(UserIndex, TargetPos.UserIndex, SpellNumber, TargetDistance) Then
                         IsAttackSuccessful = True
                     End If
                
                 ElseIf TargetPos.NpcIndex > 0 And Spell.TargetNpc Then
-                    If CastSpellToNpc(UserIndex, TargetPos.NpcIndex, SpellIndex, TargetDistance) Then
+                    If CastSpellToNpc(UserIndex, TargetPos.NpcIndex, SpellNumber, TargetDistance) Then
                         IsAttackSuccessful = True
                     End If
                     
                 ElseIf TargetPos.ObjInfo.ObjIndex > 0 And Spell.TargetObj Then
-                    If CastSpellToObj(UserIndex, TargetPos.ObjInfo.ObjIndex, SpellIndex) Then
+                    If CastSpellToObj(UserIndex, TargetPos.ObjInfo.ObjIndex, SpellNumber) Then
                         IsAttackSuccessful = True
                     End If
 
                 ElseIf Spell.TargetTerrain Then
-                    If CastSpellToTerrain(UserIndex, AttackVector(I).Pos, SpellIndex) Then
+                    If CastSpellToTerrain(UserIndex, AttackVector(I).Pos, SpellNumber) Then
                         IsAttackSuccessful = True
                     End If
                     
@@ -1470,10 +1471,10 @@ On Error GoTo ErrHandler
             If IsAttackSuccessful Then
                 Dim ManaRequerida As Long
             
-                ManaRequerida = GetSpellRequiredMana(SpellIndex, UserIndex)
+                ManaRequerida = GetSpellRequiredMana(SpellNumber, UserIndex)
                 Call SubirSkill(UserIndex, eSkill.Magia, True)
                 
-                If Hechizos(SpellIndex).RequireFullMana = 1 Then
+                If Hechizos(SpellNumber).RequireFullMana = 1 Then
                     ManaRequerida = .Stats.MaxMan
                 End If
 
@@ -1484,7 +1485,7 @@ On Error GoTo ErrHandler
                 .flags.TargetNpc = 0
                 .flags.TargetUser = 0
                 
-                Call DecirPalabrasMagicas(Hechizos(SpellIndex).PalabrasMagicas, UserIndex)
+                Call DecirPalabrasMagicas(Hechizos(SpellNumber).PalabrasMagicas, UserIndex)
             'Else
                 'Call WriteConsoleMsg(UserIndex, "Tu hechizo no tuvo efecto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             End If
@@ -1498,7 +1499,7 @@ Exit Sub
 
 ErrHandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
-        " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
+        " Hechizo: " & Hechizos(SpellNumber).Nombre & "(" & SpellNumber & _
         "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & ").")
     
 End Sub
@@ -1574,7 +1575,7 @@ With UserList(UserIndex)
         UserList(TargetIndex).flags.invisible = 1
         
         ' Adds the duration here instead of in the timer. If the user has a mastery enabled then we add that to the minimum and maximum duration
-        UserList(TargetIndex).Counters.Invisibilidad = SetIntervalEnd(CalculateAreaEfficacy(IntervaloInvisible + RandomNumber(-100, 100) + RandomNumber(.Masteries.Boosts.AddInviMinDuration, .Masteries.Boosts.AddInviMaxDuration), SpellIndex, TargetDistance))
+        UserList(TargetIndex).Counters.Invisibilidad = SetIntervalEnd(CalculateAreaEfficacy(ServerConfiguration.Intervals.IntervaloInvisible + RandomNumber(-100, 100) + RandomNumber(.Masteries.Boosts.AddInviMinDuration, .Masteries.Boosts.AddInviMaxDuration), SpellIndex, TargetDistance))
          
         ' Solo se hace invi para los clientes si no esta navegando
         If UserList(TargetIndex).flags.Navegando = 0 Then
@@ -1733,7 +1734,7 @@ With UserList(UserIndex)
         End If
         
         UserList(TargetIndex).flags.Paralizado = 1
-        UserList(TargetIndex).Counters.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloParalizado, SpellIndex, TargetDistance))
+        UserList(TargetIndex).Counters.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(ServerConfiguration.Intervals.IntervaloParalizado, SpellIndex, TargetDistance))
         
         UserList(TargetIndex).flags.ParalizedByIndex = UserIndex
         UserList(TargetIndex).flags.ParalizedBy = UserList(UserIndex).Name
@@ -1873,7 +1874,7 @@ With UserList(UserIndex)
 
         UserList(TargetIndex).flags.Ceguera = 1
         
-        UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(CalculateAreaEfficacy(IntervaloParalizado / 3, SpellIndex, TargetDistance))
+        UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(CalculateAreaEfficacy(ServerConfiguration.Intervals.IntervaloParalizado / 3, SpellIndex, TargetDistance))
 
         Call WriteBlind(TargetIndex)
         
@@ -1916,7 +1917,7 @@ With UserList(UserIndex)
         
         If UserList(TargetIndex).flags.Estupidez = 0 Then
             UserList(TargetIndex).flags.Estupidez = 1
-            UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(CalculateAreaEfficacy(IntervaloParalizado, SpellIndex, TargetDistance))
+            UserList(TargetIndex).Counters.Ceguera = SetIntervalEnd(CalculateAreaEfficacy(ServerConfiguration.Intervals.IntervaloParalizado, SpellIndex, TargetDistance))
         End If
         
         Call WriteDumb(TargetIndex)
@@ -1981,7 +1982,7 @@ With Npclist(NpcIndex)
             
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
-            .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloNPCParalizado, SpellIndex, TargetDistance))
+            .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(ServerConfiguration.Intervals.IntervaloNPCParalizado, SpellIndex, TargetDistance))
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
@@ -2040,7 +2041,7 @@ With Npclist(NpcIndex)
             Call NPCAtacado(NpcIndex, UserIndex)
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(IntervaloNPCParalizado, SpellIndex, TargetDistance))
+            .Contadores.Paralisis = SetIntervalEnd(CalculateAreaEfficacy(ServerConfiguration.Intervals.IntervaloNPCParalizado, SpellIndex, TargetDistance))
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune al hechizo.", FontTypeNames.FONTTYPE_INFO)
         End If
@@ -2777,8 +2778,8 @@ With UserList(UserIndex)
     'Actualiza un solo slot
     If Not UpdateAll Then
         'Actualiza el inventario
-        If .Stats.UserHechizos(Slot) > 0 Then
-            Call ChangeUserHechizo(UserIndex, Slot, .Stats.UserHechizos(Slot))
+        If .Stats.UserHechizos(Slot).SpellNumber > 0 Then
+            Call ChangeUserHechizo(UserIndex, Slot, .Stats.UserHechizos(Slot).SpellNumber)
         Else
             Call ChangeUserHechizo(UserIndex, Slot, 0)
         End If
@@ -2786,8 +2787,8 @@ With UserList(UserIndex)
         'Actualiza todos los slots
         For LoopC = 1 To MAXUSERHECHIZOS
             'Actualiza el inventario
-            If .Stats.UserHechizos(LoopC) > 0 Then
-                Call ChangeUserHechizo(UserIndex, LoopC, .Stats.UserHechizos(LoopC))
+            If .Stats.UserHechizos(LoopC).SpellNumber > 0 Then
+                Call ChangeUserHechizo(UserIndex, LoopC, .Stats.UserHechizos(LoopC).SpellNumber)
             Else
                 Call ChangeUserHechizo(UserIndex, LoopC, 0)
             End If
@@ -2911,7 +2912,7 @@ Sub ChangeUserHechizo(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Hech
 On Error GoTo ErrHandler
   
     
-    UserList(UserIndex).Stats.UserHechizos(Slot) = Hechizo
+    UserList(UserIndex).Stats.UserHechizos(Slot).SpellNumber = Hechizo
     
     If Hechizo > 0 And Hechizo < NumeroHechizos + 1 Then
         Call WriteChangeSpellSlot(UserIndex, Slot)
@@ -2940,6 +2941,7 @@ If (Dire <> 1 And Dire <> -1) Then Exit Sub
 If Not (HechizoDesplazado >= 1 And HechizoDesplazado <= MAXUSERHECHIZOS) Then Exit Sub
 
 Dim TempHechizo As Integer
+Dim TempLastUsedAt As Double
 
 With UserList(UserIndex)
     If Dire = 1 Then 'Mover arriba
@@ -2947,18 +2949,26 @@ With UserList(UserIndex)
             Call WriteConsoleMsg(UserIndex, "No puedes mover el hechizo en esa dirección.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         Else
-            TempHechizo = .Stats.UserHechizos(HechizoDesplazado)
-            .Stats.UserHechizos(HechizoDesplazado) = .Stats.UserHechizos(HechizoDesplazado - 1)
-            .Stats.UserHechizos(HechizoDesplazado - 1) = TempHechizo
+            TempHechizo = .Stats.UserHechizos(HechizoDesplazado).SpellNumber
+            TempLastUsedAt = .Stats.UserHechizos(HechizoDesplazado).LastUsedAt
+            .Stats.UserHechizos(HechizoDesplazado).SpellNumber = .Stats.UserHechizos(HechizoDesplazado - 1).SpellNumber
+            .Stats.UserHechizos(HechizoDesplazado).LastUsedAt = .Stats.UserHechizos(HechizoDesplazado - 1).LastUsedAt
+            
+            .Stats.UserHechizos(HechizoDesplazado - 1).SpellNumber = TempHechizo
+            .Stats.UserHechizos(HechizoDesplazado - 1).LastUsedAt = TempLastUsedAt
         End If
     Else 'mover abajo
         If HechizoDesplazado = MAXUSERHECHIZOS Then
             Call WriteConsoleMsg(UserIndex, "No puedes mover el hechizo en esa dirección.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         Else
-            TempHechizo = .Stats.UserHechizos(HechizoDesplazado)
-            .Stats.UserHechizos(HechizoDesplazado) = .Stats.UserHechizos(HechizoDesplazado + 1)
-            .Stats.UserHechizos(HechizoDesplazado + 1) = TempHechizo
+            TempHechizo = .Stats.UserHechizos(HechizoDesplazado).SpellNumber
+            TempLastUsedAt = .Stats.UserHechizos(HechizoDesplazado).LastUsedAt
+            
+            .Stats.UserHechizos(HechizoDesplazado).SpellNumber = .Stats.UserHechizos(HechizoDesplazado + 1).SpellNumber
+            .Stats.UserHechizos(HechizoDesplazado).LastUsedAt = .Stats.UserHechizos(HechizoDesplazado + 1).LastUsedAt
+            .Stats.UserHechizos(HechizoDesplazado + 1).SpellNumber = TempHechizo
+            .Stats.UserHechizos(HechizoDesplazado + 1).LastUsedAt = TempLastUsedAt
         End If
     End If
 End With
@@ -3188,7 +3198,7 @@ On Error GoTo ErrHandler
         
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
 
-        .Counters.Mimetismo = SetIntervalEnd(IntervaloMimetismo)
+        .Counters.Mimetismo = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloMimetismo)
         
     End With
     

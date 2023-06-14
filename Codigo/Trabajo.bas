@@ -97,7 +97,7 @@ On Error GoTo ErrHandler
             Suerte = Suerte + (0.00009229 * (100 - skill) ^ 2)
             Suerte = Suerte + (-0.0088 * (100 - skill))
             Suerte = Suerte + (0.9571)
-            Suerte = Suerte * IntervaloOculto
+            Suerte = Suerte * ServerConfiguration.Intervals.IntervaloOculto
             
             If .clase = eClass.Bandit Then
                 .Counters.TiempoOculto = SetIntervalEnd(CLng(Suerte / 2))
@@ -2246,7 +2246,7 @@ On Error GoTo ErrHandler
         End If
     
         UserList(VictimaIndex).flags.Paralizado = 1
-        UserList(VictimaIndex).Counters.Paralisis = SetIntervalEnd(IntervaloParalizado / 2)
+        UserList(VictimaIndex).Counters.Paralisis = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloParalizado / 2)
         
         UserList(VictimaIndex).flags.ParalizedByIndex = UserIndex
         UserList(VictimaIndex).flags.ParalizedBy = UserList(UserIndex).Name
@@ -2285,7 +2285,7 @@ On Error GoTo ErrHandler
         
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = SetIntervalEnd(IntervaloNPCParalizado)
+            .Contadores.Paralisis = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloNPCParalizado)
             
             Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmóvil a la criatura", FontTypeNames.FONTTYPE_INFO)
         End If

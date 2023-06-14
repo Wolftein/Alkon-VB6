@@ -57,7 +57,7 @@ Public Sub OnServerConnect(ByVal Connection As Long, ByVal Address As Long)
 
         UserList(Connection).IP = GetStringIp(Address)
         UserList(Connection).IPLong = GetLongIp(UserList(Connection).IP)
-        UserList(Connection).Counters.IdleCount = SetIntervalEnd(IntervaloIdleKick)
+        UserList(Connection).Counters.IdleCount = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloIdleKick)
         
         
         Dim I As Long
@@ -497,7 +497,8 @@ With UserList(UserIndex)
         
     '============ HECHIZOS ============
     For I = 1 To Classes(.clase).StartingSpellsQty
-        .Stats.UserHechizos(I) = Classes(.clase).StartingSpells(I)
+        .Stats.UserHechizos(I).SpellNumber = Classes(.clase).StartingSpells(I)
+        .Stats.UserHechizos(I).LastUsedAt = 0
     Next I
     
     '============ INVENTARIO ============
@@ -889,6 +890,9 @@ With UserList(UserIndex)
     
     ' Recalculate user attributes
     Call RecalculateUserAttributes(UserIndex)
+    
+    ' We send the intervals the client need to use for this session.
+    Call WriteSetIntervals(UserIndex)
       
     'Carga la boveda de cuenta
     .flags.AccountBank = GetAccBankIndex(.AccountId)
@@ -1530,7 +1534,8 @@ On Error GoTo ErrHandler
         .PuedeMoverse = 0
         .AdminInvisible = 0
         .ValCoDe = 0
-        .Hechizo = 0
+        .CastedSpellNumber = 0
+        .CastedSpellIndex = 0
         .TimesWalk = 0
         .StartWalk = 0
         .CountSH = 0
@@ -1585,7 +1590,8 @@ On Error GoTo ErrHandler
 
     Dim LoopC As Long
     For LoopC = 1 To MAXUSERHECHIZOS
-        UserList(UserIndex).Stats.UserHechizos(LoopC) = 0
+        UserList(UserIndex).Stats.UserHechizos(LoopC).SpellNumber = 0
+        UserList(UserIndex).Stats.UserHechizos(LoopC).LastUsedAt = 0
     Next LoopC
   
   Exit Sub

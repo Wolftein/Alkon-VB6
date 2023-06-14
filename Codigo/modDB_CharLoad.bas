@@ -122,7 +122,7 @@ On Error GoTo ErrHandler
             End With
             
             If .flags.Paralizado = 1 Then
-                .Counters.Paralisis = SetIntervalEnd(IntervaloParalizado)
+                .Counters.Paralisis = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloParalizado)
             End If
             
             ' Remaining time in jail
@@ -348,7 +348,7 @@ On Error GoTo ErrHandler
         While Not Rs.EOF
             
             Slot = CByte(Rs.Fields("SLOT"))
-            .UserHechizos(Slot) = CInt(Rs.Fields("SPELL_INDEX"))
+            .UserHechizos(Slot).SpellNumber = CInt(Rs.Fields("SPELL_INDEX"))
             
             Rs.MoveNext
         Wend
@@ -532,7 +532,7 @@ On Error GoTo ErrHandler
         While Not Rs.EOF
             
             Slot = CByte(Rs.Fields("SLOT"))
-            .UserHechizos(Slot) = CInt(Rs.Fields("SPELL_INDEX"))
+            .UserHechizos(Slot).SpellNumber = CInt(Rs.Fields("SPELL_INDEX"))
             
             Rs.MoveNext
         Wend

@@ -2072,7 +2072,7 @@ On Error GoTo ErrHandler
             Call EraseUserChar(UserIndex)
 
             .flags.Inmunidad = 1
-            .Counters.Inmunidad = SetIntervalEnd(IntervaloInmunidad)
+            .Counters.Inmunidad = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloInmunidad)
             Call WriteChangeMap(UserIndex, Map, MapInfo(.Pos.Map).MapVersion)
 
             If .flags.Privilegios And PlayerType.User Then 'El chequeo de invi/ocultar solo afecta a Usuarios (C4b3z0n)
@@ -2590,7 +2590,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .flags.UserLogged And Not .Counters.Saliendo Then
             .Counters.Saliendo = True
-            .Counters.Salir = IIf((.flags.Privilegios And PlayerType.User) And MapInfo(.Pos.Map).Pk, IntervaloCerrarConexion, 0)
+            .Counters.Salir = IIf((.flags.Privilegios And PlayerType.User) And MapInfo(.Pos.Map).Pk, ServerConfiguration.Intervals.IntervaloCerrarConexion, 0)
             
             .bShowAccountForm = bShowAccountForm
             
@@ -2688,7 +2688,7 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "/salir cancelado.", FontTypeNames.FONTTYPE_WARNING)
         Else
             'Simply reset
-            UserList(UserIndex).Counters.Salir = IIf((UserList(UserIndex).flags.Privilegios And PlayerType.User) And MapInfo(UserList(UserIndex).Pos.Map).Pk, IntervaloCerrarConexion, 0)
+            UserList(UserIndex).Counters.Salir = IIf((UserList(UserIndex).flags.Privilegios And PlayerType.User) And MapInfo(UserList(UserIndex).Pos.Map).Pk, ServerConfiguration.Intervals.IntervaloCerrarConexion, 0)
         End If
     End If
   

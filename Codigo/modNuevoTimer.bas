@@ -36,33 +36,43 @@ Option Explicit
 '
 
 ' CASTING DE HECHIZOS
-Public Function IntervaloPermiteLanzarSpell(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
+Public Function IntervaloPermiteLanzarSpell(ByVal UserIndex As Integer, ByVal SpellIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 On Error GoTo ErrHandler
-  
+    Dim TActual As Long
+    TActual = GetTickCount()
+    
+    With UserList(UserIndex)
 
-Dim TActual As Long
-
-TActual = GetTickCount()
-
-If TActual - UserList(UserIndex).Counters.TimerLanzarSpell >= IntervaloUserPuedeCastear Then
-    If Actualizar Then
-        UserList(UserIndex).Counters.TimerLanzarSpell = TActual
-    End If
-    IntervaloPermiteLanzarSpell = True
-Else
-    IntervaloPermiteLanzarSpell = False
-End If
-
-  
-  Exit Function
+        ' Spell was already casted so we need to check if it can be used
+        If SpellIndex > 0 And TActual - .Stats.UserHechizos(SpellIndex).LastUsedAt <= Hechizos(.Stats.UserHechizos(SpellIndex).SpellNumber).SpellCastInterval Then
+            IntervaloPermiteLanzarSpell = False
+            
+            Debug.Print "No puede tirar hechizo"
+            Exit Function
+        End If
+   
+        ' Check if the user has casted any spell recently
+        If TActual - .Counters.TimerLanzarSpell < ServerConfiguration.Intervals.IntervaloUserPuedeCastear Then
+            IntervaloPermiteLanzarSpell = False
+            Exit Function
+        End If
+        
+        If Actualizar Then
+            .Counters.TimerLanzarSpell = TActual
+            .Stats.UserHechizos(SpellIndex).LastUsedAt = TActual
+        End If
+        IntervaloPermiteLanzarSpell = True
+    End With
+    
+    Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteLanzarSpell de modNuevoTimer.bas")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteLanzarSpell de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteAtacar(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -78,7 +88,7 @@ Dim TActual As Long
 
 TActual = GetTickCount()
 
-If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= IntervaloUserPuedeAtacar Then
+If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= ServerConfiguration.Intervals.IntervaloUserPuedeAtacar Then
     If Actualizar Then
         UserList(UserIndex).Counters.TimerPuedeAtacar = TActual
         UserList(UserIndex).Counters.TimerGolpeUsar = TActual
@@ -107,7 +117,7 @@ Dim TActual As Long
 
 TActual = GetTickCount()
 
-If TActual - UserList(UserIndex).Counters.TimerGolpeUsar >= IntervaloGolpeUsar Then
+If TActual - UserList(UserIndex).Counters.TimerGolpeUsar >= ServerConfiguration.Intervals.IntervaloGolpeUsar Then
     If Actualizar Then
         UserList(UserIndex).Counters.TimerGolpeUsar = TActual
     End If
@@ -139,7 +149,7 @@ On Error GoTo ErrHandler
         
         TActual = GetTickCount()
         
-        If TActual - .Counters.TimerLanzarSpell >= IntervaloMagiaGolpe Then
+        If TActual - .Counters.TimerLanzarSpell >= ServerConfiguration.Intervals.IntervaloMagiaGolpe Then
             If Actualizar Then
                 .Counters.TimerMagiaGolpe = TActual
                 .Counters.TimerPuedeAtacar = TActual
@@ -174,7 +184,7 @@ On Error GoTo ErrHandler
     
     TActual = GetTickCount()
     
-    If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= IntervaloGolpeMagia Then
+    If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= ServerConfiguration.Intervals.IntervaloGolpeMagia Then
         If Actualizar Then
             UserList(UserIndex).Counters.TimerGolpeMagia = TActual
             UserList(UserIndex).Counters.TimerLanzarSpell = TActual
@@ -218,7 +228,7 @@ On Error GoTo ErrHandler
     
     TActual = GetTickCount()
     
-    If TActual - UserList(UserIndex).Counters.TimerPuedeTrabajar >= IntervaloUserPuedeTrabajar Then
+    If TActual - UserList(UserIndex).Counters.TimerPuedeTrabajar >= ServerConfiguration.Intervals.IntervaloUserPuedeTrabajar Then
         If Actualizar Then UserList(UserIndex).Counters.TimerPuedeTrabajar = TActual
         IntervaloPermiteTrabajar = True
     Else
@@ -245,7 +255,7 @@ On Error GoTo ErrHandler
     
     TActual = GetTickCount()
     
-    If TActual - UserList(UserIndex).Counters.TimerUsar >= IntervaloUserPuedeUsar Then
+    If TActual - UserList(UserIndex).Counters.TimerUsar >= ServerConfiguration.Intervals.IntervaloUserPuedeUsar Then
         If Actualizar Then
             UserList(UserIndex).Counters.TimerUsar = TActual
             'UserList(UserIndex).Counters.failedUsageAttempts = 0
@@ -283,7 +293,7 @@ On Error GoTo ErrHandler
     
     TActual = GetTickCount()
     
-    If TActual - UserList(UserIndex).Counters.TimerPuedeUsarArco >= IntervaloFlechasCazadores Then
+    If TActual - UserList(UserIndex).Counters.TimerPuedeUsarArco >= ServerConfiguration.Intervals.IntervaloFlechasCazadores Then
         If Actualizar Then UserList(UserIndex).Counters.TimerPuedeUsarArco = TActual
         IntervaloPermiteUsarArcos = True
     Else
@@ -317,7 +327,7 @@ On Error GoTo ErrHandler
             .flags.NoPuedeSerAtacado = True
             IntervaloPermiteSerAtacado = False
         Else
-            If TActual - .Counters.TimerPuedeSerAtacado >= IntervaloPuedeSerAtacado Then
+            If TActual - .Counters.TimerPuedeSerAtacado >= ServerConfiguration.Intervals.IntervaloPuedeSerAtacado Then
                 .flags.NoPuedeSerAtacado = False
                 IntervaloPermiteSerAtacado = True
             Else
@@ -352,7 +362,7 @@ On Error GoTo ErrHandler
             .Counters.TimerPerteneceNpc = TActual
             IntervaloPerdioNpc = False
         Else
-            If TActual - .Counters.TimerPerteneceNpc >= IntervaloOwnedNpc Then
+            If TActual - .Counters.TimerPerteneceNpc >= ServerConfiguration.Intervals.IntervaloOwnedNpc Then
                 IntervaloPerdioNpc = True
             Else
                 IntervaloPerdioNpc = False
@@ -386,7 +396,7 @@ On Error GoTo ErrHandler
             .Counters.TimerEstadoAtacable = TActual
             IntervaloEstadoAtacable = True
         Else
-            If TActual - .Counters.TimerEstadoAtacable >= IntervaloAtacable Then
+            If TActual - .Counters.TimerEstadoAtacable >= ServerConfiguration.Intervals.IntervaloAtacable Then
                 IntervaloEstadoAtacable = False
             Else
                 IntervaloEstadoAtacable = True
