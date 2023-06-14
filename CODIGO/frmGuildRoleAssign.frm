@@ -75,6 +75,8 @@ Private Sub Form_Load()
                                     'GrhPath & "BotonClanMemberInfoAceptar.jpg", _
                                     'GrhPath & "BotonClanMemberInfoAceptar.jpg", Me)
                                     
+    Call modCustomCursors.SetFormCursorDefault(Me)
+                                    
 End Sub
 
 Private Sub ImgSave_Click()

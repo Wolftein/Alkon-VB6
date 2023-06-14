@@ -59,6 +59,8 @@ Private Sub Form_Load()
     clsFormulario.Initialize Me, , False
 
     lblGuildName.Caption = GuildCreation.Name
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Private Sub ImgClose_Click()

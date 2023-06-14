@@ -170,6 +170,8 @@ End Sub
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCrearCuenta.jpg")
     Call LoadButtons
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Private Sub LoadButtons()

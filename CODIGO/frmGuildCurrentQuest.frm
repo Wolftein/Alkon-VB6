@@ -257,6 +257,8 @@ Private Sub Form_Load()
             
     tmrRemainingTime.Interval = 1000
     tmrRemainingTime.Enabled = True
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Private Sub LoadObjectives()

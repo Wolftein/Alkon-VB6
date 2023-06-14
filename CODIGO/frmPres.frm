@@ -72,8 +72,10 @@ On Error GoTo ErrHandler
     Me.Width = 800 * Screen.TwipsPerPixelX
     Me.Height = 600 * Screen.TwipsPerPixelY
     puedo = False
-  
-  Exit Sub
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
+    
+    Exit Sub
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmPres.frm")

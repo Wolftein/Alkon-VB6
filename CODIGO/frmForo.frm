@@ -366,6 +366,7 @@ On Error GoTo ErrHandler
     ' Si no es armada o gm, no puede ver el tab de armadas.
     If (Privilegios And eForumVisibility.ieREAL_MEMBER) = 0 Then imgTab(1).Visible = False
     
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

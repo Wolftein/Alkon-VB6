@@ -142,6 +142,8 @@ On Error GoTo ErrHandler
         
         Call Invalidate(picMascota(I).hwnd)
     Next I
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 
   Exit Sub
   

@@ -135,6 +135,8 @@ On Error GoTo ErrHandler
     If combateEnabled Then imgChckCombate.Picture = picCheckBox
     If trabajoEnabled Then imgChckTrabajo.Picture = picCheckBox
     If infoEnabled Then imgChckInfo.Picture = picCheckBox
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 
   Exit Sub
   

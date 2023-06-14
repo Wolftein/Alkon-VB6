@@ -194,6 +194,8 @@ Private Sub Form_Load()
     Call LoadControls
 
     Call ShowData
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Public Sub CleanQuestElementControls()

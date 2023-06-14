@@ -644,6 +644,8 @@ On Error GoTo ErrHandler
     Call imgAudioButton_Click
     
     Loading = False     'Enable sounds when setting check's values
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

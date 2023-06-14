@@ -81,6 +81,8 @@ On Error GoTo ErrHandler
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaDuelos.jpg")
     Call ActivarBotones
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

@@ -43,6 +43,7 @@ Set clsFormulario = New clsFormMovementManager
     
     Call LoadButtons
     
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

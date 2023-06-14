@@ -182,6 +182,8 @@ Private Sub Form_Load()
     Call CleanControls
     
     Call InitUI
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Public Sub InitUI()

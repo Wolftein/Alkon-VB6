@@ -37,7 +37,7 @@ Begin VB.Form frmMain
       Left            =   4080
       ScaleHeight     =   495
       ScaleWidth      =   975
-      TabIndex        =   37
+      TabIndex        =   36
       Top             =   8400
       Width           =   975
    End
@@ -53,7 +53,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   35
+      TabIndex        =   34
       Top             =   8445
       Width           =   420
    End
@@ -66,7 +66,7 @@ Begin VB.Form frmMain
       CausesValidation=   0   'False
       Height          =   6240
       Left            =   150
-      TabIndex        =   33
+      TabIndex        =   32
       Top             =   2070
       Width           =   8160
       _ExtentX        =   14393
@@ -90,7 +90,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   26
+      TabIndex        =   25
       Top             =   8445
       Width           =   420
    End
@@ -106,7 +106,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   25
+      TabIndex        =   24
       Top             =   8445
       Width           =   420
    End
@@ -122,7 +122,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   24
+      TabIndex        =   23
       Top             =   8445
       Width           =   420
    End
@@ -138,7 +138,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   23
+      TabIndex        =   22
       Top             =   8445
       Width           =   420
    End
@@ -198,23 +198,11 @@ Begin VB.Form frmMain
          Strikethrough   =   0   'False
       EndProperty
    End
-   Begin VB.ListBox hlst 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      ForeColor       =   &H00FFFFFF&
-      Height          =   2760
-      Left            =   8880
-      TabIndex        =   17
-      TabStop         =   0   'False
-      Top             =   2535
-      Visible         =   0   'False
-      Width           =   2565
-   End
    Begin RichTextLib.RichTextBox RecTxt 
       Height          =   1485
       Index           =   1
       Left            =   135
-      TabIndex        =   30
+      TabIndex        =   29
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -244,7 +232,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   2
       Left            =   135
-      TabIndex        =   31
+      TabIndex        =   30
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -274,7 +262,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   3
       Left            =   135
-      TabIndex        =   32
+      TabIndex        =   31
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   128
@@ -346,6 +334,29 @@ Begin VB.Form frmMain
       Visible         =   0   'False
       Width           =   8205
    End
+   Begin ARGENTUM.UCColdDownList hlst 
+      Height          =   2760
+      Left            =   8880
+      TabIndex        =   37
+      Top             =   2520
+      Visible         =   0   'False
+      Width           =   2565
+      _ExtentX        =   4524
+      _ExtentY        =   4868
+      BarBackColor    =   0
+      BackColor       =   0
+      ForeColor       =   16777215
+      BarOffsetY      =   -2
+      BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
+         Name            =   "Tahoma"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+   End
    Begin VB.Label lblMasteryPoints 
       Alignment       =   2  'Center
       AutoSize        =   -1  'True
@@ -363,7 +374,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00C0C0C0&
       Height          =   210
       Left            =   10095
-      TabIndex        =   36
+      TabIndex        =   35
       Top             =   1080
       Width           =   270
    End
@@ -383,7 +394,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFF00&
       Height          =   225
       Left            =   9120
-      TabIndex        =   34
+      TabIndex        =   33
       Top             =   1440
       Width           =   2025
    End
@@ -481,7 +492,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   10560
       MousePointer    =   99  'Custom
-      TabIndex        =   29
+      TabIndex        =   28
       Top             =   6240
       Width           =   255
    End
@@ -490,7 +501,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11280
       MousePointer    =   99  'Custom
-      TabIndex        =   28
+      TabIndex        =   27
       Top             =   240
       Width           =   255
    End
@@ -499,7 +510,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11160
       MousePointer    =   99  'Custom
-      TabIndex        =   27
+      TabIndex        =   26
       Top             =   600
       Width           =   255
    End
@@ -517,7 +528,7 @@ Begin VB.Form frmMain
       Height          =   450
       Left            =   10320
       MousePointer    =   99  'Custom
-      TabIndex        =   19
+      TabIndex        =   18
       Top             =   1920
       Width           =   1125
    End
@@ -545,7 +556,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0000FFFF&
       Height          =   255
       Left            =   8700
-      TabIndex        =   22
+      TabIndex        =   21
       Top             =   8445
       Visible         =   0   'False
       Width           =   1095
@@ -566,7 +577,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0080C0FF&
       Height          =   195
       Left            =   8760
-      TabIndex        =   21
+      TabIndex        =   20
       Top             =   360
       Width           =   2625
    End
@@ -587,7 +598,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0000C0C0&
       Height          =   285
       Left            =   10020
-      TabIndex        =   20
+      TabIndex        =   19
       Top             =   870
       Width           =   405
    End
@@ -613,7 +624,7 @@ Begin VB.Form frmMain
       Height          =   435
       Left            =   8880
       MousePointer    =   99  'Custom
-      TabIndex        =   18
+      TabIndex        =   17
       Top             =   1920
       Width           =   1395
    End
@@ -1101,6 +1112,9 @@ On Error GoTo ErrHandler
         Set clsFormulario = New clsFormMovementManager
         clsFormulario.Initialize Me, 120
     End If
+    
+    ' Set the default cursor as soon as we start the form
+    Call modCustomCursors.SetFormCursorDefault(Me)
 
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaPrincipal.JPG")
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
@@ -1317,30 +1331,18 @@ Public Sub MoveSpell(ByVal Direction As Byte)
 On Error GoTo ErrHandler
   
     If hlst.Visible = True Then
-        If hlst.ListIndex = -1 Then Exit Sub
-        Dim sTemp As String
-    
+        Dim Success As Boolean
+        Dim ItemToMove As Integer
+        ItemToMove = hlst.ListIndex + 1
         Select Case Direction
             Case 1 'subir
-                If hlst.ListIndex = 0 Then Exit Sub
+                Success = hlst.TryMoveItemUp()
             Case 0 'bajar
-                If hlst.ListIndex = hlst.ListCount - 1 Then Exit Sub
+                Success = hlst.TryMoveItemDown()
         End Select
-    
-        Call WriteMoveSpell(Direction = 1, hlst.ListIndex + 1)
-        
-        Select Case Direction
-            Case 1 'subir
-                sTemp = hlst.List(hlst.ListIndex - 1)
-                hlst.List(hlst.ListIndex - 1) = hlst.List(hlst.ListIndex)
-                hlst.List(hlst.ListIndex) = sTemp
-                hlst.ListIndex = hlst.ListIndex - 1
-            Case 0 'bajar
-                sTemp = hlst.List(hlst.ListIndex + 1)
-                hlst.List(hlst.ListIndex + 1) = hlst.List(hlst.ListIndex)
-                hlst.List(hlst.ListIndex) = sTemp
-                hlst.ListIndex = hlst.ListIndex + 1
-        End Select
+        If Success Then
+            Call WriteMoveSpell(Direction = 1, ItemToMove)
+        End If
     End If
   
   Exit Sub
@@ -1357,7 +1359,7 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
-    TrainingMacro.Interval = INT_MACRO_HECHIS
+    TrainingMacro.Interval = PlayerData.Intervals.SpellCastMacro
     TrainingMacro.Enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos activado", 0, 200, 200, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, True)
@@ -1723,6 +1725,10 @@ On Error GoTo ErrHandler
 
             If frmCustomKeys.Visible Then Exit Sub 'Chequeo si está visible la ventana de configuración de teclas.
             
+            Call frmMain.hlst.StartSpellAfterMelee
+            
+            Call RecalculateMousePointerForSpell
+            
             Call WriteAttack
             
         Case CustomKeys.BindedKey(eKeyType.mKeyTalk)
@@ -2060,7 +2066,7 @@ End Sub
 Public Sub ActivarMacroTrabajo()
 On Error GoTo ErrHandler
   
-    macrotrabajo.Interval = INT_MACRO_TRABAJO
+    macrotrabajo.Enabled = PlayerData.Intervals.WorkMacro
     macrotrabajo.Enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo ACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)
     Call ControlSM(eSMType.mWork, True)
@@ -2280,7 +2286,7 @@ Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
             CustomMessages.Message(NroMsg) = SendTxt.text
             
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡""" & SendTxt.text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡""" & SendTxt.Text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
             End With
             
         End If
@@ -2486,7 +2492,7 @@ ErrHandler:
 End Sub
 
 Private Sub cmdLanzar_Click()
-    If hlst.List(hlst.ListIndex) <> "(None)" And MainTimer.Check(TimersIndex.Work, False) Then
+    If hlst.List(hlst.ListIndex + 1) <> "(None)" And MainTimer.Check(TimersIndex.Work, False) Then
 On Error GoTo ErrHandler
   
         If UserEstado = 1 Then
@@ -2495,7 +2501,6 @@ On Error GoTo ErrHandler
             End With
         Else
             Call WriteCastSpell(hlst.ListIndex + 1)
-            Call WriteWork(eSkill.Magia)
             UsaMacro = True
         End If
     End If
@@ -2574,7 +2579,7 @@ End If
                     If (Not esGM(UserCharIndex)) Then
                         If UsingSkill = Proyectiles Then
                             If Not MainTimer.Check(TimersIndex.Arrows) Then
-                                frmMain.MousePointer = vbDefault
+                                Call modCustomCursors.SetFormCursorDefault(Me)
                                 UsingSkill = 0
                                 With FontTypes(FontTypeNames.FONTTYPE_TALK)
                                     Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
@@ -2582,45 +2587,38 @@ End If
                                 Exit Sub
                             End If
                        ElseIf UsingSkill = Magia Then
-                            If Not MainTimer.Check(TimersIndex.Attack, False) Then 'Check if attack interval has finished.
-                                If Not MainTimer.Check(TimersIndex.CastAttack) Then 'Corto intervalo de Golpe-Magia
-                                    frmMain.MousePointer = vbDefault
-                                    UsingSkill = 0
-                                    With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                        Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
-                                    End With
-                                    Exit Sub
-                                End If
-                            Else
-                                If Not MainTimer.Check(TimersIndex.CastSpell) Then 'Check if spells interval has finished.
-                                    frmMain.MousePointer = vbDefault
-                                    UsingSkill = 0
-                                    With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                        Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rapido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
-                                    End With
-                                    Exit Sub
-                                End If
+    
+                            If Not frmMain.CanUseSpell(CastedSpellIndex - 1) Then 'Check if spells interval has finished.
+                                Call modCustomCursors.SetFormCursorDefault(Me)
+                                UsingSkill = 0
+                                With FontTypes(FontTypeNames.FONTTYPE_TALK)
+                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rapido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                End With
+                                Exit Sub
                             End If
+                            
+                            Call hlst.Start(CastedSpellIndex - 1)
                         ElseIf (UsingSkill = Pesca Or UsingSkill = Robar Or UsingSkill = Talar Or UsingSkill = Mineria Or UsingSkill = FundirMetal) Then
                             If Not MainTimer.Check(TimersIndex.Work) Then
-                                frmMain.MousePointer = vbDefault
+                                Call modCustomCursors.SetFormCursorDefault(Me)
                                 UsingSkill = 0
                                 Exit Sub
                             End If
                         End If
                     End If
                 
-                    If frmMain.MousePointer <> 2 Then Exit Sub 'Parcheo porque a veces tira el hechizo sin tener el cursor (NicoNZ)
+                    'If frmMain.MousePointer <> 2 Then Exit Sub 'Parcheo porque a veces tira el hechizo sin tener el cursor (NicoNZ)
                     
-                    frmMain.MousePointer = vbDefault
+                    Call modCustomCursors.SetFormCursorDefault(Me)
                     Call WriteWorkLeftClick(tX, tY, UsingSkill)
+                    
                     UsingSkill = 0
                 End If
             Else
 
                 ' Descastea
                 If UsingSkill = Magia Or UsingSkill = Proyectiles Then
-                    frmMain.MousePointer = vbDefault
+                    Call modCustomCursors.SetFormCursorDefault(Me)
                     UsingSkill = 0
                 ElseIf GameConfig.Extras.bRightClickEnabled Then
                     ' Store the place right clicked
@@ -3134,5 +3132,40 @@ Public Sub ShowStoreButton(ByVal ShowButton As Boolean)
     
 End Sub
 
+Public Sub hlst_CooldownFinish(Index As Integer)
+
+    Call RecalculateMousePointerForSpell
+    
+    Debug.Print "Cooldown finished for spell: " & Index & " - " & frmMain.hlst.GetName(Index)
+End Sub
+
+Public Sub hlst_SpellAfterMeleeCooldownFinish()
+
+    Call RecalculateMousePointerForSpell
+    
+End Sub
+
+Public Sub RecalculateMousePointerForSpell()
+    If Not UsingSkill = eSkill.Magia Then Exit Sub
+    
+    frmMain.MousePointer = MousePointerConstants.vbCustom
+    frmMain.MouseIcon = GetMousePointerForAction(eMousePointerAction.Spell, IIf(CanUseSpell(CastedSpellIndex - 1), eMousePointerModifier.Normal, eMousePointerModifier.Disabled))
+End Sub
+
+Public Function CanUseSpell(ByVal SpellIndex As Integer) As Boolean
+    Dim CurrentSpellIsReady As Boolean
+    Dim DefaultSpellIsReady As Boolean
+    Dim SpellAfterMeleeIsReady As Boolean
+    
+    CurrentSpellIsReady = True
+    
+    If Not UsingSkill = eSkill.Magia Then Exit Function
+    
+    SpellAfterMeleeIsReady = hlst.SpellAfterMeleeIsReady()
+    CurrentSpellIsReady = IIf(SpellIndex >= 0, hlst.ItemIsReady(SpellIndex), False)
+    DefaultSpellIsReady = hlst.DefaultIsReady()
+
+    CanUseSpell = (SpellAfterMeleeIsReady = True And DefaultSpellIsReady = True And CurrentSpellIsReady = True)
+End Function
 
 

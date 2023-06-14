@@ -215,7 +215,9 @@ On Error GoTo ErrHandler
             lblPunishmentTypeText = "Aplicando BAN a "
     End Select
     
-     lblUserToPunish = userToPunish
+    lblUserToPunish = userToPunish
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 
   
   Exit Sub

@@ -180,6 +180,8 @@ On Error GoTo ErrHandler
     Me.Picture = LoadPicture(DirGraficos & "VentanaCambioMOTD.jpg")
     
     Call LoadButtons
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

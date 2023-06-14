@@ -2474,6 +2474,8 @@ On Error GoTo ErrHandler
     
     'Oculta el menú usado para el PopUp
     mnuSeguimientos.Visible = False
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

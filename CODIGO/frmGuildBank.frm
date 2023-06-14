@@ -197,6 +197,8 @@ Private Sub Form_Load()
     
     Call LoadControls
     Call Inicializar
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 

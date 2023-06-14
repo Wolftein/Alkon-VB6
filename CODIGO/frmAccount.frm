@@ -278,6 +278,7 @@ On Error GoTo ErrHandler
         Call frmConnect.txtNombre.SetFocus
     End If
   
+    
   Exit Sub
   
 ErrHandler:
@@ -287,6 +288,8 @@ End Sub
 
 Private Sub Form_Load()
 On Error GoTo ErrHandler
+
+    Call modCustomCursors.SetFormCursorDefault(Me)
 
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCuenta.jpg")
 

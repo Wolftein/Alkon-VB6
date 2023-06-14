@@ -359,6 +359,8 @@ On Error GoTo ErrHandler
     
     IPTxt.text = IPdelServidor
     PortTxt.text = PuertoDelServidor
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 
   Exit Sub
   

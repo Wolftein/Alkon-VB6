@@ -266,6 +266,8 @@ Private Enum ServerPacketID
 
     WorkerStore
     
+    SetIntervals
+    
     'Put new packets before this one. LastServerPacketId should be the last element of the enum
     LastServerPacketId
 End Enum
@@ -1120,6 +1122,9 @@ On Error GoTo ErrHandler
         Case ServerPacketID.WorkerStore
             Call HandleWorkerStore
             
+        Case ServerPacketID.SetIntervals
+            Call HandleSetIntervals
+            
 #If EnableSecurity Then
         Case Else
             Call HandleIncomingDataEx(PacketID)
@@ -1286,9 +1291,6 @@ Private Sub HandleMultiMessage()
             frmMain.MousePointer = 2
             
             Select Case UsingSkill
-                Case Magia
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_MAGIA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
-                
                 Case Pesca
                     Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_PESCA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
                 
@@ -1307,6 +1309,17 @@ Private Sub HandleMultiMessage()
                 Case Proyectiles
                     Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_PROYECTILES, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
             End Select
+        
+        Case eMessages.SpellCastRequestTarget
+            CastedSpellIndex = Reader.ReadInt
+            CastedSpellNumber = Reader.ReadInt
+                        
+            UsingSkill = eSkill.Magia
+            frmMain.MousePointer = MousePointerConstants.vbCustom
+            
+            Call frmMain.RecalculateMousePointerForSpell
+            
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_MAGIA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
 
         Case eMessages.HaveKilledUser
             Dim KilledUser As Integer
@@ -3456,18 +3469,25 @@ Private Sub HandleChangeSpellSlot()
 '***************************************************
 
     Dim Slot As Byte
+    Dim Interval As Double
     Dim tmpString As String
     
-    Slot = Reader.ReadInt8()
-    
-    UserHechizos(Slot) = Reader.ReadInt16()
+    Slot = Reader.ReadInt()
+    UserHechizos(Slot) = Reader.ReadInt()
     
     tmpString = Reader.ReadString8()
+    Interval = Reader.ReadInt()
+    
+    If Interval < PlayerData.Intervals.PlayerCastSpell Then Interval = PlayerData.Intervals.PlayerCastSpell
+    
+    If Slot = 35 Then
+        Debug.Print "TEST"
+    End If
 
     If Slot <= frmMain.hlst.ListCount Then
-        frmMain.hlst.List(Slot - 1) = tmpString
+        Call frmMain.hlst.SetItem(Slot, tmpString, Interval)
     Else
-        Call frmMain.hlst.AddItem(tmpString)
+        Call frmMain.hlst.Add(tmpString, Interval)
     End If
 
 End Sub
@@ -13901,4 +13921,33 @@ On Error GoTo ErrHandler
   
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WritePartyAcceptInvitation de Protocol.bas")
+End Sub
+
+Public Sub HandleSetIntervals()
+     
+    
+    
+    With PlayerData.Intervals
+        .SpellCastMacro = Reader.ReadInt
+        .WorkMacro = Reader.ReadInt
+        .Actions = Reader.ReadInt
+        .PlayerAttack = Reader.ReadInt
+        .PlayerAttackArrow = Reader.ReadInt
+        .PlayerCastSpell = Reader.ReadInt
+        .PlayerAttackAfterSpell = Reader.ReadInt
+        .PlayerCastSpellAfterAttack = Reader.ReadInt
+        .Work = Reader.ReadInt
+        .UseItemWithKey = Reader.ReadInt
+        .UseItemDoubleClick = Reader.ReadInt
+        .RequestPositionUpdate = Reader.ReadInt
+        .Meditate = Reader.ReadInt
+        
+        
+        Call frmMain.hlst.SetDefaultCooldown(.PlayerCastSpell)
+        Call frmMain.hlst.SetSpellAfterMeleeCooldown(.PlayerCastSpellAfterAttack)
+    End With
+    
+    Call LoadTimerIntervals
+    
+    
 End Sub

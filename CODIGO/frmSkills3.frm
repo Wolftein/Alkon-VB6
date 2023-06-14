@@ -823,6 +823,8 @@ On Error GoTo ErrHandler
     Call LoadButtons
     
     Call LoadHelp
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

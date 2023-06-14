@@ -195,6 +195,8 @@ On Error GoTo ErrHandler
     
     Call LoadButtons
     
+    Call modCustomCursors.SetFormCursorDefault(Me)
+    
   
   Exit Sub
   

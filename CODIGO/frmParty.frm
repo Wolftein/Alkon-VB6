@@ -188,9 +188,9 @@ On Error GoTo ErrHandler
     
     lstMembers.Clear
         
-
-    
     Call LoadControls
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 
     MirandoParty = True
   

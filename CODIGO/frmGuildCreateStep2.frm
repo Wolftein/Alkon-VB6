@@ -59,6 +59,8 @@ Private Sub Form_Load()
     Call LoadControls
     
     TxtNombreClan.text = GuildCreation.Name
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Private Sub LoadControls()

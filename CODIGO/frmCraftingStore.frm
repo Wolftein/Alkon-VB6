@@ -244,6 +244,8 @@ Private Sub Form_Load()
     Call InitInventories
     
     Call picCraftableItems_Click
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Public Sub InitUI()

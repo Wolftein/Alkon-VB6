@@ -122,6 +122,8 @@ On Error GoTo ErrHandler
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaDuelo1v1.jpg")
     Drop.Picture = Tic
     Dropi = False
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

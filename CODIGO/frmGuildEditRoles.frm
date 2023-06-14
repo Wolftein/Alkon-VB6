@@ -52,6 +52,8 @@ Private Sub Form_Load()
     SetParent frmGuildRolesList.hwnd, pboRolesList.hwnd
     frmGuildRolesList.Move 0, 0, pboRolesList.Width, pboRolesList.Height
     frmGuildRolesList.Visible = True
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 

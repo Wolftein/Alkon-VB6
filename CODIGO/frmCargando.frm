@@ -137,6 +137,8 @@ Option Explicit
 Private Sub Form_Load()
 On Error GoTo ErrHandler
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCargando.jpg")
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

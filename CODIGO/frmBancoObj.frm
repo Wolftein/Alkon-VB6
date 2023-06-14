@@ -425,6 +425,8 @@ On Error GoTo ErrHandler
     If Not dragUserInventory Is Nothing Then Set dragBankInventory.dropInventory = dragUserInventory
     
     Call LoadControls
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 
   Exit Sub
   

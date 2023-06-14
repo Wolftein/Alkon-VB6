@@ -122,6 +122,8 @@ Private Sub Form_Load()
     
     Call DrawRoles
     Me.Width = 8000
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Private Function ShowRole(ByRef Role As tGuildRole, ByVal Position As Long, ByVal Index As Integer) As Long

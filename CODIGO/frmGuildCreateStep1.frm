@@ -111,6 +111,8 @@ Private Sub Form_Load()
 
     Call LoadControls
     Call LoadControlData
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Public Sub SetAlignment(ByVal Alignment As eGuildAlignment)

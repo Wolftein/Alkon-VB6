@@ -202,6 +202,8 @@ On Error GoTo ErrHandler
     Dropi = False
     Resu.Picture = Tac
     Resui = True
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

@@ -934,9 +934,9 @@ Private mDevice(0 To 3) As Integer ' WGL
 
 
 Private Sub Form_Load()
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCrearPersonaje.jpg")
-    
 On Error GoTo ErrHandler
+
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCrearPersonaje.jpg")
   
     Cargando = True
     Call LoadCharInfo
@@ -969,6 +969,8 @@ On Error GoTo ErrHandler
 #End If
 
     txtNombre.MaxLength = MAX_LENGTH_NAME
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
     
   Exit Sub
   

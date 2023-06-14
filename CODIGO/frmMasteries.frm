@@ -242,6 +242,8 @@ Private Sub Form_Load()
     
     Call DrawAllMasteries
     
+    Call modCustomCursors.SetFormCursorDefault(Me)
+    
 End Sub
 
 Public Sub LoadControls()

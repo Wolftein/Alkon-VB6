@@ -119,21 +119,6 @@ Public Const SND_NAVEGANDO As String = "50.wav"
 
 ' Head index of the casper. Used to know if a char is killed
 
-' Constantes de intervalo
-Public Const INT_MACRO_HECHIS As Integer = 2788
-Public Const INT_MACRO_TRABAJO As Integer = 1010
-
-Public Const INT_ACTION As Integer = 1000
-Public Const INT_ATTACK As Integer = 1500
-Public Const INT_ARROWS As Integer = 1400
-Public Const INT_CAST_SPELL As Integer = 1400
-Public Const INT_CAST_ATTACK As Integer = 1000
-Public Const INT_WORK As Integer = 700
-Public Const INT_USEITEMU As Integer = 450
-Public Const INT_USEITEMDCK As Integer = 125
-Public Const INT_SENTRPU As Integer = 2000
-Public Const INT_MEDITATE As Integer = 750
-
 Public MacroStation As Byte
 Public MacroBltIndex As Integer
 
@@ -665,6 +650,7 @@ Public Enum eMessages
     UserHittedByUser
     UserHittedUser
     WorkRequestTarget
+    SpellCastRequestTarget
     HaveKilledUser
     UserKill
     EarnExp
@@ -851,6 +837,8 @@ Public Flags() As Integer
 Public Logged As Boolean
 
 Public UsingSkill As Integer
+Public CastedSpellNumber As Integer
+Public CastedSpellIndex As Integer
 
 Public MD5HushYo As String * 16
 
@@ -963,6 +951,12 @@ Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (By
 
 Public Declare Function SetTimer Lib "user32" (ByVal hwnd As Long, ByVal nIDEvent As Long, ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
 Public Declare Function KillTimer Lib "user32" (ByVal hwnd As Long, ByVal nIDEvent As Long) As Long
+
+
+' New cursors
+Public Declare Function OleCreatePictureIndirect Lib "olepro32.dll" (PicDesc As PicBmp, RefIID As GUID, ByVal fPictureOwnsHandle As Long, IPic As IPicture) As Long
+Public Declare Function LoadImage Lib "user32" Alias "LoadImageA" (ByVal hInst As Long, ByVal lpsz As String, ByVal un1 As Long, ByVal n1 As Long, ByVal n2 As Long, ByVal un2 As Long) As Long
+
 
 'Lista de cabezas
 Public Type tIndiceCabeza
@@ -1107,6 +1101,22 @@ Public Type tCurrentPlayerMap
     CraftingStoreAllowed As Boolean
 End Type
 
+Public Type tPlayerIntervals
+    SpellCastMacro As Integer                'INT_MACRO_HECHIS As Integer = 2788 = ???? Crear nuevo
+    WorkMacro As Integer                'INT_MACRO_TRABAJO As Integer = 1010 = ???? Crear nuevo
+    Work As Integer                     'INT_WORK As Integer = 700 = IntervaloTrabajo
+    Actions As Integer                  'INT_ACTION As Integer = 1000 = ???? Crear nuevo.
+    PlayerAttack As Integer             'INT_ATTACK As Integer = 1500 = IntervaloUserPuedeAtacar
+    PlayerAttackArrow As Integer        'INT_ARROWS As Integer = 1400 = IntervaloFlechasCazadores
+    PlayerCastSpell As Integer          'INT_CAST_SPELL As Integer = 1400 = IntervaloLanzaHechizo
+    PlayerAttackAfterSpell As Integer   'INT_CAST_ATTACK As Integer = 1000 = IntervaloMagiaGolpe
+    PlayerCastSpellAfterAttack As Integer   'IntervaloGolpeMagia
+    UseItemWithKey As Integer           'INT_USEITEMU As Integer = 450 = ???? Crear nuevo
+    UseItemDoubleClick As Integer       'INT_USEITEMDCK As Integer = 125 = IntervaloUserPuedeUsar
+    RequestPositionUpdate As Integer    'INT_SENTRPU As Integer = 2000 = ???? Crear nuevo
+    Meditate As Integer                 'INT_MEDITATE As Integer = 750 = ???? Crear nuevo
+End Type
+
 ' Type to hold all the player's current data.
 Public Type tPlayerData
     OnDemandCraftingStoreOpen As Boolean
@@ -1120,10 +1130,11 @@ Public Type tPlayerData
     
     CurrentMap As tCurrentPlayerMap
     
-    
     Class As eClass
     Gender As eGenero
     Race As eRaza
+    
+    Intervals As tPlayerIntervals
     
 End Type
 
@@ -1201,5 +1212,6 @@ Public GameMetadata As tGameMetadata
 Public PlayerData As tPlayerData
 
 Public Const MAX_LENGTH_NAME As Integer = 15
+
 
 

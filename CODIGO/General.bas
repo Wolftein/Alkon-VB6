@@ -1168,8 +1168,6 @@ Public Sub StartGame()
     prgRun = True
     pausa = False
     
-    ' Intervals
-    LoadTimerIntervals
 
     'Set the dialog's font
     'Dialogos.font = frmMain.font
@@ -1233,9 +1231,15 @@ Private Sub LoadInitialConfig()
 '***************************************************
 On Error GoTo ErrHandler
   
-
     frmCargando.Show
     frmCargando.Refresh
+    
+    Call LoadCustomMousePointerPictures
+    Call modCustomCursors.SetFormCursorDefault(frmCargando)
+    
+    'DoEvents
+    
+
 
     frmConnect.version = "v" & App.Major & "." & App.Minor & " Build: " & App.Revision
     
@@ -1293,6 +1297,7 @@ On Error GoTo ErrHandler
     Call modQuests.LoadGuildQuests
     Call LoadNpcs
     Call LoadObjects
+
     Call SetInitialConfigStatusIcon(frmCargando.imgDats, True, "Dats")
     
     '##############
@@ -1334,10 +1339,9 @@ On Error GoTo ErrHandler
     Call Audio.PlayMusic(MP3_Inicio & ".mp3")
     
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
-    
-    'Inicializamos el inventario gráfico
+
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
-    
+    Call LoadCustomMousePointerPictures
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     
     Call LoadIntMapInfo
@@ -1383,27 +1387,26 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetInitialConfigStatusIcon de General.bas")
 End Sub
 
-Private Sub LoadTimerIntervals()
+Public Sub LoadTimerIntervals()
 '***************************************************
 'Author: ZaMa
 'Last Modification: 15/03/2011
 'Set the intervals of timers
 '***************************************************
 On Error GoTo ErrHandler
-  
-    
-    Call MainTimer.SetInterval(TimersIndex.Action, INT_ACTION)
-    Call MainTimer.SetInterval(TimersIndex.Attack, INT_ATTACK)
-    Call MainTimer.SetInterval(TimersIndex.Work, INT_WORK)
-    Call MainTimer.SetInterval(TimersIndex.UseItemWithU, INT_USEITEMU)
-    Call MainTimer.SetInterval(TimersIndex.UseItemWithDblClick, INT_USEITEMDCK)
-    Call MainTimer.SetInterval(TimersIndex.SendRPU, INT_SENTRPU)
-    Call MainTimer.SetInterval(TimersIndex.CastSpell, INT_CAST_SPELL)
-    Call MainTimer.SetInterval(TimersIndex.Arrows, INT_ARROWS)
-    Call MainTimer.SetInterval(TimersIndex.CastAttack, INT_CAST_ATTACK)
-    Call MainTimer.SetInterval(TimersIndex.Meditate, INT_MEDITATE)
+
+    Call MainTimer.SetInterval(TimersIndex.Action, PlayerData.Intervals.Actions)
+    Call MainTimer.SetInterval(TimersIndex.Attack, PlayerData.Intervals.PlayerAttack)
+    Call MainTimer.SetInterval(TimersIndex.Work, PlayerData.Intervals.Work)
+    Call MainTimer.SetInterval(TimersIndex.UseItemWithU, PlayerData.Intervals.UseItemWithKey)
+    Call MainTimer.SetInterval(TimersIndex.UseItemWithDblClick, PlayerData.Intervals.UseItemDoubleClick)
+    Call MainTimer.SetInterval(TimersIndex.SendRPU, PlayerData.Intervals.RequestPositionUpdate)
+    Call MainTimer.SetInterval(TimersIndex.CastSpell, PlayerData.Intervals.PlayerCastSpell)
+    Call MainTimer.SetInterval(TimersIndex.Arrows, PlayerData.Intervals.PlayerAttackArrow)
+    Call MainTimer.SetInterval(TimersIndex.CastAttack, PlayerData.Intervals.PlayerAttackAfterSpell)
+    Call MainTimer.SetInterval(TimersIndex.Meditate, PlayerData.Intervals.Meditate)
         
-    frmMain.macrotrabajo.Interval = INT_MACRO_TRABAJO
+    frmMain.macrotrabajo.Interval = PlayerData.Intervals.WorkMacro
     frmMain.macrotrabajo.Enabled = False
     
    'Init timers
@@ -1940,7 +1943,6 @@ On Error GoTo ErrHandler
     On Local Error GoTo 0
     
     ' Return to connection screen
-    frmConnect.MousePointer = vbNormal
     frmMain.Visible = False
     
     ' Return to inventory
@@ -2042,6 +2044,8 @@ On Error GoTo ErrHandler
 #End If
 
     Call PartyTempInviClear
+    
+    Call frmMain.hlst.Clean
     
     ' Connection screen midi
     Call Audio.PlayMusic("2.mp3")
@@ -2449,3 +2453,5 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadNpcs de General.bas")
 End Sub
+
+

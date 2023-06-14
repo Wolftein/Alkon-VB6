@@ -108,6 +108,8 @@ On Error GoTo ErrHandler
      Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCantidad.jpg")
     
     Call LoadButtons
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

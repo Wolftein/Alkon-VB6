@@ -735,6 +735,8 @@ On Error GoTo ErrHandler
     Call LoadButtons
 
     Call TabInitialize
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

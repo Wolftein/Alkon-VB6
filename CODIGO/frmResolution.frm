@@ -61,6 +61,8 @@ Private Sub Form_Load()
 On Error GoTo ErrHandler
   
     Call LoadButtons
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

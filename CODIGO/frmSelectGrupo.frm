@@ -59,6 +59,8 @@ Private Sub Form_Load()
         
     Call LoadButtons
     
+    Call modCustomCursors.SetFormCursorDefault(Me)
+    
 End Sub
 
 Private Sub imgParty_Click()

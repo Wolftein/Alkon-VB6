@@ -661,6 +661,8 @@ On Error GoTo ErrHandler
     
     ' Lists
     'TODO_TORNEO: cargar clases e items
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

@@ -102,9 +102,9 @@ On Error GoTo ErrHandler
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-
-    
     Call LoadButtons
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

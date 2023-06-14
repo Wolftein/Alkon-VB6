@@ -143,6 +143,8 @@ Private Sub Form_Load()
     GuildBankIsDirty = False
     
     Call LoadControls
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Public Sub LoadForm(ByVal frm As Form, ByVal Title As String)

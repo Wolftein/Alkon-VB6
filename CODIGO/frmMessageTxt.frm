@@ -263,7 +263,9 @@ On Error GoTo ErrHandler
 
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaMensajesPersonalizados.jpg")
     
-    LoadButtons
+    Call LoadButtons
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
     
   
   Exit Sub

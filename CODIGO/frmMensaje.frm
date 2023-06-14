@@ -101,6 +101,8 @@ On Error GoTo ErrHandler
     Me.Picture = LoadPicture(App.path & "\Graficos\VentanaMsj.jpg")
     
     Call LoadButtons
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

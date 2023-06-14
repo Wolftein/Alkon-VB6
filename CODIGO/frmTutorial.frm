@@ -200,6 +200,8 @@ On Error GoTo ErrHandler
     
     CurrentPage = 1
     Call SelectPage(CurrentPage)
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
   
   Exit Sub
   

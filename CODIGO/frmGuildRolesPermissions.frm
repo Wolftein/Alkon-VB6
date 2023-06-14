@@ -365,6 +365,8 @@ End Sub
 Private Sub Form_Load()
     
     Call LoadControls
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Private Sub imgCheckBankGoldDeposit_Click()

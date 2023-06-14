@@ -126,3 +126,6 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseWindow de frmAccountRecover.frm")
 End Sub
 
+Private Sub Form_Load()
+    Call modCustomCursors.SetFormCursorDefault(Me)
+End Sub

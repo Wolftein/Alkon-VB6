@@ -185,6 +185,8 @@ Private Sub Form_Load()
     clsFormulario.Initialize Me, , False
     
     Call InitializeImageControls
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 
 Private Sub InitializeImageControls()

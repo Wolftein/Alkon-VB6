@@ -92,6 +92,8 @@ Private Sub Form_Load()
 
     Call LoadControls
     Call InviteButtonEnable
+    
+    Call modCustomCursors.SetFormCursorDefault(Me)
 End Sub
 Public Sub InviteButtonEnable()
     Dim AddMemberPermission As Boolean
