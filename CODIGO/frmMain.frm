@@ -2492,7 +2492,7 @@ ErrHandler:
 End Sub
 
 Private Sub cmdLanzar_Click()
-    If hlst.List(hlst.ListIndex + 1) <> "(None)" And MainTimer.Check(TimersIndex.Work, False) Then
+    If hlst.List(hlst.ListIndex) <> "(None)" And MainTimer.Check(TimersIndex.Work, False) Then
 On Error GoTo ErrHandler
   
         If UserEstado = 1 Then
