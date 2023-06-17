@@ -812,6 +812,7 @@ On Error GoTo ErrHandler
             Else
                 .Stats.UserHechizos(J).SpellNumber = nSpellIndex
                 .Stats.UserHechizos(J).LastUsedAt = 0
+                .Stats.UserHechizos(J).LastUsedSuccessfully = False
                 Call UpdateUserHechizos(False, nUserIndex, CByte(J))
                 AddSpellByIndex = True
             End If
@@ -1438,7 +1439,6 @@ On Error GoTo ErrHandler
             AttackVector = GetAttackVector(UserIndex, SpellNumber)
             
             Dim I As Integer
-            Dim CanHitToTarget As Boolean
             Dim IsAttackSuccessful As Boolean
             
             For I = 1 To UBound(AttackVector)
@@ -1467,6 +1467,8 @@ On Error GoTo ErrHandler
                     
                 End If
             Next I
+            
+            .Stats.UserHechizos(.flags.CastedSpellIndex).LastUsedSuccessfully = IsAttackSuccessful
                     
             If IsAttackSuccessful Then
                 Dim ManaRequerida As Long
@@ -1489,6 +1491,8 @@ On Error GoTo ErrHandler
             'Else
                 'Call WriteConsoleMsg(UserIndex, "Tu hechizo no tuvo efecto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             End If
+            
+            Call WriteSpellAttackResult(UserIndex, IsAttackSuccessful, UserList(UserIndex).flags.CastedSpellIndex)
             
             Call WriteUpdateUserStats(UserIndex)
                     
@@ -2942,6 +2946,7 @@ If Not (HechizoDesplazado >= 1 And HechizoDesplazado <= MAXUSERHECHIZOS) Then Ex
 
 Dim TempHechizo As Integer
 Dim TempLastUsedAt As Double
+Dim LastUsedSuccessfully As Boolean
 
 With UserList(UserIndex)
     If Dire = 1 Then 'Mover arriba
@@ -2951,11 +2956,16 @@ With UserList(UserIndex)
         Else
             TempHechizo = .Stats.UserHechizos(HechizoDesplazado).SpellNumber
             TempLastUsedAt = .Stats.UserHechizos(HechizoDesplazado).LastUsedAt
+            LastUsedSuccessfully = .Stats.UserHechizos(HechizoDesplazado).LastUsedSuccessfully
+            
             .Stats.UserHechizos(HechizoDesplazado).SpellNumber = .Stats.UserHechizos(HechizoDesplazado - 1).SpellNumber
             .Stats.UserHechizos(HechizoDesplazado).LastUsedAt = .Stats.UserHechizos(HechizoDesplazado - 1).LastUsedAt
+            .Stats.UserHechizos(HechizoDesplazado).LastUsedSuccessfully = .Stats.UserHechizos(HechizoDesplazado - 1).LastUsedSuccessfully
+            
             
             .Stats.UserHechizos(HechizoDesplazado - 1).SpellNumber = TempHechizo
             .Stats.UserHechizos(HechizoDesplazado - 1).LastUsedAt = TempLastUsedAt
+            .Stats.UserHechizos(HechizoDesplazado - 1).LastUsedSuccessfully = LastUsedSuccessfully
         End If
     Else 'mover abajo
         If HechizoDesplazado = MAXUSERHECHIZOS Then
@@ -2964,11 +2974,15 @@ With UserList(UserIndex)
         Else
             TempHechizo = .Stats.UserHechizos(HechizoDesplazado).SpellNumber
             TempLastUsedAt = .Stats.UserHechizos(HechizoDesplazado).LastUsedAt
+            LastUsedSuccessfully = .Stats.UserHechizos(HechizoDesplazado).LastUsedSuccessfully
             
             .Stats.UserHechizos(HechizoDesplazado).SpellNumber = .Stats.UserHechizos(HechizoDesplazado + 1).SpellNumber
             .Stats.UserHechizos(HechizoDesplazado).LastUsedAt = .Stats.UserHechizos(HechizoDesplazado + 1).LastUsedAt
+            .Stats.UserHechizos(HechizoDesplazado).LastUsedSuccessfully = .Stats.UserHechizos(HechizoDesplazado + 1).LastUsedSuccessfully
+            
             .Stats.UserHechizos(HechizoDesplazado + 1).SpellNumber = TempHechizo
             .Stats.UserHechizos(HechizoDesplazado + 1).LastUsedAt = TempLastUsedAt
+            .Stats.UserHechizos(HechizoDesplazado + 1).LastUsedSuccessfully = LastUsedSuccessfully
         End If
     End If
 End With

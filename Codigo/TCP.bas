@@ -499,6 +499,7 @@ With UserList(UserIndex)
     For I = 1 To Classes(.clase).StartingSpellsQty
         .Stats.UserHechizos(I).SpellNumber = Classes(.clase).StartingSpells(I)
         .Stats.UserHechizos(I).LastUsedAt = 0
+        .Stats.UserHechizos(I).LastUsedSuccessfully = False
     Next I
     
     '============ INVENTARIO ============
@@ -1592,6 +1593,8 @@ On Error GoTo ErrHandler
     For LoopC = 1 To MAXUSERHECHIZOS
         UserList(UserIndex).Stats.UserHechizos(LoopC).SpellNumber = 0
         UserList(UserIndex).Stats.UserHechizos(LoopC).LastUsedAt = 0
+        UserList(UserIndex).Stats.UserHechizos(LoopC).LastUsedSuccessfully = False
+        
     Next LoopC
   
   Exit Sub

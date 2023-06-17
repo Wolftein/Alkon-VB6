@@ -44,12 +44,15 @@ Public Function IntervaloPermiteLanzarSpell(ByVal UserIndex As Integer, ByVal Sp
 '***************************************************
 On Error GoTo ErrHandler
     Dim TActual As Long
+    Dim IntervalToUse As Long
     TActual = GetTickCount()
     
     With UserList(UserIndex)
 
+        IntervalToUse = IIf(.Stats.UserHechizos(SpellIndex).LastUsedSuccessfully, Hechizos(.Stats.UserHechizos(SpellIndex).SpellNumber).SpellCastInterval, ServerConfiguration.Intervals.IntervaloUserPuedeCastear)
+
         ' Spell was already casted so we need to check if it can be used
-        If SpellIndex > 0 And TActual - .Stats.UserHechizos(SpellIndex).LastUsedAt <= Hechizos(.Stats.UserHechizos(SpellIndex).SpellNumber).SpellCastInterval Then
+        If SpellIndex > 0 And TActual - .Stats.UserHechizos(SpellIndex).LastUsedAt <= IntervalToUse Then
             IntervaloPermiteLanzarSpell = False
             
             Debug.Print "No puede tirar hechizo"

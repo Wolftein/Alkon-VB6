@@ -1373,6 +1373,7 @@ End Type
 Public Type tUserSpell
     SpellNumber As Integer
     LastUsedAt As Long
+    LastUsedSuccessfully As Boolean
 End Type
 
 'Estadisticas de los usuarios

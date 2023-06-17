@@ -107,6 +107,7 @@ Private Enum ServerPacketID
     CreateFX                ' CFX
     UpdateUserStats         ' EST
     WorkRequestTarget       ' T01
+    SpellAttackResult
     ChangeInventorySlot     ' CSI
     ChangeBankSlot          ' SBO
     ChangeSpellSlot         ' SHS
@@ -20662,6 +20663,17 @@ Public Sub WriteSetIntervals(ByVal UserIndex As Integer)
     Call Writer.WriteInt(ServerConfiguration.Intervals.IntervalMeditate)            'INT_MEDITATE
     
        
+    Call SendData(ToUser, UserIndex, vbNullString)
+    
+End Sub
+
+Public Sub WriteSpellAttackResult(ByVal UserIndex As Integer, ByVal Success As Boolean, ByVal SpellIndex As Integer)
+    
+    Call Writer.WriteInt8(ServerPacketID.SpellAttackResult)
+    
+    Call Writer.WriteBool(Success)
+    Call Writer.WriteInt(SpellIndex)
+
     Call SendData(ToUser, UserIndex, vbNullString)
     
 End Sub
