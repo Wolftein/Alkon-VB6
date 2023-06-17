@@ -147,6 +147,7 @@ Private Enum ServerPacketID
     CreateFX                ' CFX
     UpdateUserStats         ' EST
     WorkRequestTarget       ' T01
+    SpellAttackResult
     ChangeInventorySlot     ' CSI
     ChangeBankSlot          ' SBO
     ChangeSpellSlot         ' SHS
@@ -1124,6 +1125,9 @@ On Error GoTo ErrHandler
             
         Case ServerPacketID.SetIntervals
             Call HandleSetIntervals
+            
+        Case ServerPacketID.SpellAttackResult
+            Call HandleSpellAttackResult
             
 #If EnableSecurity Then
         Case Else
@@ -13925,8 +13929,6 @@ End Sub
 
 Public Sub HandleSetIntervals()
      
-    
-    
     With PlayerData.Intervals
         .SpellCastMacro = Reader.ReadInt
         .WorkMacro = Reader.ReadInt
@@ -13948,6 +13950,20 @@ Public Sub HandleSetIntervals()
     End With
     
     Call LoadTimerIntervals
+
+End Sub
+
+Public Sub HandleSpellAttackResult()
     
+    Dim SpellAttackResult As Boolean
+    Dim SpellIndex As Integer
+    
+    SpellAttackResult = Reader.ReadBool
+    SpellIndex = Reader.ReadInt()
+    
+    If esGM(UserCharIndex) Then Exit Sub
+    
+    ' If the attack was successful, then we need to start the timer and the cooldown progressbar
+    Call frmMain.hlst.Start(SpellIndex - 1, Not SpellAttackResult)
     
 End Sub

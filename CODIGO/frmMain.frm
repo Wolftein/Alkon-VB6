@@ -2597,7 +2597,6 @@ End If
                                 Exit Sub
                             End If
                             
-                            Call hlst.Start(CastedSpellIndex - 1)
                         ElseIf (UsingSkill = Pesca Or UsingSkill = Robar Or UsingSkill = Talar Or UsingSkill = Mineria Or UsingSkill = FundirMetal) Then
                             If Not MainTimer.Check(TimersIndex.Work) Then
                                 Call modCustomCursors.SetFormCursorDefault(Me)
@@ -2607,8 +2606,6 @@ End If
                         End If
                     End If
                 
-                    'If frmMain.MousePointer <> 2 Then Exit Sub 'Parcheo porque a veces tira el hechizo sin tener el cursor (NicoNZ)
-                    
                     Call modCustomCursors.SetFormCursorDefault(Me)
                     Call WriteWorkLeftClick(tX, tY, UsingSkill)
                     

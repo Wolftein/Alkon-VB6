@@ -42,6 +42,7 @@ Private Type CooldownListData
     Name As String
     Cooldown As Integer
     startTime As Long
+    ShowOnlyDefault As Boolean
 End Type
 
 Private Const LB_GETITEMHEIGHT = &H1A1
@@ -247,14 +248,16 @@ Public Sub Render()
     Dim StepY As Integer
     Dim Y As Integer
     Dim Z As Long
+    Dim CooldownTouse As Long
     StepY = ItemHeight
     
     Tick = GetTickCount
     For Index = InternalList.TopIndex To InternalList.TopIndex + (InternalList.Height / ItemHeight)
         With CooldownList(Index)
             If .startTime > 0 Then
-                Elapsed = .Cooldown - (Tick - .startTime)
-                Percent = ((100 * Elapsed) / .Cooldown) / 100
+                CooldownTouse = IIf(.ShowOnlyDefault, DefaultCoolDown, .Cooldown)
+                Elapsed = CooldownTouse - (Tick - .startTime)
+                Percent = ((100 * Elapsed) / CooldownTouse) / 100
 
                 RECT.Left = 0
                 RECT.Top = Y + ItemHeight - 2
@@ -350,7 +353,7 @@ Public Sub SetDefaultCooldown(ByVal CoolDownInMs As Integer)
     DefaultCoolDown = CoolDownInMs
 End Sub
 
-Public Sub Start(ByVal Index As Integer)
+Public Sub Start(ByVal Index As Integer, Optional ByVal OnlyDefault As Boolean = False)
     If Index < 0 Then
         Exit Sub
     End If
@@ -361,6 +364,7 @@ Public Sub Start(ByVal Index As Integer)
     If CooldownList(Index).Cooldown <= 0 Then Exit Sub
     
     CooldownList(Index).startTime = DefaultCooldownStartTime
+    CooldownList(Index).ShowOnlyDefault = OnlyDefault
     
     Debug.Print "Started: " & CooldownList(Index).Cooldown
             
