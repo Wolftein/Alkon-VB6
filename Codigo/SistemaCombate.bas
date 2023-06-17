@@ -2835,7 +2835,7 @@ On Error GoTo ErrHandler
     End If
     
     ' If there's no luck hitting the enemy, we exit.
-    If RandomNumber(0, 100) > StabChance Then
+    If RandomNumber(1, 100) > StabChance Then
         Call WriteConsoleMsg(UserIndex, "¡No has logrado apuñalar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
         Exit Sub
