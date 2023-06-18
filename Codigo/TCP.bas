@@ -355,7 +355,7 @@ ErrHandler:
 End Function
 
 Public Function ValidCharacterData(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserRaza As eRaza, _
-                                   ByVal UserSexo As eGenero, ByVal head As Integer) As Boolean
+                                   ByVal UserClass As eClass, ByVal UserSexo As eGenero, ByVal head As Integer) As Boolean
 '*************************************************
 'Author: D'Artagnan (Taken from ConnecNewUser)
 'Date: 02/06/2014
@@ -388,6 +388,19 @@ With UserList(UserIndex)
         Exit Function
     End If
     
+    If Not ValidarCabeza(UserRaza, UserSexo, head) Then
+        Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & head & " desde la IP " & .IP)
+        
+        Call WriteErrorMsg(UserIndex, "Cabeza inválida, elija una cabeza seleccionable.")
+        Exit Function
+    End If
+    
+    ' Check if the class is enabled in the class.dat file
+    If Not Classes(UserClass).Enabled Then
+        Call WriteErrorMsg(UserIndex, "La clase seleccionada no se encuentra disponible en este momento.")
+        Exit Function
+    End If
+    
     '¿Existe el personaje?
     Dim UserId As Long
     If GetCharInfo(Name, UserId, False) Then
@@ -395,12 +408,7 @@ With UserList(UserIndex)
         Exit Function
     End If
     
-    If Not ValidarCabeza(UserRaza, UserSexo, head) Then
-        Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & head & " desde la IP " & .IP)
-        
-        Call WriteErrorMsg(UserIndex, "Cabeza inválida, elija una cabeza seleccionable.")
-        Exit Function
-    End If
+    
 End With
 
 ValidCharacterData = True
@@ -575,7 +583,7 @@ On Error GoTo ErrHandler
   
     
     ' Look for valid input values.
-    If Not ValidCharacterData(UserIndex, Name, UserRaza, UserSexo, head) Then
+    If Not ValidCharacterData(UserIndex, Name, UserRaza, UserClase, UserSexo, head) Then
         Exit Sub
     End If
     
@@ -879,6 +887,12 @@ With UserList(UserIndex)
             "Se te ha prohibido la entrada a Argentum Online hasta el " & PunishmentEndDate & " debido a tu mal comportamiento. " & _
             "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
             vbNewLine & vbNewLine & "Motivo: " & PunishmentDesc & "." & vbNewLine & "Sanción aplicada por: " & PunisherName & ".")
+        Exit Function
+    End If
+    
+    ' Check if the class is enabled in the class.dat file
+    If Not Classes(.clase).Enabled Then
+        Call DisconnectWithMessage(UserIndex, "La clase seleccionada no se encuentra disponible en este momento.")
         Exit Function
     End If
 

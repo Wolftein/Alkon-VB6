@@ -330,7 +330,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal SessionId As I
     End If
     
     ' Look for valid input values.
-    If Not ValidCharacterData(UserIndex, sName, nRace, nGender, nHead) Then
+    If Not ValidCharacterData(UserIndex, sName, nRace, nClass, nGender, nHead) Then
         Exit Function
     End If
 
