@@ -49,15 +49,18 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
 
-        IntervalToUse = IIf(.Stats.UserHechizos(SpellIndex).LastUsedSuccessfully, Hechizos(.Stats.UserHechizos(SpellIndex).SpellNumber).SpellCastInterval, ServerConfiguration.Intervals.IntervaloUserPuedeCastear)
 
-        ' Spell was already casted so we need to check if it can be used
-        If SpellIndex > 0 And TActual - .Stats.UserHechizos(SpellIndex).LastUsedAt <= IntervalToUse Then
-            IntervaloPermiteLanzarSpell = False
-            
-            Debug.Print "No puede tirar hechizo"
-            Exit Function
+        If SpellIndex > 0 Then
+            IntervalToUse = IIf(.Stats.UserHechizos(SpellIndex).LastUsedSuccessfully, Hechizos(.Stats.UserHechizos(SpellIndex).SpellNumber).SpellCastInterval, ServerConfiguration.Intervals.IntervaloUserPuedeCastear)
+
+            ' Spell was already casted so we need to check if it can be used
+            If TActual - .Stats.UserHechizos(SpellIndex).LastUsedAt <= IntervalToUse Then
+                IntervaloPermiteLanzarSpell = False
+                Exit Function
+            End If
+        
         End If
+
    
         ' Check if the user has casted any spell recently
         If TActual - .Counters.TimerLanzarSpell < ServerConfiguration.Intervals.IntervaloUserPuedeCastear Then
