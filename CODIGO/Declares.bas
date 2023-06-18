@@ -820,6 +820,7 @@ Public Const NUMCIUDADES As Byte = 5
 Public Const NUMSKILLS As Byte = 17
 Public Const NUMATRIBUTOS As Byte = 5
 Public Const NumClases As Byte = 11
+Public Const EnabledClassesQty As Byte = 9
 Public Const NUMRAZAS As Byte = 5
 
 Public UserSkills(1 To NUMSKILLS) As clsSkill
@@ -833,6 +834,7 @@ Public Ciudades(1 To NUMCIUDADES) As String
 
 Public ListaRazas(1 To NUMRAZAS) As String
 Public ListaClases(1 To NumClases) As String
+Public ListEnabledClasses(1 To EnabledClassesQty) As Byte
 
 Public SkillPoints As Integer
 Public Alocados As Integer

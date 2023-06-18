@@ -1253,6 +1253,8 @@ On Error GoTo ErrHandler
     Call SetInitialConfigStatusIcon(frmCargando.imgConstantes, False, "Constantes")
     
     Call InicializarNombres
+    Call LoadEnabledClasses
+    
     ' Initialize FONTTYPES
     Call Protocol.InitFonts
 
@@ -1666,7 +1668,7 @@ On Error GoTo ErrHandler
     ListaClases(eClass.Paladin) = "Paladin"
     ListaClases(eClass.Worker) = "Trabajador"
     ListaClases(eClass.Hunter) = "Cazador"
-    
+  
     SkillsNames(eSkill.Magia) = "Magia"
     SkillsNames(eSkill.Robar) = "Robar"
     SkillsNames(eSkill.Tacticas) = "Evasión en combate"
@@ -2451,4 +2453,17 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadNpcs de General.bas")
 End Sub
 
+Public Sub LoadEnabledClasses()
+
+    ListEnabledClasses(1) = eClass.Mage
+    ListEnabledClasses(2) = eClass.Cleric
+    ListEnabledClasses(3) = eClass.Warrior
+    ListEnabledClasses(4) = eClass.Assasin
+    ListEnabledClasses(5) = eClass.Thief
+    ListEnabledClasses(6) = eClass.Bard
+    ListEnabledClasses(7) = eClass.Druid
+    ListEnabledClasses(8) = eClass.Paladin
+    ListEnabledClasses(9) = eClass.Hunter
+
+End Sub
 

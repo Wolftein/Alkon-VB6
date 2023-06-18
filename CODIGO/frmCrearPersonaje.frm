@@ -1066,8 +1066,8 @@ On Error GoTo ErrHandler
     
     lstProfesion.Clear
     
-    For I = LBound(ListaClases) To NroClases
-        lstProfesion.AddItem ListaClases(I)
+    For I = LBound(ListEnabledClasses) To EnabledClassesQty
+        lstProfesion.AddItem ListaClases(ListEnabledClasses(I))
     Next I
     
     lstHogar.Clear
@@ -1187,7 +1187,7 @@ On Error GoTo ErrHandler
     
     AccountConnecting.UserRace = lstRaza.ListIndex + 1
     AccountConnecting.UserGender = lstGenero.ListIndex + 1
-    AccountConnecting.UserClass = lstProfesion.ListIndex + 1
+    AccountConnecting.UserClass = ListEnabledClasses(lstProfesion.ListIndex + 1)
 
     UserHogar = lstHogar.ListIndex + 1
     
