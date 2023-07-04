@@ -3133,7 +3133,6 @@ Public Sub hlst_CooldownFinish(Index As Integer)
 
     Call RecalculateMousePointerForSpell
     
-    Debug.Print "Cooldown finished for spell: " & Index & " - " & frmMain.hlst.GetName(Index)
 End Sub
 
 Public Sub hlst_SpellAfterMeleeCooldownFinish()

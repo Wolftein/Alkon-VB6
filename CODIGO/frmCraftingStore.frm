@@ -849,11 +849,7 @@ Private Sub picItemsToCraft_Click()
                         
         End If
     Next I
-    
-    ' Select  the element that was
-    'Debug.Print WorkerStoreItemsToSell.Items(InvItemsToCraft.SelectedItem)
-
-  
+      
 End Sub
 
 Private Sub txtConstructionPrice_Change()

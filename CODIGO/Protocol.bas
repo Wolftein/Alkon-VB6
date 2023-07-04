@@ -3483,10 +3483,6 @@ Private Sub HandleChangeSpellSlot()
     Interval = Reader.ReadInt()
     
     If Interval < PlayerData.Intervals.PlayerCastSpell Then Interval = PlayerData.Intervals.PlayerCastSpell
-    
-    If Slot = 35 Then
-        Debug.Print "TEST"
-    End If
 
     If Slot <= frmMain.hlst.ListCount Then
         Call frmMain.hlst.SetItem(Slot, tmpString, Interval)

@@ -366,8 +366,6 @@ Public Sub Start(ByVal Index As Integer, Optional ByVal OnlyDefault As Boolean =
     CooldownList(Index).startTime = DefaultCooldownStartTime
     CooldownList(Index).ShowOnlyDefault = OnlyDefault
     
-    Debug.Print "Started: " & CooldownList(Index).Cooldown
-            
 End Sub
 
 Public Sub StartSpellAfterMelee()

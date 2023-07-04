@@ -467,9 +467,7 @@ Private Sub TogglePermission(ByRef Image As Image, ByRef ImageToUse As Picture)
         Image.Tag = "1"
         Image.Picture = ImageToUse
     End If
-    
-    Debug.Print Image.Name & ": " & CStr(IsCheckToggled(Image))
-    
+      
 End Sub
 
 Private Function IsCheckToggled(ByRef Image As Image) As Boolean
