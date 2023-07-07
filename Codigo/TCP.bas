@@ -1242,6 +1242,10 @@ With UserList(UserIndex)
     
     Call SendDamageOverTimeLoad(.ID)
     
+    ' Set default counters
+    .Counters.COMCounter = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloHambre)
+    .Counters.AGUACounter = SetIntervalEnd(ServerConfiguration.Intervals.IntervaloSed)
+    
     ConnectUser = True
     
 End With
