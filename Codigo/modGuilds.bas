@@ -1165,7 +1165,7 @@ Public Sub BuyGuildUpgrade(ByVal UserIndex As Integer, ByVal UpgradeId As Intege
             Exit Sub
         End If
         
-        If .BankGold < GuildConfiguration.GuildUpgradesList(UpgradeId).GoldCost Then
+        If UserList(UserIndex).Stats.GLD < GuildConfiguration.GuildUpgradesList(UpgradeId).GoldCost Then
             Call WriteConsoleMsg(UserIndex, "No posees suficientes Oro para esta Mejora.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
             Exit Sub
         End If
