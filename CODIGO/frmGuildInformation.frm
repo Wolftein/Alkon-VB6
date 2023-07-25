@@ -17,26 +17,6 @@ Begin VB.Form frmGuildInformation
    ScaleWidth      =   543
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
-   Begin VB.Label LblAlignament 
-      Alignment       =   2  'Center
-      BackStyle       =   0  'Transparent
-      Caption         =   "LblAlignament"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   13.5
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   495
-      Left            =   4200
-      TabIndex        =   3
-      Top             =   4560
-      Width           =   4695
-   End
    Begin VB.Label lblMemberCount 
       BackStyle       =   0  'Transparent
       Caption         =   "0"
@@ -101,7 +81,6 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-
 Private Sub Form_GotFocus()
     Call FillControlInfo
 End Sub
@@ -134,7 +113,7 @@ Private Sub FillControlInfo()
     lblGuildLeader.Caption = GetGuildLeaderName()
     lblMemberCount.Caption = PlayerData.Guild.MemberCount & "/" & PlayerData.Guild.MaxMemberQty
     lblContribution.Caption = PlayerData.Guild.ContributionAvailable & "/" & PlayerData.Guild.MaxContributionAvailable
-    LblAlignament.Caption = GetNameOfAlignment(PlayerData.Guild.Alignment)
+    
 End Sub
 
 Private Function GetGuildLeaderName() As String
@@ -148,7 +127,6 @@ Private Function GetGuildLeaderName() As String
         End If
     
     Next I
-    
     
 End Function
 

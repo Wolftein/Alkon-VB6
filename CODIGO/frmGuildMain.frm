@@ -356,7 +356,12 @@ Public Sub ShowPartial()
     Call LoadForm(frmGuildInformation, "Información del clan")
     Call DisableOptions
     PlayerData.Guild.IsFullFormOpen = False
-    Call cButtonBank.EnableButton(False)
+        
+    If PlayerData.Guild.BankAvalaible Then
+        Call cButtonBank.EnableButton(True)
+    Else
+        Call cButtonBank.EnableButton(False)
+    End If
 End Sub
 
 Public Sub ShowFull()
