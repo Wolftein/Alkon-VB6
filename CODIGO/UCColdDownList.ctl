@@ -40,7 +40,7 @@ Private Type RECT
 End Type
 Private Type CooldownListData
     Name As String
-    Cooldown As Integer
+    Cooldown As Long
     startTime As Long
     ShowOnlyDefault As Boolean
 End Type
@@ -57,10 +57,10 @@ Private Declare Function GetTickCount Lib "kernel32" () As Long
 Private CooldownList(255) As CooldownListData
 Private CooldownListCount As Integer
 
-Private DefaultCoolDown As Integer
+Private DefaultCoolDown As Long
 Private DefaultCooldownStartTime As Long
 
-Private SpellAfterMeleeCoolDown As Integer
+Private SpellAfterMeleeCoolDown As Long
 Private SpellAfterMeleeCoolDownStartTime As Long
 
 Private Brush As Long
@@ -374,14 +374,14 @@ Public Sub StartSpellAfterMelee()
     
 End Sub
 
-Public Sub SetItem(ByVal Index As Integer, ByRef Name As String, ByVal CooldownMs As Integer)
+Public Sub SetItem(ByVal Index As Integer, ByRef Name As String, ByVal CooldownMs As Long)
     With CooldownList(Index)
         .Name = Name
         .Cooldown = CooldownMs
         .startTime = 0
     End With
     
-    InternalList.List(Index) = Name
+    InternalList.List(Index - 1) = Name
     CooldownListCount = CooldownListCount + 1
     If ListHdc = 0 Then
         ItemHeight = GetHeightOfListItem(InternalList, 0)
@@ -390,7 +390,7 @@ Public Sub SetItem(ByVal Index As Integer, ByRef Name As String, ByVal CooldownM
     End If
     
 End Sub
-Public Sub Add(ByRef Name As String, ByVal CooldownMs As Integer)
+Public Sub Add(ByRef Name As String, ByVal CooldownMs As Long)
     With CooldownList(CooldownListCount)
         .Name = Name
         .Cooldown = CooldownMs
