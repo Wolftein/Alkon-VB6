@@ -1176,7 +1176,7 @@ Public Sub BuyGuildUpgrade(ByVal UserIndex As Integer, ByVal UpgradeId As Intege
         End If
         
         .ContributionAvailable = .ContributionAvailable - GuildConfiguration.GuildUpgradesList(UpgradeId).ContributionCost
-        .BankGold = .BankGold - GuildConfiguration.GuildUpgradesList(UpgradeId).GoldCost
+        UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD - GuildConfiguration.GuildUpgradesList(UpgradeId).GoldCost
     End With
     
     Call AcquireGuildUpgrade(UserIndex, UpgradeId)
@@ -2087,5 +2087,136 @@ Public Sub ClearInvitationByUserId(ByVal GuildIndex As Long, ByVal UserId As Lon
                     Call ClearInvitation(GuildIndex, InvitationIndex)
             End If
         Next
+    End With
+End Sub
+
+Public Sub RoleUpsert(ByVal GuildIndex As Long, ByVal RoleId As Long, ByRef RoleName As String, ByVal UserIndex As Integer, ByRef Permissions As String)
+    Dim RoleIndex As Long
+    Dim J As Integer
+    Dim I As Integer
+    
+    With UserList(UserIndex)
+        If RoleId = 0 And Not HasPermission(UserIndex, ROLE_CREATE_DELETE) Then
+            Call WriteErrorMsg(UserIndex, NOPERMISSIONOFGUILD)
+            Exit Sub
+        End If
+        
+        If RoleId <> 0 And Not HasPermission(UserIndex, ROLE_MODIFY) Then
+            Call WriteErrorMsg(UserIndex, NOPERMISSIONOFGUILD)
+            Exit Sub
+        End If
+        
+        GuildIndex = .Guild.GuildIndex
+                  
+        ' Only check the limit if we are creating a new role
+        If RoleId = 0 Then
+            If UBound(GuildList(GuildIndex).Roles) >= GetLimitOfGuildRoles(GuildIndex) Then
+                Call WriteErrorMsg(UserIndex, "El clan no posee mas roles disponibles")
+                Exit Sub
+            End If
+        End If
+    
+        With GuildList(.Guild.GuildIndex)
+        
+            If RoleId = 0 Then
+                'create role on DB
+                RoleId = CreateRoleFromDB(.IdGuild, RoleName, Permissions)
+                RoleIndex = UBound(.Roles) + 1
+                ReDim Preserve .Roles(1 To RoleIndex) As GuildRoleType
+                .Roles(RoleIndex).IdRole = RoleId
+                .Roles(RoleIndex).IsDeleteable = True
+                .Roles(RoleIndex).RoleName = RoleName
+                
+                Call InitializeGuildRolePermissions(GuildIndex, RoleIndex)
+                Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
+                If GuildLastMemberOnline(GuildIndex) > 0 Then
+                    For J = 1 To GuildLastMemberOnline(GuildIndex)
+                        Call WriteGuildRolesList(.OnlineMembers(J).MemberUserIndex)
+                    Next J
+                End If
+            Else
+                For I = 1 To UBound(.Roles)
+                    If .Roles(I).IdRole = RoleId Then
+                        'modify role on DB
+                        Call modGuild_DB.RoleModifyFromDB(RoleId, RoleName, Permissions)
+                        
+                        .Roles(I).RoleName = RoleName
+                        Call InitializeGuildRolePermissions(GuildIndex, I)
+                        Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
+                        
+                        If GuildLastMemberOnline(GuildIndex) > 0 Then
+                            For J = 1 To GuildLastMemberOnline(GuildIndex)
+                                Call WriteGuildRolesList(.OnlineMembers(J).MemberUserIndex)
+                            Next J
+                        End If
+
+                        Exit For
+                    End If
+                Next I
+            End If
+        End With
+    End With
+End Sub
+
+Public Sub RoleDelete(ByVal GuildIndex As Long, RoleId As Long, UserIndex As Integer)
+    Dim J As Integer
+    Dim RoleIndex As Integer
+    
+    If Not HasPermission(UserIndex, ROLE_MODIFY) Then
+        Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FontTypeNames.FONTTYPE_INFO, info)
+        Exit Sub
+    End If
+    
+    ' Check if the role can be deleted
+    For J = 1 To UBound(GuildList(GuildIndex).Roles)
+        If GuildList(GuildIndex).Roles(J).IdRole = RoleId Then
+            If Not GuildList(GuildIndex).Roles(J).IsDeleteable Then
+                Call WriteErrorMsg(UserIndex, "El rol " & GuildList(GuildIndex).Roles(J).RoleName & " no puede ser eliminado.")
+                Exit Sub
+            End If
+                        
+            RoleIndex = J
+            Exit For
+        End If
+    Next J
+    
+    ' If we haven't found the role, then we exit and do nothing.
+    If RoleIndex = 0 Then Exit Sub
+       
+    Dim I As Integer
+    With GuildList(GuildIndex)
+        ' Remove the role from the list
+        Dim NextRole As Integer
+        NextRole = RoleIndex + 1
+        
+        If NextRole < UBound(GuildList(GuildIndex).Roles) Then
+        For J = RoleIndex To UBound(GuildList(GuildIndex).Roles) - 1
+            .Roles(J).IdRole = .Roles(NextRole).IdRole
+            .Roles(J).IsDeleteable = .Roles(NextRole).IsDeleteable
+            .Roles(J).IsDirty = .Roles(NextRole).IsDirty
+            .Roles(J).RoleName = .Roles(NextRole).RoleName
+            .Roles(J).PermissionCount = .Roles(NextRole).PermissionCount
+            
+            ReDim .Roles(J).RolePermission(1 To .Roles(NextRole).PermissionCount)
+            For I = 1 To .Roles(NextRole).PermissionCount
+                .Roles(J).RolePermission(I).IdPermission = .Roles(NextRole).RolePermission(I).IdPermission
+                .Roles(J).RolePermission(I).IsEnabled = .Roles(NextRole).RolePermission(I).IsEnabled
+                .Roles(J).RolePermission(I).Key = .Roles(NextRole).RolePermission(I).Key
+                .Roles(J).RolePermission(I).PermissionName = .Roles(NextRole).RolePermission(I).PermissionName
+            Next I
+        Next J
+        End If
+        
+        ReDim Preserve GuildList(GuildIndex).Roles(1 To UBound(GuildList(GuildIndex).Roles) - 1)
+        
+        ' Delete the role from the DB.
+        Call modGuild_DB.RoleDeleteFromDB(RoleId, .IdGuild)
+   
+        ' Send the list again.
+        If GuildLastMemberOnline(GuildIndex) > 0 Then
+            For J = 1 To GuildLastMemberOnline(GuildIndex)
+                Call WriteGuildRolesList(.OnlineMembers(J).MemberUserIndex)
+            Next J
+        End If
     End With
 End Sub

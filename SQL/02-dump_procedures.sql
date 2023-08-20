@@ -1137,3 +1137,50 @@ DELIMITER $$
 	END $$
 	
 DELIMITER ;
+
+
+
+
+DELIMITER $$
+
+	CREATE OR REPLACE PROCEDURE PROCEDURE `sp_GuildRolePermissionsUpsert`(
+		IN `id_role_param` INT,
+		IN `csv_string_param` TEXT
+	)
+	BEGIN
+	-- Variables used for parsing the CSV string
+	DECLARE comma_index INT;
+	DECLARE permission_id  VARCHAR(10);
+	
+	-- Create a temporary table to store the parsed values from the CSV string
+   CREATE TEMPORARY TABLE temp_permissions (id_permission INT);
+	
+	-- Loop to extract and insert values from the CSV string into the temporary table
+	WHILE LENGTH(csv_string_param) > 0 DO
+	  SET comma_index = INSTR(csv_string_param, ',');
+	  IF comma_index = 0 THEN
+	      SET permission_id = csv_string_param;
+	      SET csv_string_param = '';
+	  ELSE
+	      SET permission_id = SUBSTRING(csv_string_param, 1, comma_index - 1);
+	      SET csv_string_param = SUBSTRING(csv_string_param, comma_index + 1);
+	  END IF;
+	
+	  -- Insert the parsed value into the temporary table
+	  INSERT INTO temp_permissions (id_permission) VALUES (CAST(permission_id AS INT));
+	END WHILE;
+	
+	
+	DELETE FROM GUILD_ROLE_PERMISSION
+	WHERE ID_ROLE = id_role_param;
+		
+	-- Insert the values from the temporary table into the main table
+	INSERT INTO GUILD_ROLE_PERMISSION (ID_ROLE, ID_PERMISSION)
+	SELECT id_role_param, id_permission FROM temp_permissions;
+	
+	-- Drop the temporary table
+	DROP TEMPORARY TABLE IF EXISTS temp_permissions;
+			
+	END $$
+	
+DELIMITER ;

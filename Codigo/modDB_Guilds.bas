@@ -720,7 +720,7 @@ ErrHandler:
     Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SaveGuildBankDB de modGuild_Functions.bas")
 End Sub
 
-Public Sub ModifyRoleFromDB(ByVal RoleId As Integer, ByVal RoleName As String, ByVal Permissions As String)
+Public Sub RoleModifyFromDB(ByVal RoleId As Integer, ByVal RoleName As String, ByVal Permissions As String)
     On Error GoTo ErrHandler
       
     Dim Cmd As ADODB.Command
@@ -741,7 +741,30 @@ Public Sub ModifyRoleFromDB(ByVal RoleId As Integer, ByVal RoleName As String, B
     Exit Sub
     
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModifyRoleFromDB de modGuild_DB.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RoleModifyFromDB de modGuild_DB.bas")
+End Sub
+
+Public Sub RoleDeleteFromDB(ByVal RoleId As Integer, ByVal GuildId As String)
+    On Error GoTo ErrHandler
+      
+    Dim Cmd As ADODB.Command
+    
+    Set Cmd = New ADODB.Command
+    
+    Cmd.CommandType = adCmdStoredProc
+    Cmd.CommandText = "sp_GuildRole_Delete"
+
+    Cmd.Parameters.Append Cmd.CreateParameter("RoleId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, RoleId)
+    Cmd.Parameters.Append Cmd.CreateParameter("GuildId", DataTypeEnum.adInteger, ParameterDirectionEnum.adParamInput, 1, GuildId)
+        
+    Call ExecuteSqlCommand(Cmd)
+    
+    Set Cmd = Nothing
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RoleDeleteFromDB de modGuild_DB.bas")
 End Sub
 
 Public Function CreateRoleFromDB(ByVal GuildId As Integer, ByVal RoleName As String, ByVal Permissions As String) As Integer
@@ -776,7 +799,7 @@ Public Function CreateRoleFromDB(ByVal GuildId As Integer, ByVal RoleName As Str
     Exit Function
     
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModifyRoleFromDB de modGuild_DB.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CreateRoleFromDB de modGuild_DB.bas")
 End Function
 
 Public Sub LoadRolePermissionsFromDB(ByVal GuildId As Integer, ByVal RoleId As String)

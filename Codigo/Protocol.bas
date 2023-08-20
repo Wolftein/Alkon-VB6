@@ -466,6 +466,7 @@ Public Enum eRoleAction
     Assign = 1
     Create
     Delete
+    Update
 End Enum
 
 Public Enum eWorkerStoreServerSubAction
@@ -19375,13 +19376,13 @@ End Sub
 Private Sub HandleGuildRole(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
-    Dim RoleType As Byte
+    Dim ActionType As Byte
     Dim J As Integer
     Dim I As Integer
     Dim GuildIndex As Integer
     Dim TargetUserId As Long
     Dim QtyPermission As Integer
-    Dim RoleId As Integer
+    Dim RoleId As Long
     Dim Permissions() As String
     Dim PermissionStr As String
     Dim RoleName As String
@@ -19389,11 +19390,11 @@ On Error GoTo ErrHandler
     Dim Message As String
     Dim UserName As String
     
-    RoleType = Reader.ReadInt8()
+    ActionType = Reader.ReadInt8()
     RoleId = Reader.ReadInt32()
     
     With UserList(UserIndex)
-        Select Case RoleType
+        Select Case ActionType
                     
             Case eRoleAction.Assign
                 
@@ -19486,76 +19487,11 @@ On Error GoTo ErrHandler
                     Next I
                 End If
                 
-                If RoleId = 0 And Not HasPermission(UserIndex, ROLE_CREATE_DELETE) Then
-                    Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                
-                If RoleId <> 0 And Not HasPermission(UserIndex, ROLE_MODIFY) Then
-                    Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                
-                GuildIndex = .Guild.GuildIndex
-                          
-                If UBound(GuildList(GuildIndex).Roles) >= GetLimitOfGuildRoles(GuildIndex) Then
-                    Call WriteConsoleMsg(UserIndex, "el clan no posee mas roles disponibles", FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                
-                With GuildList(.Guild.GuildIndex)
-                
-                    If RoleId = 0 Then
-                        'create role on DB
-                        RoleId = CreateRoleFromDB(.IdGuild, RoleName, PermissionStr)
-                        RoleIndex = UBound(.Roles) + 1
-                        ReDim Preserve .Roles(1 To RoleIndex) As GuildRoleType
-                        .Roles(RoleIndex).IdRole = RoleId
-                        .Roles(RoleIndex).IsDeleteable = True
-                        .Roles(RoleIndex).RoleName = RoleName
-                        
-                        Call InitializeGuildRolePermissions(GuildIndex, RoleIndex)
-                        Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
-                        If GuildLastMemberOnline(GuildIndex) > 0 Then
-                            For J = 1 To GuildLastMemberOnline(GuildIndex)
-                                Call WriteGuildRolesList(.OnlineMembers(J).MemberUserIndex)
-                            Next J
-                        End If
-                    Else
-                    
-                        For I = 1 To UBound(.Roles)
-                            If .Roles(I).IdRole = RoleId Then
-                                If .Roles(I).IsDeleteable Then
-                                
-                                    'modify role on DB
-                                    Call modGuild_DB.ModifyRoleFromDB(RoleId, RoleName, PermissionStr)
-                                    
-                                    .Roles(I).RoleName = RoleName
-                                    Call InitializeGuildRolePermissions(GuildIndex, I)
-                                    Call LoadRolePermissionsFromDB(.IdGuild, RoleId)
-                                    
-                                    If GuildLastMemberOnline(GuildIndex) > 0 Then
-                                        For J = 1 To GuildLastMemberOnline(GuildIndex)
-                                            Call WriteGuildRolesList(.OnlineMembers(J).MemberUserIndex)
-                                        Next J
-                                    End If
-                                End If
-                                Exit For
-                            End If
-                        Next I
-                    End If
-                End With
-            
+                Call modGuild_Functions.RoleUpsert(GuildIndex, RoleId, RoleName, UserIndex, PermissionStr)
                 
             Case eRoleAction.Delete
             
-                If Not HasPermission(UserIndex, ROLE_CREATE_DELETE) Then
-                    Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
-                    Exit Sub
-                End If
-                
-                'TODO: implement
-                
+                Call modGuild_Functions.RoleDelete(.Guild.GuildIndex, RoleId, UserIndex)
         End Select
     End With
     
@@ -19689,7 +19625,10 @@ On Error GoTo ErrHandler
         For I = 1 To QtyRoles
             Call Writer.WriteInt32(.Roles(I).IdRole)
             Call Writer.WriteString16(.Roles(I).RoleName)
+            
             Call Writer.WriteBool(.Roles(I).IsDeleteable)
+            Call Writer.WriteBool(.Roles(I).IdRole > 2 And .Roles(I).IdRole <> .IdDefaultRole) ' Can update permissions if it's not the leader, righthand or default/recruit role
+            Call Writer.WriteBool(.Roles(I).IdRole > 2) ' Can rename if Is Default/Recruit Role or a custom role
             
             Call Writer.WriteInt16(.Roles(I).PermissionCount)
             
