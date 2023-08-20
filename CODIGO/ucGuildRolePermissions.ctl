@@ -7,10 +7,17 @@ Begin VB.UserControl ucGuildRolePermissions
    ClientWidth     =   5685
    ScaleHeight     =   525
    ScaleWidth      =   5685
+   Begin VB.Image ImgDeleteRole 
+      Appearance      =   0  'Flat
+      Height          =   435
+      Left            =   4740
+      Top             =   45
+      Width           =   435
+   End
    Begin VB.Image ImgEdRole 
       Appearance      =   0  'Flat
       Height          =   435
-      Left            =   5160
+      Left            =   5200
       Top             =   45
       Width           =   435
    End
@@ -44,9 +51,13 @@ Attribute VB_Exposed = False
 Private Permissions() As String
 Private PermissionsQty As Integer
 Private RoleId As Integer
-Private CanEdit As Boolean
+
+Private CanDeleteRole
+Private CanUpdateRolePermissions As Boolean
+Private CanRenameRole As Boolean
 
 Private cButtonEditRole As clsGraphicalButton
+Private cButtonDeleteRole As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 Public Property Get hwnd() As Long
@@ -55,11 +66,19 @@ End Property
 
 
 
-Public Sub ShowRole(ByVal Id As Integer, ByVal Name As String, ByVal PermissionCount As Integer, ByVal IsDeleteable As Boolean)
+Public Sub ShowRole(ByVal Id As Integer, ByVal Name As String, ByVal PermissionCount As Integer, ByVal CanDelete As Boolean, ByVal CanUpdate As Boolean, ByVal CanRename As Boolean)
     LblRoleName.Caption = Name
     RoleId = Id
     CanEdit = IsDeleteable
     PermissionsQty = PermissionCount
+    
+    CanDeleteRole = CanDelete
+    CanUpdateRolePermissions = CanUpdate
+    CanRenameRole = CanRename
+    
+    
+    Call cButtonDeleteRole.EnableButton(CanDeleteRole)
+    ImgDeleteRole.Visible = CanDeleteRole
     
     If PermissionCount <= 0 Then Exit Sub
        
@@ -68,6 +87,11 @@ End Sub
 
 Public Sub AddPermission(ByVal Index As Integer, ByVal Permission As String)
     Permissions(Index) = Permission
+End Sub
+
+
+Private Sub ImgDeleteRole_Click()
+    Call Delete
 End Sub
 
 Private Sub ImgEdRole_Click()
@@ -85,6 +109,7 @@ End Sub
 Private Sub LoadControls()
 
     Set cButtonEditRole = New clsGraphicalButton
+    Set cButtonDeleteRole = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
     
     Dim GrhPath As String
@@ -97,6 +122,13 @@ Private Sub LoadControls()
                                     GrhPath & "BotonGuildMemberConfig.jpg", _
                                     GrhPath & "BotonGuildMemberConfig.jpg", frmGuildRolesList, _
                                     GrhPath & "BotonGuildMemberConfig.jpg")
+                
+    Call cButtonDeleteRole.Initialize(ImgDeleteRole, GrhPath & "BotonGuildRoleRemove.jpg", _
+                                    GrhPath & "BotonGuildRoleRemove.jpg", _
+                                    GrhPath & "BotonGuildRoleRemove.jpg", frmGuildRolesList, _
+                                    GrhPath & "BotonGuildRoleRemove.jpg")
+                                    
+
 End Sub
 
 Private Sub Edit()
@@ -104,11 +136,19 @@ Private Sub Edit()
     
     Call frmGuildRolesPermissions.CleanData
    
-    Call frmGuildRolesPermissions.SetRoleData(LblRoleName.Caption, RoleId, CanEdit, PermissionsQty)
+    Call frmGuildRolesPermissions.SetRoleData(LblRoleName.Caption, RoleId, CanUpdateRolePermissions, CanRenameRole, CanDeleteRole, PermissionsQty)
    
     For J = 1 To PermissionsQty
          Call frmGuildRolesPermissions.CheckPermission(Permissions(J), J)
     Next
+End Sub
+
+Private Sub Delete()
+
+    If Not HasPermission(GP_ROLE_CREATE_DELETE) Then Exit Sub
+    
+    Call Protocol.WriteGuildRole_Delete(RoleId)
+        
 End Sub
 
 Private Sub UserControl_Initialize()

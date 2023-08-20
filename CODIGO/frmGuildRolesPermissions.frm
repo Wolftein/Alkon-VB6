@@ -141,7 +141,9 @@ Dim NewPermissions() As String
 Dim OldRoleName As String
 Dim RoleId As Integer
 
-Private CanEditRole As Boolean
+Private CanDeleteRole As Boolean
+Private CanEditRolePermission As Boolean
+Private CanRenameRole As Boolean
 
 Public Sub LoadControls()
     Set cButtonCheckEditDesc = New clsGraphicalButton
@@ -180,7 +182,9 @@ Public Sub CleanData()
     Erase OldPermissions
     Erase NewPermissions
     QtyPermission = 0
-    CanEditRole = True
+    CanEditRolePermission = False
+    CanRenameRole = False
+    CanDeleteRole = False
     txtRoleName.Enabled = True
     txtRoleName.text = "Nuevo Rol"
     
@@ -205,7 +209,7 @@ Public Sub CheckPermission(ByVal Permission As String, ByVal Index As Integer)
     OldPermissions(Index) = Permission
     Dim PicToUse As Picture
 
-    If CanEditRole Then
+    If CanEditRolePermission Then
         Set PicToUse = picCheckBox
     Else
         Set PicToUse = picCheckBoxDisabled
@@ -237,19 +241,21 @@ Public Sub CheckPermission(ByVal Permission As String, ByVal Index As Integer)
     End Select
 End Sub
 
-Public Sub SetRoleData(ByVal RoleName As String, ByVal Id As Integer, ByVal CanEdit As Boolean, ByVal PermissionsCount As Integer)
+Public Sub SetRoleData(ByVal RoleName As String, ByVal Id As Integer, ByVal CanEditPermissions As Boolean, ByVal CanRename As Boolean, ByVal CanDelete As Boolean, ByVal PermissionsCount As Integer)
     txtRoleName.text = RoleName
     OldRoleName = RoleName
     RoleId = Id
     
-    CanEditRole = CanEdit
+    CanEditRolePermission = CanEditPermissions
+    CanRenameRole = CanRename
+    CanDeleteRole = CanDelete
     
     If Id <> 0 And PermissionsCount > 0 Then
         'its an update
         ReDim OldPermissions(1 To PermissionsCount)
     End If
        
-    txtRoleName.Enabled = CanEdit
+    txtRoleName.Enabled = CanEditPermissions Or CanRenameRole
         
     imgCheckEditDesc.Picture = Nothing
     imgAssignRoleRightHand.Picture = Nothing
@@ -268,10 +274,12 @@ End Sub
 Private Sub imgButtonSave_Click()
     Dim RoleName As String
     
-    ' If there's not permission to edit the role then we exit
-    If Not CanEditRole Then
-        Call frmGuildMain.LoadForm(frmGuildRolesList, "Guild Roles")
-        Exit Sub
+    If RoleId <> 0 Then
+        ' If there's not permission to edit the role then we exit
+        If Not CanEditRolePermission And Not CanRenameRole Then
+            Call frmGuildMain.LoadForm(frmGuildRolesList, "Guild Roles")
+            Exit Sub
+        End If
     End If
     
     RoleName = Trim(txtRoleName.text)
@@ -298,7 +306,7 @@ Private Sub imgButtonSave_Click()
     Call AddPermissionIfChecked(NewPermissions, imgCheckBankItemDeposit, GP_BANK_DEPOSIT_ITEM)
     Call AddPermissionIfChecked(NewPermissions, imgCheckBankItemWithdrawn, GP_BANK_WITHDRAW_ITEM)
     Call AddPermissionIfChecked(NewPermissions, imgCheckBankGoldDeposit, GP_BANK_DEPOSIT_GOLD)
-    Call AddPermissionIfChecked(NewPermissions, imgCheckBankGoldWithdrawn, GP_BANK_WITHDRAW_ITEM)
+    Call AddPermissionIfChecked(NewPermissions, imgCheckBankGoldWithdrawn, GP_BANK_WITHDRAW_GOLD)
     Call AddPermissionIfChecked(NewPermissions, imgCheckMemberInvite, GP_MEMBER_ACCEPT)
     Call AddPermissionIfChecked(NewPermissions, imgCheckMemberKick, GP_MEMBER_KICK)
     
@@ -370,61 +378,61 @@ Private Sub Form_Load()
 End Sub
 
 Private Sub imgCheckBankGoldDeposit_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgCheckBankGoldDeposit, picCheckBox)
 End Sub
 
 Private Sub imgCheckBankGoldWithdrawn_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgCheckBankGoldWithdrawn, picCheckBox)
 End Sub
 
 Private Sub imgCheckBankItemDeposit_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgCheckBankItemDeposit, picCheckBox)
 End Sub
 
 Private Sub imgCheckBankItemWithdrawn_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgCheckBankItemWithdrawn, picCheckBox)
 End Sub
 
 Private Sub imgCheckEditDesc_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgCheckEditDesc, picCheckBox)
 End Sub
 
 Private Sub imgAssignRoleRightHand_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgAssignRoleRightHand, picCheckBox)
 End Sub
 
 Private Sub imgCheckRoleEdit_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
    
      Call TogglePermission(imgCheckRoleEdit, picCheckBox)
 End Sub
 
 Private Sub imgAssignRoleOthers_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgAssignRoleOthers, picCheckBox)
 End Sub
 
 Private Sub imgCheckMemberInvite_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgCheckMemberInvite, picCheckBox)
 End Sub
 
 Private Sub imgCheckMemberKick_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgCheckMemberKick, picCheckBox)
 End Sub
@@ -433,8 +441,6 @@ Private Sub AddPermissionIfChecked(ByRef Permissions() As String, ByRef Image As
     Dim CurrentElementAt As Integer
     
     If IsNullArray(Permissions) <> 0 Then CurrentElementAt = UBound(Permissions)
-    
-    
     
     If IsCheckToggled(Image) Then
         CurrentElementAt = CurrentElementAt + 1
@@ -445,7 +451,7 @@ Private Sub AddPermissionIfChecked(ByRef Permissions() As String, ByRef Image As
 End Sub
 
 Private Sub imgCheckRoleCreateDelete_Click()
-    If Not CanEditRole Then Exit Sub
+    If Not CanEditRolePermission Then Exit Sub
     
     Call TogglePermission(imgCheckRoleCreateDelete, picCheckBox)
 End Sub

@@ -13016,6 +13016,22 @@ ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRole_Assign de Protocol.bas")
 End Sub
 
+Public Sub WriteGuildRole_Delete(ByVal RoleId As Integer)
+On Error GoTo ErrHandler
+
+    ' Role: Assign = 1  Create = 2  Delete = 3
+    Call Writer.WriteInt8(ClientPacketID.GuildRole)
+    Call Writer.WriteInt8(eRoleAction.Delete)
+    Call Writer.WriteInt32(RoleId)
+    
+    Call modNetwork.Send(False)
+    
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteGuildRole_Assign de Protocol.bas")
+End Sub
+
 
 Public Sub WriteGuildUpgrade(ByVal UpgradeNumber As Integer)
 On Error GoTo ErrHandler
@@ -13113,7 +13129,9 @@ Private Sub HandleGuildRolesList()
         With PlayerData.Guild.Roles(I)
             .RoleId = Reader.ReadInt32()
             .RoleName = Reader.ReadString16()
-            .IsDeleteable = Reader.ReadBool()
+            .DeleteEnabled = Reader.ReadBool()
+            .UpdatePermissionsEnabled = Reader.ReadBool()
+            .RenameEnabled = Reader.ReadBool()
 
             .PermissionsQty = Reader.ReadInt16()
             If .PermissionsQty > 0 Then

@@ -41,7 +41,9 @@ End Type
 Public Type tGuildRole
     RoleName    As String
     RoleId      As String
-    IsDeleteable As Boolean
+    DeleteEnabled As Boolean
+    RenameEnabled As Boolean
+    UpdatePermissionsEnabled As Boolean
     PermissionsQty As Integer
     Permissions() As tGuildRolePermission
 End Type
@@ -262,6 +264,7 @@ Public Sub UpdateFormInfo()
     If frmGuildEditRoles.Visible Or frmGuildRolesList.Visible Then
         Call frmGuildRolesList.CleanUCs
         Call frmGuildRolesList.DrawRoles
+        Call frmGuildRolesList.UpdateRoleList
     End If
     
     If frmGuildBank.Visible Then

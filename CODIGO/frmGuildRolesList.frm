@@ -150,7 +150,7 @@ Private Function ShowRole(ByRef Role As tGuildRole, ByVal Position As Long, ByVa
         SetParent .hwnd, PboRoles.hwnd
         .Move 20, Position, .Width, .Height
         
-        Call MemberListCtl.ShowRole(Role.RoleId, Role.RoleName, Role.PermissionsQty, Role.IsDeleteable)
+        Call MemberListCtl.ShowRole(Role.RoleId, Role.RoleName, Role.PermissionsQty, Role.DeleteEnabled, Role.UpdatePermissionsEnabled, Role.RenameEnabled)
         
         For J = 1 To Role.PermissionsQty
             Call MemberListCtl.AddPermission(J, Role.Permissions(J).Key)
@@ -240,6 +240,8 @@ Public Sub DrawRoles()
     
     'to move scroll to last position in case its a re-load
     Call DoScroll
+    
+    Call AddRoleButtonEnable
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -266,9 +268,9 @@ End Sub
 Public Sub AddRoleButtonEnable()
     Dim AddRolePermission As Boolean
     
-    AddRolePermission = HasPermission(GP_ROLE_CREATE_DELETE)
+    AddRolePermission = HasPermission(GP_ROLE_CREATE_DELETE) And (UBound(PlayerData.Guild.Roles) < PlayerData.Guild.MaxRoles)
     ImgNewRole.Enabled = AddRolePermission
-    cButtonNewRole.EnableButton (AddRolePermission)
+    Call cButtonNewRole.EnableButton(AddRolePermission)
     
     Exit Sub
 End Sub
