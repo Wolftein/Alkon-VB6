@@ -7506,14 +7506,20 @@ On Error GoTo ErrHandler
                             
                         If LoopC > NUMCLASES Then
                             Call WriteConsoleMsg(UserIndex, "Clase desconocida. Intente nuevamente.", FontTypeNames.FONTTYPE_INFO)
-                        Else
-                            If tUser <= 0 Then ' Offline
-                                Call UpdateCharData("USER_INFO", "CLASS", UserId, CStr(LoopC))
-
-                                Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
-                            Else ' Online
-                                UserList(tUser).clase = LoopC
-                            End If
+                            Exit Sub
+                        End If
+                        
+                        If Not Classes(LoopC).Enabled Then
+                            Call WriteConsoleMsg(UserIndex, "La clase seleccionada no se encuentra habilitada.", FontTypeNames.FONTTYPE_INFO)
+                            Exit Sub
+                        End If
+                        
+                        
+                        If tUser <= 0 Then ' Offline
+                            Call UpdateCharData("USER_INFO", "CLASS", UserID, CStr(LoopC))
+                            Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
+                        Else ' Online
+                            UserList(tUser).clase = LoopC
                         End If
                     
                         ' Log it
@@ -17150,6 +17156,11 @@ On Error GoTo ErrHandler
         Call modSession.CleanSessionSlot(SessionIndex)
         Call WriteCloseForm(UserIndex, "frmAccount")
         Call DisconnectWithMessage(UserIndex, "Error al comprobar la integridad de la sesión. Por favor vuelva a ingresar.")
+        Exit Sub
+    End If
+    
+    If Not Classes(s_Clase).Enabled Then
+        Call DisconnectWithMessage(UserIndex, "La clase seleccionada no se encuentra habilitada.")
         Exit Sub
     End If
         
