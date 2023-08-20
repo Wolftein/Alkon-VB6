@@ -8,7 +8,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SetIntervalEnd de modIntervals.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SetIntervalEnd de modIntervals.bas. IntervalEnd: " & (TickCount + Interval))
 End Function
 
 Public Function GetIntervalRemainingTime(ByVal EndTick As Long) As Long
