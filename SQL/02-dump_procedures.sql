@@ -1181,6 +1181,6 @@ DELIMITER $$
 	-- Drop the temporary table
 	DROP TEMPORARY TABLE IF EXISTS temp_permissions;
 			
-	END $$
+	END
 	
 DELIMITER ;
