@@ -35,9 +35,16 @@ Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As 
 'Last Modification: 20/10/2012
 'Cheks and activate triggers.
 '***************************************************
-On Error GoTo ErrHandler
-  
+
+' Pos has trigger Item?
+Dim ObjIndex As Integer
+Dim TrapActivedBy As Long
+Dim OriginIndex As Integer
+Dim UserName As String
+Dim InstanceId As Long
     
+On Error GoTo ErrHandler
+
     If UserIndex <> 0 Then
         ' Doesn't affect dead users
         If UserList(UserIndex).flags.Muerto = 1 Then Exit Sub
@@ -48,13 +55,7 @@ On Error GoTo ErrHandler
         ' Doesn't affect Admins
         If EsGm(UserIndex) Then Exit Sub
     End If
-    
-    ' Pos has trigger Item?
-    Dim ObjIndex As Integer
-    Dim TrapActivedBy As Long
-    Dim OriginIndex As Integer
-    Dim UserName As String
-    Dim InstanceId As Long
+  
     ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
     TrapActivedBy = MapData(Map, X, Y).ObjInfo.ActivatedByUser
     
@@ -173,9 +174,11 @@ On Error GoTo ErrHandler
     End With
 
   Exit Sub
-  
+
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckTriggerActivation de modTriggers.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckTriggerActivation de modTriggers.bas.")
+  Call LogError("--> (UserIndex, NpcIndex, Map, X, Y, ObjIndex, TrapActivatedBy, OriginIndex, UserName, InstanceId) " & "(" & UserIndex & "," & NpcIndex & "," & Map & "," & X & "," & Y & "," & ObjIndex & "," & TrapActivedBy & "," & OriginIndex & "," & UserName & "," & InstanceId & ")")
+
 End Sub
 
 Public Sub CastSpellNpc(ByVal NpcIndex As Integer, _
