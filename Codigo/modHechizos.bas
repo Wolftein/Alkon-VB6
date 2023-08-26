@@ -2662,7 +2662,7 @@ End With
     Exit Function
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HechizoPropUsuario de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HechizoPropUsuario de modHechizos.bas. UserIndex: " & UserIndex & ", TargetIndex: " & TargetIndex & ", SpellIndex: " & SpellIndex & ", TargetDistance: " & TargetDistance)
 End Function
 
 Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex As Integer, _

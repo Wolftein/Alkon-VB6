@@ -660,16 +660,14 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankDeposit de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDepositItemInGuildBank de modGuild_Functions.bas. UserIndex: " & UserIndex & ", Slot: " & Slot & ", Quantity: " & Quantity & ", Box: " & Box & ", GuildIndex: " & GuildIndex)
 End Sub
 
 
 Sub UserDepositItemGB(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Quantity As Integer, ByVal Box As Integer, ByVal GuildIndex As Integer)
-
-On Error GoTo ErrHandler
+On Error GoTo ErrHandler:
 
     Dim ObjIndex As Integer
-    
     With UserList(UserIndex)
         If .Invent.Object(SlotIndex).Amount > 0 And Quantity > 0 Then
         
@@ -687,8 +685,9 @@ On Error GoTo ErrHandler
             End If
         End If
     End With
-    
+    Exit Sub
 ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDepositItemGB de modGuild_Functions.bas. UserIndex: " & UserIndex & ", Slot: " & SlotIndex & ", Quantity: " & Quantity & ", Box: " & Box & ", GuildIndex: " & GuildIndex)
 End Sub
 
 Sub UserDepositObjInGB(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Quantity As Integer, ByVal GuildIndex As Integer)
