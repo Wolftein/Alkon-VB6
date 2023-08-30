@@ -93,7 +93,9 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
+        If UserIndex > 0 Then
         If FriendlyFireProtectionEnabled(UserIndex, OriginIndex) Then Exit Sub
+        End If
         
         Dim Died As Boolean
         
