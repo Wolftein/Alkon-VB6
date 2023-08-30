@@ -3440,17 +3440,32 @@ Private Sub HandleChangeBankSlot()
         sMain = "OBJ" & CStr(ObjIndex)
         
         With UserBancoInventory(Slot)
-            .ObjIndex = ObjIndex
-            .Name = GameMetadata.Objs(ObjIndex).Name
-            .Amount = Amount
-            .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
-            .OBJType = GameMetadata.Objs(ObjIndex).OBJType
-            .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
-            .MinHit = GameMetadata.Objs(ObjIndex).MinHit
-            .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
-            .MinDef = GameMetadata.Objs(ObjIndex).MinDef
-            .Valor = GameMetadata.Objs(ObjIndex).Valor
-            .CanUse = CanUse
+        
+            If ObjIndex <= 0 Then
+                .ObjIndex = ObjIndex
+                .Name = GameMetadata.Objs(ObjIndex).Name
+                .Amount = Amount
+                .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
+                .OBJType = GameMetadata.Objs(ObjIndex).OBJType
+                .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
+                .MinHit = GameMetadata.Objs(ObjIndex).MinHit
+                .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
+                .MinDef = GameMetadata.Objs(ObjIndex).MinDef
+                .Valor = GameMetadata.Objs(ObjIndex).Valor
+                .CanUse = CanUse
+            Else
+                .ObjIndex = 0
+                .Name = "Nada"
+                .Amount = 0
+                .GrhIndex = 0
+                .OBJType = 0
+                .MaxHit = 0
+                .MinHit = 0
+                .MaxDef = 0
+                .MinDef = 0
+                .Valor = 0
+                .CanUse = True
+            End If
             
             If Comerciando Then
                 Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
@@ -4937,17 +4952,33 @@ Private Sub HandleAccBankChangeSlot()
         sMain = "OBJ" & CStr(ObjIndex)
         
         With AccBankInventory(Slot)
-            .ObjIndex = ObjIndex
-            .Name = GameMetadata.Objs(ObjIndex).Name
-            .Amount = Amount
-            .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
-            .OBJType = GameMetadata.Objs(ObjIndex).OBJType
-            .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
-            .MinHit = GameMetadata.Objs(ObjIndex).MinHit
-            .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
-            .MinDef = GameMetadata.Objs(ObjIndex).MinDef
-            .Valor = GameMetadata.Objs(ObjIndex).Valor
-            .CanUse = CanUse
+            If ObjIndex > 0 Then
+                .ObjIndex = ObjIndex
+                .Name = GameMetadata.Objs(ObjIndex).Name
+                .Amount = Amount
+                .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
+                .OBJType = GameMetadata.Objs(ObjIndex).OBJType
+                .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
+                .MinHit = GameMetadata.Objs(ObjIndex).MinHit
+                .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
+                .MinDef = GameMetadata.Objs(ObjIndex).MinDef
+                .Valor = GameMetadata.Objs(ObjIndex).Valor
+                .CanUse = CanUse
+            
+            Else
+                .ObjIndex = 0
+                .Name = "Nada"
+                .Amount = 0
+                .GrhIndex = 0
+                .OBJType = 0
+                .MaxHit = 0
+                .MinHit = 0
+                .MaxDef = 0
+                .MinDef = 0
+                .Valor = 0
+                .CanUse = True
+            End If
+            
             
             If Comerciando Then
                 Call AccBank(0).SetItem(Slot, .ObjIndex, .Amount, _
@@ -13475,12 +13506,24 @@ Private Sub HandleGuildBankChangeSlot()
         Erase PlayerData.Guild.Bank
     Else
         With PlayerData.Guild.Bank(Slot)
-            .IdObject = ObjIndex
-            NameObj = GameMetadata.Objs(ObjIndex).Name
-            .Amount = Amount
-            GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
-            OBJType = GameMetadata.Objs(ObjIndex).OBJType
-            .CanUse = CanUse
+        
+            If ObjIndex > 0 Then
+                .IdObject = ObjIndex
+                NameObj = GameMetadata.Objs(ObjIndex).Name
+                .Amount = Amount
+                GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
+                OBJType = GameMetadata.Objs(ObjIndex).OBJType
+                .CanUse = CanUse
+                
+            Else
+                .IdObject = 0
+                NameObj = "Nada"
+                .Amount = 0
+                GrhIndex = 0
+                OBJType = 0
+                .CanUse = 0
+            End If
+        
             
             If Not (frmGuildBank.GBankInv Is Nothing) Then
                 If frmGuildBank.Visible Then
