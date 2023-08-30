@@ -116,7 +116,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-Private ActiveForm As Form
+Public ActiveForm As Form
 Public GuildBankIsDirty As Boolean
 
 Private cButtonInfo As clsGraphicalButton

@@ -3331,9 +3331,9 @@ Private Sub HandleChangeInventorySlot()
             Set tempInventory = InvComUsu
         ElseIf Not (AccBank(1) Is Nothing) Then
             Set tempInventory = AccBank(1)
-        ElseIf Not (frmGuildQuestActive.UserInventory Is Nothing) Then
+        ElseIf frmGuildMain.ActiveForm Is frmGuildQuestActive Then
             Set tempInventory = frmGuildQuestActive.UserInventory
-        ElseIf Not (frmGuildBank.GMemberInv Is Nothing) Then
+        ElseIf frmGuildMain.ActiveForm Is frmGuildBank Then
             Set tempInventory = frmGuildBank.GMemberInv
         End If
 
@@ -3441,7 +3441,7 @@ Private Sub HandleChangeBankSlot()
         
         With UserBancoInventory(Slot)
         
-            If ObjIndex <= 0 Then
+            If ObjIndex > 0 Then
                 .ObjIndex = ObjIndex
                 .Name = GameMetadata.Objs(ObjIndex).Name
                 .Amount = Amount
@@ -3750,17 +3750,32 @@ Private Sub HandleChangeNPCInventorySlot()
         sMain = "OBJ" & CStr(ObjIndex)
         
         With NPCInventory(Slot)
-            .ObjIndex = ObjIndex
-            .Name = GameMetadata.Objs(ObjIndex).Name
-            .Amount = Amount
-            .Valor = Price
-            .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
-            .OBJType = GameMetadata.Objs(ObjIndex).OBJType
-            .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
-            .MinHit = GameMetadata.Objs(ObjIndex).MinHit
-            .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
-            .MinDef = GameMetadata.Objs(ObjIndex).MinDef
-            .CanUse = CanUse
+            If ObjIndex > 0 Then
+                .ObjIndex = ObjIndex
+                .Name = GameMetadata.Objs(ObjIndex).Name
+                .Amount = Amount
+                .Valor = Price
+                .GrhIndex = GameMetadata.Objs(ObjIndex).GrhIndex
+                .OBJType = GameMetadata.Objs(ObjIndex).OBJType
+                .MaxHit = GameMetadata.Objs(ObjIndex).MaxHit
+                .MinHit = GameMetadata.Objs(ObjIndex).MinHit
+                .MaxDef = GameMetadata.Objs(ObjIndex).MaxDef
+                .MinDef = GameMetadata.Objs(ObjIndex).MinDef
+                .CanUse = CanUse
+            Else
+                .ObjIndex = 0
+                .Name = "Nada"
+                .Amount = 0
+                .Valor = 0
+                .GrhIndex = 0
+                .OBJType = 0
+                .MaxHit = 0
+                .MinHit = 0
+                .MaxDef = 0
+                .MinDef = 0
+                .CanUse = True
+            End If
+            
             
             If Comerciando Then
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
