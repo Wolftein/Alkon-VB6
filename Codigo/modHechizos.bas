@@ -2373,8 +2373,7 @@ With UserList(TargetIndex)
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad, TargetDistance)
         
         .flags.DuracionEfecto = 700
-        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Damage
-        If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
+        .Stats.UserAtributos(eAtributos.Agilidad) = MaximoInt(.Stats.UserAtributos(eAtributos.Agilidad) - Damage, ConstantesBalance.MinAtributos)
         
         Call WriteUpdateDexterity(TargetIndex)
         
@@ -2452,9 +2451,8 @@ With UserList(TargetIndex)
         Damage = CalculateSpellDamageForUser(UserIndex, SpellIndex, Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza, TargetDistance)
         
         .flags.DuracionEfecto = 700
-        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Damage
-        If .Stats.UserAtributos(eAtributos.Fuerza) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MinAtributos
-        
+        .Stats.UserAtributos(eAtributos.Fuerza) = MaximoInt(.Stats.UserAtributos(eAtributos.Fuerza) - Damage, ConstantesBalance.MinAtributos)
+                
         Call WriteUpdateStrenght(TargetIndex)
         
         ' Disable the Berserk
