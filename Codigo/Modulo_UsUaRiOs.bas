@@ -3688,7 +3688,7 @@ End Function
 
 Public Function GetStartingMana(ByVal UserIndex As Integer) As Integer
     With UserList(UserIndex)
-        GetStartingMana = .Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaStarterMultiplier
+        GetStartingMana = Int(.Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaStarterMultiplier)
     End With
 End Function
 
