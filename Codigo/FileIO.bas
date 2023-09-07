@@ -3084,8 +3084,8 @@ On Error GoTo ErrHandler
             .ClassMods.StabChance = Val(Leer.GetValue("CLASS" & Index, "StabChance"))
             .ClassMods.StabDamageMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "StabDamageMultiplier")))
             
-            .ClassMods.ManaPerLevelMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "ManaPerLevelMultiplier")))
-            .ClassMods.ManaStarterMultiplier = CDbl(Val(Leer.GetValue("CLASS" & Index, "ManaStarterMultiplier")))
+            .ClassMods.ManaPerLevelMultiplier = CSng(Val(Leer.GetValue("CLASS" & Index, "ManaPerLevelMultiplier")))
+            .ClassMods.ManaStarterMultiplier = CSng(Val(Leer.GetValue("CLASS" & Index, "ManaStarterMultiplier")))
             
             .ClassMods.HealthPerLevelMin = CByte(Val(Leer.GetValue("CLASS" & Index, "HealthPerLevelMin")))
             .ClassMods.HealthPerLevelMax = CByte(Val(Leer.GetValue("CLASS" & Index, "HealthPerLevelMax")))

@@ -3688,7 +3688,7 @@ End Function
 
 Public Function GetStartingMana(ByVal UserIndex As Integer) As Integer
     With UserList(UserIndex)
-        GetStartingMana = Int(.Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaStarterMultiplier)
+        GetStartingMana = Fix(CSng(CSng(.Stats.UserAtributos(eAtributos.Inteligencia)) * Classes(.clase).ClassMods.ManaStarterMultiplier))
     End With
 End Function
 
@@ -3697,15 +3697,16 @@ On Error GoTo ErrHandler
     Dim AccumulatedMana As Integer
     Dim I As Integer
     Dim BaseHealth As Integer
+
     With UserList(UserIndex)
-        
+    
         ' Starting mana
         RecalculateCharacterMaxMana = GetStartingMana(UserIndex)
         
         ' Mana per level
-        RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + Int((.Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier)) * (.Stats.ELV - 1)
+        RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + (Fix(.Stats.UserAtributos(eAtributos.Inteligencia) * Classes(.clase).ClassMods.ManaPerLevelMultiplier) * (.Stats.ELV - 1))
         
-        ' Add the extra mana based on masteries
+        ' Add the extra mana based on masteries and Boosts
         RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + Porcentaje(RecalculateCharacterMaxMana, .Masteries.Boosts.AddMaxManaPerc)
         RecalculateCharacterMaxMana = RecalculateCharacterMaxMana + .Masteries.Boosts.AddMaxMana
                     

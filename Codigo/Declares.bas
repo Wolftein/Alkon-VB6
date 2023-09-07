@@ -1180,8 +1180,8 @@ Public Type ModClase
     StabChance As Byte
     StabDamageMultiplier As Double
     
-    ManaPerLevelMultiplier As Double
-    ManaStarterMultiplier As Double
+    ManaPerLevelMultiplier As Single
+    ManaStarterMultiplier As Single
     
     HealthPerLevelMin As Byte
     HealthPerLevelMax As Byte
