@@ -1441,13 +1441,22 @@ On Error GoTo ErrHandler
             Dim I As Integer
             Dim IsAttackSuccessful As Boolean
             
+            Dim CasterIsGM As Boolean
+            Dim TargetIsGM As Boolean
+            
+            CasterIsGM = EsGm(UserIndex)
+            
             For I = 1 To UBound(AttackVector)
                 TargetPos = MapData(AttackVector(I).Pos.Map, AttackVector(I).Pos.X, AttackVector(I).Pos.Y)
                 TargetDistance = AttackVector(I).DistanceFromTarget
                 
                 If TargetPos.UserIndex > 0 And Spell.TargetUser Then
-                    If CastSpellToUser(UserIndex, TargetPos.UserIndex, SpellNumber, TargetDistance) Then
-                        IsAttackSuccessful = True
+                    TargetIsGM = EsGm(TargetPos.UserIndex)
+
+                    If CasterIsGM Or (Not CasterIsGM And (Not TargetIsGM Or (TargetIsGM And UserList(TargetPos.UserIndex).flags.AdminInvisible = False))) Then
+                        If CastSpellToUser(UserIndex, TargetPos.UserIndex, SpellNumber, TargetDistance) Then
+                            IsAttackSuccessful = True
+                        End If
                     End If
                
                 ElseIf TargetPos.NpcIndex > 0 And Spell.TargetNpc Then
@@ -1933,7 +1942,7 @@ HechizoEstadoUsuario = True
 
 Exit Function
 ErrHandler:
-    Call LogError("Error HechizoEstadoUsuario en línea " & "")
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoUsuario de modHechizos.bas")
 
 End Function
 

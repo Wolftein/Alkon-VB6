@@ -4196,6 +4196,16 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
        
+        If Not EsGm(UserIndex) And .flags.invisible Then
+            Call WriteConsoleMsg(UserIndex, "No puedes salir estando invisible.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If Not EsGm(UserIndex) And .flags.Oculto Then
+            Call WriteConsoleMsg(UserIndex, "No puedes salir estando oculto.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
         Call ExitSecureCommerce(UserIndex)
         Call Cerrar_Usuario(UserIndex, True)
     End With
@@ -7482,9 +7492,9 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "CIU "
                     
                     Case eEditOptions.eo_Level
-                        If Val(Arg1) > ConstantesBalance.MaxLvl Then
-                            Arg1 = CStr(ConstantesBalance.MaxLvl)
-                            Call WriteConsoleMsg(UserIndex, "No puedes tener un nivel superior a " & ConstantesBalance.MaxLvl & ".", FONTTYPE_INFO)
+                        If Val(Arg1) > ConstantesBalance.MaxLvl Or Val(Arg1) < 1 Then
+                            Call WriteConsoleMsg(UserIndex, "El nivel del personaje tiene que ser un número entre 0 y " & ConstantesBalance.MaxLvl & ".", FONTTYPE_INFO)
+                            Exit Sub
                         End If
                         
                         If tUser <= 0 Then ' Offline

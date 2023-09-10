@@ -1350,6 +1350,12 @@ With UserList(UserIndex)
                 If MapData(Map, X, Y).UserIndex > 0 Then
                     TempCharIndex = MapData(Map, X, Y).UserIndex
                     FoundChar = 1
+                    
+                    If EsGm(UserIndex) Or (Not EsGm(UserIndex) And (EsGm(TempCharIndex) And UserList(TempCharIndex).flags.AdminInvisible = True)) Then
+                        FoundChar = 0
+                        FoundSomething = False
+                    End If
+               
                 End If
                 If MapData(Map, X, Y).NpcIndex > 0 Then
                     TempCharIndex = MapData(Map, X, Y).NpcIndex
