@@ -3086,6 +3086,7 @@ Public Type GuildMemberType
     NameUser As String
     JoinDate As Date
     IdRole As Long
+    RoleIndex As Integer
     RoleAssignedBy As Long
     ContributionEarner As Long
     IsDirty As Boolean

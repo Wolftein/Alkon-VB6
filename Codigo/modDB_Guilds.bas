@@ -124,13 +124,13 @@ On Error GoTo ErrHandler
             'CURRENT_QUEST_SECONDS_LEFT
             .CurrentQuest.SecondsLeft = CLng(Rs.Fields("CURRENT_QUEST_SECONDS_LEFT"))
 
+            ' Load roles
+            Set Rs = Rs.NextRecordset()
+            Call LoadGuildRolesFromRS(GuildIndex, Rs)
+
             'members
             Set Rs = Rs.NextRecordset()
             Call LoadGuildMembersFromRS(GuildIndex, Rs)
-            
-            'roles TODO: load permissions
-            Set Rs = Rs.NextRecordset()
-            Call LoadGuildRolesFromRS(GuildIndex, Rs)
             
             'role permission
             Set Rs = Rs.NextRecordset()
@@ -182,6 +182,9 @@ On Error GoTo ErrHandler
             .ContributionEarner = CLng(Rs.Fields("CONTRIBUTION_EARNED"))
             .JoinDate = CDate(Rs.Fields("JOIN_DATE"))
             .IdRole = CInt(Rs.Fields("ID_ROLE"))
+
+            .RoleIndex = GetRoleIndexFromRoleId(GuildIndex, .IdRole)
+            
             .RoleAssignedBy = CLng(Rs.Fields("ROLE_ASSIGNED_BY"))
             
             .IsDirty = False

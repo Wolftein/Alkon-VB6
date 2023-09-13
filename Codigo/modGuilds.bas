@@ -176,20 +176,24 @@ On Error GoTo ErrHandler
   
     Dim I As Integer
     Dim GuildIndex As Integer
+    Dim RoleIndex As Integer
     
     HasPermission = False
     
     GuildIndex = UserList(UserIndex).Guild.GuildIndex
     
     If GuildIndex = 0 Then Exit Function
+    If UserIndex = 0 Then Exit Function
+    If UserList(UserIndex).Guild.GuildMemberIndex = 0 Then Exit Function
     
     With GuildList(GuildIndex)
-        For I = 1 To .MemberCount
-            If .Members(I).IdUser = UserList(UserIndex).ID Then
-                HasPermission = .Roles(.Members(I).IdRole).RolePermission(Perm).IsEnabled
-                Exit For
-            End If
-        Next I
+    
+        RoleIndex = .Members(UserList(UserIndex).Guild.GuildMemberIndex).RoleIndex
+    
+        If RoleIndex = 0 Then Exit Function
+    
+        HasPermission = GuildList(GuildIndex).Roles(RoleIndex).RolePermission(Perm).IsEnabled
+        
     End With
     
   Exit Function
@@ -490,11 +494,32 @@ On Error GoTo ErrHandler
 
     Dim ObjIndex As Integer
     
-    'Dead people can't withdraw
-    If UserList(UserIndex).flags.Muerto = 1 Then
-        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
+    With UserList(UserIndex)
+        'Dead people can't operate with the guild bank
+        If UserList(UserIndex).flags.Muerto = 1 Then
+            Call WriteErrorMsg(UserIndex, "¡¡Estás muerto!!", False)
+            Exit Sub
+        End If
+        
+        '¿El target es un NPC valido?
+        If .flags.TargetNpc < 1 Then Exit Sub
+        
+        '¿El NPC puede comerciar?
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.GuildMaster Then
+            Call WriteErrorMsg(UserIndex, "Solo se puede depositar objetos interactuando con el Maestro de Clanes", False)
+            Exit Sub
+        End If
+        
+        If ObjData(.Invent.Object(SlotIndex).ObjIndex).ObjType = otQuest Then
+            Call WriteErrorMsg(UserIndex, "No puedes depositar este objeto", False)
+            Exit Sub
+        End If
+        
+        If ObjData(.Invent.Object(SlotIndex).ObjIndex).Newbie = 1 Then
+            Call WriteErrorMsg(UserIndex, "No puedes depositar este objeto", False)
+            Exit Sub
+        End If
+    End With
         
     If Quantity < 1 Then Exit Sub
 
@@ -647,9 +672,28 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
 
-        'Dead people can't Deposit
-        If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+        'Dead people can't operate with the guild bank
+        If UserList(UserIndex).flags.Muerto = 1 Then
+            Call WriteErrorMsg(UserIndex, "¡¡Estás muerto!!", False)
+            Exit Sub
+        End If
+        
+        '¿El target es un NPC valido?
+        If .flags.TargetNpc < 1 Then Exit Sub
+        
+        '¿El NPC puede comerciar?
+        If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.GuildMaster Then
+            Call WriteErrorMsg(UserIndex, "Solo se puede retirar objetos interactuando con el Maestro de Clanes", False)
+            Exit Sub
+        End If
+        
+        If ObjData(.Invent.Object(Slot).ObjIndex).ObjType = otQuest Then
+            Call WriteErrorMsg(UserIndex, "No puedes retirar este objeto")
+            Exit Sub
+        End If
+        
+        If ObjData(.Invent.Object(Slot).ObjIndex).Newbie = 1 Then
+            Call WriteErrorMsg(UserIndex, "No puedes retirar este objeto")
             Exit Sub
         End If
         
@@ -1028,7 +1072,6 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetGuildRoleId de modGuild_Functions.bas")
 End Function
-
 
 Public Function ChangeUserRole(ByVal GuildIndex As Integer, ByVal UserId As Long, ByVal UserRole As Integer, ByVal AssignedBy As Long)
       
@@ -2219,3 +2262,15 @@ Public Sub RoleDelete(ByVal GuildIndex As Long, RoleId As Long, UserIndex As Int
         End If
     End With
 End Sub
+
+Public Function GetRoleIndexFromRoleId(ByVal GuildIndex, ByVal RoleId As Long) As Integer
+    Dim I As Integer
+    
+    For I = 1 To UBound(GuildList(GuildIndex).Roles)
+        If GuildList(GuildIndex).Roles(I).IdRole = RoleId Then
+            GetRoleIndexFromRoleId = I
+            Exit Function
+        End If
+    Next I
+    
+End Function
