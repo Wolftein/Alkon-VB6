@@ -263,6 +263,8 @@ Private Sub ImgDeposit_Click()
     
     If Not IsNumeric(TxtQtyObj.text) Or TxtQtyObj.text = 0 Then Exit Sub
     
+    If GMemberInv.Amount(GMemberInv.SelectedItem) <= 0 Then Exit Sub
+    
     Call Audio.PlayInterface(SND_CLICK)
     
     Call WriteGuildExchange(eExchangeType.IsObject, eExchangeAction.Deposit, TxtQtyObj.text, GMemberInv.SelectedItem, DEFAULTBOX)
@@ -294,6 +296,8 @@ Private Sub ImgTake_Click()
     If GBankInv.SelectedItem = 0 Then Exit Sub
     
     If Not IsNumeric(TxtQtyObj.text) Or TxtQtyObj.text = 0 Then Exit Sub
+    
+    If GBankInv.Amount(GBankInv.SelectedItem) <= 0 Then Exit Sub
     
     Call Audio.PlayInterface(SND_CLICK)
 
@@ -376,20 +380,20 @@ Public Sub EnableButtons()
 End Sub
 
 Public Sub FillGuildBankInv()
-
+    Dim I As Integer
     ' Fill GuildBank inventory
     For I = 1 To GetQtyGuildBankObjects
-        If PlayerData.Guild.Bank(I).IdObject <> 0 Then
-            With PlayerData.Guild.Bank(I)
-                Call GBankInv.SetItem(I, .IdObject, .Amount, 0, _
-                    GameMetadata.Objs(.IdObject).GrhIndex, _
-                    GameMetadata.Objs(.IdObject).OBJType, _
-                    0, 0, 0, 0, 0, _
-                    GameMetadata.Objs(.IdObject).Name, _
-                    0, _
-                    .CanUse)
-            End With
-        End If
+        With PlayerData.Guild.Bank(I)
+            If .IdObject <> 0 Then
+                    Call GBankInv.SetItem(I, .IdObject, .Amount, 0, _
+                        GameMetadata.Objs(.IdObject).GrhIndex, _
+                        GameMetadata.Objs(.IdObject).OBJType, _
+                        0, 0, 0, 0, 0, _
+                        GameMetadata.Objs(.IdObject).Name, _
+                        0, _
+                        .CanUse)
+            End If
+        End With
     Next I
     
     Exit Sub

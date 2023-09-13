@@ -299,8 +299,9 @@ Private Sub ImgBank_Click()
     
     Call LoadForm(frmGuildBank, "Banco")
     Call frmGuildBank.EnableButtons
-    Call frmGuildBank.FillGuildBankInv
+    
     Call frmGuildBank.FillMemberInv
+    Call frmGuildBank.FillGuildBankInv
 End Sub
 
 Private Sub ImgGuildSettings_Click()

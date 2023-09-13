@@ -3071,6 +3071,7 @@ Private Sub HandleUpdateUserStats()
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler:
 
     UserMaxHP = Reader.ReadInt16()
     UserMinHP = Reader.ReadInt16()
@@ -3162,6 +3163,11 @@ Private Sub HandleUpdateUserStats()
         'Changes color
         frmMain.GldLbl.ForeColor = &HFFFF& 'Yellow
     End If
+    Exit Sub
+    
+    
+ErrHandler:
+    Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpdateUserStats de Protocol.bas")
 
 End Sub
 

@@ -51,8 +51,8 @@ End Type
 Public Type tGuildBank
     Box As Integer
     Slot As Integer
-    IdObject As Long
-    Amount As Integer
+    IdObject As Integer
+    Amount As Long
     CanUse As Boolean
 End Type
 
