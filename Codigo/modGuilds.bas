@@ -506,17 +506,19 @@ On Error GoTo ErrHandler
         
         '¿El NPC puede comerciar?
         If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.GuildMaster Then
-            Call WriteErrorMsg(UserIndex, "Solo se puede depositar objetos interactuando con el Maestro de Clanes", False)
+            Call WriteErrorMsg(UserIndex, "Solo se puede retirar objetos interactuando con el Maestro de Clanes", False)
             Exit Sub
         End If
         
-        If ObjData(.Invent.Object(SlotIndex).ObjIndex).ObjType = otQuest Then
-            Call WriteErrorMsg(UserIndex, "No puedes depositar este objeto", False)
+        If GuildList(GuildIndex).Bank(SlotIndex).IdObject = 0 Then Exit Sub
+        
+        If ObjData(GuildList(GuildIndex).Bank(SlotIndex).IdObject).ObjType = otQuest Then
+            Call WriteErrorMsg(UserIndex, "No puedes retirar este objeto", False)
             Exit Sub
         End If
         
-        If ObjData(.Invent.Object(SlotIndex).ObjIndex).Newbie = 1 Then
-            Call WriteErrorMsg(UserIndex, "No puedes depositar este objeto", False)
+        If ObjData(GuildList(GuildIndex).Bank(SlotIndex).IdObject).Newbie = 1 Then
+            Call WriteErrorMsg(UserIndex, "No puedes retirar este objeto", False)
             Exit Sub
         End If
     End With
@@ -683,17 +685,19 @@ On Error GoTo ErrHandler
         
         '¿El NPC puede comerciar?
         If Npclist(.flags.TargetNpc).NPCtype <> eNPCType.GuildMaster Then
-            Call WriteErrorMsg(UserIndex, "Solo se puede retirar objetos interactuando con el Maestro de Clanes", False)
+            Call WriteErrorMsg(UserIndex, "Solo se puede depositar objetos interactuando con el Maestro de Clanes", False)
             Exit Sub
         End If
         
+        If .Invent.Object(Slot).ObjIndex = 0 Then Exit Sub
+        
         If ObjData(.Invent.Object(Slot).ObjIndex).ObjType = otQuest Then
-            Call WriteErrorMsg(UserIndex, "No puedes retirar este objeto")
+            Call WriteErrorMsg(UserIndex, "No puedes depositar este objeto")
             Exit Sub
         End If
         
         If ObjData(.Invent.Object(Slot).ObjIndex).Newbie = 1 Then
-            Call WriteErrorMsg(UserIndex, "No puedes retirar este objeto")
+            Call WriteErrorMsg(UserIndex, "No puedes depositar este objeto")
             Exit Sub
         End If
         
@@ -872,6 +876,10 @@ On Error GoTo ErrHandler
     UserList(TargetRequestIndex).Guild.GuildIndex = GuildIndex
     UserList(TargetRequestIndex).Guild.GuildMemberIndex = GuildList(GuildIndex).MemberCount
     
+    For I = 1 To GuildList(GuildIndex).MemberCount
+        Debug.Print GuildList(GuildIndex).Members(I).NameUser
+    Next I
+    
     Call WriteGuildInfo(TargetRequestIndex)
     Call WriteGuildRolesList(TargetRequestIndex)
     Call WriteGuildMembersList(TargetRequestIndex)
@@ -952,6 +960,7 @@ On Error GoTo ErrHandler
             UserList(NewLeaderIndex).Guild.GuildIndex = GuildIndex
             UserList(NewLeaderIndex).Guild.GuildMemberIndex = GetMemberIndexOf(NewLeaderIndex)
             UserList(NewLeaderIndex).Guild.RoleId = ID_ROLE_LEADER
+            UserList(NewLeaderIndex).Guild.RoleIndex = 1
             UserName = UserList(NewLeaderIndex).Name
         Else
             For I = 1 To GuildList(GuildIndex).MemberCount
@@ -1944,16 +1953,18 @@ On Error GoTo ErrHandler
     End If
     With GuildList(GuildIndex)
 
-        If IsAccepted Then
-            If .MemberCount >= GetLimitOfGuildMember(GuildIndex) Then
-                Call WriteConsoleMsg(TargetUserIndex, "El clan ha llegado al limite de miembros", FontTypeNames.FONTTYPE_INFO, info)
-            Else
-                Call GuildMemberAdd(GuildIndex, .Invitations(InvitationIndex).InvitedByUserIndex, TargetUserIndex, .IdDefaultRole)
-            End If
-        Else
+        If Not IsAccepted Then
             Call WriteConsoleMsg(.Invitations(InvitationIndex).InvitedByUserIndex, UserList(TargetUserIndex).Name & " ha rechazado la invitacion al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.Guild)
+            Exit Sub
         End If
-
+        
+        If .MemberCount >= GetLimitOfGuildMember(GuildIndex) Then
+            Call WriteConsoleMsg(TargetUserIndex, "El clan ha llegado al limite de miembros.", FontTypeNames.FONTTYPE_INFO, info)
+            Exit Sub
+        End If
+            
+        Call GuildMemberAdd(GuildIndex, .Invitations(InvitationIndex).InvitedByUserIndex, TargetUserIndex, .IdDefaultRole)
+            
         Call ClearInvitation(GuildIndex, InvitationIndex)
     
     End With

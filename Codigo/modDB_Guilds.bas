@@ -607,6 +607,7 @@ On Error GoTo ErrHandler
         .ContributionEarner = CLng(Rs.Fields("CONTRIBUTION_EARNED"))
         .JoinDate = CDate(Rs.Fields("JOIN_DATE"))
         .IdRole = CInt(Rs.Fields("ID_ROLE"))
+        .RoleIndex = Size
         .RoleAssignedBy = CLng(Rs.Fields("ROLE_ASSIGNED_BY"))
         
         .IsDirty = False

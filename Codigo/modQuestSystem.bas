@@ -1266,7 +1266,7 @@ On Error GoTo ErrHandler
         .CurrentQuest.IdQuest = 0
         .CurrentQuest.CurrentStage = 0
         .CurrentQuest.SecondsLeft = 0
-        .CurrentQuest.StartedDate = vbDate
+        .CurrentQuest.StartedDate = 0
     End With
     
     Exit Sub

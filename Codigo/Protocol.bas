@@ -19364,7 +19364,7 @@ On Error GoTo ErrHandler
                         Case eExchangeAction.Withdraw
                             
                             If Not HasPermission(UserIndex, BANK_WITHDRAW_ITEM) Then
-                                Call WriteConsoleMsg(UserIndex, NOPERMISSIONOFGUILD, FONTTYPE_INFO, info)
+                                Call WriteErrorMsg(UserIndex, NOPERMISSIONOFGUILD, False)
                                 Exit Sub
                             End If
                                 
@@ -19454,19 +19454,15 @@ On Error GoTo ErrHandler
                         .IdRightHand = TargetUserId
                     End If
                     
-                     'pickup data of role
-                    For I = 1 To UBound(.Roles)
-                        If .Roles(I).IdRole = RoleId Then
-                            RoleIndex = I
-                            RoleName = .Roles(I).RoleName
-                        End If
-                    Next I
-                    
+                    RoleIndex = modGuild_Functions.GetRoleIndexFromRoleId(GuildIndex, RoleId)
+                    RoleName = .Roles(RoleIndex).RoleName
                     
                     For I = 1 To UBound(.Members)
                         If .Members(I).IdUser = TargetUserId Then
                             .Members(I).IdRole = RoleId
+                            .Members(I).RoleIndex = RoleIndex
                             UserName = .Members(I).NameUser
+                            Exit For
                         End If
                     Next I
                     
