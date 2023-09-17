@@ -66,7 +66,7 @@ On Error GoTo ErrHandler
     UUID.Name = Name
     UUID.Type = Tag
     
-    Call World.Update(UUID, Coordinates.X, Coordinates.Y, Warp)
+    Call World.Update(UUID, Coordinates.Map, Coordinates.X, Coordinates.Y, Warp)
     
     Exit Sub
     
