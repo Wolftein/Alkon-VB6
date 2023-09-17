@@ -2193,8 +2193,15 @@ On Error GoTo ErrHandler
         End If
         
         Call WriteConsoleMsg(UserIndex, "Te has regenerado.", FontTypeNames.FONTTYPE_INFO)
+        
+        ' Enable the Berzerk if needed
+        If BerzerkConditionMet(UserIndex) Then
+            Call EnablePassive(UserIndex, Berserk, True)
+            Call SendBerserkEffect(UserIndex, Berserk, True)
+        End If
+        
         EnviarStats = True
-
+ 
     End With
 
   
